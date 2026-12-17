@@ -1,30 +1,36 @@
 import { cx } from "./ui";
 
-/** Original mark: a solid core offset inside a ring, with a fading outer ripple. */
-export function LogoMark({ size = 28, className }: { size?: number; className?: string }) {
+/** The ONUS mark (white version, for the dark app). Source aspect is 620 x 667. */
+const MARK_RATIO = 620 / 667;
+
+export function LogoMark({ size = 28, className, alt = "" }: { size?: number; className?: string; alt?: string }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 48 48" fill="none" className={className} aria-hidden>
-      <path d="M24 4.5a19.5 19.5 0 0 1 19.5 19.5" stroke="#8d8a97" strokeOpacity="0.55" strokeWidth="2" strokeLinecap="round" />
-      <path d="M24 43.5A19.5 19.5 0 0 1 4.5 24" stroke="#8d8a97" strokeOpacity="0.55" strokeWidth="2" strokeLinecap="round" />
-      <circle cx="26" cy="24" r="12.5" stroke="hsl(262 83% 62%)" strokeWidth="3.5" />
-      <circle cx="21.5" cy="24" r="6.5" fill="#f2f1f5" />
-    </svg>
+    <img
+      src="/brand/onus-mark-white.png"
+      width={Math.round(size * MARK_RATIO)}
+      height={size}
+      alt={alt}
+      aria-hidden={alt ? undefined : true}
+      draggable={false}
+      decoding="async"
+      className={cx("block shrink-0 select-none object-contain", className)}
+    />
   );
 }
 
 const lockupSizes = {
-  sm: { mark: 24, text: "text-[11px]", gap: "gap-1" },
-  md: { mark: 36, text: "text-sm", gap: "gap-1.5" },
-  lg: { mark: 64, text: "text-xl", gap: "gap-3" },
+  sm: { mark: 22, text: "text-[11px]", gap: "gap-1.5" },
+  md: { mark: 34, text: "text-sm", gap: "gap-2" },
+  lg: { mark: 60, text: "text-xl", gap: "gap-3" },
 } as const;
 
-/** Mark stacked above the wide-tracked wordmark. */
+/** Mark stacked above the wide-tracked wordmark with its slanted violet shadow. */
 export function LogoLockup({ size = "sm", className }: { size?: keyof typeof lockupSizes; className?: string }) {
   const s = lockupSizes[size];
   return (
     <span className={cx("inline-flex flex-col items-center", s.gap, className)}>
-      <LogoMark size={s.mark} />
-      <span className={cx("wordmark", s.text)} data-text="ONUS">
+      <LogoMark size={s.mark} alt="ONUS" />
+      <span className={cx("wordmark", s.text)} data-text="ONUS" aria-hidden>
         ONUS
       </span>
     </span>
