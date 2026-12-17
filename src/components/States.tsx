@@ -33,11 +33,11 @@ export function EmptyState({
   kicker?: string;
   /** Flyer only: the tear-off tabs. Use these instead of action, which is drawn for dark backgrounds. */
   tabs?: FlyerTab[];
-  /** Defaults to 2 for the flyer (it sits under the page h1) and 3 for the card. */
-  headingLevel?: 2 | 3;
+  /** Defaults to 2 for the flyer (it sits under the page h1) and 3 for the card. 1 is for a flyer that is the whole page (404). */
+  headingLevel?: 1 | 2 | 3;
 }) {
   if (variant === "flyer") {
-    const H = headingLevel === 3 ? "h3" : "h2";
+    const H = headingLevel === 3 ? "h3" : headingLevel === 1 ? "h1" : "h2";
     return (
       <div className={cx("px-2 pb-4 pt-6 sm:px-6", className)}>
         <div className="flyer">
@@ -69,7 +69,7 @@ export function EmptyState({
       </div>
     );
   }
-  const H = headingLevel === 2 ? "h2" : "h3";
+  const H = headingLevel === 2 || headingLevel === 1 ? "h2" : "h3";
   return (
     <div className={cx("flex flex-col items-center rounded-card border border-dashed border-line/70 bg-ink-900/70 px-6 py-12 text-center", className)}>
       {icon && <div className="stamp mb-4">{icon}</div>}

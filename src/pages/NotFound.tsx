@@ -1,27 +1,27 @@
-import { Compass } from "lucide-react";
 import { EmptyState } from "../components/States";
-import { ButtonLink } from "../components/ui";
 
+/** 404: a big printed numeral over a Dead Air flyer whose tear-off tabs are the ways out. */
 export default function NotFound() {
   return (
-    <div className="container-onus py-20">
-      <div className="mx-auto max-w-lg text-center">
-        <p className="font-display text-7xl font-semibold text-fg-subtle" aria-hidden>404</p>
-        <EmptyState
-          className="mt-6"
-          icon={<Compass className="h-5 w-5" aria-hidden />}
-          title="This page took a wrong turn"
-          body="The link may be broken, or the page was moved."
-          action={
-            <div className="flex flex-col gap-2 sm:flex-row">
-              <ButtonLink to="/">Go home</ButtonLink>
-              <ButtonLink to="/requests" variant="secondary">
-                Browse requests
-              </ButtonLink>
-            </div>
-          }
-        />
+    <div className="container-onus py-16 sm:py-20">
+      <div className="mx-auto max-w-xl text-center">
+        {/* Paper on press black is 16.8:1. Decorative: the flyer's heading says what happened. */}
+        <p className="display misreg select-none text-[clamp(5rem,3rem+10vw,9rem)] leading-[0.85] text-fg" aria-hidden>
+          404
+        </p>
       </div>
+      <EmptyState
+        variant="flyer"
+        headingLevel={1}
+        className="mt-6 text-left"
+        kicker="Error 404 / Off the air"
+        title="This page took a wrong turn"
+        body="The link may be broken, or the page was moved."
+        tabs={[
+          { label: "Go home", to: "/" },
+          { label: "Browse requests", to: "/requests" },
+        ]}
+      />
     </div>
   );
 }

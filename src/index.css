@@ -496,14 +496,24 @@ html[data-text="large"][data-simple] .flyer-title {
   font-stretch: 100%;
 }
 
-/* Footer wordmark: transparent letters with a hairline outline. */
+/*
+ * Footer wordmark: transparent letters with a hairline outline. The crop box is half an em tall and
+ * the letters sit at the top of a 1em line, so the bottom edge slices the capitals at mid height,
+ * on purpose, at every width (the cut scales with the type).
+ */
+.footer-mark-crop {
+  font-size: clamp(6rem, 2rem + 18vw, 16rem);
+  height: 0.5em;
+  overflow: hidden;
+}
 .footer-mark {
   color: transparent;
   -webkit-text-stroke: 1px #4e4a3e;
-  font-size: clamp(6rem, 2rem + 18vw, 16rem);
+  font-size: 1em;
+  line-height: 1;
   letter-spacing: 0.02em;
 }
-html[data-simple] .footer-mark {
+html[data-simple] .footer-mark-crop {
   display: none;
 }
 
@@ -719,4 +729,111 @@ html[data-simple] .signal-bars {
 }
 html[data-simple] .seal-wrap {
   display: none;
+}
+
+/* ---------- Landing: community flyers on paper stock, numbered step stamps ---------- */
+.stock-card {
+  position: relative;
+  background: #f3eee2;
+  color: #0e0d0b;
+  box-shadow: 5px 5px 0 0 #0e0d0b, 5px 5px 0 1.5px #4e4a3e;
+}
+html:not([data-simple]) .stock-card[data-tilt="left"] {
+  transform: rotate(-0.8deg);
+}
+html:not([data-simple]) .stock-card[data-tilt="right"] {
+  transform: rotate(0.8deg);
+}
+/* A strip of tape at the top, like the Dead Air flyer. Decoration only. */
+html:not([data-simple]) .stock-card::before {
+  content: "";
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  z-index: 1;
+  width: 72px;
+  height: 22px;
+  transform: translateX(-50%) rotate(-2deg);
+  background: rgb(217 210 194 / 0.55);
+  box-shadow: 0 0 0 1px rgb(14 13 11 / 0.08);
+  pointer-events: none;
+}
+html:not([data-simple]) .stock-card[data-tilt="right"]::before {
+  transform: translateX(-50%) rotate(3deg);
+}
+.stock-card .flyer-tab {
+  flex-basis: 100%;
+}
+.stock-title {
+  font-family: var(--font-body);
+  font-size: 1.75rem;
+  font-weight: 800;
+  font-stretch: 70%;
+  line-height: 1;
+  text-transform: uppercase;
+  color: #0e0d0b;
+}
+html[data-text="large"] .stock-title {
+  font-stretch: 75%;
+}
+html[data-simple] .stock-title {
+  font-size: 1.375rem;
+  font-weight: 750;
+  font-stretch: 100%;
+  text-transform: none;
+}
+/* The icon stamp, inked on paper: ink line and ink icon (16.8:1). */
+.stamp.stamp-ink {
+  border-color: #0e0d0b;
+  color: #0e0d0b;
+}
+
+/* Steps: a running order. Paper numeral stamps on a dashed line. */
+.step-run {
+  position: relative;
+}
+@media (min-width: 768px) {
+  html:not([data-simple]) .step-run::before {
+    content: "";
+    position: absolute;
+    top: calc(1.75rem - 1px);
+    left: 0;
+    right: 0;
+    border-top: 2px dashed #4e4a3e;
+    pointer-events: none;
+  }
+}
+.step-stamp {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  height: 3.5rem;
+  min-width: 3.5rem;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 0.5rem;
+  background: #f3eee2;
+  color: #0e0d0b;
+  font-family: var(--font-body);
+  font-size: 2rem;
+  font-weight: 800;
+  font-stretch: 62%;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  border: 2px solid #0e0d0b;
+  outline: 4px solid #15140f; /* clears the dashed line around the stamp */
+}
+html:not([data-simple]) .step-stamp {
+  box-shadow: 4px 4px 0 0 #ff5aa8;
+  transform: rotate(-3deg);
+}
+html:not([data-simple]) .step-ticket:nth-child(2) .step-stamp {
+  transform: rotate(2deg);
+}
+html:not([data-simple]) .step-ticket:nth-child(3) .step-stamp {
+  transform: rotate(-1.5deg);
+}
+html[data-simple] .step-stamp {
+  font-stretch: 100%;
+  font-size: 1.5rem;
 }

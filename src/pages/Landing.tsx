@@ -165,17 +165,27 @@ export default function Landing() {
           <SectionHead label="Community / 01" title="A home for Suno musicians." />
           <p className="mt-5 text-fg-soft">Share what you make, follow the people whose songs you love and talk shop in the forum.</p>
         </div>
-        <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {COMMUNITY.map((c) => (
-            <li key={c.title} className="card card-hover flex flex-col p-6">
-              <span className="stamp">
-                <c.icon className="h-5 w-5" strokeWidth={2} aria-hidden />
-              </span>
-              <h3 className="mt-5 text-xl font-bold">{c.title}</h3>
-              <p className="mt-2 text-sm text-fg-muted">{c.body}</p>
-              <Link to={c.to} className="mt-auto inline-flex min-h-[44px] items-center gap-1.5 pt-4 text-sm font-semibold text-accent-text hover:underline">
-                {c.cta} <ArrowRight className="h-4 w-4" aria-hidden />
-              </Link>
+        {/* Four flyers on paper stock: taped up, a stamp for the icon, and a perforated tear-off tab that is the link. */}
+        <ul className="mt-12 grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+          {COMMUNITY.map((c, i) => (
+            <li key={c.title} className="stock-card flex flex-col" data-tilt={i % 2 ? "right" : "left"}>
+              <div className="relative flex flex-1 flex-col px-5 pb-5 pt-7">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="stamp stamp-ink">
+                    <c.icon className="h-5 w-5" strokeWidth={2} aria-hidden />
+                  </span>
+                  <span className="font-mono text-label font-semibold text-ink-600" aria-hidden>
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                </div>
+                <h3 className="stock-title mt-5">{c.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-ink-600">{c.body}</p>
+              </div>
+              <div className="flyer-tabs">
+                <Link to={c.to} className="flyer-tab">
+                  {c.cta} <ArrowRight className="h-4 w-4" aria-hidden />
+                </Link>
+              </div>
             </li>
           ))}
         </ul>
@@ -185,13 +195,14 @@ export default function Landing() {
       <section className="border-y border-ink-600 bg-ink-900">
         <div className="container-onus py-20">
           <SectionHead label="Song requests / 02" title="Three steps from idea to a song you can share." className="max-w-2xl" />
-          <ol className="mt-10 grid gap-4 md:grid-cols-3">
+          {/* Numbered stamps on a run of tickets joined by a dashed line, like a printed running order. */}
+          <ol className="step-run mt-14 grid gap-x-5 gap-y-12 md:grid-cols-3">
             {STEPS.map((s, i) => (
-              <li key={s.title} className="card p-6">
-                <span className="boxnum h-8 min-w-8 text-base" aria-hidden>
+              <li key={s.title} className="step-ticket relative">
+                <span className="step-stamp" aria-hidden>
                   {String(i + 1).padStart(2, "0")}
                 </span>
-                <h3 className="mt-5 text-xl font-bold">{s.title}</h3>
+                <h3 className="mt-4 text-xl font-bold">{s.title}</h3>
                 <p className="mt-2 text-sm text-fg-muted">{s.body}</p>
               </li>
             ))}
@@ -215,10 +226,11 @@ export default function Landing() {
             </div>
           ) : (
             <EmptyState
-              icon={<Music2 className="h-5 w-5" aria-hidden />}
+              variant="flyer"
+              headingLevel={3}
               title="No open requests yet"
               body="Be the first. Describe the song you want and creators will pitch to make it."
-              action={<ButtonLink to="/requests/new">Request a song</ButtonLink>}
+              tabs={[{ label: "Request a song", to: user ? "/requests/new" : "/auth?mode=signup&next=%2Frequests%2Fnew" }]}
             />
           )}
         </div>
@@ -262,10 +274,12 @@ export default function Landing() {
               </div>
             ) : (
               <EmptyState
-                icon={<Users className="h-5 w-5" aria-hidden />}
+                variant="flyer"
+                headingLevel={3}
+                className="lg:pt-2"
                 title="No open collabs yet"
                 body="Need a voice, a verse or cover art? Post the first one."
-                action={<ButtonLink to="/collabs/new" variant="secondary">Start a collab</ButtonLink>}
+                tabs={[{ label: "Start a collab", to: user ? "/collabs/new" : "/auth?mode=signup&next=%2Fcollabs%2Fnew" }]}
               />
             )}
           </div>

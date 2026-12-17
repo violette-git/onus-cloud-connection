@@ -395,10 +395,10 @@ function Footer() {
           <p>ONUS is an independent community for Suno creators and is not affiliated with Suno.</p>
           <p className="font-mono">© {new Date().getFullYear()} ONUS</p>
         </div>
-        {/* Giant outlined wordmark, clipped by the bottom edge. Decoration only. */}
-        <p aria-hidden className="footer-mark display -mb-[0.3em] mt-6 select-none text-center text-display-xl leading-none">
-          ONUS
-        </p>
+        {/* Giant outlined wordmark, cut cleanly through the middle by the bottom edge (the top half shows). Decoration only. */}
+        <div aria-hidden className="footer-mark-crop mt-6 select-none">
+          <p className="footer-mark display text-center">ONUS</p>
+        </div>
       </div>
     </footer>
   );
@@ -427,8 +427,28 @@ export function Layout() {
   const location = useLocation();
   useDismissableTips();
   useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [location.pathname]);
+    if (!location.hash) {
+      window.scrollTo(0, 0);
+      return;
+    }
+    // A link to a section (/help#words): pages load lazily, so on a fresh load the section is not in the
+    // page yet when the browser looks for it. Keep looking for about two seconds, then jump to it.
+    let id = location.hash.slice(1);
+    try {
+      id = decodeURIComponent(id);
+    } catch {
+      /* keep the raw hash */
+    }
+    let frame = 0;
+    let tries = 0;
+    const find = () => {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ block: "start" });
+      else if (++tries < 120) frame = requestAnimationFrame(find);
+    };
+    find();
+    return () => cancelAnimationFrame(frame);
+  }, [location.pathname, location.hash]);
   return (
     <div className="flex min-h-screen flex-col">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-sm focus:bg-accent focus:px-3 focus:py-2 focus:font-semibold focus:text-accent-fg">

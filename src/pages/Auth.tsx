@@ -10,8 +10,16 @@ import { LogoLockup } from "../components/Logo";
 import { FormError, PasswordField, TextField, focusFirstInvalid } from "../components/Field";
 import { Segmented } from "../components/Filters";
 import { Button } from "../components/ui";
+import { useTitle } from "../hooks/useDocumentTitle";
 
 type Mode = "signin" | "signup" | "link" | "forgot";
+
+const TAB_TITLES: Record<Mode, string> = {
+  signin: "Sign in",
+  signup: "Create an account",
+  link: "Sign in with a link",
+  forgot: "Reset your password",
+};
 
 function safeNext(value: string | null): string {
   // Only allow same-site paths.
@@ -26,6 +34,8 @@ export default function AuthPage() {
   const initial = params.get("mode");
   const [mode, setMode] = useState<Mode>(initial === "signup" || initial === "link" || initial === "forgot" ? initial : "signin");
   const next = safeNext(params.get("next"));
+  // Set by the page itself, so a redirect here from a signed-in page (Settings, Inbox) never keeps that page's tab title.
+  useTitle(TAB_TITLES[mode]);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
