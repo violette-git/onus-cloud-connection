@@ -10,13 +10,13 @@ export function DisplaySettings() {
         checked={prefs.reduceMotion}
         onChange={(v) => update({ reduceMotion: v })}
         label="Reduce motion"
-        description="Stops sliding panels, fades and cards that lift when you point at them."
+        description="Stops sliding panels, fades, the scrolling ticker and buttons that move when you press them."
       />
       <Toggle
         checked={prefs.simple}
         onChange={(v) => update({ simple: v })}
         label="Simpler look"
-        description="Removes background glows and the logo echo, underlines every link and adds a little space between words."
+        description="Removes the paper grain, the color echo on headlines and the rotated flyers, uses plain sentence-case headings, underlines every link and adds a little space between words."
       />
       <Toggle
         checked={prefs.largeText}
