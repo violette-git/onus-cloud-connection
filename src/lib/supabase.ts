@@ -24,4 +24,8 @@ export const supabase = createClient(url, key, {
     detectSessionInUrl: true,
   },
   global: { fetch: fetchWithTimeout },
+  // supabase-js retries a failed read 3 times with backoff (1s, 2s, 4s). The server-render check
+  // (scripts/ssr-check.mjs, loaded through Vite with import.meta.env.SSR) blocks the network on purpose,
+  // so there every read would wait 7 seconds before failing. Turn the retries off only there.
+  db: { retry: !import.meta.env.SSR },
 });
