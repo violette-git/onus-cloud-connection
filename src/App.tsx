@@ -34,6 +34,16 @@ const Forum = lazy(() => import("./pages/Forum"));
 const ForumNew = lazy(() => import("./pages/ForumNew"));
 const ForumTopic = lazy(() => import("./pages/ForumTopic"));
 const Notifications = lazy(() => import("./pages/Notifications"));
+/* ideas-c (Take Lineup, Happy Accident Vault, Prompt Detective): lazy pages */
+const Play = lazy(() => import("./pages/Play"));
+const LineupsBoard = lazy(() => import("./pages/LineupsBoard"));
+const LineupNew = lazy(() => import("./pages/LineupNew"));
+const LineupDetail = lazy(() => import("./pages/LineupDetail"));
+const Vault = lazy(() => import("./pages/Vault"));
+const DetectiveBoard = lazy(() => import("./pages/DetectiveBoard"));
+const DetectiveNew = lazy(() => import("./pages/DetectiveNew"));
+const DetectiveDetail = lazy(() => import("./pages/DetectiveDetail"));
+/* end ideas-c */
 
 /** Signed out: the landing page. Signed in: the home feed. */
 function IndexRoute() {
@@ -103,6 +113,30 @@ export function App() {
             }
           />
           <Route path="collabs/:id" element={<CollabDetail />} />
+          {/* ideas-c routes: Take Lineup, Happy Accident Vault, Prompt Detective */}
+          <Route path="play" element={<Play />} />
+          <Route path="lineups" element={<LineupsBoard />} />
+          <Route
+            path="lineups/new"
+            element={
+              <RequireAuth>
+                <LineupNew />
+              </RequireAuth>
+            }
+          />
+          <Route path="lineups/:id" element={<LineupDetail />} />
+          <Route path="vault" element={<Vault />} />
+          <Route path="detective" element={<DetectiveBoard />} />
+          <Route
+            path="detective/new"
+            element={
+              <RequireAuth>
+                <DetectiveNew />
+              </RequireAuth>
+            }
+          />
+          <Route path="detective/:id" element={<DetectiveDetail />} />
+          {/* end ideas-c routes */}
           <Route path="u/:handle" element={<ProfilePage />} />
           <Route path="u/:handle/followers" element={<FollowList mode="followers" />} />
           <Route path="u/:handle/following" element={<FollowList mode="following" />} />

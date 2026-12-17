@@ -19,6 +19,9 @@ const NAV_SIGNED_OUT: NavItem[] = [
   { to: "/requests", label: "Requests" },
   { to: "/collabs", label: "Collabs" },
   { to: "/forum", label: "Forum" },
+  /* ideas-c nav: one entry for Take Lineups, Prompt Detective and the Happy Accident Vault */
+  { to: "/play", label: "Play" },
+  /* end ideas-c nav */
 ];
 const NAV_SIGNED_IN: NavItem[] = [{ to: "/", label: "Home", end: true }, ...NAV_SIGNED_OUT];
 

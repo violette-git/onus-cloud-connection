@@ -28,6 +28,16 @@ const TITLES: Array<[RegExp, string]> = [
   [/^\/terms$/, "Terms · ONUS"],
   [/^\/privacy$/, "Privacy · ONUS"],
   [/^\/help$/, "Help · ONUS"],
+  /* ideas-c titles */
+  [/^\/play$/, "Play · ONUS"],
+  [/^\/lineups\/new$/, "Start a lineup · ONUS"],
+  [/^\/lineups\/[^/]+$/, "Take Lineup · ONUS"],
+  [/^\/lineups$/, "Take Lineups · ONUS"],
+  [/^\/vault$/, "Happy Accident Vault · ONUS"],
+  [/^\/detective\/new$/, "Open a case · ONUS"],
+  [/^\/detective\/[^/]+$/, "Prompt Detective case · ONUS"],
+  [/^\/detective$/, "Prompt Detective · ONUS"],
+  /* end ideas-c titles */
 ];
 
 /** Default title per route; pages with real content can refine it with useTitle. */
