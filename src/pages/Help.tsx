@@ -54,6 +54,14 @@ const WORDS: Array<[string, ReactNode]> = [
     "Weather takes",
     "Other takes of one song, each tied to a moment like morning, late night, rain or the first cold day. The song page cues the take that fits your clock. Press Match my weather to fit your weather too; your place stays on your device. The creator sets them up on their own song page.",
   ],
+  [
+    "Late Night Radio",
+    <>
+      One ONUS station that everyone hears at the same moment, wherever they are. Creators send in their own songs as the audio file they downloaded from Suno, and the host,
+      Vesper, says a line between songs. Press Tune in to listen. <Link to="/radio" className="link">Open the radio</Link>
+    </>,
+  ],
+  ["Host voice", "On the radio, your device reads the host's lines out loud in its own built-in voice. Turn it off to just read them on screen."],
   ["Me too", "A button on a happy accident. Press it if you heard the same surprise. The vault shows the ones with the most me too votes first."],
   ["Case", "A Prompt Detective game: a song whose style prompt is hidden. Players guess the style tags and get one point for each real tag they match."],
   ["Reveal", "The moment a case ends. Guessing stops, and everyone can see the real prompt and the top detectives."],

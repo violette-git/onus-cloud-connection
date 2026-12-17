@@ -1,4 +1,4 @@
-import { ListMusic, Search, Sparkles } from "lucide-react";
+import { ListMusic, Radio, Search, Sparkles } from "lucide-react";
 import { HubCard, PageHeader } from "../components/Cards";
 
 /** Entry point for the listening games, so the main menu stays short. */
@@ -7,6 +7,13 @@ export default function Play() {
     <div className="container-onus py-12 sm:py-16">
       <PageHeader eyebrow="Play" title="Listen, vote and guess" description="Small ways to take part, even if you don't make songs yourself. Pick one to start." />
       <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <HubCard
+          to="/radio"
+          icon={<Radio className="h-5 w-5" aria-hidden />}
+          title="Late Night Radio"
+          body="One station for everyone, with a host between songs. Tune in and hear the same song, at the same second, as everyone else on ONUS."
+          cta="Tune in"
+        />
         <HubCard
           to="/lineups"
           icon={<ListMusic className="h-5 w-5" aria-hidden />}

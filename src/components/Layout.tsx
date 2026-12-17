@@ -15,6 +15,8 @@ interface NavItem {
   to: string;
   label: string;
   end?: boolean;
+  /** Shown in the Menu drawer only. The wide header row is full (about 1030px of 1072px signed in), so these stay out of it. */
+  drawerOnly?: boolean;
 }
 const NAV_SIGNED_OUT: NavItem[] = [
   { to: "/explore", label: "Explore" },
@@ -25,6 +27,8 @@ const NAV_SIGNED_OUT: NavItem[] = [
   /* ideas-c nav: one entry for Take Lineups, Prompt Detective and the Happy Accident Vault */
   { to: "/play", label: "Play" },
   /* end ideas-c nav */
+  /* Late Night Radio: in the Menu drawer; on wide screens it is reached from Play and the footer. */
+  { to: "/radio", label: "Radio", drawerOnly: true },
 ];
 const NAV_SIGNED_IN: NavItem[] = [{ to: "/", label: "Home", end: true }, ...NAV_SIGNED_OUT];
 
@@ -255,7 +259,7 @@ function Navbar() {
           </Link>
           {/* The full row needs about 1000px, so it shows from 1280px; narrower screens use the Menu. With Larger text it tightens up to fit (see index.css). */}
           <nav aria-label="Main" className="nav-wide hidden items-center gap-0.5 xl:flex">
-            {(user ? NAV_SIGNED_IN : NAV_SIGNED_OUT).map((n) => (
+            {(user ? NAV_SIGNED_IN : NAV_SIGNED_OUT).filter((n) => !n.drawerOnly).map((n) => (
               <NavLink key={n.to} to={n.to} end={n.end} className={linkClass}>
                 {n.label}
               </NavLink>
@@ -373,6 +377,7 @@ function Footer() {
               <Link to="/explore" className={FOOTER_LINK}>Explore</Link>
               <Link to="/forum" className={FOOTER_LINK}>Forum</Link>
               <Link to="/play" className={FOOTER_LINK}>Play: listen, vote and guess</Link>
+              <Link to="/radio" className={FOOTER_LINK}>Late Night Radio</Link>
               <Link to="/songs/new" className={FOOTER_LINK}>Add a song</Link>
             </div>
             <div className="flex flex-col">

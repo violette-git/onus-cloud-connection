@@ -1,22 +1,25 @@
 /**
  * ONUS Pages advanced-mode worker (_worker.js): link previews.
  *
- * _routes.json sends only /songs/*, /u/*, /requests/*, /collabs/* and /og/* here; every other
+ * _routes.json sends only /songs/*, /u/*, /requests/*, /collabs/*, /og/* and /radio/* here; every other
  * path is served as a static asset without running this code.
  *
  * - Page routes: serve index.html with the item's og: and twitter: tags in the head.
  * - /og/<kind>/<key>.png: a 1200 x 630 card drawn from the item's public row, cached at the edge.
  * - Anything unknown, private, missing or failing falls back to the default card, never an error page.
+ * - /radio/status, /radio/upload, /radio/audio/<key>, /radio/remove: Late Night Radio (src/radio/routes.ts).
+ *   They need the R2 binding RADIO; without it they answer 503 and nothing else changes.
  */
 import { renderCard } from "./card";
 import type { Item, Target } from "./meta";
 import { DEFAULT_IMAGE_PATH, KIND_LABEL, defaultMeta, injectMeta, itemMeta, matchImage, matchPage, restPath, toItem } from "./meta";
 import { deflateWithStream } from "./raster";
+import { handleRadio, isRadioApi, type RadioEnv } from "../radio/routes";
 
 declare const __SUPABASE_URL__: string;
 declare const __SUPABASE_KEY__: string;
 
-interface Env {
+interface Env extends RadioEnv {
   ASSETS: { fetch(input: Request | string, init?: RequestInit): Promise<Response> };
 }
 interface ExecutionContext {
@@ -158,8 +161,18 @@ async function image(request: Request, env: Env, ctx: ExecutionContext, t: Targe
 
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
-    if (request.method !== "GET" && request.method !== "HEAD") return env.ASSETS.fetch(request);
     const { pathname } = new URL(request.url);
+    if (isRadioApi(pathname)) {
+      try {
+        return await handleRadio(request, env, ctx, { supabaseUrl: __SUPABASE_URL__, supabaseKey: __SUPABASE_KEY__ });
+      } catch {
+        return new Response(JSON.stringify({ error: "The radio hit a snag. Try again in a minute." }), {
+          status: 500,
+          headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+        });
+      }
+    }
+    if (request.method !== "GET" && request.method !== "HEAD") return env.ASSETS.fetch(request);
     try {
       const img = matchImage(pathname);
       if (img) return await image(request, env, ctx, img);
@@ -171,7 +184,7 @@ export default {
     const res = await env.ASSETS.fetch(request);
     // Deeper app routes under a preview prefix (like /songs/<id>/family) are client routes.
     // The asset server normally falls back to index.html; make sure they never 404 here.
-    if (res.status === 404 && /^\/(songs|u|requests|collabs)\//.test(pathname)) {
+    if (res.status === 404 && (/^\/(songs|u|requests|collabs|radio)\//.test(pathname) || pathname === "/radio")) {
       return env.ASSETS.fetch(new URL("/", request.url).toString());
     }
     return res;

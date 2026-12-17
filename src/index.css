@@ -413,6 +413,47 @@
   }
 }
 
+/* ---------- Late Night Radio (src/pages/Radio.tsx) ---------- */
+@layer components {
+  /* The host's line, pasted up like a caption on the wall: ink on paper (16.78:1). */
+  .radio-caption {
+    @apply relative max-w-4xl bg-paper px-6 py-5 text-accent-fg sm:px-8 sm:py-6;
+    box-shadow: 6px 6px 0 0 #0e0d0b, 6px 6px 0 1.5px #4e4a3e;
+  }
+  html:not([data-simple]) .radio-caption {
+    transform: rotate(-0.6deg);
+  }
+  html[data-simple] .radio-caption {
+    box-shadow: none;
+  }
+  .radio-caption-line {
+    @apply font-display text-accent-fg;
+    font-weight: 800;
+    font-stretch: 75%;
+    font-size: clamp(1.5rem, 1.1rem + 1.8vw, 2.5rem);
+    line-height: 1.05;
+    overflow-wrap: anywhere;
+  }
+  html[data-simple] .radio-caption-line {
+    font-stretch: 100%;
+  }
+  html[data-text="large"] .radio-caption-line {
+    font-stretch: 87.5%;
+  }
+  .radio-volume {
+    accent-color: #d7ff3f;
+    min-height: 44px;
+    cursor: pointer;
+  }
+  .radio-volume:focus-visible {
+    outline: 2px solid #d7ff3f;
+    outline-offset: 4px;
+  }
+  .radio-progress {
+    accent-color: #d7ff3f;
+  }
+}
+
 /* ---------- Display choices (src/lib/displayPrefs.ts) ---------- */
 
 @media (prefers-reduced-motion: reduce) {

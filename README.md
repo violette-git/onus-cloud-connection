@@ -33,6 +33,7 @@ ONUS uses only official Suno surfaces: links to suno.com pages and the official 
 | `/u/:handle`, `/u/:handle/followers`, `/u/:handle/following` | Profiles and follow lists (`?tab=` picks a profile tab) |
 | `/inbox`, `/inbox/:handle` | Messages (signed in) |
 | `/settings` | Profile, accent, links, pinned song, followed genres, account |
+| `/radio` | Late Night Radio: one shared stream of creator-sent songs with a host, Vesper |
 | `/auth`, `/reset`, `/terms`, `/privacy` | Sign in, password reset, legal |
 
 ## Brand
@@ -99,10 +100,20 @@ Renders every route through Vite's SSR loader in three passes: signed in with th
 
 Shared links to songs, profiles, requests and collabs show their own card (title, description and a 1200 x 630 Pirate Signal image) on Instagram, X, iMessage, Discord, Slack and the rest. Every other page shows the site card, `public/og-default.png`.
 
-- `npm run build:pages` builds the site, then `scripts/build-worker.mjs` adds `dist/_worker.js` (a Pages advanced-mode worker, one file, no WASM) and `dist/_routes.json` (only `/songs/*`, `/u/*`, `/requests/*`, `/collabs/*` and `/og/*` run it).
+- `npm run build:pages` builds the site, then `scripts/build-worker.mjs` adds `dist/_worker.js` (a Pages advanced-mode worker, one file, no WASM) and `dist/_routes.json` (only `/songs/*`, `/u/*`, `/requests/*`, `/collabs/*`, `/og/*` and `/radio/*` run it).
 - The worker reads the public row with the publishable key (RLS decides what it can see), rewrites the `<!--og:start-->` block in `index.html`, and draws `/og/<kind>/<id>.png` with its own small rasterizer (`src/og/`). Missing, hidden or failing items get the site card.
 - `_worker.js` and `_routes.json` are not static assets: a direct upload sends them as their own form parts. See DEPLOY-NOTES in `design/link-previews.md` in the project files.
 - `npm run test:og` tests the head rewriting, escaping and the worker end to end, and writes sample cards. `npm run og:default` redraws the site card. `python3 -I scripts/og-fonts.py` regenerates the glyph outlines in `src/og/fonts.gen.ts` (needs `fonttools` and `brotli`).
+
+### Late Night Radio
+
+Creators send an audio file (mp3 or m4a, up to 20 MB, 30 s to 10 min) for one of their own ONUS songs. Everyone who tunes in hears the same second of the same song: the schedule lives in Postgres (`radio_now()`, migration `20261217210000_onus_radio.sql`) and the page corrects for its clock.
+
+- Worker routes (same `_worker.js`): `GET /radio/status`, `POST /radio/upload`, `POST /radio/remove`, `GET|HEAD /radio/audio/<key>` (Range requests, long cache).
+- Needs at deploy: an R2 bucket `onus-radio` bound to the Pages project as `RADIO` (production and preview), and a Pages secret `RADIO_UPLOAD_SECRET` (32+ random characters). Put the same value in the database once: `insert into radio_private.settings (key, value) values ('upload_secret', '<same value>');`
+- Without the binding the routes answer 503 and `/radio` shows the station off the air; the rest of the site is unaffected. Without the secret the radio plays but uploads stay off.
+- Moderation: 3 reports hide a track until someone sets `status` back to `active` (or `removed`) in SQL.
+- `npm run test:radio` tests the worker routes; `npm run test:radio-db` runs the migration and its schedule tests on a throwaway local Postgres 16.
 
 ## Supabase schema summary
 

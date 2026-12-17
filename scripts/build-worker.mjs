@@ -4,7 +4,7 @@
 //
 // Writes, next to the static site in dist/:
 //   dist/_worker.js    advanced-mode Pages worker, one ES module, no WASM, no imports
-//   dist/_routes.json  only the link preview routes run the worker; everything else stays static
+//   dist/_routes.json  only the link preview and radio routes run the worker; everything else stays static
 //
 // Neither file may be uploaded as a static asset: see DEPLOY-NOTES in
 // /mnt/project-files/onus/design/link-previews.md (and the README section "Link previews").
@@ -40,8 +40,8 @@ if (!existsSync(join(dist, "og-default.png"))) throw new Error("dist/og-default.
 
 export const ROUTES = {
   version: 1,
-  description: "ONUS link previews: only these paths run _worker.js",
-  include: ["/songs/*", "/u/*", "/requests/*", "/collabs/*", "/og/*"],
+  description: "ONUS link previews and Late Night Radio: only these paths run _worker.js",
+  include: ["/songs/*", "/u/*", "/requests/*", "/collabs/*", "/og/*", "/radio/*"],
   exclude: [],
 };
 

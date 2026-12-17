@@ -349,7 +349,7 @@ await test("dist/_worker.js (when built) is one module with a fetch handler", as
   void h;
   const routes = JSON.parse(readFileSync(join(root, "dist/_routes.json"), "utf8"));
   assert.equal(routes.version, 1);
-  assert.deepEqual(routes.include, ["/songs/*", "/u/*", "/requests/*", "/collabs/*", "/og/*"]);
+  assert.deepEqual(routes.include, ["/songs/*", "/u/*", "/requests/*", "/collabs/*", "/og/*", "/radio/*"]);
 });
 
 /* ------------------------------------------------------------------ */

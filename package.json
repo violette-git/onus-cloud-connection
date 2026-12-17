@@ -15,7 +15,9 @@
     "build:worker": "node scripts/build-worker.mjs",
     "build:pages": "npm run build && npm run build:worker",
     "og:default": "node scripts/og-test.mjs --default-only",
-    "test:og": "node scripts/og-test.mjs"
+    "test:og": "node scripts/og-test.mjs",
+    "test:radio": "node scripts/radio-test.mjs",
+    "test:radio-db": "bash scripts/radio-db-test.sh"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.1",

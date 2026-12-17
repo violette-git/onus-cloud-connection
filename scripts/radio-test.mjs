@@ -1,0 +1,489 @@
+// Late Night Radio worker checks: file sniffing and length, the upload route (with a fake Supabase and
+// a fake R2 bucket), Range requests on the audio route, removal, and the station with no R2 binding.
+//
+//   npm run test:radio
+//
+// Everything here is local: no network, no real bucket. All data is labeled demo data.
+import assert from "node:assert/strict";
+import { createHmac } from "node:crypto";
+import { mkdirSync, existsSync, readFileSync } from "node:fs";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { dirname, join } from "node:path";
+import { build } from "rolldown";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const tmp = join(root, "node_modules", ".cache", "radio-test");
+mkdirSync(tmp, { recursive: true });
+const SUPA = "https://demo-project.supabase.co";
+const KEY = "sb_publishable_demo";
+const SECRET = "demo-secret-demo-secret-demo-secret-0123";
+
+async function bundle(input, name, define = {}) {
+  const file = join(tmp, `${name}-${Date.now()}.mjs`);
+  await build({ input: join(root, input), platform: "node", logLevel: "warn", transform: { define }, output: { file, format: "esm" } });
+  return import(pathToFileURL(file).href);
+}
+
+let passed = 0;
+const failures = [];
+async function test(name, fn) {
+  try {
+    await fn();
+    passed++;
+  } catch (e) {
+    failures.push(`${name}: ${e?.stack ?? e}`);
+  }
+}
+
+/* ------------------------------------------------------------------ fixtures */
+
+/** An MPEG-1 layer III, 128 kbps, 44.1 kHz stereo file of `frames` frames; `xing` adds an Info header with the count. */
+function mp3({ frames, xing = true, id3 = true, junk = 0 }) {
+  const frameLen = (pad) => Math.floor((144 * 128000) / 44100) + pad; // 417 or 418
+  const parts = [];
+  if (id3) {
+    const tag = new Uint8Array(10 + 100);
+    tag.set([0x49, 0x44, 0x33, 4, 0, 0, 0, 0, 0, 100]);
+    parts.push(tag);
+  }
+  if (junk) parts.push(new Uint8Array(junk));
+  for (let i = 0; i < frames; i++) {
+    const pad = i % 3 === 0 ? 0 : 1;
+    const f = new Uint8Array(frameLen(pad));
+    f.set([0xff, 0xfb, 0x90 | (pad << 1), 0x00]);
+    if (i === 0 && xing) {
+      f.set([0x49, 0x6e, 0x66, 0x6f], 4 + 32); // "Info"
+      f.set([0, 0, 0, 1], 4 + 32 + 4);
+      const n = frames;
+      f.set([(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255], 4 + 32 + 8);
+    }
+    parts.push(f);
+  }
+  return concat(parts);
+}
+
+function concat(parts) {
+  const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+  let at = 0;
+  for (const p of parts) {
+    out.set(p, at);
+    at += p.length;
+  }
+  return out;
+}
+function box(type, ...children) {
+  const body = concat(children);
+  const out = new Uint8Array(8 + body.length);
+  new DataView(out.buffer).setUint32(0, out.length);
+  out.set([...type].map((c) => c.charCodeAt(0)), 4);
+  out.set(body, 8);
+  return out;
+}
+function bytes(...xs) {
+  return new Uint8Array(xs.flat());
+}
+const u32 = (n) => [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255];
+const str = (s) => [...s].map((c) => c.charCodeAt(0));
+/** An M4A: ftyp, moov with mvhd (timescale 1000) and one track with the given handler, then mdat padding. */
+function m4a({ ms, handler = "soun", brand = "M4A ", pad = 20000 }) {
+  const ftyp = box("ftyp", bytes(str(brand), u32(0), str("isom")));
+  const mvhd = box("mvhd", bytes([0, 0, 0, 0], u32(0), u32(0), u32(1000), u32(ms), new Array(80).fill(0)));
+  const hdlr = box("hdlr", bytes(u32(0), u32(0), str(handler), new Array(12).fill(0)));
+  const moov = box("moov", mvhd, box("trak", box("mdia", hdlr)));
+  return concat([ftyp, moov, box("mdat", new Uint8Array(pad))]);
+}
+
+const audio = await bundle("src/radio/audio.ts", "audio");
+const routes = await bundle("src/radio/routes.ts", "routes");
+const workerMod = await bundle("src/og/worker.ts", "worker", { __SUPABASE_URL__: JSON.stringify(SUPA), __SUPABASE_KEY__: JSON.stringify(KEY) });
+const worker = workerMod.default;
+
+/* ------------------------------------------------------------------ sniffing */
+
+await test("sniff: mp3 with ID3 and an Info frame count is exact", () => {
+  const f = mp3({ frames: 2297 }); // 2297 * 1152 / 44100 = 60.003 s
+  const info = audio.sniffAudio(f);
+  assert.equal(info.type, "audio/mpeg");
+  assert.equal(info.ext, "mp3");
+  assert.equal(info.exact, true);
+  assert.equal(info.durationMs, Math.round((2297 * 1152 * 1000) / 44100));
+});
+await test("sniff: constant-bitrate mp3 without a frame count is an estimate", () => {
+  const f = mp3({ frames: 2297, xing: false, id3: false });
+  const info = audio.sniffAudio(f);
+  assert.equal(info.exact, false);
+  assert.ok(Math.abs(info.durationMs - 60003) < 300, String(info.durationMs));
+  assert.equal(audio.settleDuration(info, 60500), 60500, "browser measure near the estimate wins");
+  assert.equal(audio.settleDuration(info, 200000), null, "browser measure far from the estimate is refused");
+  assert.equal(audio.settleDuration({ ...info, durationMs: null }, 61000), 61000);
+});
+await test("sniff: m4a reads its length from mvhd; video and unknown brands are refused", () => {
+  const info = audio.sniffAudio(m4a({ ms: 95000 }));
+  assert.deepEqual([info.type, info.ext, info.durationMs, info.exact], ["audio/mp4", "m4a", 95000, true]);
+  assert.equal(audio.sniffAudio(m4a({ ms: 95000, handler: "vide" })), null);
+  assert.equal(audio.sniffAudio(m4a({ ms: 95000, brand: "qt  " })), null);
+  assert.equal(audio.settleDuration(info, 1), 95000, "the file's own length beats the browser's");
+});
+await test("sniff: other files are refused whatever they are called", () => {
+  const png = new Uint8Array(20000);
+  png.set([137, 80, 78, 71, 13, 10, 26, 10]);
+  assert.equal(audio.sniffAudio(png), null);
+  assert.equal(audio.sniffAudio(new TextEncoder().encode("ID3 not really".repeat(2000))), null);
+  const lone = new Uint8Array(20000);
+  lone.set([0xff, 0xfb, 0x90, 0x00]); // one frame header followed by zeros is not enough
+  assert.equal(audio.sniffAudio(lone), null);
+});
+await test("parseRange", () => {
+  assert.equal(routes.parseRange(null), null);
+  assert.deepEqual(routes.parseRange("bytes=0-99"), { start: 0, end: 99 });
+  assert.deepEqual(routes.parseRange("bytes=100-"), { start: 100 });
+  assert.deepEqual(routes.parseRange("bytes=-500"), { suffix: 500 });
+  assert.equal(routes.parseRange("bytes=9-3"), "bad");
+  assert.equal(routes.parseRange("bytes=-"), "bad");
+  assert.equal(routes.parseRange("bytes=0-1,5-9"), null, "multiple ranges get the whole file");
+  assert.equal(routes.parseRange("items=0-1"), null);
+});
+
+/* ------------------------------------------------------------------ harness */
+
+class FakeBucket {
+  constructor() {
+    this.objects = new Map();
+    this.ops = [];
+  }
+  async put(key, value, options) {
+    this.ops.push(["put", key]);
+    const data = new Uint8Array(value);
+    this.objects.set(key, { data, contentType: options?.httpMetadata?.contentType, custom: options?.customMetadata });
+  }
+  meta(key, o) {
+    return { key, size: o.data.length, httpEtag: `"etag-${key.slice(6, 14)}"`, httpMetadata: { contentType: o.contentType } };
+  }
+  async head(key) {
+    const o = this.objects.get(key);
+    return o ? this.meta(key, o) : null;
+  }
+  async get(key, options) {
+    this.ops.push(["get", key, options?.range ?? null]);
+    const o = this.objects.get(key);
+    if (!o) return null;
+    let slice = o.data;
+    const r = options?.range;
+    if (r) {
+      if ("suffix" in r) slice = o.data.slice(Math.max(0, o.data.length - r.suffix));
+      else {
+        if (r.offset >= o.data.length) throw new RangeError("range not satisfiable");
+        slice = o.data.slice(r.offset, r.length === undefined ? undefined : r.offset + r.length);
+      }
+    }
+    return { ...this.meta(key, o), body: new Blob([slice]).stream() };
+  }
+  async delete(key) {
+    this.ops.push(["delete", key]);
+    this.objects.delete(key);
+  }
+}
+
+const ME = "00000000-0000-4000-8000-000000000001";
+const OTHER = "00000000-0000-4000-8000-000000000002";
+const MY_SONG = "00000000-0000-4000-8000-000000000701";
+const THEIR_SONG = "00000000-0000-4000-8000-000000000702";
+const TOKEN = "demo.jwt.token-for-local-checks-only";
+
+/** Fake Supabase: auth, songs, the radio RPCs (checking the ticket like the database does) and track status. */
+function harness({ bucket = new FakeBucket(), secret = SECRET, allowance = 5, addFails = null, status = {}, supabaseDown = false } = {}) {
+  const calls = [];
+  const added = [];
+  const store = new Map();
+  globalThis.caches = { default: { match: async (k) => store.get(String(k))?.clone(), put: async (k, r) => void store.set(String(k), r) } };
+  globalThis.fetch = async (input, init = {}) => {
+    const u = new URL(String(input));
+    const headers = new Headers(init.headers);
+    calls.push({ path: u.pathname + u.search, auth: headers.get("authorization"), apikey: headers.get("apikey") });
+    if (supabaseDown) return new Response("down", { status: 503 });
+    const ok = (data, s = 200) => new Response(JSON.stringify(data), { status: s, headers: { "content-type": "application/json" } });
+    assert.equal(headers.get("apikey"), KEY);
+    if (u.pathname === "/auth/v1/user") return headers.get("authorization") === `Bearer ${TOKEN}` ? ok({ id: ME }) : ok({ msg: "bad jwt" }, 401);
+    if (u.pathname === "/rest/v1/songs") {
+      const id = u.searchParams.get("id").replace("eq.", "");
+      const rows = { [MY_SONG]: { id: MY_SONG, owner_id: ME }, [THEIR_SONG]: { id: THEIR_SONG, owner_id: OTHER } };
+      return ok(rows[id] ? [rows[id]] : []);
+    }
+    if (u.pathname === "/rest/v1/radio_tracks") {
+      const key = u.searchParams.get("r2_key").replace("eq.", "");
+      assert.equal(headers.get("authorization"), null, "status lookups use the publishable key only");
+      const s = status[key] ?? "active";
+      return ok(s === "gone" || s === "hidden" ? [] : [{ status: s }]);
+    }
+    if (u.pathname === "/rest/v1/rpc/radio_upload_allowance") return ok(allowance);
+    if (u.pathname === "/rest/v1/rpc/radio_add_track") {
+      const a = JSON.parse(init.body);
+      const expect = createHmac("sha256", secret)
+        .update(["v1", ME, a.p_song, a.p_key, a.p_content_type, a.p_bytes, a.p_duration_ms, a.p_expires].join("|"))
+        .digest("hex");
+      if (a.p_ticket !== expect) return ok({ message: "This upload could not be checked. Try again" }, 400);
+      if (addFails) return ok({ message: addFails }, 400);
+      added.push(a);
+      return ok({ id: "00000000-0000-4000-8000-000000009001", song_id: a.p_song, r2_key: a.p_key, duration_ms: a.p_duration_ms, status: "active" });
+    }
+    if (u.pathname === "/rest/v1/rpc/radio_remove_track") {
+      const a = JSON.parse(init.body);
+      return a.p_track === "00000000-0000-4000-8000-000000009001" ? ok("radio/" + "a".repeat(32) + ".mp3") : ok({ message: "Only the person who sent a song can take it off the radio" }, 400);
+    }
+    throw new Error(`unexpected fetch ${u}`);
+  };
+  const env = {
+    RADIO: bucket,
+    RADIO_UPLOAD_SECRET: secret,
+    ASSETS: {
+      fetch: async (input) => {
+        const u = new URL(typeof input === "string" ? input : input.url);
+        if (u.pathname === "/" || u.pathname === "/index.html") return new Response("<!doctype html><title>ONUS</title>", { headers: { "content-type": "text/html" } });
+        return new Response("nope", { status: 404 });
+      },
+    },
+  };
+  const waits = [];
+  const ctx = { waitUntil: (p) => waits.push(p) };
+  const run = async (path, init = {}) => {
+    const res = await worker.fetch(new Request(`https://onus.example${path}`, init), env, ctx);
+    await Promise.all(waits.splice(0));
+    return res;
+  };
+  const send = (file, { song = MY_SONG, ms = 60000, rights = "1", token = TOKEN, type = "audio/mpeg" } = {}) =>
+    run(`/radio/upload?song=${song}&duration_ms=${ms}&rights=${rights}`, {
+      method: "POST",
+      headers: { authorization: token ? `Bearer ${token}` : "", "content-type": type },
+      body: file,
+    });
+  return { run, send, calls, added, bucket, env };
+}
+
+/* ------------------------------------------------------------------ upload */
+
+await test("upload: an mp3 of your own song is stored under a random key and added with a valid ticket", async () => {
+  const h = harness();
+  const res = await h.send(mp3({ frames: 2297 }), { ms: 59000 });
+  assert.equal(res.status, 201, await res.clone().text());
+  const body = await res.json();
+  assert.equal(body.duration_ms, Math.round((2297 * 1152 * 1000) / 44100), "the file's own length is stored, not the browser's");
+  assert.equal(h.added.length, 1);
+  const key = h.added[0].p_key;
+  assert.match(key, /^radio\/[0-9a-f]{32}\.mp3$/);
+  assert.ok(h.bucket.objects.has(key));
+  assert.equal(h.bucket.objects.get(key).contentType, "audio/mpeg");
+  assert.equal(h.added[0].p_rights, true);
+  // the user's own token was used for the song check and the RPCs
+  assert.ok(h.calls.filter((c) => c.path.startsWith("/rest/v1/")).every((c) => c.auth === `Bearer ${TOKEN}`));
+  const again = await h.send(mp3({ frames: 2297 }));
+  assert.notEqual(h.added[1].p_key, key, "every upload gets a new key");
+  assert.equal(again.status, 201);
+});
+await test("upload: m4a is accepted whatever the browser called it", async () => {
+  const h = harness();
+  const res = await h.send(m4a({ ms: 125000 }), { type: "application/octet-stream", ms: 0 });
+  assert.equal(res.status, 201, await res.clone().text());
+  assert.match(h.added[0].p_key, /\.m4a$/);
+  assert.equal(h.added[0].p_content_type, "audio/mp4");
+  assert.equal(h.added[0].p_duration_ms, 125000);
+});
+await test("upload: refusals store nothing", async () => {
+  const cases = [
+    [{}, { token: null }, 401, /Sign in/],
+    [{}, { token: "x".repeat(40) }, 401, /Sign in again/],
+    [{}, { rights: "0" }, 400, /yours to share/],
+    [{}, { song: "not-a-song" }, 400, /Pick one/],
+    [{}, { song: THEIR_SONG }, 403, /your own ONUS songs/],
+    [{}, { song: "00000000-0000-4000-8000-000000000799" }, 404, /not found/],
+    [{ allowance: 0 }, {}, 429, /5 songs a day/],
+  ];
+  for (const [opts, sendOpts, status, re] of cases) {
+    const h = harness(opts);
+    const res = await h.send(mp3({ frames: 2297 }), sendOpts);
+    assert.equal(res.status, status, JSON.stringify(sendOpts));
+    assert.match((await res.json()).error, re);
+    assert.equal(h.bucket.objects.size, 0);
+  }
+});
+await test("upload: wrong type, too short, too long, too big", async () => {
+  const png = new Uint8Array(30000);
+  png.set([137, 80, 78, 71]);
+  let h = harness();
+  let res = await h.send(png, { type: "audio/mpeg" });
+  assert.equal(res.status, 415);
+  res = await h.send(mp3({ frames: 1000 })); // 26 s
+  assert.equal(res.status, 422);
+  assert.match((await res.json()).error, /at least 30 seconds/);
+  res = await h.send(m4a({ ms: 601000 }));
+  assert.equal(res.status, 422);
+  assert.match((await res.json()).error, /up to 10 minutes/);
+  res = await h.send(new Uint8Array(100));
+  assert.equal(res.status, 400);
+  const big = new Uint8Array(20 * 1024 * 1024 + 1);
+  res = await h.send(big);
+  assert.equal(res.status, 413);
+  // no content-length (a stream): the cap still holds while reading
+  const stream = new Blob([big]).stream();
+  res = await h.run(`/radio/upload?song=${MY_SONG}&duration_ms=60000&rights=1`, { method: "POST", headers: { authorization: `Bearer ${TOKEN}` }, body: stream, duplex: "half" });
+  assert.equal(res.status, 413);
+  assert.equal(h.bucket.objects.size, 0);
+  assert.equal(h.added.length, 0);
+});
+await test("upload: when the database refuses, the stored file is deleted and its words are passed on", async () => {
+  const h = harness({ addFails: "This song is already on the radio" });
+  const res = await h.send(mp3({ frames: 2297 }));
+  assert.equal(res.status, 409);
+  assert.equal((await res.json()).error, "This song is already on the radio.");
+  assert.equal(h.bucket.objects.size, 0);
+  assert.deepEqual(h.bucket.ops.map((o) => o[0]), ["put", "delete"]);
+});
+await test("upload: a worker secret that differs from the database's is refused", async () => {
+  const h = harness();
+  h.env.RADIO_UPLOAD_SECRET = "another-secret-another-secret-another-1";
+  const res = await h.send(mp3({ frames: 2297 }));
+  assert.equal(res.status, 409);
+  assert.match((await res.json()).error, /could not be checked/);
+  assert.equal(h.bucket.objects.size, 0);
+});
+
+/* ------------------------------------------------------------------ audio */
+
+async function stored() {
+  const h = harness();
+  const file = mp3({ frames: 2297 });
+  await h.send(file);
+  const key = h.added[0].p_key;
+  return { h, file, key, path: `/radio/audio/${key.slice(6)}` };
+}
+
+await test("audio: whole file, long cache, right type", async () => {
+  const { h, file, path } = await stored();
+  const res = await h.run(path);
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get("content-type"), "audio/mpeg");
+  assert.equal(res.headers.get("accept-ranges"), "bytes");
+  assert.equal(res.headers.get("content-length"), String(file.length));
+  assert.match(res.headers.get("cache-control"), /max-age=31536000/);
+  assert.deepEqual(new Uint8Array(await res.arrayBuffer()), file);
+});
+await test("audio: ranges (start-end, open, suffix), 416 and HEAD", async () => {
+  const { h, file, path } = await stored();
+  let res = await h.run(path, { headers: { range: "bytes=100-199" } });
+  assert.equal(res.status, 206);
+  assert.equal(res.headers.get("content-range"), `bytes 100-199/${file.length}`);
+  assert.equal(res.headers.get("content-length"), "100");
+  assert.deepEqual(new Uint8Array(await res.arrayBuffer()), file.slice(100, 200));
+  res = await h.run(path, { headers: { range: `bytes=${file.length - 10}-` } });
+  assert.equal(res.status, 206);
+  assert.equal(res.headers.get("content-range"), `bytes ${file.length - 10}-${file.length - 1}/${file.length}`);
+  assert.equal((await res.arrayBuffer()).byteLength, 10);
+  res = await h.run(path, { headers: { range: "bytes=-50" } });
+  assert.equal(res.status, 206);
+  assert.deepEqual(new Uint8Array(await res.arrayBuffer()), file.slice(-50));
+  res = await h.run(path, { headers: { range: `bytes=0-${file.length + 5000}` } });
+  assert.equal(res.status, 206, "an end past the file is clamped");
+  assert.equal(res.headers.get("content-range"), `bytes 0-${file.length - 1}/${file.length}`);
+  res = await h.run(path, { headers: { range: `bytes=${file.length + 1}-` } });
+  assert.equal(res.status, 416);
+  assert.equal(res.headers.get("content-range"), `bytes */${file.length}`);
+  res = await h.run(path, { headers: { range: "bytes=9-3" } });
+  assert.equal(res.status, 416);
+  res = await h.run(path, { method: "HEAD" });
+  assert.equal(res.status, 200);
+  assert.equal(res.body, null);
+  assert.equal(res.headers.get("content-length"), String(file.length));
+  const etag = res.headers.get("etag");
+  res = await h.run(path, { headers: { "if-none-match": etag } });
+  assert.equal(res.status, 304);
+});
+await test("audio: hidden, removed or unknown tracks are not served; bad keys are 404", async () => {
+  const { h, path, key } = await stored();
+  for (const s of ["hidden", "gone"]) {
+    const h2 = harness({ bucket: h.bucket, status: { [key]: s } });
+    const res = await h2.run(path);
+    assert.equal(res.status, 404, s);
+  }
+  for (const p of ["/radio/audio/../../secret", "/radio/audio/ABC.mp3", `/radio/audio/${"a".repeat(32)}.wav`]) {
+    const res = await h.run(p);
+    assert.equal(res.status, 404, p);
+  }
+  const res = await h.run(`/radio/audio/${"b".repeat(32)}.mp3`);
+  assert.equal(res.status, 404, "missing object");
+});
+await test("audio: the playable check is cached at the edge", async () => {
+  const { h, path } = await stored();
+  await h.run(path, { headers: { range: "bytes=0-9" } });
+  const before = h.calls.filter((c) => c.path.startsWith("/rest/v1/radio_tracks")).length;
+  await h.run(path, { headers: { range: "bytes=10-19" } });
+  await h.run(path, { headers: { range: "bytes=20-29" } });
+  assert.equal(h.calls.filter((c) => c.path.startsWith("/rest/v1/radio_tracks")).length, before);
+});
+
+/* ------------------------------------------------------------------ remove, status, off air */
+
+await test("remove: the uploader's removal deletes the file; others are refused", async () => {
+  const bucket = new FakeBucket();
+  const key = "radio/" + "a".repeat(32) + ".mp3";
+  bucket.objects.set(key, { data: new Uint8Array(10), contentType: "audio/mpeg" });
+  const h = harness({ bucket });
+  let res = await h.run("/radio/remove", { method: "POST", headers: { authorization: `Bearer ${TOKEN}`, "content-type": "application/json" }, body: JSON.stringify({ track_id: "00000000-0000-4000-8000-000000009001" }) });
+  assert.equal(res.status, 200);
+  assert.equal(bucket.objects.has(key), false);
+  res = await h.run("/radio/remove", { method: "POST", headers: { authorization: `Bearer ${TOKEN}`, "content-type": "application/json" }, body: JSON.stringify({ track_id: "00000000-0000-4000-8000-000000009002" }) });
+  assert.equal(res.status, 403);
+  res = await h.run("/radio/remove", { method: "POST", body: "{}" });
+  assert.equal(res.status, 400);
+});
+await test("no RADIO binding: radio routes answer 503, the rest of the site is untouched", async () => {
+  const h = harness();
+  delete h.env.RADIO;
+  for (const [path, init] of [
+    ["/radio/status", {}],
+    [`/radio/audio/${"a".repeat(32)}.mp3`, {}],
+    ["/radio/upload?song=" + MY_SONG, { method: "POST", body: "x" }],
+    ["/radio/remove", { method: "POST", body: "{}" }],
+  ]) {
+    const res = await h.run(path, init);
+    assert.equal(res.status, 503, path);
+    const body = await res.json();
+    assert.match(body.error, /off the air/);
+  }
+  const status = await (await h.run("/radio/status")).json();
+  assert.equal(status.on, false);
+  // the page itself still loads (app shell), and nothing called Supabase
+  const page = await h.run("/radio");
+  assert.equal(page.status, 200);
+  assert.match(await page.text(), /<title>ONUS<\/title>/);
+  const sub = await h.run("/radio/anything-else");
+  assert.equal(sub.status, 200);
+  assert.equal(h.calls.length, 0);
+});
+await test("status: on with uploads; uploads off without the secret", async () => {
+  const h = harness();
+  let body = await (await h.run("/radio/status")).json();
+  assert.deepEqual(body, { on: true, uploads: true });
+  delete h.env.RADIO_UPLOAD_SECRET;
+  body = await (await h.run("/radio/status")).json();
+  assert.deepEqual(body, { on: true, uploads: false });
+  const res = await h.send(mp3({ frames: 2297 }));
+  assert.equal(res.status, 503);
+  assert.match((await res.json()).error, /not switched on/);
+});
+await test("wrong methods", async () => {
+  const h = harness();
+  assert.equal((await h.run("/radio/upload")).status, 405);
+  assert.equal((await h.run("/radio/status", { method: "POST" })).status, 405);
+  assert.equal((await h.run(`/radio/audio/${"a".repeat(32)}.mp3`, { method: "DELETE" })).status, 405);
+});
+await test("dist/_routes.json (when built) runs the worker for /radio/*", async () => {
+  const f = join(root, "dist/_routes.json");
+  if (!existsSync(f)) return;
+  const r = JSON.parse(readFileSync(f, "utf8"));
+  assert.ok(r.include.includes("/radio/*"));
+});
+
+console.log(`radio worker checks: ${passed} passed, ${failures.length} failed`);
+if (failures.length) {
+  for (const f of failures) console.error(`\nFAIL ${f}`);
+  process.exit(1);
+}

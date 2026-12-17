@@ -233,6 +233,38 @@ const weatherTakes = [
 }));
 /* end weather takes fixtures */
 
+/* Late Night Radio fixtures: the schedule is built at call time, so the current song is always on air */
+const radioTrack = (n, songId, title, handle, ms) => ({
+  id: uuid(2200 + n), song_id: songId, title, handle, audio_key: `radio/${String(n).repeat(32).slice(0, 32)}.mp3`, content_type: "audio/mpeg", duration_ms: ms, first_upload: n === 3,
+});
+const RADIO_TRACKS = [
+  radioTrack(1, uuid(702), "Demo song: Night Bus Home", P2.handle, 184000),
+  radioTrack(2, uuid(701), "Demo song: Porch Light", ME.handle, 151000),
+  radioTrack(3, uuid(703), "Demo song: Paper Boats", P2.handle, 203000),
+];
+function radioNow() {
+  const t = Date.now();
+  const items = [];
+  let at = t - 61000 - 7000;
+  let id = 2301;
+  const lines = [
+    "Settle in. This is Demo song: Night Bus Home, from @demo_creator.",
+    "That was Demo song: Night Bus Home from @demo_creator. Now, Demo song: Porch Light by @demo_you.",
+    "First time on the air for @demo_creator. This is Demo song: Paper Boats. Welcome to the station.",
+  ];
+  RADIO_TRACKS.forEach((tr, i) => {
+    items.push({ id: id++, kind: "host", starts_ms: at, ends_ms: at + 7000, line: lines[i], track: tr });
+    at += 7000;
+    items.push({ id: id++, kind: "song", starts_ms: at, ends_ms: at + tr.duration_ms, line: lines[i], track: tr });
+    at += tr.duration_ms;
+  });
+  return { server_now_ms: t, on_air: true, track_count: RADIO_TRACKS.length, host: { name: "Vesper" }, items: items.filter((x) => x.ends_ms > t) };
+}
+const radioTracksMine = [
+  { id: uuid(2202), song_id: uuid(701), uploader_id: ME.id, status: "active", duration_ms: 151000, created_at: iso(90), song: { id: uuid(701), title: "Demo song: Porch Light" } },
+];
+/* end Late Night Radio fixtures */
+
 export const tables = {
   profiles,
   song_requests: requests.map((r) => ({ ...r, requester: mini(byId(r.requester_id)), creator: mini(byId(r.creator_id)) })),
@@ -278,6 +310,8 @@ export const tables = {
   detective_scores: caseScores,
   /* end ideas-c tables */
   song_weather_takes: weatherTakes,
+  radio_tracks: radioTracksMine,
+  radio_reports: [],
   ...GIFTS.tables,
 };
 
@@ -288,6 +322,7 @@ const rpcs = {
   ],
   ...IDEAS_B.rpcs,
   ...GIFTS.rpcs,
+  radio_now: () => radioNow(),
   /* ideas-c: the demo ballot is always lineup 1601's takes, lettered A and B */
   lineup_ballot: () =>
     lineupTakes
@@ -469,6 +504,14 @@ export const MOCK_ROUTES = [
   ["song-weather-owner-empty", `/songs/${uuid(701)}`, "Set up weather takes"],
   ["help-weather-takes", "/help", "Weather takes"],
   /* end weather takes routes */
+  /* Late Night Radio routes */
+  ["radio", "/radio", "Demo song: Night Bus Home"],
+  ["radio-up-next", "/radio", "Demo song: Paper Boats"],
+  ["radio-host-caption", "/radio", "On the mic: Vesper"],
+  ["radio-my-tracks", "/radio", "Your songs on the radio"],
+  ["play-radio", "/play", "Late Night Radio"],
+  ["help-radio", "/help", "Host voice"],
+  /* end Late Night Radio routes */
   ...GIFTS.mockRoutes,
 ];
 
@@ -516,5 +559,6 @@ export const LIVE_ROUTES = [
   ["detective-new", "/detective/new"],
   ["detective-detail", `/detective/${missing}`],
   /* end ideas-c routes */
+  ["radio", "/radio"],
   ...GIFTS.liveRoutes,
 ];

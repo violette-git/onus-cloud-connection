@@ -25,6 +25,11 @@ const realFetch = globalThis.fetch;
 let mode = "mock";
 globalThis.fetch = async (input, init = {}) => {
   const url = typeof input === "string" ? input : input.url;
+  // Late Night Radio asks the Pages worker whether the transmitter is on (a relative URL in the browser).
+  if (url.startsWith("/radio/")) {
+    if (mode !== "mock") throw new TypeError("fetch failed");
+    return new Response(JSON.stringify({ on: true, uploads: true }), { headers: { "content-type": "application/json" } });
+  }
   if (!url.includes("supabase.co")) return realFetch(input, init);
   if (mode !== "mock") throw new TypeError("fetch failed");
   const headers = new Headers(init.headers ?? (typeof input === "string" ? undefined : input.headers));
