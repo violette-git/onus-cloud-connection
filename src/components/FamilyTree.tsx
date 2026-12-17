@@ -112,7 +112,7 @@ function NodeCard({ songId, sunoUrl, songs }: { songId: string | null; sunoUrl: 
   }
   return (
     <div className="flex items-center gap-3">
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent-text">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center border-[1.5px] border-line text-fg-soft">
         <Music2 className="h-4 w-4" aria-hidden />
       </span>
       <div className="min-w-0">

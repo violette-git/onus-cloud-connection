@@ -100,7 +100,9 @@ export default function Forum() {
               icon={<MessagesSquare className="h-5 w-5" aria-hidden />}
               title={category === "all" ? "No topics yet" : `No ${FORUM_LABEL[category]} topics yet`}
               body="Start the first conversation."
-              action={<ButtonLink to={newLink}>New topic</ButtonLink>}
+              variant="flyer"
+              kicker="Dead air"
+              tabs={[{ label: "Start the first topic", to: newLink }]}
             />
           ) : (
             <>

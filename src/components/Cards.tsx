@@ -132,7 +132,7 @@ export function PageHeader({ eyebrow, title, description, actions }: { eyebrow?:
 export function HubCard({ to, icon, title, body, cta }: { to: string; icon: ReactNode; title: string; body: string; cta: string }) {
   return (
     <li className="card flex flex-col p-5 sm:p-6">
-      <span className="mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-accent-soft text-accent-text">{icon}</span>
+      <span className="mb-4 flex h-10 w-10 items-center justify-center border-[1.5px] border-line text-fg-soft">{icon}</span>
       <h2 className="text-lg font-[750]">{title}</h2>
       <p className="mt-1.5 flex-1 text-sm text-fg-muted">{body}</p>
       <Link to={to} className="link mt-4 inline-flex min-h-[28px] items-center text-sm font-medium">

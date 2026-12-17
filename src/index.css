@@ -497,3 +497,41 @@ html[data-text="large"][data-simple] .display,
 html[data-text="large"][data-simple] .flyer-title {
   font-stretch: 100%;
 }
+
+/* Footer wordmark: transparent letters with a hairline outline. */
+.footer-mark {
+  color: transparent;
+  -webkit-text-stroke: 1px #4e4a3e;
+  font-size: clamp(6rem, 2rem + 18vw, 16rem);
+  letter-spacing: 0.02em;
+}
+html[data-simple] .footer-mark {
+  display: none;
+}
+
+/* Larger text makes the full header row too wide at 1280px, so the Menu takes over until 1536px. */
+@media (min-width: 1280px) and (max-width: 1535.98px) {
+  html[data-text="large"] .nav-wide {
+    display: none;
+  }
+  html[data-text="large"] .nav-menu {
+    display: inline-flex;
+  }
+  html[data-text="large"] .nav-menu-drawer {
+    display: block;
+  }
+}
+html[data-text="large"] header nav a,
+html[data-text="large"] .nav-menu {
+  font-stretch: 100%;
+}
+
+/* fg-subtle drops under 4.5:1 on tinted panels (acid soft is 4.09), so it lifts to fg-muted there. */
+[class*="bg-accent-soft"] .text-fg-subtle,
+[class*="bg-flare-soft"] .text-fg-subtle,
+[class*="bg-accent/"] .text-fg-subtle,
+[class*="bg-danger/"] .text-fg-subtle,
+[class*="bg-warn/"] .text-fg-subtle,
+[class*="bg-success/"] .text-fg-subtle {
+  color: #b3ab99;
+}

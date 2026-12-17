@@ -73,7 +73,9 @@ export default function DetectiveBoard() {
             icon={<Search className="h-5 w-5" aria-hidden />}
             title={status === "open" ? "No open cases right now" : "No cases revealed yet"}
             body={status === "open" ? "Open a case with one of your songs. Others guess your style tags until the reveal." : "When a case reaches its reveal time, the answer and the scores show up here."}
-            action={status === "open" ? <ButtonLink to="/detective/new">Open a case</ButtonLink> : null}
+            variant="flyer"
+            kicker={status === "open" ? "No cases on file" : "Case files sealed"}
+            tabs={status === "open" ? [{ label: "Open a case", to: "/detective/new" }] : undefined}
           />
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

@@ -46,11 +46,9 @@ function NoSongs() {
       icon={<Music2 className="h-5 w-5" aria-hidden />}
       title="No songs on ONUS yet"
       body="Musicians add their Suno songs here so people can listen, like and comment. Be the first."
-      action={
-        <ButtonLink to="/songs/new">
-          <Plus className="h-4 w-4" aria-hidden /> Add a song
-        </ButtonLink>
-      }
+      variant="flyer"
+      kicker="Dead air"
+      tabs={[{ label: "Post the first song", to: "/songs/new", icon: <Plus className="h-4 w-4" aria-hidden /> }]}
     />
   );
 }
@@ -172,6 +170,9 @@ function MusiciansTab() {
             icon={<Users className="h-5 w-5" aria-hidden />}
             title={filtered ? "No one matches that" : "No musicians yet"}
             body={filtered ? "Try another name or genre." : "When people join ONUS they show up here."}
+            variant="flyer"
+            kicker={filtered ? "No signal" : "Empty room"}
+            tabs={filtered ? undefined : [{ label: "Set up your profile", to: "/settings" }]}
           />
         ) : (
           <>
@@ -235,7 +236,7 @@ function GenreDetail({ genre }: { genre: string }) {
     <div className="space-y-10">
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-card border border-ink-600 bg-ink-850 px-5 py-4">
         <div className="flex items-center gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent-soft text-accent-text">
+          <span className="flex h-10 w-10 items-center justify-center border-[1.5px] border-line text-fg-soft">
             <Hash className="h-5 w-5" aria-hidden />
           </span>
           <h2 className="normal-case text-xl font-[750]">{genre}</h2>

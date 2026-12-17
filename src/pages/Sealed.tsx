@@ -110,7 +110,7 @@ function LockedPage({ view, onDone }: { view: SealView; onDone: () => void }) {
   return (
     <Shell>
       <div className="card p-6 text-center sm:p-10">
-        <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-accent-soft text-accent-text">
+        <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-flare-soft text-flare-text">
           <Lock className="h-5 w-5" aria-hidden />
         </span>
         <p className="mt-5 text-sm text-fg-muted">
@@ -281,7 +281,7 @@ function Unwrap({ token, first }: { token: string; first: SealView }) {
     return (
       <Shell>
         <div className="card p-6 text-center sm:p-10">
-          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-accent-soft text-accent-text">
+          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-flare-soft text-flare-text">
             <Gift className="h-5 w-5" aria-hidden />
           </span>
           <h1 className="normal-case mt-5 text-2xl font-extrabold sm:text-3xl">A song for {view.recipient_name}</h1>

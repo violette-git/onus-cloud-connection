@@ -42,7 +42,7 @@ export default function ResetPage() {
   return (
     <div className="container-onus py-12 sm:py-20">
       <div className="card mx-auto max-w-md p-6 sm:p-8">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-accent-soft text-accent-text">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center border-[1.5px] border-line text-fg-soft">
           <KeyRound className="h-6 w-6" aria-hidden />
         </div>
         {!user ? (

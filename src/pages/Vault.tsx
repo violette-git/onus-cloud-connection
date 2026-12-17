@@ -8,7 +8,7 @@ import { PageHeader } from "../components/Cards";
 import { ChipRow } from "../components/Filters";
 import { EmptyState, ErrorState, SkeletonCards } from "../components/States";
 import { Breadcrumbs } from "../components/Breadcrumbs";
-import { Badge, Button, ButtonLink, Chip } from "../components/ui";
+import { Badge, Chip } from "../components/ui";
 import { ACCIDENT_LABEL } from "../components/ideasC/common";
 import { MeTooButton } from "../components/ideasC/HappyAccidents";
 
@@ -56,15 +56,9 @@ export default function Vault() {
             icon={<Sparkles className="h-5 w-5" aria-hidden />}
             title={kind ? "None of this kind yet" : "The vault is empty"}
             body="Open any song, listen, and press Mark a moment when something surprising happens. It shows up here."
-            action={
-              kind ? (
-                <Button variant="secondary" onClick={() => setKind(null)}>
-                  Show all kinds
-                </Button>
-              ) : (
-                <ButtonLink to="/explore">Find a song</ButtonLink>
-              )
-            }
+            variant="flyer"
+            kicker="Accidents welcome"
+            tabs={kind ? [{ label: "Show all kinds", onClick: () => setKind(null) }] : [{ label: "Find a song", to: "/explore" }]}
           />
         ) : (
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

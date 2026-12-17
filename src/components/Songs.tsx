@@ -117,7 +117,7 @@ export function SongMiniLink({ song, rank, likes }: { song: Song; rank?: number;
       {typeof rank === "number" ? (
         <span className="w-5 shrink-0 text-center font-display text-sm font-semibold tabular-nums text-fg-subtle">{rank}</span>
       ) : (
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-accent-soft text-accent-text">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center border-[1.5px] border-line text-fg-soft">
           <Music2 className="h-4 w-4" aria-hidden />
         </span>
       )}

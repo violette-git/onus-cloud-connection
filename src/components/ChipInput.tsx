@@ -121,7 +121,7 @@ export function ChipInput({
             onClick={addDraft}
             disabled={!draft.trim()}
             className={cx(
-              "inline-flex h-10 items-center gap-1 rounded-lg border border-ink-500 bg-ink-800 px-3 text-sm text-fg-soft transition-colors hover:bg-ink-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring disabled:opacity-50",
+              "inline-flex h-10 items-center gap-1 rounded border-[1.5px] border-line px-3 font-display text-sm font-semibold uppercase tracking-[0.04em] stretch-87 text-fg transition-colors hover:border-fg hover:bg-ink-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring disabled:opacity-50 simple:normal-case simple:tracking-normal simple:stretch-100",
             )}
           >
             <Plus className="h-4 w-4" aria-hidden /> Add

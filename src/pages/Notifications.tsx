@@ -120,7 +120,7 @@ function Row({ n, titles }: { n: AppNotification; titles: Titles | undefined }) 
       to={to}
       className={cx(
         "relative flex items-start gap-3 rounded-card border px-4 py-3.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring",
-        unread ? "border-accent/40 bg-accent-soft hover:bg-accent/20" : "border-ink-600 bg-ink-900 hover:border-ink-500 hover:bg-ink-850",
+        unread ? "border-line bg-ink-800 hover:border-fg-muted" : "border-ink-600 bg-ink-900 hover:border-line hover:bg-ink-850",
       )}
     >
       <Avatar profile={n.actor} size="md" />
@@ -134,11 +134,11 @@ function Row({ n, titles }: { n: AppNotification; titles: Titles | undefined }) 
             </>
           )}
         </p>
-        <p className="mt-0.5 text-xs text-fg-subtle">{timeAgo(n.created_at)}</p>
+        <p className="mt-0.5 font-mono text-xs text-fg-muted">{timeAgo(n.created_at)}</p>
       </div>
       {unread && (
         <>
-          <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-accent" aria-hidden />
+          <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-flare" aria-hidden />
           <span className="sr-only">Unread.</span>
         </>
       )}

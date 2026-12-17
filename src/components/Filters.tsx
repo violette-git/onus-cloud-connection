@@ -15,7 +15,7 @@ export function SearchInput({ value, onChange, placeholder }: { value: string; o
         <button
           type="button"
           onClick={() => onChange("")}
-          className="absolute right-1.5 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-fg-subtle hover:bg-ink-800 hover:text-fg"
+          className="absolute right-1.5 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-sm text-fg-muted hover:bg-ink-800 hover:text-fg"
           aria-label="Clear search"
           data-tip="Clear search"
           data-tip-align="end"
@@ -29,7 +29,7 @@ export function SearchInput({ value, onChange, placeholder }: { value: string; o
 
 export function Segmented<T extends string>({ options, value, onChange, label }: { options: Array<{ key: T; label: string }>; value: T; onChange: (v: T) => void; label: string }) {
   return (
-    <div role="radiogroup" aria-label={label} className="no-scrollbar inline-flex max-w-full overflow-x-auto overflow-y-hidden rounded-lg border border-ink-600 bg-ink-900 p-1">
+    <div role="radiogroup" aria-label={label} className="no-scrollbar inline-flex max-w-full overflow-x-auto overflow-y-hidden rounded-sm border-[1.5px] border-line bg-ink-900 p-1">
       {options.map((o) => (
         <button
           key={o.key}
@@ -38,8 +38,8 @@ export function Segmented<T extends string>({ options, value, onChange, label }:
           aria-checked={o.key === value}
           onClick={() => onChange(o.key)}
           className={cx(
-            "h-8 shrink-0 whitespace-nowrap rounded-md px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring",
-            o.key === value ? "bg-ink-600 text-fg shadow-sm ring-1 ring-inset ring-line" : "text-fg-muted hover:text-fg",
+            "h-9 shrink-0 whitespace-nowrap rounded-sm px-3 font-display text-sm font-[650] uppercase tracking-[0.04em] stretch-87 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset simple:normal-case simple:tracking-normal simple:stretch-100",
+            o.key === value ? "bg-paper text-accent-fg focus-visible:ring-accent-fg" : "text-fg-muted hover:bg-ink-800 hover:text-fg focus-visible:ring-accent-ring",
           )}
         >
           {o.label}

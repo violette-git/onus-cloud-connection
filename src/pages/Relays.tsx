@@ -81,7 +81,9 @@ export default function RelaysPage() {
             icon={<Repeat2 className="h-5 w-5" aria-hidden />}
             title={EMPTY[status].title}
             body={EMPTY[status].body}
-            action={<ButtonLink to="/relays/new">Start a relay</ButtonLink>}
+            variant="flyer"
+            kicker="Dead air"
+            tabs={[{ label: "Start a relay", to: "/relays/new" }]}
           />
         ) : (
           <>

@@ -133,7 +133,7 @@ export default function AuthPage() {
         <div className="card mt-8 p-6 sm:p-8">
           {sent ? (
             <div className="text-center">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-accent-soft text-accent-text">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center border-[1.5px] border-line text-fg-soft">
                 <MailCheck className="h-6 w-6" aria-hidden />
               </div>
               <h1 className="mt-5 text-2xl font-extrabold">{sent.title}</h1>

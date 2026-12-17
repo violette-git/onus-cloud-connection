@@ -28,14 +28,14 @@ const NAV_SIGNED_IN: NavItem[] = [{ to: "/", label: "Home", end: true }, ...NAV_
 
 function CountPill({ n, className }: { n: number; className?: string }) {
   return (
-    <span className={cx("min-w-[18px] rounded-full bg-accent px-1.5 text-center text-[11px] font-semibold leading-[18px] text-white ring-2 ring-ink-950", className)} aria-hidden>
+    <span className={cx("min-w-[20px] rounded-full bg-flare px-1.5 text-center font-mono text-xs font-semibold leading-5 text-accent-fg ring-2 ring-ink-950", className)} aria-hidden>
       {n > 9 ? "9+" : n}
     </span>
   );
 }
 
 function UnreadDot({ className }: { className?: string }) {
-  return <span className={cx("block h-2 w-2 rounded-full bg-accent ring-2 ring-ink-950", className)} aria-hidden />;
+  return <span className={cx("block h-2.5 w-2.5 rounded-full bg-flare ring-2 ring-ink-950", className)} aria-hidden />;
 }
 
 function UserMenu() {
@@ -71,13 +71,13 @@ function UserMenu() {
         aria-haspopup="menu"
         data-tip="Your account"
         data-tip-align="end"
-        className="flex items-center rounded-full p-0.5 transition-colors hover:bg-ink-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring"
+        className="flex h-11 items-center rounded-full p-0.5 transition-colors hover:bg-ink-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring"
       >
         <Avatar profile={mini} size="sm" />
         <span className="sr-only">Open account menu</span>
       </button>
       {open && (
-        <div role="menu" className="absolute right-0 top-11 z-40 w-56 moving:animate-pop-in rounded-card border border-ink-500 bg-ink-850 p-1.5 shadow-2xl">
+        <div role="menu" className="absolute right-0 top-12 z-40 w-56 rounded-card border border-line bg-ink-850 p-1.5 shadow-2xl moving:animate-pop-in">
           <div className="border-b border-ink-600 px-3 pb-2.5 pt-1.5">
             <p className="truncate text-sm font-medium text-fg">{displayName(mini)}</p>
             <p className="truncate text-xs text-fg-subtle">@{mini.handle}</p>
@@ -126,16 +126,17 @@ function MobileDrawer({ open, onClose, unread, notifications }: { open: boolean;
   }, [open, onClose]);
   if (!open) return null;
 
-  const item = "flex items-center justify-between rounded-lg px-3 py-3 text-base text-fg-soft hover:bg-ink-700 hover:text-fg";
+  const item = "flex min-h-[48px] items-center justify-between rounded px-3 py-3 font-display text-base font-semibold uppercase tracking-[0.04em] stretch-87 text-fg-soft hover:bg-ink-700 hover:text-fg simple:normal-case simple:tracking-normal simple:stretch-100";
+  const itemActive = "bg-paper text-accent-fg hover:bg-paper hover:text-accent-fg";
   return (
-    <div className="fixed inset-0 z-50 xl:hidden">
+    <div className="nav-menu-drawer fixed inset-0 z-50 xl:hidden">
       <div className="absolute inset-0 moving:animate-fade-in bg-black/70" onClick={onClose} aria-hidden />
       <nav
         aria-label="Mobile"
         className="absolute inset-y-0 right-0 flex w-[min(320px,88vw)] moving:animate-slide-in flex-col overflow-y-auto overscroll-contain border-l border-ink-600 bg-ink-900 px-4 pb-6 pt-4"
       >
         <div className="flex items-center justify-between">
-          <span className="pl-2 text-sm text-fg-subtle">Menu</span>
+          <span className="label pl-2">Menu</span>
           <button ref={closeRef} type="button" onClick={onClose} className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-2 text-sm font-medium text-fg-muted hover:bg-ink-700 hover:text-fg">
             <X className="h-5 w-5" aria-hidden /> Close
           </button>
@@ -151,31 +152,31 @@ function MobileDrawer({ open, onClose, unread, notifications }: { open: boolean;
         )}
         <div className="mt-4 flex flex-col gap-1">
           {(user ? NAV_SIGNED_IN : NAV_SIGNED_OUT).map((n) => (
-            <NavLink key={n.to} to={n.to} end={n.end} className={({ isActive }) => cx(item, isActive && "bg-ink-800 text-fg")}>
+            <NavLink key={n.to} to={n.to} end={n.end} className={({ isActive }) => cx(item, isActive && itemActive)}>
               {n.label}
             </NavLink>
           ))}
-          <NavLink to="/help" className={({ isActive }) => cx(item, isActive && "bg-ink-800 text-fg")}>
+          <NavLink to="/help" className={({ isActive }) => cx(item, isActive && itemActive)}>
             <span>Help</span>
             <CircleHelp className="h-5 w-5 text-fg-subtle" aria-hidden />
           </NavLink>
           {user && (
             <>
               <div className="my-2 border-t border-ink-600" />
-              <NavLink to="/notifications" className={({ isActive }) => cx(item, isActive && "bg-ink-800 text-fg")}>
+              <NavLink to="/notifications" className={({ isActive }) => cx(item, isActive && itemActive)}>
                 <span>Notifications</span>
-                {notifications > 0 && <span className="rounded-full bg-accent px-2 text-xs font-semibold leading-5 text-white">{notifications}</span>}
+                {notifications > 0 && <span className="rounded-full bg-flare px-2 font-mono text-xs font-semibold leading-5 text-accent-fg">{notifications}</span>}
               </NavLink>
-              <NavLink to="/inbox" className={({ isActive }) => cx(item, isActive && "bg-ink-800 text-fg")}>
+              <NavLink to="/inbox" className={({ isActive }) => cx(item, isActive && itemActive)}>
                 <span>Inbox</span>
-                {unread > 0 && <span className="rounded-full bg-accent px-2 text-xs font-semibold leading-5 text-white">{unread}</span>}
+                {unread > 0 && <span className="rounded-full bg-flare px-2 font-mono text-xs font-semibold leading-5 text-accent-fg">{unread}</span>}
               </NavLink>
               {profile && (
-                <NavLink to={`/u/${profile.handle}`} className={({ isActive }) => cx(item, isActive && "bg-ink-800 text-fg")}>
+                <NavLink to={`/u/${profile.handle}`} className={({ isActive }) => cx(item, isActive && itemActive)}>
                   Profile
                 </NavLink>
               )}
-              <NavLink to="/settings" className={({ isActive }) => cx(item, isActive && "bg-ink-800 text-fg")}>
+              <NavLink to="/settings" className={({ isActive }) => cx(item, isActive && itemActive)}>
                 Settings
               </NavLink>
             </>
@@ -234,18 +235,22 @@ function Navbar() {
   const location = useLocation();
   useEffect(() => setDrawer(false), [location.pathname]);
 
+  // NTS-style nav: condensed uppercase, and the page you are on flips to a paper block.
+  const navText = "font-display text-sm font-[650] uppercase tracking-[0.04em] stretch-87 simple:normal-case simple:tracking-normal simple:stretch-100";
   const linkClass = ({ isActive }: { isActive: boolean }) =>
-    cx("rounded-md px-3 py-2 text-sm font-medium transition-colors", isActive ? "text-fg" : "text-fg-muted hover:text-fg");
+    cx("flex h-12 items-center rounded-sm px-3 transition-colors", navText, isActive ? "bg-paper text-accent-fg" : "text-fg-soft hover:bg-ink-800 hover:text-fg");
+  const iconLinkClass = ({ isActive }: { isActive: boolean }) =>
+    cx("relative flex h-12 items-center gap-2 rounded-sm px-2.5 transition-colors", navText, isActive ? "bg-paper text-accent-fg" : "text-fg-soft hover:bg-ink-800 hover:text-fg");
 
   return (
-    <header className="sticky top-0 z-30 border-b border-ink-600/80 bg-ink-950/80 backdrop-blur-md">
+    <header className="sticky top-0 z-30 border-b border-ink-600 bg-ink-950">
       <div className="container-onus flex h-16 items-center justify-between gap-4">
-        <div className="flex items-center gap-8">
+        <div className="flex items-center gap-6">
           <Link to="/" className="rounded-md py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring" aria-label="ONUS home">
             <LogoLockup size="sm" />
           </Link>
-          {/* The full row needs about 1000px, and more with Larger text, so it shows from 1280px; narrower screens use the Menu. */}
-          <nav aria-label="Main" className="hidden items-center gap-1 xl:flex">
+          {/* The full row needs about 1000px, so it shows from 1280px (1536px with Larger text, see index.css); narrower screens use the Menu. */}
+          <nav aria-label="Main" className="nav-wide hidden items-center gap-0.5 xl:flex">
             {(user ? NAV_SIGNED_IN : NAV_SIGNED_OUT).map((n) => (
               <NavLink key={n.to} to={n.to} end={n.end} className={linkClass}>
                 {n.label}
@@ -254,13 +259,11 @@ function Navbar() {
           </nav>
         </div>
 
-        <div className="hidden items-center gap-2 xl:flex">
+        <div className="nav-wide hidden items-center gap-1 xl:flex">
           {/* Help sits in the same spot on every page, signed in or out (WCAG 3.2.6). */}
           <NavLink
             to="/help"
-            className={({ isActive }) =>
-              cx("flex items-center gap-1.5 rounded-md px-2.5 py-2 text-sm font-medium transition-colors", isActive ? "text-fg" : "text-fg-muted hover:bg-ink-800 hover:text-fg")
-            }
+            className={iconLinkClass}
           >
             <CircleHelp className="h-5 w-5" aria-hidden />
             Help
@@ -272,9 +275,7 @@ function Navbar() {
               {/* Icons carry a visible word too, so no one has to guess what a bell or a tray means. */}
               <NavLink
                 to="/notifications"
-                className={({ isActive }) =>
-                  cx("relative flex items-center gap-2 rounded-md px-2.5 py-2 text-sm font-medium transition-colors", isActive ? "text-fg" : "text-fg-muted hover:bg-ink-800 hover:text-fg")
-                }
+                className={iconLinkClass}
                 aria-label={notifCount > 0 ? `Notifications, ${notifCount} unread` : "Notifications"}
               >
                 <span className="relative">
@@ -285,9 +286,7 @@ function Navbar() {
               </NavLink>
               <NavLink
                 to="/inbox"
-                className={({ isActive }) =>
-                  cx("relative flex items-center gap-2 rounded-md px-2.5 py-2 text-sm font-medium transition-colors", isActive ? "text-fg" : "text-fg-muted hover:bg-ink-800 hover:text-fg")
-                }
+                className={iconLinkClass}
                 aria-label={unreadCount > 0 ? `Inbox, ${unreadCount} unread` : "Inbox"}
               >
                 <span className="relative">
@@ -302,7 +301,7 @@ function Navbar() {
             </>
           ) : (
             <>
-              <Link to="/auth" className="rounded-md px-3 py-2 text-sm font-medium text-fg-muted hover:text-fg">
+              <Link to="/auth" className={cx("flex h-11 items-center rounded-sm px-3 text-fg-soft hover:bg-ink-800 hover:text-fg", navText)}>
                 Sign in
               </Link>
               <ButtonLink to="/auth?mode=signup" size="sm">
@@ -316,7 +315,7 @@ function Navbar() {
           type="button"
           ref={menuRef}
           onClick={() => setDrawer(true)}
-          className="relative -mr-2 inline-flex items-center gap-2 rounded-md px-2.5 py-2 text-sm font-medium text-fg-soft hover:bg-ink-800 hover:text-fg xl:hidden"
+          className={cx("nav-menu relative -mr-2 inline-flex h-11 items-center gap-2 rounded-sm px-2.5 text-fg-soft hover:bg-ink-800 hover:text-fg xl:hidden", navText)}
           aria-expanded={drawer}
         >
           <Menu className="h-6 w-6" aria-hidden />
@@ -339,45 +338,58 @@ function Navbar() {
   );
 }
 
+const FOOTER_LINK = "flex min-h-[44px] items-center text-fg-soft underline-offset-4 hover:text-fg hover:underline sm:min-h-[32px]";
+
 function Footer() {
   return (
-    <footer className="mt-24 border-t border-ink-600">
-      <div className="container-onus py-12">
+    <footer className="mt-24 overflow-hidden">
+      {/* Broadcast strip */}
+      <div className="border-y border-ink-600 bg-ink-900">
+        <div className="container-onus flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <p className="label text-fg-soft">Song tokens only. No money, ever.</p>
+          <p className="label">Made by Suno musicians, for Suno musicians</p>
+        </div>
+      </div>
+      <div className="container-onus relative pb-0 pt-12">
         <div className="flex flex-col gap-10 md:flex-row md:items-start md:justify-between">
           <div className="flex flex-col items-start gap-4">
             <LogoLockup size="md" />
             <p className="max-w-xs text-sm text-fg-muted">A home for Suno musicians: songs, people, the forum, collabs, custom song requests and listening games.</p>
           </div>
-          <div className="grid grid-cols-2 gap-x-14 gap-y-2 text-sm sm:grid-cols-3">
-            <div className="flex flex-col gap-2">
-              <span className="mb-1 font-display text-xs font-semibold uppercase tracking-[0.16em] text-fg-subtle">Community</span>
-              <Link to="/explore" className="text-fg-muted hover:text-fg">Explore</Link>
-              <Link to="/forum" className="text-fg-muted hover:text-fg">Forum</Link>
-              <Link to="/play" className="text-fg-muted hover:text-fg">Play: listen, vote and guess</Link>
-              <Link to="/songs/new" className="text-fg-muted hover:text-fg">Add a song</Link>
+          <div className="grid grid-cols-2 gap-x-14 gap-y-1 text-sm sm:grid-cols-3">
+            <div className="flex flex-col">
+              <span className="label mb-2">Community</span>
+              <Link to="/explore" className={FOOTER_LINK}>Explore</Link>
+              <Link to="/forum" className={FOOTER_LINK}>Forum</Link>
+              <Link to="/play" className={FOOTER_LINK}>Play: listen, vote and guess</Link>
+              <Link to="/songs/new" className={FOOTER_LINK}>Add a song</Link>
             </div>
-            <div className="flex flex-col gap-2">
-              <span className="mb-1 font-display text-xs font-semibold uppercase tracking-[0.16em] text-fg-subtle">Make</span>
-              <Link to="/make" className="text-fg-muted hover:text-fg">All ways to make</Link>
-              <Link to="/requests" className="text-fg-muted hover:text-fg">Song requests</Link>
-              <Link to="/requests/new" className="text-fg-muted hover:text-fg">Request a song</Link>
-              <Link to="/collabs" className="text-fg-muted hover:text-fg">Collabs</Link>
-              <Link to="/recipes" className="text-fg-muted hover:text-fg">Prompt recipes</Link>
-              <Link to="/relays" className="text-fg-muted hover:text-fg">Prompt relays</Link>
-              <Link to="/seals" className="text-fg-muted hover:text-fg">Sealed songs</Link>
+            <div className="flex flex-col">
+              <span className="label mb-2">Make</span>
+              <Link to="/make" className={FOOTER_LINK}>All ways to make</Link>
+              <Link to="/requests" className={FOOTER_LINK}>Song requests</Link>
+              <Link to="/requests/new" className={FOOTER_LINK}>Request a song</Link>
+              <Link to="/collabs" className={FOOTER_LINK}>Collabs</Link>
+              <Link to="/recipes" className={FOOTER_LINK}>Prompt recipes</Link>
+              <Link to="/relays" className={FOOTER_LINK}>Prompt relays</Link>
+              <Link to="/seals" className={FOOTER_LINK}>Sealed songs</Link>
             </div>
-            <div className="flex flex-col gap-2">
-              <span className="mb-1 font-display text-xs font-semibold uppercase tracking-[0.16em] text-fg-subtle">About</span>
-              <Link to="/help" className="text-fg-muted hover:text-fg">Help and glossary</Link>
-              <Link to="/terms" className="text-fg-muted hover:text-fg">Terms</Link>
-              <Link to="/privacy" className="text-fg-muted hover:text-fg">Privacy</Link>
+            <div className="flex flex-col">
+              <span className="label mb-2">About</span>
+              <Link to="/help" className={FOOTER_LINK}>Help and glossary</Link>
+              <Link to="/terms" className={FOOTER_LINK}>Terms</Link>
+              <Link to="/privacy" className={FOOTER_LINK}>Privacy</Link>
             </div>
           </div>
         </div>
-        <div className="mt-10 flex flex-col gap-2 border-t border-ink-600 pt-6 text-xs text-fg-subtle sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-10 flex flex-col gap-2 border-t border-ink-600 pt-6 text-xs text-fg-muted sm:flex-row sm:items-center sm:justify-between">
           <p>ONUS is an independent community for Suno creators and is not affiliated with Suno.</p>
-          <p>© {new Date().getFullYear()} ONUS</p>
+          <p className="font-mono">© {new Date().getFullYear()} ONUS</p>
         </div>
+        {/* Giant outlined wordmark, clipped by the bottom edge. Decoration only. */}
+        <p aria-hidden className="footer-mark display -mb-[0.3em] mt-6 select-none text-center text-display-xl leading-none">
+          ONUS
+        </p>
       </div>
     </footer>
   );
@@ -410,7 +422,7 @@ export function Layout() {
   }, [location.pathname]);
   return (
     <div className="flex min-h-screen flex-col">
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-accent focus:px-3 focus:py-2 focus:text-white">
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-sm focus:bg-accent focus:px-3 focus:py-2 focus:font-semibold focus:text-accent-fg">
         Skip to content
       </a>
       <Navbar />

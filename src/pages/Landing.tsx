@@ -185,7 +185,7 @@ export default function Landing() {
         <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {COMMUNITY.map((c) => (
             <li key={c.title} className="card flex flex-col p-6">
-              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent-soft text-accent-text">
+              <span className="flex h-10 w-10 items-center justify-center border-[1.5px] border-line text-fg-soft">
                 <c.icon className="h-5 w-5" aria-hidden />
               </span>
               <h3 className="mt-5 text-lg font-semibold">{c.title}</h3>
@@ -207,7 +207,7 @@ export default function Landing() {
             {STEPS.map((s, i) => (
               <li key={s.title} className="card p-6">
                 <div className="flex items-center justify-between">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent-soft text-accent-text">
+                  <span className="flex h-10 w-10 items-center justify-center border-[1.5px] border-line text-fg-soft">
                     <s.icon className="h-5 w-5" aria-hidden />
                   </span>
                   <span className="font-display text-3xl font-semibold text-fg-subtle" aria-hidden>{i + 1}</span>

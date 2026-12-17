@@ -81,7 +81,9 @@ export default function LineupsBoard() {
                 ? "Made a few takes of the same prompt and can't choose? Start a lineup and let listeners vote."
                 : "When a creator closes a lineup, the keeper and the votes show up here."
             }
-            action={status === "open" ? <ButtonLink to="/lineups/new">Start a lineup</ButtonLink> : null}
+            variant="flyer"
+            kicker="Nothing on the wall"
+            tabs={status === "open" ? [{ label: "Start a lineup", to: "/lineups/new" }] : undefined}
           />
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

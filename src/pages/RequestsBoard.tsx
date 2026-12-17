@@ -115,20 +115,20 @@ export default function RequestsBoard() {
             icon={<Music2 className="h-5 w-5" aria-hidden />}
             title={filtered ? "Nothing matches these filters" : "No open requests yet"}
             body={filtered ? "Try another genre or status, or clear the search." : "When someone asks for a song it shows up here. Want one made? Post the first request."}
-            action={
-              filtered ? (
-                <Button
-                  variant="secondary"
-                  onClick={() => {
-                    setSearch("");
-                    setParams(new URLSearchParams(), { replace: true });
-                  }}
-                >
-                  Clear filters
-                </Button>
-              ) : (
-                <ButtonLink to="/requests/new">Request a song</ButtonLink>
-              )
+            variant="flyer"
+            kicker={filtered ? "No signal" : "Dead air"}
+            tabs={
+              filtered
+                ? [
+                    {
+                      label: "Clear filters",
+                      onClick: () => {
+                        setSearch("");
+                        setParams(new URLSearchParams(), { replace: true });
+                      },
+                    },
+                  ]
+                : [{ label: "Post the first request", to: "/requests/new" }]
             }
           />
         ) : (

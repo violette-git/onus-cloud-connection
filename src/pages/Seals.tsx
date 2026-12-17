@@ -209,7 +209,9 @@ export default function SealsPage() {
             icon={<Gift className="h-5 w-5" aria-hidden />}
             title="No sealed songs yet"
             body="Seal a song you made as a gift. Pick who it is for and, if you like, a day it opens, like a birthday. Then send them the private link."
-            action={<ButtonLink to="/seals/new">Seal a song</ButtonLink>}
+            variant="flyer"
+            kicker="Nothing sealed"
+            tabs={[{ label: "Seal a song", to: "/seals/new" }]}
           />
         ) : (
           <ul className="space-y-4">

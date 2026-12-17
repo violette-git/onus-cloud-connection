@@ -89,14 +89,12 @@ export default function CollabsBoard() {
             icon={<Users className="h-5 w-5" aria-hidden />}
             title={filtered ? "Nothing matches this filter" : "No open collabs yet"}
             body={filtered ? "Try another role, or check back soon." : "Post what your track needs and let other creators find you."}
-            action={
-              filtered ? (
-                <Button variant="secondary" onClick={() => setParams(new URLSearchParams(), { replace: true })}>
-                  Clear filters
-                </Button>
-              ) : (
-                <ButtonLink to="/collabs/new">Start a collab</ButtonLink>
-              )
+            variant="flyer"
+            kicker={filtered ? "No signal" : "Dead air"}
+            tabs={
+              filtered
+                ? [{ label: "Clear filters", onClick: () => setParams(new URLSearchParams(), { replace: true }) }]
+                : [{ label: "Start a collab", to: "/collabs/new" }]
             }
           />
         ) : (

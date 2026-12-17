@@ -43,7 +43,7 @@ export function SunoLinkCard({ url, label, className }: { url: string; label?: s
         className,
       )}
     >
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent-text">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center border-[1.5px] border-line text-fg-soft">
         <Music2 className="h-4 w-4" aria-hidden />
       </span>
       <span className="min-w-0 flex-1">

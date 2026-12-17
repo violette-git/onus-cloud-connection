@@ -103,15 +103,9 @@ export default function RecipesPage() {
                 ? "Try fewer or different words."
                 : "Share the style prompt and tags behind one of your songs. Others can try it, and their songs credit you."
             }
-            action={
-              term ? (
-                <Button variant="secondary" onClick={() => setText("")}>
-                  Clear the search
-                </Button>
-              ) : (
-                <ButtonLink to="/recipes/new">Share a recipe</ButtonLink>
-              )
-            }
+            variant="flyer"
+            kicker={term ? "No signal" : "Blank page"}
+            tabs={term ? [{ label: "Clear the search", onClick: () => setText("") }] : [{ label: "Share a recipe", to: "/recipes/new" }]}
           />
         ) : (
           <>

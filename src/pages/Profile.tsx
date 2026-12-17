@@ -106,7 +106,9 @@ function ProfileSongs({ profileId, isMe }: { profileId: string; isMe: boolean })
           icon={<Music2 className="h-5 w-5" aria-hidden />}
           title="No songs yet"
           body={isMe ? "Add a song you made on Suno so people can listen, like and comment." : undefined}
-          action={isMe ? <ButtonLink to="/songs/new">Add a song</ButtonLink> : undefined}
+          variant="flyer"
+          kicker="Dead air"
+          tabs={isMe ? [{ label: "Post your first song", to: "/songs/new" }] : undefined}
         />
       ) : (
         <SongList songs={q.data} showOwner={false} />
