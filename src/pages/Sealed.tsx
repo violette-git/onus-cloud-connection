@@ -12,6 +12,8 @@ import { FormError, TextField } from "../components/Field";
 import { EmptyState, ErrorState, PageLoading } from "../components/States";
 import { SunoMedia } from "../components/SunoEmbed";
 import { Button, Chip } from "../components/ui";
+import { Seal } from "../components/Seal";
+import { cyrb53 } from "../lib/hash";
 import { SEAL_EMOJI, SEAL_LIMITS, longDate } from "../components/Seals";
 
 /** Asks search engines to skip this page while it is open (the link is private). */
@@ -110,7 +112,8 @@ function LockedPage({ view, onDone }: { view: SealView; onDone: () => void }) {
   return (
     <Shell>
       <div className="card p-6 text-center sm:p-10">
-        <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-flare-soft text-flare-text">
+        <Seal label="Sealed" className="w-28 sm:w-32" />
+        <span className="mx-auto hidden h-12 w-12 items-center justify-center rounded-full bg-flare-soft text-flare-text simple:flex">
           <Lock className="h-5 w-5" aria-hidden />
         </span>
         <p className="mt-5 text-sm text-fg-muted">
@@ -256,11 +259,43 @@ function NextStep({ what, label, onClick }: { what: string; label: string; onCli
   );
 }
 
+/** Remembers on this device that the seal was opened, so it does not split again after a reload. Stores a hash, never the link. */
+function useSealSeen(token: string): [boolean, () => void] {
+  const key = `onus:seal-opened:${cyrb53(token).toString(36)}`;
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    try {
+      setSeen(window.localStorage.getItem(key) === "1");
+    } catch {
+      /* Private mode: it will split again next time, which is harmless. */
+    }
+  }, [key]);
+  const mark = () => {
+    setSeen(true);
+    try {
+      window.localStorage.setItem(key, "1");
+    } catch {
+      /* ignore */
+    }
+  };
+  return [seen, mark];
+}
+
+/** How long the seal takes to split before the first step rises in (the whole reveal stays under 700ms). */
+const SPLIT_MS = 420;
+
 function Unwrap({ token, first }: { token: string; first: SealView }) {
   const qc = useQueryClient();
   const reduce = useReduceMotion();
+  const [prefs] = useDisplayPrefs();
   const [stage, setStage] = useState<UiStage>(0);
   const [moved, setMoved] = useState(false);
+  const [seen, markSeen] = useSealSeen(token);
+  const [opening, setOpening] = useState(false);
+  const [justOpened, setJustOpened] = useState(false);
+  const [announce, setAnnounce] = useState("");
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
   const fetchStage = (stage === 0 ? 1 : stage) as SealStage;
   const q = useQuery({
     queryKey: sealKeys.open(token, fetchStage),
@@ -274,14 +309,37 @@ function Unwrap({ token, first }: { token: string; first: SealView }) {
     setMoved(true);
     setStage(s);
   };
-  const fade = reduce ? "" : "animate-fade-in";
+  // The first press splits the seal, then the first step rises in. Instant under reduced motion,
+  // in Simpler look, and once this device has opened it before.
+  const unseal = (s: SealStage) => {
+    if (opening) return;
+    const instant = reduce || prefs.simple || seen;
+    const finish = () => {
+      setOpening(false);
+      setJustOpened(!instant);
+      setAnnounce("Song unsealed");
+      markSeen();
+      go(s);
+    };
+    if (instant) return finish();
+    setOpening(true);
+    timer.current = window.setTimeout(finish, SPLIT_MS);
+  };
+  const fade = "moving:animate-pop-in";
+  const live = (
+    <p key="seal-live" className="sr-only" aria-live="polite">
+      {announce}
+    </p>
+  );
   const name = creatorName(view);
 
   if (stage === 0)
     return (
       <Shell>
+        {live}
         <div className="card p-6 text-center sm:p-10">
-          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-flare-soft text-flare-text">
+          <Seal open={opening || seen} label={opening || seen ? "Opened" : "Sealed"} stamp={opening} className="w-44 sm:w-56" />
+          <span className="mx-auto hidden h-12 w-12 items-center justify-center rounded-full bg-flare-soft text-flare-text simple:flex">
             <Gift className="h-5 w-5" aria-hidden />
           </span>
           <h1 className="normal-case mt-5 text-2xl font-extrabold sm:text-3xl">A song for {view.recipient_name}</h1>
@@ -290,10 +348,10 @@ function Unwrap({ token, first }: { token: string; first: SealView }) {
             It opens in three steps, one button each: first the title and a message, then one line from the song, then the song itself.
           </p>
           <div className="mt-8 flex flex-col items-center gap-3">
-            <Button size="lg" className="w-full sm:w-auto" onClick={() => go(1)}>
+            <Button size="lg" className="w-full sm:w-auto" onClick={() => unseal(1)} aria-disabled={opening || undefined}>
               Open it
             </Button>
-            <Button variant="ghost" onClick={() => go(3)}>
+            <Button variant="ghost" onClick={() => unseal(3)} aria-disabled={opening || undefined}>
               Show everything now
             </Button>
           </div>
@@ -303,6 +361,8 @@ function Unwrap({ token, first }: { token: string; first: SealView }) {
 
   return (
     <Shell>
+      {live}
+      <Seal open label="Opened" stamp={justOpened} className="mb-8 w-24 sm:w-28" />
       <h1 className="normal-case text-sm font-normal text-fg-muted">
         A song for {view.recipient_name}, from {name}
       </h1>
