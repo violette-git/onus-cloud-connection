@@ -95,7 +95,7 @@ async function main() {
       if (name === "mobile") {
         const page = await context.newPage();
         await page.goto(BASE + "/", { waitUntil: "domcontentloaded" });
-        await page.getByRole("button", { name: "Open menu" }).click();
+        await page.getByRole("button", { name: /^Menu/ }).click();
         await page.waitForTimeout(400);
         await page.screenshot({ path: join(OUT, "menu-drawer-mobile.png") });
         await page.close();
