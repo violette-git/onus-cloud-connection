@@ -101,7 +101,7 @@ export function PieceChain({ pieces }: { pieces: RelayPiece[] }) {
                 {p.user ? (
                   <>
                     <Avatar profile={p.user} size="xs" />
-                    <Link to={`/u/${p.user.handle}`} className="hover:text-fg hover:underline">
+                    <Link to={`/u/${p.user.handle}`} className="link">
                       {displayName(p.user)}
                     </Link>
                   </>

@@ -22,7 +22,7 @@ import {
   relayKeys,
   wrapUpRelay,
 } from "../lib/features/relay";
-import { SUNO_SONG_URL } from "../lib/features/shared";
+import { SUNO_SONG_LINK_ERROR, SUNO_SONG_LINK_HINT, SUNO_SONG_URL } from "../lib/features/shared";
 import { RELAY_KIND_HINT, RELAY_KIND_LABEL, RELAY_KIND_PLACEHOLDER, describePieceKinds } from "../lib/features/familyRecipeRelayWords";
 import { Avatar } from "../components/Avatar";
 import { Breadcrumbs } from "../components/Breadcrumbs";
@@ -71,7 +71,7 @@ export default function RelayDetail() {
   if (q.isError)
     return (
       <div className="container-onus py-16">
-        <Breadcrumbs trail={[{ to: "/relays", label: "Prompt relays" }]} />
+        <Breadcrumbs trail={[{ to: "/make", label: "Make" }, { to: "/relays", label: "Prompt relays" }]} />
         <ErrorState className="mt-6" error={q.error} onRetry={() => q.refetch()} />
       </div>
     );
@@ -160,11 +160,13 @@ export default function RelayDetail() {
       title: "Leave this relay?",
       description: "Your seat opens for someone else. You can join again later if there is still room.",
       confirm: "Leave relay",
+      cancel: "No, stay in",
     },
     wrap: {
       title: "Wrap up the relay now?",
       description: `No more pieces are added. ${lastPlayer ? displayName(lastPlayer.user) : "The last player"} added the last piece, so they make the song on Suno. Players still waiting do not get a turn.`,
       confirm: "Wrap up now",
+      cancel: "No, keep it going",
     },
     delete: {
       title: "Delete this relay?",
@@ -175,7 +177,7 @@ export default function RelayDetail() {
 
   return (
     <div className="container-onus py-10 sm:py-14">
-      <Breadcrumbs trail={[{ to: "/relays", label: "Prompt relays" }]} current={relay.title} />
+      <Breadcrumbs trail={[{ to: "/make", label: "Make" }, { to: "/relays", label: "Prompt relays" }]} current={relay.title} />
       <div className="mx-auto mt-6 max-w-3xl space-y-6">
         <header>
           <div className="flex flex-wrap items-center gap-3">
@@ -278,7 +280,7 @@ export default function RelayDetail() {
                       <span className="flex min-w-0 flex-1 items-center gap-2">
                         <Avatar profile={p.user} size="xs" />
                         {p.user ? (
-                          <Link to={`/u/${p.user.handle}`} className="truncate text-sm font-medium text-fg hover:underline">
+                          <Link to={`/u/${p.user.handle}`} className="truncate text-sm font-medium text-fg underline decoration-fg-subtle/40 underline-offset-4 hover:decoration-fg">
                             {displayName(p.user)}
                             {isMe ? " (you)" : ""}
                           </Link>
@@ -343,7 +345,7 @@ export default function RelayDetail() {
         description={ask ? askText[ask.type].description : ""}
         confirmLabel={ask ? askText[ask.type].confirm : ""}
         cancelLabel={ask ? askText[ask.type].cancel : undefined}
-        danger={ask?.type !== "wrap"}
+        danger
         loading={askBusy}
         error={askError}
       />
@@ -503,7 +505,7 @@ function FinishPanel({ relay, pieces, loading }: { relay: Relay; pieces: RelayPi
     e.preventDefault();
     const form = e.currentTarget;
     if (!SUNO_SONG_URL.test(url.trim())) {
-      setError("Paste the song link from Suno. It starts with https://suno.com/song/");
+      setError(url.trim() ? SUNO_SONG_LINK_ERROR : "Paste the Suno song link.");
       focusFirstInvalid(form);
       return;
     }
@@ -565,12 +567,12 @@ function FinishPanel({ relay, pieces, loading }: { relay: Relay; pieces: RelayPi
       <form onSubmit={submit} noValidate className="space-y-4 border-t border-ink-600 pt-5">
         <DraftNote draft={draft} />
         <TextField
-          label="Suno link to the song"
+          label="Suno song link"
           type="url"
           value={url}
           onChange={(e) => setUrl(e.target.value)}
           placeholder="https://suno.com/song/..."
-          hint="Use the song page link, not a short share link."
+          hint={SUNO_SONG_LINK_HINT}
           error={error}
         />
         <FormError message={serverError} />
@@ -587,7 +589,7 @@ function FinishPanel({ relay, pieces, loading }: { relay: Relay; pieces: RelayPi
 function Missing() {
   return (
     <div className="container-onus py-16">
-      <Breadcrumbs trail={[{ to: "/relays", label: "Prompt relays" }]} />
+      <Breadcrumbs trail={[{ to: "/make", label: "Make" }, { to: "/relays", label: "Prompt relays" }]} />
       <EmptyState
         className="mt-6"
         icon={<Repeat2 className="h-5 w-5" aria-hidden />}

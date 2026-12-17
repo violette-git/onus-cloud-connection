@@ -4,6 +4,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Plus, Repeat2 } from "lucide-react";
 import type { RelayStatus } from "../lib/types";
 import { listPlayersFor, listRelays, relayKeys } from "../lib/features/relay";
+import { Breadcrumbs } from "../components/Breadcrumbs";
 import { PageHeader } from "../components/Cards";
 import { Segmented } from "../components/Filters";
 import { RelayCard } from "../components/Relay";
@@ -39,16 +40,19 @@ export default function RelaysPage() {
 
   return (
     <div className="container-onus py-12 sm:py-16">
-      <PageHeader
-        eyebrow="Prompt relay"
-        title="Prompt relays"
-        description="A word game for songs. 4 to 8 players each add one piece, like a style tag or a lyric line, while seeing only the piece before theirs. The last player makes the song on Suno, then everyone sees the whole chain."
-        actions={
-          <ButtonLink to="/relays/new">
-            <Plus className="h-4 w-4" aria-hidden /> Start a relay
-          </ButtonLink>
-        }
-      />
+      <Breadcrumbs trail={[{ to: "/make", label: "Make" }]} current="Prompt relays" />
+      <div className="mt-6">
+        <PageHeader
+          eyebrow="Prompt relay"
+          title="Prompt relays"
+          description="A word game for songs. 4 to 8 players each add one piece, like a style tag or a lyric line, while seeing only the piece before theirs. The last player makes the song on Suno, then everyone sees the whole chain."
+          actions={
+            <ButtonLink to="/relays/new">
+              <Plus className="h-4 w-4" aria-hidden /> Start a relay
+            </ButtonLink>
+          }
+        />
+      </div>
       <div className="mt-10">
         <Segmented
           label="Show relays that are"

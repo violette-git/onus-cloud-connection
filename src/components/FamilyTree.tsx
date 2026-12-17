@@ -1,7 +1,7 @@
 import { useId, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowDown, Check, ExternalLink, GitBranch, Music2, X } from "lucide-react";
+import { AlertCircle, ArrowDown, Check, ExternalLink, GitBranch, Music2, X } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { supabase } from "../lib/supabase";
 import { SONG_SELECT } from "../lib/selects";
@@ -19,7 +19,7 @@ import {
   removeSongLink,
   respondToSongLink,
 } from "../lib/features/familyTree";
-import { SUNO_SONG_URL, uniqueIds } from "../lib/features/shared";
+import { SUNO_SONG_LINK_ERROR, SUNO_SONG_URL, uniqueIds } from "../lib/features/shared";
 import { LINK_KIND_HINT, LINK_KIND_LABEL, LINK_KIND_VERB, SONG_LINK_KINDS, generationName } from "../lib/features/familyRecipeRelayWords";
 import { ConfirmDialog } from "./Dialog";
 import { DraftNote, FormError, TextArea, TextField, focusFirstInvalid } from "./Field";
@@ -460,8 +460,9 @@ function RadioGroup<T extends string>({
         ))}
       </div>
       {error && (
-        <p id={`${id}-error`} className="field-error" role="alert">
-          {error}
+        <p id={`${id}-error`} className="field-error flex items-start gap-1.5" role="alert">
+          <AlertCircle className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden />
+          <span>{error}</span>
         </p>
       )}
     </fieldset>
@@ -615,8 +616,9 @@ function ContextSelect({
         {failed ? "This list could not be loaded right now." : options.length === 0 && !loading ? empty : "Only ones you took part in are listed."}
       </p>
       {error && (
-        <p id={`${id}-error`} className="field-error" role="alert">
-          {error}
+        <p id={`${id}-error`} className="field-error flex items-start gap-1.5" role="alert">
+          <AlertCircle className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden />
+          <span>{error}</span>
         </p>
       )}
     </div>
@@ -644,7 +646,7 @@ export function NameParentForm({ child, onDone, onCancel }: { child: Song; onDon
     if (v.source === "mine" && v.mySongId === child.id) next.song = "A song cannot be its own parent. Pick another one.";
     if (v.source === "onus" && !v.otherSongId) next.song = "Search for the song, then pick it from the list.";
     if (v.source === "suno" && !SUNO_SONG_URL.test(v.sunoUrl.trim()))
-      next.sunoUrl = "Paste a song link that starts with https://suno.com/song/. Short links that start with suno.com/s/ do not work here.";
+      next.sunoUrl = v.sunoUrl.trim() ? SUNO_SONG_LINK_ERROR : "Paste the Suno song link.";
     if (!v.kind) next.kind = "Pick how the songs are related.";
     if (v.kind === "answered_request" && !v.requestId) next.request = "Pick the request your song answered.";
     if (v.kind === "from_collab" && !v.collabId) next.collab = "Pick the collab your song came from.";
@@ -686,14 +688,7 @@ export function NameParentForm({ child, onDone, onCancel }: { child: Song; onDon
       <DraftNote draft={draft} />
       <RadioGroup<Source> legend="Where is the parent song?" name={`src-${child.id}`} value={v.source} onChange={(x) => set("source", x)} options={SOURCES} error={errors.source} />
       {v.source === "mine" && (
-        <div>
-          <SongPicker value={v.mySongId} onChange={(x) => set("mySongId", x)} label="Your song that came first" />
-          {errors.song && (
-            <p className="field-error" role="alert">
-              {errors.song}
-            </p>
-          )}
-        </div>
+        <SongPicker value={v.mySongId} onChange={(x) => set("mySongId", x)} label="Your song that came first" required error={errors.song} />
       )}
       {v.source === "onus" && (
         <div>
@@ -712,7 +707,7 @@ export function NameParentForm({ child, onDone, onCancel }: { child: Song; onDon
       )}
       {v.source === "suno" && (
         <TextField
-          label="Suno link to the parent song"
+          label="Suno song link of the parent song"
           type="url"
           value={v.sunoUrl}
           onChange={(e) => set("sunoUrl", e.target.value)}

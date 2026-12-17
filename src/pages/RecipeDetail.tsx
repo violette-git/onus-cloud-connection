@@ -27,7 +27,7 @@ import { plural } from "../lib/features/familyRecipeRelayWords";
 import { Avatar } from "../components/Avatar";
 import { Breadcrumbs } from "../components/Breadcrumbs";
 import { ConfirmDialog, Modal } from "../components/Dialog";
-import { FormError, TextField } from "../components/Field";
+import { FormError, TextField, focusFirstInvalid } from "../components/Field";
 import { CopyButton, ForkDiffView, RecipeForm, recipeToForm } from "../components/Recipes";
 import { ShareButton } from "../components/ShareButton";
 import { SongPicker } from "../components/SongPicker";
@@ -108,7 +108,7 @@ export default function RecipeDetail() {
   if (q.isError)
     return (
       <div className="container-onus py-16">
-        <Breadcrumbs trail={[{ to: "/recipes", label: "Prompt recipes" }]} />
+        <Breadcrumbs trail={[{ to: "/make", label: "Make" }, { to: "/recipes", label: "Prompt recipes" }]} />
         <ErrorState className="mt-6" error={q.error} onRetry={() => q.refetch()} />
       </div>
     );
@@ -138,7 +138,7 @@ export default function RecipeDetail() {
       <div className="container-onus py-12 sm:py-16">
         <Breadcrumbs
           trail={[
-            { to: "/recipes", label: "Prompt recipes" },
+            { to: "/make", label: "Make" }, { to: "/recipes", label: "Prompt recipes" },
             { to: `/recipes/${recipe.id}`, label: recipe.title },
           ]}
           current="Edit"
@@ -148,7 +148,7 @@ export default function RecipeDetail() {
           <div className="card mt-8 p-6 sm:p-8">
             <RecipeForm
               initial={recipeToForm(recipe)}
-              draftName={null}
+              draftName={`recipe-edit:${recipe.id}`}
               submitLabel="Save changes"
               intro={
                 recipe.parent_recipe_id
@@ -156,7 +156,7 @@ export default function RecipeDetail() {
                   : undefined
               }
               onCancel={() => setEditing(false)}
-              onSubmit={async (v) => {
+              onSubmit={async (v, clearDraft) => {
                 try {
                   await updateRecipe(recipe.id, {
                     title: v.title,
@@ -167,6 +167,7 @@ export default function RecipeDetail() {
                     shareLyrics: v.shareLyrics,
                     lyrics: v.shareLyrics ? v.lyrics : null,
                   });
+                  clearDraft();
                   await refreshAll();
                   toast.success("Recipe saved.");
                   setEditing(false);
@@ -187,7 +188,7 @@ export default function RecipeDetail() {
 
   return (
     <div className="container-onus py-10 sm:py-14">
-      <Breadcrumbs trail={[{ to: "/recipes", label: "Prompt recipes" }]} current={recipe.title} />
+      <Breadcrumbs trail={[{ to: "/make", label: "Make" }, { to: "/recipes", label: "Prompt recipes" }]} current={recipe.title} />
       <div className="mx-auto mt-6 max-w-3xl space-y-6">
         <header>
           <p className="eyebrow mb-2">Prompt recipe</p>
@@ -410,10 +411,11 @@ function ForkDialog({ recipe, open, onClose }: { recipe: Recipe; open: boolean; 
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const submit = async (e: FormEvent) => {
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (title.trim().length < 3) {
       setError("Give your copy a name of at least 3 characters.");
+      focusFirstInvalid(e.currentTarget);
       return;
     }
     setBusy(true);
@@ -458,15 +460,18 @@ function AddSongForm({ recipe, onDone }: { recipe: Recipe; onDone: () => void })
   const qc = useQueryClient();
   const toast = useToast();
   const [songId, setSongId] = useState("");
+  const [pickError, setPickError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const submit = async (e: FormEvent) => {
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!songId) {
-      setError("Pick the song you made with this recipe.");
+      setPickError("Pick the song you made with this recipe.");
+      focusFirstInvalid(e.currentTarget);
       return;
     }
+    setPickError(null);
     setBusy(true);
     setError(null);
     try {
@@ -484,7 +489,7 @@ function AddSongForm({ recipe, onDone }: { recipe: Recipe; onDone: () => void })
 
   return (
     <form onSubmit={submit} noValidate className="card mb-4 space-y-4 p-5">
-      <SongPicker value={songId} onChange={setSongId} label="Which of your songs?" />
+      <SongPicker value={songId} onChange={setSongId} label="Which of your songs?" required error={pickError} />
       <FormError message={error} />
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
         <Button variant="ghost" onClick={onDone}>
@@ -531,7 +536,7 @@ function RemoveSongButton({ recipeId, songId, title }: { recipeId: string; songI
 function Missing() {
   return (
     <div className="container-onus py-16">
-      <Breadcrumbs trail={[{ to: "/recipes", label: "Prompt recipes" }]} />
+      <Breadcrumbs trail={[{ to: "/make", label: "Make" }, { to: "/recipes", label: "Prompt recipes" }]} />
       <EmptyState
         className="mt-6"
         icon={<BookOpen className="h-5 w-5" aria-hidden />}

@@ -21,7 +21,7 @@ export default function RecipeNew() {
 
   return (
     <div className="container-onus py-12 sm:py-16">
-      <Breadcrumbs trail={[{ to: "/recipes", label: "Prompt recipes" }]} current="Share a recipe" />
+      <Breadcrumbs trail={[{ to: "/make", label: "Make" }, { to: "/recipes", label: "Prompt recipes" }]} current="Share a recipe" />
       <div className="mx-auto mt-6 max-w-2xl">
         <PageHeader
           eyebrow="New recipe"

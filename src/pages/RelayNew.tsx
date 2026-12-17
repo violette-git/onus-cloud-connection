@@ -79,7 +79,7 @@ export default function RelayNew() {
 
   return (
     <div className="container-onus py-12 sm:py-16">
-      <Breadcrumbs trail={[{ to: "/relays", label: "Prompt relays" }]} current="Start a relay" />
+      <Breadcrumbs trail={[{ to: "/make", label: "Make" }, { to: "/relays", label: "Prompt relays" }]} current="Start a relay" />
       <div className="mx-auto mt-6 max-w-2xl">
         <PageHeader
           eyebrow="New relay"

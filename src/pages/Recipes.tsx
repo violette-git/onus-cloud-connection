@@ -5,6 +5,7 @@ import { BookOpen, Plus } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { useDebounced } from "../hooks/useDebounced";
 import { getRecipeStats, listMostUsedRecipes, listRecipes, recipeKeys } from "../lib/features/recipes";
+import { Breadcrumbs } from "../components/Breadcrumbs";
 import { PageHeader } from "../components/Cards";
 import { SearchInput, Segmented } from "../components/Filters";
 import { RecipeCard } from "../components/Recipes";
@@ -71,16 +72,19 @@ export default function RecipesPage() {
 
   return (
     <div className="container-onus py-12 sm:py-16">
-      <PageHeader
-        eyebrow="Prompt recipes"
-        title="Prompt recipes"
-        description="A recipe is the style prompt and section tags behind a song. Copy one into Suno, or fork it to make your own version. Every song made from a recipe credits its author."
-        actions={
-          <ButtonLink to="/recipes/new">
-            <Plus className="h-4 w-4" aria-hidden /> Share a recipe
-          </ButtonLink>
-        }
-      />
+      <Breadcrumbs trail={[{ to: "/make", label: "Make" }]} current="Prompt recipes" />
+      <div className="mt-6">
+        <PageHeader
+          eyebrow="Prompt recipes"
+          title="Prompt recipes"
+          description="A recipe is the style prompt and section tags behind a song. Copy one into Suno, or fork it to make your own version. Every song made from a recipe credits its author."
+          actions={
+            <ButtonLink to="/recipes/new">
+              <Plus className="h-4 w-4" aria-hidden /> Share a recipe
+            </ButtonLink>
+          }
+        />
+      </div>
       <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <SearchInput value={text} onChange={setText} placeholder="Search recipes by name or style" />
         <Segmented label="Sort recipes" options={options} value={sort} onChange={setSort} />
