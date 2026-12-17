@@ -20,7 +20,7 @@ export default function TermsPage() {
       <section>
         <h2>Songs, pitches and song tokens</h2>
         <ul>
-          <li>Token budgets and prices are counts of song tokens that the requester and the creator agree on. ONUS only records how many; the tokens themselves stay on Suno.</li>
+          <li>Token budgets, and the song tokens a creator asks for in a pitch, are counts that the requester and the creator agree on. ONUS only records how many; the tokens themselves stay on Suno.</li>
           <li>Songs are created and hosted on Suno. Suno's own terms apply to anything made there, including who may use a song and how.</li>
           <li>Only deliver or share songs you have the right to share.</li>
         </ul>

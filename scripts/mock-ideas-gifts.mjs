@@ -155,7 +155,7 @@ export function ideasGifts({ uuid, iso, mini, byId, ME, P2, P3 }) {
     ["sealed-missing", `/sealed/${missingToken}`, "This link does not work"],
     ["sealed-short", "/sealed/abc", "This link does not work"],
     ["profile-own-reactions", `/u/${ME.handle}`, "From people who got a sealed song"],
-    ["song-detail-seal", `/songs/${uuid(701)}`, "Seal as a gift"],
+    ["song-detail-seal", `/songs/${uuid(701)}`, "Seal this song"],
     ["requests-chip-in-badge", "/requests", "A group song: people can pledge song tokens and a memory."],
     ["request-chip-in-requester", `/requests/${uuid(101)}`, "120 of 200 song tokens pledged by 3 people"],
     ["request-chip-in-memories", `/requests/${uuid(101)}`, "Demo memory: her dog Biscuit howls at the radio."],
