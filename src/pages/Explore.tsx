@@ -249,7 +249,16 @@ function GenreDetail({ genre }: { genre: string }) {
         ) : songs.isError ? (
           <ErrorState compact error={songs.error} onRetry={() => songs.refetch()} />
         ) : (songs.data ?? []).length === 0 ? (
-          <EmptyState icon={<Music2 className="h-5 w-5" aria-hidden />} title={`No ${genre} songs yet`} />
+          <EmptyState
+            icon={<Music2 className="h-5 w-5" aria-hidden />}
+            title={`No ${genre} songs yet`}
+            body="Songs tagged with this genre show up here. Share one of yours to be the first."
+            action={
+              <ButtonLink to="/songs/new" variant="secondary">
+                Share a song
+              </ButtonLink>
+            }
+          />
         ) : (
           <SongList songs={songs.data!} />
         )}
@@ -261,7 +270,7 @@ function GenreDetail({ genre }: { genre: string }) {
         ) : people.isError ? (
           <ErrorState compact error={people.error} onRetry={() => people.refetch()} />
         ) : (people.data ?? []).length === 0 ? (
-          <EmptyState icon={<Users className="h-5 w-5" aria-hidden />} title={`No one lists ${genre} yet`} />
+          <EmptyState icon={<Users className="h-5 w-5" aria-hidden />} title={`No one lists ${genre} yet`} body="Musicians who add this genre to their profile show up here. You can add genres in Settings." />
         ) : (
           <PeopleGrid people={people.data!} />
         )}
@@ -323,6 +332,16 @@ function GenresTab() {
           action={<ButtonLink to="/songs/new">Add a song</ButtonLink>}
         />
       ) : (
+        <>
+        <p className="text-sm text-fg-muted">
+          The number is how many songs and musicians use the genre.
+          {followed.size > 0 && (
+            <>
+              {" "}
+              <Check className="inline h-3.5 w-3.5 align-[-2px]" aria-hidden /> means you follow it.
+            </>
+          )}
+        </p>
         <div role="group" aria-label="Genres" className="flex flex-wrap gap-2">
           {q.data!.map((g) => {
             const isSelected = selected?.toLowerCase() === g.label.toLowerCase();
@@ -335,11 +354,15 @@ function GenresTab() {
                   </>
                 )}
                 {g.label}
-                <span className={cx("text-xs tabular-nums", isSelected ? "text-accent-text" : "text-fg-subtle")}>{g.n}</span>
+                <span className={cx("text-xs tabular-nums", isSelected ? "text-accent-text" : "text-fg-subtle")}>
+                  {g.n}
+                  <span className="sr-only"> uses</span>
+                </span>
               </Chip>
             );
           })}
         </div>
+        </>
       )}
       {selected ? (
         <GenreDetail genre={selected} />

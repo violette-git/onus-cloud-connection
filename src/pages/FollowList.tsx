@@ -92,6 +92,7 @@ export default function FollowList({ mode }: { mode: "followers" | "following" }
           <EmptyState
             icon={<Users className="h-5 w-5" aria-hidden />}
             title={mode === "followers" ? "No followers yet" : "Not following anyone yet"}
+            body={mode === "followers" ? "People who follow this page show up here." : "Following someone puts their songs and posts in your feed."}
             action={
               <ButtonLink to="/explore?tab=musicians" variant="secondary">
                 Find musicians

@@ -339,7 +339,7 @@ function DeliveredSongs({ profileId }: { profileId: string }) {
   );
 }
 
-function PostedRequests({ profileId }: { profileId: string }) {
+function PostedRequests({ profileId, isMe }: { profileId: string; isMe: boolean }) {
   const q = useQuery({
     queryKey: ["profile-requests", profileId],
     queryFn: async () => {
@@ -356,7 +356,21 @@ function PostedRequests({ profileId }: { profileId: string }) {
   });
   if (q.isLoading) return <SkeletonCards count={3} />;
   if (q.isError) return <ErrorState error={q.error} onRetry={() => q.refetch()} />;
-  if (!q.data?.length) return <EmptyState icon={<FileText className="h-5 w-5" aria-hidden />} title="No requests posted" />;
+  if (!q.data?.length)
+    return (
+      <EmptyState
+        icon={<FileText className="h-5 w-5" aria-hidden />}
+        title="No requests posted"
+        body={isMe ? "A request asks creators to make a custom song for you. Post one and creators can pitch." : "When they ask for a custom song, the request shows up here."}
+        action={
+          isMe ? (
+            <ButtonLink to="/requests/new" variant="secondary">
+              Post a request
+            </ButtonLink>
+          ) : undefined
+        }
+      />
+    );
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {q.data.map((r) => (
@@ -366,7 +380,7 @@ function PostedRequests({ profileId }: { profileId: string }) {
   );
 }
 
-function PostedCollabs({ profileId }: { profileId: string }) {
+function PostedCollabs({ profileId, isMe }: { profileId: string; isMe: boolean }) {
   const q = useQuery({
     queryKey: ["profile-collabs", profileId],
     queryFn: async () => {
@@ -377,7 +391,21 @@ function PostedCollabs({ profileId }: { profileId: string }) {
   });
   if (q.isLoading) return <SkeletonCards count={3} />;
   if (q.isError) return <ErrorState error={q.error} onRetry={() => q.refetch()} />;
-  if (!q.data?.length) return <EmptyState icon={<Users className="h-5 w-5" aria-hidden />} title="No collabs posted" />;
+  if (!q.data?.length)
+    return (
+      <EmptyState
+        icon={<Users className="h-5 w-5" aria-hidden />}
+        title="No collabs posted"
+        body={isMe ? "A collab post says you want to work on a song with other creators." : "When they look for people to make music with, the post shows up here."}
+        action={
+          isMe ? (
+            <ButtonLink to="/collabs/new" variant="secondary">
+              Start a collab
+            </ButtonLink>
+          ) : undefined
+        }
+      />
+    );
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {q.data.map((c) => (
@@ -575,8 +603,8 @@ export default function ProfilePage() {
           {tab === "playlists" && <ProfilePlaylists profileId={profile.id} isMe={isMe} />}
           {tab === "videos" && <ProfileVideos profileId={profile.id} isMe={isMe} />}
           {tab === "delivered" && <DeliveredSongs profileId={profile.id} />}
-          {tab === "requests" && <PostedRequests profileId={profile.id} />}
-          {tab === "collabs" && <PostedCollabs profileId={profile.id} />}
+          {tab === "requests" && <PostedRequests profileId={profile.id} isMe={isMe} />}
+          {tab === "collabs" && <PostedCollabs profileId={profile.id} isMe={isMe} />}
         </div>
       </div>
     </div>

@@ -67,7 +67,7 @@ export default function RequestsBoard() {
       <PageHeader
         eyebrow="Song requests"
         title="Songs people want made"
-        description="Browse requests, then pitch on the ones you would love to make. Budgets are set by the requester."
+        description="People ask for custom songs here. To make one, send a pitch: a short offer with your price and a sample. The requester picks one creator and sets the budget."
         actions={
           <ButtonLink to="/requests/new">
             <Plus className="h-4 w-4" aria-hidden /> Request a song

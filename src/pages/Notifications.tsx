@@ -12,7 +12,7 @@ import { Avatar } from "../components/Avatar";
 import { PageHeader } from "../components/Cards";
 import { EmptyState, ErrorState } from "../components/States";
 import { useToast } from "../components/Toast";
-import { Button, cx } from "../components/ui";
+import { Button, ButtonLink, cx } from "../components/ui";
 
 type Titles = Record<"song" | "post" | "topic" | "request" | "collab", Map<string, string>>;
 
@@ -189,7 +189,16 @@ export default function NotificationsPage() {
           ) : q.isError ? (
             <ErrorState error={q.error} onRetry={() => q.refetch()} />
           ) : list.length === 0 ? (
-            <EmptyState icon={<Bell className="h-5 w-5" aria-hidden />} title="Nothing yet" body="When someone follows you, likes your songs or replies to you, it shows up here." />
+            <EmptyState
+              icon={<Bell className="h-5 w-5" aria-hidden />}
+              title="Nothing yet"
+              body="When someone follows you, likes your songs or replies to you, it shows up here. A good start is to find musicians you like and follow them."
+              action={
+                <ButtonLink to="/explore?tab=musicians" variant="secondary">
+                  Find musicians
+                </ButtonLink>
+              }
+            />
           ) : (
             <div className="space-y-8">
               {[

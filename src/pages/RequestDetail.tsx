@@ -574,7 +574,7 @@ export default function RequestDetail() {
       )}
 
       <div className="mt-8">
-        <StatusStepper status={request.status} />
+        <StatusStepper status={request.status} role={isRequester ? "requester" : isChosen ? "creator" : "visitor"} />
       </div>
 
       <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">

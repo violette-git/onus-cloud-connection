@@ -49,7 +49,7 @@ export default function CollabsBoard() {
       <PageHeader
         eyebrow="Collabs"
         title="Find collaborators"
-        description="Creators looking for vocals, lyrics, beats, cover art and more. Reply with a Suno link to your work."
+        description="A collab is a song you make together. Creators here are looking for vocals, lyrics, beats, cover art and more. Reply with a Suno link to your work."
         actions={
           <ButtonLink to="/collabs/new">
             <Plus className="h-4 w-4" aria-hidden /> Start a collab
