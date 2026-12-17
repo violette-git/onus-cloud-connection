@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Info } from "lucide-react";
+import { Info } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { useDraft } from "../hooks/useDraft";
 import { supabase } from "../lib/supabase";
@@ -12,6 +12,7 @@ import { DraftNote, FormError, RequiredNote, TextField, focusFirstInvalid } from
 import { SongDetailsFields, validateSongFields, type SongFields } from "../components/SongForm";
 import { SunoEmbed } from "../components/SunoEmbed";
 import { Button } from "../components/ui";
+import { Breadcrumbs } from "../components/Breadcrumbs";
 
 /** Only full song links carry the song id that the database and the player need. */
 function songIdFromUrl(value: string): string | null {
@@ -80,9 +81,7 @@ export default function SongNew() {
   return (
     <div className="container-onus py-12 sm:py-16">
       <div className="mx-auto max-w-2xl">
-        <Link to="/explore" className="inline-flex items-center gap-1.5 text-sm text-fg-muted hover:text-fg">
-          <ArrowLeft className="h-4 w-4" aria-hidden /> Explore
-        </Link>
+        <Breadcrumbs trail={[{ to: "/explore", label: "Explore" }]} current="Add a song" />
         <div className="mt-6">
           <PageHeader eyebrow="Songs" title="Add a Suno song" description="Share a song you made on Suno. It plays on ONUS with the official Suno player." />
         </div>

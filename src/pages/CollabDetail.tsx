@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Lock, Mail, MessageCircle, Trash2, Unlock, Users } from "lucide-react";
+import { Lock, Mail, MessageCircle, Trash2, Unlock, Users } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { useDraft } from "../hooks/useDraft";
 import { supabase } from "../lib/supabase";
@@ -20,6 +20,7 @@ import { ReportButton } from "../components/ReportButton";
 import { EmptyState, ErrorState, PageLoading } from "../components/States";
 import { SunoMedia } from "../components/SunoEmbed";
 import { Badge, Button, ButtonLink } from "../components/ui";
+import { Breadcrumbs } from "../components/Breadcrumbs";
 
 function ReplyForm({ postId, userId, onDone }: { postId: string; userId: string; onDone: () => void }) {
   const [v, setV, draft] = useDraft(`collab-reply:${postId}`, { message: "", url: "" });
@@ -168,7 +169,7 @@ export default function CollabDetail() {
 
   return (
     <div className="container-onus py-10 sm:py-14">
-      <BackLink />
+      <BackLink current={post.title} />
       <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0 space-y-8">
           <header>
@@ -336,12 +337,8 @@ export default function CollabDetail() {
   );
 }
 
-function BackLink() {
-  return (
-    <Link to="/collabs" className="inline-flex items-center gap-1.5 text-sm text-fg-muted hover:text-fg">
-      <ArrowLeft className="h-4 w-4" aria-hidden /> All collabs
-    </Link>
-  );
+function BackLink({ current }: { current?: string }) {
+  return <Breadcrumbs trail={[{ to: "/collabs", label: "Collabs" }]} current={current} />;
 }
 
 function NotFoundBlock() {

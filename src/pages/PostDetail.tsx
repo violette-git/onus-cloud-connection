@@ -1,11 +1,11 @@
 import { useState, type FormEvent } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, MessageSquare, Pencil, Trash2 } from "lucide-react";
+import { MessageSquare, Pencil, Trash2 } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { supabase } from "../lib/supabase";
 import { POST_SELECT } from "../lib/selects";
-import type { Post } from "../lib/types";
+import type { Post, ProfileMini } from "../lib/types";
 import { LIMITS } from "../lib/constants";
 import { displayName } from "../lib/format";
 import { friendlyError } from "../lib/errors";
@@ -18,6 +18,7 @@ import { PostCard } from "../components/Posts";
 import { EmptyState, ErrorState, PageLoading } from "../components/States";
 import { useToast } from "../components/Toast";
 import { Button, ButtonLink } from "../components/ui";
+import { Breadcrumbs } from "../components/Breadcrumbs";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -116,7 +117,7 @@ export default function PostDetail() {
   return (
     <div className="container-onus py-10 sm:py-14">
       <div className="mx-auto max-w-2xl">
-        <BackLink />
+        <BackLink author={post.author} />
         <div className="mt-6">
           <PostCard post={post} stats={stats.data?.get(post.id)} liked={liked.data?.has(post.id)} linkToPage={false} />
         </div>
@@ -155,12 +156,9 @@ export default function PostDetail() {
   );
 }
 
-function BackLink() {
-  return (
-    <Link to="/" className="inline-flex items-center gap-1.5 text-sm text-fg-muted hover:text-fg">
-      <ArrowLeft className="h-4 w-4" aria-hidden /> Home
-    </Link>
-  );
+function BackLink({ author }: { author?: ProfileMini | null }) {
+  const trail = author ? [{ to: `/u/${author.handle}?tab=posts`, label: `${displayName(author)}'s posts` }] : [{ to: "/", label: "Home" }];
+  return <Breadcrumbs trail={trail} current="Post" />;
 }
 
 function Missing() {

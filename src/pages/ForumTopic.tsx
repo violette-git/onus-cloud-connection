@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, MessageCircle, MessagesSquare, Pencil, Trash2 } from "lucide-react";
+import { MessageCircle, MessagesSquare, Pencil, Trash2 } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { useDraft } from "../hooks/useDraft";
 import { supabase } from "../lib/supabase";
@@ -20,6 +20,7 @@ import { EmptyState, ErrorState, PageLoading } from "../components/States";
 import { SunoMedia } from "../components/SunoEmbed";
 import { useToast } from "../components/Toast";
 import { Badge, Button, ButtonLink } from "../components/ui";
+import { Breadcrumbs } from "../components/Breadcrumbs";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -182,7 +183,7 @@ export default function ForumTopicPage() {
   return (
     <div className="container-onus py-10 sm:py-14">
       <div className="mx-auto max-w-3xl">
-        <BackLink />
+        <BackLink category={topic.category} current={topic.title} />
         <article className="mt-6">
           <div className="flex flex-wrap items-center gap-2">
             <Link to={`/forum?category=${topic.category}`}>
@@ -316,12 +317,10 @@ export default function ForumTopicPage() {
   );
 }
 
-function BackLink() {
-  return (
-    <Link to="/forum" className="inline-flex items-center gap-1.5 text-sm text-fg-muted hover:text-fg">
-      <ArrowLeft className="h-4 w-4" aria-hidden /> Forum
-    </Link>
-  );
+function BackLink({ category, current }: { category?: string; current?: string }) {
+  const trail = [{ to: "/forum", label: "Forum" }];
+  if (category) trail.push({ to: `/forum?category=${category}`, label: FORUM_LABEL[category as keyof typeof FORUM_LABEL] ?? category });
+  return <Breadcrumbs trail={trail} current={current} />;
 }
 
 function Missing() {

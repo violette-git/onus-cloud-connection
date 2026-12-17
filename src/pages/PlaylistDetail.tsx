@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowDown, ArrowLeft, ArrowUp, ListMusic, Pencil, Trash2, X } from "lucide-react";
+import { ArrowDown, ArrowUp, ListMusic, Pencil, Trash2, X } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { supabase } from "../lib/supabase";
 import { PLAYLIST_SELECT, PLAYLIST_SONG_SELECT } from "../lib/selects";
@@ -19,6 +19,7 @@ import { SongRow } from "../components/Songs";
 import { EmptyState, ErrorState, PageLoading } from "../components/States";
 import { useToast } from "../components/Toast";
 import { Button, ButtonLink } from "../components/ui";
+import { Breadcrumbs } from "../components/Breadcrumbs";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -180,9 +181,7 @@ export default function PlaylistDetail() {
     <div className="container-onus py-10 sm:py-14">
       <div className="mx-auto max-w-3xl">
         {playlist.owner && (
-          <Link to={`/u/${playlist.owner.handle}?tab=playlists`} className="inline-flex items-center gap-1.5 text-sm text-fg-muted hover:text-fg">
-            <ArrowLeft className="h-4 w-4" aria-hidden /> {displayName(playlist.owner)}
-          </Link>
+          <Breadcrumbs trail={[{ to: `/u/${playlist.owner.handle}?tab=playlists`, label: `${displayName(playlist.owner)}'s playlists` }]} current={playlist.title} />
         )}
         <header className="mt-6 flex flex-col gap-5 sm:flex-row sm:items-end">
           <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-2xl border border-ink-500 bg-[radial-gradient(120%_120%_at_0%_0%,hsl(262_83%_62%/0.45),hsl(262_40%_20%/0.4))] text-white">

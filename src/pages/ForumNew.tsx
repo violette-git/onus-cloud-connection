@@ -1,7 +1,6 @@
 import { useState, type FormEvent } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { useDraft } from "../hooks/useDraft";
 import { supabase } from "../lib/supabase";
@@ -12,6 +11,7 @@ import { PageHeader } from "../components/Cards";
 import { DraftNote, FormError, RequiredNote, TextArea, TextField, focusFirstInvalid } from "../components/Field";
 import { SongPicker } from "../components/SongPicker";
 import { Button, Chip } from "../components/ui";
+import { Breadcrumbs } from "../components/Breadcrumbs";
 
 export default function ForumNew() {
   const { user } = useAuth();
@@ -62,9 +62,7 @@ export default function ForumNew() {
   return (
     <div className="container-onus py-12 sm:py-16">
       <div className="mx-auto max-w-2xl">
-        <Link to="/forum" className="inline-flex items-center gap-1.5 text-sm text-fg-muted hover:text-fg">
-          <ArrowLeft className="h-4 w-4" aria-hidden /> Forum
-        </Link>
+        <Breadcrumbs trail={[{ to: "/forum", label: "Forum" }]} current="New topic" />
         <div className="mt-6">
           <PageHeader eyebrow="Forum" title="Start a topic" description="Be specific. A clear title gets better answers." />
         </div>

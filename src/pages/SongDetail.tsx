@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Music2, Pencil, Trash2 } from "lucide-react";
+import { Music2, Pencil, Trash2 } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { supabase } from "../lib/supabase";
 import { SONG_SELECT } from "../lib/selects";
-import type { Song } from "../lib/types";
+import type { ProfileMini, Song } from "../lib/types";
 import { displayName, formatDate } from "../lib/format";
 import { friendlyError } from "../lib/errors";
 import { useTitle } from "../hooks/useDocumentTitle";
@@ -23,6 +23,7 @@ import { EmptyState, ErrorState, PageLoading } from "../components/States";
 import { SunoMedia } from "../components/SunoEmbed";
 import { useToast } from "../components/Toast";
 import { Button, ButtonLink } from "../components/ui";
+import { Breadcrumbs } from "../components/Breadcrumbs";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -121,7 +122,7 @@ export default function SongDetail() {
 
   return (
     <div className="container-onus py-10 sm:py-14">
-      <BackLink />
+      <BackLink owner={song.owner} current={song.title} />
       <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0 space-y-8">
           <SunoMedia url={song.suno_url} songId={song.suno_song_id} title={song.title} />
@@ -227,12 +228,9 @@ export default function SongDetail() {
   );
 }
 
-function BackLink() {
-  return (
-    <Link to="/explore" className="inline-flex items-center gap-1.5 text-sm text-fg-muted hover:text-fg">
-      <ArrowLeft className="h-4 w-4" aria-hidden /> Explore
-    </Link>
-  );
+function BackLink({ owner, current }: { owner?: ProfileMini | null; current?: string }) {
+  const trail = owner ? [{ to: `/u/${owner.handle}?tab=songs`, label: `${displayName(owner)}'s songs` }] : [{ to: "/explore", label: "Explore" }];
+  return <Breadcrumbs trail={trail} current={current} />;
 }
 
 function Missing() {

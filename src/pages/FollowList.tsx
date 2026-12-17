@@ -1,6 +1,6 @@
 import { Link, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, UserX, Users } from "lucide-react";
+import { UserX, Users } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import { FOLLOWEE_SELECT, FOLLOWER_SELECT } from "../lib/selects";
 import type { ProfileMini } from "../lib/types";
@@ -10,6 +10,7 @@ import { useProfileStats } from "../hooks/useSocial";
 import { PeopleGrid, type PersonCardData } from "../components/People";
 import { EmptyState, ErrorState, PageLoading } from "../components/States";
 import { ButtonLink, cx } from "../components/ui";
+import { Breadcrumbs } from "../components/Breadcrumbs";
 
 export default function FollowList({ mode }: { mode: "followers" | "following" }) {
   const { handle = "" } = useParams();
@@ -70,9 +71,7 @@ export default function FollowList({ mode }: { mode: "followers" | "following" }
 
   return (
     <div className="container-onus py-12 sm:py-16">
-      <Link to={`/u/${profile.handle}`} className="inline-flex items-center gap-1.5 text-sm text-fg-muted hover:text-fg">
-        <ArrowLeft className="h-4 w-4" aria-hidden /> {displayName(profile)}
-      </Link>
+      <Breadcrumbs trail={[{ to: `/u/${profile.handle}`, label: displayName(profile) }]} current={mode === "followers" ? "Followers" : "Following"} />
       <h1 className="mt-6 text-3xl font-semibold">{mode === "followers" ? "Followers" : "Following"}</h1>
       <p className="mt-1 text-fg-subtle">@{profile.handle}</p>
       <nav aria-label="Follow lists" className="mt-8 flex gap-1 border-b border-ink-600">

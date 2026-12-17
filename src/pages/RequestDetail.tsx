@@ -1,7 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, CalendarDays, CheckCircle2, Clock, Mail, Music2, Pencil, PartyPopper, Send, Sparkles, Tag as TagIcon, Wallet, XCircle } from "lucide-react";
+import { CalendarDays, CheckCircle2, Clock, Mail, Music2, Pencil, PartyPopper, Send, Sparkles, Tag as TagIcon, Wallet, XCircle } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { useDraft } from "../hooks/useDraft";
 import { supabase } from "../lib/supabase";
@@ -22,6 +22,7 @@ import { EmptyState, ErrorState, PageLoading } from "../components/States";
 import { StatusBadgeTone, StatusStepper } from "../components/StatusStepper";
 import { SunoMedia } from "../components/SunoEmbed";
 import { Badge, Button, ButtonLink, cx } from "../components/ui";
+import { Breadcrumbs } from "../components/Breadcrumbs";
 
 /* ---------- small building blocks ---------- */
 
@@ -543,7 +544,7 @@ export default function RequestDetail() {
 
   return (
     <div className="container-onus py-10 sm:py-14">
-      <BackLink />
+      <BackLink current={request.title} />
 
       {/* Header */}
       <header className="mt-6">
@@ -720,12 +721,8 @@ export default function RequestDetail() {
   );
 }
 
-function BackLink() {
-  return (
-    <Link to="/requests" className="inline-flex items-center gap-1.5 text-sm text-fg-muted hover:text-fg">
-      <ArrowLeft className="h-4 w-4" aria-hidden /> All requests
-    </Link>
-  );
+function BackLink({ current }: { current?: string }) {
+  return <Breadcrumbs trail={[{ to: "/requests", label: "Song requests" }]} current={current} />;
 }
 
 function NotFoundBlock() {

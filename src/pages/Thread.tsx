@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Send, UserX } from "lucide-react";
+import { Send, UserX } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { useDraft } from "../hooks/useDraft";
 import { supabase } from "../lib/supabase";
@@ -14,6 +14,7 @@ import { Avatar } from "../components/Avatar";
 import { ReportButton } from "../components/ReportButton";
 import { EmptyState, ErrorState, PageLoading } from "../components/States";
 import { Button, ButtonLink, cx } from "../components/ui";
+import { Breadcrumbs } from "../components/Breadcrumbs";
 
 export default function ThreadPage() {
   const { handle = "" } = useParams();
@@ -106,11 +107,7 @@ export default function ThreadPage() {
     }
   };
 
-  const back = (
-    <Link to="/inbox" className="inline-flex items-center gap-1.5 text-sm text-fg-muted hover:text-fg">
-      <ArrowLeft className="h-4 w-4" aria-hidden /> Inbox
-    </Link>
-  );
+  const back = <Breadcrumbs trail={[{ to: "/inbox", label: "Inbox" }]} current={other ? `Messages with ${displayName(other)}` : undefined} />;
 
   if (otherQ.isLoading) return <PageLoading />;
   if (otherQ.isError)
