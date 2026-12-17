@@ -12,14 +12,52 @@ export const recipeKeys = {
   songs: (id: string) => ["recipes", "songs", id] as const,
   forkDiffs: (parentId: string) => ["recipes", "fork-diffs", parentId] as const,
   forkDiff: (forkId: string) => ["recipes", "fork-diff", forkId] as const,
+  forSong: (songId: string) => ["recipes", "for-song", songId] as const,
 };
 
-export async function listRecipes(filter: { authorId?: string; parentId?: string; limit?: number; before?: string } = {}): Promise<Recipe[]> {
+/** Search words safe to put inside a PostgREST or() filter. */
+function searchTerm(text: string | undefined): string {
+  return (text ?? "").replace(/[,()*%\\:."']/g, " ").replace(/\s+/g, " ").trim().slice(0, 60);
+}
+
+export async function listRecipes(
+  filter: { authorId?: string; parentId?: string; limit?: number; before?: string; search?: string } = {},
+): Promise<Recipe[]> {
   let q = supabase.from("recipes").select(RECIPE_SELECT).order("created_at", { ascending: false }).limit(filter.limit ?? 30);
   if (filter.authorId) q = q.eq("author_id", filter.authorId);
   if (filter.parentId) q = q.eq("parent_recipe_id", filter.parentId);
   if (filter.before) q = q.lt("created_at", filter.before);
+  const term = searchTerm(filter.search);
+  if (term) q = q.or(`title.ilike.*${term}*,style_prompt.ilike.*${term}*`);
   return rows<Recipe>(await q);
+}
+
+/** The recipes with the most songs made from them (then the most forks). */
+export async function listMostUsedRecipes(limit = 30): Promise<Recipe[]> {
+  const stats = rows<RecipeStats>(
+    await supabase
+      .from("recipe_stats")
+      .select("*")
+      .order("yield_count", { ascending: false })
+      .order("fork_count", { ascending: false })
+      .limit(limit),
+  );
+  const ids = stats.map((s) => s.recipe_id);
+  if (ids.length === 0) return [];
+  const list = rows<Recipe>(await supabase.from("recipes").select(RECIPE_SELECT).in("id", ids));
+  const rank = new Map(ids.map((id, i) => [id, i]));
+  return list.sort((a, b) => (rank.get(a.id) ?? 0) - (rank.get(b.id) ?? 0));
+}
+
+/** Recipes tied to one song: the ones it was made from, and the one it is the source of. */
+export async function listRecipesForSong(songId: string): Promise<{ madeFrom: Recipe[]; sourceOf: Recipe[] }> {
+  const links = rows<{ recipe_id: string }>(await supabase.from("recipe_songs").select("recipe_id").eq("song_id", songId));
+  const ids = uniqueIds(links.map((l) => l.recipe_id));
+  const [madeFrom, sourceOf] = await Promise.all([
+    ids.length ? supabase.from("recipes").select(RECIPE_SELECT).in("id", ids) : Promise.resolve({ data: [] as Recipe[], error: null }),
+    supabase.from("recipes").select(RECIPE_SELECT).eq("source_song_id", songId).order("created_at", { ascending: false }).limit(5),
+  ]);
+  return { madeFrom: rows<Recipe>(madeFrom as { data: Recipe[] | null; error: unknown }), sourceOf: rows<Recipe>(sourceOf as { data: Recipe[] | null; error: unknown }) };
 }
 
 export async function getRecipe(id: string): Promise<Recipe | null> {

@@ -24,6 +24,8 @@ import { SunoMedia } from "../components/SunoEmbed";
 import { useToast } from "../components/Toast";
 import { Button, ButtonLink } from "../components/ui";
 import { Breadcrumbs } from "../components/Breadcrumbs";
+import { FamilySection } from "../components/FamilyTree";
+import { SongRecipes } from "../components/Recipes";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -177,11 +179,14 @@ export default function SongDetail() {
             </section>
           )}
 
+          <FamilySection song={song} />
+
           <Comments target={{ kind: "song", id: song.id, ownerId: song.owner_id }} />
         </div>
 
         <aside className="min-w-0 space-y-4 lg:sticky lg:top-24 lg:self-start">
           <MoreFrom song={song} />
+          <SongRecipes song={song} />
           {!isOwner && (
             <section className="card p-5">
               <p className="text-sm text-fg-muted">Want a song like this made for you?</p>

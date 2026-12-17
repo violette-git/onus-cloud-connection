@@ -34,6 +34,14 @@ const Forum = lazy(() => import("./pages/Forum"));
 const ForumNew = lazy(() => import("./pages/ForumNew"));
 const ForumTopic = lazy(() => import("./pages/ForumTopic"));
 const Notifications = lazy(() => import("./pages/Notifications"));
+const SongFamily = lazy(() => import("./pages/SongFamily"));
+const Recipes = lazy(() => import("./pages/Recipes"));
+const RecipeNew = lazy(() => import("./pages/RecipeNew"));
+const RecipeDetail = lazy(() => import("./pages/RecipeDetail"));
+const Relays = lazy(() => import("./pages/Relays"));
+const RelayNew = lazy(() => import("./pages/RelayNew"));
+const RelayDetail = lazy(() => import("./pages/RelayDetail"));
+const Make = lazy(() => import("./pages/Make"));
 
 /** Signed out: the landing page. Signed in: the home feed. */
 function IndexRoute() {
@@ -63,6 +71,7 @@ export function App() {
             }
           />
           <Route path="songs/:id" element={<SongDetail />} />
+          <Route path="songs/:id/family" element={<SongFamily />} />
           <Route path="posts/:id" element={<PostDetail />} />
           <Route path="playlists/:id" element={<PlaylistDetail />} />
           <Route path="forum" element={<Forum />} />
@@ -83,6 +92,27 @@ export function App() {
               </RequireAuth>
             }
           />
+          <Route path="recipes" element={<Recipes />} />
+          <Route
+            path="recipes/new"
+            element={
+              <RequireAuth>
+                <RecipeNew />
+              </RequireAuth>
+            }
+          />
+          <Route path="recipes/:id" element={<RecipeDetail />} />
+          <Route path="relays" element={<Relays />} />
+          <Route
+            path="relays/new"
+            element={
+              <RequireAuth>
+                <RelayNew />
+              </RequireAuth>
+            }
+          />
+          <Route path="relays/:id" element={<RelayDetail />} />
+          <Route path="make" element={<Make />} />
           <Route path="requests" element={<RequestsBoard />} />
           <Route
             path="requests/new"

@@ -18,6 +18,7 @@ const NAV_SIGNED_OUT: NavItem[] = [
   { to: "/explore", label: "Explore" },
   { to: "/requests", label: "Requests" },
   { to: "/collabs", label: "Collabs" },
+  { to: "/make", label: "Make" },
   { to: "/forum", label: "Forum" },
 ];
 const NAV_SIGNED_IN: NavItem[] = [{ to: "/", label: "Home", end: true }, ...NAV_SIGNED_OUT];
@@ -222,12 +223,12 @@ function Navbar() {
   useEffect(() => setDrawer(false), [location.pathname]);
 
   const linkClass = ({ isActive }: { isActive: boolean }) =>
-    cx("rounded-md px-3 py-2 text-sm font-medium transition-colors", isActive ? "text-fg" : "text-fg-muted hover:text-fg");
+    cx("rounded-md px-2.5 py-2 text-sm font-medium transition-colors xl:px-3", isActive ? "text-fg" : "text-fg-muted hover:text-fg");
 
   return (
     <header className="sticky top-0 z-30 border-b border-ink-600/80 bg-ink-950/80 backdrop-blur-md">
       <div className="container-onus flex h-16 items-center justify-between gap-4">
-        <div className="flex items-center gap-8">
+        <div className="flex items-center gap-6 xl:gap-8">
           <Link to="/" className="rounded-md py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring" aria-label="ONUS home">
             <LogoLockup size="sm" />
           </Link>
@@ -340,6 +341,8 @@ function Footer() {
               <Link to="/requests" className="text-fg-muted hover:text-fg">Song requests</Link>
               <Link to="/requests/new" className="text-fg-muted hover:text-fg">Request a song</Link>
               <Link to="/collabs" className="text-fg-muted hover:text-fg">Collabs</Link>
+              <Link to="/recipes" className="text-fg-muted hover:text-fg">Prompt recipes</Link>
+              <Link to="/relays" className="text-fg-muted hover:text-fg">Prompt relays</Link>
             </div>
             <div className="flex flex-col gap-2">
               <span className="mb-1 font-display text-xs font-semibold uppercase tracking-[0.16em] text-fg-subtle">About</span>
