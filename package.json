@@ -11,7 +11,11 @@
     "screenshots": "node scripts/screenshots.mjs",
     "screenshots:mock": "node scripts/screenshots.mjs --mock",
     "check:ssr": "node scripts/ssr-check.mjs",
-    "check:plates": "node scripts/plate-check.mjs"
+    "check:plates": "node scripts/plate-check.mjs",
+    "build:worker": "node scripts/build-worker.mjs",
+    "build:pages": "npm run build && npm run build:worker",
+    "og:default": "node scripts/og-test.mjs --default-only",
+    "test:og": "node scripts/og-test.mjs"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.1",

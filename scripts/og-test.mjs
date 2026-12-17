@@ -1,0 +1,405 @@
+// Link preview checks: HTML head rewriting, escaping, route matching, the worker end to end with
+// a fake Supabase and fake Pages assets, and the PNG card renderer (with timings).
+//
+//   npm run test:og                 run everything, write sample cards
+//   npm run og:default              only redraw public/og-default.png
+//
+// Sample cards go to $OG_SAMPLES (default /mnt/project-files/onus/design/og-samples when it
+// exists, else .og-samples/). All data here is labeled demo data.
+import assert from "node:assert/strict";
+import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
+import { deflateSync } from "node:zlib";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { dirname, join } from "node:path";
+import { build } from "rolldown";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const tmp = join(root, "node_modules", ".cache", "og-test");
+mkdirSync(tmp, { recursive: true });
+const SUPA = "https://demo-project.supabase.co";
+const KEY = "sb_publishable_demo";
+
+async function bundle(input, name, define = {}) {
+  const file = join(tmp, `${name}-${Date.now()}.mjs`);
+  await build({ input: join(root, input), platform: "node", logLevel: "warn", transform: { define }, output: { file, format: "esm" } });
+  return import(pathToFileURL(file).href);
+}
+
+const card = await bundle("src/og/card.ts", "card");
+const deflate = (b) => deflateSync(b);
+
+/** Finds a seed whose plate is the acid interlock pattern (the brand tile) for the default card. */
+function defaultSeed(plate) {
+  for (let i = 0; i < 5000; i++) {
+    const s = `onus-signal-${i}`;
+    const spec = plate.plateSpec(s);
+    if (spec.ink === "#D7FF3F" && spec.pattern === "interlock") return s;
+  }
+  return "onus-signal";
+}
+const plate = await bundle("src/lib/plate.ts", "plate");
+const DEFAULT_CARD = {
+  kind: "On air",
+  title: "Custom songs and collabs from Suno creators",
+  seed: defaultSeed(plate),
+  tags: ["songs", "requests", "collabs"],
+};
+
+async function writeDefault() {
+  const png = await card.renderCard(DEFAULT_CARD, deflate);
+  writeFileSync(join(root, "public", "og-default.png"), png);
+  console.log(`public/og-default.png ${(png.length / 1024).toFixed(1)} KiB (seed ${DEFAULT_CARD.seed})`);
+  return png;
+}
+
+if (process.argv.includes("--default-only")) {
+  await writeDefault();
+  process.exit(0);
+}
+
+let passed = 0;
+const failures = [];
+async function test(name, fn) {
+  try {
+    await fn();
+    passed++;
+  } catch (e) {
+    failures.push(`${name}: ${e?.stack ?? e}`);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* meta.ts                                                             */
+/* ------------------------------------------------------------------ */
+const meta = await bundle("src/og/meta.ts", "meta");
+const ID = "3f1c2a7e-1b2c-4d5e-8f90-123456789abc";
+const ID2 = "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee";
+const SHELL = readFileSync(join(root, existsSync(join(root, "dist/index.html")) ? "dist/index.html" : "index.html"), "utf8");
+
+await test("escapeAttr escapes all five", () => {
+  assert.equal(meta.escapeAttr(`a&b<c>d"e'f`), "a&amp;b&lt;c&gt;d&quot;e&#39;f");
+  assert.equal(meta.escapeAttr("&amp;"), "&amp;amp;");
+});
+
+await test("truncate collapses, strips control chars and cuts at a word", () => {
+  assert.equal(meta.truncate("  a\n\tb\u0000c  ", 50), "a b c");
+  const t = meta.truncate("one two three four five six seven eight nine ten", 20);
+  assert.ok(Array.from(t).length <= 20, t);
+  assert.ok(t.endsWith("…"));
+  assert.ok(!t.includes("  "));
+  // Emoji count as one character and are never split in half.
+  const e = meta.truncate("🎵".repeat(30), 10);
+  assert.equal(Array.from(e).length, 10);
+  assert.ok(!/[\uD800-\uDFFF](?![\uDC00-\uDFFF])/.test(e.replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, "")));
+});
+
+await test("page and image routes match only strict ids and handles", () => {
+  assert.deepEqual(meta.matchPage(`/songs/${ID}`), { kind: "song", key: ID });
+  assert.deepEqual(meta.matchPage(`/songs/${ID.toUpperCase()}/`), { kind: "song", key: ID });
+  assert.deepEqual(meta.matchPage("/u/demo_creator"), { kind: "profile", key: "demo_creator" });
+  assert.deepEqual(meta.matchPage(`/requests/${ID}`), { kind: "request", key: ID });
+  assert.deepEqual(meta.matchPage(`/collabs/${ID}`), { kind: "collab", key: ID });
+  for (const p of ["/songs/new", `/songs/${ID}/family`, "/u/ab", "/u/a%22b%3Cc", "/u/demo_creator/followers", "/requests/new", "/collabs/x", "/songs/%E0%A4%A", `/sealed/${ID}`, "/"])
+    assert.equal(meta.matchPage(p), null, p);
+  assert.deepEqual(meta.matchImage(`/og/song/${ID}.png`), { kind: "song", key: ID });
+  assert.deepEqual(meta.matchImage("/og/u/demo_creator.png"), { kind: "profile", key: "demo_creator" });
+  for (const p of ["/og/song/x.png", `/og/songs/${ID}.png`, `/og/song/${ID}.jpg`, "/og/u/<script>.png", "/og/u/../x.png"]) assert.equal(meta.matchImage(p), null, p);
+});
+
+await test("restPath asks for explicit public columns only", () => {
+  for (const kind of ["song", "profile", "request", "collab"]) {
+    const p = meta.restPath({ kind, key: kind === "profile" ? "demo_creator" : ID });
+    assert.ok(p.includes("select="), p);
+    assert.ok(!p.includes("select=*"), p);
+    assert.ok(!/suno_url|token|email|avatar_url|message|lyric|recipient/.test(p), p);
+    assert.ok(p.endsWith("&limit=1"), p);
+  }
+});
+
+const songRow = (over = {}) => [{ id: ID, title: "Night Bus Hymn", description: "Demo data: a slow synth song.", genres: ["synthwave", "lofi"], owner: { handle: "demo_creator", display_name: "Demo Creator" }, ...over }];
+
+await test("toItem rejects missing, mismatched or malformed rows", () => {
+  const t = { kind: "song", key: ID };
+  assert.equal(meta.toItem(t, []), null);
+  assert.equal(meta.toItem(t, null), null);
+  assert.equal(meta.toItem(t, { message: "permission denied" }), null);
+  assert.equal(meta.toItem(t, songRow({ id: ID2 })), null);
+  assert.equal(meta.toItem(t, songRow({ title: "  " })), null);
+  assert.equal(meta.toItem(t, [...songRow(), ...songRow()]), null);
+  const it = meta.toItem(t, songRow({ owner: { handle: "bad handle!", display_name: "x" } }));
+  assert.equal(it.handle, null);
+  assert.equal(meta.toItem({ kind: "profile", key: "demo_creator" }, [{ id: ID, handle: "Demo_Creator", display_name: null }]), null);
+});
+
+await test("injectMeta replaces the block and title, escapes everything", () => {
+  const evil = `"><script>alert(1)</script><meta x='`;
+  const item = meta.toItem({ kind: "song", key: ID }, songRow({ title: evil, description: `</title><img src=x onerror=alert(1)> & more`, owner: { handle: "demo_creator", display_name: evil } }));
+  const m = meta.itemMeta(item, "https://onus.example");
+  const out = meta.injectMeta(SHELL, m);
+  assert.ok(!out.includes("<script>alert"), "raw script tag leaked");
+  assert.ok(!out.includes("<img src=x"), "raw img tag leaked");
+  assert.ok(!out.includes("content=\"\"><"), "attribute break-out");
+  assert.equal((out.match(/<!--og:start-->/g) ?? []).length, 1);
+  assert.equal((out.match(/<title>/g) ?? []).length, 1);
+  assert.ok(out.includes("&lt;script&gt;alert(1)&lt;/script&gt;"));
+  // Every meta/link tag in the head parses as name/property + one quoted attribute value.
+  const head = out.slice(out.indexOf("<!--og:start-->"), out.indexOf("<!--og:end-->"));
+  for (const tag of head.match(/<(meta|link)[^>]*>/g)) assert.match(tag, /^<(meta|link) (name|property|rel)="[^"<>]*" (content|href)="[^"<>]*" \/>$/, tag);
+  assert.ok(out.includes(`<meta property="og:image" content="https://onus.example/og/song/${ID}.png?v=`));
+  assert.ok(out.includes(`<meta property="og:url" content="https://onus.example/songs/${ID}" />`));
+  assert.ok(out.includes('<meta name="twitter:card" content="summary_large_image" />'));
+  // The rest of the document is untouched (apart from the title).
+  const rest = (s) => s.slice(s.indexOf("<!--og:end-->") + 13).replace(/<title>[\s\S]*?<\/title>/, "<title/>");
+  assert.equal(rest(out), rest(SHELL));
+  assert.equal(out.slice(0, out.indexOf("<!--og:start-->")), SHELL.slice(0, SHELL.indexOf("<!--og:start-->")));
+});
+
+await test("og:image never carries a URL from the row", () => {
+  const item = meta.toItem({ kind: "song", key: ID }, songRow({ suno_url: "https://evil.example/x.png", avatar_url: "https://evil.example/a.png" }));
+  const head = meta.headTags(meta.itemMeta(item, "https://onus.example"));
+  assert.ok(!head.includes("evil.example"));
+  for (const u of head.match(/https?:\/\/[^"\s]+/g)) assert.ok(u.startsWith("https://onus.example/"), u);
+});
+
+await test("titles and descriptions are truncated", () => {
+  const item = meta.toItem({ kind: "song", key: ID }, songRow({ title: "word ".repeat(60), description: "long ".repeat(200) }));
+  const m = meta.itemMeta(item, "https://onus.example");
+  assert.ok(Array.from(m.title).length <= 80 + " by @demo_creator | ONUS".length, m.title);
+  assert.ok(Array.from(m.description).length <= 180, String(m.description.length));
+});
+
+await test("cardVersion changes with what the card shows", () => {
+  const a = meta.toItem({ kind: "song", key: ID }, songRow());
+  const b = meta.toItem({ kind: "song", key: ID }, songRow({ title: "Night Bus Hymn II" }));
+  const c = meta.toItem({ kind: "song", key: ID }, songRow({ description: "changed body only" }));
+  assert.notEqual(meta.cardVersion(a), meta.cardVersion(b));
+  assert.equal(meta.cardVersion(a), meta.cardVersion(c));
+  assert.match(meta.cardVersion(a), /^[0-9a-z]{1,12}$/);
+});
+
+await test("each kind has sensible copy", () => {
+  const o = "https://onus.example";
+  const p = meta.itemMeta(meta.toItem({ kind: "profile", key: "demo_creator" }, [{ id: ID, handle: "demo_creator", display_name: "Demo Creator", bio: "", genres: [] }]), o);
+  assert.equal(p.title, "Demo Creator (@demo_creator) | ONUS");
+  assert.ok(p.image.startsWith(`${o}/og/u/demo_creator.png?v=`));
+  const r = meta.itemMeta(meta.toItem({ kind: "request", key: ID }, [{ id: ID, title: "Wedding song", brief: "Demo data: a first dance.", genres: [], requester: { handle: "demo_you", display_name: null } }]), o);
+  assert.equal(r.title, "Song request: Wedding song | ONUS");
+  const c = meta.itemMeta(meta.toItem({ kind: "collab", key: ID }, [{ id: ID, title: "Need a vocalist", description: "", looking_for: ["vocals"], genres: [], author: [{ handle: "demo_you", display_name: null }] }]), o);
+  assert.equal(c.description, "Looking for vocals. A collab by @demo_you on ONUS.");
+  assert.equal(meta.defaultMeta(o).image, `${o}/og-default.png`);
+});
+
+await test("index.html keeps the default block with absolute image URLs", () => {
+  const src = readFileSync(join(root, "index.html"), "utf8");
+  assert.ok(src.includes("<!--og:start-->") && src.includes("<!--og:end-->"));
+  if (existsSync(join(root, "dist/index.html"))) {
+    const d = readFileSync(join(root, "dist/index.html"), "utf8");
+    assert.ok(d.includes('<meta property="og:image" content="https://'), "built og:image is not absolute");
+    assert.ok(!d.includes("%VITE_SITE_URL%"));
+  }
+});
+
+/* ------------------------------------------------------------------ */
+/* worker.ts end to end                                                */
+/* ------------------------------------------------------------------ */
+const worker = (await bundle("src/og/worker.ts", "worker", { __SUPABASE_URL__: JSON.stringify(SUPA), __SUPABASE_KEY__: JSON.stringify(KEY) })).default;
+const DEFAULT_PNG = existsSync(join(root, "public/og-default.png")) ? readFileSync(join(root, "public/og-default.png")) : new Uint8Array([137, 80, 78, 71]);
+
+function harness(db) {
+  const calls = [];
+  const store = new Map();
+  globalThis.caches = {
+    default: {
+      match: async (k) => store.get(String(k))?.clone(),
+      put: async (k, r) => void store.set(String(k), r),
+    },
+  };
+  globalThis.fetch = async (input, init = {}) => {
+    const u = String(input);
+    calls.push({ url: u, headers: init.headers });
+    if (!u.startsWith(`${SUPA}/rest/v1/`)) throw new Error(`unexpected fetch ${u}`);
+    const path = u.slice(`${SUPA}/rest/v1/`.length);
+    const table = path.split("?")[0];
+    const q = new URLSearchParams(path.split("?")[1]);
+    const col = q.has("handle") ? "handle" : "id";
+    const want = (q.get(col) ?? "").replace(/^eq\./, "");
+    if (db === "down") return new Response("oops", { status: 503 });
+    const rows = (db[table] ?? []).filter((r) => r[col] === want);
+    return new Response(JSON.stringify(rows), { headers: { "content-type": "application/json" } });
+  };
+  const env = {
+    ASSETS: {
+      fetch: async (input) => {
+        const u = new URL(typeof input === "string" ? input : input.url);
+        if (u.pathname === "/og-default.png") return new Response(DEFAULT_PNG, { headers: { "content-type": "image/png" } });
+        if (u.pathname.endsWith("/family")) return new Response("nope", { status: 404 });
+        return new Response(SHELL, { headers: { "content-type": "text/html; charset=utf-8", etag: '"abc"' } });
+      },
+    },
+  };
+  const waits = [];
+  const ctx = { waitUntil: (p) => waits.push(p) };
+  const run = async (path, method = "GET") => {
+    const res = await worker.fetch(new Request(`https://onus.example${path}`, { method }), env, ctx);
+    await Promise.all(waits.splice(0));
+    return res;
+  };
+  return { run, calls, store };
+}
+
+const DB = {
+  songs: songRow({ title: `Ünïcödé & "quotes" <b>bold</b> 🎵` }),
+  profiles: [{ id: ID2, handle: "demo_creator", display_name: "Demo Creator", bio: "Demo data bio.", genres: ["synthwave"] }],
+  song_requests: [{ id: ID, title: "Demo request", brief: "Demo data brief.", genres: [], status: "open", requester: { handle: "demo_you", display_name: null } }],
+  collab_posts: [{ id: ID, title: "Demo collab", description: "", looking_for: ["vocals"], genres: [], status: "open", author: { handle: "demo_you", display_name: null } }],
+};
+
+await test("worker: song page gets item tags, publishable key only", async () => {
+  const h = harness(DB);
+  const res = await h.run(`/songs/${ID}`);
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get("x-onus-preview"), "item");
+  assert.equal(res.headers.get("etag"), null);
+  const html = await res.text();
+  assert.ok(html.includes("<title>Ünïcödé &amp; &quot;quotes&quot; &lt;b&gt;bold&lt;/b&gt; 🎵 by @demo_creator | ONUS</title>"), html.slice(0, 600));
+  assert.ok(html.includes('<div id="root"></div>'));
+  assert.equal(h.calls.length, 1);
+  assert.equal(h.calls[0].headers.apikey, KEY);
+  assert.equal(h.calls[0].headers.authorization ?? h.calls[0].headers.Authorization, undefined);
+  // The page view drew the card in the background, under the exact og:image URL.
+  const img = html.match(/<meta property="og:image" content="([^"]+)"/)[1];
+  assert.ok(h.store.has(img.replace(/&amp;/g, "&")), `card not warmed: ${img}`);
+  // Second view comes from the edge data cache.
+  await h.run(`/songs/${ID}`);
+  assert.equal(h.calls.length, 1);
+});
+
+await test("worker: profile, request and collab pages", async () => {
+  const h = harness(DB);
+  for (const [p, t] of [["/u/demo_creator", "Demo Creator (@demo_creator) | ONUS"], [`/requests/${ID}`, "Song request: Demo request | ONUS"], [`/collabs/${ID}`, "Collab: Demo collab | ONUS"]]) {
+    const html = await (await h.run(p)).text();
+    assert.ok(html.includes(`<title>${t}</title>`), p);
+  }
+});
+
+await test("worker: missing, hidden (RLS) or failing rows fall back to the default card", async () => {
+  for (const db of [{}, "down"]) {
+    const h = harness(db);
+    const res = await h.run(`/songs/${ID2}`);
+    assert.equal(res.headers.get("x-onus-preview"), "default");
+    const html = await res.text();
+    assert.ok(html.includes("<title>ONUS: custom songs and collabs from Suno creators</title>"));
+    assert.ok(html.includes('content="https://onus.example/og-default.png"'));
+    const img = await h.run(`/og/song/${ID2}.png`);
+    assert.equal(img.headers.get("content-type"), "image/png");
+    assert.equal(img.headers.get("cache-control"), "public, max-age=300");
+  }
+});
+
+await test("worker: other paths pass straight to static assets", async () => {
+  const h = harness(DB);
+  for (const p of ["/songs/new", `/sealed/${ID}`, "/u/demo_creator/followers", "/og/song/nope.png"]) {
+    const res = await h.run(p);
+    assert.equal(res.headers.get("x-onus-preview"), null, p);
+  }
+  const deep = await h.run(`/songs/${ID}/family`);
+  assert.equal(deep.status, 200, "deep client route falls back to the app shell");
+  assert.match(await deep.text(), /og:start/);
+  const post = await h.run(`/songs/${ID}`, "POST");
+  assert.equal(post.headers.get("x-onus-preview"), null);
+  assert.equal(h.calls.length, 0);
+});
+
+await test("worker: card image renders, is cached and HEAD has no body", async () => {
+  const h = harness(DB);
+  const res = await h.run(`/og/song/${ID}.png?v=abc123`);
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get("content-type"), "image/png");
+  assert.equal(res.headers.get("cache-control"), "public, max-age=86400");
+  const buf = new Uint8Array(await res.arrayBuffer());
+  assert.deepEqual([...buf.slice(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10]);
+  const dv = new DataView(buf.buffer);
+  assert.equal(dv.getUint32(16), 1200);
+  assert.equal(dv.getUint32(20), 630);
+  assert.ok(h.store.has(`https://onus.example/og/song/${ID}.png?v=abc123`));
+  const calls = h.calls.length;
+  const again = await h.run(`/og/song/${ID}.png?v=abc123`);
+  assert.equal((await again.arrayBuffer()).byteLength, buf.length);
+  assert.equal(h.calls.length, calls);
+  const head = await h.run(`/og/song/${ID}.png?v=abc123`, "HEAD");
+  assert.equal(head.body, null);
+  // A junk version is not part of the cache key.
+  await h.run(`/og/song/${ID}.png?v=${"x".repeat(40)}`);
+  assert.ok(h.store.has(`https://onus.example/og/song/${ID}.png`));
+});
+
+await test("dist/_worker.js (when built) is one module with a fetch handler", async () => {
+  const f = join(root, "dist/_worker.js");
+  if (!existsSync(f)) return;
+  const src = readFileSync(f, "utf8");
+  assert.ok(!/(^|[;\n}])\s*import\s*[\w{*"']/.test(src), "imports another module");
+  assert.ok(!/sb_secret_|service_role/.test(src), "a secret key is inlined");
+  const built = (await import(pathToFileURL(f).href)).default;
+  assert.equal(typeof built.fetch, "function");
+  const h = harness("down");
+  globalThis.fetch = async () => new Response("no", { status: 503 });
+  const env = { ASSETS: { fetch: async () => new Response(SHELL, { headers: { "content-type": "text/html" } }) } };
+  const res = await built.fetch(new Request(`https://onus.example/songs/${ID}`), env, { waitUntil() {} });
+  assert.equal(res.headers.get("x-onus-preview"), "default");
+  void h;
+  const routes = JSON.parse(readFileSync(join(root, "dist/_routes.json"), "utf8"));
+  assert.equal(routes.version, 1);
+  assert.deepEqual(routes.include, ["/songs/*", "/u/*", "/requests/*", "/collabs/*", "/og/*"]);
+});
+
+/* ------------------------------------------------------------------ */
+/* Renderer samples and timing                                         */
+/* ------------------------------------------------------------------ */
+const outDir = process.env.OG_SAMPLES ?? (existsSync("/mnt/project-files/onus/design") ? "/mnt/project-files/onus/design/og-samples" : join(root, ".og-samples"));
+mkdirSync(outDir, { recursive: true });
+await writeDefault();
+writeFileSync(join(outDir, "default.png"), readFileSync(join(root, "public/og-default.png")));
+
+const samples = [
+  ["song-short", { kind: "Song", title: "Night Bus Hymn", seed: "demo-song-1", plateTitle: "Night Bus Hymn", handle: "demo_creator", tags: ["synthwave", "lofi", "late night"], footer: "onus-2rv.pages.dev" }],
+  ["song-long", { kind: "Song", title: "a very long lowercase title that keeps going past three lines of condensed display type on purpose", seed: "demo-song-2", plateTitle: "a very long", handle: "demo_listener", tags: ["ambient"], footer: "onus-2rv.pages.dev" }],
+  ["song-unicode", { kind: "Song", title: "Ünïcödé café 🎵 ναι 夜", seed: "demo-song-3", plateTitle: "Ünïcödé", handle: "demo_you", tags: ["k-pop", "dream pop"], footer: "onus-2rv.pages.dev" }],
+  ["profile", { kind: "Musician", title: "Demo Creator", seed: "demo-profile-1", handle: "demo_creator", tags: ["synthwave", "house"], footer: "onus-2rv.pages.dev" }],
+  ["request", { kind: "Request", title: "First dance song for a demo wedding", seed: "demo-request-1", handle: "demo_you", tags: [], footer: "onus-2rv.pages.dev" }],
+  ["collab", { kind: "Collab", title: "Looking for a vocalist", seed: "demo-collab-1", handle: "demo_newcomer", tags: ["vocals", "lyrics"], footer: "onus-2rv.pages.dev" }],
+];
+// One card per plate pattern too, so every pattern is seen once.
+const seen = new Set();
+for (let i = 0; seen.size < 6 && i < 2000; i++) {
+  const s = `demo-pattern-${i}`;
+  const p = plate.plateSpec(s).pattern;
+  if (seen.has(p)) continue;
+  seen.add(p);
+  samples.push([`pattern-${p}`, { kind: "Song", title: `Demo ${p}`, seed: s, plateTitle: `Demo ${p}`, handle: "demo_creator", tags: [p], footer: "onus-2rv.pages.dev" }]);
+}
+
+const times = [];
+for (const [name, input] of samples) {
+  const t0 = performance.now();
+  const r = card.drawCard(input);
+  const t1 = performance.now();
+  const png = await card.encodePng(r, deflate);
+  const t2 = performance.now();
+  times.push({ name, draw: t1 - t0, encode: t2 - t1, kib: png.length / 1024 });
+  writeFileSync(join(outDir, `${name}.png`), png);
+}
+// Warm timings (a worker isolate that already drew one card).
+const warm = [];
+for (const [, input] of samples) {
+  const t0 = performance.now();
+  await card.renderCard(input, deflate);
+  warm.push(performance.now() - t0);
+}
+
+console.log(`\nSamples in ${outDir}`);
+for (const t of times) console.log(`  ${t.name.padEnd(18)} draw ${t.draw.toFixed(1).padStart(6)} ms  encode ${t.encode.toFixed(1).padStart(5)} ms  ${t.kib.toFixed(0)} KiB`);
+console.log(`  warm draw+encode: median ${warm.sort((a, b) => a - b)[warm.length >> 1].toFixed(1)} ms, max ${Math.max(...warm).toFixed(1)} ms`);
+
+console.log(`\n${passed} passed, ${failures.length} failed`);
+for (const f of failures) console.log(`\nFAIL ${f}`);
+process.exit(failures.length ? 1 : 0);
