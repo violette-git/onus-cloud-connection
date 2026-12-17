@@ -1,0 +1,254 @@
+import { useEffect, useState, type FormEvent } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { MailCheck } from "lucide-react";
+import { useAuth } from "../auth/AuthProvider";
+import { supabase } from "../lib/supabase";
+import { LIMITS } from "../lib/constants";
+import { friendlyError } from "../lib/errors";
+import type { Profile } from "../lib/types";
+import { LogoLockup } from "../components/Logo";
+import { FormError, TextField } from "../components/Field";
+import { Segmented } from "../components/Filters";
+import { Button } from "../components/ui";
+
+type Mode = "signin" | "signup" | "link" | "forgot";
+
+function safeNext(value: string | null): string {
+  // Only allow same-site paths.
+  if (!value || !value.startsWith("/") || value.startsWith("//")) return "/";
+  return value;
+}
+
+export default function AuthPage() {
+  const [params, setParams] = useSearchParams();
+  const navigate = useNavigate();
+  const { user, loading } = useAuth();
+  const initial = params.get("mode");
+  const [mode, setMode] = useState<Mode>(initial === "signup" || initial === "link" || initial === "forgot" ? initial : "signin");
+  const next = safeNext(params.get("next"));
+
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [handle, setHandle] = useState("");
+  const [name, setName] = useState("");
+  const [errors, setErrors] = useState<{ email?: string; password?: string; handle?: string; name?: string }>({});
+  const [serverError, setServerError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [sent, setSent] = useState<null | { title: string; body: string }>(null);
+
+  useEffect(() => {
+    if (!loading && user && !sent) navigate(next, { replace: true });
+  }, [user, loading, navigate, next, sent]);
+
+  const switchMode = (m: Mode) => {
+    setMode(m);
+    setErrors({});
+    setServerError(null);
+    const p = new URLSearchParams(params);
+    if (m === "signin") p.delete("mode");
+    else p.set("mode", m);
+    setParams(p, { replace: true });
+  };
+
+  const redirect = `${window.location.origin}${next}`;
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    const errs: typeof errors = {};
+    const em = email.trim();
+    if (!/^\S+@\S+\.\S+$/.test(em)) errs.email = "Enter a valid email address.";
+    if ((mode === "signin" || mode === "signup") && password.length < (mode === "signup" ? 8 : 1))
+      errs.password = mode === "signup" ? "Use at least 8 characters." : "Enter your password.";
+    if (mode === "signup") {
+      if (!LIMITS.handle.pattern.test(handle.trim())) errs.handle = "Use 3 to 24 letters, numbers or underscores.";
+      if (name.trim().length > LIMITS.displayName) errs.name = `Keep it under ${LIMITS.displayName} characters.`;
+    }
+    setErrors(errs);
+    if (Object.keys(errs).length) return;
+
+    setBusy(true);
+    setServerError(null);
+    try {
+      if (mode === "signin") {
+        const { error } = await supabase.auth.signInWithPassword({ email: em, password });
+        if (error) throw error;
+        navigate(next, { replace: true });
+      } else if (mode === "signup") {
+        const { data, error } = await supabase.auth.signUp({
+          email: em,
+          password,
+          options: {
+            emailRedirectTo: redirect,
+            data: { handle: handle.trim(), display_name: name.trim() || handle.trim() },
+          },
+        });
+        if (error) throw error;
+        if (data.session && data.user) {
+          // The handle may have received a suffix if it was taken: read it back.
+          const { data: prof } = await supabase.from("profiles").select("handle").eq("id", data.user.id).maybeSingle();
+          const finalHandle = (prof as Pick<Profile, "handle"> | null)?.handle;
+          if (finalHandle && finalHandle.toLowerCase() !== handle.trim().toLowerCase()) {
+            setSent({ title: "Welcome to ONUS", body: `@${handle.trim()} was taken, so your handle is @${finalHandle}. You can change it in Settings.` });
+          } else {
+            navigate(next === "/" ? "/settings" : next, { replace: true });
+          }
+        } else {
+          setSent({ title: "Check your email", body: `We sent a confirmation link to ${em}. Open it on this device to finish creating your account.` });
+        }
+      } else if (mode === "link") {
+        const { error } = await supabase.auth.signInWithOtp({ email: em, options: { emailRedirectTo: redirect, shouldCreateUser: false } });
+        if (error) throw error;
+        setSent({ title: "Check your email", body: `If an account uses ${em}, a sign-in link is on its way. It works once and expires soon.` });
+      } else {
+        const { error } = await supabase.auth.resetPasswordForEmail(em, { redirectTo: `${window.location.origin}/reset` });
+        if (error) throw error;
+        setSent({ title: "Check your email", body: `If an account uses ${em}, we sent a link to choose a new password.` });
+      }
+    } catch (err) {
+      setServerError(friendlyError(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const headings: Record<Mode, { title: string; sub: string; cta: string }> = {
+    signin: { title: "Welcome back", sub: "Sign in to request songs, pitch and message.", cta: "Sign in" },
+    signup: { title: "Create your account", sub: "Free to join. Request songs, pitch on requests and find collaborators.", cta: "Create account" },
+    link: { title: "Sign in with a link", sub: "We will email you a one-time sign-in link. No password needed.", cta: "Email me a link" },
+    forgot: { title: "Reset your password", sub: "Enter your email and we will send you a reset link.", cta: "Send reset link" },
+  };
+  const h = headings[mode];
+
+  return (
+    <div className="container-onus py-12 sm:py-20">
+      <div className="mx-auto max-w-md">
+        <div className="flex justify-center">
+          <LogoLockup size="md" />
+        </div>
+        <div className="card mt-8 p-6 sm:p-8">
+          {sent ? (
+            <div className="text-center">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-accent-soft text-accent-text">
+                <MailCheck className="h-6 w-6" aria-hidden />
+              </div>
+              <h1 className="mt-5 text-2xl font-semibold">{sent.title}</h1>
+              <p className="mt-2 text-sm text-fg-muted">{sent.body}</p>
+              <div className="mt-6 flex flex-col gap-2">
+                {user ? (
+                  <Button onClick={() => navigate("/settings")}>Set up your profile</Button>
+                ) : (
+                  <Button
+                    variant="secondary"
+                    onClick={() => {
+                      setSent(null);
+                      switchMode("signin");
+                    }}
+                  >
+                    Back to sign in
+                  </Button>
+                )}
+              </div>
+            </div>
+          ) : (
+            <>
+              {(mode === "signin" || mode === "signup") && (
+                <div className="mb-6 flex justify-center">
+                  <Segmented<Mode>
+                    label="Account"
+                    options={[
+                      { key: "signin", label: "Sign in" },
+                      { key: "signup", label: "Create account" },
+                    ]}
+                    value={mode}
+                    onChange={switchMode}
+                  />
+                </div>
+              )}
+              <h1 className="text-center text-2xl font-semibold">{h.title}</h1>
+              <p className="mt-2 text-center text-sm text-fg-muted">{h.sub}</p>
+
+              <form onSubmit={submit} noValidate className="mt-7 space-y-5">
+                {mode === "signup" && (
+                  <>
+                    <TextField
+                      label="Handle"
+                      prefix="@"
+                      value={handle}
+                      onChange={(e) => setHandle(e.target.value.replace(/\s/g, ""))}
+                      maxLength={LIMITS.handle.max}
+                      autoComplete="username"
+                      placeholder="your_name"
+                      hint="3 to 24 letters, numbers or underscores."
+                      error={errors.handle}
+                    />
+                    <TextField label="Display name" optional value={name} onChange={(e) => setName(e.target.value)} maxLength={LIMITS.displayName} autoComplete="name" error={errors.name} />
+                  </>
+                )}
+                <TextField
+                  label="Email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  autoComplete="email"
+                  inputMode="email"
+                  placeholder="you@example.com"
+                  error={errors.email}
+                />
+                {(mode === "signin" || mode === "signup") && (
+                  <div>
+                    <TextField
+                      label="Password"
+                      type="password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      autoComplete={mode === "signup" ? "new-password" : "current-password"}
+                      hint={mode === "signup" ? "At least 8 characters." : undefined}
+                      error={errors.password}
+                    />
+                    {mode === "signin" && (
+                      <div className="mt-2 text-right">
+                        <button type="button" onClick={() => switchMode("forgot")} className="text-xs text-fg-muted hover:text-fg">
+                          Forgot password?
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
+                <FormError message={serverError} />
+                <Button type="submit" size="lg" className="w-full" loading={busy}>
+                  {h.cta}
+                </Button>
+              </form>
+
+              <div className="mt-6 border-t border-ink-600 pt-5 text-center text-sm text-fg-muted">
+                {mode === "signin" && (
+                  <button type="button" onClick={() => switchMode("link")} className="link">
+                    Email me a sign-in link instead
+                  </button>
+                )}
+                {mode === "signup" && (
+                  <p className="text-xs text-fg-subtle">
+                    By creating an account you agree to the{" "}
+                    <Link to="/terms" className="link">
+                      Terms
+                    </Link>{" "}
+                    and{" "}
+                    <Link to="/privacy" className="link">
+                      Privacy notice
+                    </Link>
+                    .
+                  </p>
+                )}
+                {(mode === "link" || mode === "forgot") && (
+                  <button type="button" onClick={() => switchMode("signin")} className="link">
+                    Back to sign in with a password
+                  </button>
+                )}
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
