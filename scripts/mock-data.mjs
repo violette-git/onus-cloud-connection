@@ -406,7 +406,7 @@ export const MOCK_ROUTES = [
   ["lineups", "/lineups", "Demo lineup: which take of Porch Light"],
   ["lineups-closed", "/lineups?status=closed", "Demo lineup: closed example"],
   ["lineup-new", "/lineups/new", "Start a lineup"],
-  ["lineup-vote", `/lineups/${uuid(1601)}`, "Pick Take B"],
+  ["lineup-vote", `/lineups/${uuid(1601)}`, "Take B picked"],
   ["lineup-creator", `/lineups/${uuid(1603)}`, "people have voted"],
   ["lineup-closed", `/lineups/${uuid(1602)}`, "Demo reason: the chorus lands harder."],
   ["vault", "/vault", "Demo accident: the whole band jumps up a key."],
