@@ -1,0 +1,218 @@
+import { useEffect, useRef } from "react";
+import { Link } from "react-router-dom";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Bell, CheckCheck } from "lucide-react";
+import { useAuth } from "../auth/AuthProvider";
+import { supabase } from "../lib/supabase";
+import { NOTIFICATION_SELECT } from "../lib/selects";
+import type { AppNotification } from "../lib/types";
+import { displayName, timeAgo } from "../lib/format";
+import { friendlyError } from "../lib/errors";
+import { Avatar } from "../components/Avatar";
+import { PageHeader } from "../components/Cards";
+import { EmptyState, ErrorState } from "../components/States";
+import { useToast } from "../components/Toast";
+import { Button, cx } from "../components/ui";
+
+type Titles = Record<"song" | "post" | "topic" | "request" | "collab", Map<string, string>>;
+
+/** Titles for the linked items. Best effort: a sentence still reads well without them. */
+async function loadTitles(list: AppNotification[]): Promise<Titles> {
+  const ids = (pick: (n: AppNotification) => string | null) => [...new Set(list.map(pick).filter((x): x is string => Boolean(x)))];
+  const fetchMap = async (table: string, col: string, wanted: string[]) => {
+    if (!wanted.length) return new Map<string, string>();
+    const { data, error } = await supabase.from(table).select(`id, ${col}`).in("id", wanted);
+    if (error) return new Map<string, string>();
+    return new Map(((data ?? []) as unknown as Array<Record<string, string>>).map((r) => [r.id!, r[col] ?? ""]));
+  };
+  const [song, post, topic, request, collab] = await Promise.all([
+    fetchMap("songs", "title", ids((n) => n.song_id)),
+    fetchMap("posts", "body", ids((n) => n.post_id)),
+    fetchMap("forum_topics", "title", ids((n) => n.topic_id)),
+    fetchMap("song_requests", "title", ids((n) => n.request_id)),
+    fetchMap("collab_posts", "title", ids((n) => n.collab_id)),
+  ]);
+  return { song, post, topic, request, collab };
+}
+
+function clip(text: string | undefined, max = 60): string | null {
+  if (!text) return null;
+  const t = text.replace(/\s+/g, " ").trim();
+  return t.length > max ? `${t.slice(0, max - 1).trimEnd()}...` : t;
+}
+
+/** The sentence and the link for one notification. */
+function describe(n: AppNotification, titles: Titles | undefined): { text: string; target: string | null; to: string } {
+  const actor = n.actor ? `/u/${n.actor.handle}` : "/notifications";
+  const song = n.song_id ? clip(titles?.song.get(n.song_id)) : null;
+  const post = n.post_id ? clip(titles?.post.get(n.post_id), 48) : null;
+  const topic = n.topic_id ? clip(titles?.topic.get(n.topic_id)) : null;
+  const request = n.request_id ? clip(titles?.request.get(n.request_id)) : null;
+  const collab = n.collab_id ? clip(titles?.collab.get(n.collab_id)) : null;
+  const onItem = n.song_id ? `/songs/${n.song_id}#comments` : n.post_id ? `/posts/${n.post_id}#comments` : actor;
+  const itemName = n.song_id ? song ?? "your song" : post ? `your post "${post}"` : "your post";
+  switch (n.kind) {
+    case "follow":
+      return { text: "started following you", target: null, to: actor };
+    case "song_like":
+      return { text: "liked your song", target: song, to: n.song_id ? `/songs/${n.song_id}` : actor };
+    case "post_like":
+      return { text: "liked your post", target: post, to: n.post_id ? `/posts/${n.post_id}` : actor };
+    case "comment":
+      return { text: n.song_id ? "commented on your song" : "commented on your post", target: n.song_id ? song : post, to: onItem };
+    case "reply":
+      return { text: "replied to your comment on", target: itemName, to: onItem };
+    case "forum_reply":
+      return { text: "replied to your topic", target: topic, to: n.topic_id ? `/forum/${n.topic_id}` : "/forum" };
+    case "pitch":
+      return { text: "pitched on your request", target: request, to: n.request_id ? `/requests/${n.request_id}` : "/requests" };
+    case "pitch_accepted":
+      return { text: "accepted your pitch for", target: request ?? "a request", to: n.request_id ? `/requests/${n.request_id}` : "/requests" };
+    case "delivery":
+      return { text: "delivered a song for", target: request ?? "your request", to: n.request_id ? `/requests/${n.request_id}` : "/requests" };
+    case "request_completed":
+      return { text: "approved your delivery for", target: request ?? "a request", to: n.request_id ? `/requests/${n.request_id}` : "/requests" };
+    case "collab_reply":
+      return { text: "replied to your collab", target: collab, to: n.collab_id ? `/collabs/${n.collab_id}` : "/collabs" };
+    default:
+      return { text: "did something new", target: null, to: actor };
+  }
+}
+
+function isToday(iso: string): boolean {
+  const d = new Date(iso);
+  const now = new Date();
+  return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+}
+
+function Row({ n, titles }: { n: AppNotification; titles: Titles | undefined }) {
+  const { text, target, to } = describe(n, titles);
+  const unread = !n.read_at;
+  return (
+    <Link
+      to={to}
+      className={cx(
+        "relative flex items-start gap-3 rounded-card border px-4 py-3.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring",
+        unread ? "border-accent/40 bg-accent-soft hover:bg-accent/20" : "border-ink-600 bg-ink-900 hover:border-ink-500 hover:bg-ink-850",
+      )}
+    >
+      <Avatar profile={n.actor} size="md" />
+      <div className="min-w-0 flex-1">
+        <p className="text-sm text-fg-soft">
+          <span className="font-semibold text-fg">{n.actor ? displayName(n.actor) : "Someone"}</span> {text}
+          {target && (
+            <>
+              {" "}
+              <span className="font-medium text-fg">{target}</span>
+            </>
+          )}
+        </p>
+        <p className="mt-0.5 text-xs text-fg-subtle">{timeAgo(n.created_at)}</p>
+      </div>
+      {unread && (
+        <>
+          <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-accent" aria-hidden />
+          <span className="sr-only">Unread.</span>
+        </>
+      )}
+    </Link>
+  );
+}
+
+export default function NotificationsPage() {
+  const { user } = useAuth();
+  const qc = useQueryClient();
+  const toast = useToast();
+  const marked = useRef(false);
+  const key = ["notifications", user?.id];
+
+  const q = useQuery({
+    queryKey: key,
+    enabled: Boolean(user),
+    queryFn: async () => {
+      const { data, error } = await supabase.from("notifications").select(NOTIFICATION_SELECT).eq("user_id", user!.id).order("created_at", { ascending: false }).limit(60);
+      if (error) throw error;
+      const list = (data ?? []) as AppNotification[];
+      return { list, titles: await loadTitles(list) };
+    },
+  });
+
+  // Opening the page marks the visible unread ones as read; they stay highlighted until next visit.
+  useEffect(() => {
+    if (marked.current || !q.data) return;
+    const unread = q.data.list.filter((n) => !n.read_at).map((n) => n.id);
+    marked.current = true;
+    if (!unread.length) return;
+    void supabase.rpc("mark_notifications_read", { p_ids: unread }).then(({ error }) => {
+      if (!error) void qc.invalidateQueries({ queryKey: ["notif-count"] });
+    });
+  }, [q.data, qc]);
+
+  const markAll = async () => {
+    const { error } = await supabase.rpc("mark_notifications_read", { p_ids: null });
+    if (error) {
+      toast.error(friendlyError(error));
+      return;
+    }
+    const now = new Date().toISOString();
+    qc.setQueryData<{ list: AppNotification[]; titles: Titles }>(key, (old) => (old ? { ...old, list: old.list.map((n) => ({ ...n, read_at: n.read_at ?? now })) } : old));
+    await qc.invalidateQueries({ queryKey: ["notif-count"] });
+  };
+
+  const list = q.data?.list ?? [];
+  const today = list.filter((n) => isToday(n.created_at));
+  const earlier = list.filter((n) => !isToday(n.created_at));
+  const anyUnread = list.some((n) => !n.read_at);
+
+  return (
+    <div className="container-onus py-12 sm:py-16">
+      <div className="mx-auto max-w-2xl">
+        <PageHeader
+          eyebrow="Notifications"
+          title="What is new"
+          description="Follows, likes, comments, replies and updates on your requests and collabs."
+          actions={
+            list.length > 0 ? (
+              <Button variant="secondary" size="sm" onClick={() => void markAll()} disabled={!anyUnread}>
+                <CheckCheck className="h-4 w-4" aria-hidden /> Mark all read
+              </Button>
+            ) : undefined
+          }
+        />
+        <div className="mt-10">
+          {q.isLoading ? (
+            <div className="space-y-2" aria-busy="true" aria-label="Loading notifications">
+              {[0, 1, 2, 3].map((i) => (
+                <div key={i} className="skeleton h-16 w-full" />
+              ))}
+            </div>
+          ) : q.isError ? (
+            <ErrorState error={q.error} onRetry={() => q.refetch()} />
+          ) : list.length === 0 ? (
+            <EmptyState icon={<Bell className="h-5 w-5" aria-hidden />} title="Nothing yet" body="When someone follows you, likes your songs or replies to you, it shows up here." />
+          ) : (
+            <div className="space-y-8">
+              {[
+                { label: "Today", items: today },
+                { label: "Earlier", items: earlier },
+              ]
+                .filter((g) => g.items.length)
+                .map((g) => (
+                  <section key={g.label} aria-label={g.label}>
+                    <h2 className="mb-3 font-display text-xs font-semibold uppercase tracking-[0.16em] text-fg-subtle">{g.label}</h2>
+                    <ul className="space-y-2">
+                      {g.items.map((n) => (
+                        <li key={n.id}>
+                          <Row n={n} titles={q.data?.titles} />
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -79,9 +79,10 @@ export function SongRow({
           <Link to={`/songs/${song.id}#comments`} className="hidden rounded-md px-1 hover:text-fg sm:inline-flex" aria-label={`Comments on ${song.title}`}>
             <CommentCount count={stats?.comment_count} />
           </Link>
-          {actions}
+          {actions && <div className="hidden sm:flex">{actions}</div>}
         </div>
       </div>
+      {actions && <div className="flex justify-end border-t border-ink-600 px-3 py-2 sm:hidden">{actions}</div>}
       {open && (
         <div id={panelId} className="border-t border-ink-600 p-3 sm:p-4">
           <SunoMedia url={song.suno_url} songId={song.suno_song_id} title={song.title} />
