@@ -8,8 +8,17 @@ import { PageHeader } from "../components/Cards";
 import { Segmented } from "../components/Filters";
 import { EmptyState, ErrorState, SkeletonCards } from "../components/States";
 import { Breadcrumbs } from "../components/Breadcrumbs";
+import { CoverPlate } from "../components/CoverPlate";
 import { Badge, ButtonLink } from "../components/ui";
 import { timeLeft, useNow, whenText } from "../components/ideasC/common";
+
+/**
+ * While voting is open the card's plate comes from the lineup's own id; once a keeper is picked it
+ * is the keeper take's plate, the same one the results page shows. Never from the creator.
+ */
+function lineupSeed(lineup: Lineup): string {
+  return lineup.status === "closed" && lineup.winner_take_id ? lineup.winner_take_id : lineup.id;
+}
 
 function LineupCard({ lineup, now }: { lineup: Lineup; now: number }) {
   const left = lineup.closes_at ? timeLeft(lineup.closes_at, now) : null;
@@ -19,11 +28,16 @@ function LineupCard({ lineup, now }: { lineup: Lineup; now: number }) {
       to={`/lineups/${lineup.id}`}
       className="card flex h-full flex-col p-5 transition-colors hover:border-ink-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring"
     >
-      <div className="flex items-start justify-between gap-3">
-        <h3 className="min-w-0 break-words text-base font-semibold">{lineup.title}</h3>
-        {lineup.status === "closed" ? <Badge tone="success">Keeper picked</Badge> : votingEnded ? <Badge tone="warn">Voting ended</Badge> : <Badge tone="accent">Voting open</Badge>}
+      <div className="flex items-start gap-3">
+        <CoverPlate seed={lineupSeed(lineup)} className="h-14 w-14" />
+        <div className="min-w-0 flex-1">
+          <div className="flex items-start justify-between gap-3">
+            <h3 className="min-w-0 break-words text-base font-semibold">{lineup.title}</h3>
+            {lineup.status === "closed" ? <Badge tone="success">Keeper picked</Badge> : votingEnded ? <Badge tone="warn">Voting ended</Badge> : <Badge tone="accent">Voting open</Badge>}
+          </div>
+          <p className="mt-1 text-sm text-fg-muted">by {displayName(lineup.creator)}</p>
+        </div>
       </div>
-      <p className="mt-1 text-sm text-fg-muted">by {displayName(lineup.creator)}</p>
       <p className="mt-4 line-clamp-2 text-sm text-fg-soft">{lineup.prompt}</p>
       <p className="mt-auto pt-4 text-xs text-fg-subtle">
         {lineup.vote_count} {lineup.vote_count === 1 ? "vote" : "votes"}

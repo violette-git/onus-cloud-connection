@@ -13,6 +13,7 @@ import { Avatar } from "./Avatar";
 import { ReportButton } from "./ReportButton";
 import { CommentCount, LikeButton } from "./Social";
 import { SongPicker } from "./SongPicker";
+import { SongCaption } from "./Songs";
 import { SunoMedia } from "./SunoEmbed";
 import { useToast } from "./Toast";
 import { Button } from "./ui";
@@ -140,11 +141,7 @@ export function PostCard({ post, stats, liked, linkToPage = true }: { post: Post
       {post.song && (
         <div className="mt-4">
           <SunoMedia url={post.song.suno_url} songId={post.song.suno_song_id} title={post.song.title} onAir={{ id: post.song.id, title: post.song.title, href: `/songs/${post.song.id}` }} />
-          <p className="mt-2 text-sm">
-            <Link to={`/songs/${post.song.id}`} className="font-medium text-fg-soft hover:text-accent-text">
-              {post.song.title}
-            </Link>
-          </p>
+          <SongCaption song={post.song} />
         </div>
       )}
       <footer className="mt-4 flex items-center gap-3 border-t border-ink-600 pt-3">

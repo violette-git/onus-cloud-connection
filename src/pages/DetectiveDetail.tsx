@@ -19,10 +19,13 @@ import {
   withdrawGuess,
 } from "../lib/features/detective";
 import type { DetectiveCase } from "../lib/types";
+import { caseFlyer, caseSeed } from "../lib/caseFlyer";
 import { displayName } from "../lib/format";
 import { friendlyError } from "../lib/errors";
 import { Avatar } from "../components/Avatar";
 import { Breadcrumbs } from "../components/Breadcrumbs";
+import { CoverPlate } from "../components/CoverPlate";
+import { FlyerButton } from "../components/ShareButton";
 import { ChipInput } from "../components/ChipInput";
 import { ConfirmDialog } from "../components/Dialog";
 import { DraftNote, FormError } from "../components/Field";
@@ -280,6 +283,8 @@ function Answer({ c }: { c: DetectiveCase }) {
   const people = useProfiles((scores.data ?? []).map((s) => s.guesser_id));
   const mine = scores.data?.find((s) => s.guesser_id === user?.id);
   const list = scores.data ?? [];
+  // Only a case the server has flipped to revealed gets a flyer (caseFlyer checks the status too).
+  const flyer = c.status === "revealed" && secret.data ? caseFlyer(c, secret.data, mine) : null;
 
   return (
     <div className="space-y-8">
@@ -298,6 +303,12 @@ function Answer({ c }: { c: DetectiveCase }) {
           </>
         ) : (
           <p className="text-sm text-fg-muted">The answer is not available yet. Try again in a moment.</p>
+        )}
+        {flyer && (
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-ink-600 pt-4">
+            <FlyerButton path={`/detective/${c.id}`} flyer={flyer} />
+            <p className="text-sm text-fg-muted">{mine ? "A Case closed flyer with the real tags, how many guessed and your score." : "A Case closed flyer with the real tags and how many guessed."}</p>
+          </div>
         )}
       </section>
 
@@ -412,7 +423,9 @@ export default function DetectiveDetail() {
     <div className="container-onus py-10 sm:py-14">
       <div className="mx-auto max-w-3xl">
         <Trail current={c.title} />
-        <header className="mt-6">
+        <header className="mt-6 flex items-start gap-5">
+          <CoverPlate seed={caseSeed(c)} title={c.title} className="hidden w-24 sm:block" />
+          <div className="min-w-0 flex-1">
           <p className="eyebrow mb-2">Prompt Detective</p>
           <h1 className="normal-case break-words text-3xl font-extrabold leading-tight sm:text-4xl">{c.title}</h1>
           <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
@@ -433,6 +446,7 @@ export default function DetectiveDetail() {
               {c.guess_count} {c.guess_count === 1 ? "guess" : "guesses"}
             </span>
             {c.status === "open" && !due && <span className="text-fg-subtle">Answer shows {whenText(c.reveal_at)}</span>}
+          </div>
           </div>
         </header>
 

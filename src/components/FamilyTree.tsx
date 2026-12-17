@@ -20,12 +20,14 @@ import {
   respondToSongLink,
 } from "../lib/features/familyTree";
 import { SUNO_SONG_LINK_ERROR, SUNO_SONG_URL, uniqueIds } from "../lib/features/shared";
+import { sunoSeed } from "../lib/suno";
 import { LINK_KIND_HINT, LINK_KIND_LABEL, LINK_KIND_VERB, SONG_LINK_KINDS, generationName } from "../lib/features/familyRecipeRelayWords";
 import { ConfirmDialog } from "./Dialog";
 import { DraftNote, FormError, TextArea, TextField, focusFirstInvalid } from "./Field";
 import { SongPicker } from "./SongPicker";
 import { ErrorState } from "./States";
 import { useToast } from "./Toast";
+import { CoverPlate } from "./CoverPlate";
 import { Avatar } from "./Avatar";
 import { Badge, Button, ButtonLink, cx } from "./ui";
 
@@ -97,9 +99,7 @@ function NodeCard({ songId, sunoUrl, songs }: { songId: string | null; sunoUrl: 
   if (!songId && sunoUrl) {
     return (
       <div className="flex items-center gap-3">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-ink-700 text-fg-muted">
-          <Music2 className="h-4 w-4" aria-hidden />
-        </span>
+        <CoverPlate seed={sunoSeed(sunoUrl)} className="h-12 w-12" />
         <div className="min-w-0">
           <p className="text-sm font-medium text-fg">A song on Suno, not on ONUS</p>
           <a href={sunoUrl} target="_blank" rel="noopener noreferrer" className="link inline-flex min-h-[24px] items-center gap-1 text-sm">
@@ -112,9 +112,14 @@ function NodeCard({ songId, sunoUrl, songs }: { songId: string | null; sunoUrl: 
   }
   return (
     <div className="flex items-center gap-3">
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center border-[1.5px] border-line text-fg-soft">
-        <Music2 className="h-4 w-4" aria-hidden />
-      </span>
+      {s ? (
+        // Same plate as the song's own page: its ONUS id and title.
+        <CoverPlate seed={s.id} title={s.title} className="h-12 w-12" />
+      ) : (
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center border-[1.5px] border-line text-fg-soft">
+          <Music2 className="h-4 w-4" aria-hidden />
+        </span>
+      )}
       <div className="min-w-0">
         {s ? (
           <Link to={`/songs/${s.id}`} className="block truncate font-medium text-fg underline decoration-fg-subtle/50 underline-offset-4 hover:decoration-fg">

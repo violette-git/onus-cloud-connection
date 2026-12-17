@@ -7,6 +7,8 @@ import { displayName } from "../lib/format";
 import { PageHeader } from "../components/Cards";
 import { Segmented } from "../components/Filters";
 import { EmptyState, ErrorState, SkeletonCards } from "../components/States";
+import { CoverPlate } from "../components/CoverPlate";
+import { caseSeed } from "../lib/caseFlyer";
 import { Breadcrumbs } from "../components/Breadcrumbs";
 import { Badge, ButtonLink } from "../components/ui";
 import { timeLeft, useNow, whenText } from "../components/ideasC/common";
@@ -16,11 +18,16 @@ function CaseCard({ c, now }: { c: DetectiveCase; now: number }) {
   const left = timeLeft(c.reveal_at, now);
   return (
     <Link to={`/detective/${c.id}`} className="card flex h-full flex-col p-5 transition-colors hover:border-ink-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring">
-      <div className="flex items-start justify-between gap-3">
-        <h3 className="min-w-0 break-words text-base font-semibold">{c.title}</h3>
-        {c.status === "revealed" ? <Badge tone="success">Revealed</Badge> : due ? <Badge tone="warn">Ready to reveal</Badge> : <Badge tone="accent">Open</Badge>}
+      <div className="flex items-start gap-3">
+        <CoverPlate seed={caseSeed(c)} title={c.title} className="h-14 w-14" />
+        <div className="min-w-0 flex-1">
+          <div className="flex items-start justify-between gap-3">
+            <h3 className="min-w-0 break-words text-base font-semibold">{c.title}</h3>
+            {c.status === "revealed" ? <Badge tone="success">Revealed</Badge> : due ? <Badge tone="warn">Ready to reveal</Badge> : <Badge tone="accent">Open</Badge>}
+          </div>
+          <p className="mt-1 text-sm text-fg-muted">by {displayName(c.creator)}</p>
+        </div>
       </div>
-      <p className="mt-1 text-sm text-fg-muted">by {displayName(c.creator)}</p>
       <p className="mt-auto pt-4 text-xs text-fg-subtle">
         {c.guess_count} {c.guess_count === 1 ? "guess" : "guesses"}
         {c.status === "open" && left ? ` · Reveals in ${left}` : null}

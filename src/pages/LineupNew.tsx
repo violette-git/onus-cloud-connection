@@ -10,6 +10,8 @@ import { friendlyError } from "../lib/errors";
 import { PageHeader } from "../components/Cards";
 import { DraftNote, FormError, RequiredNote, TextArea, TextField, focusFirstInvalid } from "../components/Field";
 import { Breadcrumbs } from "../components/Breadcrumbs";
+import { CoverPlate } from "../components/CoverPlate";
+import { sunoSeed } from "../lib/suno";
 import { useToast } from "../components/Toast";
 import { Button } from "../components/ui";
 import { IDEAS_C_LIMITS as L, isDuplicate, localInputToIso } from "../components/ideasC/common";
@@ -177,6 +179,7 @@ export default function LineupNew() {
                 )}
               </fieldset>
             ))}
+            <ListenerPreview urls={v.takes.map((t) => t.url.trim()).filter((u) => SUNO_SONG_URL.test(u))} />
             {v.takes.length < 4 ? (
               <Button variant="secondary" onClick={addTake}>
                 <Plus className="h-4 w-4" aria-hidden /> Add another take
@@ -211,5 +214,30 @@ export default function LineupNew() {
         </form>
       </div>
     </div>
+  );
+}
+
+/**
+ * What listeners will see: lettered takes with plates and no names. Shown once a link is valid.
+ * Only the creator sees this page, so the plates here come from the pasted Suno links; the live
+ * lineup draws each take's plate from the take's own id.
+ */
+function ListenerPreview({ urls }: { urls: string[] }) {
+  if (urls.length === 0) return null;
+  return (
+    <section aria-labelledby="preview-h" className="rounded-card border border-ink-600 bg-ink-900 p-4">
+      <h3 id="preview-h" className="label">
+        Listener preview
+      </h3>
+      <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-3">
+        {urls.map((u, i) => (
+          <li key={`${i}-${u}`} className="flex items-center gap-2.5">
+            <CoverPlate seed={sunoSeed(u)} className="h-12 w-12" />
+            <span className="text-sm font-semibold text-fg">Take {String.fromCharCode(65 + i)}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-3 text-sm text-fg-muted">Listeners see letters and plates, never your names, in a shuffled order. Each take gets its own plate when the lineup starts.</p>
+    </section>
   );
 }

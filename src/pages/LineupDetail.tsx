@@ -24,6 +24,7 @@ import { displayName } from "../lib/format";
 import { friendlyError } from "../lib/errors";
 import { Avatar } from "../components/Avatar";
 import { Breadcrumbs } from "../components/Breadcrumbs";
+import { CoverPlate } from "../components/CoverPlate";
 import { ConfirmDialog, Modal } from "../components/Dialog";
 import { DraftNote, FormError, TextArea, Toggle } from "../components/Field";
 import { EmptyState, ErrorState, PageLoading } from "../components/States";
@@ -36,6 +37,15 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function Trail({ current }: { current?: string }) {
   return <Breadcrumbs trail={[{ to: "/play", label: "Play" }, { to: "/lineups", label: "Take Lineups" }]} current={current} />;
+}
+
+/**
+ * A take's cover plate. Seeded from the take's own id only (never the creator, the label or the
+ * position), and drawn without a title, so it looks the same before and after the reveal and says
+ * nothing a listener did not already have. Decorative: the take's name is the heading next to it.
+ */
+function TakePlate({ takeId, className }: { takeId: string; className?: string }) {
+  return <CoverPlate seed={takeId} className={className ?? "h-14 w-14"} />;
 }
 
 function HiddenNote() {
@@ -141,8 +151,9 @@ function Ballot({ lineup }: { lineup: Lineup }) {
           const picked = v.takeId === t.take_id;
           return (
             <div key={t.take_id} className={cx("card space-y-4 p-4 sm:p-5", picked && "border-accent ring-1 ring-accent")}>
-              <div className="flex items-center justify-between gap-3">
-                <h3 className="text-lg font-semibold">Take {t.letter}</h3>
+              <div className="flex items-center gap-3">
+                <TakePlate takeId={t.take_id} />
+                <h3 className="min-w-0 flex-1 text-lg font-semibold">Take {t.letter}</h3>
                 {saved?.take_id === t.take_id && <Badge tone="accent">Your saved vote</Badge>}
               </div>
               <SunoMedia url={t.suno_url} title={`Take ${t.letter}`} label={`Listen to Take ${t.letter} on Suno`} />
@@ -301,10 +312,13 @@ function CreatorPanel({ lineup }: { lineup: Lineup }) {
         <div className="grid gap-6">
           {(takes.data ?? []).map((t) => (
             <div key={t.id} className="card space-y-3 p-4 sm:p-5">
-              <h4 className="font-semibold">
-                Take {t.position}
-                {t.label ? <span className="font-normal text-fg-muted">: {t.label}</span> : null}
-              </h4>
+              <div className="flex items-center gap-3">
+                <TakePlate takeId={t.id} className="h-12 w-12" />
+                <h4 className="min-w-0 flex-1 break-words font-semibold">
+                  Take {t.position}
+                  {t.label ? <span className="font-normal text-fg-muted">: {t.label}</span> : null}
+                </h4>
+              </div>
               <SunoMedia url={t.suno_url} title={`Take ${t.position}`} />
             </div>
           ))}
@@ -407,11 +421,14 @@ function Results({ lineup }: { lineup: Lineup }) {
     <div className="space-y-10">
       {winner && (
         <section aria-labelledby="keeper-h" className="card space-y-4 border-accent/50 p-5 sm:p-6">
-          <div className="flex flex-wrap items-center gap-2">
-            <Crown className="h-5 w-5 text-accent-text" aria-hidden />
-            <h2 id="keeper-h" className="text-xl font-[750]">
-              The keeper: {name(winner)}
-            </h2>
+          <div className="flex items-center gap-4">
+            <TakePlate takeId={winner.take_id} className="h-20 w-20" />
+            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+              <Crown className="h-5 w-5 text-accent-text" aria-hidden />
+              <h2 id="keeper-h" className="min-w-0 break-words text-xl font-[750]">
+                The keeper: {name(winner)}
+              </h2>
+            </div>
           </div>
           <p className="text-sm text-fg-muted">
             {winner.votes} of {total} {total === 1 ? "vote" : "votes"}.
@@ -445,8 +462,9 @@ function Results({ lineup }: { lineup: Lineup }) {
             const pct = total ? Math.round((t.votes / total) * 100) : 0;
             return (
               <li key={t.take_id} className="card p-4">
-                <div className="flex items-baseline justify-between gap-3 text-sm">
-                  <span className="font-medium text-fg">
+                <div className="flex items-center justify-between gap-3 text-sm">
+                  <TakePlate takeId={t.take_id} className="h-9 w-9" />
+                  <span className="min-w-0 flex-1 break-words font-medium text-fg">
                     {name(t)}
                     {t.is_winner && <span className="ml-2 text-accent-text">(keeper)</span>}
                   </span>
@@ -476,7 +494,10 @@ function Results({ lineup }: { lineup: Lineup }) {
           <div className="grid gap-6">
             {others.map((t) => (
               <div key={t.take_id} className="card space-y-3 p-4 sm:p-5">
-                <h3 className="font-semibold">{name(t)}</h3>
+                <div className="flex items-center gap-3">
+                  <TakePlate takeId={t.take_id} className="h-12 w-12" />
+                  <h3 className="min-w-0 flex-1 break-words font-semibold">{name(t)}</h3>
+                </div>
                 <SunoMedia url={t.suno_url} title={name(t)} />
               </div>
             ))}

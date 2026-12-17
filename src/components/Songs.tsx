@@ -147,3 +147,13 @@ export function SongMiniLink({ song, rank, likes }: { song: Song; rank?: number;
     </Link>
   );
 }
+
+/** The line under an embedded player: a small plate and the song's title as a link to its page. */
+export function SongCaption({ song, className }: { song: Pick<Song, "id" | "title">; className?: string }) {
+  return (
+    <Link to={`/songs/${song.id}`} className={cx("group mt-2 inline-flex max-w-full items-center gap-2.5 text-sm font-medium text-fg-soft hover:text-accent-text", className)}>
+      <CoverPlate seed={song.id} title={song.title} className="h-8 w-8" />
+      <span className="min-w-0 truncate">{song.title}</span>
+    </Link>
+  );
+}

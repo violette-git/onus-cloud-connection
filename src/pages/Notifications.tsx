@@ -8,6 +8,7 @@ import { NOTIFICATION_SELECT } from "../lib/selects";
 import type { AppNotification } from "../lib/types";
 import { displayName, timeAgo } from "../lib/format";
 import { friendlyError } from "../lib/errors";
+import { CoverPlate } from "../components/CoverPlate";
 import { Avatar } from "../components/Avatar";
 import { PageHeader } from "../components/Cards";
 import { EmptyState, ErrorState } from "../components/States";
@@ -115,6 +116,8 @@ function isToday(iso: string): boolean {
 function Row({ n, titles }: { n: AppNotification; titles: Titles | undefined }) {
   const { text, target, to } = describe(n, titles);
   const unread = !n.read_at;
+  // The song's plate, only for a song ONUS could read the title of (the same plate as its page).
+  const songTitle = n.song_id ? titles?.song.get(n.song_id) : undefined;
   return (
     <Link
       to={to}
@@ -136,6 +139,7 @@ function Row({ n, titles }: { n: AppNotification; titles: Titles | undefined }) 
         </p>
         <p className="mt-0.5 font-mono text-xs text-fg-muted">{timeAgo(n.created_at)}</p>
       </div>
+      {songTitle && n.song_id && <CoverPlate seed={n.song_id} title={songTitle} className="h-10 w-10" />}
       {unread && (
         <>
           <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-flare" aria-hidden />

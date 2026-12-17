@@ -184,9 +184,7 @@ function ProfilePlaylists({ profileId, isMe }: { profileId: string; isMe: boolea
           {q.data.map((p) => (
             <li key={p.id}>
               <Link to={`/playlists/${p.id}`} className="card card-hover flex h-full items-start gap-4 p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring">
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[hsl(var(--acc)/0.16)] text-[hsl(var(--acc-text))]">
-                  <ListMusic className="h-5 w-5" aria-hidden />
-                </span>
+                <CoverPlate seed={p.id} title={p.title} className="h-12 w-12" />
                 <span className="min-w-0">
                   <span className="block truncate font-semibold text-fg">{p.title}</span>
                   {p.description && <span className="mt-1 line-clamp-2 block text-sm text-fg-muted">{p.description}</span>}

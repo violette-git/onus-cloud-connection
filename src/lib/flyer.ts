@@ -10,7 +10,7 @@
  * headline is drawn at normal width and squeezed with ctx.scale(0.62, 1), which looks close.
  */
 import { MARK_A, MARK_B, MARK_H, MARK_W } from "./mark";
-import { PLATE_INKS, plateSvg } from "./plate";
+import { PLATE_INKS, plateSpec, plateSvg } from "./plate";
 import { sealSvg } from "./seal";
 
 export interface FlyerInput {
@@ -30,6 +30,15 @@ export interface FlyerInput {
   art?: "plate" | "seal";
   /** Simpler look: no tilt, no halftone, flat plate. */
   simple?: boolean;
+  /** A rubber stamp over the art in condensed type, e.g. "CASE CLOSED". ONUS's own words only. */
+  stamp?: string;
+  /** Up to 3 boxed numbers under the title, e.g. { value: "14", label: "detectives guessed" }. */
+  stats?: FlyerStat[] | null;
+}
+
+export interface FlyerStat {
+  value: string;
+  label: string;
 }
 
 export const FLYER_W = 1080;
@@ -158,18 +167,18 @@ function ellipsize(ctx: Ctx, text: string, max: number, squeeze: number): string
   return `${chars.join("").trimEnd()}…`;
 }
 
-/** Biggest size from 116px down to 60px where the title fits in 3 lines and the height; else 3 lines with an ellipsis. */
-function fitTitle(ctx: Ctx, text: string, maxW: number, maxH: number): { size: number; squeeze: number; lines: string[] } {
+/** Biggest size from 116px down to 60px where the title fits in maxLines lines and the height; else maxLines lines with an ellipsis. */
+function fitTitle(ctx: Ctx, text: string, maxW: number, maxH: number, maxLines = 3): { size: number; squeeze: number; lines: string[] } {
   for (let size = 116; size >= 60; size -= 4) {
     const squeeze = setDisplay(ctx, size);
     const lines = wrap(ctx, text, maxW, squeeze);
-    if (lines.length <= 3 && lines.length * size * 0.94 <= maxH) return { size, squeeze, lines };
+    if (lines.length <= maxLines && lines.length * size * 0.94 <= maxH) return { size, squeeze, lines };
   }
   const squeeze = setDisplay(ctx, 60);
   const lines = wrap(ctx, text, maxW, squeeze);
-  if (lines.length > 3) {
-    lines.length = 3;
-    lines[2] = ellipsize(ctx, `${lines[2]}…`, maxW, squeeze);
+  if (lines.length > maxLines) {
+    lines.length = maxLines;
+    lines[maxLines - 1] = ellipsize(ctx, `${lines[maxLines - 1]}…`, maxW, squeeze);
   }
   return { size: 60, squeeze, lines };
 }
@@ -202,6 +211,62 @@ function tape(ctx: Ctx, text: string, x: number, y: number, px: number, fill: st
   ctx.restore();
   ctx.textBaseline = "alphabetic";
   return w;
+}
+
+/**
+ * A rubber stamp: flare (or paper) fill, an inset ink rule and ink condensed type (6.7:1 or better),
+ * tilted and with an ink offset shadow unless simple.
+ * (cx, cy) is its center; the stamp never gets wider than maxW.
+ */
+function stampMark(ctx: Ctx, text: string, cx: number, cy: number, maxW: number, tilt: number, fill: string, shadow: boolean) {
+  let size = 150;
+  let sq = setDisplay(ctx, size);
+  const label = text.toUpperCase();
+  while (widthOf(ctx, label, sq) + size * 0.7 > maxW && size > 56) sq = setDisplay(ctx, (size -= 6));
+  const tw = widthOf(ctx, label, sq);
+  const w = tw + size * 0.7;
+  const h = size * 1.12;
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(tilt);
+  if (shadow) {
+    ctx.fillStyle = C.night;
+    ctx.fillRect(-w / 2 + 10, -h / 2 + 10, w, h);
+  }
+  ctx.fillStyle = fill;
+  ctx.fillRect(-w / 2, -h / 2, w, h);
+  ctx.strokeStyle = C.night;
+  ctx.lineWidth = 6;
+  ctx.strokeRect(-w / 2 + 14, -h / 2 + 14, w - 28, h - 28);
+  ctx.fillStyle = C.night;
+  ctx.textBaseline = "middle";
+  drawText(ctx, label, -tw / 2, size * 0.06, sq);
+  ctx.restore();
+  ctx.textBaseline = "alphabetic";
+}
+
+/** Boxed numerals (paper box, ink mono numbers) with a mono label after each, on one row from x. */
+function statRow(ctx: Ctx, stats: FlyerStat[], x: number, y: number, maxW: number) {
+  let cx = x;
+  for (const st of stats.slice(0, 3)) {
+    setMono(ctx, 34, 700, 0);
+    const vw = ctx.measureText(st.value).width + 28;
+    setMono(ctx, 24, 600, 0.08);
+    const label = st.label.toUpperCase();
+    const lw = ctx.measureText(label).width;
+    if (cx + vw + 14 + Math.min(lw, 60) > x + maxW) break;
+    ctx.fillStyle = C.paper;
+    ctx.fillRect(cx, y - 30, vw, 52);
+    setMono(ctx, 34, 700, 0);
+    ctx.fillStyle = C.night;
+    ctx.fillText(st.value, cx + 14, y + 8);
+    setMono(ctx, 24, 600, 0.08);
+    ctx.fillStyle = C.paper;
+    const room = x + maxW - (cx + vw + 14);
+    const shown = ellipsize(ctx, label, room, 1);
+    ctx.fillText(shown, cx + vw + 14, y + 4);
+    cx += vw + 14 + ctx.measureText(shown).width + 36;
+  }
 }
 
 function halftoneCorner(ctx: Ctx) {
@@ -316,9 +381,18 @@ export async function renderFlyer(input: FlyerInput): Promise<Blob> {
     tx += tape(ctx, label, tx, top + S + 6, 28, C.paper, tilt) + 16;
   });
 
-  // Title, fitted to the width in up to 3 lines.
+  // A stamp over the art, low and to the left so the plate still shows.
+  if (input.stamp) {
+    // A flare stamp would sink into a flare plate, so that one gets a paper stamp.
+    const fill = input.art !== "seal" && plateSpec(input.seed).ink === C.flare ? C.paper : C.flare;
+    stampMark(ctx, input.stamp, M + S * 0.5, top + S * 0.66, S * 0.86, bold ? (-7 * Math.PI) / 180 : 0, fill, bold);
+  }
+
+  // Title, fitted to the width in up to 3 lines (less room when a row of numbers follows).
+  const stats = (input.stats ?? []).filter((st) => st.value && st.label);
   const titleTop = top + S + 74;
-  const fit = fitTitle(ctx, input.title, FLYER_W - 2 * M, input.handle ? 172 : 212);
+  const room = stats.length ? (input.handle ? 96 : 140) : input.handle ? 172 : 212;
+  const fit = fitTitle(ctx, input.title, FLYER_W - 2 * M, room, stats.length ? (input.handle ? 1 : 2) : 3);
   ctx.fillStyle = C.paper;
   let y = titleTop + fit.size * 0.8;
   for (const line of fit.lines) {
@@ -330,8 +404,11 @@ export async function renderFlyer(input: FlyerInput): Promise<Blob> {
   if (input.handle) {
     setMono(ctx, 32, 500, 0);
     ctx.fillStyle = C.muted;
-    ctx.fillText(ellipsize(ctx, `@${input.handle}`, FLYER_W - 2 * M, 1), M, Math.min(y + 18, 1212));
+    ctx.fillText(ellipsize(ctx, `@${input.handle}`, FLYER_W - 2 * M, 1), M, Math.min(y + 18, stats.length ? 1150 : 1212));
   }
+
+  // Numbers row, just above the footer rule.
+  if (stats.length) statRow(ctx, stats, M, 1196, FLYER_W - 2 * M);
 
   // Footer strip: rule, then the mark and HEARD ON ONUS, then the page's address as plain text.
   ctx.fillStyle = C.rule;

@@ -36,3 +36,14 @@ export function sunoEmbedUrl(id: string): string {
 export function sunoProfileUrl(handle: string): string {
   return `https://suno.com/@${encodeURIComponent(handle)}`;
 }
+
+/**
+ * A cover plate seed for a Suno link that has no ONUS song: the Suno song id or the short code,
+ * namespaced so it never gives the same plate as an ONUS song, take or case id.
+ */
+export function sunoSeed(url: string): string {
+  const p = parseSunoUrl(url);
+  if (p?.kind === "song") return `suno:${p.id}`;
+  if (p?.kind === "short") return `suno:${p.code}`;
+  return `suno:${url.trim()}`;
+}

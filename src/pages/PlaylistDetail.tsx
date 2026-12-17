@@ -11,6 +11,7 @@ import { displayName } from "../lib/format";
 import { friendlyError } from "../lib/errors";
 import { useTitle } from "../hooks/useDocumentTitle";
 import { useLikedSet, useSongStats } from "../hooks/useSocial";
+import { CoverPlate } from "../components/CoverPlate";
 import { Avatar } from "../components/Avatar";
 import { ConfirmDialog, Modal } from "../components/Dialog";
 import { FormError, TextArea, TextField } from "../components/Field";
@@ -184,9 +185,8 @@ export default function PlaylistDetail() {
           <Breadcrumbs trail={[{ to: `/u/${playlist.owner.handle}?tab=playlists`, label: `${displayName(playlist.owner)}'s playlists` }]} current={playlist.title} />
         )}
         <header className="mt-6 flex flex-col gap-5 sm:flex-row sm:items-end">
-          <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-cut-sm bg-riso-lilac text-accent-fg">
-            <ListMusic className="h-9 w-9" aria-hidden />
-          </div>
+          {/* The playlist's own plate, from its id: the same one its card on the profile shows. */}
+          <CoverPlate seed={playlist.id} title={playlist.title} className="w-24" />
           <div className="min-w-0 flex-1">
             <p className="eyebrow mb-1">Playlist</p>
             <h1 className="normal-case break-words text-3xl font-extrabold leading-tight sm:text-4xl">{playlist.title}</h1>

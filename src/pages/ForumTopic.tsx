@@ -18,6 +18,7 @@ import { FormError, TextArea, TextField } from "../components/Field";
 import { ReportButton } from "../components/ReportButton";
 import { EmptyState, ErrorState, PageLoading } from "../components/States";
 import { SunoMedia } from "../components/SunoEmbed";
+import { SongCaption } from "../components/Songs";
 import { useToast } from "../components/Toast";
 import { Badge, Button, ButtonLink } from "../components/ui";
 import { Breadcrumbs } from "../components/Breadcrumbs";
@@ -216,9 +217,7 @@ export default function ForumTopicPage() {
             {topic.song && (
               <div className="mt-5">
                 <SunoMedia url={topic.song.suno_url} songId={topic.song.suno_song_id} title={topic.song.title} onAir={{ id: topic.song.id, title: topic.song.title, href: `/songs/${topic.song.id}` }} />
-                <Link to={`/songs/${topic.song.id}`} className="mt-2 inline-block text-sm font-medium text-fg-soft hover:text-accent-text">
-                  {topic.song.title}
-                </Link>
+                <SongCaption song={topic.song} />
               </div>
             )}
             <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-ink-600 pt-4">

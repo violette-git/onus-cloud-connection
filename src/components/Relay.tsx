@@ -3,6 +3,7 @@ import { Check } from "lucide-react";
 import type { Relay, RelayPiece, RelayStatus } from "../lib/types";
 import { displayName, timeAgo } from "../lib/format";
 import { RELAY_KIND_LABEL, RELAY_STATUS_LABEL, describePieceKinds } from "../lib/features/familyRecipeRelayWords";
+import { CoverPlate } from "./CoverPlate";
 import { Avatar } from "./Avatar";
 import { Badge, cx } from "./ui";
 
@@ -57,7 +58,9 @@ export function RelayCard({ relay, seats }: { relay: Relay; seats?: number }) {
   return (
     <article className="card card-hover flex h-full flex-col p-5">
       <div className="flex items-start justify-between gap-3">
-        <h3 className="text-base font-semibold leading-snug">
+        {/* A revealed relay has a song, so it gets that song's plate (the same one as its page). */}
+        {relay.status === "revealed" && <CoverPlate seed={relay.id} title={relay.title} className="h-12 w-12" />}
+        <h3 className="min-w-0 flex-1 break-words text-base font-semibold leading-snug">
           <Link to={`/relays/${relay.id}`} className="underline decoration-fg-subtle/40 underline-offset-4 hover:decoration-fg">
             {relay.title}
           </Link>

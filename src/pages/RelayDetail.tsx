@@ -33,6 +33,7 @@ import { PieceChain, RelaySteps, RelayStatusBadge, piecesForSuno } from "../comp
 import { ShareButton } from "../components/ShareButton";
 import { EmptyState, ErrorState, PageLoading } from "../components/States";
 import { SunoMedia } from "../components/SunoEmbed";
+import { CoverPlate } from "../components/CoverPlate";
 import { useToast } from "../components/Toast";
 import { Badge, Button, ButtonLink, cx } from "../components/ui";
 
@@ -240,9 +241,12 @@ export default function RelayDetail() {
           ))}
         {relay.status === "revealed" && (
           <section aria-labelledby="reveal-h" className="space-y-4">
-            <h2 id="reveal-h" className="text-lg font-[750]">
-              The song
-            </h2>
+            <div className="flex items-center gap-3">
+              <CoverPlate seed={relay.id} title={relay.title} className="h-14 w-14" />
+              <h2 id="reveal-h" className="text-lg font-[750]">
+                The song
+              </h2>
+            </div>
             {relay.final_suno_url && <SunoMedia url={relay.final_suno_url} title={relay.title} />}
             <p className="text-sm text-fg-muted">
               Made on Suno by {finisher ? displayName(finisher) : "the last player"}
