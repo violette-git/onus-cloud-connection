@@ -31,6 +31,13 @@ export async function getRelay(id: string): Promise<Relay | null> {
   return check<Relay>(await supabase.from("relays").select(RELAY_SELECT).eq("id", id).maybeSingle());
 }
 
+/** Players of several relays in one call, for list pages. */
+export async function listPlayersFor(relayIds: string[]): Promise<RelayPlayer[]> {
+  const ids = [...new Set(relayIds)];
+  if (ids.length === 0) return [];
+  return rows<RelayPlayer>(await supabase.from("relay_players").select("*").in("relay_id", ids));
+}
+
 export async function listPlayers(relayId: string): Promise<RelayPlayer[]> {
   return rows<RelayPlayer>(await supabase.from("relay_players").select(RELAY_PLAYER_SELECT).eq("relay_id", relayId).order("joined_at"));
 }
