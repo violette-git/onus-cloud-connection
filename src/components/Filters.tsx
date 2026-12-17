@@ -1,5 +1,6 @@
 import { Search, X } from "lucide-react";
 import { useId, type ReactNode } from "react";
+import { useOverflowFade } from "../hooks/useOverflowFade";
 import { cx } from "./ui";
 
 export function SearchInput({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder: string }) {
@@ -27,35 +28,51 @@ export function SearchInput({ value, onChange, placeholder }: { value: string; o
   );
 }
 
+/**
+ * A segmented choice. When the options do not fit (phones), the inner row scrolls sideways inside the
+ * frame and fades the edge that still hides options; the chosen option scrolls into view.
+ */
 export function Segmented<T extends string>({ options, value, onChange, label }: { options: Array<{ key: T; label: string }>; value: T; onChange: (v: T) => void; label: string }) {
+  const { ref, fadeClass } = useOverflowFade<HTMLDivElement>();
   return (
-    <div role="radiogroup" aria-label={label} className="no-scrollbar inline-flex max-w-full overflow-x-auto overflow-y-hidden rounded-sm border-[1.5px] border-line bg-ink-900 p-1">
-      {options.map((o) => (
-        <button
-          key={o.key}
-          type="button"
-          role="radio"
-          aria-checked={o.key === value}
-          onClick={() => onChange(o.key)}
-          className={cx(
-            "h-9 shrink-0 whitespace-nowrap rounded-sm px-3 font-display text-sm font-[650] uppercase tracking-[0.04em] stretch-87 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset simple:normal-case simple:tracking-normal simple:stretch-100",
-            o.key === value ? "bg-paper text-accent-fg focus-visible:ring-accent-fg" : "text-fg-muted hover:bg-ink-800 hover:text-fg focus-visible:ring-accent-ring",
-          )}
-        >
-          {o.label}
-        </button>
-      ))}
+    <div className="inline-flex max-w-full rounded-sm border-[1.5px] border-line bg-ink-900 p-1">
+      <div ref={ref} role="radiogroup" aria-label={label} className={cx("no-scrollbar flex min-w-0 overflow-x-auto overflow-y-hidden", fadeClass)}>
+        {options.map((o) => (
+          <button
+            key={o.key}
+            type="button"
+            role="radio"
+            aria-checked={o.key === value}
+            onClick={(e) => {
+              onChange(o.key);
+              e.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" });
+            }}
+            className={cx(
+              "h-9 shrink-0 whitespace-nowrap rounded-sm px-3 max-sm:px-2.5 font-display text-sm font-[650] uppercase tracking-[0.04em] stretch-87 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset simple:normal-case simple:tracking-normal simple:stretch-100",
+              o.key === value ? "bg-paper text-accent-fg focus-visible:ring-accent-fg" : "text-fg-muted hover:bg-ink-800 hover:text-fg focus-visible:ring-accent-ring",
+            )}
+          >
+            {o.label}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
 
 /** A row of chips: scrolls sideways on phones (bleeding to the screen edge), wraps on larger screens. */
 export function ChipRow({ label, children }: { label: string; children: ReactNode }) {
+  // On phones the row scrolls; the fade (wider than the 24px bleed) shows there are more chips past the edge.
+  const { ref, fadeClass } = useOverflowFade<HTMLDivElement>();
   return (
     <div
+      ref={ref}
       role="group"
       aria-label={label}
-      className="no-scrollbar -mx-6 -my-1 flex gap-2 overflow-x-auto overflow-y-hidden px-6 py-1 sm:mx-0 sm:my-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:py-0 [&>*]:shrink-0"
+      className={cx(
+        "no-scrollbar -mx-6 -my-1 flex gap-2 overflow-x-auto overflow-y-hidden px-6 py-1 [--fade:72px] sm:mx-0 sm:my-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:py-0 [&>*]:shrink-0",
+        fadeClass,
+      )}
     >
       {children}
     </div>

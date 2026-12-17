@@ -183,7 +183,8 @@ function MobileDrawer({ open, onClose, unread, notifications }: { open: boolean;
             </>
           )}
         </div>
-        <div className="mt-auto flex flex-col gap-2 pt-6">
+        {/* Right and bottom room so the primary button's offset print shadow is never cut by the drawer edge. */}
+        <div className="mt-auto flex flex-col gap-3 pb-1.5 pr-2 pt-6">
           {user ? (
             <>
               <ButtonLink to="/songs/new" size="lg">
@@ -250,7 +251,7 @@ function Navbar() {
           <Link to="/" className="rounded-md py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring" aria-label="ONUS home">
             <LogoLockup size="sm" />
           </Link>
-          {/* The full row needs about 1000px, so it shows from 1280px (1536px with Larger text, see index.css); narrower screens use the Menu. */}
+          {/* The full row needs about 1000px, so it shows from 1280px; narrower screens use the Menu. With Larger text it tightens up to fit (see index.css). */}
           <nav aria-label="Main" className="nav-wide hidden items-center gap-0.5 xl:flex">
             {(user ? NAV_SIGNED_IN : NAV_SIGNED_OUT).map((n) => (
               <NavLink key={n.to} to={n.to} end={n.end} className={linkClass}>
@@ -262,12 +263,10 @@ function Navbar() {
 
         <div className="nav-wide hidden items-center gap-1 xl:flex">
           {/* Help sits in the same spot on every page, signed in or out (WCAG 3.2.6). */}
-          <NavLink
-            to="/help"
-            className={iconLinkClass}
-          >
+          <NavLink to="/help" className={(a) => cx(iconLinkClass(a), "nav-tip")} data-tip="Help" data-tip-align="end">
             <CircleHelp className="h-5 w-5" aria-hidden />
-            Help
+            {/* With Larger text between 1280 and 1535px this word is visually hidden (still the link's name) so the row fits. */}
+            <span className="nav-word">Help</span>
           </NavLink>
           {loading ? (
             <div className="skeleton h-8 w-40" />
@@ -276,25 +275,33 @@ function Navbar() {
               {/* Icons carry a visible word too, so no one has to guess what a bell or a tray means. */}
               <NavLink
                 to="/notifications"
-                className={iconLinkClass}
+                className={(a) => cx(iconLinkClass(a), "nav-tip")}
+                data-tip="Notifications"
+                data-tip-align="end"
                 aria-label={notifCount > 0 ? `Notifications, ${notifCount} unread` : "Notifications"}
               >
                 <span className="relative">
                   <Bell className="h-5 w-5" aria-hidden />
                   {notifCount > 0 && <CountPill n={notifCount} className="absolute -right-2.5 -top-2" />}
                 </span>
-                <span aria-hidden>Notifications</span>
+                <span className="nav-word" aria-hidden>
+                  Notifications
+                </span>
               </NavLink>
               <NavLink
                 to="/inbox"
-                className={iconLinkClass}
+                className={(a) => cx(iconLinkClass(a), "nav-tip")}
+                data-tip="Inbox"
+                data-tip-align="end"
                 aria-label={unreadCount > 0 ? `Inbox, ${unreadCount} unread` : "Inbox"}
               >
                 <span className="relative">
                   <Inbox className="h-5 w-5" aria-hidden />
                   {unreadCount > 0 && <UnreadDot className="absolute -right-1 -top-1" />}
                 </span>
-                <span aria-hidden>Inbox</span>
+                <span className="nav-word" aria-hidden>
+                  Inbox
+                </span>
               </NavLink>
               <span className="ml-1">
                 <UserMenu />

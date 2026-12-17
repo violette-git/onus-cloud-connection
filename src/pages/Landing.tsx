@@ -123,7 +123,8 @@ export default function Landing() {
             <br />
             who <span className="highlighter">gets</span> it.
           </h1>
-          <div className="mt-10 grid items-center gap-12 lg:grid-cols-[1fr_1fr]">
+          {/* items-start keeps the intro and buttons right under the headline; the art sits beside them. */}
+          <div className="mt-8 grid items-start gap-10 lg:mt-10 lg:grid-cols-[1fr_1fr] lg:gap-12">
             <div>
               <p className="max-w-[52ch] text-lg leading-relaxed text-fg-soft">
                 Ask Suno creators for a song for a birthday, a wedding, a team or just yourself. Or team up with other creators for vocals, lyrics and cover
