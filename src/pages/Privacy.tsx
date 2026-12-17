@@ -1,0 +1,40 @@
+import { Prose } from "../components/Prose";
+
+export default function PrivacyPage() {
+  return (
+    <Prose title="Privacy" updated="December 17, 2026">
+      <section>
+        <h2>What we store</h2>
+        <ul>
+          <li>Your email address and a secure hash of your password, used only to sign you in.</li>
+          <li>Your public profile: handle, display name, bio, avatar link, Suno handle, genres and skills.</li>
+          <li>What you post: requests, pitches, deliveries, collab posts, replies and messages.</li>
+          <li>Reports you send, so we can review them.</li>
+        </ul>
+      </section>
+      <section>
+        <h2>Who can see it</h2>
+        <ul>
+          <li>Profiles, requests, deliveries, collab posts and replies are public.</li>
+          <li>A pitch is visible only to the person who sent it and the person who posted the request.</li>
+          <li>Messages are visible only to the two people in the conversation.</li>
+        </ul>
+      </section>
+      <section>
+        <h2>Suno</h2>
+        <p>
+          When you play a song, the player is loaded from Suno, so Suno receives that request under its own privacy policy. ONUS does not fetch or store
+          your Suno data.
+        </p>
+      </section>
+      <section>
+        <h2>Your choices</h2>
+        <p>You can edit your profile at any time in Settings. To delete your account and its data, message the ONUS team from your account.</p>
+      </section>
+      <section>
+        <h2>No selling, no ads</h2>
+        <p>We do not sell your data and we do not run ads.</p>
+      </section>
+    </Prose>
+  );
+}
