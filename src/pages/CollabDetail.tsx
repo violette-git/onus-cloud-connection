@@ -221,7 +221,7 @@ export default function CollabDetail() {
                         </Link>
                         <div className="flex shrink-0 items-center gap-1">
                           {isAuthor && r.author && r.author_id !== user?.id && (
-                            <Link to={`/inbox/${r.author.handle}`} className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-fg-muted hover:bg-ink-800 hover:text-fg">
+                            <Link to={`/inbox/${r.author.handle}`} className="btn-quiet">
                               <Mail className="h-3.5 w-3.5" aria-hidden /> Message
                             </Link>
                           )}

@@ -26,6 +26,8 @@ export default {
           soft: "hsl(262 83% 62% / 0.14)",
           ring: "hsl(262 90% 70%)",
         },
+        /* Borders of form controls: 3:1 or better on every ink background (WCAG 1.4.11). */
+        line: "#6e6a7a",
         success: "#7fd6a4",
         warn: "#f2c46d",
         danger: "#f38b8b",

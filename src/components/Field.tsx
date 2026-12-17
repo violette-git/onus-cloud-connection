@@ -144,7 +144,7 @@ export function Toggle({
         onClick={() => onChange(!checked)}
         className={cx(
           "relative mt-0.5 inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950",
-          checked ? "border-accent bg-accent" : "border-ink-500 bg-ink-700",
+          checked ? "border-accent bg-accent" : "border-line bg-ink-700",
         )}
       >
         <span

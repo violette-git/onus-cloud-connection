@@ -65,6 +65,8 @@ function UserMenu() {
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-haspopup="menu"
+        data-tip="Your account"
+        data-tip-align="end"
         className="flex items-center rounded-full p-0.5 transition-colors hover:bg-ink-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring"
       >
         <Avatar profile={mini} size="sm" />
@@ -127,8 +129,8 @@ function MobileDrawer({ open, onClose, unread, notifications }: { open: boolean;
       >
         <div className="flex items-center justify-between">
           <span className="pl-2 text-sm text-fg-subtle">Menu</span>
-          <button type="button" onClick={onClose} className="rounded-md p-2 text-fg-muted hover:bg-ink-700 hover:text-fg" aria-label="Close menu">
-            <X className="h-5 w-5" />
+          <button type="button" onClick={onClose} className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-2 text-sm font-medium text-fg-muted hover:bg-ink-700 hover:text-fg">
+            <X className="h-5 w-5" aria-hidden /> Close
           </button>
         </div>
         {user && (
@@ -239,25 +241,32 @@ function Navbar() {
             <div className="skeleton h-8 w-40" />
           ) : user ? (
             <>
+              {/* Icons carry a visible word too, so no one has to guess what a bell or a tray means. */}
               <NavLink
                 to="/notifications"
                 className={({ isActive }) =>
-                  cx("relative rounded-md p-2 transition-colors", isActive ? "text-fg" : "text-fg-muted hover:bg-ink-800 hover:text-fg")
+                  cx("relative flex items-center gap-2 rounded-md px-2.5 py-2 text-sm font-medium transition-colors", isActive ? "text-fg" : "text-fg-muted hover:bg-ink-800 hover:text-fg")
                 }
                 aria-label={notifCount > 0 ? `Notifications, ${notifCount} unread` : "Notifications"}
               >
-                <Bell className="h-5 w-5" aria-hidden />
-                {notifCount > 0 && <CountPill n={notifCount} className="absolute -right-0.5 top-0.5" />}
+                <span className="relative">
+                  <Bell className="h-5 w-5" aria-hidden />
+                  {notifCount > 0 && <CountPill n={notifCount} className="absolute -right-2.5 -top-2" />}
+                </span>
+                <span aria-hidden>Notifications</span>
               </NavLink>
               <NavLink
                 to="/inbox"
                 className={({ isActive }) =>
-                  cx("relative rounded-md p-2 transition-colors", isActive ? "text-fg" : "text-fg-muted hover:bg-ink-800 hover:text-fg")
+                  cx("relative flex items-center gap-2 rounded-md px-2.5 py-2 text-sm font-medium transition-colors", isActive ? "text-fg" : "text-fg-muted hover:bg-ink-800 hover:text-fg")
                 }
                 aria-label={unreadCount > 0 ? `Inbox, ${unreadCount} unread` : "Inbox"}
               >
-                <Inbox className="h-5 w-5" aria-hidden />
-                {unreadCount > 0 && <UnreadDot className="absolute right-1.5 top-1.5" />}
+                <span className="relative">
+                  <Inbox className="h-5 w-5" aria-hidden />
+                  {unreadCount > 0 && <UnreadDot className="absolute -right-1 -top-1" />}
+                </span>
+                <span aria-hidden>Inbox</span>
               </NavLink>
               <span className="ml-1">
                 <UserMenu />
@@ -278,12 +287,17 @@ function Navbar() {
         <button
           type="button"
           onClick={() => setDrawer(true)}
-          className="relative -mr-2 rounded-md p-2 text-fg-soft hover:bg-ink-800 hover:text-fg lg:hidden"
-          aria-label="Open menu"
+          className="relative -mr-2 inline-flex items-center gap-2 rounded-md px-2.5 py-2 text-sm font-medium text-fg-soft hover:bg-ink-800 hover:text-fg lg:hidden"
           aria-expanded={drawer}
         >
           <Menu className="h-6 w-6" aria-hidden />
-          {user && unreadCount + notifCount > 0 && <UnreadDot className="absolute right-1.5 top-1.5" />}
+          Menu
+          {user && unreadCount + notifCount > 0 && (
+            <>
+              <UnreadDot className="absolute left-7 top-1.5" />
+              <span className="sr-only">, you have unread items</span>
+            </>
+          )}
         </button>
       </div>
       <MobileDrawer open={drawer} onClose={() => setDrawer(false)} unread={unreadCount} notifications={notifCount} />
@@ -329,8 +343,28 @@ function Footer() {
   );
 }
 
+/** Escape hides hover and focus tips until the pointer moves or focus changes (WCAG 1.4.13). */
+function useDismissableTips() {
+  useEffect(() => {
+    const root = document.documentElement;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") root.setAttribute("data-tips-off", "");
+    };
+    const reset = () => root.removeAttribute("data-tips-off");
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointermove", reset);
+    document.addEventListener("focusin", reset);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointermove", reset);
+      document.removeEventListener("focusin", reset);
+    };
+  }, []);
+}
+
 export function Layout() {
   const location = useLocation();
+  useDismissableTips();
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [location.pathname]);

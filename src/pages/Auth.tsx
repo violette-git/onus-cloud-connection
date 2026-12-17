@@ -207,7 +207,7 @@ export default function AuthPage() {
                     />
                     {mode === "signin" && (
                       <div className="mt-2 text-right">
-                        <button type="button" onClick={() => switchMode("forgot")} className="text-xs text-fg-muted hover:text-fg">
+                        <button type="button" onClick={() => switchMode("forgot")} className="btn-quiet -mr-2.5 text-sm">
                           Forgot password?
                         </button>
                       </div>

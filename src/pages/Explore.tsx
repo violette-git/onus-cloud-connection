@@ -327,8 +327,13 @@ function GenresTab() {
           {q.data!.map((g) => {
             const isSelected = selected?.toLowerCase() === g.label.toLowerCase();
             return (
-              <Chip key={g.label} selected={isSelected} onClick={() => pick(isSelected ? null : g.label)}>
-                {followed.has(g.label.toLowerCase()) && <Check className="h-3.5 w-3.5" aria-label="Following" />}
+              <Chip key={g.label} selected={isSelected} check={false} onClick={() => pick(isSelected ? null : g.label)}>
+                {followed.has(g.label.toLowerCase()) && (
+                  <>
+                    <Check className="h-3.5 w-3.5" aria-hidden />
+                    <span className="sr-only">Following:</span>
+                  </>
+                )}
                 {g.label}
                 <span className={cx("text-xs tabular-nums", isSelected ? "text-accent-text" : "text-fg-subtle")}>{g.n}</span>
               </Chip>

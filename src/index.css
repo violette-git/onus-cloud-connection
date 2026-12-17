@@ -8,6 +8,9 @@
   }
 
   html {
+    /* Keep focused and linked-to items clear of the sticky header (WCAG 2.4.11). */
+    scroll-padding-top: 5.5rem;
+    scroll-padding-bottom: 1.5rem;
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
@@ -88,12 +91,78 @@
   }
 
   .input {
-    @apply block w-full rounded-lg border border-ink-600 bg-ink-900 px-3.5 py-2.5 text-[15px] text-fg placeholder:text-fg-subtle transition-colors;
-    @apply hover:border-ink-500 focus:border-accent-ring focus:outline-none focus:ring-2 focus:ring-accent/40;
+    @apply block w-full rounded-lg border border-line bg-ink-900 px-3.5 py-2.5 text-[15px] text-fg placeholder:text-fg-subtle transition-colors;
+    @apply hover:border-fg-subtle focus:border-accent-ring focus:outline-none focus:ring-2 focus:ring-accent/40;
   }
 
   .input[aria-invalid="true"] {
-    @apply border-danger/70;
+    @apply border-danger;
+  }
+
+  /* Small text actions (Reply, Delete, Report): at least 32px tall so they are easy to hit. */
+  .btn-quiet {
+    @apply inline-flex min-h-[32px] items-center gap-1.5 rounded-md px-2.5 text-xs font-medium text-fg-muted transition-colors hover:bg-ink-800 hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring;
+  }
+  .btn-quiet-danger {
+    @apply hover:bg-danger/10 hover:text-danger;
+  }
+
+  /*
+   * Visible text for icon-only buttons, on hover and on keyboard focus. The tip is part of
+   * the element, so moving the pointer onto it keeps it open, and Escape hides it
+   * (the Layout sets data-tips-off on the html element). WCAG 1.4.13.
+   */
+  [data-tip] {
+    position: relative;
+  }
+  [data-tip]::after {
+    content: attr(data-tip);
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 70;
+    white-space: nowrap;
+    border-top: 6px solid transparent;
+    background-clip: padding-box;
+    background-color: #211f29;
+    box-shadow: inset 0 0 0 1px #6e6a7a;
+    border-radius: 10px;
+    padding: 4px 8px;
+    color: #f2f1f5;
+    font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+    letter-spacing: normal;
+    text-transform: none;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  [data-tip]:hover::after,
+  [data-tip]:focus-visible::after {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+  [data-tip-pos="top"]::after {
+    top: auto;
+    bottom: 100%;
+    border-top: 0;
+    border-bottom: 6px solid transparent;
+  }
+  [data-tip-align="end"]::after {
+    left: auto;
+    right: 0;
+    transform: none;
+  }
+  [data-tip-align="start"]::after {
+    left: 0;
+    transform: none;
+  }
+  html[data-tips-off] [data-tip]::after {
+    display: none;
   }
 
   /* Wordmark with a slanted violet shadow behind the text */

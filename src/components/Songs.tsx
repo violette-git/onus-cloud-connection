@@ -48,6 +48,8 @@ export function SongRow({
           aria-expanded={open}
           aria-controls={panelId}
           aria-label={open ? `Hide player for ${song.title}` : `Play ${song.title}`}
+          data-tip={open ? "Hide player" : "Show player"}
+          data-tip-align="start"
           className={cx(
             "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring",
             open ? "border-accent/60 bg-accent text-white" : "border-ink-500 bg-ink-800 text-fg-soft hover:bg-ink-700 hover:text-fg",
@@ -76,7 +78,7 @@ export function SongRow({
         </div>
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
           <LikeButton kind="song" id={song.id} liked={Boolean(liked)} count={stats?.like_count} />
-          <Link to={`/songs/${song.id}#comments`} className="hidden rounded-md px-1 hover:text-fg sm:inline-flex" aria-label={`Comments on ${song.title}`}>
+          <Link to={`/songs/${song.id}#comments`} className="hidden min-h-[32px] items-center rounded-md px-1.5 hover:bg-ink-800 hover:text-fg sm:inline-flex" aria-label={`Comments on ${song.title}`}>
             <CommentCount count={stats?.comment_count} />
           </Link>
           {actions && <div className="hidden sm:flex">{actions}</div>}

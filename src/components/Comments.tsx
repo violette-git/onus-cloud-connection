@@ -134,12 +134,12 @@ function CommentItem({
         <p className="mt-1 whitespace-pre-line break-words text-sm text-fg-soft">{comment.body}</p>
         <div className="-ml-2 mt-1 flex flex-wrap items-center gap-1">
           {onReply && user && (
-            <button type="button" onClick={onReply} className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs text-fg-muted hover:bg-ink-800 hover:text-fg">
+            <button type="button" onClick={onReply} className="btn-quiet">
               <CornerDownRight className="h-3.5 w-3.5" aria-hidden /> Reply
             </button>
           )}
           {canDelete && (
-            <button type="button" onClick={onDelete} className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs text-fg-muted hover:bg-danger/10 hover:text-danger">
+            <button type="button" onClick={onDelete} className="btn-quiet btn-quiet-danger">
               <Trash2 className="h-3.5 w-3.5" aria-hidden /> Delete
             </button>
           )}

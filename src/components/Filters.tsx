@@ -15,10 +15,12 @@ export function SearchInput({ value, onChange, placeholder }: { value: string; o
         <button
           type="button"
           onClick={() => onChange("")}
-          className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-fg-subtle hover:text-fg"
+          className="absolute right-1.5 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-fg-subtle hover:bg-ink-800 hover:text-fg"
           aria-label="Clear search"
+          data-tip="Clear search"
+          data-tip-align="end"
         >
-          <X className="h-3.5 w-3.5" />
+          <X className="h-4 w-4" aria-hidden />
         </button>
       )}
     </div>
@@ -37,7 +39,7 @@ export function Segmented<T extends string>({ options, value, onChange, label }:
           onClick={() => onChange(o.key)}
           className={cx(
             "h-8 shrink-0 whitespace-nowrap rounded-md px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring",
-            o.key === value ? "bg-ink-700 text-fg shadow-sm" : "text-fg-muted hover:text-fg",
+            o.key === value ? "bg-ink-600 text-fg shadow-sm ring-1 ring-inset ring-line" : "text-fg-muted hover:text-fg",
           )}
         >
           {o.label}

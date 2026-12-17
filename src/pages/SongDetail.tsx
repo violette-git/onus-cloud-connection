@@ -144,7 +144,7 @@ export default function SongDetail() {
             {(song.genres?.length ?? 0) > 0 && (
               <div className="mt-4 flex flex-wrap gap-1.5">
                 {song.genres!.map((g) => (
-                  <Link key={g} to={`/explore?tab=genres&genre=${encodeURIComponent(g)}`} className="rounded-md bg-ink-700 px-2 py-0.5 text-xs font-medium text-fg-soft hover:bg-ink-600 hover:text-fg">
+                  <Link key={g} to={`/explore?tab=genres&genre=${encodeURIComponent(g)}`} className="inline-flex min-h-[28px] items-center rounded-md bg-ink-700 px-2.5 text-xs font-medium text-fg-soft hover:bg-ink-600 hover:text-fg">
                     {g}
                   </Link>
                 ))}

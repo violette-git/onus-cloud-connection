@@ -191,6 +191,7 @@ export default function ThreadPage() {
                             mine ? "rounded-br-md bg-accent text-white" : "rounded-bl-md border border-ink-600 bg-ink-800 text-fg",
                           )}
                         >
+                          <span className="sr-only">{mine ? "You said" : `${displayName(other)} said`}, {formatDateTime(m.created_at)}: </span>
                           {m.body}
                         </div>
                       </div>
@@ -222,8 +223,8 @@ export default function ThreadPage() {
                 placeholder={`Message ${displayName(other)}`}
                 className="input max-h-40 min-h-[44px] flex-1 resize-none py-2.5"
               />
-              <Button type="submit" className="h-11 w-11 shrink-0 px-0" disabled={!body.trim()} loading={sending} aria-label="Send message">
-                {!sending && <Send className="h-4 w-4" aria-hidden />}
+              <Button type="submit" className="h-11 shrink-0" disabled={!body.trim()} loading={sending}>
+                {!sending && <Send className="h-4 w-4" aria-hidden />} Send
               </Button>
             </div>
             <p className="mt-1.5 hidden text-xs text-fg-subtle sm:block">Enter to send, Shift and Enter for a new line.</p>

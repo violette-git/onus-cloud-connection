@@ -246,7 +246,7 @@ function ProfileVideos({ profileId, isMe }: { profileId: string; isMe: boolean }
                 <button
                   type="button"
                   onClick={() => setRemoving(v)}
-                  className="mt-2 inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs text-fg-muted hover:bg-danger/10 hover:text-danger"
+                  className="btn-quiet btn-quiet-danger mt-2"
                 >
                   <Trash2 className="h-3.5 w-3.5" aria-hidden /> Remove video
                 </button>
@@ -485,13 +485,13 @@ export default function ProfilePage() {
           </div>
 
           <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
-            <Link to={`/u/${profile.handle}/followers`} className="rounded-md text-fg-muted hover:text-fg">
+            <Link to={`/u/${profile.handle}/followers`} className="inline-flex min-h-[28px] items-center gap-1 rounded-md text-fg-muted hover:text-fg">
               <Count value={s?.follower_count} loading={stats.isLoading} /> {s?.follower_count === 1 ? "follower" : "followers"}
             </Link>
-            <Link to={`/u/${profile.handle}/following`} className="rounded-md text-fg-muted hover:text-fg">
+            <Link to={`/u/${profile.handle}/following`} className="inline-flex min-h-[28px] items-center gap-1 rounded-md text-fg-muted hover:text-fg">
               <Count value={s?.following_count} loading={stats.isLoading} /> following
             </Link>
-            <button type="button" onClick={() => setParams({}, { replace: true })} className="rounded-md text-fg-muted hover:text-fg">
+            <button type="button" onClick={() => setParams({}, { replace: true })} className="inline-flex min-h-[28px] items-center gap-1 rounded-md text-fg-muted hover:text-fg">
               <Count value={s?.song_count} loading={stats.isLoading} /> {s?.song_count === 1 ? "song" : "songs"}
             </button>
           </div>

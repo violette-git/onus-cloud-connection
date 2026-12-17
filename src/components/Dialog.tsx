@@ -67,10 +67,12 @@ export function Modal({ open, onClose, title, description, children, footer }: M
         <button
           type="button"
           onClick={onClose}
-          className="absolute right-3 top-3 rounded-md p-1.5 text-fg-subtle transition-colors hover:bg-ink-700 hover:text-fg"
+          className="absolute right-3 top-3 inline-flex h-8 w-8 items-center justify-center rounded-md text-fg-subtle transition-colors hover:bg-ink-700 hover:text-fg"
           aria-label="Close"
+          data-tip="Close"
+          data-tip-align="end"
         >
-          <X className="h-4 w-4" />
+          <X className="h-4 w-4" aria-hidden />
         </button>
         <h2 id={titleId} className="pr-8 text-lg font-semibold">
           {title}
@@ -91,12 +93,18 @@ interface ConfirmProps {
   title: string;
   description: ReactNode;
   confirmLabel: string;
+  /** Words on the button that backs out. Defaults to a plain "keep it" for risky actions. */
+  cancelLabel?: string;
   danger?: boolean;
   loading?: boolean;
   error?: string | null;
 }
 
-export function ConfirmDialog({ open, onClose, onConfirm, title, description, confirmLabel, danger, loading, error }: ConfirmProps) {
+/**
+ * Asks before an action takes effect. For risky actions the safe button gets focus first,
+ * so pressing Enter by habit does not delete anything (COGA: help users avoid mistakes).
+ */
+export function ConfirmDialog({ open, onClose, onConfirm, title, description, confirmLabel, cancelLabel, danger, loading, error }: ConfirmProps) {
   return (
     <Modal
       open={open}
@@ -105,10 +113,10 @@ export function ConfirmDialog({ open, onClose, onConfirm, title, description, co
       description={description}
       footer={
         <>
-          <Button variant="ghost" onClick={onClose}>
-            Not now
+          <Button variant={danger ? "secondary" : "ghost"} onClick={onClose} data-autofocus={danger ? true : undefined}>
+            {cancelLabel ?? (danger ? "No, keep it" : "Not now")}
           </Button>
-          <Button variant={danger ? "danger" : "primary"} onClick={onConfirm} loading={loading} data-autofocus>
+          <Button variant={danger ? "danger" : "primary"} onClick={onConfirm} loading={loading} data-autofocus={danger ? undefined : true}>
             {confirmLabel}
           </Button>
         </>

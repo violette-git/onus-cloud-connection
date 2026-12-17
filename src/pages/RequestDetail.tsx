@@ -546,7 +546,7 @@ export default function RequestDetail() {
         <div role="status" className="mt-6 flex items-start gap-2.5 rounded-card border border-success/30 bg-success/10 px-4 py-3 text-sm text-success">
           <Sparkles className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
           <span className="min-w-0 flex-1">{notice}</span>
-          <button type="button" className="text-xs underline-offset-2 hover:underline" onClick={() => setNotice(null)}>
+          <button type="button" className="-my-1.5 inline-flex min-h-[32px] items-center rounded-md px-2 text-xs font-medium underline-offset-2 hover:underline" onClick={() => setNotice(null)}>
             Dismiss
           </button>
         </div>

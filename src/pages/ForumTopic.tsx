@@ -264,7 +264,7 @@ export default function ForumTopicPage() {
                           <button
                             type="button"
                             onClick={() => setConfirm({ kind: "reply", reply: r })}
-                            className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs text-fg-muted hover:bg-danger/10 hover:text-danger"
+                            className="btn-quiet btn-quiet-danger"
                           >
                             <Trash2 className="h-3.5 w-3.5" aria-hidden /> Delete
                           </button>

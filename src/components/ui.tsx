@@ -1,6 +1,6 @@
 import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { Loader2 } from "lucide-react";
+import { Check, Loader2 } from "lucide-react";
 
 export function cx(...parts: Array<string | false | null | undefined>): string {
   return parts.filter(Boolean).join(" ");
@@ -89,9 +89,11 @@ interface ChipProps {
   onClick?: () => void;
   children: ReactNode;
   className?: string;
+  /** Show a check mark on selected chips, so the state does not rely on color alone. */
+  check?: boolean;
 }
 
-export function Chip({ selected = false, onClick, children, className }: ChipProps) {
+export function Chip({ selected = false, onClick, children, className, check = true }: ChipProps) {
   return (
     <button
       type="button"
@@ -100,11 +102,12 @@ export function Chip({ selected = false, onClick, children, className }: ChipPro
       className={cx(
         "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring",
         selected
-          ? "border-accent/60 bg-accent-soft text-accent-text"
-          : "border-ink-600 bg-ink-900 text-fg-muted hover:border-ink-500 hover:text-fg",
+          ? "border-accent bg-accent-soft text-accent-text"
+          : "border-ink-500 bg-ink-900 text-fg-muted hover:border-fg-subtle hover:text-fg",
         className,
       )}
     >
+      {selected && check && <Check className="h-3.5 w-3.5 shrink-0" aria-hidden />}
       {children}
     </button>
   );

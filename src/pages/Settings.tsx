@@ -88,8 +88,10 @@ function LinksEditor({ value, onChange, error }: { value: string[]; onChange: (v
             <button
               type="button"
               onClick={() => onChange(value.filter((_, idx) => idx !== i))}
-              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-ink-600 bg-ink-900 text-fg-muted hover:border-ink-500 hover:text-fg"
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-line bg-ink-900 text-fg-muted hover:border-fg-subtle hover:text-fg"
               aria-label={`Remove link ${i + 1}`}
+              data-tip="Remove link"
+              data-tip-align="end"
             >
               <X className="h-4 w-4" aria-hidden />
             </button>
@@ -173,7 +175,6 @@ function GenreFollowsManager() {
                 const on = lower.includes(g.toLowerCase());
                 return (
                   <Chip key={g} selected={on} onClick={() => void flip(g, !on)}>
-                    {on && <Check className="h-3.5 w-3.5" aria-hidden />}
                     {g}
                   </Chip>
                 );

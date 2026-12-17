@@ -142,9 +142,21 @@ export default function PlaylistDetail() {
 
   const removeSong = async (songId: string, title: string) => {
     setWorking(true);
+    const position = rows.find((r) => r.song_id === songId)?.position;
     const { error } = await supabase.from("playlist_songs").delete().eq("playlist_id", id).eq("song_id", songId);
     if (error) toast.error(`Could not remove the song. ${friendlyError(error)}`);
-    else toast.success(`Removed ${title}.`);
+    else
+      // Removing has no confirm step, so it can be undone from the message (COGA: make it easy to undo).
+      toast.success(`Removed ${title} from this playlist.`, {
+        label: "Undo",
+        onClick: () => {
+          void (async () => {
+            const res = await supabase.from("playlist_songs").insert({ playlist_id: id, song_id: songId, position: position ?? 1 });
+            if (res.error) toast.error(`Could not put the song back. ${friendlyError(res.error)}`);
+            await refreshSongs();
+          })();
+        },
+      });
     await refreshSongs();
     setWorking(false);
   };
@@ -234,7 +246,7 @@ export default function PlaylistDetail() {
                     actions={
                       isOwner ? (
                         <div className="flex items-center gap-1">
-                          <button type="button" className={iconBtn} disabled={working || i === 0} onClick={() => void move(i, -1)} aria-label={`Move ${r.song.title} up`}>
+                          <button type="button" className={iconBtn} disabled={working || i === 0} onClick={() => void move(i, -1)} aria-label={`Move ${r.song.title} up`} data-tip="Move up" data-tip-pos="top">
                             <ArrowUp className="h-4 w-4" aria-hidden />
                           </button>
                           <button
@@ -243,10 +255,12 @@ export default function PlaylistDetail() {
                             disabled={working || i === rows.length - 1}
                             onClick={() => void move(i, 1)}
                             aria-label={`Move ${r.song.title} down`}
+                            data-tip="Move down"
+                            data-tip-pos="top"
                           >
                             <ArrowDown className="h-4 w-4" aria-hidden />
                           </button>
-                          <button type="button" className={iconBtn} disabled={working} onClick={() => void removeSong(r.song_id, r.song.title)} aria-label={`Remove ${r.song.title}`}>
+                          <button type="button" className={iconBtn} disabled={working} onClick={() => void removeSong(r.song_id, r.song.title)} aria-label={`Remove ${r.song.title}`} data-tip="Remove from playlist" data-tip-pos="top" data-tip-align="end">
                             <X className="h-4 w-4" aria-hidden />
                           </button>
                         </div>

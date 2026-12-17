@@ -56,7 +56,7 @@ export function ReportButton({ targetType, targetId, label = "Report", className
       <button
         type="button"
         onClick={start}
-        className={cx("inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs text-fg-subtle transition-colors hover:bg-ink-800 hover:text-fg-soft", className)}
+        className={cx("btn-quiet", className)}
       >
         <Flag className="h-3.5 w-3.5" aria-hidden /> {label}
       </button>

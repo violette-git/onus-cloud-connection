@@ -3,16 +3,22 @@ import { AlertTriangle, CheckCircle2, X } from "lucide-react";
 import { cx } from "./ui";
 
 type ToastTone = "error" | "success" | "info";
+interface ToastAction {
+  label: string;
+  onClick: () => void;
+}
 interface ToastItem {
   id: number;
   message: string;
   tone: ToastTone;
+  action?: ToastAction;
 }
 
 interface ToastApi {
-  show: (message: string, tone?: ToastTone) => void;
+  show: (message: string, tone?: ToastTone, action?: ToastAction) => void;
   error: (message: string) => void;
-  success: (message: string) => void;
+  /** An optional action, such as Undo, shows as a button in the message. */
+  success: (message: string, action?: ToastAction) => void;
 }
 
 const noop: ToastApi = { show: () => undefined, error: () => undefined, success: () => undefined };
@@ -23,11 +29,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const nextId = useRef(1);
 
   const dismiss = useCallback((id: number) => setItems((list) => list.filter((t) => t.id !== id)), []);
-  const show = useCallback((message: string, tone: ToastTone = "info") => {
+  const show = useCallback((message: string, tone: ToastTone = "info", action?: ToastAction) => {
     const id = nextId.current++;
-    setItems((list) => [...list.slice(-2), { id, message, tone }]);
+    setItems((list) => [...list.slice(-2), { id, message, tone, action }]);
   }, []);
-  const api = useMemo<ToastApi>(() => ({ show, error: (m) => show(m, "error"), success: (m) => show(m, "success") }), [show]);
+  const api = useMemo<ToastApi>(() => ({ show, error: (m) => show(m, "error"), success: (m, action) => show(m, "success", action) }), [show]);
 
   return (
     <ToastContext.Provider value={api}>
@@ -44,21 +50,59 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   );
 }
 
+/** How long a success or info message stays. Errors stay until closed. */
+const TOAST_MS = 9000;
+
 function ToastView({ item, onDismiss }: { item: ToastItem; onDismiss: () => void }) {
+  const [paused, setPaused] = useState(false);
+  const sticky = item.tone === "error";
+  // The timer restarts after each pause, so a message never vanishes while someone reads it
+  // with the pointer on it or keyboard focus in it (COGA: avoid timeouts; WCAG 2.2.1).
   useEffect(() => {
-    const t = window.setTimeout(onDismiss, 4500);
+    if (sticky || paused) return;
+    const t = window.setTimeout(onDismiss, TOAST_MS);
     return () => window.clearTimeout(t);
-  }, [onDismiss]);
+  }, [onDismiss, paused, sticky]);
   const Icon = item.tone === "error" ? AlertTriangle : CheckCircle2;
   return (
     <div
       role={item.tone === "error" ? "alert" : "status"}
-      className="pointer-events-auto flex w-full max-w-sm animate-pop-in items-start gap-3 rounded-card border border-ink-500 bg-ink-850 px-4 py-3 text-sm shadow-2xl"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
+      className={cx(
+        "pointer-events-auto flex w-full max-w-sm animate-pop-in items-start gap-3 rounded-card border bg-ink-850 py-3 pl-4 pr-2 text-sm shadow-2xl",
+        item.tone === "error" ? "border-danger/60" : "border-line",
+      )}
     >
       <Icon className={cx("mt-0.5 h-4 w-4 shrink-0", item.tone === "error" ? "text-danger" : "text-success")} aria-hidden />
-      <p className="min-w-0 flex-1 text-fg-soft">{item.message}</p>
-      <button type="button" onClick={onDismiss} className="-mr-1 rounded p-0.5 text-fg-subtle hover:text-fg" aria-label="Dismiss">
-        <X className="h-4 w-4" />
+      <p className="min-w-0 flex-1 text-fg-soft">
+        {item.tone === "error" && <span className="sr-only">Problem: </span>}
+        {item.message}
+      </p>
+      {item.action && (
+        <button
+          type="button"
+          onClick={() => {
+            item.action?.onClick();
+            onDismiss();
+          }}
+          className="-my-1 inline-flex min-h-[32px] shrink-0 items-center rounded-md px-2.5 text-sm font-semibold text-accent-text hover:bg-ink-700"
+        >
+          {item.action.label}
+        </button>
+      )}
+      <button
+        type="button"
+        onClick={onDismiss}
+        className="-my-1 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-fg-subtle hover:bg-ink-700 hover:text-fg"
+        aria-label="Close message"
+        data-tip="Close"
+        data-tip-pos="top"
+        data-tip-align="end"
+      >
+        <X className="h-4 w-4" aria-hidden />
       </button>
     </div>
   );
