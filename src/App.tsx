@@ -38,6 +38,10 @@ const SongFamily = lazy(() => import("./pages/SongFamily"));
 const Recipes = lazy(() => import("./pages/Recipes"));
 const RecipeNew = lazy(() => import("./pages/RecipeNew"));
 const RecipeDetail = lazy(() => import("./pages/RecipeDetail"));
+const Relays = lazy(() => import("./pages/Relays"));
+const RelayNew = lazy(() => import("./pages/RelayNew"));
+const RelayDetail = lazy(() => import("./pages/RelayDetail"));
+const Make = lazy(() => import("./pages/Make"));
 
 /** Signed out: the landing page. Signed in: the home feed. */
 function IndexRoute() {
@@ -98,6 +102,17 @@ export function App() {
             }
           />
           <Route path="recipes/:id" element={<RecipeDetail />} />
+          <Route path="relays" element={<Relays />} />
+          <Route
+            path="relays/new"
+            element={
+              <RequireAuth>
+                <RelayNew />
+              </RequireAuth>
+            }
+          />
+          <Route path="relays/:id" element={<RelayDetail />} />
+          <Route path="make" element={<Make />} />
           <Route path="requests" element={<RequestsBoard />} />
           <Route
             path="requests/new"
