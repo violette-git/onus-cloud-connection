@@ -1,0 +1,251 @@
+import { useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { ArrowLeft, Music2, Pencil, Trash2 } from "lucide-react";
+import { useAuth } from "../auth/AuthProvider";
+import { supabase } from "../lib/supabase";
+import { SONG_SELECT } from "../lib/selects";
+import type { Song } from "../lib/types";
+import { displayName, formatDate } from "../lib/format";
+import { friendlyError } from "../lib/errors";
+import { useTitle } from "../hooks/useDocumentTitle";
+import { useLikedSet, useSongStats } from "../hooks/useSocial";
+import { Avatar } from "../components/Avatar";
+import { Comments } from "../components/Comments";
+import { ConfirmDialog, Modal } from "../components/Dialog";
+import { AddToPlaylistButton } from "../components/Playlists";
+import { ReportButton } from "../components/ReportButton";
+import { ShareButton } from "../components/ShareButton";
+import { LikeButton, formatCount } from "../components/Social";
+import { SongEditForm } from "../components/SongForm";
+import { SongMiniLink } from "../components/Songs";
+import { EmptyState, ErrorState, PageLoading } from "../components/States";
+import { SunoMedia } from "../components/SunoEmbed";
+import { useToast } from "../components/Toast";
+import { Button, ButtonLink } from "../components/ui";
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function MoreFrom({ song }: { song: Song }) {
+  const q = useQuery({
+    queryKey: ["more-from", song.owner_id, song.id],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("songs").select(SONG_SELECT).eq("owner_id", song.owner_id).neq("id", song.id).order("created_at", { ascending: false }).limit(5);
+      if (error) throw error;
+      return (data ?? []) as Song[];
+    },
+  });
+  const handle = song.owner?.handle;
+  return (
+    <section className="card p-4">
+      <h2 className="px-2 pb-2 pt-1 text-sm font-semibold">More from {handle ? `@${handle}` : "this musician"}</h2>
+      {q.isLoading ? (
+        <div className="space-y-2 p-2" aria-busy="true">
+          <div className="skeleton h-9 w-full" />
+          <div className="skeleton h-9 w-full" />
+        </div>
+      ) : q.isError ? (
+        <p className="px-2 pb-2 text-sm text-fg-muted">Could not load more songs right now.</p>
+      ) : (q.data ?? []).length === 0 ? (
+        <p className="px-2 pb-2 text-sm text-fg-muted">No other songs yet.</p>
+      ) : (
+        <div className="flex flex-col">
+          {q.data!.map((s) => (
+            <SongMiniLink key={s.id} song={s} />
+          ))}
+        </div>
+      )}
+      {handle && (
+        <Link to={`/u/${handle}?tab=songs`} className="mt-1 block rounded-md px-2 py-2 text-sm font-medium text-accent-text hover:underline">
+          See all songs
+        </Link>
+      )}
+    </section>
+  );
+}
+
+export default function SongDetail() {
+  const { id = "" } = useParams();
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const qc = useQueryClient();
+  const toast = useToast();
+  const [editing, setEditing] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const valid = UUID.test(id);
+
+  const q = useQuery({
+    queryKey: ["song", id],
+    enabled: valid,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("songs").select(SONG_SELECT).eq("id", id).maybeSingle();
+      if (error) throw error;
+      return data as Song | null;
+    },
+  });
+  const song = q.data;
+  useTitle(song?.title);
+  const stats = useSongStats(song ? [song.id] : []);
+  const liked = useLikedSet("song", song ? [song.id] : []);
+
+  if (!valid) return <Missing />;
+  if (q.isLoading) return <PageLoading />;
+  if (q.isError)
+    return (
+      <div className="container-onus py-16">
+        <BackLink />
+        <ErrorState className="mt-6" error={q.error} onRetry={() => q.refetch()} />
+      </div>
+    );
+  if (!song) return <Missing />;
+
+  const isOwner = user?.id === song.owner_id;
+  const s = stats.data?.get(song.id);
+
+  const remove = async () => {
+    setBusy(true);
+    setDeleteError(null);
+    const { error } = await supabase.from("songs").delete().eq("id", song.id);
+    setBusy(false);
+    if (error) {
+      setDeleteError(friendlyError(error));
+      return;
+    }
+    toast.success("Song removed.");
+    await qc.invalidateQueries({ queryKey: ["my-songs"] });
+    await qc.invalidateQueries({ queryKey: ["profile-songs"] });
+    navigate(song.owner ? `/u/${song.owner.handle}?tab=songs` : "/explore");
+  };
+
+  return (
+    <div className="container-onus py-10 sm:py-14">
+      <BackLink />
+      <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="min-w-0 space-y-8">
+          <SunoMedia url={song.suno_url} songId={song.suno_song_id} title={song.title} />
+          <header>
+            <h1 className="break-words text-3xl font-semibold leading-tight sm:text-4xl">{song.title}</h1>
+            <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+              {song.owner && (
+                <Link to={`/u/${song.owner.handle}`} className="flex items-center gap-2 rounded-full border border-ink-600 bg-ink-900 py-1 pl-1 pr-3 text-sm hover:border-ink-500">
+                  <Avatar profile={song.owner} size="xs" />
+                  <span className="font-medium text-fg-soft">{displayName(song.owner)}</span>
+                </Link>
+              )}
+              <span className="text-sm text-fg-subtle">Added {formatDate(song.created_at)}</span>
+              {s && (
+                <span className="text-sm text-fg-subtle">
+                  {formatCount(s.like_count)} {s.like_count === 1 ? "like" : "likes"} · {formatCount(s.comment_count)} {s.comment_count === 1 ? "comment" : "comments"}
+                </span>
+              )}
+            </div>
+            {(song.genres?.length ?? 0) > 0 && (
+              <div className="mt-4 flex flex-wrap gap-1.5">
+                {song.genres!.map((g) => (
+                  <Link key={g} to={`/explore?tab=genres&genre=${encodeURIComponent(g)}`} className="rounded-md bg-ink-700 px-2 py-0.5 text-xs font-medium text-fg-soft hover:bg-ink-600 hover:text-fg">
+                    {g}
+                  </Link>
+                ))}
+              </div>
+            )}
+          </header>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <LikeButton kind="song" id={song.id} liked={Boolean(liked.data?.has(song.id))} count={s?.like_count} size="md" />
+            <AddToPlaylistButton songId={song.id} songTitle={song.title} />
+            <ShareButton path={`/songs/${song.id}`} />
+            {isOwner && (
+              <>
+                <Button variant="secondary" size="sm" onClick={() => setEditing(true)}>
+                  <Pencil className="h-4 w-4" aria-hidden /> Edit
+                </Button>
+                <Button variant="ghost" size="sm" className="text-danger hover:bg-danger/10 hover:text-danger" onClick={() => setDeleting(true)}>
+                  <Trash2 className="h-4 w-4" aria-hidden /> Remove
+                </Button>
+              </>
+            )}
+            {!isOwner && <ReportButton targetType="song" targetId={song.id} className="ml-auto" />}
+          </div>
+
+          {song.description && (
+            <section className="card p-5 sm:p-6">
+              <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-fg-subtle">About this song</h2>
+              <p className="whitespace-pre-line break-words text-[15px] leading-relaxed text-fg-soft">{song.description}</p>
+            </section>
+          )}
+
+          <Comments target={{ kind: "song", id: song.id, ownerId: song.owner_id }} />
+        </div>
+
+        <aside className="min-w-0 space-y-4 lg:sticky lg:top-24 lg:self-start">
+          <MoreFrom song={song} />
+          {!isOwner && (
+            <section className="card p-5">
+              <p className="text-sm text-fg-muted">Want a song like this made for you?</p>
+              <ButtonLink to="/requests/new" size="sm" className="mt-3">
+                Request a song
+              </ButtonLink>
+            </section>
+          )}
+        </aside>
+      </div>
+
+      <Modal open={editing} onClose={() => setEditing(false)} title="Edit song">
+        <SongEditForm
+          initial={{ title: song.title, description: song.description ?? "", genres: song.genres ?? [] }}
+          onCancel={() => setEditing(false)}
+          onSave={async (v) => {
+            const { error } = await supabase
+              .from("songs")
+              .update({ title: v.title.trim(), description: v.description.trim() || null, genres: v.genres })
+              .eq("id", song.id);
+            if (error) return friendlyError(error);
+            setEditing(false);
+            toast.success("Song updated.");
+            await qc.invalidateQueries({ queryKey: ["song", song.id] });
+            return null;
+          }}
+        />
+      </Modal>
+      <ConfirmDialog
+        open={deleting}
+        onClose={() => {
+          setDeleting(false);
+          setDeleteError(null);
+        }}
+        onConfirm={() => void remove()}
+        title="Remove this song from ONUS?"
+        description="This removes the song from ONUS. The song itself stays on Suno."
+        confirmLabel="Remove song"
+        danger
+        loading={busy}
+        error={deleteError}
+      />
+    </div>
+  );
+}
+
+function BackLink() {
+  return (
+    <Link to="/explore" className="inline-flex items-center gap-1.5 text-sm text-fg-muted hover:text-fg">
+      <ArrowLeft className="h-4 w-4" aria-hidden /> Explore
+    </Link>
+  );
+}
+
+function Missing() {
+  return (
+    <div className="container-onus py-16">
+      <BackLink />
+      <EmptyState
+        className="mt-6"
+        icon={<Music2 className="h-5 w-5" aria-hidden />}
+        title="Song not found"
+        body="It may have been removed, or the link is wrong."
+        action={<ButtonLink to="/explore">Explore songs</ButtonLink>}
+      />
+    </div>
+  );
+}

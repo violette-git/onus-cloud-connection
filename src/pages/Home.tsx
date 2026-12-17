@@ -1,0 +1,252 @@
+import type { ReactNode } from "react";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { Link } from "react-router-dom";
+import { ArrowRight, Compass, Flame, Music2, Plus, Rss, UserPlus } from "lucide-react";
+import { useAuth } from "../auth/AuthProvider";
+import { supabase } from "../lib/supabase";
+import { POST_SELECT, REQUEST_LIST_SELECT } from "../lib/selects";
+import type { Post, SongRequest } from "../lib/types";
+import { displayName, formatMoney } from "../lib/format";
+import { useLikedSet, usePostStats } from "../hooks/useSocial";
+import { useTrendingSongs, useWhoToFollow } from "../hooks/useDiscovery";
+import { PersonRow } from "../components/People";
+import { PostCard, PostComposer } from "../components/Posts";
+import { SongMiniLink } from "../components/Songs";
+import { EmptyState, ErrorState } from "../components/States";
+import { Button, ButtonLink } from "../components/ui";
+
+const PAGE = 20;
+
+interface FeedPage {
+  posts: Post[];
+  cursor: string | null;
+}
+
+function useHomeFeed() {
+  const { user } = useAuth();
+  return useInfiniteQuery({
+    queryKey: ["home-feed", user?.id],
+    enabled: Boolean(user),
+    initialPageParam: null as string | null,
+    queryFn: async ({ pageParam }): Promise<FeedPage> => {
+      const rpc = await supabase.rpc("home_feed", { p_before: pageParam, p_limit: PAGE });
+      if (rpc.error) throw rpc.error;
+      const raw = (rpc.data ?? []) as Post[];
+      if (!raw.length) return { posts: [], cursor: null };
+      // home_feed returns plain rows; load authors and attached songs in one more request.
+      const { data, error } = await supabase
+        .from("posts")
+        .select(POST_SELECT)
+        .in(
+          "id",
+          raw.map((p) => p.id),
+        );
+      if (error) throw error;
+      const byId = new Map(((data ?? []) as Post[]).map((p) => [p.id, p]));
+      const posts = raw.map((p) => byId.get(p.id) ?? p);
+      const last = raw[raw.length - 1];
+      return { posts, cursor: raw.length >= PAGE && last ? last.created_at : null };
+    },
+    getNextPageParam: (last) => last.cursor,
+  });
+}
+
+function RailCard({ title, icon, children, link }: { title: string; icon: ReactNode; children: ReactNode; link?: { to: string; label: string } }) {
+  return (
+    <section className="card p-3">
+      <h2 className="flex items-center gap-2 px-2 pb-1 pt-1.5 text-sm font-semibold">
+        <span className="text-accent-text">{icon}</span>
+        {title}
+      </h2>
+      {children}
+      {link && (
+        <Link to={link.to} className="mt-1 flex items-center gap-1 rounded-md px-2 py-2 text-sm font-medium text-accent-text hover:underline">
+          {link.label} <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+        </Link>
+      )}
+    </section>
+  );
+}
+
+function RailSkeleton() {
+  return (
+    <div className="space-y-2 p-2" aria-busy="true" aria-label="Loading">
+      <div className="skeleton h-8 w-full" />
+      <div className="skeleton h-8 w-full" />
+      <div className="skeleton h-8 w-2/3" />
+    </div>
+  );
+}
+
+function RailNote({ children }: { children: ReactNode }) {
+  return <p className="px-2 pb-2 pt-1 text-sm text-fg-muted">{children}</p>;
+}
+
+function WhoToFollow() {
+  const q = useWhoToFollow(5);
+  return (
+    <RailCard title="Who to follow" icon={<UserPlus className="h-4 w-4" aria-hidden />} link={{ to: "/explore?tab=musicians", label: "Find more musicians" }}>
+      {q.isLoading ? (
+        <RailSkeleton />
+      ) : q.isError ? (
+        <RailNote>Suggestions are not available right now.</RailNote>
+      ) : (q.data ?? []).length === 0 ? (
+        <RailNote>You follow everyone we know about. Nice.</RailNote>
+      ) : (
+        <div className="flex flex-col">
+          {q.data!.map((p) => (
+            <PersonRow key={p.id} person={p} following={false} />
+          ))}
+        </div>
+      )}
+    </RailCard>
+  );
+}
+
+function TrendingRail() {
+  const q = useTrendingSongs(5);
+  return (
+    <RailCard
+      title={q.data?.fallback ? "New songs" : "Trending songs"}
+      icon={<Flame className="h-4 w-4" aria-hidden />}
+      link={{ to: "/explore", label: "Explore songs" }}
+    >
+      {q.isLoading ? (
+        <RailSkeleton />
+      ) : q.isError ? (
+        <RailNote>Songs are not available right now.</RailNote>
+      ) : (q.data?.items ?? []).length === 0 ? (
+        <RailNote>No songs on ONUS yet. Add the first one.</RailNote>
+      ) : (
+        <div className="flex flex-col">
+          {q.data!.items.map((t, i) => (
+            <SongMiniLink key={t.song.id} song={t.song} rank={q.data!.fallback ? undefined : i + 1} />
+          ))}
+        </div>
+      )}
+    </RailCard>
+  );
+}
+
+function OpenRequestsRail() {
+  const q = useQuery({
+    queryKey: ["home", "open-requests"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("song_requests").select(REQUEST_LIST_SELECT).eq("status", "open").order("created_at", { ascending: false }).limit(3);
+      if (error) throw error;
+      return (data ?? []) as SongRequest[];
+    },
+  });
+  return (
+    <RailCard title="Open requests" icon={<Music2 className="h-4 w-4" aria-hidden />} link={{ to: "/requests", label: "All requests" }}>
+      {q.isLoading ? (
+        <RailSkeleton />
+      ) : q.isError ? (
+        <RailNote>Requests are not available right now.</RailNote>
+      ) : (q.data ?? []).length === 0 ? (
+        <RailNote>No open requests right now.</RailNote>
+      ) : (
+        <div className="flex flex-col">
+          {q.data!.map((r) => (
+            <Link key={r.id} to={`/requests/${r.id}`} className="rounded-lg px-2 py-2 transition-colors hover:bg-ink-800">
+              <span className="block truncate text-sm font-medium text-fg">{r.title}</span>
+              <span className="block truncate text-xs text-fg-subtle">
+                {formatMoney(r.budget_cents)} · {displayName(r.requester)}
+              </span>
+            </Link>
+          ))}
+        </div>
+      )}
+    </RailCard>
+  );
+}
+
+function Feed() {
+  const feed = useHomeFeed();
+  const posts = feed.data?.pages.flatMap((p) => p.posts) ?? [];
+  const ids = posts.map((p) => p.id);
+  const stats = usePostStats(ids);
+  const liked = useLikedSet("post", ids);
+
+  if (feed.isLoading)
+    return (
+      <div className="space-y-4" aria-busy="true" aria-label="Loading feed">
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="card p-5">
+            <div className="flex items-center gap-3">
+              <div className="skeleton h-10 w-10 rounded-full" />
+              <div className="skeleton h-4 w-40" />
+            </div>
+            <div className="skeleton mt-4 h-4 w-full" />
+            <div className="skeleton mt-2 h-4 w-3/4" />
+          </div>
+        ))}
+      </div>
+    );
+  if (feed.isError) return <ErrorState error={feed.error} onRetry={() => feed.refetch()} />;
+  if (posts.length === 0)
+    return (
+      <EmptyState
+        icon={<Rss className="h-5 w-5" aria-hidden />}
+        title="Your feed is quiet"
+        body="Your own posts and posts from people you follow show up here. Follow a few musicians to fill it up."
+        action={
+          <ButtonLink to="/explore?tab=musicians">
+            <Compass className="h-4 w-4" aria-hidden /> Find people to follow
+          </ButtonLink>
+        }
+      />
+    );
+  return (
+    <div>
+      <ul className="space-y-4">
+        {posts.map((p) => (
+          <li key={p.id}>
+            <PostCard post={p} stats={stats.data?.get(p.id)} liked={liked.data?.has(p.id)} />
+          </li>
+        ))}
+      </ul>
+      <div className="mt-8 flex justify-center">
+        {feed.hasNextPage ? (
+          <Button variant="secondary" onClick={() => void feed.fetchNextPage()} loading={feed.isFetchingNextPage}>
+            Load more
+          </Button>
+        ) : (
+          <p className="text-sm text-fg-subtle">You are all caught up.</p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export default function Home() {
+  const { profile } = useAuth();
+  return (
+    <div className="container-onus py-10 sm:py-14">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="eyebrow mb-2">Home</p>
+              <h1 className="text-2xl font-semibold sm:text-3xl">{profile ? `Welcome back, ${displayName(profile)}` : "Welcome back"}</h1>
+            </div>
+            <ButtonLink to="/songs/new" variant="secondary" size="sm">
+              <Plus className="h-4 w-4" aria-hidden /> Add a song
+            </ButtonLink>
+          </div>
+          <div className="mt-6">
+            <PostComposer />
+          </div>
+          <div className="mt-8">
+            <Feed />
+          </div>
+        </div>
+        <aside className="min-w-0 space-y-4 lg:sticky lg:top-24 lg:self-start" aria-label="Suggestions">
+          <WhoToFollow />
+          <TrendingRail />
+          <OpenRequestsRail />
+        </aside>
+      </div>
+    </div>
+  );
+}

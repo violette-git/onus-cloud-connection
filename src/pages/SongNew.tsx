@@ -1,0 +1,125 @@
+import { useState, type FormEvent } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
+import { ArrowLeft, Info } from "lucide-react";
+import { useAuth } from "../auth/AuthProvider";
+import { supabase } from "../lib/supabase";
+import { friendlyError } from "../lib/errors";
+import { parseSunoUrl } from "../lib/suno";
+import { PageHeader } from "../components/Cards";
+import { FormError, TextField } from "../components/Field";
+import { SongDetailsFields, validateSongFields, type SongFields } from "../components/SongForm";
+import { SunoEmbed } from "../components/SunoEmbed";
+import { Button } from "../components/ui";
+
+/** Only full song links carry the song id that the database and the player need. */
+function songIdFromUrl(value: string): string | null {
+  const parsed = parseSunoUrl(value);
+  return parsed?.kind === "song" ? parsed.id : null;
+}
+
+export default function SongNew() {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const qc = useQueryClient();
+  const [url, setUrl] = useState("");
+  const [fields, setFields] = useState<SongFields>({ title: "", description: "", genres: [] });
+  const [errors, setErrors] = useState<{ url?: string; title?: string }>({});
+  const [serverError, setServerError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const songId = songIdFromUrl(url);
+  const short = parseSunoUrl(url)?.kind === "short";
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    const next: typeof errors = { ...validateSongFields(fields) };
+    if (!url.trim()) next.url = "Paste the link to your song on Suno.";
+    else if (!songId)
+      next.url = short
+        ? "Short links do not include the song id. Open the link, then copy the full song link from the address bar."
+        : "Use a song link like https://suno.com/song/... from Share > Copy link.";
+    setErrors(next);
+    if (Object.keys(next).length) return;
+    setBusy(true);
+    setServerError(null);
+    const { data, error } = await supabase
+      .from("songs")
+      .insert({
+        owner_id: user!.id,
+        // Canonical form: the database reads the song id from this URL.
+        suno_url: `https://suno.com/song/${songId}`,
+        title: fields.title.trim(),
+        description: fields.description.trim() || null,
+        genres: fields.genres,
+      })
+      .select("id")
+      .single();
+    setBusy(false);
+    if (error || !data) {
+      if (error?.code === "23505") setErrors({ url: "You already added this song to ONUS." });
+      else setServerError(friendlyError(error));
+      return;
+    }
+    await Promise.all([
+      qc.invalidateQueries({ queryKey: ["my-songs"] }),
+      qc.invalidateQueries({ queryKey: ["profile-songs"] }),
+      qc.invalidateQueries({ queryKey: ["explore"] }),
+    ]);
+    navigate(`/songs/${(data as { id: string }).id}`);
+  };
+
+  return (
+    <div className="container-onus py-12 sm:py-16">
+      <div className="mx-auto max-w-2xl">
+        <Link to="/explore" className="inline-flex items-center gap-1.5 text-sm text-fg-muted hover:text-fg">
+          <ArrowLeft className="h-4 w-4" aria-hidden /> Explore
+        </Link>
+        <div className="mt-6">
+          <PageHeader eyebrow="Songs" title="Add a Suno song" description="Share a song you made on Suno. It plays on ONUS with the official Suno player." />
+        </div>
+        <form onSubmit={submit} noValidate className="mt-10 space-y-8">
+          <section className="card space-y-6 p-6 sm:p-8">
+            <TextField
+              label="Suno song link"
+              type="url"
+              inputMode="url"
+              value={url}
+              onChange={(e) => setUrl(e.target.value)}
+              placeholder="https://suno.com/song/..."
+              error={errors.url}
+              hint="Only links to a song page work, the kind with a long id after /song/."
+            />
+            <div className="flex gap-3 rounded-lg border border-ink-600 bg-ink-900 px-4 py-3 text-sm text-fg-muted">
+              <Info className="mt-0.5 h-4 w-4 shrink-0 text-accent-text" aria-hidden />
+              <p>
+                Where to find it: in Suno, open your song, choose <span className="font-medium text-fg-soft">Share</span>, then{" "}
+                <span className="font-medium text-fg-soft">Copy link</span>. If you get a short suno.com/s/ link, open it in your browser and copy the full address
+                instead.
+              </p>
+            </div>
+            {songId && (
+              <div>
+                <p className="field-label">Preview</p>
+                <SunoEmbed id={songId} url={`https://suno.com/song/${songId}`} title={fields.title || "Your song"} />
+              </div>
+            )}
+          </section>
+          <section className="card p-6 sm:p-8">
+            <h2 className="mb-6 text-lg font-semibold">About the song</h2>
+            <SongDetailsFields value={fields} onChange={setFields} errors={errors} />
+          </section>
+          <FormError message={serverError} />
+          <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+            <Button variant="ghost" size="lg" onClick={() => navigate(-1)}>
+              Cancel
+            </Button>
+            <Button type="submit" size="lg" loading={busy}>
+              Add song
+            </Button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
