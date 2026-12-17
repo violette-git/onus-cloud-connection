@@ -573,7 +573,7 @@ export default function ProfilePage() {
             <dl className="mt-5 grid gap-4 sm:grid-cols-2">
               {(profile.genres?.length ?? 0) > 0 && (
                 <div>
-                  <dt className="mb-2 text-xs uppercase tracking-wide text-fg-subtle">Genres</dt>
+                  <dt className="mb-2 label">Genres</dt>
                   <dd className="flex flex-wrap gap-1.5">
                     {profile.genres!.map((g) => (
                       <Tag key={g}>{g}</Tag>
@@ -583,7 +583,7 @@ export default function ProfilePage() {
               )}
               {(profile.skills?.length ?? 0) > 0 && (
                 <div>
-                  <dt className="mb-2 text-xs uppercase tracking-wide text-fg-subtle">Skills</dt>
+                  <dt className="mb-2 label">Skills</dt>
                   <dd className="flex flex-wrap gap-1.5">
                     {profile.skills!.map((sk) => (
                       <Tag key={sk}>{sk}</Tag>

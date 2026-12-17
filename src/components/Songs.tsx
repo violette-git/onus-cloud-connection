@@ -35,11 +35,11 @@ export function SongRow({
   const [open, setOpen] = useState(defaultOpen);
   const panelId = useId();
   return (
-    <div className="card overflow-hidden">
+    <div className="card card-hover">
       <div className="flex items-center gap-3 p-3 sm:gap-4 sm:p-4">
         {typeof rank === "number" && (
-          <span className="w-6 shrink-0 text-center font-display text-sm font-semibold tabular-nums text-fg-subtle" aria-label={`Rank ${rank}`}>
-            {rank}
+          <span className="boxnum" aria-label={`Rank ${rank}`}>
+            {String(rank).padStart(2, "0")}
           </span>
         )}
         <button
@@ -51,17 +51,17 @@ export function SongRow({
           data-tip={open ? "Hide player" : "Show player"}
           data-tip-align="start"
           className={cx(
-            "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring",
-            open ? "border-accent bg-accent text-accent-fg" : "border-ink-500 bg-ink-800 text-fg-soft hover:bg-ink-700 hover:text-fg",
+            "flex h-11 w-11 shrink-0 items-center justify-center rounded-cut-sm border-[1.5px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring focus-visible:ring-offset-2 focus-visible:ring-offset-ink-850",
+            open ? "border-accent bg-accent text-accent-fg" : "border-line bg-ink-900 text-fg-soft hover:border-fg hover:text-fg",
           )}
         >
           {open ? <ChevronDown className="h-4 w-4" aria-hidden /> : <Play className="ml-0.5 h-4 w-4" aria-hidden />}
         </button>
         <div className="min-w-0 flex-1">
-          <Link to={`/songs/${song.id}`} className="block truncate font-medium text-fg hover:text-accent-text">
+          <Link to={`/songs/${song.id}`} className="block truncate font-display text-[1.0625rem] font-bold stretch-87 text-fg hover:text-accent-text">
             {song.title}
           </Link>
-          <div className="mt-0.5 flex min-w-0 items-center gap-2 text-xs text-fg-subtle">
+          <div className="mt-0.5 flex min-w-0 items-center gap-2 font-mono text-xs text-fg-muted">
             {showOwner && song.owner && (
               <Link to={`/u/${song.owner.handle}`} className="flex min-w-0 items-center gap-1.5 hover:text-fg-soft">
                 <Avatar profile={song.owner} size="xs" />
@@ -78,7 +78,7 @@ export function SongRow({
         </div>
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
           <LikeButton kind="song" id={song.id} liked={Boolean(liked)} count={stats?.like_count} />
-          <Link to={`/songs/${song.id}#comments`} className="hidden min-h-[32px] items-center rounded-md px-1.5 hover:bg-ink-800 hover:text-fg sm:inline-flex" aria-label={`Comments on ${song.title}`}>
+          <Link to={`/songs/${song.id}#comments`} className="hidden min-h-[32px] items-center rounded-sm px-1.5 hover:bg-ink-800 hover:text-fg sm:inline-flex" aria-label={`Comments on ${song.title}`}>
             <CommentCount count={stats?.comment_count} />
           </Link>
           {actions && <div className="hidden sm:flex">{actions}</div>}
@@ -115,17 +115,17 @@ export function SongMiniLink({ song, rank, likes }: { song: Song; rank?: number;
   return (
     <Link to={`/songs/${song.id}`} className="flex items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-ink-800">
       {typeof rank === "number" ? (
-        <span className="w-5 shrink-0 text-center font-display text-sm font-semibold tabular-nums text-fg-subtle">{rank}</span>
+        <span className="boxnum">{String(rank).padStart(2, "0")}</span>
       ) : (
         <span className="flex h-8 w-8 shrink-0 items-center justify-center border-[1.5px] border-line text-fg-soft">
           <Music2 className="h-4 w-4" aria-hidden />
         </span>
       )}
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm font-medium text-fg">{song.title}</span>
-        <span className="block truncate text-xs text-fg-subtle">{displayName(song.owner)}</span>
+        <span className="block truncate font-display text-sm font-bold stretch-87 text-fg">{song.title}</span>
+        <span className="block truncate font-mono text-xs text-fg-muted">{displayName(song.owner)}</span>
       </span>
-      {typeof likes === "number" && <span className="shrink-0 text-xs tabular-nums text-fg-subtle">{likes} {likes === 1 ? "like" : "likes"}</span>}
+      {typeof likes === "number" && <span className="shrink-0 font-mono text-xs tabular-nums text-fg-muted">{likes} {likes === 1 ? "like" : "likes"}</span>}
     </Link>
   );
 }

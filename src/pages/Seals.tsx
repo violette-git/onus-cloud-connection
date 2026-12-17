@@ -63,18 +63,18 @@ function SealItem({ seal, reaction, highlight, onAsk }: { seal: Seal; reaction?:
       </div>
       <dl className="mt-4 grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
         <div>
-          <dt className="text-xs uppercase tracking-wide text-fg-subtle">Unlock date</dt>
+          <dt className="label">Unlock date</dt>
           <dd className="mt-0.5 text-fg-soft">{seal.unlock_at ? longDate(seal.unlock_at) : "None. It opens right away."}</dd>
         </div>
         <div>
-          <dt className="text-xs uppercase tracking-wide text-fg-subtle">Opened</dt>
+          <dt className="label">Opened</dt>
           <dd className="mt-0.5 text-fg-soft">{seal.opened_at ? formatDate(seal.opened_at) : "Not yet"}</dd>
         </div>
       </dl>
 
       {reaction ? (
         <div className="mt-4">
-          <p className="mb-2 text-xs uppercase tracking-wide text-fg-subtle">Their reaction</p>
+          <p className="mb-2 label">Their reaction</p>
           <ul>
             <ReactionCard reaction={reaction}>
               <div className="mt-2 flex flex-wrap items-center gap-3">

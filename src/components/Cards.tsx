@@ -14,7 +14,7 @@ export function PersonLine({ profile, suffix, size = "xs" }: { profile: ProfileM
       <Avatar profile={profile} size={size} />
       <span className="min-w-0 truncate">
         <span className="text-fg-soft">{displayName(profile)}</span>
-        {suffix && <span className="text-fg-subtle"> · {suffix}</span>}
+        {suffix && <span className="font-mono text-xs text-fg-muted"> · {suffix}</span>}
       </span>
     </span>
   );
@@ -38,7 +38,7 @@ export function RequestCard({ request, showStatus = false, chipIn = false }: { r
   return (
     <Link to={`/requests/${request.id}`} className="card card-hover group flex h-full flex-col p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring">
       <div className="flex items-start justify-between gap-3">
-        <h3 className="line-clamp-2 text-base font-semibold leading-snug text-fg">{request.title}</h3>
+        <h3 className="line-clamp-2 text-lg font-bold leading-snug text-fg">{request.title}</h3>
         {showStatus ? (
           <Badge tone={StatusBadgeTone(request.status)} className="shrink-0">
             {STATUS_LABEL[request.status]}
@@ -84,7 +84,7 @@ export function CollabCard({ post }: { post: CollabPost }) {
   return (
     <Link to={`/collabs/${post.id}`} className="card card-hover group flex h-full flex-col p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring">
       <div className="flex items-start justify-between gap-3">
-        <h3 className="line-clamp-2 text-base font-semibold leading-snug text-fg">{post.title}</h3>
+        <h3 className="line-clamp-2 text-lg font-bold leading-snug text-fg">{post.title}</h3>
         {post.status === "closed" ? (
           <Badge className="shrink-0">Closed</Badge>
         ) : (
@@ -116,9 +116,10 @@ export function PageHeader({ eyebrow, title, description, actions }: { eyebrow?:
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
-        {eyebrow && <p className="eyebrow mb-2">{eyebrow}</p>}
-        <h1 className="text-3xl font-extrabold sm:text-4xl">{title}</h1>
-        {description && <p className="mt-2 max-w-2xl text-fg-muted">{description}</p>}
+        {eyebrow && <p className="eyebrow mb-3">{eyebrow}</p>}
+        <h1 className="text-[2.5rem] font-extrabold leading-[0.95] sm:text-5xl">{title}</h1>
+        <span className="tape-rule" aria-hidden />
+        {description && <p className="mt-4 max-w-2xl text-fg-soft">{description}</p>}
       </div>
       {actions && <div className="flex shrink-0 gap-2">{actions}</div>}
     </div>
@@ -131,11 +132,11 @@ export function PageHeader({ eyebrow, title, description, actions }: { eyebrow?:
  */
 export function HubCard({ to, icon, title, body, cta }: { to: string; icon: ReactNode; title: string; body: string; cta: string }) {
   return (
-    <li className="card flex flex-col p-5 sm:p-6">
-      <span className="mb-4 flex h-10 w-10 items-center justify-center border-[1.5px] border-line text-fg-soft">{icon}</span>
-      <h2 className="text-lg font-[750]">{title}</h2>
+    <li className="card card-hover flex flex-col p-5 sm:p-6">
+      <span className="stamp mb-4">{icon}</span>
+      <h2 className="text-xl font-[750]">{title}</h2>
       <p className="mt-1.5 flex-1 text-sm text-fg-muted">{body}</p>
-      <Link to={to} className="link mt-4 inline-flex min-h-[28px] items-center text-sm font-medium">
+      <Link to={to} className="link mt-4 inline-flex min-h-[28px] items-center text-sm font-semibold">
         {cta}
       </Link>
     </li>

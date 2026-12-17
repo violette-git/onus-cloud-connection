@@ -39,7 +39,7 @@ function Panel({ title, children, className }: { title?: string; children: React
 function Meta({ icon, label, value }: { icon: ReactNode; label: string; value: ReactNode }) {
   return (
     <div className="min-w-0">
-      <dt className="flex items-center gap-1.5 text-xs uppercase tracking-wide text-fg-subtle">
+      <dt className="flex items-center gap-1.5 label">
         {icon}
         {label}
       </dt>
@@ -90,7 +90,7 @@ function PitchItem({ pitch, actions }: { pitch: Pitch; actions?: ReactNode }) {
       <p className="mt-3 whitespace-pre-line break-words text-sm text-fg-soft">{pitch.message}</p>
       {pitch.sample_url && (
         <div className="mt-4">
-          <p className="mb-2 text-xs uppercase tracking-wide text-fg-subtle">Sample of their work</p>
+          <p className="mb-2 label">Sample of their work</p>
           <SunoMedia url={pitch.sample_url} title={`Sample from ${displayName(pitch.creator)}`} label="Listen to their sample" />
         </div>
       )}
@@ -702,7 +702,7 @@ export default function RequestDetail() {
           )}
           {request.creator && !isRequester && !isChosen && request.status !== "open" && request.status !== "cancelled" && (
             <Panel>
-              <p className="text-xs uppercase tracking-wide text-fg-subtle">Creator</p>
+              <p className="label">Creator</p>
               <div className="mt-3 flex items-center gap-3">
                 <Avatar profile={request.creator} size="md" />
                 <div className="min-w-0">

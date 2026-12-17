@@ -183,7 +183,7 @@ export default function CollabDetail() {
           <section className="card p-5 sm:p-6">
             {(post.looking_for?.length ?? 0) > 0 && (
               <div className="flex flex-wrap items-center gap-2 border-b border-ink-600 pb-5">
-                <span className="mr-1 text-xs uppercase tracking-wide text-fg-subtle">Looking for</span>
+                <span className="mr-1 label">Looking for</span>
                 {post.looking_for!.map((l) => (
                   <Badge key={l} tone="accent">
                     {l}
@@ -266,7 +266,7 @@ export default function CollabDetail() {
 
         <aside className="min-w-0 space-y-4 lg:sticky lg:top-24 lg:self-start">
           <section className="card p-5">
-            <p className="text-xs uppercase tracking-wide text-fg-subtle">Posted by</p>
+            <p className="label">Posted by</p>
             <Link to={post.author ? `/u/${post.author.handle}` : "#"} className="mt-3 flex items-center gap-3 rounded-md hover:opacity-90">
               <Avatar profile={post.author} size="md" />
               <span className="min-w-0">

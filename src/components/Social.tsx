@@ -72,11 +72,10 @@ export function LikeButton({
       aria-pressed={state.liked}
       aria-label={label}
       className={cx(
-        "inline-flex items-center gap-1.5 rounded-lg border font-medium tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring",
-        size === "sm" ? "h-8 px-2.5 text-sm" : "h-10 px-3.5 text-sm",
-        state.liked
-          ? "border-accent/50 bg-accent-soft text-accent-text hover:bg-accent/20"
-          : "border-ink-600 bg-ink-900 text-fg-muted hover:border-ink-500 hover:text-fg",
+        "inline-flex items-center gap-1.5 rounded border-[1.5px] font-mono font-semibold tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring",
+        size === "sm" ? "h-9 px-2.5 text-[0.8125rem]" : "h-11 px-3.5 text-sm",
+        // Flare means loved.
+        state.liked ? "border-flare/70 bg-flare-soft text-flare-text hover:bg-flare/20" : "border-line bg-transparent text-fg-muted hover:border-fg hover:text-fg",
         className,
       )}
     >
@@ -89,7 +88,7 @@ export function LikeButton({
 export function CommentCount({ count, className }: { count: number | undefined; className?: string }) {
   const n = count ?? 0;
   return (
-    <span className={cx("inline-flex items-center gap-1.5 text-sm tabular-nums text-fg-muted", className)}>
+    <span className={cx("inline-flex items-center gap-1.5 font-mono text-[0.8125rem] tabular-nums text-fg-muted", className)}>
       <MessageCircle className="h-4 w-4" aria-hidden />
       {formatCount(n)}
       <span className="sr-only">{n === 1 ? "comment" : "comments"}</span>
