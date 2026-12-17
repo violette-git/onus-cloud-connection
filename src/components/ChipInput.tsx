@@ -1,5 +1,5 @@
 import { useId, useState, type KeyboardEvent } from "react";
-import { Plus, X } from "lucide-react";
+import { AlertCircle, Plus, X } from "lucide-react";
 import { Chip, cx } from "./ui";
 
 interface ChipInputProps {
@@ -12,7 +12,7 @@ interface ChipInputProps {
   optional?: boolean;
   hint?: string;
   /** A problem from the form, shown under the chips. */
-  error?: string;
+  error?: string | null;
   allowCustom?: boolean;
 }
 
@@ -113,23 +113,30 @@ export function ChipInput({
             maxLength={maxLength}
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={onKey}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={[error || note ? `${id}-error` : null, hint ? `${id}-hint` : null].filter(Boolean).join(" ") || undefined}
           />
           <button
             type="button"
             onClick={addDraft}
             disabled={!draft.trim()}
             className={cx(
-              "inline-flex h-10 items-center gap-1 rounded-lg border border-ink-500 bg-ink-800 px-3 text-sm text-fg-soft transition-colors hover:bg-ink-700 disabled:opacity-50",
+              "inline-flex h-10 items-center gap-1 rounded-lg border border-ink-500 bg-ink-800 px-3 text-sm text-fg-soft transition-colors hover:bg-ink-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring disabled:opacity-50",
             )}
           >
             <Plus className="h-4 w-4" aria-hidden /> Add
           </button>
         </div>
       )}
-      {hint ? <p className="field-hint">{hint}</p> : null}
+      {hint ? (
+        <p id={`${id}-hint`} className="field-hint">
+          {hint}
+        </p>
+      ) : null}
       {note || error ? (
-        <p className="field-error" role="alert">
-          {note ?? error}
+        <p id={`${id}-error`} className="field-error flex items-start gap-1.5" role="alert">
+          <AlertCircle className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden />
+          <span>{note ?? error}</span>
         </p>
       ) : null}
     </fieldset>

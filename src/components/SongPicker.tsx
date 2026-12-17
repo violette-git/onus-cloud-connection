@@ -1,9 +1,24 @@
 import { useId } from "react";
 import { Link } from "react-router-dom";
+import { AlertCircle } from "lucide-react";
 import { useMySongs } from "../hooks/useSocial";
 
 /** Native select of the signed-in person's own songs. Value is a song id or "". */
-export function SongPicker({ value, onChange, label = "Attach one of my songs" }: { value: string; onChange: (id: string) => void; label?: string }) {
+export function SongPicker({
+  value,
+  onChange,
+  label = "Attach one of my songs",
+  required = false,
+  error,
+}: {
+  value: string;
+  onChange: (id: string) => void;
+  label?: string;
+  /** Required pickers drop the "(optional)" mark and say "Pick a song" instead of "No song". */
+  required?: boolean;
+  /** Shown under the picker, next to the hint, like the other fields. */
+  error?: string | null;
+}) {
   const id = useId();
   const songs = useMySongs();
   const list = songs.data ?? [];
@@ -11,7 +26,7 @@ export function SongPicker({ value, onChange, label = "Attach one of my songs" }
     <div>
       <label htmlFor={id} className="field-label">
         {label}
-        <span className="ml-1.5 font-normal text-fg-subtle">(optional)</span>
+        {!required && <span className="ml-1.5 font-normal text-fg-subtle">(optional)</span>}
       </label>
       <select
         id={id}
@@ -19,9 +34,11 @@ export function SongPicker({ value, onChange, label = "Attach one of my songs" }
         value={value}
         onChange={(e) => onChange(e.target.value)}
         disabled={songs.isLoading || songs.isError}
-        aria-describedby={`${id}-hint`}
+        aria-describedby={error ? `${id}-error ${id}-hint` : `${id}-hint`}
+        aria-invalid={error ? true : undefined}
+        aria-required={required || undefined}
       >
-        <option value="">{songs.isLoading ? "Loading your songs..." : "No song"}</option>
+        <option value="">{songs.isLoading ? "Loading your songs..." : required ? "Pick a song" : "No song"}</option>
         {list.map((s) => (
           <option key={s.id} value={s.id}>
             {s.title}
@@ -43,6 +60,12 @@ export function SongPicker({ value, onChange, label = "Attach one of my songs" }
           "Only songs you added to ONUS can be attached."
         )}
       </p>
+      {error ? (
+        <p id={`${id}-error`} className="field-error flex items-start gap-1.5" role="alert">
+          <AlertCircle className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden />
+          <span>{error}</span>
+        </p>
+      ) : null}
     </div>
   );
 }
