@@ -27,6 +27,7 @@ import { useToast } from "../components/Toast";
 import { AddVideoButton } from "../components/Videos";
 import { YouTubeEmbed } from "../components/YouTubeEmbed";
 import { ButtonLink, Tag, buttonClass } from "../components/ui";
+import { ProfileSealReactions } from "../components/Seals";
 
 type TabKey = "songs" | "posts" | "playlists" | "videos" | "delivered" | "requests" | "collabs";
 const TAB_LIST: Array<{ key: TabKey; label: string }> = [
@@ -415,6 +416,14 @@ function PostedCollabs({ profileId, isMe }: { profileId: string; isMe: boolean }
   );
 }
 
+function ProfileReactionsBlock({ profileId }: { profileId: string }) {
+  return (
+    <div className="mt-8 empty:hidden">
+      <ProfileSealReactions profileId={profileId} />
+    </div>
+  );
+}
+
 export default function ProfilePage() {
   const { handle = "" } = useParams();
   const { user } = useAuth();
@@ -594,6 +603,8 @@ export default function ProfilePage() {
           <PinnedSong songId={profile.pinned_song_id} />
         </div>
       )}
+
+      <ProfileReactionsBlock profileId={profile.id} />
 
       <div className="mt-10">
         <Tabs<TabKey> label="Profile sections" panelId="profile-panel" value={tab} onChange={(k) => setParams(k === "songs" ? {} : { tab: k }, { replace: true })} tabs={TAB_LIST} />

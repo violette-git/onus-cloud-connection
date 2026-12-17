@@ -52,6 +52,11 @@ const DetectiveBoard = lazy(() => import("./pages/DetectiveBoard"));
 const DetectiveNew = lazy(() => import("./pages/DetectiveNew"));
 const DetectiveDetail = lazy(() => import("./pages/DetectiveDetail"));
 /* end ideas-c */
+/* Sealed Song and Chip-In (ideas 6 and 7) */
+const SealsPage = lazy(() => import("./pages/Seals"));
+const SealNew = lazy(() => import("./pages/SealNew"));
+const SealEdit = lazy(() => import("./pages/SealEdit"));
+const SealedPage = lazy(() => import("./pages/Sealed"));
 
 /** Signed out: the landing page. Signed in: the home feed. */
 function IndexRoute() {
@@ -167,6 +172,32 @@ export function App() {
           />
           <Route path="detective/:id" element={<DetectiveDetail />} />
           {/* end ideas-c routes */}
+          {/* Sealed Song: the creator's list and form, and the recipient's private page */}
+          <Route
+            path="seals"
+            element={
+              <RequireAuth>
+                <SealsPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="seals/new"
+            element={
+              <RequireAuth>
+                <SealNew />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="seals/:id/edit"
+            element={
+              <RequireAuth>
+                <SealEdit />
+              </RequireAuth>
+            }
+          />
+          <Route path="sealed/:token" element={<SealedPage />} />
           <Route path="u/:handle" element={<ProfilePage />} />
           <Route path="u/:handle/followers" element={<FollowList mode="followers" />} />
           <Route path="u/:handle/following" element={<FollowList mode="following" />} />

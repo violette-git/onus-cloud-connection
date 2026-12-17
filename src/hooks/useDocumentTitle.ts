@@ -46,6 +46,10 @@ const TITLES: Array<[RegExp, string]> = [
   [/^\/detective\/[^/]+$/, "Prompt Detective case · ONUS"],
   [/^\/detective$/, "Prompt Detective · ONUS"],
   /* end ideas-c titles */
+  [/^\/seals\/new$/, "Seal a song · ONUS"],
+  [/^\/seals\/[^/]+\/edit$/, "Edit a sealed song · ONUS"],
+  [/^\/seals$/, "Sealed songs · ONUS"],
+  [/^\/sealed\/[^/]+$/, "A sealed song · ONUS"],
 ];
 
 /** Default title per route; pages with real content can refine it with useTitle. */
