@@ -236,7 +236,7 @@ export default function NotificationsPage() {
                 .filter((g) => g.items.length)
                 .map((g) => (
                   <section key={g.label} aria-label={g.label}>
-                    <h2 className="mb-3 font-display text-xs font-semibold uppercase tracking-[0.16em] text-fg-subtle">{g.label}</h2>
+                    <h2 className="mb-3 label">{g.label}</h2>
                     <ul className="space-y-2">
                       {g.items.map((n) => (
                         <li key={n.id}>

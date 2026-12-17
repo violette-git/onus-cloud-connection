@@ -193,7 +193,7 @@ export default function ForumTopicPage() {
               {topic.reply_count} {topic.reply_count === 1 ? "reply" : "replies"} · last activity {timeAgo(topic.last_activity_at)}
             </span>
           </div>
-          <h1 className="mt-3 break-words text-3xl font-semibold leading-tight sm:text-4xl">{topic.title}</h1>
+          <h1 className="normal-case mt-3 break-words text-3xl font-extrabold leading-tight sm:text-4xl">{topic.title}</h1>
           <div className="card mt-6 p-5 sm:p-6">
             <div className="flex items-center gap-3">
               <Link to={topic.author ? `/u/${topic.author.handle}` : "#"} aria-label={displayName(topic.author)}>
@@ -212,7 +212,7 @@ export default function ForumTopicPage() {
                 </time>
               </div>
             </div>
-            <p className="mt-4 whitespace-pre-line break-words text-[15px] leading-relaxed text-fg-soft">{topic.body}</p>
+            <p className="mt-4 whitespace-pre-line break-words text-base leading-relaxed text-fg-soft">{topic.body}</p>
             {topic.song && (
               <div className="mt-5">
                 <SunoMedia url={topic.song.suno_url} songId={topic.song.suno_song_id} title={topic.song.title} />
@@ -239,7 +239,7 @@ export default function ForumTopicPage() {
         </article>
 
         <section className="mt-10" aria-labelledby="replies-heading">
-          <h2 id="replies-heading" className="text-lg font-semibold">
+          <h2 id="replies-heading" className="text-lg font-[750]">
             Replies
           </h2>
           <div className="mt-4">

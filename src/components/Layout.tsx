@@ -77,7 +77,7 @@ function UserMenu() {
         <span className="sr-only">Open account menu</span>
       </button>
       {open && (
-        <div role="menu" className="absolute right-0 top-11 z-40 w-56 animate-pop-in rounded-card border border-ink-500 bg-ink-850 p-1.5 shadow-2xl">
+        <div role="menu" className="absolute right-0 top-11 z-40 w-56 moving:animate-pop-in rounded-card border border-ink-500 bg-ink-850 p-1.5 shadow-2xl">
           <div className="border-b border-ink-600 px-3 pb-2.5 pt-1.5">
             <p className="truncate text-sm font-medium text-fg">{displayName(mini)}</p>
             <p className="truncate text-xs text-fg-subtle">@{mini.handle}</p>
@@ -129,10 +129,10 @@ function MobileDrawer({ open, onClose, unread, notifications }: { open: boolean;
   const item = "flex items-center justify-between rounded-lg px-3 py-3 text-base text-fg-soft hover:bg-ink-700 hover:text-fg";
   return (
     <div className="fixed inset-0 z-50 xl:hidden">
-      <div className="absolute inset-0 animate-fade-in bg-black/70" onClick={onClose} aria-hidden />
+      <div className="absolute inset-0 moving:animate-fade-in bg-black/70" onClick={onClose} aria-hidden />
       <nav
         aria-label="Mobile"
-        className="absolute inset-y-0 right-0 flex w-[min(320px,88vw)] animate-slide-in flex-col overflow-y-auto overscroll-contain border-l border-ink-600 bg-ink-900 px-4 pb-6 pt-4"
+        className="absolute inset-y-0 right-0 flex w-[min(320px,88vw)] moving:animate-slide-in flex-col overflow-y-auto overscroll-contain border-l border-ink-600 bg-ink-900 px-4 pb-6 pt-4"
       >
         <div className="flex items-center justify-between">
           <span className="pl-2 text-sm text-fg-subtle">Menu</span>

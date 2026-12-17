@@ -10,19 +10,24 @@ type Variant = "primary" | "secondary" | "ghost" | "danger";
 type Size = "sm" | "md" | "lg";
 
 const base =
-  "inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-lg font-medium transition duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950 disabled:pointer-events-none disabled:opacity-50";
+  "inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded font-display font-semibold uppercase tracking-[0.04em] stretch-87 transition duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950 disabled:pointer-events-none disabled:opacity-50 simple:normal-case simple:tracking-normal simple:stretch-100";
 
+/*
+ * Primary is the acid ink with ink text (white on acid fails contrast). In the bold look it sits on a
+ * flare offset shadow like a misregistered print; the shift on hover and press only happens when motion is allowed.
+ */
 const variants: Record<Variant, string> = {
-  primary: "bg-accent text-white shadow-[0_6px_20px_-8px_hsl(262_83%_62%/0.7)] hover:bg-accent-hover active:translate-y-px",
-  secondary: "border border-ink-500 bg-ink-800 text-fg hover:border-fg-subtle/60 hover:bg-ink-700 active:translate-y-px",
+  primary:
+    "bg-accent text-accent-fg hover:bg-accent-hover bold:shadow-print moving:bold:hover:-translate-x-px moving:bold:hover:-translate-y-px moving:bold:hover:shadow-print-lg moving:bold:active:translate-x-[3px] moving:bold:active:translate-y-[3px] moving:bold:active:shadow-none simple:border-2 simple:border-accent",
+  secondary: "border-[1.5px] border-line bg-transparent text-fg hover:border-fg hover:bg-ink-800",
   ghost: "text-fg-soft hover:bg-ink-800 hover:text-fg",
-  danger: "border border-danger/40 bg-danger/10 text-danger hover:bg-danger/20 active:translate-y-px",
+  danger: "border-[1.5px] border-danger/60 bg-danger/10 text-danger hover:bg-danger/20",
 };
 
 const sizes: Record<Size, string> = {
-  sm: "h-8 px-3 text-sm",
-  md: "h-10 px-4 text-sm",
-  lg: "h-12 px-6 text-[15px]",
+  sm: "h-9 px-3 text-sm",
+  md: "h-11 px-5 text-sm",
+  lg: "h-14 px-7 text-base",
 };
 
 export function buttonClass(variant: Variant = "primary", size: Size = "md", extra?: string): string {
@@ -41,7 +46,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
 ) {
   return (
     <button ref={ref} type={type} className={buttonClass(variant, size, className)} disabled={disabled || loading} {...rest}>
-      {loading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
+      {loading && <Loader2 className="h-4 w-4 moving:animate-spin" aria-hidden />}
       {children}
     </button>
   );
@@ -65,23 +70,23 @@ export function ButtonLink({ to, variant = "primary", size = "md", className, ch
 
 type Tone = "neutral" | "accent" | "success" | "warn" | "danger";
 const tones: Record<Tone, string> = {
-  neutral: "border-ink-500 bg-ink-800 text-fg-soft",
-  accent: "border-accent/40 bg-accent-soft text-accent-text",
-  success: "border-success/30 bg-success/10 text-success",
-  warn: "border-warn/30 bg-warn/10 text-warn",
-  danger: "border-danger/30 bg-danger/10 text-danger",
+  neutral: "border-line/70 bg-ink-800 text-fg-soft",
+  accent: "border-accent/50 bg-accent-soft text-accent-text",
+  success: "border-success/40 bg-success/10 text-success",
+  warn: "border-warn/40 bg-warn/10 text-warn",
+  danger: "border-danger/40 bg-danger/10 text-danger",
 };
 
 export function Badge({ tone = "neutral", children, className }: { tone?: Tone; children: ReactNode; className?: string }) {
   return (
-    <span className={cx("inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium leading-5", tones[tone], className)}>
+    <span className={cx("inline-flex items-center gap-1.5 rounded-sm border px-2 py-0.5 font-mono text-xs font-medium leading-5", tones[tone], className)}>
       {children}
     </span>
   );
 }
 
 export function Tag({ children }: { children: ReactNode }) {
-  return <span className="inline-flex items-center rounded-md bg-ink-700 px-2 py-0.5 text-xs font-medium text-fg-soft">{children}</span>;
+  return <span className="inline-flex items-center rounded-full border border-line/70 px-2.5 py-0.5 font-mono text-xs text-fg-soft">{children}</span>;
 }
 
 interface ChipProps {
@@ -100,10 +105,10 @@ export function Chip({ selected = false, onClick, children, className, check = t
       onClick={onClick}
       aria-pressed={selected}
       className={cx(
-        "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring",
+        "inline-flex min-h-8 items-center gap-1.5 rounded-full border px-3 font-mono text-[0.8125rem] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950",
         selected
-          ? "border-accent bg-accent-soft text-accent-text"
-          : "border-ink-500 bg-ink-900 text-fg-muted hover:border-fg-subtle hover:text-fg",
+          ? "border-accent bg-accent font-semibold text-accent-fg"
+          : "border-line bg-transparent text-fg-soft hover:border-fg hover:text-fg",
         className,
       )}
     >
@@ -114,7 +119,7 @@ export function Chip({ selected = false, onClick, children, className, check = t
 }
 
 export function Spinner({ className }: { className?: string }) {
-  return <Loader2 className={cx("h-5 w-5 animate-spin text-fg-subtle", className)} aria-label="Loading" />;
+  return <Loader2 className={cx("h-5 w-5 text-fg-subtle moving:animate-spin", className)} aria-label="Loading" />;
 }
 
 export function Divider({ className }: { className?: string }) {

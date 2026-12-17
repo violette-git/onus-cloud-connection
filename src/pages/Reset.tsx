@@ -47,7 +47,7 @@ export default function ResetPage() {
         </div>
         {!user ? (
           <div className="text-center">
-            <h1 className="mt-5 text-2xl font-semibold">Reset link needed</h1>
+            <h1 className="mt-5 text-2xl font-extrabold">Reset link needed</h1>
             <p className="mt-2 text-sm text-fg-muted">
               Open this page from the reset link in your email. If the link expired, request a new one.
             </p>
@@ -57,7 +57,7 @@ export default function ResetPage() {
           </div>
         ) : done ? (
           <div className="text-center">
-            <h1 className="mt-5 text-2xl font-semibold">Password updated</h1>
+            <h1 className="mt-5 text-2xl font-extrabold">Password updated</h1>
             <p className="mt-2 text-sm text-fg-muted">You are signed in with your new password.</p>
             <Button className="mt-6 w-full" onClick={() => navigate("/")}>
               Continue
@@ -65,7 +65,7 @@ export default function ResetPage() {
           </div>
         ) : (
           <>
-            <h1 className="mt-5 text-center text-2xl font-semibold">Choose a new password</h1>
+            <h1 className="mt-5 text-center text-2xl font-extrabold">Choose a new password</h1>
             <p className="mt-2 text-center text-sm text-fg-muted">For {user.email}</p>
             <form onSubmit={submit} noValidate className="mt-7 space-y-5">
               <PasswordField label="New password" autoComplete="new-password" value={password} onChange={setPassword} hint="At least 8 characters." error={errors.password} />

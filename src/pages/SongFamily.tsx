@@ -66,15 +66,15 @@ export default function SongFamily() {
       />
       <div className="mx-auto mt-6 max-w-3xl">
         <p className="eyebrow mb-2">Family tree</p>
-        <h1 className="break-words text-3xl font-semibold sm:text-4xl">{song.title}</h1>
-        <p className="mt-3 text-[15px] leading-relaxed text-fg-soft">
+        <h1 className="normal-case break-words text-3xl font-extrabold sm:text-4xl">{song.title}</h1>
+        <p className="mt-3 text-base leading-relaxed text-fg-soft">
           A family tree shows where a song came from and what came after it. Older songs are at the top. Newer songs are at the bottom. A link counts
           once the older song's creator confirms it.
         </p>
 
         {isOwner && (
           <section aria-labelledby="name-parent-h" className="card mt-8 p-5 sm:p-6">
-            <h2 id="name-parent-h" className="text-lg font-semibold">
+            <h2 id="name-parent-h" className="text-lg font-[750]">
               Name a parent song
             </h2>
             <p className="mt-1 text-sm text-fg-muted">

@@ -165,7 +165,7 @@ function AccidentRow({
         <Badge>{k.label}</Badge>
         {accident.creator_verdict && <Badge tone={accident.creator_verdict === "pure_accident" ? "success" : "neutral"}>Creator says: {VERDICT_LABEL[accident.creator_verdict]}</Badge>}
       </div>
-      {accident.note && <p className="mt-2 break-words text-[15px] text-fg-soft">{accident.note}</p>}
+      {accident.note && <p className="mt-2 break-words text-base text-fg-soft">{accident.note}</p>}
       {accident.creator_prompt_note && (
         <p className="mt-2 break-words rounded-lg border border-ink-600 bg-ink-850 px-3 py-2 text-sm text-fg-soft">
           <span className="font-medium text-fg">The prompt behind it: </span>
@@ -307,7 +307,7 @@ export function HappyAccidents({ songId, ownerId }: { songId: string; ownerId: s
     <section id="happy-accidents" aria-labelledby="accidents-h" className="scroll-mt-24 space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 id="accidents-h" className="text-xl font-semibold">
+          <h2 id="accidents-h" className="text-xl font-[750]">
             Happy accidents
           </h2>
           <p className="mt-1 max-w-xl text-sm text-fg-muted">

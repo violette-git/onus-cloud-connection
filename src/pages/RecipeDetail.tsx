@@ -42,7 +42,7 @@ function Section({ id, title, actions, children }: { id: string; title: string; 
   return (
     <section aria-labelledby={id} className="card p-5 sm:p-6">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h2 id={id} className="text-sm font-semibold uppercase tracking-wide text-fg-subtle">
+        <h2 id={id} className="label">
           {title}
         </h2>
         {actions}
@@ -144,7 +144,7 @@ export default function RecipeDetail() {
           current="Edit"
         />
         <div className="mx-auto mt-6 max-w-2xl">
-          <h1 className="text-3xl font-semibold">Edit your recipe</h1>
+          <h1 className="text-3xl font-extrabold">Edit your recipe</h1>
           <div className="card mt-8 p-6 sm:p-8">
             <RecipeForm
               initial={recipeToForm(recipe)}
@@ -192,7 +192,7 @@ export default function RecipeDetail() {
       <div className="mx-auto mt-6 max-w-3xl space-y-6">
         <header>
           <p className="eyebrow mb-2">Prompt recipe</p>
-          <h1 className="break-words text-3xl font-semibold leading-tight sm:text-4xl">{recipe.title}</h1>
+          <h1 className="normal-case break-words text-3xl font-extrabold leading-tight sm:text-4xl">{recipe.title}</h1>
           <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
             {recipe.author && (
               <Link to={`/u/${recipe.author.handle}`} className="flex items-center gap-2 rounded-full border border-ink-600 bg-ink-900 py-1 pl-1 pr-3 text-sm hover:border-ink-500">
@@ -260,7 +260,7 @@ export default function RecipeDetail() {
         </div>
 
         <Section id="style-h" title="Style prompt" actions={<CopyButton text={recipe.style_prompt} what="Style prompt" />}>
-          <p className="whitespace-pre-line break-words text-[15px] leading-relaxed text-fg">{recipe.style_prompt}</p>
+          <p className="whitespace-pre-line break-words text-base leading-relaxed text-fg">{recipe.style_prompt}</p>
         </Section>
 
         <Section id="tags-h" title="Structure tags" actions={tags.length > 0 ? <CopyButton text={tags.join("\n")} what="Structure tags" /> : undefined}>
@@ -279,13 +279,13 @@ export default function RecipeDetail() {
 
         {recipe.notes && (
           <Section id="notes-h" title="Notes">
-            <p className="whitespace-pre-line break-words text-[15px] leading-relaxed text-fg-soft">{recipe.notes}</p>
+            <p className="whitespace-pre-line break-words text-base leading-relaxed text-fg-soft">{recipe.notes}</p>
           </Section>
         )}
 
         {recipe.share_lyrics && recipe.lyrics ? (
           <Section id="lyrics-h" title="Lyrics" actions={<CopyButton text={recipe.lyrics} what="Lyrics" />}>
-            <p className="whitespace-pre-line break-words text-[15px] leading-relaxed text-fg-soft">{recipe.lyrics}</p>
+            <p className="whitespace-pre-line break-words text-base leading-relaxed text-fg-soft">{recipe.lyrics}</p>
           </Section>
         ) : (
           <p className="text-sm text-fg-muted">The lyrics stay with the author. This recipe shares the style and structure only.</p>
@@ -293,7 +293,7 @@ export default function RecipeDetail() {
 
         {recipe.source_song_id && sourceSong.data && (
           <section aria-labelledby="source-h">
-            <h2 id="source-h" className="mb-3 text-sm font-semibold uppercase tracking-wide text-fg-subtle">
+            <h2 id="source-h" className="mb-3 label">
               The song this recipe made
             </h2>
             <SongRow song={sourceSong.data} />
@@ -308,7 +308,7 @@ export default function RecipeDetail() {
 
         <section id="recipe-songs" aria-labelledby="yield-h" className="scroll-mt-24">
           <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-            <h2 id="yield-h" className="text-lg font-semibold">
+            <h2 id="yield-h" className="text-lg font-[750]">
               Songs made from this recipe <span className="text-sm font-normal text-fg-subtle">({songList.length})</span>
             </h2>
             {user && !adding && (
@@ -349,7 +349,7 @@ export default function RecipeDetail() {
         </section>
 
         <section aria-labelledby="forks-h">
-          <h2 id="forks-h" className="mb-1 text-lg font-semibold">
+          <h2 id="forks-h" className="mb-1 text-lg font-[750]">
             Forks <span className="text-sm font-normal text-fg-subtle">({forkList.length})</span>
           </h2>
           <p className="mb-3 text-sm text-fg-muted">A fork is someone's own copy of this recipe. Each one says what it changed.</p>

@@ -54,7 +54,7 @@ function useHomeFeed() {
 function RailCard({ title, icon, children, link }: { title: string; icon: ReactNode; children: ReactNode; link?: { to: string; label: string } }) {
   return (
     <section className="card p-3">
-      <h2 className="flex items-center gap-2 px-2 pb-1 pt-1.5 text-sm font-semibold">
+      <h2 className="flex items-center gap-2 px-2 pb-1 pt-1.5 text-sm font-[750]">
         <span className="text-accent-text">{icon}</span>
         {title}
       </h2>
@@ -228,7 +228,7 @@ export default function Home() {
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="eyebrow mb-2">Home</p>
-              <h1 className="text-2xl font-semibold sm:text-3xl">{profile ? `Welcome back, ${displayName(profile)}` : "Welcome back"}</h1>
+              <h1 className="normal-case text-2xl font-extrabold sm:text-3xl">{profile ? `Welcome back, ${displayName(profile)}` : "Welcome back"}</h1>
             </div>
             <ButtonLink to="/songs/new" variant="secondary" size="sm">
               <Plus className="h-4 w-4" aria-hidden /> Add a song

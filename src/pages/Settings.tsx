@@ -164,7 +164,7 @@ function GenreFollowsManager() {
   const custom = list.filter((g) => !GENRE_PRESETS.some((p) => p.toLowerCase() === g.toLowerCase()));
   return (
     <section className="card p-6 sm:p-8">
-      <h2 className="text-lg font-semibold">Followed genres</h2>
+      <h2 className="text-lg font-[750]">Followed genres</h2>
       <p className="mt-1 text-sm text-fg-muted">Pick the genres you want to hear more of. Changes save right away.</p>
       <div className="mt-5">
         {follows.isLoading ? (
@@ -323,7 +323,7 @@ function ProfileForm({ profile }: { profile: Profile }) {
   return (
     <form onSubmit={submit} noValidate className="space-y-8">
       <section className="card p-6 sm:p-8">
-        <h2 className="text-lg font-semibold">Profile</h2>
+        <h2 className="text-lg font-[750]">Profile</h2>
         <p className="mt-1 text-sm text-fg-muted">
           This is what people see on{" "}
           <Link to={`/u/${profile.handle}`} className="link">
@@ -403,7 +403,7 @@ function ProfileForm({ profile }: { profile: Profile }) {
 
       <section className="card space-y-6 p-6 sm:p-8">
         <div>
-          <h2 className="text-lg font-semibold">Look and links</h2>
+          <h2 className="text-lg font-[750]">Look and links</h2>
           <p className="mt-1 text-sm text-fg-muted">Make your page yours.</p>
         </div>
         <div className="grid gap-6 sm:grid-cols-2">
@@ -434,7 +434,7 @@ function ProfileForm({ profile }: { profile: Profile }) {
       </section>
 
       <section className="card space-y-6 p-6 sm:p-8">
-        <h2 className="text-lg font-semibold">Availability</h2>
+        <h2 className="text-lg font-[750]">Availability</h2>
         <Toggle checked={openRequests} onChange={setOpenRequests} label="Taking requests" description="Show a badge on your profile so people know you make custom songs." />
         <Toggle checked={openCollabs} onChange={setOpenCollabs} label="Open to collabs" description="Let other creators know you are up for working together." />
       </section>
@@ -483,7 +483,7 @@ export default function SettingsPage() {
           )}
         </div>
         <section className="card mt-8 p-6 sm:p-8" aria-labelledby="display-h">
-          <h2 id="display-h" className="text-lg font-semibold">
+          <h2 id="display-h" className="text-lg font-[750]">
             Display
           </h2>
           <p className="mb-6 mt-1 text-sm text-fg-muted">Make ONUS calmer or easier to read. Changes apply right away.</p>
@@ -491,7 +491,7 @@ export default function SettingsPage() {
         </section>
         <section className="card mt-8 flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
           <div>
-            <h2 className="text-lg font-semibold">Sign out</h2>
+            <h2 className="text-lg font-[750]">Sign out</h2>
             <p className="mt-1 text-sm text-fg-muted">Sign out of ONUS on this device. Unsent drafts on this device are removed.</p>
           </div>
           <Button

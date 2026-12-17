@@ -185,8 +185,8 @@ export default function ThreadPage() {
                         <div
                           title={formatDateTime(m.created_at)}
                           className={cx(
-                            "max-w-[85%] whitespace-pre-line break-words rounded-2xl px-3.5 py-2 text-[15px] leading-relaxed sm:max-w-[75%]",
-                            mine ? "rounded-br-md bg-accent text-white" : "rounded-bl-md border border-ink-600 bg-ink-800 text-fg",
+                            "max-w-[85%] whitespace-pre-line break-words rounded-2xl px-3.5 py-2 text-base leading-relaxed sm:max-w-[75%]",
+                            mine ? "rounded-br-md bg-paper text-accent-fg" : "rounded-bl-md border border-ink-600 bg-ink-800 text-fg",
                           )}
                         >
                           <span className="sr-only">{mine ? "You said" : `${displayName(other)} said`}, {formatDateTime(m.created_at)}: </span>

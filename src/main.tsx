@@ -1,3 +1,6 @@
+// Self-hosted fonts (SIL OFL 1.1): Archivo with its width axis for display and reading, JetBrains Mono for labels.
+import "@fontsource-variable/archivo/wdth.css";
+import "@fontsource-variable/jetbrains-mono/wght.css";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";

@@ -2,9 +2,19 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * ONUS art direction "Pirate Signal": a 3 AM bedroom broadcast, printed as a two-ink riso flyer.
+ * Texture (grain, halftone, misregistration, crop marks, tilt) is off in Simpler look (html[data-simple]).
+ * Motion is off under prefers-reduced-motion and html[data-motion="reduce"].
+ */
+
 @layer base {
   :root {
     color-scheme: dark;
+    /* Paper grain: an SVG noise tile under the content, so it never lowers text contrast on opaque cards. */
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .95 0 0 0 0 .93 0 0 0 0 .88 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.09'/%3E%3C/svg%3E");
+    --font-body: "Archivo Variable", Archivo, ui-sans-serif, system-ui, sans-serif;
+    --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
   }
 
   html {
@@ -18,29 +28,49 @@
   }
 
   body {
-    @apply min-h-screen bg-ink-950 font-sans text-[15px] leading-relaxed text-fg;
-    background-image:
-      radial-gradient(900px 420px at 85% -120px, hsl(262 83% 62% / 0.10), transparent 70%),
-      radial-gradient(700px 360px at -10% -80px, hsl(262 40% 40% / 0.08), transparent 70%);
-    background-repeat: no-repeat;
+    @apply min-h-screen bg-ink-950 font-sans text-base leading-relaxed text-fg;
+    font-stretch: 100%;
+    background-image: var(--grain);
   }
 
+  /* Display voice: Archivo squeezed and heavy, uppercase. Only ONUS's own headings, never user content. */
+  h1,
+  h2 {
+    @apply font-display uppercase text-fg;
+    font-weight: 800;
+    font-stretch: 70%;
+    letter-spacing: 0;
+    line-height: 1;
+  }
+  h2 {
+    font-weight: 750;
+    font-stretch: 75%;
+    line-height: 1.08;
+  }
+  h3,
+  h4 {
+    @apply font-display text-fg;
+    font-weight: 700;
+    font-stretch: 87.5%;
+    letter-spacing: -0.005em;
+  }
   h1,
   h2,
   h3,
-  h4 {
-    @apply font-display tracking-tight text-fg;
+  .display {
+    overflow-wrap: anywhere;
+    hyphens: manual;
   }
 
   ::selection {
-    background: hsl(262 83% 62% / 0.45);
-    color: #fff;
+    background: #d7ff3f;
+    color: #0e0d0b;
   }
 
   :focus-visible {
-    outline: 2px solid hsl(262 90% 70%);
+    outline: 2px solid #d7ff3f;
     outline-offset: 2px;
-    border-radius: 6px;
+    border-radius: 3px;
   }
 
   a {
@@ -50,6 +80,12 @@
   input[type="date"]::-webkit-calendar-picker-indicator {
     filter: invert(0.8);
     cursor: pointer;
+  }
+
+  /* Native checkboxes and radios take the acid ink. */
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: #d7ff3f;
   }
 }
 
@@ -62,16 +98,103 @@
     padding-inline: 24px;
   }
 
+  /* Big condensed headline voice for heroes. Use with text-display-xl or text-display-l. */
+  .display {
+    @apply font-display uppercase text-fg;
+    font-weight: 800;
+    font-stretch: 62%;
+  }
+
   .card {
     @apply rounded-card border border-ink-600 bg-ink-850;
   }
 
+  /* Hover: border to the control line plus crop marks in the bold look. No lift. */
   .card-hover {
-    @apply transition duration-200 ease-out hover:-translate-y-0.5 hover:border-ink-500 hover:shadow-lift;
+    @apply relative transition-colors hover:border-line focus-within:border-line;
+  }
+  html:not([data-simple]) .card-hover::before,
+  html:not([data-simple]) .card-hover::after {
+    content: "";
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 120ms ease-out;
+  }
+  html:not([data-simple]) .card-hover::before {
+    top: -5px;
+    left: -5px;
+    border-top: 1.5px solid #9a927f;
+    border-left: 1.5px solid #9a927f;
+  }
+  html:not([data-simple]) .card-hover::after {
+    right: -5px;
+    bottom: -5px;
+    border-right: 1.5px solid #9a927f;
+    border-bottom: 1.5px solid #9a927f;
+  }
+  html:not([data-simple]) .card-hover:hover::before,
+  html:not([data-simple]) .card-hover:hover::after,
+  html:not([data-simple]) .card-hover:focus-within::before,
+  html:not([data-simple]) .card-hover:focus-within::after {
+    opacity: 1;
   }
 
+  /* Mono label: ONUS's own small uppercase labels ("SONGS / 001", "REQUEST"). */
+  .label {
+    @apply font-mono text-label font-medium uppercase text-fg-muted;
+  }
+  /* Existing page kicker class, now a mono acid label. Not for tinted panels with fg-subtle. */
   .eyebrow {
-    @apply font-display text-xs font-semibold uppercase tracking-[0.18em] text-accent-text;
+    @apply font-mono text-label font-medium uppercase text-accent-text;
+  }
+
+  /* 48px paper rule under section headings. */
+  .tape-rule {
+    @apply mt-3 block h-0.5 w-12 bg-fg;
+  }
+
+  /* NTS-style boxed numeral: mono figure in a paper box, square, 24px minimum. */
+  .boxnum {
+    @apply inline-flex h-6 min-w-6 shrink-0 items-center justify-center bg-paper px-1 font-mono text-[0.8125rem] font-semibold tabular-nums leading-none text-accent-fg;
+  }
+
+  /* Tape label: paper fill, ink mono text, tilted in the bold look. */
+  .tape {
+    @apply inline-flex items-center gap-1.5 bg-paper px-2 py-0.5 font-mono text-label font-semibold uppercase text-accent-fg;
+  }
+  html:not([data-simple]) .tape {
+    transform: rotate(-1.5deg);
+  }
+
+  /* Feature icon stamp: square, 1.5px control line, icon in fg-soft. */
+  .stamp {
+    @apply inline-flex h-10 w-10 shrink-0 items-center justify-center border-[1.5px] border-line text-fg-soft;
+  }
+
+  .halftone {
+    background-image: radial-gradient(circle, currentColor 1.1px, transparent 1.5px);
+    background-size: 6px 6px;
+  }
+  html[data-simple] .halftone {
+    background-image: none;
+  }
+
+  /* Flare ghost behind a heading: the riso misregistration. Landing and empty states only. */
+  .misreg {
+    position: relative;
+    isolation: isolate;
+  }
+  html:not([data-simple]) .misreg::after {
+    content: attr(data-text);
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    color: rgb(255 90 168 / 0.55);
+    transform: translate(0.08em, 0.08em);
+    pointer-events: none;
   }
 
   /* Links in running text keep a visible underline, so they do not rely on color alone. */
@@ -80,20 +203,21 @@
   }
 
   .field-label {
-    @apply mb-1.5 block text-sm font-medium text-fg-soft;
+    @apply mb-1.5 block text-sm font-semibold text-fg-soft;
   }
 
   .field-hint {
-    @apply mt-1.5 text-xs text-fg-subtle;
+    @apply mt-1.5 text-xs text-fg-muted;
   }
 
   .field-error {
     @apply mt-1.5 text-xs text-danger;
   }
 
+  /* 16px text so iOS does not zoom. Border is the 3:1 control line. */
   .input {
-    @apply block w-full rounded-lg border border-line bg-ink-900 px-3.5 py-2.5 text-[15px] text-fg placeholder:text-fg-subtle transition-colors;
-    @apply hover:border-fg-subtle focus:border-accent-ring focus:outline-none focus:ring-2 focus:ring-accent/40;
+    @apply block w-full rounded-sm border-[1.5px] border-line bg-ink-900 px-3.5 py-2.5 text-base text-fg placeholder:text-fg-subtle transition-colors;
+    @apply hover:border-fg-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/35;
   }
 
   .input[aria-invalid="true"] {
@@ -102,7 +226,7 @@
 
   /* Small text actions (Reply, Delete, Report): at least 32px tall so they are easy to hit. */
   .btn-quiet {
-    @apply inline-flex min-h-[32px] items-center gap-1.5 rounded-md px-2.5 text-xs font-medium text-fg-muted transition-colors hover:bg-ink-800 hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring;
+    @apply inline-flex min-h-[32px] items-center gap-1.5 rounded px-2.5 text-xs font-semibold text-fg-muted transition-colors hover:bg-ink-800 hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring;
   }
   .btn-quiet-danger {
     @apply hover:bg-danger/10 hover:text-danger;
@@ -126,12 +250,11 @@
     white-space: nowrap;
     border-top: 6px solid transparent;
     background-clip: padding-box;
-    background-color: #211f29;
-    box-shadow: inset 0 0 0 1px #6e6a7a;
-    border-radius: 10px;
+    background-color: #f3eee2;
+    border-radius: 2px;
     padding: 4px 8px;
-    color: #f2f1f5;
-    font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+    color: #0e0d0b;
+    font-family: var(--font-mono);
     font-size: 12px;
     font-weight: 500;
     line-height: 16px;
@@ -166,17 +289,18 @@
     display: none;
   }
 
-  /* Wordmark with a slanted violet shadow behind the text */
+  /* Wordmark: wide-tracked, with a flare misregistration echo at the large size. */
   .wordmark {
     position: relative;
     display: inline-block;
     isolation: isolate;
-    font-family: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
-    font-weight: 700;
+    font-family: var(--font-body);
+    font-weight: 800;
+    font-stretch: 100%;
     letter-spacing: 0.32em;
     margin-right: -0.32em; /* trailing tracking would push the word off center */
     line-height: 1;
-    color: #f2f1f5;
+    color: #f3eee2;
   }
 
   .wordmark::after {
@@ -184,9 +308,8 @@
     position: absolute;
     inset: 0;
     z-index: -1;
-    color: hsl(262 83% 62% / 0.4);
-    transform: translate(0.1em, 0.12em) skewX(-14deg);
-    transform-origin: bottom left;
+    color: rgb(255 90 168 / 0.55);
+    transform: translate(0.08em, 0.08em);
     pointer-events: none;
   }
 
@@ -219,11 +342,80 @@
   }
 
   .skeleton {
-    background: linear-gradient(90deg, #18171f 0px, #211f29 120px, #18171f 240px);
+    background: linear-gradient(90deg, #23211b 0px, #2d2a22 120px, #23211b 240px);
     background-size: 800px 100%;
-    @apply animate-shimmer rounded-md;
+    @apply rounded-sm;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html:not([data-motion="reduce"]):not([data-simple]) .skeleton {
+      @apply animate-shimmer;
+    }
+  }
+
+  /* ---------- Dead Air flyer (shared empty state) ---------- */
+  .flyer {
+    @apply relative mx-auto w-full max-w-xl bg-paper text-accent-fg;
+    box-shadow: 6px 6px 0 0 #0e0d0b, 6px 6px 0 1.5px #4e4a3e;
+  }
+  html:not([data-simple]) .flyer {
+    transform: rotate(-1deg);
+  }
+  /* A strip of tape holding the flyer to the wall. */
+  html:not([data-simple]) .flyer::before {
+    content: "";
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    width: 96px;
+    height: 24px;
+    transform: translateX(-50%) rotate(2deg);
+    background: rgb(217 210 194 / 0.55);
+    box-shadow: 0 0 0 1px rgb(14 13 11 / 0.08);
+  }
+  .flyer-halftone {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 45%;
+    height: 70%;
+    color: #0e0d0b;
+    opacity: 0.16;
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(225deg, #000 10%, transparent 70%);
+    mask-image: linear-gradient(225deg, #000 10%, transparent 70%);
+  }
+  html[data-simple] .flyer-halftone {
+    display: none;
+  }
+  .flyer-title {
+    @apply font-display uppercase text-accent-fg;
+    font-weight: 800;
+    font-stretch: 62%;
+    font-size: clamp(2rem, 1.4rem + 2.4vw, 3.25rem);
+    line-height: 0.92;
+    letter-spacing: -0.01em;
+  }
+  /* Perforated tear-off tabs: the real actions. */
+  .flyer-tabs {
+    @apply flex flex-wrap border-t-2 border-dashed border-accent-fg/60;
+  }
+  .flyer-tab {
+    @apply flex min-h-[44px] flex-1 basis-40 items-center justify-center gap-2 border-r-2 border-dashed border-accent-fg/60 px-4 py-2.5 text-center font-mono text-xs font-semibold uppercase tracking-[0.06em] text-accent-fg transition-colors last:border-r-0 hover:bg-accent;
+  }
+  .flyer-tab:focus-visible {
+    outline: 3px solid #0e0d0b;
+    outline-offset: -5px;
+    border-radius: 0;
+  }
+  html[data-simple] .flyer-tabs {
+    border-top-style: solid;
+  }
+  html[data-simple] .flyer-tab {
+    border-right-style: solid;
   }
 }
+
+/* ---------- Display choices (src/lib/displayPrefs.ts) ---------- */
 
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -234,12 +426,8 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-  .card-hover:hover {
-    transform: none;
-  }
 }
 
-/* Display choices from the Help page and Settings (src/lib/displayPrefs.ts). */
 html[data-motion="reduce"] *,
 html[data-motion="reduce"] *::before,
 html[data-motion="reduce"] *::after {
@@ -248,35 +436,64 @@ html[data-motion="reduce"] *::after {
   transition-duration: 0.01ms !important;
   scroll-behavior: auto !important;
 }
-html[data-motion="reduce"] .card-hover:hover {
-  transform: none;
-}
 
+/* Simpler look: same colors, no decoration, plain sentence-case headings, mono labels in the body face. */
 html[data-simple] body {
   background-image: none;
   word-spacing: 0.06em;
-  letter-spacing: 0.01em;
 }
-html[data-simple] .wordmark::after {
+html[data-simple] .wordmark::after,
+html[data-simple] .misreg::after {
   content: none;
 }
-html[data-simple] .card-hover:hover {
-  transform: none;
-  box-shadow: none;
+html[data-simple] h1,
+html[data-simple] h2,
+html[data-simple] .display,
+html[data-simple] .flyer-title {
+  text-transform: none;
+  font-stretch: 100%;
+  letter-spacing: 0;
 }
-html[data-simple] main a:not([class*="btn"]):not([class*="rounded"]):not([class*="card"]) {
+html[data-simple] .display,
+html[data-simple] .flyer-title {
+  font-weight: 750;
+}
+html[data-simple] .label,
+html[data-simple] .eyebrow,
+html[data-simple] .tape,
+html[data-simple] .flyer-tab {
+  font-family: var(--font-body);
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.8125rem;
+}
+html[data-simple] main a:not([class*="btn"]):not([class*="rounded"]):not([class*="card"]):not(.flyer-tab) {
   text-decoration-line: underline;
   text-underline-offset: 4px;
 }
-html[data-simple] .skeleton {
-  animation: none;
-}
 
+/* Larger text: everything is rem, so display type grows; condensed type opens up so letters stay readable. */
 html[data-text="large"] {
   font-size: 112.5%;
 }
-html[data-text="large"] body,
-html[data-text="large"] .text-\[15px\],
-html[data-text="large"] .input {
-  font-size: 1.0625rem;
+html[data-text="large"] h1,
+html[data-text="large"] .display,
+html[data-text="large"] .flyer-title {
+  font-stretch: 75%;
+}
+html[data-text="large"] h2 {
+  font-stretch: 87.5%;
+}
+html[data-text="large"] .text-display-xl {
+  font-size: clamp(3rem, 1.6rem + 6.4vw, 6.5rem);
+}
+html[data-text="large"] .label,
+html[data-text="large"] .eyebrow {
+  font-size: 0.8125rem;
+}
+html[data-text="large"][data-simple] h1,
+html[data-text="large"][data-simple] h2,
+html[data-text="large"][data-simple] .display,
+html[data-text="large"][data-simple] .flyer-title {
+  font-stretch: 100%;
 }

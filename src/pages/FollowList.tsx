@@ -72,7 +72,7 @@ export default function FollowList({ mode }: { mode: "followers" | "following" }
   return (
     <div className="container-onus py-12 sm:py-16">
       <Breadcrumbs trail={[{ to: `/u/${profile.handle}`, label: displayName(profile) }]} current={mode === "followers" ? "Followers" : "Following"} />
-      <h1 className="mt-6 text-3xl font-semibold">{mode === "followers" ? "Followers" : "Following"}</h1>
+      <h1 className="mt-6 text-3xl font-extrabold">{mode === "followers" ? "Followers" : "Following"}</h1>
       <p className="mt-1 text-fg-subtle">@{profile.handle}</p>
       <nav aria-label="Follow lists" className="mt-8 flex gap-1 border-b border-ink-600">
         {tab("followers", "Followers", stats.data?.follower_count)}

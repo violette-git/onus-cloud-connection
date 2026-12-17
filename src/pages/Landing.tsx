@@ -65,7 +65,7 @@ function SectionHeading({ eyebrow, title, link, linkLabel }: { eyebrow: string; 
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div>
         <p className="eyebrow mb-2">{eyebrow}</p>
-        <h2 className="text-2xl font-semibold sm:text-3xl">{title}</h2>
+        <h2 className="text-2xl font-[750] sm:text-3xl">{title}</h2>
       </div>
       <Link to={link} className="inline-flex items-center gap-1.5 text-sm font-medium text-accent-text hover:underline">
         {linkLabel} <ArrowRight className="h-4 w-4" aria-hidden />
@@ -115,7 +115,7 @@ export default function Landing() {
               <Badge tone="accent" className="mb-6">
                 <Sparkles className="h-3.5 w-3.5" aria-hidden /> Made for the Suno community
               </Badge>
-              <h1 className="text-[2.25rem] font-semibold leading-[1.06] sm:text-6xl">
+              <h1 className="text-[2.25rem] font-extrabold leading-[1.06] sm:text-6xl">
                 A custom song,
                 <br />
                 <span className="text-fg-muted">made by someone</span>
@@ -179,7 +179,7 @@ export default function Landing() {
       <section className="container-onus pb-20">
         <div className="max-w-2xl">
           <p className="eyebrow mb-2">Community</p>
-          <h2 className="text-2xl font-semibold sm:text-3xl">A home for Suno musicians.</h2>
+          <h2 className="text-2xl font-[750] sm:text-3xl">A home for Suno musicians.</h2>
           <p className="mt-3 text-fg-muted">Share what you make, follow the people whose songs you love and talk shop in the forum.</p>
         </div>
         <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -202,7 +202,7 @@ export default function Landing() {
       <section className="border-y border-ink-600 bg-ink-900/50">
         <div className="container-onus py-20">
           <p className="eyebrow mb-2">Song requests</p>
-          <h2 className="max-w-2xl text-2xl font-semibold sm:text-3xl">Three steps from idea to a song you can share.</h2>
+          <h2 className="max-w-2xl text-2xl font-[750] sm:text-3xl">Three steps from idea to a song you can share.</h2>
           <ol className="mt-10 grid gap-4 md:grid-cols-3">
             {STEPS.map((s, i) => (
               <li key={s.title} className="card p-6">
@@ -250,7 +250,7 @@ export default function Landing() {
         <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
           <div>
             <p className="eyebrow mb-2">Collabs</p>
-            <h2 className="text-2xl font-semibold sm:text-3xl">Find the missing piece of your track.</h2>
+            <h2 className="text-2xl font-[750] sm:text-3xl">Find the missing piece of your track.</h2>
             <p className="mt-4 text-fg-muted">
               Post what you need, share a Suno link to your work in progress, and let other creators reply with theirs. Close the post when you have found
               your people.
@@ -299,7 +299,7 @@ export default function Landing() {
         <div className="relative overflow-hidden rounded-2xl border border-ink-500 bg-ink-850 px-6 py-14 text-center sm:px-12">
           <div className="absolute inset-0 bg-[radial-gradient(60%_90%_at_50%_0%,hsl(262_83%_62%/0.20),transparent)]" aria-hidden />
           <div className="relative">
-            <h2 className="mx-auto max-w-2xl text-3xl font-semibold sm:text-4xl">Make songs people actually asked for.</h2>
+            <h2 className="mx-auto max-w-2xl text-3xl font-[750] sm:text-4xl">Make songs people actually asked for.</h2>
             <p className="mx-auto mt-4 max-w-xl text-fg-muted">
               Creators: set up a profile, link your Suno page and switch on requests. Pitch on the songs you want to make.
             </p>

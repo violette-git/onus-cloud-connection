@@ -184,7 +184,7 @@ export default function RelayDetail() {
             <p className="eyebrow">Prompt relay</p>
             <RelayStatusBadge status={relay.status} />
           </div>
-          <h1 className="mt-2 break-words text-3xl font-semibold leading-tight sm:text-4xl">{relay.title}</h1>
+          <h1 className="normal-case mt-2 break-words text-3xl font-extrabold leading-tight sm:text-4xl">{relay.title}</h1>
           <p className="mt-3 text-sm text-fg-muted">
             Started by{" "}
             {relay.creator ? (
@@ -240,7 +240,7 @@ export default function RelayDetail() {
           ))}
         {relay.status === "revealed" && (
           <section aria-labelledby="reveal-h" className="space-y-4">
-            <h2 id="reveal-h" className="text-lg font-semibold">
+            <h2 id="reveal-h" className="text-lg font-[750]">
               The song
             </h2>
             {relay.final_suno_url && <SunoMedia url={relay.final_suno_url} title={relay.title} />}
@@ -248,7 +248,7 @@ export default function RelayDetail() {
               Made on Suno by {finisher ? displayName(finisher) : "the last player"}
               {relay.revealed_at ? ` and posted ${formatDate(relay.revealed_at)}` : ""}.
             </p>
-            <h2 className="pt-2 text-lg font-semibold">The whole chain</h2>
+            <h2 className="pt-2 text-lg font-[750]">The whole chain</h2>
             {piecesQ.isLoading ? (
               <div className="skeleton h-24 w-full" aria-busy="true" />
             ) : piecesQ.isError ? (
@@ -261,7 +261,7 @@ export default function RelayDetail() {
 
         {/* Players */}
         <section aria-labelledby="players-h" className="card p-5 sm:p-6">
-          <h2 id="players-h" className="text-sm font-semibold uppercase tracking-wide text-fg-subtle">
+          <h2 id="players-h" className="label">
             Players in turn order ({players.length} of {relay.max_players})
           </h2>
           {playersQ.isError ? (
@@ -371,7 +371,7 @@ function PreviousPiece({ turn }: { turn: RelayTurnView }) {
       <p className="text-xs font-medium text-accent-text">
         The piece before yours ({RELAY_KIND_LABEL[turn.prev_kind].toLowerCase()}, number {turn.prev_position})
       </p>
-      <p className="mt-1 whitespace-pre-line break-words text-[15px] text-fg">{turn.prev_text}</p>
+      <p className="mt-1 whitespace-pre-line break-words text-base text-fg">{turn.prev_text}</p>
     </div>
   );
 }
@@ -406,7 +406,7 @@ function MyTurnPanel({
   if (myPiece || (turn && turn.your_position && !turn.your_turn && turn.your_position <= relay.piece_count)) {
     return (
       <div className="card p-5">
-        <h2 className="text-lg font-semibold">Your piece is in</h2>
+        <h2 className="text-lg font-[750]">Your piece is in</h2>
         <p className="mt-1 text-sm text-fg-muted">Wait for the others. Everyone sees the whole chain once the song is posted.</p>
         {turn && turn.prev_text && (
           <div className="mt-3">
@@ -422,7 +422,7 @@ function MyTurnPanel({
     const ahead = Math.max(myIndex - relay.piece_count, 0);
     return (
       <div className="card p-5">
-        <h2 className="text-lg font-semibold">Waiting for your turn</h2>
+        <h2 className="text-lg font-[750]">Waiting for your turn</h2>
         <p className="mt-1 text-sm text-fg-muted">
           You add piece {myIndex + 1}, a {RELAY_KIND_LABEL[relay.piece_kinds[myIndex] ?? "lyric_line"].toLowerCase()}.{" "}
           {ahead === 1 ? "1 player goes before you." : `${ahead} players go before you.`} We send you a notification when it is your turn.
@@ -464,7 +464,7 @@ function MyTurnPanel({
   return (
     <form onSubmit={submit} noValidate className="card space-y-5 border-accent/50 p-5 sm:p-6">
       <div>
-        <h2 className="text-lg font-semibold">Your turn: piece {turn.your_position}</h2>
+        <h2 className="text-lg font-[750]">Your turn: piece {turn.your_position}</h2>
         <p className="mt-1 text-sm text-fg-muted">
           You see only the piece right before yours. Add a {RELAY_KIND_LABEL[kind].toLowerCase()} that follows it. Once it is in, you cannot change it.
         </p>
@@ -527,7 +527,7 @@ function FinishPanel({ relay, pieces, loading }: { relay: Relay; pieces: RelayPi
   return (
     <section aria-labelledby="finish-h" className="card space-y-5 border-accent/50 p-5 sm:p-6">
       <div>
-        <h2 id="finish-h" className="text-lg font-semibold">
+        <h2 id="finish-h" className="text-lg font-[750]">
           Your turn: make the song
         </h2>
         <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-fg-soft">

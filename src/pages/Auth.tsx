@@ -136,7 +136,7 @@ export default function AuthPage() {
               <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-accent-soft text-accent-text">
                 <MailCheck className="h-6 w-6" aria-hidden />
               </div>
-              <h1 className="mt-5 text-2xl font-semibold">{sent.title}</h1>
+              <h1 className="mt-5 text-2xl font-extrabold">{sent.title}</h1>
               <p className="mt-2 text-sm text-fg-muted">{sent.body}</p>
               <div className="mt-6 flex flex-col gap-2">
                 {user ? (
@@ -169,7 +169,7 @@ export default function AuthPage() {
                   />
                 </div>
               )}
-              <h1 className="text-center text-2xl font-semibold">{h.title}</h1>
+              <h1 className="text-center text-2xl font-extrabold">{h.title}</h1>
               <p className="mt-2 text-center text-sm text-fg-muted">{h.sub}</p>
 
               <form onSubmit={submit} noValidate className="mt-7 space-y-5">

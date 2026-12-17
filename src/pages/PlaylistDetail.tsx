@@ -184,12 +184,12 @@ export default function PlaylistDetail() {
           <Breadcrumbs trail={[{ to: `/u/${playlist.owner.handle}?tab=playlists`, label: `${displayName(playlist.owner)}'s playlists` }]} current={playlist.title} />
         )}
         <header className="mt-6 flex flex-col gap-5 sm:flex-row sm:items-end">
-          <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-2xl border border-ink-500 bg-[radial-gradient(120%_120%_at_0%_0%,hsl(262_83%_62%/0.45),hsl(262_40%_20%/0.4))] text-white">
+          <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-cut-sm bg-riso-lilac text-accent-fg">
             <ListMusic className="h-9 w-9" aria-hidden />
           </div>
           <div className="min-w-0 flex-1">
             <p className="eyebrow mb-1">Playlist</p>
-            <h1 className="break-words text-3xl font-semibold leading-tight sm:text-4xl">{playlist.title}</h1>
+            <h1 className="normal-case break-words text-3xl font-extrabold leading-tight sm:text-4xl">{playlist.title}</h1>
             <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-fg-subtle">
               {playlist.owner && (
                 <Link to={`/u/${playlist.owner.handle}`} className="flex items-center gap-1.5 hover:text-fg-soft">

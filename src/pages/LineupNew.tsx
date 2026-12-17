@@ -143,7 +143,7 @@ export default function LineupNew() {
 
           <section className="card space-y-6 p-6 sm:p-8" aria-labelledby="takes-h">
             <div>
-              <h2 id="takes-h" className="text-lg font-semibold">
+              <h2 id="takes-h" className="text-lg font-[750]">
                 Your takes
               </h2>
               <p className="mt-1 text-sm text-fg-muted">

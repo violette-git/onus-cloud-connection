@@ -136,7 +136,7 @@ export function PostCard({ post, stats, liked, linkToPage = true }: { post: Post
           </span>
         </div>
       </header>
-      <p className="mt-3 whitespace-pre-line break-words text-[15px] leading-relaxed text-fg-soft">{post.body}</p>
+      <p className="mt-3 whitespace-pre-line break-words text-base leading-relaxed text-fg-soft">{post.body}</p>
       {post.song && (
         <div className="mt-4">
           <SunoMedia url={post.song.suno_url} songId={post.song.suno_song_id} title={post.song.title} />

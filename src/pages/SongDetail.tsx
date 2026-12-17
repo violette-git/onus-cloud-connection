@@ -43,7 +43,7 @@ function MoreFrom({ song }: { song: Song }) {
   const handle = song.owner?.handle;
   return (
     <section className="card p-4">
-      <h2 className="px-2 pb-2 pt-1 text-sm font-semibold">More from {handle ? `@${handle}` : "this musician"}</h2>
+      <h2 className="normal-case px-2 pb-2 pt-1 text-sm font-[750]">More from {handle ? `@${handle}` : "this musician"}</h2>
       {q.isLoading ? (
         <div className="space-y-2 p-2" aria-busy="true">
           <div className="skeleton h-9 w-full" />
@@ -131,7 +131,7 @@ export default function SongDetail() {
         <div className="min-w-0 space-y-8">
           <SunoMedia url={song.suno_url} songId={song.suno_song_id} title={song.title} />
           <header>
-            <h1 className="break-words text-3xl font-semibold leading-tight sm:text-4xl">{song.title}</h1>
+            <h1 className="normal-case break-words text-3xl font-extrabold leading-tight sm:text-4xl">{song.title}</h1>
             <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
               {song.owner && (
                 <Link to={`/u/${song.owner.handle}`} className="flex items-center gap-2 rounded-full border border-ink-600 bg-ink-900 py-1 pl-1 pr-3 text-sm hover:border-ink-500">
@@ -179,8 +179,8 @@ export default function SongDetail() {
 
           {song.description && (
             <section className="card p-5 sm:p-6">
-              <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-fg-subtle">About this song</h2>
-              <p className="whitespace-pre-line break-words text-[15px] leading-relaxed text-fg-soft">{song.description}</p>
+              <h2 className="mb-2 label">About this song</h2>
+              <p className="whitespace-pre-line break-words text-base leading-relaxed text-fg-soft">{song.description}</p>
             </section>
           )}
 

@@ -118,7 +118,7 @@ export default function SongNew() {
             )}
           </section>
           <section className="card p-6 sm:p-8">
-            <h2 className="mb-6 text-lg font-semibold">About the song</h2>
+            <h2 className="mb-6 text-lg font-[750]">About the song</h2>
             <SongDetailsFields value={fields} onChange={setFields} errors={errors} />
           </section>
           <FormError message={serverError} />

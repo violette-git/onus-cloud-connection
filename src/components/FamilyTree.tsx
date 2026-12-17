@@ -374,7 +374,7 @@ export function WaitingLinks({ songId, className }: { songId?: string; className
   if (!user || q.isLoading || q.isError || list.length === 0) return null;
   return (
     <section aria-labelledby="waiting-links-h" className={className}>
-      <h2 id="waiting-links-h" className="text-lg font-semibold">
+      <h2 id="waiting-links-h" className="text-lg font-[750]">
         Waiting for you
       </h2>
       <p className="mt-1 text-sm text-fg-muted">
@@ -799,7 +799,7 @@ export function FamilySection({ song }: { song: Song }) {
   return (
     <section aria-labelledby="family-h" className="card p-5 sm:p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="family-h" className="text-sm font-semibold uppercase tracking-wide text-fg-subtle">
+        <h2 id="family-h" className="label">
           Family tree
         </h2>
         <Link to={`/songs/${song.id}/family`} className="link text-sm">

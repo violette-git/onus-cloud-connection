@@ -130,7 +130,7 @@ function Ballot({ lineup }: { lineup: Lineup }) {
   return (
     <section ref={sectionRef} aria-labelledby="ballot-h" className="space-y-6">
       <div>
-        <h2 id="ballot-h" className="text-xl font-semibold">
+        <h2 id="ballot-h" className="text-xl font-[750]">
           Listen, then pick the keeper
         </h2>
         <p className="mt-1 text-sm text-fg-muted">Play each take. Pick the one the creator should keep. You can say why if you like.</p>
@@ -267,10 +267,10 @@ function CreatorPanel({ lineup }: { lineup: Lineup }) {
   return (
     <section aria-labelledby="creator-h" className="space-y-6">
       <div className="card space-y-3 p-5 sm:p-6">
-        <h2 id="creator-h" className="text-xl font-semibold">
+        <h2 id="creator-h" className="text-xl font-[750]">
           Your lineup
         </h2>
-        <p className="text-[15px] text-fg-soft">
+        <p className="text-base text-fg-soft">
           <span className="text-2xl font-semibold tabular-nums text-fg">{lineup.vote_count}</span> {lineup.vote_count === 1 ? "person has" : "people have"} voted.
         </p>
         <p className="text-sm text-fg-muted">You can't vote on your own lineup. You see which take people picked only after you close it, so the count can't sway you.</p>
@@ -409,7 +409,7 @@ function Results({ lineup }: { lineup: Lineup }) {
         <section aria-labelledby="keeper-h" className="card space-y-4 border-accent/50 p-5 sm:p-6">
           <div className="flex flex-wrap items-center gap-2">
             <Crown className="h-5 w-5 text-accent-text" aria-hidden />
-            <h2 id="keeper-h" className="text-xl font-semibold">
+            <h2 id="keeper-h" className="text-xl font-[750]">
               The keeper: {name(winner)}
             </h2>
           </div>
@@ -436,7 +436,7 @@ function Results({ lineup }: { lineup: Lineup }) {
       )}
 
       <section aria-labelledby="tally-h" className="space-y-4">
-        <h2 id="tally-h" className="text-xl font-semibold">
+        <h2 id="tally-h" className="text-xl font-[750]">
           How people voted
         </h2>
         {myVote && <p className="text-sm text-fg-muted">You voted for {(() => { const t = list.find((x) => x.take_id === myVote.take_id); return t ? name(t) : "a take"; })()}.</p>}
@@ -468,7 +468,7 @@ function Results({ lineup }: { lineup: Lineup }) {
       {others.length > 0 && (
         <section aria-labelledby="alt-h" className="space-y-4">
           <div>
-            <h2 id="alt-h" className="text-xl font-semibold">
+            <h2 id="alt-h" className="text-xl font-[750]">
               Alternate takes
             </h2>
             <p className="mt-1 text-sm text-fg-muted">The takes that were not picked. They are still worth a listen.</p>
@@ -534,7 +534,7 @@ export default function LineupDetail() {
         <Trail current={lineup.title} />
         <header className="mt-6">
           <p className="eyebrow mb-2">Take Lineup</p>
-          <h1 className="break-words text-3xl font-semibold leading-tight sm:text-4xl">{lineup.title}</h1>
+          <h1 className="normal-case break-words text-3xl font-extrabold leading-tight sm:text-4xl">{lineup.title}</h1>
           <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
             {lineup.creator && (
               <Link to={`/u/${lineup.creator.handle}`} className="flex items-center gap-2 rounded-full border border-ink-600 bg-ink-900 py-1 pl-1 pr-3 hover:border-ink-500">
@@ -558,8 +558,8 @@ export default function LineupDetail() {
         </header>
 
         <section className="card mt-8 p-5 sm:p-6">
-          <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-fg-subtle">The prompt behind every take</h2>
-          <p className="whitespace-pre-line break-words text-[15px] leading-relaxed text-fg-soft">{lineup.prompt}</p>
+          <h2 className="mb-2 label">The prompt behind every take</h2>
+          <p className="whitespace-pre-line break-words text-base leading-relaxed text-fg-soft">{lineup.prompt}</p>
         </section>
 
         <div className="mt-10">{lineup.status === "closed" ? <Results lineup={lineup} /> : isCreator ? <CreatorPanel lineup={lineup} /> : <Ballot lineup={lineup} />}</div>

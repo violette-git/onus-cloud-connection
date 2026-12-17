@@ -288,7 +288,7 @@ function PinnedSong({ songId }: { songId: string }) {
   return (
     <section aria-label="Pinned song">
       <div className="mb-3 flex items-center justify-between gap-3">
-        <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-fg-subtle">
+        <h2 className="flex items-center gap-2 label">
           <Pin className="h-4 w-4 text-[hsl(var(--acc-text))]" aria-hidden /> Pinned
         </h2>
         <Link to={`/songs/${q.data.id}`} className="min-w-0 truncate text-sm font-medium text-fg-soft hover:text-accent-text">
@@ -510,7 +510,7 @@ export default function ProfilePage() {
           </div>
 
           <div className="mt-4">
-            <h1 className="break-words text-2xl font-semibold sm:text-3xl">{displayName(profile)}</h1>
+            <h1 className="normal-case break-words text-2xl font-extrabold sm:text-3xl">{displayName(profile)}</h1>
             <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-fg-subtle">
               <span>@{profile.handle}</span>
               {profile.location && (

@@ -52,7 +52,7 @@ export function SongRow({
           data-tip-align="start"
           className={cx(
             "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring",
-            open ? "border-accent/60 bg-accent text-white" : "border-ink-500 bg-ink-800 text-fg-soft hover:bg-ink-700 hover:text-fg",
+            open ? "border-accent bg-accent text-accent-fg" : "border-ink-500 bg-ink-800 text-fg-soft hover:bg-ink-700 hover:text-fg",
           )}
         >
           {open ? <ChevronDown className="h-4 w-4" aria-hidden /> : <Play className="ml-0.5 h-4 w-4" aria-hidden />}

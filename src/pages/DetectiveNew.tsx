@@ -177,7 +177,7 @@ export default function DetectiveNew() {
 
           <section className="card space-y-6 p-6 sm:p-8" aria-labelledby="secret-h">
             <div>
-              <h2 id="secret-h" className="flex items-center gap-2 text-lg font-semibold">
+              <h2 id="secret-h" className="flex items-center gap-2 text-lg font-[750]">
                 <Lock className="h-4 w-4 text-accent-text" aria-hidden /> The secret prompt
               </h2>
               <p className="mt-1 text-sm text-fg-muted">Only you can see this until the reveal. You can fix it until the first guess comes in.</p>

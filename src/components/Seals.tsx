@@ -150,7 +150,7 @@ export function SealForm({
         {sourceNote && <p className="text-sm text-fg-muted">{sourceNote}</p>}
       </div>
       <section className="card space-y-6 p-6 sm:p-8" aria-labelledby="seal-who-h">
-        <h2 id="seal-who-h" className="text-lg font-semibold">
+        <h2 id="seal-who-h" className="text-lg font-[750]">
           Who it is for
         </h2>
         <TextField
@@ -175,7 +175,7 @@ export function SealForm({
       </section>
 
       <section className="card space-y-6 p-6 sm:p-8" aria-labelledby="seal-song-h">
-        <h2 id="seal-song-h" className="text-lg font-semibold">
+        <h2 id="seal-song-h" className="text-lg font-[750]">
           The song
         </h2>
         <TextField
@@ -208,7 +208,7 @@ export function SealForm({
       </section>
 
       <section className="card space-y-6 p-6 sm:p-8" aria-labelledby="seal-when-h">
-        <h2 id="seal-when-h" className="text-lg font-semibold">
+        <h2 id="seal-when-h" className="text-lg font-[750]">
           When it opens
         </h2>
         <TextField
@@ -247,7 +247,7 @@ export function ProfileSealReactions({ profileId }: { profileId: string }) {
   if (!shown.length) return null;
   return (
     <section aria-labelledby="seal-reactions-h" className="card p-5 sm:p-6">
-      <h2 id="seal-reactions-h" className="text-base font-semibold">
+      <h2 id="seal-reactions-h" className="text-base font-[750]">
         From people who got a sealed song
       </h2>
       <p className="mt-1 text-sm text-fg-muted">Each person chose to let these show here.</p>

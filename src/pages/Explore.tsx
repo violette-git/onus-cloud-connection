@@ -238,7 +238,7 @@ function GenreDetail({ genre }: { genre: string }) {
           <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent-soft text-accent-text">
             <Hash className="h-5 w-5" aria-hidden />
           </span>
-          <h2 className="text-xl font-semibold">{genre}</h2>
+          <h2 className="normal-case text-xl font-[750]">{genre}</h2>
         </div>
         <GenreFollowToggle genre={genre} />
       </div>

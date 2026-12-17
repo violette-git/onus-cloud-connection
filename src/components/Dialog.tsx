@@ -55,14 +55,14 @@ export function Modal({ open, onClose, title, description, children, footer }: M
   if (!open) return null;
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center p-4 sm:items-center">
-      <div className="absolute inset-0 animate-fade-in bg-black/70 backdrop-blur-sm" onClick={onClose} aria-hidden />
+      <div className="absolute inset-0 moving:animate-fade-in bg-black/70 backdrop-blur-sm" onClick={onClose} aria-hidden />
       <div
         ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="relative w-full max-w-md animate-pop-in rounded-card border border-ink-500 bg-ink-850 p-6 shadow-2xl focus:outline-none"
+        className="relative w-full max-w-md moving:animate-pop-in rounded-card border border-ink-500 bg-ink-850 p-6 shadow-2xl focus:outline-none"
       >
         <button
           type="button"
@@ -74,7 +74,7 @@ export function Modal({ open, onClose, title, description, children, footer }: M
         >
           <X className="h-4 w-4" aria-hidden />
         </button>
-        <h2 id={titleId} className="pr-8 text-lg font-semibold">
+        <h2 id={titleId} className="pr-8 text-lg font-[750]">
           {title}
         </h2>
         {description && <div className="mt-2 text-sm text-fg-muted">{description}</div>}

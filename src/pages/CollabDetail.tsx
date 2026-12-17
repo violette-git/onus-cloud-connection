@@ -177,7 +177,7 @@ export default function CollabDetail() {
               {post.status === "open" ? <Badge tone="accent">Open</Badge> : <Badge>Closed</Badge>}
               <span className="text-sm text-fg-subtle">Posted {formatDate(post.created_at)}</span>
             </div>
-            <h1 className="mt-3 break-words text-3xl font-semibold leading-tight sm:text-4xl">{post.title}</h1>
+            <h1 className="normal-case mt-3 break-words text-3xl font-extrabold leading-tight sm:text-4xl">{post.title}</h1>
           </header>
 
           <section className="card p-5 sm:p-6">
@@ -191,7 +191,7 @@ export default function CollabDetail() {
                 ))}
               </div>
             )}
-            <p className="mt-5 whitespace-pre-line break-words text-[15px] leading-relaxed text-fg-soft">{post.description}</p>
+            <p className="mt-5 whitespace-pre-line break-words text-base leading-relaxed text-fg-soft">{post.description}</p>
             {(post.genres?.length ?? 0) > 0 && (
               <div className="mt-5">
                 <TagList tags={post.genres} max={8} />
@@ -201,14 +201,14 @@ export default function CollabDetail() {
 
           {post.suno_url && (
             <section>
-              <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-fg-subtle">Work in progress</h2>
+              <h2 className="mb-3 label">Work in progress</h2>
               <SunoMedia url={post.suno_url} title={post.title} label="Listen to the work in progress" />
             </section>
           )}
 
           <section>
             <div className="flex items-baseline justify-between gap-3">
-              <h2 className="text-lg font-semibold">Replies</h2>
+              <h2 className="text-lg font-[750]">Replies</h2>
               {replies.length > 0 && <span className="text-sm text-fg-subtle">{replies.length}</span>}
             </div>
             <div className="mt-4">

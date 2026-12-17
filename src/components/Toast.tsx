@@ -72,7 +72,7 @@ function ToastView({ item, onDismiss }: { item: ToastItem; onDismiss: () => void
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
       className={cx(
-        "pointer-events-auto flex w-full max-w-sm animate-pop-in items-start gap-3 rounded-card border bg-ink-850 py-3 pl-4 pr-2 text-sm shadow-2xl",
+        "pointer-events-auto flex w-full max-w-sm moving:animate-pop-in items-start gap-3 rounded-card border bg-ink-850 py-3 pl-4 pr-2 text-sm shadow-2xl",
         item.tone === "error" ? "border-danger/60" : "border-line",
       )}
     >

@@ -76,8 +76,8 @@ export default function HelpPage() {
     <div className="container-onus py-12 sm:py-16">
       <article className="mx-auto max-w-2xl">
         <p className="eyebrow mb-2">Help</p>
-        <h1 className="text-3xl font-semibold sm:text-4xl">How ONUS works</h1>
-        <p className="mt-3 text-[15px] leading-relaxed text-fg-soft">Short, plain answers. Each part stands on its own, so you can jump straight to what you need.</p>
+        <h1 className="text-3xl font-extrabold sm:text-4xl">How ONUS works</h1>
+        <p className="mt-3 text-base leading-relaxed text-fg-soft">Short, plain answers. Each part stands on its own, so you can jump straight to what you need.</p>
 
         <nav aria-label="On this page" className="mt-8 rounded-card border border-ink-600 bg-ink-900 px-5 py-4">
           <p className="text-sm font-semibold text-fg">On this page</p>
@@ -92,7 +92,7 @@ export default function HelpPage() {
           </ol>
         </nav>
 
-        <div className="mt-10 space-y-10 text-[15px] leading-relaxed text-fg-soft [&_h2]:mb-3 [&_h2]:text-xl [&_h2]:font-semibold [&_li]:mt-2 [&_ol.steps]:list-decimal [&_ol.steps]:pl-5 [&_ul]:list-disc [&_ul]:pl-5">
+        <div className="mt-10 space-y-10 text-base leading-relaxed text-fg-soft [&_h2]:mb-3 [&_h2]:text-xl [&_h2]:font-semibold [&_li]:mt-2 [&_ol.steps]:list-decimal [&_ol.steps]:pl-5 [&_ul]:list-disc [&_ul]:pl-5">
           <Section id="what" title="What ONUS is">
             <p>
               ONUS is a place for people who make music with Suno. You can share songs, follow musicians, talk in the forum, find people to make music

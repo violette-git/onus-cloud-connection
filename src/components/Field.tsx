@@ -174,7 +174,7 @@ export function Toggle({
       >
         <span
           className={cx(
-            "inline-block h-4 w-4 rounded-full bg-white shadow transition-transform",
+            cx("inline-block h-4 w-4 rounded-full shadow transition-transform", checked ? "bg-accent-fg" : "bg-fg-soft"),
             checked ? "translate-x-[22px]" : "translate-x-[3px]",
           )}
         />

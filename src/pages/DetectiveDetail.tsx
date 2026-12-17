@@ -130,7 +130,7 @@ function GuessForm({ c }: { c: DetectiveCase }) {
   return (
     <section ref={sectionRef} aria-labelledby="guess-h" className="card space-y-4 p-5 sm:p-6">
       <div>
-        <h2 id="guess-h" className="text-xl font-semibold">
+        <h2 id="guess-h" className="text-xl font-[750]">
           Your guess
         </h2>
         <p className="mt-1 text-sm text-fg-muted">{SCORING}</p>
@@ -220,7 +220,7 @@ function CreatorPanel({ c, due }: { c: DetectiveCase; due: boolean }) {
   return (
     <section aria-labelledby="creator-h" className="card space-y-4 p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="creator-h" className="flex items-center gap-2 text-xl font-semibold">
+        <h2 id="creator-h" className="flex items-center gap-2 text-xl font-[750]">
           <Lock className="h-4 w-4 text-accent-text" aria-hidden /> Your secret prompt
         </h2>
         {due && <Badge tone="warn">Ready to reveal</Badge>}
@@ -284,7 +284,7 @@ function Answer({ c }: { c: DetectiveCase }) {
   return (
     <div className="space-y-8">
       <section aria-labelledby="answer-h" className="card space-y-3 border-accent/50 p-5 sm:p-6">
-        <h2 id="answer-h" className="text-xl font-semibold">
+        <h2 id="answer-h" className="text-xl font-[750]">
           The real prompt
         </h2>
         {secret.isLoading ? (
@@ -294,7 +294,7 @@ function Answer({ c }: { c: DetectiveCase }) {
         ) : secret.data ? (
           <>
             <TagList tags={secret.data.true_tags} />
-            {secret.data.true_prompt && <p className="whitespace-pre-line break-words text-[15px] text-fg-soft">{secret.data.true_prompt}</p>}
+            {secret.data.true_prompt && <p className="whitespace-pre-line break-words text-base text-fg-soft">{secret.data.true_prompt}</p>}
           </>
         ) : (
           <p className="text-sm text-fg-muted">The answer is not available yet. Try again in a moment.</p>
@@ -303,7 +303,7 @@ function Answer({ c }: { c: DetectiveCase }) {
 
       {mine && (
         <section aria-labelledby="mine-h" className="card space-y-3 p-5 sm:p-6">
-          <h2 id="mine-h" className="text-lg font-semibold">
+          <h2 id="mine-h" className="text-lg font-[750]">
             Your score: {mine.score} of {mine.total_tags}
           </h2>
           <p className="text-sm text-fg-muted">Tags with a check mark are the ones you got right.</p>
@@ -312,7 +312,7 @@ function Answer({ c }: { c: DetectiveCase }) {
       )}
 
       <section aria-labelledby="board-h" className="space-y-4">
-        <h2 id="board-h" className="flex items-center gap-2 text-xl font-semibold">
+        <h2 id="board-h" className="flex items-center gap-2 text-xl font-[750]">
           <Trophy className="h-5 w-5 text-accent-text" aria-hidden /> Top detectives
         </h2>
         {scores.isLoading ? (
@@ -414,7 +414,7 @@ export default function DetectiveDetail() {
         <Trail current={c.title} />
         <header className="mt-6">
           <p className="eyebrow mb-2">Prompt Detective</p>
-          <h1 className="break-words text-3xl font-semibold leading-tight sm:text-4xl">{c.title}</h1>
+          <h1 className="normal-case break-words text-3xl font-extrabold leading-tight sm:text-4xl">{c.title}</h1>
           <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
             {c.creator && (
               <Link to={`/u/${c.creator.handle}`} className="flex items-center gap-2 rounded-full border border-ink-600 bg-ink-900 py-1 pl-1 pr-3 hover:border-ink-500">

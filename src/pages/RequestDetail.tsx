@@ -30,7 +30,7 @@ import { ChipInSection, RequestMadeWith } from "../components/ChipIn";
 function Panel({ title, children, className }: { title?: string; children: ReactNode; className?: string }) {
   return (
     <section className={cx("card p-5 sm:p-6", className)}>
-      {title && <h2 className="mb-4 text-base font-semibold">{title}</h2>}
+      {title && <h2 className="mb-4 text-base font-[750]">{title}</h2>}
       {children}
     </section>
   );
@@ -552,7 +552,7 @@ export default function RequestDetail() {
           <Badge tone={StatusBadgeTone(request.status)}>{STATUS_LABEL[request.status]}</Badge>
           <span className="text-sm text-fg-subtle">Posted {formatDate(request.created_at)}</span>
         </div>
-        <h1 className="mt-3 break-words text-3xl font-semibold leading-tight sm:text-4xl">{request.title}</h1>
+        <h1 className="normal-case mt-3 break-words text-3xl font-extrabold leading-tight sm:text-4xl">{request.title}</h1>
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
           <Link to={request.requester ? `/u/${request.requester.handle}` : "#"} className="rounded-md hover:opacity-90">
             <PersonLine profile={request.requester} suffix={request.requester ? `@${request.requester.handle}` : undefined} size="sm" />
@@ -593,8 +593,8 @@ export default function RequestDetail() {
                 <Meta icon={<PartyPopper className="h-3.5 w-3.5" aria-hidden />} label="Occasion" value={request.occasion || "Not set"} />
                 <Meta icon={<Sparkles className="h-3.5 w-3.5" aria-hidden />} label="Mood" value={request.mood || "Not set"} />
               </dl>
-              <h2 className="mt-5 text-sm font-semibold uppercase tracking-wide text-fg-subtle">The brief</h2>
-              <p className="mt-2 whitespace-pre-line break-words text-[15px] leading-relaxed text-fg-soft">{request.brief}</p>
+              <h2 className="mt-5 label">The brief</h2>
+              <p className="mt-2 whitespace-pre-line break-words text-base leading-relaxed text-fg-soft">{request.brief}</p>
               {(request.genres?.length ?? 0) > 0 && (
                 <div className="mt-5 flex items-center gap-2">
                   <TagIcon className="h-3.5 w-3.5 shrink-0 text-fg-subtle" aria-label="Genres" />
@@ -611,7 +611,7 @@ export default function RequestDetail() {
             <ErrorState compact error={deliveriesQ.error} onRetry={() => deliveriesQ.refetch()} />
           ) : latest ? (
             <section>
-              <h2 className="text-lg font-semibold">{request.status === "completed" ? "The finished song" : "Delivered song"}</h2>
+              <h2 className="text-lg font-[750]">{request.status === "completed" ? "The finished song" : "Delivered song"}</h2>
               <div className="mt-4 space-y-3">
                 <SunoMedia url={latest.suno_url} songId={latest.suno_song_id} title={request.title} />
                 <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-fg-muted">
@@ -645,7 +645,7 @@ export default function RequestDetail() {
           {isRequester && (
             <section>
               <div className="flex items-baseline justify-between gap-3">
-                <h2 className="text-lg font-semibold">Pitches</h2>
+                <h2 className="text-lg font-[750]">Pitches</h2>
                 {pitches.length > 0 && <span className="text-sm text-fg-subtle">{pitches.length} received</span>}
               </div>
               <div className="mt-4">

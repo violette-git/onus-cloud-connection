@@ -116,7 +116,7 @@ function LockedPage({ view, onDone }: { view: SealView; onDone: () => void }) {
         <p className="mt-5 text-sm text-fg-muted">
           A song for {view.recipient_name}, from {creatorName(view)}
         </p>
-        <h1 className="mt-2 text-2xl font-semibold sm:text-3xl">This song opens on {view.unlock_at ? longDate(view.unlock_at) : "a later day"}</h1>
+        <h1 className="mt-2 text-2xl font-extrabold sm:text-3xl">This song opens on {view.unlock_at ? longDate(view.unlock_at) : "a later day"}</h1>
         <p className="mt-3 text-fg-soft">It is sealed until then. Keep this link and come back on that day. Nothing about the song shows before it opens.</p>
         {view.unlock_at && <Countdown unlockAt={view.unlock_at} onDone={onDone} />}
       </div>
@@ -166,7 +166,7 @@ function ReactionForm({ token, view, onSent }: { token: string; view: SealView; 
   if (existing && !changing)
     return (
       <section aria-labelledby="react-h" className="card p-6">
-        <h2 id="react-h" className="text-lg font-semibold">
+        <h2 id="react-h" className="text-lg font-[750]">
           Your reaction was sent
         </h2>
         <p className="mt-3 break-words text-2xl">{existing}</p>
@@ -180,7 +180,7 @@ function ReactionForm({ token, view, onSent }: { token: string; view: SealView; 
   return (
     <form onSubmit={submit} noValidate aria-labelledby="react-h" className="card space-y-5 p-6">
       <div>
-        <h2 id="react-h" className="text-lg font-semibold">
+        <h2 id="react-h" className="text-lg font-[750]">
           Tell {name} how it landed
         </h2>
         <p className="mt-1 text-sm text-fg-muted">One tap is enough. The note and your name are up to you.</p>
@@ -208,7 +208,7 @@ function ReactionForm({ token, view, onSent }: { token: string; view: SealView; 
       <TextField label="A short note" optional value={note} onChange={(e) => setNote(e.target.value)} maxLength={SEAL_LIMITS.note} showCount placeholder="I played it three times" />
       <TextField label="Your name" optional value={fromName} onChange={(e) => setFromName(e.target.value)} maxLength={SEAL_LIMITS.fromName} hint={`So ${name} knows who it is from.`} />
       <label className="flex min-h-[28px] cursor-pointer items-start gap-3 text-sm text-fg-soft">
-        <input type="checkbox" checked={allow} onChange={(e) => setAllow(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[hsl(262_83%_62%)]" />
+        <input type="checkbox" checked={allow} onChange={(e) => setAllow(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[#D7FF3F]" />
         <span>
           The creator may show this on their profile
           <span className="block text-xs text-fg-subtle">Leave it unticked to keep it just between you two. They can hide it later, but never show it without your say.</span>
@@ -239,7 +239,7 @@ function StageHeading({ id, children, focus }: { id: string; children: ReactNode
     if (focus) ref.current?.focus();
   }, [focus]);
   return (
-    <h2 id={id} ref={ref} tabIndex={-1} className="text-sm font-semibold uppercase tracking-wide text-fg-subtle focus:outline-none">
+    <h2 id={id} ref={ref} tabIndex={-1} className="label focus:outline-none">
       {children}
     </h2>
   );
@@ -284,7 +284,7 @@ function Unwrap({ token, first }: { token: string; first: SealView }) {
           <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-accent-soft text-accent-text">
             <Gift className="h-5 w-5" aria-hidden />
           </span>
-          <h1 className="mt-5 text-2xl font-semibold sm:text-3xl">A song for {view.recipient_name}</h1>
+          <h1 className="normal-case mt-5 text-2xl font-extrabold sm:text-3xl">A song for {view.recipient_name}</h1>
           <p className="mt-3 text-fg-soft">{name} made you a song.</p>
           <p className="mt-4 text-sm text-fg-muted">
             It opens in three steps, one button each: first the title and a message, then one line from the song, then the song itself.
@@ -303,7 +303,7 @@ function Unwrap({ token, first }: { token: string; first: SealView }) {
 
   return (
     <Shell>
-      <h1 className="text-sm font-normal text-fg-muted">
+      <h1 className="normal-case text-sm font-normal text-fg-muted">
         A song for {view.recipient_name}, from {name}
       </h1>
       <p className="mt-1 text-xs text-fg-subtle" aria-live="polite">
@@ -315,7 +315,7 @@ function Unwrap({ token, first }: { token: string; first: SealView }) {
           The title
         </StageHeading>
         <p className="mt-2 break-words text-2xl font-semibold sm:text-3xl">{view.title}</p>
-        {view.message && <p className="mt-5 whitespace-pre-line break-words text-[15px] leading-relaxed text-fg-soft">{view.message}</p>}
+        {view.message && <p className="mt-5 whitespace-pre-line break-words text-base leading-relaxed text-fg-soft">{view.message}</p>}
         {stage === 1 && <NextStep what="Next: one line from the song, on its own." label="Show a line from the song" onClick={() => go(2)} />}
       </section>
 

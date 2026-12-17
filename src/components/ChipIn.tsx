@@ -271,7 +271,7 @@ export function MadeWithList({ people, className }: { people: RequestContributor
   if (!people.length) return null;
   return (
     <section aria-labelledby="made-with-h" className={cx("card p-5 sm:p-6", className)}>
-      <h2 id="made-with-h" className="flex items-center gap-2 text-base font-semibold">
+      <h2 id="made-with-h" className="flex items-center gap-2 text-base font-[750]">
         <Heart className="h-4 w-4 text-accent-text" aria-hidden /> Made with
       </h2>
       <p className="mt-1 text-sm text-fg-muted">Everyone who chipped in song tokens and a memory for this song.</p>
@@ -399,7 +399,7 @@ export function ChipInSection({ request }: { request: SongRequest }) {
     if (!isRequester || !active) return null;
     return (
       <section aria-labelledby="chipin-h" className="card p-5 sm:p-6">
-        <h2 id="chipin-h" className="flex items-center gap-2 text-lg font-semibold">
+        <h2 id="chipin-h" className="flex items-center gap-2 text-lg font-[750]">
           <Users className="h-5 w-5 text-accent-text" aria-hidden /> Make it a group song
         </h2>
         <p className="mt-2 text-sm text-fg-muted">
@@ -425,7 +425,7 @@ export function ChipInSection({ request }: { request: SongRequest }) {
   return (
     <section aria-labelledby="chipin-h" className="card p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="chipin-h" className="flex items-center gap-2 text-lg font-semibold">
+        <h2 id="chipin-h" className="flex items-center gap-2 text-lg font-[750]">
           <Users className="h-5 w-5 text-accent-text" aria-hidden /> Chip-In
         </h2>
         <Badge tone={pot.is_open ? "accent" : "neutral"}>{pot.is_open ? "Open" : "Closed"}</Badge>

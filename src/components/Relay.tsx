@@ -26,7 +26,7 @@ export function RelaySteps({ status, next }: { status: RelayStatus; next: string
               <span
                 className={cx(
                   "flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs font-semibold",
-                  done ? "border-success/50 bg-success/15 text-success" : current ? "border-accent bg-accent text-white" : "border-ink-500 text-fg-subtle",
+                  done ? "border-success/50 bg-success/15 text-success" : current ? "border-accent bg-accent text-accent-fg" : "border-ink-500 text-fg-subtle",
                 )}
                 aria-hidden
               >
@@ -96,7 +96,7 @@ export function PieceChain({ pieces }: { pieces: RelayPiece[] }) {
                 <span className="sr-only">Piece {p.position}, </span>
                 {RELAY_KIND_LABEL[p.kind]}
               </p>
-              <p className="mt-0.5 whitespace-pre-line break-words text-[15px] text-fg">{p.text}</p>
+              <p className="mt-0.5 whitespace-pre-line break-words text-base text-fg">{p.text}</p>
               <p className="mt-1.5 flex items-center gap-1.5 text-xs text-fg-muted">
                 {p.user ? (
                   <>

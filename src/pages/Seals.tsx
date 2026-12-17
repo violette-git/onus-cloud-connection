@@ -45,7 +45,7 @@ function SealItem({ seal, reaction, highlight, onAsk }: { seal: Seal; reaction?:
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-sm text-fg-muted">For {seal.recipient_name}</p>
-          <h2 className="mt-0.5 break-words text-lg font-semibold">{seal.title}</h2>
+          <h2 className="normal-case mt-0.5 break-words text-lg font-[750]">{seal.title}</h2>
         </div>
         <div className="flex flex-wrap gap-2">
           {locked ? (

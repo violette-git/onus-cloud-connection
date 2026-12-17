@@ -93,9 +93,9 @@ export function StatusStepper({
               <div className="mt-2.5 flex flex-col items-start gap-1.5 sm:flex-row sm:items-center">
                 <span
                   className={cx(
-                    "flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[10px] font-semibold",
+                    "flex h-6 w-6 shrink-0 items-center justify-center rounded-full border font-mono text-xs font-semibold",
                     done
-                      ? "border-accent bg-accent text-white"
+                      ? "border-accent bg-accent text-accent-fg"
                       : active
                         ? "border-accent text-accent-text"
                         : "border-ink-500 text-fg-subtle",

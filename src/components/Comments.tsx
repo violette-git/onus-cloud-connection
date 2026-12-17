@@ -198,7 +198,7 @@ export function Comments({ target }: { target: Target }) {
   return (
     <section id="comments" aria-labelledby="comments-heading" className="scroll-mt-24">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 id="comments-heading" className="text-lg font-semibold">
+        <h2 id="comments-heading" className="text-lg font-[750]">
           Comments
         </h2>
         {all.length > 0 && <span className="text-sm text-fg-subtle">{all.length}</span>}

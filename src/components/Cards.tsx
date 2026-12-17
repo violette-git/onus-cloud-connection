@@ -117,7 +117,7 @@ export function PageHeader({ eyebrow, title, description, actions }: { eyebrow?:
     <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
         {eyebrow && <p className="eyebrow mb-2">{eyebrow}</p>}
-        <h1 className="text-3xl font-semibold sm:text-4xl">{title}</h1>
+        <h1 className="text-3xl font-extrabold sm:text-4xl">{title}</h1>
         {description && <p className="mt-2 max-w-2xl text-fg-muted">{description}</p>}
       </div>
       {actions && <div className="flex shrink-0 gap-2">{actions}</div>}
@@ -133,7 +133,7 @@ export function HubCard({ to, icon, title, body, cta }: { to: string; icon: Reac
   return (
     <li className="card flex flex-col p-5 sm:p-6">
       <span className="mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-accent-soft text-accent-text">{icon}</span>
-      <h2 className="text-lg font-semibold">{title}</h2>
+      <h2 className="text-lg font-[750]">{title}</h2>
       <p className="mt-1.5 flex-1 text-sm text-fg-muted">{body}</p>
       <Link to={to} className="link mt-4 inline-flex min-h-[28px] items-center text-sm font-medium">
         {cta}

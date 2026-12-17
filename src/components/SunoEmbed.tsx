@@ -7,7 +7,7 @@ export function SunoEmbed({ id, url, title, className }: { id: string; url?: str
   const href = url ?? `https://suno.com/song/${id}`;
   return (
     <div className={cx("overflow-hidden rounded-card border border-ink-600 bg-ink-900", className)}>
-      <div className="bg-[radial-gradient(120%_80%_at_50%_0%,hsl(262_83%_62%/0.10),transparent_70%)]">
+      <div className="bg-ink-850">
         <iframe
           src={sunoEmbedUrl(id)}
           width="100%"

@@ -348,7 +348,7 @@ export function SongRecipes({ song }: { song: Song }) {
 
   return (
     <section aria-labelledby="song-recipes-h" className="card p-5">
-      <h2 id="song-recipes-h" className="flex items-center gap-2 text-sm font-semibold">
+      <h2 id="song-recipes-h" className="flex items-center gap-2 text-sm font-[750]">
         <BookOpen className="h-4 w-4 text-fg-subtle" aria-hidden /> Prompt recipe
       </h2>
       {madeFrom.length > 0 && (
