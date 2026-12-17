@@ -1,5 +1,5 @@
 import { Search, X } from "lucide-react";
-import { useId } from "react";
+import { useId, type ReactNode } from "react";
 import { cx } from "./ui";
 
 export function SearchInput({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder: string }) {
@@ -43,6 +43,19 @@ export function Segmented<T extends string>({ options, value, onChange, label }:
           {o.label}
         </button>
       ))}
+    </div>
+  );
+}
+
+/** A row of chips: scrolls sideways on phones (bleeding to the screen edge), wraps on larger screens. */
+export function ChipRow({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div
+      role="group"
+      aria-label={label}
+      className="-mx-6 flex gap-2 overflow-x-auto px-6 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0 [&>*]:shrink-0 [&::-webkit-scrollbar]:hidden"
+    >
+      {children}
     </div>
   );
 }

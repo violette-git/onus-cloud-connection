@@ -7,7 +7,7 @@ import { COLLAB_SELECT } from "../lib/selects";
 import type { CollabPost } from "../lib/types";
 import { LOOKING_FOR } from "../lib/constants";
 import { CollabCard, PageHeader } from "../components/Cards";
-import { Segmented } from "../components/Filters";
+import { ChipRow, Segmented } from "../components/Filters";
 import { EmptyState, ErrorState, SkeletonCards } from "../components/States";
 import { Button, ButtonLink, Chip } from "../components/ui";
 
@@ -67,7 +67,7 @@ export default function CollabsBoard() {
           value={status}
           onChange={(v) => update("status", v === "open" ? null : v)}
         />
-        <div className="flex flex-wrap gap-2" aria-label="Looking for">
+        <ChipRow label="Looking for">
           <Chip selected={!lookingFor} onClick={() => update("for", null)}>
             Anything
           </Chip>
@@ -76,7 +76,7 @@ export default function CollabsBoard() {
               {l}
             </Chip>
           ))}
-        </div>
+        </ChipRow>
       </div>
 
       <div className="mt-8">

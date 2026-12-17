@@ -26,7 +26,7 @@ export function StatusStepper({ status }: { status: RequestStatus }) {
         return (
           <li key={step.key} className="min-w-0" aria-current={active ? "step" : undefined}>
             <div className={cx("h-1 rounded-full", done || active ? "bg-accent" : "bg-ink-600")} />
-            <div className="mt-2.5 flex items-center gap-1.5">
+            <div className="mt-2.5 flex flex-col items-start gap-1.5 sm:flex-row sm:items-center">
               <span
                 className={cx(
                   "flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[10px] font-semibold",
@@ -35,7 +35,7 @@ export function StatusStepper({ status }: { status: RequestStatus }) {
               >
                 {done ? <Check className="h-3 w-3" aria-hidden /> : i + 1}
               </span>
-              <span className={cx("truncate text-xs font-medium sm:text-sm", done || active ? "text-fg" : "text-fg-subtle")}>{step.label}</span>
+              <span className={cx("max-w-full truncate text-xs font-medium sm:text-sm", done || active ? "text-fg" : "text-fg-subtle")}>{step.label}</span>
             </div>
           </li>
         );

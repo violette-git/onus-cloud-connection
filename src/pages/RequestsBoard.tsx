@@ -8,7 +8,7 @@ import type { RequestStatus, SongRequest } from "../lib/types";
 import { GENRE_PRESETS } from "../lib/constants";
 import { useDebounced } from "../hooks/useDebounced";
 import { PageHeader, RequestCard } from "../components/Cards";
-import { SearchInput, Segmented } from "../components/Filters";
+import { ChipRow, SearchInput, Segmented } from "../components/Filters";
 import { EmptyState, ErrorState, SkeletonCards } from "../components/States";
 import { Button, ButtonLink, Chip } from "../components/ui";
 
@@ -91,7 +91,7 @@ export default function RequestsBoard() {
             placeholder="Search titles"
           />
         </div>
-        <div className="flex flex-wrap gap-2" aria-label="Filter by genre">
+        <ChipRow label="Filter by genre">
           <Chip selected={!genre} onClick={() => update("genre", null)}>
             All genres
           </Chip>
@@ -100,7 +100,7 @@ export default function RequestsBoard() {
               {g}
             </Chip>
           ))}
-        </div>
+        </ChipRow>
       </div>
 
       <div className="mt-8">

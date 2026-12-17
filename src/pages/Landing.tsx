@@ -82,9 +82,9 @@ export default function Landing() {
           <div className="grid items-center gap-14 lg:grid-cols-[1.15fr_0.85fr]">
             <div>
               <Badge tone="accent" className="mb-6">
-                <Sparkles className="h-3.5 w-3.5" aria-hidden /> For Suno creators and the people who love their songs
+                <Sparkles className="h-3.5 w-3.5" aria-hidden /> Made for the Suno community
               </Badge>
-              <h1 className="text-[2.6rem] font-semibold leading-[1.05] sm:text-6xl">
+              <h1 className="text-[2.25rem] font-semibold leading-[1.06] sm:text-6xl">
                 A custom song,
                 <br />
                 <span className="text-fg-muted">made by someone</span>
