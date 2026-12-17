@@ -102,7 +102,7 @@ The backend is already live. The app treats it as read-only reference.
 | Table | Purpose | Notes |
 | --- | --- | --- |
 | `profiles` | One per user, created by a trigger on sign-up from `user_metadata.handle` and `display_name` | `handle` is unique (case-insensitive), 3 to 24 of `A-Z a-z 0-9 _` |
-| `song_requests` | A request for a custom song | `status`: open, in_progress, delivered, completed, cancelled. `budget_cents` null means open budget |
+| `song_requests` | A request for a custom song | `status`: open, in_progress, delivered, completed, cancelled. `budget_tokens` (whole song tokens) null means open token budget |
 | `request_pitches` | A creator's pitch on a request | Visible only to the requester and the pitching creator. One per creator per request |
 | `deliveries` | A Suno link delivered for a request | Public. A creator can deliver again (new version) |
 | `collab_posts` | A call for collaborators | `looking_for` and `genres` are text arrays. `status`: open or closed |

@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useDraft } from "../hooks/useDraft";
 import { GENRE_PRESETS, LIMITS } from "../lib/constants";
-import { centsToDollarsInput, dollarsToCents, todayISO } from "../lib/format";
+import { parseTokens, todayISO, tokensInput } from "../lib/format";
 import type { SongRequest } from "../lib/types";
 import { ChipInput } from "./ChipInput";
 import { DraftNote, FormError, RequiredNote, TextArea, TextField, focusFirstInvalid } from "./Field";
@@ -13,7 +13,7 @@ export interface RequestValues {
   occasion: string | null;
   genres: string[];
   mood: string | null;
-  budget_cents: number | null;
+  budget_tokens: number | null;
   deadline: string | null;
 }
 
@@ -42,7 +42,7 @@ export function RequestForm({
     occasion: initial?.occasion ?? "",
     genres: (initial?.genres ?? []) as string[],
     mood: initial?.mood ?? "",
-    budget: centsToDollarsInput(initial?.budget_cents),
+    budget: tokensInput(initial?.budget_tokens),
     deadline: initial?.deadline ?? "",
   });
   const { title, brief, occasion, genres, mood, budget, deadline } = v;
@@ -60,9 +60,9 @@ export function RequestForm({
     if (occasion.trim().length > LIMITS.occasion) e.occasion = `Keep it under ${LIMITS.occasion} characters.`;
     if (mood.trim().length > LIMITS.mood) e.mood = `Keep it under ${LIMITS.mood} characters.`;
     if (budget.trim()) {
-      const cents = dollarsToCents(budget);
-      if (cents === undefined) e.budget = "Enter a dollar amount like 40 or 40.50.";
-      else if (cents > LIMITS.budgetDollars * 100) e.budget = `The most you can set is $${LIMITS.budgetDollars.toLocaleString("en-US")}.`;
+      const tokens = parseTokens(budget);
+      if (tokens === undefined) e.budget = "Enter a whole number of song tokens, like 40.";
+      else if (tokens > LIMITS.songTokens) e.budget = `The most you can set is ${LIMITS.songTokens.toLocaleString("en-US")} song tokens.`;
     }
     if (deadline && !initial && deadline < todayISO()) e.deadline = "Pick a date from today on.";
     return e;
@@ -82,7 +82,7 @@ export function RequestForm({
       occasion: occasion.trim() || null,
       genres,
       mood: mood.trim() || null,
-      budget_cents: budget.trim() ? (dollarsToCents(budget) ?? null) : null,
+      budget_tokens: budget.trim() ? (parseTokens(budget) ?? null) : null,
       deadline: deadline || null,
     };
     void Promise.resolve(onSubmit(values)).then((ok) => {
@@ -133,14 +133,13 @@ export function RequestForm({
       <ChipInput label="Genres" optional value={genres} onChange={set("genres")} presets={GENRE_PRESETS} max={LIMITS.tags} maxLength={LIMITS.tagLength} />
       <div className="grid gap-6 sm:grid-cols-2">
         <TextField
-          label="Budget in US dollars"
+          label="Token budget"
           optional
-          inputMode="decimal"
-          prefix="$"
+          inputMode="numeric"
           value={budget}
           onChange={(e) => set("budget")(e.target.value)}
           placeholder="Leave empty for an open budget"
-          hint="What you plan to pay, as a number like 40. ONUS does not take payments: you and your creator settle this between you."
+          hint="How many song tokens you plan to put toward the song, as a whole number like 40. ONUS only writes down the number. The tokens stay on Suno."
           error={errors.budget}
         />
         <TextField

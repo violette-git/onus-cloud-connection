@@ -47,15 +47,15 @@ const card = (p) => (p ? { ...mini(p), bio: p.bio, genres: p.genres, open_to_req
 
 /* ---------------- requests, collabs, messages (v2) ---------------- */
 const requests = [
-  { id: uuid(101), requester_id: ME.id, title: "Demo request: a birthday song for my sister", brief: "Demo brief. She loves 90s R&B and road trips.\nPlease mention her dog.", occasion: "Birthday", genres: ["R&B", "Pop"], mood: "Warm, playful", budget_cents: 4000, deadline: day(9), status: "open", creator_id: null },
-  { id: uuid(102), requester_id: P3.id, title: "Demo request: first dance song", brief: "Demo brief for a slow first dance.", occasion: "Wedding", genres: ["Soul", "Indie"], mood: "Tender", budget_cents: null, deadline: null, status: "open", creator_id: null },
-  { id: uuid(103), requester_id: P3.id, title: "Demo request: team launch anthem with a very long title to test wrapping", brief: "Demo brief.", occasion: "Product launch", genres: ["Electronic", "House", "Pop", "Cinematic", "Rock"], mood: "Big", budget_cents: 12550, deadline: day(3), status: "open", creator_id: null },
-  { id: uuid(104), requester_id: ME.id, title: "Demo request: delivered example", brief: "Demo brief for a delivered request.", occasion: null, genres: ["Lo-fi"], mood: null, budget_cents: 2500, deadline: null, status: "delivered", creator_id: P2.id },
+  { id: uuid(101), requester_id: ME.id, title: "Demo request: a birthday song for my sister", brief: "Demo brief. She loves 90s R&B and road trips.\nPlease mention her dog.", occasion: "Birthday", genres: ["R&B", "Pop"], mood: "Warm, playful", budget_tokens: 40, deadline: day(9), status: "open", creator_id: null },
+  { id: uuid(102), requester_id: P3.id, title: "Demo request: first dance song", brief: "Demo brief for a slow first dance.", occasion: "Wedding", genres: ["Soul", "Indie"], mood: "Tender", budget_tokens: null, deadline: null, status: "open", creator_id: null },
+  { id: uuid(103), requester_id: P3.id, title: "Demo request: team launch anthem with a very long title to test wrapping", brief: "Demo brief.", occasion: "Product launch", genres: ["Electronic", "House", "Pop", "Cinematic", "Rock"], mood: "Big", budget_tokens: 125, deadline: day(3), status: "open", creator_id: null },
+  { id: uuid(104), requester_id: ME.id, title: "Demo request: delivered example", brief: "Demo brief for a delivered request.", occasion: null, genres: ["Lo-fi"], mood: null, budget_tokens: 25, deadline: null, status: "delivered", creator_id: P2.id },
 ].map((r, i) => ({ ...r, created_at: iso(30 + i * 180), updated_at: iso(10) }));
 
 const pitches = [
-  { id: uuid(201), request_id: uuid(101), creator_id: P2.id, message: "Demo pitch. I would build it around a road trip chorus.", price_cents: 3500, sample_url: "https://suno.com/song/" + uuid(901), status: "pending", created_at: iso(20) },
-  { id: uuid(202), request_id: uuid(101), creator_id: P3.id, message: "Demo pitch with no price or sample.", price_cents: null, sample_url: null, status: "pending", created_at: iso(15) },
+  { id: uuid(201), request_id: uuid(101), creator_id: P2.id, message: "Demo pitch. I would build it around a road trip chorus.", price_tokens: 35, sample_url: "https://suno.com/song/" + uuid(901), status: "pending", created_at: iso(20) },
+  { id: uuid(202), request_id: uuid(101), creator_id: P3.id, message: "Demo pitch with no price or sample.", price_tokens: null, sample_url: null, status: "pending", created_at: iso(15) },
 ];
 const deliveries = [
   { id: uuid(301), request_id: uuid(104), creator_id: P2.id, suno_url: "https://suno.com/song/" + uuid(902), suno_song_id: uuid(902), note: "Demo delivery note.", created_at: iso(12) },

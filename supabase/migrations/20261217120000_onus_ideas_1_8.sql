@@ -800,32 +800,32 @@ begin
 end $$;
 
 -- =====================================================================
--- 7. Chip-In Requests (records promises only; ONUS moves no money)
+-- 7. Chip-In Requests (records promised song tokens only; the tokens stay on Suno)
 -- =====================================================================
 create table public.request_pots (
   request_id uuid primary key references public.song_requests(id) on delete cascade,
-  goal_amount numeric(12,2) not null check (goal_amount > 0 and goal_amount <= 1000000),
-  currency text not null default 'USD' check (currency ~ '^[A-Z]{3}$'),
+  goal_tokens integer not null check (goal_tokens > 0 and goal_tokens <= 100000),
   deadline timestamptz,
-  pledged_total numeric(14,2) not null default 0,
+  pledged_tokens bigint not null default 0,
   pledge_count int not null default 0,
   closed_at timestamptz,
   created_at timestamptz not null default now()
 );
-comment on table public.request_pots is 'Chip-In: a group pot on a song request. ONUS moves no money; the goal and pledges are promises settled between people outside ONUS.';
-comment on column public.request_pots.goal_amount is 'The amount the group hopes to promise in total. Not collected or held by ONUS.';
+comment on table public.request_pots is 'Chip-In: a group pot of song tokens on a song request. ONUS only records how many song tokens people promise; the tokens themselves stay on Suno.';
+comment on column public.request_pots.goal_tokens is 'How many song tokens the group hopes to promise in total (a whole number).';
+comment on column public.request_pots.pledged_tokens is 'Sum of promised song tokens, kept by the pledges_totals trigger.';
 
 create table public.pledges (
   id uuid primary key default gen_random_uuid(),
   request_id uuid not null references public.request_pots(request_id) on delete cascade,
   user_id uuid not null references public.profiles(id) on delete cascade,
-  amount numeric(12,2) not null check (amount > 0 and amount <= 100000),
+  tokens integer not null check (tokens > 0 and tokens <= 100000),
   memory text check (memory is null or char_length(memory) <= 500),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   unique (request_id, user_id)
 );
-comment on column public.pledges.amount is 'A promise, not a payment. ONUS processes no payments: pledges are settled between people outside ONUS.';
+comment on column public.pledges.tokens is 'A pledge is a promise of song tokens; ONUS only records the number.';
 comment on column public.pledges.memory is 'One memory or line for the creator to use as source material. Visible to the pledger, the requester and the request''s creator.';
 create index pledges_user_idx on public.pledges(user_id);
 
@@ -835,21 +835,20 @@ create table public.request_credits (
   created_at timestamptz not null default now(),
   primary key (request_id, user_id)
 );
-comment on table public.request_credits is 'Chip-In contributors credited on the finished song. Filled when the song is delivered.';
+comment on table public.request_credits is 'Chip-In contributors (everyone who promised song tokens) credited on the finished song. Filled when the song is delivered.';
 create index request_credits_user_idx on public.request_credits(user_id);
 
 create or replace function public.request_pots_guard() returns trigger language plpgsql set search_path = '' as $$
 begin
   if current_user in ('authenticated','anon') then
     if tg_op = 'INSERT' then
-      new.pledged_total := 0; new.pledge_count := 0; new.closed_at := null; new.created_at := now();
+      new.pledged_tokens := 0; new.pledge_count := 0; new.closed_at := null; new.created_at := now();
       if new.deadline is not null and new.deadline <= now() then raise exception 'Pick a deadline in the future'; end if;
     else
       if old.closed_at is not null then raise exception 'This pot is closed'; end if;
-      new.request_id := old.request_id; new.pledged_total := old.pledged_total; new.pledge_count := old.pledge_count;
+      new.request_id := old.request_id; new.pledged_tokens := old.pledged_tokens; new.pledge_count := old.pledge_count;
       new.created_at := old.created_at;
       if new.closed_at is not null then new.closed_at := now(); end if;
-      if new.currency is distinct from old.currency and old.pledge_count > 0 then raise exception 'The currency cannot change after people pledged'; end if;
     end if;
   end if;
   return new;
@@ -872,12 +871,12 @@ create or replace function public.pledges_totals() returns trigger language plpg
 declare v_req uuid := coalesce(new.request_id, old.request_id);
 begin
   update public.request_pots p set
-    pledged_total = coalesce((select sum(amount) from public.pledges where request_id = v_req), 0),
+    pledged_tokens = coalesce((select sum(tokens) from public.pledges where request_id = v_req), 0),
     pledge_count = (select count(*) from public.pledges where request_id = v_req)
   where p.request_id = v_req;
   return null;
 end $$;
-create trigger pledges_totals after insert or update of amount or delete on public.pledges for each row execute function public.pledges_totals();
+create trigger pledges_totals after insert or update of tokens or delete on public.pledges for each row execute function public.pledges_totals();
 
 -- Delivered: credit every pledger and close the pot. Cancelled: close the pot.
 create or replace function public.trg_request_pot_status() returns trigger language plpgsql security definer set search_path = '' as $$
@@ -923,8 +922,8 @@ create policy "pledges withdraw own" on public.pledges for delete to authenticat
 create policy "credits read" on public.request_credits for select using (true);
 
 create view public.request_pot_progress with (security_invoker = true) as
-  select p.request_id, p.goal_amount, p.currency, p.deadline, p.pledged_total, p.pledge_count,
-    round(100 * p.pledged_total / p.goal_amount, 1) as percent_of_goal,
+  select p.request_id, p.goal_tokens, p.deadline, p.pledged_tokens, p.pledge_count,
+    round(100.0 * p.pledged_tokens / p.goal_tokens, 1) as percent_of_goal,
     (p.closed_at is null and (p.deadline is null or p.deadline > now()) and r.status in ('open','in_progress')) as is_open,
     p.closed_at, p.created_at
   from public.request_pots p join public.song_requests r on r.id = p.request_id;
@@ -1270,3 +1269,25 @@ grant execute on function public.song_family(uuid, int), public.lineup_ballot(uu
 -- views are read-only for the API roles
 revoke insert, update, delete, truncate, references, trigger on public.recipe_stats, public.recipe_fork_diffs, public.lineup_tallies,
   public.accident_vault, public.detective_scores, public.request_pot_progress, public.request_contributors from anon, authenticated;
+
+-- =====================================================================
+-- Song tokens, not money (owner's correction, Dec 17)
+-- ONUS never handles money. Budgets and pitch prices become whole numbers of song tokens:
+-- what people put toward making a song on Suno. ONUS only records how many.
+-- Checked live before writing: only the two check constraints depend on these columns
+-- (no views, functions, policies or indexes), and both tables had 0 rows.
+-- Rename keeps the column, its grants and its data; the cast turns old cents into whole units.
+-- =====================================================================
+alter table public.song_requests drop constraint if exists song_requests_budget_cents_check;
+alter table public.song_requests rename column budget_cents to budget_tokens;
+alter table public.song_requests alter column budget_tokens type integer using (budget_tokens / 100);
+alter table public.song_requests add constraint song_requests_budget_tokens_check
+  check (budget_tokens is null or (budget_tokens >= 0 and budget_tokens <= 100000));
+comment on column public.song_requests.budget_tokens is 'Token budget: how many song tokens the requester plans to put toward the song. Empty means open. ONUS only records the number; the tokens stay on Suno.';
+
+alter table public.request_pitches drop constraint if exists request_pitches_price_cents_check;
+alter table public.request_pitches rename column price_cents to price_tokens;
+alter table public.request_pitches alter column price_tokens type integer using (price_tokens / 100);
+alter table public.request_pitches add constraint request_pitches_price_tokens_check
+  check (price_tokens is null or (price_tokens >= 0 and price_tokens <= 100000));
+comment on column public.request_pitches.price_tokens is 'How many song tokens the creator asks for to make the song. Empty means open. ONUS only records the number.';

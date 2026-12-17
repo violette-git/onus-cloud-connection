@@ -46,12 +46,12 @@ const STEPS = [
   {
     icon: PenLine,
     title: "Describe the song",
-    body: "Tell creators who it is for, the story, the genres and the mood. Add a budget and a date if you have them.",
+    body: "Tell creators who it is for, the story, the genres and the mood. Add a token budget and a date if you have them.",
   },
   {
     icon: MessageSquareQuote,
     title: "Pick a creator",
-    body: "Suno creators send you a short pitch with their price and a sample of their work. You choose the one that fits.",
+    body: "Suno creators send you a short pitch with their price in song tokens and a sample of their work. You choose the one that fits.",
   },
   {
     icon: CheckCircle2,
@@ -146,8 +146,8 @@ export default function Landing() {
                 </div>
                 <div className="mt-5 space-y-3">
                   {[
-                    { icon: FileText, label: "Request posted", sub: "Story, genres, mood, budget" },
-                    { icon: MessageSquareQuote, label: "Pitches arrive", sub: "Price, message, Suno sample" },
+                    { icon: FileText, label: "Request posted", sub: "Story, genres, mood, token budget" },
+                    { icon: MessageSquareQuote, label: "Pitches arrive", sub: "Song tokens, message, Suno sample" },
                     { icon: Handshake, label: "Creator chosen", sub: "Work begins" },
                     { icon: Music2, label: "Song delivered", sub: "Plays right on the page" },
                   ].map((row, i) => (

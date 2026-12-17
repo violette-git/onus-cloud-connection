@@ -68,7 +68,8 @@ export const LIMITS = {
   requestBrief: { min: 10, max: 2000 },
   occasion: 60,
   mood: 60,
-  budgetDollars: 10000,
+  /** Most song tokens a budget, price, goal or pledge can say (whole numbers). */
+  songTokens: 100000,
   pitchMessage: { min: 5, max: 1000 },
   deliveryNote: 1000,
   collabTitle: { min: 3, max: 90 },

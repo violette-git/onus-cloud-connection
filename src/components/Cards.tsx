@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { CalendarDays, Wallet, Users, ArrowUpRight } from "lucide-react";
+import { CalendarDays, Ticket, Users, ArrowUpRight } from "lucide-react";
 import type { CollabPost, ProfileMini, SongRequest } from "../lib/types";
-import { displayName, formatDate, formatMoney, timeAgo } from "../lib/format";
+import { displayName, formatDate, formatTokens, timeAgo } from "../lib/format";
 import { STATUS_LABEL } from "../lib/constants";
 import { Avatar } from "./Avatar";
 import { StatusBadgeTone } from "./StatusStepper";
@@ -53,9 +53,9 @@ export function RequestCard({ request, showStatus = false }: { request: SongRequ
       </div>
       <div className="mt-auto pt-5">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm">
-          <span className={cx("inline-flex items-center gap-1.5", request.budget_cents === null ? "text-fg-muted" : "font-medium text-fg")}>
-            <Wallet className="h-3.5 w-3.5 text-fg-subtle" aria-hidden />
-            {formatMoney(request.budget_cents)}
+          <span className={cx("inline-flex items-center gap-1.5", request.budget_tokens === null ? "text-fg-muted" : "font-medium text-fg")}>
+            <Ticket className="h-3.5 w-3.5 text-fg-subtle" aria-hidden />
+            {formatTokens(request.budget_tokens, "Open token budget")}
           </span>
           {request.deadline && (
             <span className="inline-flex items-center gap-1.5 text-fg-muted">

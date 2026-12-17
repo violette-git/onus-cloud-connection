@@ -1,14 +1,14 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CalendarDays, CheckCircle2, Clock, Mail, Music2, Pencil, PartyPopper, Send, Sparkles, Tag as TagIcon, Wallet, XCircle } from "lucide-react";
+import { CalendarDays, CheckCircle2, Clock, Mail, Music2, Pencil, PartyPopper, Send, Sparkles, Tag as TagIcon, Ticket, XCircle } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { useDraft } from "../hooks/useDraft";
 import { supabase } from "../lib/supabase";
 import { DELIVERY_SELECT, PITCH_SELECT, REQUEST_SELECT } from "../lib/selects";
 import type { Delivery, Pitch, ProfileMini, SongRequest } from "../lib/types";
 import { LIMITS, STATUS_LABEL } from "../lib/constants";
-import { displayName, dollarsToCents, formatDate, formatMoney, timeAgo } from "../lib/format";
+import { displayName, formatDate, formatTokens, parseTokens, timeAgo } from "../lib/format";
 import { friendlyError } from "../lib/errors";
 import { isSunoSongUrl, isSunoUrl } from "../lib/suno";
 import { useTitle } from "../hooks/useDocumentTitle";
@@ -82,7 +82,7 @@ function PitchItem({ pitch, actions }: { pitch: Pitch; actions?: ReactNode }) {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-sm font-semibold text-fg">{formatMoney(pitch.price_cents, "Price open")}</span>
+          <span className="text-sm font-semibold text-fg">{formatTokens(pitch.price_tokens, "Price open")}</span>
           <Badge tone={PITCH_TONE[pitch.status]}>{PITCH_LABEL[pitch.status]}</Badge>
         </div>
       </div>
@@ -116,12 +116,12 @@ function PitchForm({ requestId, userId, onDone }: { requestId: string; userId: s
     const next: typeof errors = {};
     const m = message.trim();
     if (m.length < LIMITS.pitchMessage.min) next.message = "Write a short pitch, at least 5 characters.";
-    let priceCents: number | null = null;
+    let priceTokens: number | null = null;
     if (price.trim()) {
-      const c = dollarsToCents(price);
-      if (c === undefined) next.price = "Enter a dollar amount like 40 or 40.50.";
-      else if (c > LIMITS.budgetDollars * 100) next.price = `The most you can ask is $${LIMITS.budgetDollars.toLocaleString("en-US")}.`;
-      else priceCents = c;
+      const t = parseTokens(price);
+      if (t === undefined) next.price = "Enter a whole number of song tokens, like 40.";
+      else if (t > LIMITS.songTokens) next.price = `The most you can ask is ${LIMITS.songTokens.toLocaleString("en-US")} song tokens.`;
+      else priceTokens = t;
     }
     const s = sample.trim();
     if (s && !isSunoUrl(s)) next.sample = "Use a link that starts with https://suno.com/";
@@ -136,7 +136,7 @@ function PitchForm({ requestId, userId, onDone }: { requestId: string; userId: s
       request_id: requestId,
       creator_id: userId,
       message: m,
-      price_cents: priceCents,
+      price_tokens: priceTokens,
       sample_url: s || null,
     });
     setBusy(false);
@@ -150,7 +150,7 @@ function PitchForm({ requestId, userId, onDone }: { requestId: string; userId: s
   return (
     <form onSubmit={submit} noValidate className="space-y-5">
       <p className="text-sm text-fg-muted">
-        A pitch is your offer to make this song: a short note, your price and a sample. The requester reads every pitch and picks one creator.
+        A pitch is your offer to make this song: a short note, your price in song tokens and a sample. The requester reads every pitch and picks one creator.
       </p>
       <DraftNote draft={draft} />
       <TextArea
@@ -164,14 +164,13 @@ function PitchForm({ requestId, userId, onDone }: { requestId: string; userId: s
         error={errors.message}
       />
       <TextField
-        label="Your price in US dollars"
+        label="Your price in song tokens"
         optional
-        prefix="$"
-        inputMode="decimal"
+        inputMode="numeric"
         value={price}
         onChange={(e) => setPrice(e.target.value)}
         placeholder="Leave empty to discuss"
-        hint="ONUS does not handle money. You and the requester agree on how to pay."
+        hint="How many song tokens you ask for to make the song, as a whole number like 40. ONUS only writes down the number. The tokens stay on Suno."
         error={errors.price}
       />
       <TextField
@@ -464,7 +463,7 @@ export default function RequestDetail() {
     if (!user) {
       side = (
         <Panel title="Want to make this song?">
-          <p className="text-sm text-fg-muted">Sign in to send a pitch with your price and a sample of your work.</p>
+          <p className="text-sm text-fg-muted">Sign in to send a pitch with your price in song tokens and a sample of your work.</p>
           <ButtonLink to={`/auth?next=${encodeURIComponent(location.pathname)}`} className="mt-5 w-full">
             Sign in to pitch
           </ButtonLink>
@@ -529,7 +528,7 @@ export default function RequestDetail() {
       case "accept":
         return {
           title: `Choose ${displayName(confirm.pitch.creator)}?`,
-          description: `They will make your song${confirm.pitch.price_cents !== null ? ` for ${formatMoney(confirm.pitch.price_cents)}` : ""}. The other pitches will be closed, and this cannot be undone.`,
+          description: `They will make your song${confirm.pitch.price_tokens !== null ? ` for ${formatTokens(confirm.pitch.price_tokens)}` : ""}. The other pitches will be closed, and this cannot be undone.`,
           label: "Accept pitch",
           danger: false,
         };
@@ -588,7 +587,7 @@ export default function RequestDetail() {
           ) : (
             <Panel>
               <dl className="grid grid-cols-2 gap-x-4 gap-y-5 border-b border-ink-600 pb-5 sm:grid-cols-4">
-                <Meta icon={<Wallet className="h-3.5 w-3.5" aria-hidden />} label="Budget" value={formatMoney(request.budget_cents)} />
+                <Meta icon={<Ticket className="h-3.5 w-3.5" aria-hidden />} label="Token budget" value={formatTokens(request.budget_tokens)} />
                 <Meta icon={<CalendarDays className="h-3.5 w-3.5" aria-hidden />} label="Deadline" value={request.deadline ? formatDate(request.deadline) : "Flexible"} />
                 <Meta icon={<PartyPopper className="h-3.5 w-3.5" aria-hidden />} label="Occasion" value={request.occasion || "Not set"} />
                 <Meta icon={<Sparkles className="h-3.5 w-3.5" aria-hidden />} label="Mood" value={request.mood || "Not set"} />

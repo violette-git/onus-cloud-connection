@@ -75,7 +75,8 @@ export interface SongRequest {
   occasion: string | null;
   genres: string[] | null;
   mood: string | null;
-  budget_cents: number | null;
+  /** Token budget: song tokens the requester plans to put toward the song. Null means open. */
+  budget_tokens: number | null;
   deadline: string | null;
   status: RequestStatus;
   creator_id: string | null;
@@ -90,7 +91,8 @@ export interface Pitch {
   request_id: string;
   creator_id: string;
   message: string;
-  price_cents: number | null;
+  /** Song tokens the creator asks for. Null means open. */
+  price_tokens: number | null;
   sample_url: string | null;
   status: PitchStatus;
   created_at: string;
@@ -532,13 +534,12 @@ export interface SealReaction {
   updated_at: string;
 }
 
-/* 7. Chip-In Requests (pledges are promises; ONUS moves no money) */
+/* 7. Chip-In Requests (pledges are promised song tokens; ONUS only records the number) */
 export interface RequestPot {
   request_id: string;
-  goal_amount: number;
-  currency: string;
+  goal_tokens: number;
   deadline: string | null;
-  pledged_total: number;
+  pledged_tokens: number;
   pledge_count: number;
   closed_at: string | null;
   created_at: string;
@@ -553,8 +554,8 @@ export interface Pledge {
   id: string;
   request_id: string;
   user_id: string;
-  /** A promise settled outside ONUS, never a payment. */
-  amount: number;
+  /** Song tokens promised. ONUS only records the number; the tokens stay on Suno. */
+  tokens: number;
   memory: string | null;
   created_at: string;
   updated_at: string;

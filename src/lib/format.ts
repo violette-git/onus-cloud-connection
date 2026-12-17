@@ -1,22 +1,23 @@
-const usd0 = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
-const usd2 = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2 });
+const whole = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
 
-export function formatMoney(cents: number | null | undefined, empty = "Open budget"): string {
-  if (cents === null || cents === undefined) return empty;
-  const dollars = cents / 100;
-  return cents % 100 === 0 ? usd0.format(dollars) : usd2.format(dollars);
+/**
+ * Song tokens: what people put toward making a song on Suno. ONUS only records how many.
+ * 40 -> "40 song tokens", 1 -> "1 song token", empty -> "Open".
+ */
+export function formatTokens(tokens: number | null | undefined, empty = "Open"): string {
+  if (tokens === null || tokens === undefined) return empty;
+  return `${whole.format(tokens)} song ${tokens === 1 ? "token" : "tokens"}`;
 }
 
-/** Parse a dollars string like "25" or "25.50" into integer cents. Returns undefined if invalid. */
-export function dollarsToCents(value: string): number | undefined {
-  const trimmed = value.trim().replace(/[$,]/g, "");
-  if (!/^\d+(\.\d{1,2})?$/.test(trimmed)) return undefined;
-  return Math.round(Number(trimmed) * 100);
+/** Parse a whole number of song tokens like "40" or "1,000". Returns undefined if it is not a whole number. */
+export function parseTokens(value: string): number | undefined {
+  const trimmed = value.trim().replace(/,/g, "");
+  if (!/^\d+$/.test(trimmed)) return undefined;
+  return Number(trimmed);
 }
 
-export function centsToDollarsInput(cents: number | null | undefined): string {
-  if (cents === null || cents === undefined) return "";
-  return cents % 100 === 0 ? String(cents / 100) : (cents / 100).toFixed(2);
+export function tokensInput(tokens: number | null | undefined): string {
+  return tokens === null || tokens === undefined ? "" : String(tokens);
 }
 
 /** "YYYY-MM-DD" is a calendar date: parse it as local time so it never shifts a day. */

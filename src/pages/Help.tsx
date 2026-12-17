@@ -15,10 +15,11 @@ const SECTIONS: Array<{ id: string; title: string }> = [
 ];
 
 const WORDS: Array<[string, ReactNode]> = [
-  ["Request", "A post asking creators to make a custom song for you. It says what the song is for, the mood, your budget and when you need it."],
+  ["Request", "A post asking creators to make a custom song for you. It says what the song is for, the mood, your token budget and when you need it."],
   ["Brief", "The part of a request that describes the song you want, in your own words."],
-  ["Budget", "What the requester plans to pay. ONUS does not handle money. You agree on how to pay between you."],
-  ["Pitch", "An offer to make the song in a request: a short note, a price and, if you like, a sample of your work."],
+  ["Song tokens", "What people put toward making a song on Suno. ONUS only records how many; the tokens themselves stay on Suno."],
+  ["Token budget", "How many song tokens the requester plans to put toward the song. Leave it empty for an open budget."],
+  ["Pitch", "An offer to make the song in a request: a short note, a price in song tokens and, if you like, a sample of your work."],
   ["Accept a pitch", "The requester picks one creator. The request then moves to In progress and stops taking pitches."],
   ["Deliver", "The creator shares the finished song by pasting its Suno link on the request."],
   ["Approve", "The requester says the delivered song is right. The request is then Completed."],
@@ -74,13 +75,13 @@ export default function HelpPage() {
             <p>This is called a request. It takes four steps:</p>
             <ol className="steps mt-2">
               <li>
-                <strong className="text-fg">Post a request.</strong> Say what the song is for, the mood, your budget and when you need it.{" "}
+                <strong className="text-fg">Post a request.</strong> Say what the song is for, the mood, your token budget and when you need it.{" "}
                 <Link to="/requests/new" className="link">
                   Request a song
                 </Link>
               </li>
               <li>
-                <strong className="text-fg">Read the pitches.</strong> Creators send pitches: offers with a short note, a price and often a sample. You get a
+                <strong className="text-fg">Read the pitches.</strong> Creators send pitches: offers with a short note, a price in song tokens and often a sample. You get a
                 notification for each one.
               </li>
               <li>
@@ -103,7 +104,7 @@ export default function HelpPage() {
                 </Link>{" "}
                 and open one you like.
               </li>
-              <li>Send a pitch: a short note on how you would make it, your price, and a Suno link to similar work if you have one.</li>
+              <li>Send a pitch: a short note on how you would make it, your price in song tokens, and a Suno link to similar work if you have one.</li>
               <li>If the requester accepts your pitch, make the song on Suno.</li>
               <li>Paste the song's Suno link in the Deliver form on the request. You can send a new version if they ask for changes.</li>
             </ol>

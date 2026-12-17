@@ -1,15 +1,15 @@
 /**
- * 7. Chip-In Requests: a group pot on a song request.
- * ONUS moves no money. A pledge records the amount someone promises to put in, settled between
- * people outside ONUS, plus one memory or line for the creator.
+ * 7. Chip-In Requests: a group pot of song tokens on a song request.
+ * A pledge records how many song tokens someone promises toward the song, plus one memory or line
+ * for the creator. ONUS only records the number; the tokens themselves stay on Suno.
  */
 import { supabase } from "../supabase";
 import { PLEDGE_SELECT } from "../selects";
 import type { Pledge, PotProgress, RequestContributor } from "../types";
 import { check, rows } from "./shared";
 
-/** Plain wording to show next to every pledge amount. */
-export const PLEDGE_NOTE = "A pledge is a promise. ONUS does not take, hold or send money. You settle up with each other outside ONUS.";
+/** Plain wording to show next to every pledge. */
+export const PLEDGE_NOTE = "A pledge is a promise of song tokens toward this song. ONUS only writes down how many. The tokens themselves stay on Suno.";
 
 export const chipInKeys = {
   all: ["chip-in"] as const,
@@ -41,8 +41,8 @@ export async function listContributors(requestId: string): Promise<RequestContri
 }
 
 export interface PotInput {
-  goalAmount: number;
-  currency?: string;
+  /** Whole number of song tokens the group hopes to promise. */
+  goalTokens: number;
   deadline?: string | null;
 }
 
@@ -50,8 +50,7 @@ export interface PotInput {
 export async function openPot(requestId: string, input: PotInput): Promise<void> {
   const { error } = await supabase.from("request_pots").insert({
     request_id: requestId,
-    goal_amount: input.goalAmount,
-    currency: (input.currency ?? "USD").toUpperCase(),
+    goal_tokens: input.goalTokens,
     deadline: input.deadline ?? null,
   });
   if (error) throw error;
@@ -59,8 +58,7 @@ export async function openPot(requestId: string, input: PotInput): Promise<void>
 
 export async function updatePot(requestId: string, patch: Partial<PotInput>): Promise<void> {
   const row: Record<string, unknown> = {};
-  if (patch.goalAmount !== undefined) row.goal_amount = patch.goalAmount;
-  if (patch.currency !== undefined) row.currency = patch.currency.toUpperCase();
+  if (patch.goalTokens !== undefined) row.goal_tokens = patch.goalTokens;
   if (patch.deadline !== undefined) row.deadline = patch.deadline;
   const { error } = await supabase.from("request_pots").update(row).eq("request_id", requestId);
   if (error) throw error;
@@ -79,11 +77,11 @@ export async function deletePot(requestId: string): Promise<void> {
 }
 
 /** Add or change my pledge while the pot is open. Signed-in people only. */
-export async function savePledge(userId: string, requestId: string, amount: number, memory?: string | null): Promise<void> {
-  if (!(amount > 0)) throw new Error("Enter an amount above zero.");
+export async function savePledge(userId: string, requestId: string, tokens: number, memory?: string | null): Promise<void> {
+  if (!Number.isInteger(tokens) || tokens < 1) throw new Error("Enter a whole number of song tokens, 1 or more.");
   const { error } = await supabase
     .from("pledges")
-    .upsert({ request_id: requestId, user_id: userId, amount, memory: memory?.trim() || null }, { onConflict: "request_id,user_id" });
+    .upsert({ request_id: requestId, user_id: userId, tokens, memory: memory?.trim() || null }, { onConflict: "request_id,user_id" });
   if (error) throw error;
 }
 
