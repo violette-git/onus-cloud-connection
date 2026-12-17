@@ -3,6 +3,7 @@ import { RefreshCw, WifiOff, AlertTriangle } from "lucide-react";
 import { friendlyError, isNetworkError } from "../lib/errors";
 import { Link } from "react-router-dom";
 import { Button, cx } from "./ui";
+import { SignalBars } from "./OnAir";
 
 /** A tear-off tab on a Dead Air flyer: a real link or button. */
 export type FlyerTab = { label: string; icon?: ReactNode } & ({ to: string; onClick?: never } | { onClick: () => void; to?: never });
@@ -127,7 +128,12 @@ export function SkeletonCards({ count = 3, className }: { count?: number; classN
 export function PageLoading() {
   return (
     <div className="container-onus py-16" aria-busy="true">
-      <div className="skeleton h-8 w-1/2 max-w-sm" />
+      <p role="status" className="label flex items-center gap-3 text-accent-text">
+        <SignalBars className="text-accent-text" />
+        <span>Tuning in</span>
+        <span className="sr-only">: loading this page</span>
+      </p>
+      <div className="skeleton mt-6 h-10 w-1/2 max-w-sm" />
       <div className="skeleton mt-4 h-4 w-2/3 max-w-lg" />
       <div className="skeleton mt-10 h-48 w-full" />
     </div>

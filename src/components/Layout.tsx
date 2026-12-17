@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Bell, CircleHelp, Inbox, LogOut, Menu, Plus, Settings, User, X } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
@@ -9,6 +9,7 @@ import { Avatar } from "./Avatar";
 import { LogoLockup } from "./Logo";
 import { OnAirStrip } from "./OnAir";
 import { ButtonLink, cx } from "./ui";
+import { PageLoading } from "./States";
 
 interface NavItem {
   to: string;
@@ -457,7 +458,9 @@ export function Layout() {
       </a>
       <Navbar />
       <main id="main" className="flex-1">
-        <Outlet />
+        <Suspense fallback={<PageLoading />}>
+          <Outlet />
+        </Suspense>
       </main>
       <Footer />
     </div>

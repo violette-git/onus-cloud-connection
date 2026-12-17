@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { Route, Routes } from "react-router-dom";
 import { Layout } from "./components/Layout";
 import { RequireAuth } from "./components/RequireAuth";
@@ -65,12 +65,36 @@ function IndexRoute() {
   return user ? <Home /> : <Landing />;
 }
 
+/** After the first page settles, fetch the main menu pages in the background so the first tap opens at once. */
+const WARM = [
+  () => import("./pages/Explore"),
+  () => import("./pages/RequestsBoard"),
+  () => import("./pages/CollabsBoard"),
+  () => import("./pages/Make"),
+  () => import("./pages/Forum"),
+  () => import("./pages/Play"),
+  () => import("./pages/Help"),
+  () => import("./pages/Auth"),
+];
+function useWarmMainPages() {
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    if (conn?.saveData) return;
+    const run = () => WARM.forEach((load) => load().catch(() => undefined));
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+    if (w.requestIdleCallback) w.requestIdleCallback(run, { timeout: 4000 });
+    else window.setTimeout(run, 2500);
+  }, []);
+}
+
 function Fallback() {
   return <PageLoading />;
 }
 
 export function App() {
   useDocumentTitle();
+  useWarmMainPages();
   return (
     <Suspense fallback={<Fallback />}>
       <Routes>
