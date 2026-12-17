@@ -1,0 +1,179 @@
+/**
+ * ONUS Pages advanced-mode worker (_worker.js): link previews.
+ *
+ * _routes.json sends only /songs/*, /u/*, /requests/*, /collabs/* and /og/* here; every other
+ * path is served as a static asset without running this code.
+ *
+ * - Page routes: serve index.html with the item's og: and twitter: tags in the head.
+ * - /og/<kind>/<key>.png: a 1200 x 630 card drawn from the item's public row, cached at the edge.
+ * - Anything unknown, private, missing or failing falls back to the default card, never an error page.
+ */
+import { renderCard } from "./card";
+import type { Item, Target } from "./meta";
+import { DEFAULT_IMAGE_PATH, KIND_LABEL, defaultMeta, injectMeta, itemMeta, matchImage, matchPage, restPath, toItem } from "./meta";
+import { deflateWithStream } from "./raster";
+
+declare const __SUPABASE_URL__: string;
+declare const __SUPABASE_KEY__: string;
+
+interface Env {
+  ASSETS: { fetch(input: Request | string, init?: RequestInit): Promise<Response> };
+}
+interface ExecutionContext {
+  waitUntil(p: Promise<unknown>): void;
+}
+interface EdgeCache {
+  match(req: Request | string): Promise<Response | undefined>;
+  put(req: Request | string, res: Response): Promise<void>;
+}
+
+/** Row lookups are cached for 5 minutes; card images for a day (their URL carries a version). */
+const DATA_TTL = 300;
+const IMAGE_TTL = 86400;
+/** Draw a page's card in the background when the page is served (see warmCard). */
+const WARM_ON_PAGE = true;
+/** Kill switch: false points every page at /og-default.png and never renders cards (for CPU limit trouble). */
+const PER_ITEM_IMAGES = true;
+
+function edgeCache(): EdgeCache | null {
+  const c = (globalThis as unknown as { caches?: { default?: EdgeCache } }).caches;
+  return c?.default ?? null;
+}
+
+async function lookup(t: Target, origin: string, ctx: ExecutionContext): Promise<Item | null> {
+  const cache = edgeCache();
+  const key = `${origin}/__og-data/v1/${t.kind}/${encodeURIComponent(t.key)}`;
+  try {
+    const hit = await cache?.match(key);
+    if (hit) return toItem(t, await hit.json());
+  } catch {
+    /* A cache miss or a bad entry just means asking Supabase. */
+  }
+  let rows: unknown = null;
+  try {
+    const res = await fetch(`${__SUPABASE_URL__}/rest/v1/${restPath(t)}`, {
+      headers: { apikey: __SUPABASE_KEY__, accept: "application/json" },
+      signal: AbortSignal.timeout(2500),
+    });
+    if (!res.ok) return null;
+    rows = await res.json();
+  } catch {
+    return null;
+  }
+  if (cache) {
+    const body = JSON.stringify(rows);
+    ctx.waitUntil(
+      cache
+        .put(key, new Response(body, { headers: { "content-type": "application/json", "cache-control": `public, max-age=${DATA_TTL}` } }))
+        .catch(() => undefined),
+    );
+  }
+  return toItem(t, rows);
+}
+
+async function page(request: Request, env: Env, ctx: ExecutionContext, t: Target): Promise<Response> {
+  const url = new URL(request.url);
+  const shell = await env.ASSETS.fetch(new URL("/", url).toString());
+  const type = shell.headers.get("content-type") ?? "";
+  if (!shell.ok || !type.includes("text/html")) return env.ASSETS.fetch(request);
+  const [html, item] = await Promise.all([shell.text(), lookup(t, url.origin, ctx)]);
+  let meta = item ? itemMeta(item, url.origin) : defaultMeta(url.origin);
+  if (item && !PER_ITEM_IMAGES) {
+    const plain = defaultMeta(url.origin);
+    meta = { ...meta, image: plain.image, imageAlt: plain.imageAlt };
+  }
+  const headers = new Headers(shell.headers);
+  headers.delete("content-length");
+  headers.delete("etag");
+  headers.set("cache-control", "public, max-age=0, must-revalidate");
+  headers.set("x-onus-preview", item ? "item" : "default");
+  if (item && WARM_ON_PAGE && PER_ITEM_IMAGES) ctx.waitUntil(warmCard(item, url.origin, url.host, ctx));
+  return new Response(request.method === "HEAD" ? null : injectMeta(html, meta), { status: 200, headers });
+}
+
+async function defaultImage(request: Request, env: Env): Promise<Response> {
+  const res = await env.ASSETS.fetch(new URL(DEFAULT_IMAGE_PATH, request.url).toString());
+  const headers = new Headers(res.headers);
+  headers.set("cache-control", "public, max-age=300");
+  return new Response(request.method === "HEAD" ? null : res.body, { status: res.ok ? 200 : res.status, headers });
+}
+
+/** Draws the card for an item and stores it in the edge cache under `key`. */
+async function renderAndCache(item: Item, key: string, host: string, ctx: ExecutionContext): Promise<Response> {
+  const png = await renderCard(
+    { kind: KIND_LABEL[item.kind], title: item.title, seed: item.id, plateTitle: item.kind === "song" ? item.title : undefined, handle: item.handle, tags: item.tags, footer: host },
+    deflateWithStream,
+  );
+  const res = new Response(png as BodyInit, {
+    headers: {
+      "content-type": "image/png",
+      "cache-control": `public, max-age=${IMAGE_TTL}`,
+      "x-content-type-options": "nosniff",
+    },
+  });
+  const cache = edgeCache();
+  if (cache) ctx.waitUntil(cache.put(key, res.clone()).catch(() => undefined));
+  return res;
+}
+
+/**
+ * After a page is answered, draw its card in the background if this edge has not got it yet.
+ * Link crawlers fetch the page first and the image a moment later, so the image is usually
+ * waiting in the cache by then and its request costs almost no CPU.
+ */
+async function warmCard(item: Item, origin: string, host: string, ctx: ExecutionContext): Promise<void> {
+  const cache = edgeCache();
+  if (!cache) return;
+  const key = itemMeta(item, origin).image;
+  try {
+    if (await cache.match(key)) return;
+    await renderAndCache(item, key, host, ctx);
+  } catch {
+    /* The image request will try again. */
+  }
+}
+
+async function image(request: Request, env: Env, ctx: ExecutionContext, t: Target): Promise<Response> {
+  if (!PER_ITEM_IMAGES) return defaultImage(request, env);
+  const url = new URL(request.url);
+  const v = url.searchParams.get("v");
+  const key = `${url.origin}${url.pathname}${v && /^[0-9a-z]{1,12}$/.test(v) ? `?v=${v}` : ""}`;
+  const cache = edgeCache();
+  try {
+    const hit = await cache?.match(key);
+    if (hit) return request.method === "HEAD" ? new Response(null, { headers: hit.headers }) : hit;
+  } catch {
+    /* Render below. */
+  }
+  const item = await lookup(t, url.origin, ctx);
+  if (!item) return defaultImage(request, env);
+  let res: Response;
+  try {
+    res = await renderAndCache(item, key, url.host, ctx);
+  } catch {
+    return defaultImage(request, env);
+  }
+  return request.method === "HEAD" ? new Response(null, { headers: res.headers }) : res;
+}
+
+export default {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+    if (request.method !== "GET" && request.method !== "HEAD") return env.ASSETS.fetch(request);
+    const { pathname } = new URL(request.url);
+    try {
+      const img = matchImage(pathname);
+      if (img) return await image(request, env, ctx, img);
+      const pg = matchPage(pathname);
+      if (pg) return await page(request, env, ctx, pg);
+    } catch {
+      /* Fall through to the plain static site. */
+    }
+    const res = await env.ASSETS.fetch(request);
+    // Deeper app routes under a preview prefix (like /songs/<id>/family) are client routes.
+    // The asset server normally falls back to index.html; make sure they never 404 here.
+    if (res.status === 404 && /^\/(songs|u|requests|collabs)\//.test(pathname)) {
+      return env.ASSETS.fetch(new URL("/", request.url).toString());
+    }
+    return res;
+  },
+};

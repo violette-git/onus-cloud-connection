@@ -91,9 +91,18 @@ Renders every route through Vite's SSR loader in three passes: signed in with th
 ## Deploy to Cloudflare Pages
 
 1. Create a Pages project connected to this repo (or upload `dist/` with Wrangler).
-2. Build command: `npm run build`. Output directory: `dist`. Node 20 or newer.
+2. Build command: `npm run build:pages` (or `npm run build` for the static site alone). Output directory: `dist`. Node 20 or newer.
 3. `public/_redirects` contains `/* /index.html 200` so client-side routes like `/requests/<id>` load on refresh.
 4. In Supabase Auth settings, set the Site URL to the Pages domain and add `https://<your-domain>/**` to the redirect allow list, so confirmation, magic link and password reset emails return to the app.
+
+### Link previews
+
+Shared links to songs, profiles, requests and collabs show their own card (title, description and a 1200 x 630 Pirate Signal image) on Instagram, X, iMessage, Discord, Slack and the rest. Every other page shows the site card, `public/og-default.png`.
+
+- `npm run build:pages` builds the site, then `scripts/build-worker.mjs` adds `dist/_worker.js` (a Pages advanced-mode worker, one file, no WASM) and `dist/_routes.json` (only `/songs/*`, `/u/*`, `/requests/*`, `/collabs/*` and `/og/*` run it).
+- The worker reads the public row with the publishable key (RLS decides what it can see), rewrites the `<!--og:start-->` block in `index.html`, and draws `/og/<kind>/<id>.png` with its own small rasterizer (`src/og/`). Missing, hidden or failing items get the site card.
+- `_worker.js` and `_routes.json` are not static assets: a direct upload sends them as their own form parts. See DEPLOY-NOTES in `design/link-previews.md` in the project files.
+- `npm run test:og` tests the head rewriting, escaping and the worker end to end, and writes sample cards. `npm run og:default` redraws the site card. `python3 -I scripts/og-fonts.py` regenerates the glyph outlines in `src/og/fonts.gen.ts` (needs `fonttools` and `brotli`).
 
 ## Supabase schema summary
 
