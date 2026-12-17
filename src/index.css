@@ -1,0 +1,137 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    @apply min-h-screen bg-ink-950 font-sans text-[15px] leading-relaxed text-fg;
+    background-image:
+      radial-gradient(900px 420px at 85% -120px, hsl(262 83% 62% / 0.10), transparent 70%),
+      radial-gradient(700px 360px at -10% -80px, hsl(262 40% 40% / 0.08), transparent 70%);
+    background-repeat: no-repeat;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display tracking-tight text-fg;
+  }
+
+  ::selection {
+    background: hsl(262 83% 62% / 0.45);
+    color: #fff;
+  }
+
+  :focus-visible {
+    outline: 2px solid hsl(262 90% 70%);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  a {
+    @apply transition-colors;
+  }
+
+  input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(0.8);
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  /* Layout container: side padding is never zeroed. Only padding-block may change. */
+  .container-onus {
+    width: 100%;
+    max-width: 1120px;
+    margin-inline: auto;
+    padding-inline: 24px;
+  }
+
+  .card {
+    @apply rounded-card border border-ink-600 bg-ink-850;
+  }
+
+  .card-hover {
+    @apply transition duration-200 ease-out hover:-translate-y-0.5 hover:border-ink-500 hover:shadow-lift;
+  }
+
+  .eyebrow {
+    @apply font-display text-xs font-semibold uppercase tracking-[0.18em] text-accent-text;
+  }
+
+  .link {
+    @apply text-accent-text underline-offset-4 hover:underline;
+  }
+
+  .field-label {
+    @apply mb-1.5 block text-sm font-medium text-fg-soft;
+  }
+
+  .field-hint {
+    @apply mt-1.5 text-xs text-fg-subtle;
+  }
+
+  .field-error {
+    @apply mt-1.5 text-xs text-danger;
+  }
+
+  .input {
+    @apply block w-full rounded-lg border border-ink-600 bg-ink-900 px-3.5 py-2.5 text-[15px] text-fg placeholder:text-fg-subtle transition-colors;
+    @apply hover:border-ink-500 focus:border-accent-ring focus:outline-none focus:ring-2 focus:ring-accent/40;
+  }
+
+  .input[aria-invalid="true"] {
+    @apply border-danger/70;
+  }
+
+  /* Wordmark with a slanted violet shadow behind the text */
+  .wordmark {
+    position: relative;
+    display: inline-block;
+    isolation: isolate;
+    font-family: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+    font-weight: 700;
+    letter-spacing: 0.32em;
+    margin-right: -0.32em; /* trailing tracking would push the word off center */
+    line-height: 1;
+    color: #f2f1f5;
+  }
+
+  .wordmark::after {
+    content: attr(data-text);
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    color: hsl(262 83% 62% / 0.6);
+    transform: translate(0.14em, 0.16em) skewX(-14deg);
+    transform-origin: bottom left;
+    pointer-events: none;
+  }
+
+  .skeleton {
+    background: linear-gradient(90deg, #18171f 0px, #211f29 120px, #18171f 240px);
+    background-size: 800px 100%;
+    @apply animate-shimmer rounded-md;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
