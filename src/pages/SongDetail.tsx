@@ -24,6 +24,7 @@ import { SunoMedia } from "../components/SunoEmbed";
 import { useToast } from "../components/Toast";
 import { Button, ButtonLink } from "../components/ui";
 import { Breadcrumbs } from "../components/Breadcrumbs";
+import { HappyAccidents } from "../components/ideasC/HappyAccidents";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -176,6 +177,8 @@ export default function SongDetail() {
               <p className="whitespace-pre-line break-words text-[15px] leading-relaxed text-fg-soft">{song.description}</p>
             </section>
           )}
+
+          <HappyAccidents songId={song.id} ownerId={song.owner_id} />
 
           <Comments target={{ kind: "song", id: song.id, ownerId: song.owner_id }} />
         </div>
