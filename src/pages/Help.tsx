@@ -19,7 +19,7 @@ const WORDS: Array<[string, ReactNode]> = [
   ["Brief", "The part of a request that describes the song you want, in your own words."],
   ["Song tokens", "What people put toward making a song on Suno. ONUS only records how many; the tokens themselves stay on Suno."],
   ["Token budget", "How many song tokens the requester plans to put toward the song. Leave it empty for an open budget."],
-  ["Pitch", "An offer to make the song in a request: a short note, a price in song tokens and, if you like, a sample of your work."],
+  ["Pitch", "An offer to make the song in a request: a short note, the song tokens the creator asks for and, if you like, a sample of your work."],
   ["Accept a pitch", "The requester picks one creator. The request then moves to In progress and stops taking pitches."],
   ["Deliver", "The creator shares the finished song by pasting its Suno link on the request."],
   ["Approve", "The requester says the delivered song is right. The request is then Completed."],
@@ -53,7 +53,7 @@ const WORDS: Array<[string, ReactNode]> = [
   ["Sealed song", <>A song given as a gift on a private page that only its link opens. Seal a song you made from the song page, a delivered request or <Link to="/seals" className="link">Sealed songs</Link>. Anyone who has the link can open it, so send it only to the person it is for.</>],
   ["Unlock date", "The day a sealed song opens. Before then the page only shows the date and a countdown. Keep the song unlisted on Suno until that day."],
   ["Unwrap", "Opening a sealed song in three steps, one button each: the title and a message, then one line from the song, then the song itself. Show everything now skips the steps."],
-  ["Chip-In", "A song request that a group puts song tokens toward, together. The requester turns it on and sets a goal. Everyone who pledges is credited as Made with on the finished song. No money moves on ONUS."],
+  ["Chip-In", "A song request that a group puts song tokens toward, together. The requester turns it on and sets a goal. Everyone who pledges is credited as Made with on the finished song."],
   ["Pledge", "A promise of song tokens toward a Chip-In song. ONUS only writes down how many; the tokens themselves stay on Suno. You can change or take back a pledge while Chip-In is open."],
   ["Memory", "One memory or line you add with a pledge. Only the requester and the creator see it, and the creator may use it in the song."],
 ];
@@ -106,7 +106,7 @@ export default function HelpPage() {
                 </Link>
               </li>
               <li>
-                <strong className="text-fg">Read the pitches.</strong> Creators send pitches: offers with a short note, a price in song tokens and often a sample. You get a
+                <strong className="text-fg">Read the pitches.</strong> Creators send pitches: offers with a short note, the song tokens they ask for and often a sample. You get a
                 notification for each one.
               </li>
               <li>
@@ -129,7 +129,7 @@ export default function HelpPage() {
                 </Link>{" "}
                 and open one you like.
               </li>
-              <li>Send a pitch: a short note on how you would make it, your price in song tokens, and a Suno link to similar work if you have one.</li>
+              <li>Send a pitch: a short note on how you would make it, the song tokens you ask for, and a Suno song link to similar work if you have one.</li>
               <li>If the requester accepts your pitch, make the song on Suno.</li>
               <li>Paste the song's Suno link in the Deliver form on the request. You can send a new version if they ask for changes.</li>
             </ol>

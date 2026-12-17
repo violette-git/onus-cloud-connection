@@ -167,7 +167,7 @@ export default function SongDetail() {
                   <Pencil className="h-4 w-4" aria-hidden /> Edit
                 </Button>
                 <ButtonLink to={`/seals/new?song=${song.id}`} variant="secondary" size="sm">
-                  <Gift className="h-4 w-4" aria-hidden /> Seal as a gift
+                  <Gift className="h-4 w-4" aria-hidden /> Seal this song
                 </ButtonLink>
                 <Button variant="ghost" size="sm" className="text-danger hover:bg-danger/10 hover:text-danger" onClick={() => setDeleting(true)}>
                   <Trash2 className="h-4 w-4" aria-hidden /> Remove

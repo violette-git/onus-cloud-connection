@@ -83,7 +83,7 @@ function PitchItem({ pitch, actions }: { pitch: Pitch; actions?: ReactNode }) {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-sm font-semibold text-fg">{formatTokens(pitch.price_tokens, "Price open")}</span>
+          <span className="text-sm font-semibold text-fg">{formatTokens(pitch.price_tokens, "Song tokens open")}</span>
           <Badge tone={PITCH_TONE[pitch.status]}>{PITCH_LABEL[pitch.status]}</Badge>
         </div>
       </div>
@@ -151,7 +151,7 @@ function PitchForm({ requestId, userId, onDone }: { requestId: string; userId: s
   return (
     <form onSubmit={submit} noValidate className="space-y-5">
       <p className="text-sm text-fg-muted">
-        A pitch is your offer to make this song: a short note, your price in song tokens and a sample. The requester reads every pitch and picks one creator.
+        A pitch is your offer to make this song: a short note, the song tokens you ask for and a sample. The requester reads every pitch and picks one creator.
       </p>
       <DraftNote draft={draft} />
       <TextArea
@@ -165,7 +165,7 @@ function PitchForm({ requestId, userId, onDone }: { requestId: string; userId: s
         error={errors.message}
       />
       <TextField
-        label="Your price in song tokens"
+        label="Song tokens you ask for"
         optional
         inputMode="numeric"
         value={price}
@@ -464,7 +464,7 @@ export default function RequestDetail() {
     if (!user) {
       side = (
         <Panel title="Want to make this song?">
-          <p className="text-sm text-fg-muted">Sign in to send a pitch with your price in song tokens and a sample of your work.</p>
+          <p className="text-sm text-fg-muted">Sign in to send a pitch with the song tokens you ask for and a sample of your work.</p>
           <ButtonLink to={`/auth?next=${encodeURIComponent(location.pathname)}`} className="mt-5 w-full">
             Sign in to pitch
           </ButtonLink>

@@ -2,7 +2,7 @@
 import { useState, type FormEvent } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { HandCoins, Heart, Pencil, Users, XCircle } from "lucide-react";
+import { HandHeart, Heart, Pencil, Users, XCircle } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { useDraft } from "../hooks/useDraft";
 import { supabase } from "../lib/supabase";
@@ -78,7 +78,7 @@ export function PotBar({ pot, className }: { pot: PotProgress; className?: strin
 /* ---------- requester: turn on or edit ---------- */
 
 function PotForm({ requestId, pot, onDone, onCancel }: { requestId: string; pot: PotProgress | null; onDone: (msg: string) => void; onCancel: () => void }) {
-  const [v, setV, draft] = useDraft(pot ? null : `chip-in:${requestId}`, { goal: tokensInput(pot?.goal_tokens), deadline: toDateInput(pot?.deadline ?? null) });
+  const [v, setV, draft] = useDraft(pot ? `chip-in-edit:${requestId}` : `chip-in:${requestId}`, { goal: tokensInput(pot?.goal_tokens), deadline: toDateInput(pot?.deadline ?? null) });
   const [errors, setErrors] = useState<{ goal?: string; deadline?: string }>({});
   const [serverError, setServerError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -116,7 +116,7 @@ function PotForm({ requestId, pot, onDone, onCancel }: { requestId: string; pot:
 
   return (
     <form onSubmit={submit} noValidate className="space-y-5">
-      {!pot && <DraftNote draft={draft} />}
+      <DraftNote draft={draft} />
       <TextField
         label="Goal in song tokens"
         inputMode="numeric"
@@ -151,7 +151,7 @@ function PotForm({ requestId, pot, onDone, onCancel }: { requestId: string; pot:
 /* ---------- anyone signed in: pledge ---------- */
 
 function PledgeForm({ requestId, userId, mine, onDone, onCancel }: { requestId: string; userId: string; mine: Pledge | null; onDone: (msg: string) => void; onCancel?: () => void }) {
-  const [v, setV, draft] = useDraft(mine ? null : `pledge:${requestId}`, { tokens: tokensInput(mine?.tokens), memory: mine?.memory ?? "" });
+  const [v, setV, draft] = useDraft(mine ? `pledge-edit:${requestId}` : `pledge:${requestId}`, { tokens: tokensInput(mine?.tokens), memory: mine?.memory ?? "" });
   const [errors, setErrors] = useState<{ tokens?: string; memory?: string }>({});
   const [serverError, setServerError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -185,7 +185,7 @@ function PledgeForm({ requestId, userId, mine, onDone, onCancel }: { requestId: 
   return (
     <form onSubmit={submit} noValidate className="space-y-5">
       <p className="rounded-card border border-ink-600 bg-ink-900 px-4 py-3 text-sm text-fg-soft">{PLEDGE_NOTE}</p>
-      {!mine && <DraftNote draft={draft} />}
+      <DraftNote draft={draft} />
       <TextField
         label="Song tokens you pledge"
         inputMode="numeric"
@@ -210,7 +210,7 @@ function PledgeForm({ requestId, userId, mine, onDone, onCancel }: { requestId: 
       <FormError message={serverError} />
       <div className="flex flex-wrap gap-2">
         <Button type="submit" loading={busy}>
-          <HandCoins className="h-4 w-4" aria-hidden /> {mine ? "Save my pledge" : "Pledge song tokens"}
+          <HandHeart className="h-4 w-4" aria-hidden /> {mine ? "Save my pledge" : "Pledge song tokens"}
         </Button>
         {onCancel && (
           <Button variant="ghost" onClick={onCancel}>
@@ -405,7 +405,7 @@ export function ChipInSection({ request }: { request: SongRequest }) {
         <p className="mt-2 text-sm text-fg-muted">
           Turn on Chip-In to let friends pledge song tokens toward this song and add a memory or line for it. The creator gets the memories, and everyone who pledged is credited when the song is delivered.
         </p>
-        <p className="mt-2 text-sm text-fg-muted">ONUS only writes down how many song tokens people pledge. No money moves here.</p>
+        <p className="mt-2 text-sm text-fg-muted">ONUS only writes down how many song tokens people pledge. The tokens themselves stay on Suno.</p>
         <div className="mt-5">
           {mode === "pot" ? (
             <PotForm requestId={request.id} pot={null} onDone={(m) => void refresh(m)} onCancel={() => setMode("view")} />
@@ -467,7 +467,7 @@ export function ChipInSection({ request }: { request: SongRequest }) {
                 <Pencil className="h-4 w-4" aria-hidden /> Change my pledge
               </Button>
               <Button variant="ghost" size="sm" onClick={() => setConfirm("withdraw")}>
-                Take my pledge back
+                Take back my pledge
               </Button>
             </div>
           )}
@@ -516,7 +516,8 @@ export function ChipInSection({ request }: { request: SongRequest }) {
               ? "Nobody has pledged yet, so nothing is lost. You can turn it on again later."
               : "Your song tokens and memory come off this request. You can pledge again while Chip-In is open."
         }
-        confirmLabel={confirm === "close" ? "Close Chip-In" : confirm === "remove" ? "Turn it off" : "Take it back"}
+        confirmLabel={confirm === "close" ? "Close Chip-In" : confirm === "remove" ? "Turn off Chip-In" : "Take back my pledge"}
+        cancelLabel={confirm === "close" ? "No, keep it open" : confirm === "withdraw" ? "No, keep my pledge" : undefined}
         danger
         loading={act.isPending}
         error={confirmError}

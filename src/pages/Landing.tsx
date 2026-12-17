@@ -51,7 +51,7 @@ const STEPS = [
   {
     icon: MessageSquareQuote,
     title: "Pick a creator",
-    body: "Suno creators send you a short pitch with their price in song tokens and a sample of their work. You choose the one that fits.",
+    body: "Suno creators send you a short pitch with how many song tokens they ask for and a sample of their work. You choose the one that fits.",
   },
   {
     icon: CheckCircle2,
