@@ -75,7 +75,7 @@ export default function Vault() {
                   {a.creator_verdict && <Badge>{a.creator_verdict === "on_purpose" ? "Creator says: on purpose" : "Creator says: pure accident"}</Badge>}
                 </div>
                 <h3 className="mt-3 break-words text-base font-semibold">
-                  <Link to={`/songs/${a.song_id}#accident-${a.id}`} className="hover:underline">
+                  <Link to={`/songs/${a.song_id}#accident-${a.id}`} className="underline decoration-fg-subtle/40 underline-offset-4 hover:decoration-fg">
                     {a.song_title}
                   </Link>
                 </h3>
@@ -83,7 +83,7 @@ export default function Vault() {
                   at <span className="font-mono tabular-nums text-fg-soft">{formatSeconds(a.at_seconds)}</span>
                 </p>
                 {a.note && <p className="mt-3 line-clamp-3 break-words text-sm text-fg-soft">{a.note}</p>}
-                {a.creator_prompt_note && <p className="mt-2 line-clamp-2 text-sm text-fg-muted">Prompt behind it: {a.creator_prompt_note}</p>}
+                {a.creator_prompt_note && <p className="mt-2 line-clamp-2 text-sm text-fg-muted">The prompt behind it: {a.creator_prompt_note}</p>}
                 <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-4">
                   <MeTooButton
                     accidentId={a.id}

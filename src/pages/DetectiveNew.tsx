@@ -1,11 +1,11 @@
 import { useId, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
-import { Lock } from "lucide-react";
+import { AlertCircle, Lock } from "lucide-react";
 import { useDraft } from "../hooks/useDraft";
 import { useMySongs } from "../hooks/useSocial";
 import { createCase, detectiveKeys } from "../lib/features/detective";
-import { SUNO_SONG_URL } from "../lib/features/shared";
+import { SUNO_SONG_LINK_ERROR, SUNO_SONG_LINK_HINT, SUNO_SONG_URL } from "../lib/features/shared";
 import { friendlyError } from "../lib/errors";
 import { PageHeader } from "../components/Cards";
 import { ChipInput } from "../components/ChipInput";
@@ -42,10 +42,10 @@ export default function DetectiveNew() {
     const formEl = e.currentTarget;
     const next: Errors = {};
     if (v.title.trim().length < L.title.min) next.title = "Write a title of at least 3 characters.";
-    if (v.source === "mine" && !v.songId) next.songId = "Pick one of your songs, or choose Paste a Suno link.";
+    if (v.source === "mine" && !v.songId) next.songId = "Pick one of your songs, or choose Paste a Suno song link.";
     if (v.source === "link") {
       if (!v.url.trim()) next.url = "Paste the Suno song link.";
-      else if (!SUNO_SONG_URL.test(v.url.trim())) next.url = "Use the full song link. It looks like https://suno.com/song/ followed by a long code.";
+      else if (!SUNO_SONG_URL.test(v.url.trim())) next.url = SUNO_SONG_LINK_ERROR;
     }
     if (v.tags.length === 0) next.tags = "Add at least one real style tag. These are what players try to guess.";
     const revealIso = localInputToIso(v.revealAt);
@@ -110,7 +110,7 @@ export default function DetectiveNew() {
                   One of my songs
                 </Chip>
                 <Chip selected={v.source === "link"} onClick={() => set("source", "link")}>
-                  Paste a Suno link
+                  Paste a Suno song link
                 </Chip>
               </div>
             </fieldset>
@@ -141,7 +141,7 @@ export default function DetectiveNew() {
                 </select>
                 <p id={`${selectId}-hint`} className="field-hint">
                   {songs.isError ? (
-                    "Your songs could not be loaded. Choose Paste a Suno link instead."
+                    "Your songs could not be loaded. Choose Paste a Suno song link instead."
                   ) : mySongs.length === 0 && !songs.isLoading ? (
                     <>
                       You have not added any songs yet.{" "}
@@ -155,8 +155,9 @@ export default function DetectiveNew() {
                   )}
                 </p>
                 {errors.songId && (
-                  <p id={`${selectId}-error`} className="field-error" role="alert">
-                    {errors.songId}
+                  <p id={`${selectId}-error`} className="field-error flex items-start gap-1.5" role="alert">
+                    <AlertCircle className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden />
+                    <span>{errors.songId}</span>
                   </p>
                 )}
               </div>
@@ -168,6 +169,7 @@ export default function DetectiveNew() {
                 value={v.url}
                 onChange={(e) => set("url", e.target.value)}
                 placeholder="https://suno.com/song/..."
+                hint={SUNO_SONG_LINK_HINT}
                 error={errors.url}
               />
             )}

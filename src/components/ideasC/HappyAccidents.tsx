@@ -2,7 +2,7 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Sparkles, Trash2 } from "lucide-react";
+import { AlertCircle, Sparkles, Trash2 } from "lucide-react";
 import { useAuth } from "../../auth/AuthProvider";
 import { useDraft } from "../../hooks/useDraft";
 import { supabase } from "../../lib/supabase";
@@ -178,8 +178,8 @@ function AccidentRow({
           <Avatar profile={accident.marker} size="xs" /> Marked by {displayName(accident.marker)}
         </span>
         {canDelete && (
-          <button type="button" className="btn-quiet-danger ml-auto" onClick={() => setConfirm(true)}>
-            <Trash2 className="h-4 w-4" aria-hidden /> Remove
+          <button type="button" className="btn-quiet btn-quiet-danger ml-auto" onClick={() => setConfirm(true)}>
+            <Trash2 className="h-4 w-4" aria-hidden /> Remove<span className="sr-only"> the moment at {formatSeconds(accident.at_seconds)}</span>
           </button>
         )}
       </div>
@@ -199,7 +199,7 @@ function AccidentRow({
   );
 }
 
-function MarkForm({ songId, onSaved }: { songId: string; onSaved: () => void }) {
+function MarkForm({ songId, onSaved, onCancel }: { songId: string; onSaved: () => void; onCancel: () => void }) {
   const { user } = useAuth();
   const toast = useToast();
   const [v, setV, draft] = useDraft(`accident-${songId}`, { time: "", kind: "" as AccidentKind | "", note: "" });
@@ -263,8 +263,9 @@ function MarkForm({ songId, onSaved }: { songId: string; onSaved: () => void }) 
         </div>
         <p className="field-hint">{v.kind ? ACCIDENT_LABEL[v.kind].blurb : "Pick the one that fits best. Something else is fine too."}</p>
         {errors.kind && (
-          <p className="field-error" role="alert">
-            {errors.kind}
+          <p className="field-error flex items-start gap-1.5" role="alert">
+            <AlertCircle className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden />
+            <span>{errors.kind}</span>
           </p>
         )}
       </fieldset>
@@ -279,9 +280,14 @@ function MarkForm({ songId, onSaved }: { songId: string; onSaved: () => void }) 
         hint="What you heard, in a few words."
       />
       <FormError message={serverError} />
-      <Button type="submit" loading={busy}>
-        <Sparkles className="h-4 w-4" aria-hidden /> Add to the vault
-      </Button>
+      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        <Button variant="ghost" onClick={onCancel}>
+          Cancel
+        </Button>
+        <Button type="submit" loading={busy}>
+          <Sparkles className="h-4 w-4" aria-hidden /> Add to the vault
+        </Button>
+      </div>
     </form>
   );
 }
@@ -325,6 +331,7 @@ export function HappyAccidents({ songId, ownerId }: { songId: string; ownerId: s
             setOpen(false);
             refresh();
           }}
+          onCancel={() => setOpen(false)}
         />
       )}
       {list.isLoading ? (

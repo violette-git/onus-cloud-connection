@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Lock, Search, Trash2, Trophy } from "lucide-react";
+import { Check, Lock, Search, Trash2, Trophy } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { useDraft } from "../hooks/useDraft";
 import { useTitle } from "../hooks/useDocumentTitle";
@@ -45,6 +45,7 @@ function TagList({ tags, hits }: { tags: string[]; hits?: string[] }) {
     <ul className="flex flex-wrap gap-1.5">
       {tags.map((t) => (
         <li key={t} className={cx("rounded-md px-2 py-0.5 text-sm", hits && hit.has(t.toLowerCase()) ? "bg-success/15 font-medium text-success" : "bg-ink-700 text-fg-soft")}>
+          {hits && hit.has(t.toLowerCase()) && <Check className="mr-1 inline h-3.5 w-3.5 align-[-2px]" aria-hidden />}
           {t}
           {hits && hit.has(t.toLowerCase()) && <span className="sr-only"> (match)</span>}
         </li>
@@ -63,7 +64,9 @@ function GuessForm({ c }: { c: DetectiveCase }) {
   const [d, setD, draft] = useDraft(user ? `case-guess-${c.id}` : null, { touched: false, tags: [] as string[] });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [tagsError, setTagsError] = useState<string | null>(null);
   const [confirm, setConfirm] = useState(false);
+  const sectionRef = useRef<HTMLElement>(null);
   const saved = mine.data;
   const tags = d.touched ? d.tags : saved?.tags ?? [];
 
@@ -74,9 +77,11 @@ function GuessForm({ c }: { c: DetectiveCase }) {
   const save = async () => {
     if (!user) return;
     if (tags.length === 0) {
-      setError("Add at least one tag you think was used.");
+      setTagsError("Add at least one tag you think was used.");
+      window.setTimeout(() => sectionRef.current?.querySelector<HTMLElement>('[aria-invalid="true"], input')?.focus(), 0);
       return;
     }
+    setTagsError(null);
     setBusy(true);
     setError(null);
     try {
@@ -123,7 +128,7 @@ function GuessForm({ c }: { c: DetectiveCase }) {
   const changed = JSON.stringify(normalizeTags(tags)) !== JSON.stringify(normalizeTags(saved?.tags ?? []));
 
   return (
-    <section aria-labelledby="guess-h" className="card space-y-4 p-5 sm:p-6">
+    <section ref={sectionRef} aria-labelledby="guess-h" className="card space-y-4 p-5 sm:p-6">
       <div>
         <h2 id="guess-h" className="text-xl font-semibold">
           Your guess
@@ -139,6 +144,7 @@ function GuessForm({ c }: { c: DetectiveCase }) {
         max={L.tags.max}
         maxLength={L.tags.length}
         hint="Pick from the list or type your own and press Enter."
+        error={tagsError}
       />
       <FormError message={error} />
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -163,8 +169,10 @@ function GuessForm({ c }: { c: DetectiveCase }) {
         title="Take back your guess?"
         description="Your guess is removed. You can guess again until the reveal."
         confirmLabel="Take back my guess"
+        cancelLabel="No, keep my guess"
         danger
         loading={busy}
+        error={error}
       />
     </section>
   );
@@ -244,6 +252,8 @@ function CreatorPanel({ c, due }: { c: DetectiveCase; due: boolean }) {
         title={due ? "Reveal the answer?" : "Reveal early?"}
         description="Guessing stops for everyone. Everyone sees your prompt and the scores, and players get a notification. This can't be undone."
         confirmLabel="Reveal the answer"
+        cancelLabel="No, keep it hidden"
+        danger
         loading={busy}
         error={error}
       />
@@ -296,7 +306,7 @@ function Answer({ c }: { c: DetectiveCase }) {
           <h2 id="mine-h" className="text-lg font-semibold">
             Your score: {mine.score} of {mine.total_tags}
           </h2>
-          <p className="text-sm text-fg-muted">Green tags are the ones you got right.</p>
+          <p className="text-sm text-fg-muted">Tags with a check mark are the ones you got right.</p>
           <TagList tags={mine.tags} hits={mine.hits} />
         </section>
       )}
@@ -321,7 +331,7 @@ function Answer({ c }: { c: DetectiveCase }) {
                   <Avatar profile={p} size="sm" />
                   <span className="min-w-0 flex-1">
                     {p ? (
-                      <Link to={`/u/${p.handle}`} className="font-medium hover:underline">
+                      <Link to={`/u/${p.handle}`} className="font-medium underline decoration-fg-subtle/40 underline-offset-4 hover:decoration-fg">
                         {displayName(p)}
                       </Link>
                     ) : (

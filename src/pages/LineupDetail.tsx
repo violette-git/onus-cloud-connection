@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Crown, EyeOff, ListMusic, Trash2, Vote } from "lucide-react";
@@ -61,6 +61,7 @@ function Ballot({ lineup }: { lineup: Lineup }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirmWithdraw, setConfirmWithdraw] = useState(false);
+  const sectionRef = useRef<HTMLElement>(null);
 
   const saved = mine.data;
   const v = d.touched ? d : { takeId: saved?.take_id ?? "", reason: saved?.reason ?? "" };
@@ -81,6 +82,7 @@ function Ballot({ lineup }: { lineup: Lineup }) {
     if (!user) return;
     if (!v.takeId) {
       setError("Pick one take first. Press the Pick button under the take you like best.");
+      sectionRef.current?.querySelector<HTMLElement>("button[aria-pressed]")?.focus();
       return;
     }
     setBusy(true);
@@ -126,7 +128,7 @@ function Ballot({ lineup }: { lineup: Lineup }) {
   const dirty = saved ? saved.take_id !== v.takeId || (saved.reason ?? "") !== v.reason.trim() : Boolean(v.takeId);
 
   return (
-    <section aria-labelledby="ballot-h" className="space-y-6">
+    <section ref={sectionRef} aria-labelledby="ballot-h" className="space-y-6">
       <div>
         <h2 id="ballot-h" className="text-xl font-semibold">
           Listen, then pick the keeper
@@ -204,8 +206,10 @@ function Ballot({ lineup }: { lineup: Lineup }) {
         title="Take back your vote?"
         description="Your vote and your reason are removed. You can vote again while voting is open."
         confirmLabel="Take back my vote"
+        cancelLabel="No, keep my vote"
         danger
         loading={busy}
+        error={error}
       />
     </section>
   );
@@ -228,6 +232,7 @@ function CreatorPanel({ lineup }: { lineup: Lineup }) {
   const close = async () => {
     if (mode === "pick" && !pick) {
       setError("Pick the take you want to keep.");
+      document.querySelector<HTMLInputElement>('input[name="pick"]')?.focus();
       return;
     }
     setBusy(true);
@@ -314,7 +319,7 @@ function CreatorPanel({ lineup }: { lineup: Lineup }) {
         footer={
           <>
             <Button variant="ghost" onClick={() => setClosing(false)}>
-              Not now
+              No, keep voting open
             </Button>
             <Button onClick={() => void close()} loading={busy}>
               Close and pick the keeper

@@ -5,11 +5,12 @@ import { Plus, Trash2 } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { useDraft } from "../hooks/useDraft";
 import { createLineup, lineupKeys } from "../lib/features/lineups";
-import { SUNO_SONG_URL } from "../lib/features/shared";
+import { SUNO_SONG_LINK_ERROR, SUNO_SONG_URL } from "../lib/features/shared";
 import { friendlyError } from "../lib/errors";
 import { PageHeader } from "../components/Cards";
 import { DraftNote, FormError, RequiredNote, TextArea, TextField, focusFirstInvalid } from "../components/Field";
 import { Breadcrumbs } from "../components/Breadcrumbs";
+import { useToast } from "../components/Toast";
 import { Button } from "../components/ui";
 import { IDEAS_C_LIMITS as L, isDuplicate, localInputToIso } from "../components/ideasC/common";
 
@@ -36,6 +37,7 @@ export default function LineupNew() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const qc = useQueryClient();
+  const toast = useToast();
   const [v, setV, draft] = useDraft<Form>("lineup-new", EMPTY);
   const [errors, setErrors] = useState<Errors>({});
   const [serverError, setServerError] = useState<string | null>(null);
@@ -43,7 +45,18 @@ export default function LineupNew() {
 
   const setTake = (i: number, patch: Partial<TakeDraft>) => setV((p) => ({ ...p, takes: p.takes.map((t, idx) => (idx === i ? { ...t, ...patch } : t)) }));
   const addTake = () => setV((p) => (p.takes.length >= 4 ? p : { ...p, takes: [...p.takes, { url: "", label: "" }] }));
-  const removeTake = (i: number) => setV((p) => (p.takes.length <= 2 ? p : { ...p, takes: p.takes.filter((_, idx) => idx !== i) }));
+  // Removing a take you filled in can be undone, so nothing typed is lost by a slip.
+  const removeTake = (i: number) => {
+    if (v.takes.length <= 2) return;
+    const removed = v.takes[i]!;
+    setV((p) => ({ ...p, takes: p.takes.filter((_, idx) => idx !== i) }));
+    setErrors((e) => ({ ...e, takes: undefined }));
+    if (removed.url.trim() || removed.label.trim())
+      toast.success(`Take ${i + 1} removed.`, {
+        label: "Undo",
+        onClick: () => setV((p) => (p.takes.length >= 4 ? p : { ...p, takes: [...p.takes.slice(0, i), removed, ...p.takes.slice(i)] })),
+      });
+  };
 
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -55,8 +68,8 @@ export default function LineupNew() {
     const seen = new Set<string>();
     const takeErrors = v.takes.map((t) => {
       const url = t.url.trim();
-      if (!url) return "Paste the Suno link for this take.";
-      if (!SUNO_SONG_URL.test(url)) return "Use the full song link. It looks like https://suno.com/song/ followed by a long code. Short share links do not work here.";
+      if (!url) return "Paste the Suno song link for this take.";
+      if (!SUNO_SONG_URL.test(url)) return SUNO_SONG_LINK_ERROR;
       const key = url.toLowerCase().replace("://www.", "://");
       if (seen.has(key)) return "This link is already in the lineup. Each take needs its own link.";
       seen.add(key);
