@@ -34,6 +34,7 @@ const Forum = lazy(() => import("./pages/Forum"));
 const ForumNew = lazy(() => import("./pages/ForumNew"));
 const ForumTopic = lazy(() => import("./pages/ForumTopic"));
 const Notifications = lazy(() => import("./pages/Notifications"));
+const SongFamily = lazy(() => import("./pages/SongFamily"));
 
 /** Signed out: the landing page. Signed in: the home feed. */
 function IndexRoute() {
@@ -63,6 +64,7 @@ export function App() {
             }
           />
           <Route path="songs/:id" element={<SongDetail />} />
+          <Route path="songs/:id/family" element={<SongFamily />} />
           <Route path="posts/:id" element={<PostDetail />} />
           <Route path="playlists/:id" element={<PlaylistDetail />} />
           <Route path="forum" element={<Forum />} />
