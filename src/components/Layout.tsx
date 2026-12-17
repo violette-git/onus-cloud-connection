@@ -127,7 +127,8 @@ function MobileDrawer({ open, onClose, unread, notifications }: { open: boolean;
   }, [open, onClose]);
   if (!open) return null;
 
-  const item = "flex min-h-[48px] items-center justify-between rounded px-3 py-3 font-display text-base font-semibold uppercase tracking-[0.04em] stretch-87 text-fg-soft hover:bg-ink-700 hover:text-fg simple:normal-case simple:tracking-normal simple:stretch-100";
+  const item = "flex min-h-[48px] items-center justify-between rounded px-3 py-3 font-display text-base font-semibold uppercase tracking-[0.04em] stretch-87 simple:normal-case simple:tracking-normal simple:stretch-100";
+  const itemIdle = "text-fg-soft hover:bg-ink-700 hover:text-fg";
   const itemActive = "bg-paper text-accent-fg hover:bg-paper hover:text-accent-fg";
   return (
     <div className="nav-menu-drawer fixed inset-0 z-50 xl:hidden">
@@ -153,31 +154,31 @@ function MobileDrawer({ open, onClose, unread, notifications }: { open: boolean;
         )}
         <div className="mt-4 flex flex-col gap-1">
           {(user ? NAV_SIGNED_IN : NAV_SIGNED_OUT).map((n) => (
-            <NavLink key={n.to} to={n.to} end={n.end} className={({ isActive }) => cx(item, isActive && itemActive)}>
+            <NavLink key={n.to} to={n.to} end={n.end} className={({ isActive }) => cx(item, isActive ? itemActive : itemIdle)}>
               {n.label}
             </NavLink>
           ))}
-          <NavLink to="/help" className={({ isActive }) => cx(item, isActive && itemActive)}>
+          <NavLink to="/help" className={({ isActive }) => cx(item, isActive ? itemActive : itemIdle)}>
             <span>Help</span>
             <CircleHelp className="h-5 w-5 text-fg-subtle" aria-hidden />
           </NavLink>
           {user && (
             <>
               <div className="my-2 border-t border-ink-600" />
-              <NavLink to="/notifications" className={({ isActive }) => cx(item, isActive && itemActive)}>
+              <NavLink to="/notifications" className={({ isActive }) => cx(item, isActive ? itemActive : itemIdle)}>
                 <span>Notifications</span>
                 {notifications > 0 && <span className="rounded-full bg-flare px-2 font-mono text-xs font-semibold leading-5 text-accent-fg">{notifications}</span>}
               </NavLink>
-              <NavLink to="/inbox" className={({ isActive }) => cx(item, isActive && itemActive)}>
+              <NavLink to="/inbox" className={({ isActive }) => cx(item, isActive ? itemActive : itemIdle)}>
                 <span>Inbox</span>
                 {unread > 0 && <span className="rounded-full bg-flare px-2 font-mono text-xs font-semibold leading-5 text-accent-fg">{unread}</span>}
               </NavLink>
               {profile && (
-                <NavLink to={`/u/${profile.handle}`} className={({ isActive }) => cx(item, isActive && itemActive)}>
+                <NavLink to={`/u/${profile.handle}`} className={({ isActive }) => cx(item, isActive ? itemActive : itemIdle)}>
                   Profile
                 </NavLink>
               )}
-              <NavLink to="/settings" className={({ isActive }) => cx(item, isActive && itemActive)}>
+              <NavLink to="/settings" className={({ isActive }) => cx(item, isActive ? itemActive : itemIdle)}>
                 Settings
               </NavLink>
             </>
