@@ -1,0 +1,380 @@
+import { useMemo, useState } from "react";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { useSearchParams } from "react-router-dom";
+import { Check, Hash, Music2, Plus, Sparkles, Users } from "lucide-react";
+import { useAuth } from "../auth/AuthProvider";
+import { supabase } from "../lib/supabase";
+import { PROFILE_CARD, SONG_SELECT } from "../lib/selects";
+import type { Song } from "../lib/types";
+import { GENRE_PRESETS } from "../lib/constants";
+import { friendlyError } from "../lib/errors";
+import { useDebounced } from "../hooks/useDebounced";
+import { useTrendingSongs } from "../hooks/useDiscovery";
+import { useGenreFollows, useToggleGenre } from "../hooks/useGenreFollows";
+import { useSignInRedirect } from "../hooks/useSocial";
+import { PageHeader } from "../components/Cards";
+import { ChipRow, SearchInput } from "../components/Filters";
+import { PeopleGrid, type PersonCardData } from "../components/People";
+import { SongList } from "../components/Songs";
+import { EmptyState, ErrorState } from "../components/States";
+import { Tabs } from "../components/Tabs";
+import { useToast } from "../components/Toast";
+import { Button, ButtonLink, Chip, cx } from "../components/ui";
+
+type TabKey = "trending" | "new" | "musicians" | "genres";
+const TABS: Array<{ key: TabKey; label: string }> = [
+  { key: "trending", label: "Trending songs" },
+  { key: "new", label: "New songs" },
+  { key: "musicians", label: "Musicians" },
+  { key: "genres", label: "Genres" },
+];
+const PAGE = 20;
+
+function ListSkeleton({ rows = 4 }: { rows?: number }) {
+  return (
+    <div className="space-y-3" aria-busy="true" aria-label="Loading">
+      {Array.from({ length: rows }, (_, i) => (
+        <div key={i} className="skeleton h-[68px] w-full" />
+      ))}
+    </div>
+  );
+}
+
+function NoSongs() {
+  return (
+    <EmptyState
+      icon={<Music2 className="h-5 w-5" aria-hidden />}
+      title="No songs on ONUS yet"
+      body="Musicians add their Suno songs here so people can listen, like and comment. Be the first."
+      action={
+        <ButtonLink to="/songs/new">
+          <Plus className="h-4 w-4" aria-hidden /> Add a song
+        </ButtonLink>
+      }
+    />
+  );
+}
+
+function TrendingTab() {
+  const q = useTrendingSongs(12);
+  if (q.isLoading) return <ListSkeleton />;
+  if (q.isError) return <ErrorState error={q.error} onRetry={() => q.refetch()} />;
+  const items = q.data?.items ?? [];
+  if (!items.length) return <NoSongs />;
+  return (
+    <div>
+      {q.data?.fallback && (
+        <p className="mb-4 flex items-center gap-2 text-sm text-fg-muted">
+          <Sparkles className="h-4 w-4 text-accent-text" aria-hidden /> Nothing is trending this week yet, so here are the newest songs.
+        </p>
+      )}
+      <SongList songs={items.map((t) => t.song)} ranked={!q.data?.fallback} />
+    </div>
+  );
+}
+
+function NewSongsTab() {
+  const [limit, setLimit] = useState(PAGE);
+  const q = useQuery({
+    queryKey: ["explore", "new", limit],
+    placeholderData: keepPreviousData,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("songs").select(SONG_SELECT).order("created_at", { ascending: false }).limit(limit + 1);
+      if (error) throw error;
+      return (data ?? []) as Song[];
+    },
+  });
+  if (q.isLoading) return <ListSkeleton />;
+  if (q.isError) return <ErrorState error={q.error} onRetry={() => q.refetch()} />;
+  const songs = q.data?.slice(0, limit) ?? [];
+  if (!songs.length) return <NoSongs />;
+  return (
+    <div>
+      <SongList songs={songs} />
+      {(q.data?.length ?? 0) > limit && (
+        <div className="mt-8 flex justify-center">
+          <Button variant="secondary" onClick={() => setLimit((l) => l + PAGE)} loading={q.isFetching}>
+            Load more
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Keep search text safe inside a PostgREST or() filter. */
+function cleanSearch(v: string): string {
+  return v.replace(/[^\p{L}\p{N} _.-]/gu, "").trim().slice(0, 40);
+}
+
+function MusiciansTab() {
+  const [params, setParams] = useSearchParams();
+  const genre = params.get("genre");
+  const [search, setSearch] = useState(params.get("q") ?? "");
+  const term = cleanSearch(useDebounced(search, 300));
+  const [limit, setLimit] = useState(24);
+
+  const q = useQuery({
+    queryKey: ["explore", "musicians", term, genre, limit],
+    placeholderData: keepPreviousData,
+    queryFn: async () => {
+      let req = supabase.from("profiles").select(PROFILE_CARD).order("created_at", { ascending: false }).limit(limit + 1);
+      if (term) req = req.or(`handle.ilike.*${term}*,display_name.ilike.*${term}*`);
+      if (genre) req = req.contains("genres", [genre]);
+      const { data, error } = await req;
+      if (error) throw error;
+      return (data ?? []) as PersonCardData[];
+    },
+  });
+
+  const setParam = (key: string, value: string | null) => {
+    const next = new URLSearchParams(params);
+    if (value) next.set(key, value);
+    else next.delete(key);
+    setParams(next, { replace: true });
+    setLimit(24);
+  };
+
+  const people = q.data?.slice(0, limit) ?? [];
+  const filtered = Boolean(term || genre);
+  return (
+    <div>
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <SearchInput
+            value={search}
+            onChange={(v) => {
+              setSearch(v);
+              setParam("q", v.trim() || null);
+            }}
+            placeholder="Search by name or handle"
+          />
+          <p className="text-sm text-fg-subtle">Newest members first</p>
+        </div>
+        <ChipRow label="Filter musicians by genre">
+          <Chip selected={!genre} onClick={() => setParam("genre", null)}>
+            All genres
+          </Chip>
+          {GENRE_PRESETS.slice(0, 14).map((g) => (
+            <Chip key={g} selected={genre === g} onClick={() => setParam("genre", genre === g ? null : g)}>
+              {g}
+            </Chip>
+          ))}
+        </ChipRow>
+      </div>
+      <div className="mt-6">
+        {q.isLoading ? (
+          <ListSkeleton />
+        ) : q.isError ? (
+          <ErrorState error={q.error} onRetry={() => q.refetch()} />
+        ) : people.length === 0 ? (
+          <EmptyState
+            icon={<Users className="h-5 w-5" aria-hidden />}
+            title={filtered ? "No one matches that" : "No musicians yet"}
+            body={filtered ? "Try another name or genre." : "When people join ONUS they show up here."}
+          />
+        ) : (
+          <>
+            <PeopleGrid people={people} />
+            {(q.data?.length ?? 0) > limit && (
+              <div className="mt-8 flex justify-center">
+                <Button variant="secondary" onClick={() => setLimit((l) => l + 24)} loading={q.isFetching}>
+                  Load more
+                </Button>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function GenreFollowToggle({ genre }: { genre: string }) {
+  const { user } = useAuth();
+  const toSignIn = useSignInRedirect();
+  const toast = useToast();
+  const follows = useGenreFollows();
+  const toggle = useToggleGenre();
+  const following = Boolean(follows.data?.includes(genre));
+  return (
+    <Button
+      variant={following ? "secondary" : "primary"}
+      size="sm"
+      aria-pressed={following}
+      onClick={async () => {
+        if (!user) return toSignIn();
+        const err = await toggle(genre, !following);
+        if (err) toast.error(`Could not ${following ? "unfollow" : "follow"} ${genre}. ${friendlyError(err)}`);
+      }}
+    >
+      {following ? <Check className="h-4 w-4" aria-hidden /> : <Plus className="h-4 w-4" aria-hidden />}
+      {following ? "Following genre" : "Follow genre"}
+    </Button>
+  );
+}
+
+function GenreDetail({ genre }: { genre: string }) {
+  const songs = useQuery({
+    queryKey: ["explore", "genre-songs", genre],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("songs").select(SONG_SELECT).contains("genres", [genre]).order("created_at", { ascending: false }).limit(20);
+      if (error) throw error;
+      return (data ?? []) as Song[];
+    },
+  });
+  const people = useQuery({
+    queryKey: ["explore", "genre-people", genre],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("profiles").select(PROFILE_CARD).contains("genres", [genre]).order("created_at", { ascending: false }).limit(12);
+      if (error) throw error;
+      return (data ?? []) as PersonCardData[];
+    },
+  });
+  return (
+    <div className="space-y-10">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-card border border-ink-600 bg-ink-850 px-5 py-4">
+        <div className="flex items-center gap-3">
+          <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent-soft text-accent-text">
+            <Hash className="h-5 w-5" aria-hidden />
+          </span>
+          <h2 className="text-xl font-semibold">{genre}</h2>
+        </div>
+        <GenreFollowToggle genre={genre} />
+      </div>
+      <section>
+        <h3 className="mb-4 text-lg font-semibold">Songs</h3>
+        {songs.isLoading ? (
+          <ListSkeleton rows={3} />
+        ) : songs.isError ? (
+          <ErrorState compact error={songs.error} onRetry={() => songs.refetch()} />
+        ) : (songs.data ?? []).length === 0 ? (
+          <EmptyState icon={<Music2 className="h-5 w-5" aria-hidden />} title={`No ${genre} songs yet`} />
+        ) : (
+          <SongList songs={songs.data!} />
+        )}
+      </section>
+      <section>
+        <h3 className="mb-4 text-lg font-semibold">Musicians</h3>
+        {people.isLoading ? (
+          <ListSkeleton rows={2} />
+        ) : people.isError ? (
+          <ErrorState compact error={people.error} onRetry={() => people.refetch()} />
+        ) : (people.data ?? []).length === 0 ? (
+          <EmptyState icon={<Users className="h-5 w-5" aria-hidden />} title={`No one lists ${genre} yet`} />
+        ) : (
+          <PeopleGrid people={people.data!} />
+        )}
+      </section>
+    </div>
+  );
+}
+
+function GenresTab() {
+  const [params, setParams] = useSearchParams();
+  const selected = params.get("genre");
+  const follows = useGenreFollows();
+  const q = useQuery({
+    queryKey: ["explore", "genres"],
+    queryFn: async () => {
+      const [songs, profiles] = await Promise.all([
+        supabase.from("songs").select("genres").order("created_at", { ascending: false }).limit(1000),
+        supabase.from("profiles").select("genres").order("created_at", { ascending: false }).limit(1000),
+      ]);
+      if (songs.error) throw songs.error;
+      if (profiles.error) throw profiles.error;
+      const counts = new Map<string, { label: string; n: number }>();
+      for (const row of [...(songs.data ?? []), ...(profiles.data ?? [])] as Array<{ genres: string[] | null }>) {
+        for (const g of row.genres ?? []) {
+          const k = g.trim().toLowerCase();
+          if (!k) continue;
+          const cur = counts.get(k);
+          if (cur) cur.n += 1;
+          else counts.set(k, { label: g.trim(), n: 1 });
+        }
+      }
+      return [...counts.values()].sort((a, b) => b.n - a.n || a.label.localeCompare(b.label));
+    },
+  });
+  const followed = useMemo(() => new Set((follows.data ?? []).map((g) => g.toLowerCase())), [follows.data]);
+
+  const pick = (g: string | null) => {
+    const next = new URLSearchParams(params);
+    if (g) next.set("genre", g);
+    else next.delete("genre");
+    setParams(next, { replace: true });
+  };
+
+  return (
+    <div className="space-y-8">
+      {q.isLoading ? (
+        <div className="flex flex-wrap gap-2" aria-busy="true" aria-label="Loading genres">
+          {Array.from({ length: 10 }, (_, i) => (
+            <div key={i} className="skeleton h-8 w-20 rounded-full" />
+          ))}
+        </div>
+      ) : q.isError ? (
+        <ErrorState error={q.error} onRetry={() => q.refetch()} />
+      ) : (q.data ?? []).length === 0 ? (
+        <EmptyState
+          icon={<Hash className="h-5 w-5" aria-hidden />}
+          title="No genres yet"
+          body="Genres come from the songs people add and the genres on their profiles."
+          action={<ButtonLink to="/songs/new">Add a song</ButtonLink>}
+        />
+      ) : (
+        <div role="group" aria-label="Genres" className="flex flex-wrap gap-2">
+          {q.data!.map((g) => {
+            const isSelected = selected?.toLowerCase() === g.label.toLowerCase();
+            return (
+              <Chip key={g.label} selected={isSelected} onClick={() => pick(isSelected ? null : g.label)}>
+                {followed.has(g.label.toLowerCase()) && <Check className="h-3.5 w-3.5" aria-label="Following" />}
+                {g.label}
+                <span className={cx("text-xs tabular-nums", isSelected ? "text-accent-text" : "text-fg-subtle")}>{g.n}</span>
+              </Chip>
+            );
+          })}
+        </div>
+      )}
+      {selected ? (
+        <GenreDetail genre={selected} />
+      ) : (
+        (q.data ?? []).length > 0 && <p className="text-sm text-fg-muted">Pick a genre to see its songs and musicians, and follow the ones you love.</p>
+      )}
+    </div>
+  );
+}
+
+export default function Explore() {
+  const [params, setParams] = useSearchParams();
+  const raw = params.get("tab");
+  const tab: TabKey = TABS.some((t) => t.key === raw) ? (raw as TabKey) : "trending";
+  return (
+    <div className="container-onus py-12 sm:py-16">
+      <PageHeader
+        eyebrow="Explore"
+        title="Songs and musicians on ONUS"
+        description="Listen to what people are making with Suno, find musicians to follow and dig into genres."
+        actions={
+          <ButtonLink to="/songs/new">
+            <Plus className="h-4 w-4" aria-hidden /> Add a song
+          </ButtonLink>
+        }
+      />
+      <div className="mt-10">
+        <Tabs<TabKey>
+          label="Explore sections"
+          value={tab}
+          onChange={(k) => setParams(k === "trending" ? new URLSearchParams() : new URLSearchParams({ tab: k }), { replace: true })}
+          tabs={TABS}
+        />
+        <div className="mt-6" role="tabpanel">
+          {tab === "trending" && <TrendingTab />}
+          {tab === "new" && <NewSongsTab />}
+          {tab === "musicians" && <MusiciansTab />}
+          {tab === "genres" && <GenresTab />}
+        </div>
+      </div>
+    </div>
+  );
+}
