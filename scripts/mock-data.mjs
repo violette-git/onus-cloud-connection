@@ -1,10 +1,11 @@
 // Labeled demo data for local checks only (screenshots --mock and ssr-check).
 // The app itself never ships or shows this data. Every name starts with "Demo".
 //
-// mockRest(method, url, accept) answers a Supabase REST or RPC request the way
+// mockRest(method, url, accept, user, body) answers a Supabase REST or RPC request the way
 // PostgREST would, for the small filter subset the app uses.
 
 import { ideasB } from "./mock-ideas-b.mjs";
+import { ideasGifts } from "./mock-ideas-gifts.mjs";
 
 export const SUPABASE = "https://lskrhgtxospgnjucjtdp.supabase.co";
 export const STORAGE_KEY = "sb-lskrhgtxospgnjucjtdp-auth-token";
@@ -80,6 +81,8 @@ const songs = [
   { id: uuid(702), owner_id: P2.id, n: 912, title: "Demo song: Night Bus Home", description: null, genres: ["House", "Electronic"], mins: 60 * 30 },
   { id: uuid(703), owner_id: P2.id, n: 913, title: "Demo song: Paper Boats", description: "Demo description for a gentle folk tune.", genres: ["Folk"], mins: 60 * 5 },
   { id: uuid(704), owner_id: P3.id, n: 914, title: "Demo song with a deliberately long title to test how rows truncate on phones", description: null, genres: ["Pop", "R&B"], mins: 25 },
+  // The delivered song from the Chip-In request (same Suno id as delivery 301), for the Made with credits.
+  { id: uuid(705), owner_id: P2.id, n: 902, title: "Demo song: Chip-In birthday song", description: null, genres: ["Lo-fi"], mins: 60 * 24 * 12 },
 ].map((s) => ({ id: s.id, owner_id: s.owner_id, suno_url: `https://suno.com/song/${uuid(s.n)}`, suno_song_id: uuid(s.n), title: s.title, description: s.description, genres: s.genres, created_at: iso(s.mins) }));
 const songWithOwner = (s) => (s ? { ...s, owner: mini(byId(s.owner_id)) } : null);
 
@@ -153,6 +156,8 @@ const profileStats = profiles.map((p) => ({
 
 // Family Tree, Prompt Recipes and Prompt Relay fixtures (scripts/mock-ideas-b.mjs).
 const IDEAS_B = ideasB({ uuid, iso, mini, byId, songs, ME, P2, P3 });
+// Sealed Song and Chip-In fixtures (scripts/mock-ideas-gifts.mjs). Song tokens only, no money.
+const GIFTS = ideasGifts({ uuid, iso, mini, byId, ME, P2, P3 });
 /* ---------------- ideas-c: Take Lineup, Happy Accident Vault, Prompt Detective ---------------- */
 const songUrl = (n) => `https://suno.com/song/${uuid(n)}`;
 const lineupRows = [
@@ -232,7 +237,7 @@ export const tables = {
   videos,
   forum_topics: topics.map((t) => ({ ...t, author: mini(byId(t.author_id)), song: songWithOwner(songs.find((s) => s.id === t.song_id)) })),
   forum_replies: forumReplies.map((r) => ({ ...r, author: mini(byId(r.author_id)) })),
-  notifications: [...notifications.map((n) => ({ ...n, actor: mini(byId(n.actor_id)) })), ...IDEAS_B.notifications].sort((a, b) => b.created_at.localeCompare(a.created_at)),
+  notifications: [...notifications.map((n) => ({ ...n, actor: mini(byId(n.actor_id)) })), ...IDEAS_B.notifications, ...GIFTS.notifications].sort((a, b) => b.created_at.localeCompare(a.created_at)),
   song_stats: songStats,
   post_stats: postStats,
   profile_stats: profileStats,
@@ -253,6 +258,7 @@ export const tables = {
   detective_guesses: caseGuesses,
   detective_scores: caseScores,
   /* end ideas-c tables */
+  ...GIFTS.tables,
 };
 
 const rpcs = {
@@ -261,6 +267,7 @@ const rpcs = {
     { song_id: uuid(701), recent_likes: 1 },
   ],
   ...IDEAS_B.rpcs,
+  ...GIFTS.rpcs,
   /* ideas-c: the demo ballot is always lineup 1601's takes, lettered A and B */
   lineup_ballot: () =>
     lineupTakes
@@ -327,7 +334,7 @@ const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers
  * Answer one Supabase request. Returns { status, headers, body } where body is a JSON string or null.
  * Writes succeed without changing the fixtures.
  */
-export function mockRest(method, urlString, accept = "", user = ME) {
+export function mockRest(method, urlString, accept = "", user = ME, body = null) {
   const url = new URL(urlString);
   const json = (status, data, extra = {}) => ({ status, headers: { ...CORS, "content-type": "application/json", ...extra }, body: JSON.stringify(data) });
   if (method === "OPTIONS") return { status: 204, headers: CORS, body: null };
@@ -336,7 +343,13 @@ export function mockRest(method, urlString, accept = "", user = ME) {
   if (url.pathname.startsWith("/rest/v1/rpc/")) {
     const name = url.pathname.replace("/rest/v1/rpc/", "");
     const fn = rpcs[name];
-    return json(200, fn ? fn() : null);
+    let args = {};
+    try {
+      args = body ? JSON.parse(body) : Object.fromEntries(url.searchParams);
+    } catch {
+      args = {};
+    }
+    return json(200, fn ? fn(args) : null);
   }
   const table = url.pathname.replace("/rest/v1/", "");
   const rows = applyFilters(tables[table] ?? [], url.searchParams);
@@ -431,6 +444,7 @@ export const MOCK_ROUTES = [
   ["lineup-missing", `/lineups/${missing}`, "Lineup not found"],
   ["case-missing", `/detective/${missing}`, "Case not found"],
   /* end ideas-c routes */
+  ...GIFTS.mockRoutes,
 ];
 
 /** Routes for the real-network run (Supabase unreachable here, so error and empty states). */
@@ -477,4 +491,5 @@ export const LIVE_ROUTES = [
   ["detective-new", "/detective/new"],
   ["detective-detail", `/detective/${missing}`],
   /* end ideas-c routes */
+  ...GIFTS.liveRoutes,
 ];

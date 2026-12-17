@@ -28,7 +28,8 @@ globalThis.fetch = async (input, init = {}) => {
   if (!url.includes("supabase.co")) return realFetch(input, init);
   if (mode !== "mock") throw new TypeError("fetch failed");
   const headers = new Headers(init.headers ?? (typeof input === "string" ? undefined : input.headers));
-  const res = mockRest((init.method ?? "GET").toUpperCase(), url, headers.get("accept") ?? "");
+  const body = typeof init.body === "string" ? init.body : null;
+  const res = mockRest((init.method ?? "GET").toUpperCase(), url, headers.get("accept") ?? "", ME, body);
   return new Response(res.body, { status: res.status, headers: res.headers });
 };
 

@@ -20,7 +20,7 @@ async function installMocks(context) {
   await context.addInitScript(([key, value]) => window.localStorage.setItem(key, value), [STORAGE_KEY, JSON.stringify(fakeSession())]);
   await context.route(`${SUPABASE}/**`, async (route) => {
     const req = route.request();
-    const res = mockRest(req.method(), req.url(), req.headers()["accept"] ?? "", fakeSession().user);
+    const res = mockRest(req.method(), req.url(), req.headers()["accept"] ?? "", fakeSession().user, req.postData() ?? null);
     return route.fulfill({ status: res.status, headers: res.headers, body: res.body ?? undefined });
   });
   // Stand-ins for the Suno and YouTube players in screenshots, clearly labeled.
