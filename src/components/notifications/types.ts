@@ -1,1 +1,0 @@
-export type { Notification, NotificationType, NotificationProps } from '@/types/notifications';
