@@ -25,3 +25,16 @@ export const PLAYLIST_SELECT = `*, owner:profiles!playlists_owner_id_fkey(${P})`
 export const PLAYLIST_SONG_SELECT = `playlist_id, song_id, position, song:songs!playlist_songs_song_id_fkey(*, owner:profiles!songs_owner_id_fkey(${P}))`;
 /** Columns for profile cards in lists (directory, followers, who to follow). */
 export const PROFILE_CARD = `${P}, bio, genres, open_to_requests, open_to_collabs, created_at`;
+
+/* Ideas 1-8 */
+export const SONG_LINK_SELECT = `*, creator:profiles!song_links_created_by_fkey(${P}), child:songs!song_links_child_song_id_fkey(*, owner:profiles!songs_owner_id_fkey(${P})), parent:songs!song_links_parent_song_id_fkey(*, owner:profiles!songs_owner_id_fkey(${P}))`;
+export const RECIPE_SELECT = `*, author:profiles!recipes_author_id_fkey(${P})`;
+export const RECIPE_SONG_SELECT = `*, song:songs!recipe_songs_song_id_fkey(*, owner:profiles!songs_owner_id_fkey(${P}))`;
+export const LINEUP_SELECT = `*, creator:profiles!lineups_creator_id_fkey(${P_SUNO})`;
+export const LINEUP_VOTE_SELECT = `*, voter:profiles!lineup_votes_voter_id_fkey(${P})`;
+export const ACCIDENT_SELECT = `*, marker:profiles!accidents_marked_by_fkey(${P})`;
+export const CASE_SELECT = `*, creator:profiles!detective_cases_creator_id_fkey(${P})`;
+export const PLEDGE_SELECT = `*, user:profiles!pledges_user_id_fkey(${P})`;
+export const RELAY_SELECT = `*, creator:profiles!relays_creator_id_fkey(${P})`;
+export const RELAY_PLAYER_SELECT = `*, user:profiles!relay_players_user_id_fkey(${P})`;
+export const RELAY_PIECE_SELECT = `*, user:profiles!relay_pieces_user_id_fkey(${P})`;

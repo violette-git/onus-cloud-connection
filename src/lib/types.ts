@@ -27,7 +27,17 @@ export type NotificationKind =
   | "pitch_accepted"
   | "delivery"
   | "request_completed"
-  | "collab_reply";
+  | "collab_reply"
+  | "link_proposed"
+  | "link_confirmed"
+  | "recipe_forked"
+  | "lineup_closed"
+  | "accident_marked"
+  | "case_revealed"
+  | "seal_reaction"
+  | "pledge_added"
+  | "relay_turn"
+  | "relay_revealed";
 
 export interface Profile {
   id: string;
@@ -224,6 +234,11 @@ export interface AppNotification {
   topic_id: string | null;
   request_id: string | null;
   collab_id: string | null;
+  recipe_id?: string | null;
+  lineup_id?: string | null;
+  case_id?: string | null;
+  seal_id?: string | null;
+  relay_id?: string | null;
   read_at: string | null;
   created_at: string;
   actor?: ProfileMini | null;
@@ -246,4 +261,359 @@ export interface ProfileStats {
   follower_count: number;
   following_count: number;
   song_count: number;
+}
+
+/* ------------------------------------------------------------------ */
+/* Ideas 1-8 (migration onus_ideas_1_8)                                */
+/* ------------------------------------------------------------------ */
+
+/* 1. Family Tree */
+export type SongLinkKind = "remix" | "cover" | "prompt_fork" | "inspired_by" | "answered_request" | "from_collab";
+export type SongLinkStatus = "pending" | "confirmed" | "declined";
+
+export interface SongLink {
+  id: string;
+  child_song_id: string;
+  parent_song_id: string | null;
+  /** Set only when the parent is a Suno song that is not on ONUS. */
+  parent_suno_url: string | null;
+  kind: SongLinkKind;
+  request_id: string | null;
+  collab_id: string | null;
+  note: string | null;
+  status: SongLinkStatus;
+  created_by: string;
+  created_at: string;
+  decided_at: string | null;
+  creator?: ProfileMini | null;
+  child?: Song | null;
+  parent?: Song | null;
+}
+
+/** One edge from song_family(): generation is negative for ancestors, positive for descendants. */
+export interface FamilyEdge {
+  link_id: string;
+  child_song_id: string;
+  parent_song_id: string | null;
+  parent_suno_url: string | null;
+  kind: SongLinkKind;
+  status: SongLinkStatus;
+  generation: number;
+}
+
+/* 2. Prompt Recipes */
+export interface Recipe {
+  id: string;
+  author_id: string;
+  title: string;
+  style_prompt: string;
+  structure_tags: string[];
+  notes: string | null;
+  source_song_id: string | null;
+  share_lyrics: boolean;
+  lyrics: string | null;
+  parent_recipe_id: string | null;
+  created_at: string;
+  updated_at: string;
+  author?: ProfileMini | null;
+}
+
+export interface RecipeStats {
+  recipe_id: string;
+  yield_count: number;
+  fork_count: number;
+}
+
+export interface RecipeSong {
+  recipe_id: string;
+  song_id: string;
+  added_by: string;
+  created_at: string;
+  song?: Song | null;
+}
+
+export interface RecipeForkDiff {
+  fork_id: string;
+  parent_id: string;
+  fork_author_id: string;
+  parent_author_id: string;
+  parent_title: string;
+  fork_title: string;
+  parent_style_prompt: string;
+  fork_style_prompt: string;
+  style_changed: boolean;
+  parent_structure_tags: string[];
+  fork_structure_tags: string[];
+  tags_added: string[];
+  tags_removed: string[];
+  parent_notes: string | null;
+  fork_notes: string | null;
+  notes_changed: boolean;
+  forked_at: string;
+}
+
+/* 3. Take Lineup */
+export type LineupStatus = "open" | "closed";
+
+export interface Lineup {
+  id: string;
+  creator_id: string;
+  title: string;
+  prompt: string;
+  status: LineupStatus;
+  closes_at: string | null;
+  winner_take_id: string | null;
+  song_id: string | null;
+  /** Total votes so far. Per-take counts stay hidden until the lineup closes. */
+  vote_count: number;
+  created_at: string;
+  closed_at: string | null;
+  creator?: ProfileMini | null;
+}
+
+/** Full take row: readable by the creator, and by everyone once the lineup closes. */
+export interface LineupTake {
+  id: string;
+  lineup_id: string;
+  suno_url: string;
+  label: string | null;
+  position: number;
+  created_at: string;
+}
+
+/** A take as a listener sees it while voting: shuffled per viewer, lettered, no label. */
+export interface BallotTake {
+  take_id: string;
+  letter: string;
+  suno_url: string;
+  is_my_vote: boolean;
+}
+
+export interface LineupVote {
+  lineup_id: string;
+  voter_id: string;
+  take_id: string;
+  reason: string | null;
+  created_at: string;
+  updated_at: string;
+  voter?: ProfileMini | null;
+}
+
+export interface LineupTally {
+  lineup_id: string;
+  take_id: string;
+  position: number;
+  label: string | null;
+  suno_url: string;
+  votes: number;
+  is_winner: boolean;
+}
+
+/* 4. Happy Accident Vault */
+export type AccidentKind =
+  | "key_change"
+  | "stray_ad_lib"
+  | "surprise_instrument"
+  | "genre_swerve"
+  | "vocal_glitch"
+  | "lyric_twist"
+  | "other";
+export type AccidentVerdict = "on_purpose" | "pure_accident";
+
+export interface Accident {
+  id: string;
+  song_id: string;
+  marked_by: string;
+  at_seconds: number;
+  kind: AccidentKind;
+  note: string | null;
+  creator_verdict: AccidentVerdict | null;
+  creator_prompt_note: string | null;
+  verdict_at: string | null;
+  created_at: string;
+  marker?: ProfileMini | null;
+}
+
+/** Row of the accident_vault view (site-wide browse). */
+export interface AccidentVaultRow extends Omit<Accident, "marker"> {
+  song_title: string;
+  song_owner_id: string;
+  suno_url: string;
+  metoo_count: number;
+}
+
+/* 5. Prompt Detective */
+export type CaseStatus = "open" | "revealed";
+
+export interface DetectiveCase {
+  id: string;
+  creator_id: string;
+  title: string;
+  song_id: string | null;
+  suno_url: string;
+  reveal_at: string;
+  status: CaseStatus;
+  guess_count: number;
+  created_at: string;
+  revealed_at: string | null;
+  creator?: ProfileMini | null;
+}
+
+/** The hidden prompt. Readable by the creator, and by everyone after reveal_at. */
+export interface DetectiveSecret {
+  case_id: string;
+  true_tags: string[];
+  true_prompt: string | null;
+}
+
+export interface DetectiveGuess {
+  case_id: string;
+  guesser_id: string;
+  tags: string[];
+  created_at: string;
+  updated_at: string;
+}
+
+export interface DetectiveScore {
+  case_id: string;
+  guesser_id: string;
+  tags: string[];
+  hits: string[];
+  score: number;
+  total_tags: number;
+  created_at: string;
+}
+
+/* 6. Sealed Song */
+export interface Seal {
+  id: string;
+  creator_id: string;
+  request_id: string | null;
+  recipient_name: string;
+  /** Secret for the recipient link. Only ever returned to the creator. */
+  token: string;
+  title: string;
+  lyric_line: string | null;
+  suno_url: string;
+  message: string | null;
+  unlock_at: string | null;
+  opened_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+/** 1 = title and message, 2 = plus the lyric line, 3 = plus the song link. */
+export type SealStage = 1 | 2 | 3;
+
+/** What open_seal() lets the recipient's link show right now. */
+export interface SealView {
+  locked: boolean;
+  unlock_at: string | null;
+  recipient_name: string;
+  creator_handle: string;
+  creator_display_name: string | null;
+  /** 0 while locked. */
+  stage: number;
+  title: string | null;
+  message: string | null;
+  lyric_line: string | null;
+  suno_url: string | null;
+  reaction: string | null;
+}
+
+export interface SealReaction {
+  seal_id: string;
+  creator_id: string;
+  reaction: string;
+  from_name: string | null;
+  song_title: string | null;
+  show_on_profile: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+/* 7. Chip-In Requests (pledges are promises; ONUS moves no money) */
+export interface RequestPot {
+  request_id: string;
+  goal_amount: number;
+  currency: string;
+  deadline: string | null;
+  pledged_total: number;
+  pledge_count: number;
+  closed_at: string | null;
+  created_at: string;
+}
+
+export interface PotProgress extends RequestPot {
+  percent_of_goal: number;
+  is_open: boolean;
+}
+
+export interface Pledge {
+  id: string;
+  request_id: string;
+  user_id: string;
+  /** A promise settled outside ONUS, never a payment. */
+  amount: number;
+  memory: string | null;
+  created_at: string;
+  updated_at: string;
+  user?: ProfileMini | null;
+}
+
+export interface RequestContributor {
+  request_id: string;
+  user_id: string;
+  handle: string;
+  display_name: string | null;
+  avatar_url: string | null;
+  created_at: string;
+}
+
+/* 8. Prompt Relay */
+export type RelayStatus = "gathering" | "finished" | "revealed";
+export type RelayPieceKind = "style_tag" | "lyric_line" | "section_tag";
+
+export interface Relay {
+  id: string;
+  creator_id: string;
+  title: string;
+  piece_kinds: RelayPieceKind[];
+  max_players: number;
+  status: RelayStatus;
+  piece_count: number;
+  finisher_id: string | null;
+  final_suno_url: string | null;
+  created_at: string;
+  finished_at: string | null;
+  revealed_at: string | null;
+  creator?: ProfileMini | null;
+}
+
+export interface RelayPlayer {
+  relay_id: string;
+  user_id: string;
+  joined_at: string;
+  user?: ProfileMini | null;
+}
+
+export interface RelayPiece {
+  relay_id: string;
+  position: number;
+  user_id: string | null;
+  kind: RelayPieceKind;
+  text: string;
+  created_at: string;
+  user?: ProfileMini | null;
+}
+
+/** relay_previous_piece(): the only piece a player may see before the reveal. */
+export interface RelayTurnView {
+  relay_status: RelayStatus;
+  your_turn: boolean;
+  your_position: number | null;
+  next_kind: RelayPieceKind | null;
+  prev_position: number | null;
+  prev_kind: RelayPieceKind | null;
+  prev_text: string | null;
 }
