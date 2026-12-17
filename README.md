@@ -1,12 +1,43 @@
 # ONUS
 
-ONUS is a small community for Suno creators.
+ONUS is a home for Suno musicians: profiles, songs, a feed, a forum, collabs and custom song requests.
 
+- **Profiles.** Banner (or a gradient in the profile's accent color), avatar, bio, location, up to 5 links, a Suno profile button, follower and following counts, a pinned song, and tabs for songs, posts, playlists, videos, delivered songs, requests and collabs. Follow and Message buttons for visitors; Add song, New playlist and Add video for the owner.
+- **Songs.** People add their own songs by pasting a `suno.com/song/<id>` link. Each song has a page with the official Suno player, likes, threaded comments (one reply level), add to playlist, share, report and "More from" the same musician.
+- **Feed.** Signed-in home: a post composer (text plus an optional song of your own), posts from you and the people you follow with likes and comment counts, and a side rail with who to follow, trending songs and open requests.
+- **Explore.** Trending songs, new songs, a musician directory (search and genre filter) and genres you can follow.
+- **Forum.** Topics in six categories (general, feedback, prompts, showcase, collabs, help) with replies.
+- **Playlists and videos.** Ordered playlists of any songs on ONUS, and YouTube videos on profiles (privacy-enhanced embed).
+- **Notifications.** Follows, likes, comments, replies, pitches, deliveries and collab replies, created by database triggers. A bell in the navbar shows the unread count (polled every 30 seconds).
 - **Song requests.** Someone describes a custom song (story, genres, mood, optional budget and deadline). Creators pitch with a message, a price and a Suno sample. The requester picks one, the creator delivers a suno.com link that plays right on the request, and the requester approves it.
 - **Collabs.** A creator posts what a track needs (vocals, lyrics, beat or arrangement, cover art, video, mixing or mastering, a feature verse). Others reply with ideas and Suno links. The author closes the post when done.
-- **Profiles and messages.** Public profiles with a Suno link, genres, skills and availability badges, plus private 1:1 messages.
+- **Messages.** Private 1:1 messages.
+
+Likes and follows update right away and roll back with a toast if the server refuses. Every count comes from the database views; the app never shows invented numbers or demo data.
 
 ONUS uses only official Suno surfaces: links to suno.com pages and the official `suno.com/embed/<id>` player. It never calls an unofficial API, never scrapes, and never stores or links Suno audio files. ONUS is independent and is not affiliated with Suno.
+
+## Routes
+
+| Route | Page |
+| --- | --- |
+| `/` | Landing when signed out, home feed when signed in |
+| `/explore` | Trending songs, new songs, musicians, genres (`?tab=`, `?genre=`) |
+| `/songs/new`, `/songs/:id` | Add a song (signed in), song page |
+| `/posts/:id` | A post with its comments |
+| `/playlists/:id` | A playlist; the owner can reorder, remove, edit and delete |
+| `/forum`, `/forum/new`, `/forum/:id` | Forum topics, new topic (signed in), a topic with replies |
+| `/notifications` | Notifications (signed in) |
+| `/requests`, `/requests/new`, `/requests/:id` | Song requests |
+| `/collabs`, `/collabs/new`, `/collabs/:id` | Collabs |
+| `/u/:handle`, `/u/:handle/followers`, `/u/:handle/following` | Profiles and follow lists (`?tab=` picks a profile tab) |
+| `/inbox`, `/inbox/:handle` | Messages (signed in) |
+| `/settings` | Profile, accent, links, pinned song, followed genres, account |
+| `/auth`, `/reset`, `/terms`, `/privacy` | Sign in, password reset, legal |
+
+## Brand
+
+The ONUS mark lives in `public/brand/` (`onus-mark-white.png` for dark backgrounds, used by the app, and `onus-mark-black.png` for light ones). `components/Logo.tsx` stacks the mark above the wide-tracked "ONUS" wordmark. `favicon.png` and `apple-touch-icon.png` are the white mark on the app background.
 
 ## Stack
 
@@ -47,7 +78,15 @@ npm run screenshots                 # real network: shows error and empty states
 npm run screenshots:mock            # answers Supabase with labeled demo data and a fake signed-in user
 ```
 
-Screenshots of every route at 1280x800 and 390x844 go to `/mnt/project-files/onus/screenshots/local` (or `local-mocked`). Set `OUT_DIR` to change that. Each run also writes `console-report.json` with console errors and horizontal overflow per page. The demo data lives only in `scripts/screenshots.mjs`; the app never shows fake data.
+Screenshots of every route at 1280x800 and 390x844 go to `/mnt/project-files/onus/screenshots/local` (or `local-mocked`). Set `OUT_DIR` to change that. Each run also writes `console-report.json` with console errors and horizontal overflow per page. The demo data lives only in `scripts/mock-data.mjs` (every name and text is labeled "Demo"); the app never shows fake data.
+
+### Server-render check (no browser needed)
+
+```bash
+npm run check:ssr
+```
+
+Renders every route through Vite's SSR loader in three passes: signed in with the demo data from `scripts/mock-data.mjs`, signed out with the network blocked, and signed in with the network blocked. Effects do not run on the server, so the script runs each page's queries itself and renders again until the data settles. It fails on render errors, React warnings, pages still loading, missing expected text, error states with demo data, missing friendly error states with the network blocked, and em or en dashes. `PASS=mock-in`, `ONLY=<slug,slug>` and `DUMP=text` narrow it down.
 
 ## Deploy to Cloudflare Pages
 
@@ -69,21 +108,44 @@ The backend is already live. The app treats it as read-only reference.
 | `collab_posts` | A call for collaborators | `looking_for` and `genres` are text arrays. `status`: open or closed |
 | `collab_replies` | Replies to a collab post | Optional Suno link |
 | `messages` | 1:1 messages | Visible only to the two people. `read_at` marks read |
-| `reports` | Reports of content or people | Insert only |
+| `reports` | Reports of content or people | Insert only. The app sends `target_type` values profile, request, pitch, delivery, collab, reply, message, song, post, comment, forum_topic and forum_reply |
 
 RPCs (signed in): `accept_pitch(p_pitch)`, `withdraw_pitch(p_pitch)`, `deliver_song(p_request, p_url, p_note)`, `complete_request(p_request)`, `mark_read(p_other)`.
 
 Row-level security: everything is publicly readable except pitches and messages. People insert as themselves. A requester can edit or cancel their own open request. A collab author can update, close or delete their own post.
+
+### Social tables (migration `onus_social`)
+
+| Table | Purpose | Notes |
+| --- | --- | --- |
+| `profiles` (new columns) | `banner_url`, `location`, `links`, `accent`, `pinned_song_id` | `links` up to 5 https URLs. `accent` is violet, blue, teal, green, amber, rose or mono. `pinned_song_id` must be one of the person's own songs |
+| `songs` | A Suno song someone added | `suno_url` must be `https://suno.com/song/<uuid>`; `suno_song_id` is set by a trigger, so the app omits it. Unique per owner and Suno song. Title 1 to 120, description up to 1000, up to 6 genres |
+| `posts` | Feed posts | Body 1 to 2000, optional `song_id`, `edited_at` set by the app on edit |
+| `song_likes`, `post_likes` | Likes | Keyed on (item, user) |
+| `comments` | Comments on a song or a post | Exactly one of `song_id` or `post_id`. `parent_id` allows one reply level. The author or the item's owner can delete |
+| `follows`, `genre_follows` | Following people and genres | No self follows |
+| `playlists`, `playlist_songs` | Ordered playlists | `position` orders the songs; any song can go in your own playlist |
+| `videos` | YouTube videos on a profile | 11 character `youtube_id`, parsed from watch, youtu.be and shorts links |
+| `forum_topics`, `forum_replies` | Forum | Categories general, feedback, prompts, showcase, collabs, help. `last_activity_at` and `reply_count` are kept by the database |
+| `notifications` | Activity for one person | Created only by triggers. Read and delete own |
+
+Views (security invoker), queried by id with `.in()`: `song_stats(song_id, like_count, comment_count)`, `post_stats(post_id, like_count, comment_count)`, `profile_stats(profile_id, follower_count, following_count, song_count)`.
+
+RPCs: `trending_songs(p_days, p_limit)`, `home_feed(p_before, p_limit)` (signed in; own and followed posts), `mark_notifications_read(p_ids)` (null marks all).
 
 ## Project layout
 
 ```
 src/
   auth/         AuthProvider (session + own profile)
-  components/   Layout, logo, forms, dialogs, cards, Suno embed, stepper
-  hooks/        unread count, debounce, document titles
-  lib/          supabase client, types, select strings, formatting, Suno link parsing, errors
-  pages/        one file per route
-scripts/        screenshots.mjs (Playwright)
-public/         favicon, _redirects
+  components/   Layout, logo, forms, dialogs, cards, Suno and YouTube embeds, stepper,
+                songs, posts, comments, people, playlists, like and follow buttons, toasts
+  hooks/        unread and notification counts, stats views, likes and follows, discovery,
+                followed genres, debounce, document titles
+  lib/          supabase client, types, select strings, formatting, Suno and YouTube link parsing,
+                profile accents, errors
+  pages/        one file per route (new pages are lazy-loaded)
+scripts/        mock-data.mjs (labeled demo data), screenshots.mjs (Playwright),
+                ssr-check.mjs and ssr-entry.tsx (server-render check)
+public/         brand/ (the ONUS mark, white and black), favicon.png, apple-touch-icon.png, _redirects
 ```
