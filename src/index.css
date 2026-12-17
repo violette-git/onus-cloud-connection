@@ -639,3 +639,8 @@ html[data-simple] .cover-plate .cp-flat {
 html[data-simple] .cover-plate .cp-art {
   display: none;
 }
+
+/* ---------- On air (src/components/OnAir.tsx): Simpler look keeps only the plain Listening badge ---------- */
+html[data-simple] .signal-bars {
+  display: none;
+}

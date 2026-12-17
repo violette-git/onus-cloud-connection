@@ -215,7 +215,7 @@ export default function ForumTopicPage() {
             <p className="mt-4 whitespace-pre-line break-words text-base leading-relaxed text-fg-soft">{topic.body}</p>
             {topic.song && (
               <div className="mt-5">
-                <SunoMedia url={topic.song.suno_url} songId={topic.song.suno_song_id} title={topic.song.title} />
+                <SunoMedia url={topic.song.suno_url} songId={topic.song.suno_song_id} title={topic.song.title} onAir={{ id: topic.song.id, title: topic.song.title, href: `/songs/${topic.song.id}` }} />
                 <Link to={`/songs/${topic.song.id}`} className="mt-2 inline-block text-sm font-medium text-fg-soft hover:text-accent-text">
                   {topic.song.title}
                 </Link>

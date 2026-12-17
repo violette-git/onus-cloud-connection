@@ -139,7 +139,7 @@ export function PostCard({ post, stats, liked, linkToPage = true }: { post: Post
       <p className="mt-3 whitespace-pre-line break-words text-base leading-relaxed text-fg-soft">{post.body}</p>
       {post.song && (
         <div className="mt-4">
-          <SunoMedia url={post.song.suno_url} songId={post.song.suno_song_id} title={post.song.title} />
+          <SunoMedia url={post.song.suno_url} songId={post.song.suno_song_id} title={post.song.title} onAir={{ id: post.song.id, title: post.song.title, href: `/songs/${post.song.id}` }} />
           <p className="mt-2 text-sm">
             <Link to={`/songs/${post.song.id}`} className="font-medium text-fg-soft hover:text-accent-text">
               {post.song.title}

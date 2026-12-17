@@ -303,7 +303,7 @@ function PinnedSong({ songId }: { songId: string }) {
           <CoverPlate seed={q.data.id} title={q.data.title} cut="lg" className="w-full" />
         </Link>
         <div className="min-w-0">
-          <SunoMedia url={q.data.suno_url} songId={q.data.suno_song_id} title={q.data.title} />
+          <SunoMedia url={q.data.suno_url} songId={q.data.suno_song_id} title={q.data.title} onAir={{ id: q.data.id, title: q.data.title, href: `/songs/${q.data.id}` }} />
         </div>
       </div>
     </section>

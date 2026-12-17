@@ -6,6 +6,8 @@ import { displayName, timeAgo } from "../lib/format";
 import { useLikedSet, useSongStats } from "../hooks/useSocial";
 import { Avatar } from "./Avatar";
 import { CoverPlate } from "./CoverPlate";
+import { ListeningTape, SignalBars } from "./OnAir";
+import { useIsOnAir } from "../lib/onAir";
 import { CommentCount, LikeButton } from "./Social";
 import { SunoMedia } from "./SunoEmbed";
 import { Tag, cx } from "./ui";
@@ -35,6 +37,7 @@ export function SongRow({
 }) {
   const [open, setOpen] = useState(defaultOpen);
   const panelId = useId();
+  const onAir = useIsOnAir(song.id);
   return (
     <div className="card card-hover">
       <div className="flex items-center gap-3 p-3 sm:gap-4 sm:p-4">
@@ -45,7 +48,18 @@ export function SongRow({
         )}
         {/* The plate is a second way to the song page for pointer users; the title link is the one for keyboards and screen readers. */}
         <Link to={`/songs/${song.id}`} tabIndex={-1} aria-hidden className="shrink-0">
-          <CoverPlate seed={song.id} title={song.title} className="h-12 w-12 sm:h-[88px] sm:w-[88px]" />
+          <CoverPlate
+            seed={song.id}
+            title={song.title}
+            className={cx("h-12 w-12 sm:h-[88px] sm:w-[88px]", onAir && "moving:bold:animate-plate-misregister")}
+          >
+            {onAir && (
+              <>
+                <ListeningTape className="absolute -left-2 -top-2.5 z-10 hidden sm:inline-flex" />
+                <SignalBars className="absolute bottom-1 right-1 h-5 rounded-sm bg-ink-950/85 p-1 text-flare-text sm:bottom-1.5 sm:right-1.5" />
+              </>
+            )}
+          </CoverPlate>
         </Link>
         <button
           type="button"
@@ -73,6 +87,7 @@ export function SongRow({
                 <span className="truncate">{displayName(song.owner)}</span>
               </Link>
             )}
+            {onAir && <ListeningTape className="shrink-0 sm:hidden" />}
             {meta ?? <span className="shrink-0">{timeAgo(song.created_at)}</span>}
           </div>
         </div>
@@ -92,7 +107,7 @@ export function SongRow({
       {actions && <div className="flex justify-end border-t border-ink-600 px-3 py-2 sm:hidden">{actions}</div>}
       {open && (
         <div id={panelId} className="border-t border-ink-600 p-3 sm:p-4">
-          <SunoMedia url={song.suno_url} songId={song.suno_song_id} title={song.title} />
+          <SunoMedia url={song.suno_url} songId={song.suno_song_id} title={song.title} onAir={{ id: song.id, title: song.title, href: `/songs/${song.id}` }} />
         </div>
       )}
     </div>

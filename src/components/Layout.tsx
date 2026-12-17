@@ -7,6 +7,7 @@ import { useNotificationCount } from "../hooks/useSocial";
 import { displayName } from "../lib/format";
 import { Avatar } from "./Avatar";
 import { LogoLockup } from "./Logo";
+import { OnAirStrip } from "./OnAir";
 import { ButtonLink, cx } from "./ui";
 
 interface NavItem {
@@ -328,6 +329,7 @@ function Navbar() {
           )}
         </button>
       </div>
+      <OnAirStrip />
       <MobileDrawer
         open={drawer}
         onClose={closeDrawer}

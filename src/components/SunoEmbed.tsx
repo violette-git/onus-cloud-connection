@@ -1,14 +1,48 @@
+import { useEffect, useRef, type RefObject } from "react";
 import { ExternalLink, Music2 } from "lucide-react";
 import { parseSunoUrl, sunoEmbedUrl } from "../lib/suno";
+import { setOnAir, type OnAirSong } from "../lib/onAir";
 import { cx } from "./ui";
 
+/**
+ * Marks a song as "listening" when focus goes into its player, by mouse or keyboard. The player is
+ * cross-origin, so the only signal is that the window blurs and the iframe becomes the active element.
+ */
+function useMarkOnAir(ref: RefObject<HTMLIFrameElement | null>, song: OnAirSong | undefined) {
+  const id = song?.id;
+  const title = song?.title;
+  const href = song?.href;
+  useEffect(() => {
+    if (!id || !title || !href) return;
+    let t: number | undefined;
+    const check = () => {
+      window.clearTimeout(t);
+      // activeElement updates just after the blur event.
+      t = window.setTimeout(() => {
+        if (ref.current && document.activeElement === ref.current) setOnAir({ id, title, href });
+      }, 0);
+    };
+    const frame = ref.current;
+    window.addEventListener("blur", check);
+    frame?.addEventListener("focus", check);
+    return () => {
+      window.clearTimeout(t);
+      window.removeEventListener("blur", check);
+      frame?.removeEventListener("focus", check);
+    };
+  }, [ref, id, title, href]);
+}
+
 /** Official Suno embed player, with a plain link below as a fallback. */
-export function SunoEmbed({ id, url, title, className }: { id: string; url?: string; title?: string; className?: string }) {
+export function SunoEmbed({ id, url, title, className, onAir }: { id: string; url?: string; title?: string; className?: string; onAir?: OnAirSong }) {
   const href = url ?? `https://suno.com/song/${id}`;
+  const frame = useRef<HTMLIFrameElement>(null);
+  useMarkOnAir(frame, onAir);
   return (
     <div className={cx("overflow-hidden rounded-card border border-ink-600 bg-ink-900", className)}>
       <div className="bg-ink-850">
         <iframe
+          ref={frame}
           src={sunoEmbedUrl(id)}
           width="100%"
           height="240"
@@ -56,9 +90,9 @@ export function SunoLinkCard({ url, label, className }: { url: string; label?: s
 }
 
 /** Picks the embed when the song id is known, otherwise a link card. */
-export function SunoMedia({ url, songId, title, label }: { url: string; songId?: string | null; title?: string; label?: string }) {
+export function SunoMedia({ url, songId, title, label, onAir }: { url: string; songId?: string | null; title?: string; label?: string; onAir?: OnAirSong }) {
   const parsed = parseSunoUrl(url);
   const id = songId ?? (parsed?.kind === "song" ? parsed.id : null);
-  if (id) return <SunoEmbed id={id} url={url} title={title} />;
+  if (id) return <SunoEmbed id={id} url={url} title={title} onAir={onAir} />;
   return <SunoLinkCard url={url} label={label} />;
 }

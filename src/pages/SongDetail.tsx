@@ -13,6 +13,8 @@ import { useLikedSet, useSongStats } from "../hooks/useSocial";
 import { Avatar } from "../components/Avatar";
 import { Comments } from "../components/Comments";
 import { CoverPlate } from "../components/CoverPlate";
+import { ListeningTape, SignalBars } from "../components/OnAir";
+import { useIsOnAir } from "../lib/onAir";
 import { ConfirmDialog, Modal } from "../components/Dialog";
 import { AddToPlaylistButton } from "../components/Playlists";
 import { ReportButton } from "../components/ReportButton";
@@ -23,7 +25,7 @@ import { SongMiniLink } from "../components/Songs";
 import { EmptyState, ErrorState, PageLoading } from "../components/States";
 import { SunoMedia } from "../components/SunoEmbed";
 import { useToast } from "../components/Toast";
-import { Button, ButtonLink } from "../components/ui";
+import { Button, ButtonLink, cx } from "../components/ui";
 import { Breadcrumbs } from "../components/Breadcrumbs";
 import { FamilySection } from "../components/FamilyTree";
 import { SongRecipes } from "../components/Recipes";
@@ -131,7 +133,7 @@ export default function SongDetail() {
       <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0 space-y-8">
           <header className="flex flex-col gap-5 sm:flex-row sm:items-end sm:gap-7">
-            <CoverPlate seed={song.id} title={song.title} cut="lg" className="w-40 sm:w-56" />
+            <SongPlate song={song} />
             <div className="min-w-0 flex-1">
               <h1 className="normal-case break-words text-3xl font-extrabold leading-tight sm:text-4xl">{song.title}</h1>
               <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -160,7 +162,7 @@ export default function SongDetail() {
             </div>
           </header>
 
-          <SunoMedia url={song.suno_url} songId={song.suno_song_id} title={song.title} />
+          <SunoMedia url={song.suno_url} songId={song.suno_song_id} title={song.title} onAir={{ id: song.id, title: song.title, href: `/songs/${song.id}` }} />
 
           <div className="flex flex-wrap items-center gap-2">
             <LikeButton kind="song" id={song.id} liked={Boolean(liked.data?.has(song.id))} count={s?.like_count} size="md" />
@@ -242,6 +244,21 @@ export default function SongDetail() {
         error={deleteError}
       />
     </div>
+  );
+}
+
+/** The big cover plate; while the song is marked as listening it carries the tape and the level bars. */
+function SongPlate({ song }: { song: Song }) {
+  const onAir = useIsOnAir(song.id);
+  return (
+    <CoverPlate seed={song.id} title={song.title} cut="lg" className={cx("w-40 sm:w-56", onAir && "moving:bold:animate-plate-misregister")}>
+      {onAir && (
+        <>
+          <ListeningTape className="absolute -left-2 -top-3 z-10" />
+          <SignalBars className="absolute bottom-2.5 right-2.5 h-7 rounded-sm bg-ink-950/85 p-1.5 text-flare-text" />
+        </>
+      )}
+    </CoverPlate>
   );
 }
 

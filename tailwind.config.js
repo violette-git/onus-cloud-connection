@@ -67,6 +67,10 @@ export default {
           "0%": { textShadow: "3px 2px 0 rgb(255 90 168 / .8), -3px -2px 0 rgb(215 255 63 / .8)" },
           "100%": { textShadow: "0 0 0 transparent, 0 0 0 transparent" },
         },
+        "plate-misregister": {
+          "0%": { filter: "drop-shadow(4px 3px 0 rgb(255 90 168 / .85)) drop-shadow(-4px -3px 0 rgb(215 255 63 / .85))" },
+          "100%": { filter: "drop-shadow(0 0 0 transparent) drop-shadow(0 0 0 transparent)" },
+        },
         eq: { "0%": { transform: "scaleY(.25)" }, "100%": { transform: "scaleY(1)" } },
         ticker: { from: { transform: "translateX(0)" }, to: { transform: "translateX(-50%)" } },
         stamp: {
@@ -80,6 +84,7 @@ export default {
         "pop-in": "pop-in 180ms ease-out",
         shimmer: "shimmer 1.4s linear infinite",
         misregister: "misregister 260ms steps(3) 1",
+        "plate-misregister": "plate-misregister 260ms steps(3) 1",
         eq: "eq 1.1s ease-in-out infinite alternate",
         ticker: "ticker var(--ticker-duration, 60s) linear infinite",
         stamp: "stamp 220ms cubic-bezier(.2,1.4,.4,1) both",
