@@ -156,7 +156,7 @@ export default function Landing() {
                   <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent-soft text-accent-text">
                     <s.icon className="h-5 w-5" aria-hidden />
                   </span>
-                  <span className="font-display text-3xl font-semibold text-ink-500">{i + 1}</span>
+                  <span className="font-display text-3xl font-semibold text-fg-subtle" aria-hidden>{i + 1}</span>
                 </div>
                 <h3 className="mt-5 text-lg font-semibold">{s.title}</h3>
                 <p className="mt-2 text-sm text-fg-muted">{s.body}</p>
@@ -221,7 +221,7 @@ export default function Landing() {
             {collabs.isLoading ? (
               <SkeletonCards count={2} className="lg:grid-cols-2" />
             ) : collabs.isError ? (
-              <ErrorState error={collabs.error} onRetry={() => collabs.refetch()} />
+              <ErrorState compact error={collabs.error} onRetry={() => collabs.refetch()} />
             ) : collabs.data && collabs.data.length > 0 ? (
               <div className="grid gap-4 sm:grid-cols-2">
                 {collabs.data.map((c) => (
@@ -245,7 +245,7 @@ export default function Landing() {
         <div className="relative overflow-hidden rounded-2xl border border-ink-500 bg-ink-850 px-6 py-14 text-center sm:px-12">
           <div className="absolute inset-0 bg-[radial-gradient(60%_90%_at_50%_0%,hsl(262_83%_62%/0.20),transparent)]" aria-hidden />
           <div className="relative">
-            <h2 className="mx-auto max-w-2xl text-3xl font-semibold sm:text-4xl">Make your Suno songs for someone.</h2>
+            <h2 className="mx-auto max-w-2xl text-3xl font-semibold sm:text-4xl">Make songs people actually asked for.</h2>
             <p className="mx-auto mt-4 max-w-xl text-fg-muted">
               Creators: set up a profile, link your Suno page and switch on requests. Pitch on the songs you want to make.
             </p>

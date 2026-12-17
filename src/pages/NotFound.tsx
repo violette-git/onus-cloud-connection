@@ -6,7 +6,7 @@ export default function NotFound() {
   return (
     <div className="container-onus py-20">
       <div className="mx-auto max-w-lg text-center">
-        <p className="font-display text-7xl font-semibold text-ink-500">404</p>
+        <p className="font-display text-7xl font-semibold text-fg-subtle" aria-hidden>404</p>
         <EmptyState
           className="mt-6"
           icon={<Compass className="h-5 w-5" aria-hidden />}
