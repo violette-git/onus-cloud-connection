@@ -268,6 +268,10 @@ function TagList({ tags, sign }: { tags: string[]; sign: "added" | "removed" }) 
 /** Plain list of what a fork changed: style prompt, tags added and removed, notes. */
 export function ForkDiffView({ diff }: { diff: RecipeForkDiff }) {
   const sameTags = diff.tags_added.length === 0 && diff.tags_removed.length === 0;
+  // The view compares tags lowercased; show them as their author typed them.
+  const asTyped = (list: string[], source: string[]) => list.map((t) => source.find((x) => x.trim().toLowerCase() === t) ?? t);
+  const added = asTyped(diff.tags_added, diff.fork_structure_tags ?? []);
+  const removed = asTyped(diff.tags_removed, diff.parent_structure_tags ?? []);
   const nothing = !diff.style_changed && sameTags && !diff.notes_changed;
   if (nothing) return <p className="text-sm text-fg-muted">Nothing changed yet. It is still the same as the original.</p>;
   return (
@@ -299,16 +303,16 @@ export function ForkDiffView({ diff }: { diff: RecipeForkDiff }) {
           "Kept the same structure tags."
         ) : (
           <>
-            {diff.tags_added.length > 0 && (
+            {added.length > 0 && (
               <div>
-                <span className="font-medium text-fg">Added {plural(diff.tags_added.length, "tag")}:</span>
-                <TagList tags={diff.tags_added} sign="added" />
+                <span className="font-medium text-fg">Added {plural(added.length, "tag")}:</span>
+                <TagList tags={added} sign="added" />
               </div>
             )}
-            {diff.tags_removed.length > 0 && (
-              <div className={diff.tags_added.length ? "mt-2" : undefined}>
-                <span className="font-medium text-fg">Removed {plural(diff.tags_removed.length, "tag")}:</span>
-                <TagList tags={diff.tags_removed} sign="removed" />
+            {removed.length > 0 && (
+              <div className={added.length ? "mt-2" : undefined}>
+                <span className="font-medium text-fg">Removed {plural(removed.length, "tag")}:</span>
+                <TagList tags={removed} sign="removed" />
               </div>
             )}
           </>

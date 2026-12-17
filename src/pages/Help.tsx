@@ -30,6 +30,16 @@ const WORDS: Array<[string, ReactNode]> = [
   ["Forum topic", "A conversation in the forum. Anyone signed in can reply."],
   ["Inbox", "Private messages between you and one other person."],
   ["Notifications", "A list of things that happened to you: follows, likes, replies, pitches and deliveries."],
+  ["Family tree", "Where a song came from and what came after it. Older songs sit above, newer songs below. Open it from any song page."],
+  [
+    "Parent song",
+    "An older song that a newer song came from, for example the song it remixes or covers. The newer song's creator names it, and the parent's creator confirms it.",
+  ],
+  ["Recipe", <>The style prompt and section tags behind a song, shared so others can try them. Lyrics stay private unless the author shares them. <Link to="/recipes" className="link">See recipes</Link></>],
+  ["Fork", "Your own copy of someone's recipe, to change as you like. It always credits the original recipe and its author."],
+  ["Yield", "How many songs were made from a recipe. Each of those songs credits the recipe's author."],
+  ["Relay", <>A word game for 4 to 8 players. Each adds one piece while seeing only the piece before theirs. The last player makes the song on Suno, then everyone sees the whole chain. <Link to="/relays" className="link">See relays</Link></>],
+  ["Piece", "One player's part of a relay: a style tag (a few words for the sound), a lyric line, or a section tag like [Chorus]."],
 ];
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
@@ -132,7 +142,7 @@ export default function HelpPage() {
 
           <Section id="drafts" title="If you get interrupted">
             <ul>
-              <li>When you are signed in, the forms for requests, pitches, songs, collabs, forum topics, posts, replies and messages keep a draft as you type.</li>
+              <li>When you are signed in, the forms for requests, pitches, songs, collabs, forum topics, posts, replies, messages, recipes, relays and family links keep a draft as you type.</li>
               <li>Come back to the same page later and your words are still there. The form says when it brought back a draft.</li>
               <li>Press Start over to clear a draft. You can undo that for a few seconds.</li>
               <li>Drafts stay in this browser only, and are removed when you sign out.</li>

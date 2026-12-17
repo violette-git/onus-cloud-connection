@@ -13,8 +13,9 @@ import { PageHeader } from "../components/Cards";
 import { EmptyState, ErrorState } from "../components/States";
 import { useToast } from "../components/Toast";
 import { Button, ButtonLink, cx } from "../components/ui";
+import { WaitingLinks } from "../components/FamilyTree";
 
-type Titles = Record<"song" | "post" | "topic" | "request" | "collab", Map<string, string>>;
+type Titles = Record<"song" | "post" | "topic" | "request" | "collab" | "recipe" | "relay", Map<string, string>>;
 
 /** Titles for the linked items. Best effort: a sentence still reads well without them. */
 async function loadTitles(list: AppNotification[]): Promise<Titles> {
@@ -25,14 +26,16 @@ async function loadTitles(list: AppNotification[]): Promise<Titles> {
     if (error) return new Map<string, string>();
     return new Map(((data ?? []) as unknown as Array<Record<string, string>>).map((r) => [r.id!, r[col] ?? ""]));
   };
-  const [song, post, topic, request, collab] = await Promise.all([
+  const [song, post, topic, request, collab, recipe, relay] = await Promise.all([
     fetchMap("songs", "title", ids((n) => n.song_id)),
     fetchMap("posts", "body", ids((n) => n.post_id)),
     fetchMap("forum_topics", "title", ids((n) => n.topic_id)),
     fetchMap("song_requests", "title", ids((n) => n.request_id)),
     fetchMap("collab_posts", "title", ids((n) => n.collab_id)),
+    fetchMap("recipes", "title", ids((n) => n.recipe_id ?? null)),
+    fetchMap("relays", "title", ids((n) => n.relay_id ?? null)),
   ]);
-  return { song, post, topic, request, collab };
+  return { song, post, topic, request, collab, recipe, relay };
 }
 
 function clip(text: string | undefined, max = 60): string | null {
@@ -74,6 +77,22 @@ function describe(n: AppNotification, titles: Titles | undefined): { text: strin
       return { text: "approved your delivery for", target: request ?? "a request", to: n.request_id ? `/requests/${n.request_id}` : "/requests" };
     case "collab_reply":
       return { text: "replied to your collab", target: collab, to: n.collab_id ? `/collabs/${n.collab_id}` : "/collabs" };
+    case "link_proposed":
+      return { text: "says this song came from one of yours. Please confirm or decline:", target: song, to: n.song_id ? `/songs/${n.song_id}/family` : "/notifications" };
+    case "link_confirmed":
+      return { text: "confirmed your family tree link for", target: song ?? "your song", to: n.song_id ? `/songs/${n.song_id}/family` : actor };
+    case "recipe_forked": {
+      const recipe = n.recipe_id ? clip(titles?.recipe.get(n.recipe_id)) : null;
+      return { text: "forked your recipe and named the copy", target: recipe, to: n.recipe_id ? `/recipes/${n.recipe_id}` : "/recipes" };
+    }
+    case "relay_turn": {
+      const relay = n.relay_id ? clip(titles?.relay.get(n.relay_id)) : null;
+      return { text: "passed you the turn in the relay", target: relay, to: n.relay_id ? `/relays/${n.relay_id}` : "/relays" };
+    }
+    case "relay_revealed": {
+      const relay = n.relay_id ? clip(titles?.relay.get(n.relay_id)) : null;
+      return { text: "posted the song. See the whole chain for", target: relay, to: n.relay_id ? `/relays/${n.relay_id}` : "/relays" };
+    }
     default:
       return { text: "did something new", target: null, to: actor };
   }
@@ -179,6 +198,7 @@ export default function NotificationsPage() {
             ) : undefined
           }
         />
+        <WaitingLinks className="mt-10" />
         <div className="mt-10">
           {q.isLoading ? (
             <div className="space-y-2" aria-busy="true" aria-label="Loading notifications">

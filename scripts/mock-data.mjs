@@ -4,6 +4,8 @@
 // mockRest(method, url, accept) answers a Supabase REST or RPC request the way
 // PostgREST would, for the small filter subset the app uses.
 
+import { ideasB } from "./mock-ideas-b.mjs";
+
 export const SUPABASE = "https://lskrhgtxospgnjucjtdp.supabase.co";
 export const STORAGE_KEY = "sb-lskrhgtxospgnjucjtdp-auth-token";
 
@@ -149,6 +151,9 @@ const profileStats = profiles.map((p) => ({
   song_count: count(songs, (s) => s.owner_id === p.id),
 }));
 
+// Family Tree, Prompt Recipes and Prompt Relay fixtures (scripts/mock-ideas-b.mjs).
+const IDEAS_B = ideasB({ uuid, iso, mini, byId, songs, ME, P2, P3 });
+
 export const tables = {
   profiles,
   song_requests: requests.map((r) => ({ ...r, requester: mini(byId(r.requester_id)), creator: mini(byId(r.creator_id)) })),
@@ -172,10 +177,11 @@ export const tables = {
   videos,
   forum_topics: topics.map((t) => ({ ...t, author: mini(byId(t.author_id)), song: songWithOwner(songs.find((s) => s.id === t.song_id)) })),
   forum_replies: forumReplies.map((r) => ({ ...r, author: mini(byId(r.author_id)) })),
-  notifications: notifications.map((n) => ({ ...n, actor: mini(byId(n.actor_id)) })),
+  notifications: [...notifications.map((n) => ({ ...n, actor: mini(byId(n.actor_id)) })), ...IDEAS_B.notifications].sort((a, b) => b.created_at.localeCompare(a.created_at)),
   song_stats: songStats,
   post_stats: postStats,
   profile_stats: profileStats,
+  ...IDEAS_B.tables,
 };
 
 const rpcs = {
@@ -183,6 +189,7 @@ const rpcs = {
     { song_id: uuid(702), recent_likes: 1 },
     { song_id: uuid(701), recent_likes: 1 },
   ],
+  ...IDEAS_B.rpcs,
   home_feed: () => posts.filter((p) => p.author_id === ME.id || follows.some((f) => f.follower_id === ME.id && f.followee_id === p.author_id)).sort((a, b) => b.created_at.localeCompare(a.created_at)),
 };
 
@@ -323,6 +330,7 @@ export const MOCK_ROUTES = [
   ["help", "/help", "Words we use"],
   ["not-found", "/this-page-does-not-exist", "ONUS"],
   ["song-missing", `/songs/${missing}`, "Song not found"],
+  ...IDEAS_B.mockRoutes,
 ];
 
 /** Routes for the real-network run (Supabase unreachable here, so error and empty states). */
@@ -358,4 +366,5 @@ export const LIVE_ROUTES = [
   ["privacy", "/privacy"],
   ["help", "/help"],
   ["not-found", "/this-page-does-not-exist"],
+  ...IDEAS_B.liveRoutes,
 ];

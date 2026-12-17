@@ -146,6 +146,8 @@ function EdgeItem({ edge, family, current, onAsk }: { edge: FamilyEdge; family: 
   const iOwnParent = Boolean(user && parent && parent.owner_id === user.id);
   const iOwnChild = Boolean(user && child && child.owner_id === user.id);
   const pending = edge.status === "pending";
+  // A pending link to the song this page is about is answered in "Waiting for you" above, which shows the note too.
+  const answeredAbove = pending && iOwnParent && edge.parent_song_id === current.id;
 
   const confirm = async () => {
     setBusy(true);
@@ -172,7 +174,8 @@ function EdgeItem({ edge, family, current, onAsk }: { edge: FamilyEdge; family: 
       </p>
       {iOwnParent || iOwnChild ? (
         <div className="mt-3 flex flex-wrap gap-2">
-          {pending && iOwnParent && (
+          {answeredAbove && <p className="text-xs text-fg-muted">Answer it in Waiting for you, above.</p>}
+          {pending && iOwnParent && !answeredAbove && (
             <>
               <Button size="sm" onClick={() => void confirm()} loading={busy}>
                 <Check className="h-4 w-4" aria-hidden /> Confirm link
