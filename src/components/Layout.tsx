@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { Bell, Inbox, LogOut, Menu, Plus, Settings, User, X } from "lucide-react";
+import { Bell, CircleHelp, Inbox, LogOut, Menu, Plus, Settings, User, X } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { useUnreadCount } from "../hooks/useUnread";
 import { useNotificationCount } from "../hooks/useSocial";
@@ -148,6 +148,10 @@ function MobileDrawer({ open, onClose, unread, notifications }: { open: boolean;
               {n.label}
             </NavLink>
           ))}
+          <NavLink to="/help" className={({ isActive }) => cx(item, isActive && "bg-ink-800 text-fg")}>
+            <span>Help</span>
+            <CircleHelp className="h-5 w-5 text-fg-subtle" aria-hidden />
+          </NavLink>
           {user && (
             <>
               <div className="my-2 border-t border-ink-600" />
@@ -237,6 +241,16 @@ function Navbar() {
         </div>
 
         <div className="hidden items-center gap-2 lg:flex">
+          {/* Help sits in the same spot on every page, signed in or out (WCAG 3.2.6). */}
+          <NavLink
+            to="/help"
+            className={({ isActive }) =>
+              cx("flex items-center gap-1.5 rounded-md px-2.5 py-2 text-sm font-medium transition-colors", isActive ? "text-fg" : "text-fg-muted hover:bg-ink-800 hover:text-fg")
+            }
+          >
+            <CircleHelp className="h-5 w-5" aria-hidden />
+            Help
+          </NavLink>
           {loading ? (
             <div className="skeleton h-8 w-40" />
           ) : user ? (
@@ -329,6 +343,7 @@ function Footer() {
             </div>
             <div className="flex flex-col gap-2">
               <span className="mb-1 font-display text-xs font-semibold uppercase tracking-[0.16em] text-fg-subtle">About</span>
+              <Link to="/help" className="text-fg-muted hover:text-fg">Help and glossary</Link>
               <Link to="/terms" className="text-fg-muted hover:text-fg">Terms</Link>
               <Link to="/privacy" className="text-fg-muted hover:text-fg">Privacy</Link>
             </div>

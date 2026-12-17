@@ -27,6 +27,7 @@ const TITLES: Array<[RegExp, string]> = [
   [/^\/reset$/, "Reset password · ONUS"],
   [/^\/terms$/, "Terms · ONUS"],
   [/^\/privacy$/, "Privacy · ONUS"],
+  [/^\/help$/, "Help · ONUS"],
 ];
 
 /** Default title per route; pages with real content can refine it with useTitle. */

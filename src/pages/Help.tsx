@@ -1,0 +1,174 @@
+import type { ReactNode } from "react";
+import { Link } from "react-router-dom";
+import { DisplaySettings } from "../components/DisplaySettings";
+
+const SECTIONS: Array<{ id: string; title: string }> = [
+  { id: "what", title: "What ONUS is" },
+  { id: "requests", title: "Asking for a custom song" },
+  { id: "pitches", title: "Making songs for others" },
+  { id: "collabs", title: "Collabs" },
+  { id: "songs", title: "Sharing your songs" },
+  { id: "drafts", title: "If you get interrupted" },
+  { id: "display", title: "Calmer, easier display" },
+  { id: "words", title: "Words we use" },
+  { id: "more", title: "Still stuck?" },
+];
+
+const WORDS: Array<[string, ReactNode]> = [
+  ["Request", "A post asking creators to make a custom song for you. It says what the song is for, the mood, your budget and when you need it."],
+  ["Brief", "The part of a request that describes the song you want, in your own words."],
+  ["Budget", "What the requester plans to pay. ONUS does not handle money. You agree on how to pay between you."],
+  ["Pitch", "An offer to make the song in a request: a short note, a price and, if you like, a sample of your work."],
+  ["Accept a pitch", "The requester picks one creator. The request then moves to In progress and stops taking pitches."],
+  ["Deliver", "The creator shares the finished song by pasting its Suno link on the request."],
+  ["Approve", "The requester says the delivered song is right. The request is then Completed."],
+  ["Collab", "Short for collaboration: making a song together. A collab post says what kind of help you are looking for."],
+  ["Suno link", <>The web address of a song on Suno. It starts with https://suno.com/</>],
+  ["Handle", "Your public name on ONUS, shown with an @ in front, like @your_name. It is also part of your page link."],
+  ["Follow", "Puts someone's songs and posts in your Home feed. They get a notification."],
+  ["Feed", "Your Home page: new songs and posts from people and genres you follow."],
+  ["Forum topic", "A conversation in the forum. Anyone signed in can reply."],
+  ["Inbox", "Private messages between you and one other person."],
+  ["Notifications", "A list of things that happened to you: follows, likes, replies, pitches and deliveries."],
+];
+
+function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+  return (
+    <section id={id} aria-labelledby={`${id}-h`} className="scroll-mt-24">
+      <h2 id={`${id}-h`}>{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+export default function HelpPage() {
+  return (
+    <div className="container-onus py-12 sm:py-16">
+      <article className="mx-auto max-w-2xl">
+        <p className="eyebrow mb-2">Help</p>
+        <h1 className="text-3xl font-semibold sm:text-4xl">How ONUS works</h1>
+        <p className="mt-3 text-[15px] leading-relaxed text-fg-soft">Short, plain answers. Each part stands on its own, so you can jump straight to what you need.</p>
+
+        <nav aria-label="On this page" className="mt-8 rounded-card border border-ink-600 bg-ink-900 px-5 py-4">
+          <p className="text-sm font-semibold text-fg">On this page</p>
+          <ol className="mt-2 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
+            {SECTIONS.map((s, i) => (
+              <li key={s.id}>
+                <a href={`#${s.id}`} className="link inline-flex min-h-[28px] items-center">
+                  {i + 1}. {s.title}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+
+        <div className="mt-10 space-y-10 text-[15px] leading-relaxed text-fg-soft [&_h2]:mb-3 [&_h2]:text-xl [&_h2]:font-semibold [&_li]:mt-2 [&_ol.steps]:list-decimal [&_ol.steps]:pl-5 [&_ul]:list-disc [&_ul]:pl-5">
+          <Section id="what" title="What ONUS is">
+            <p>
+              ONUS is a place for people who make music with Suno. You can share songs, follow musicians, talk in the forum, find people to make music
+              with, and ask creators to make a custom song for you. ONUS is independent and not part of Suno.
+            </p>
+          </Section>
+
+          <Section id="requests" title="Asking for a custom song">
+            <p>This is called a request. It takes four steps:</p>
+            <ol className="steps mt-2">
+              <li>
+                <strong className="text-fg">Post a request.</strong> Say what the song is for, the mood, your budget and when you need it.{" "}
+                <Link to="/requests/new" className="link">
+                  Request a song
+                </Link>
+              </li>
+              <li>
+                <strong className="text-fg">Read the pitches.</strong> Creators send pitches: offers with a short note, a price and often a sample. You get a
+                notification for each one.
+              </li>
+              <li>
+                <strong className="text-fg">Accept one pitch.</strong> The creator you pick makes the song. You can message them at any time.
+              </li>
+              <li>
+                <strong className="text-fg">Listen and approve.</strong> When they deliver, listen on the request page. Approve it if it is right, or ask
+                for changes.
+              </li>
+            </ol>
+            <p className="mt-3">Each request page shows a progress bar with the step you are on and what happens next.</p>
+          </Section>
+
+          <Section id="pitches" title="Making songs for others">
+            <ol className="steps">
+              <li>
+                Look through{" "}
+                <Link to="/requests" className="link">
+                  song requests
+                </Link>{" "}
+                and open one you like.
+              </li>
+              <li>Send a pitch: a short note on how you would make it, your price, and a Suno link to similar work if you have one.</li>
+              <li>If the requester accepts your pitch, make the song on Suno.</li>
+              <li>Paste the song's Suno link in the Deliver form on the request. You can send a new version if they ask for changes.</li>
+            </ol>
+            <p className="mt-3">You can withdraw a pitch until the requester picks someone.</p>
+          </Section>
+
+          <Section id="collabs" title="Collabs">
+            <p>
+              A collab is a song you make together. Post what you need, like vocals, lyrics, a beat or cover art, and other creators reply with a link to
+              their work. When you have found the right people, close the post.{" "}
+              <Link to="/collabs" className="link">
+                See collabs
+              </Link>
+            </p>
+          </Section>
+
+          <Section id="songs" title="Sharing your songs">
+            <p>
+              Your songs live on Suno. To share one here, copy its link on Suno (it starts with https://suno.com/) and paste it on the{" "}
+              <Link to="/songs/new" className="link">
+                Add a song
+              </Link>{" "}
+              page, then give it a title. It plays on ONUS with Suno's own player.
+            </p>
+          </Section>
+
+          <Section id="drafts" title="If you get interrupted">
+            <ul>
+              <li>When you are signed in, the forms for requests, pitches, songs, collabs, forum topics, posts, replies and messages keep a draft as you type.</li>
+              <li>Come back to the same page later and your words are still there. The form says when it brought back a draft.</li>
+              <li>Press Start over to clear a draft. You can undo that for a few seconds.</li>
+              <li>Drafts stay in this browser only, and are removed when you sign out.</li>
+              <li>Nothing on ONUS signs you out for being slow. There are no time limits on forms.</li>
+            </ul>
+          </Section>
+
+          <Section id="display" title="Calmer, easier display">
+            <p className="mb-5">Turn these on if motion, busy backgrounds or small text make ONUS harder to use. You can also find them in Settings.</p>
+            <div className="rounded-card border border-ink-600 bg-ink-900 p-5">
+              <DisplaySettings />
+            </div>
+          </Section>
+
+          <Section id="words" title="Words we use">
+            <dl className="space-y-4">
+              {WORDS.map(([term, meaning]) => (
+                <div key={term}>
+                  <dt className="font-semibold text-fg">{term}</dt>
+                  <dd className="mt-0.5">{meaning}</dd>
+                </div>
+              ))}
+            </dl>
+          </Section>
+
+          <Section id="more" title="Still stuck?">
+            <p>
+              Ask in the{" "}
+              <Link to="/forum?category=help" className="link">
+                Help part of the forum
+              </Link>
+              . Other members and the ONUS team read it. If something looks wrong or unsafe, use the Report button next to it.
+            </p>
+          </Section>
+        </div>
+      </article>
+    </div>
+  );
+}

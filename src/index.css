@@ -74,8 +74,9 @@
     @apply font-display text-xs font-semibold uppercase tracking-[0.18em] text-accent-text;
   }
 
+  /* Links in running text keep a visible underline, so they do not rely on color alone. */
   .link {
-    @apply text-accent-text underline-offset-4 hover:underline;
+    @apply text-accent-text underline decoration-accent-text/40 underline-offset-4 hover:decoration-accent-text;
   }
 
   .field-label {
@@ -229,6 +230,53 @@
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
+  .card-hover:hover {
+    transform: none;
+  }
+}
+
+/* Display choices from the Help page and Settings (src/lib/displayPrefs.ts). */
+html[data-motion="reduce"] *,
+html[data-motion="reduce"] *::before,
+html[data-motion="reduce"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+html[data-motion="reduce"] .card-hover:hover {
+  transform: none;
+}
+
+html[data-simple] body {
+  background-image: none;
+  word-spacing: 0.06em;
+  letter-spacing: 0.01em;
+}
+html[data-simple] .wordmark::after {
+  content: none;
+}
+html[data-simple] .card-hover:hover {
+  transform: none;
+  box-shadow: none;
+}
+html[data-simple] main a:not([class*="btn"]):not([class*="rounded"]):not([class*="card"]) {
+  text-decoration-line: underline;
+  text-underline-offset: 4px;
+}
+html[data-simple] .skeleton {
+  animation: none;
+}
+
+html[data-text="large"] {
+  font-size: 112.5%;
+}
+html[data-text="large"] body,
+html[data-text="large"] .text-\[15px\],
+html[data-text="large"] .input {
+  font-size: 1.0625rem;
 }

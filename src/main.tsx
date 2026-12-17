@@ -6,6 +6,10 @@ import { AuthProvider } from "./auth/AuthProvider";
 import { App } from "./App";
 import { ToastProvider } from "./components/Toast";
 import "./index.css";
+import { applyPrefs, readPrefs } from "./lib/displayPrefs";
+
+// Apply saved display choices before the first paint.
+applyPrefs(readPrefs());
 
 const queryClient = new QueryClient({
   defaultOptions: {

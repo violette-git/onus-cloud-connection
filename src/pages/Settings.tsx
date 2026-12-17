@@ -15,6 +15,7 @@ import { Avatar } from "../components/Avatar";
 import { PageHeader } from "../components/Cards";
 import { ChipInput } from "../components/ChipInput";
 import { FormError, TextArea, TextField, Toggle, focusFirstInvalid } from "../components/Field";
+import { DisplaySettings } from "../components/DisplaySettings";
 import { ErrorState, PageLoading } from "../components/States";
 import { Button, Chip, cx } from "../components/ui";
 
@@ -481,10 +482,17 @@ export default function SettingsPage() {
             <ErrorState error={new Error("Your profile is still being set up. Try again in a moment.")} onRetry={() => void refreshProfile()} />
           )}
         </div>
+        <section className="card mt-8 p-6 sm:p-8" aria-labelledby="display-h">
+          <h2 id="display-h" className="text-lg font-semibold">
+            Display
+          </h2>
+          <p className="mb-6 mt-1 text-sm text-fg-muted">Make ONUS calmer or easier to read. Changes apply right away.</p>
+          <DisplaySettings />
+        </section>
         <section className="card mt-8 flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
           <div>
             <h2 className="text-lg font-semibold">Sign out</h2>
-            <p className="mt-1 text-sm text-fg-muted">Sign out of ONUS on this device.</p>
+            <p className="mt-1 text-sm text-fg-muted">Sign out of ONUS on this device. Unsent drafts on this device are removed.</p>
           </div>
           <Button
             variant="secondary"

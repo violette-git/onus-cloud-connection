@@ -21,6 +21,7 @@ const AuthPage = lazy(() => import("./pages/Auth"));
 const ResetPage = lazy(() => import("./pages/Reset"));
 const TermsPage = lazy(() => import("./pages/Terms"));
 const PrivacyPage = lazy(() => import("./pages/Privacy"));
+const HelpPage = lazy(() => import("./pages/Help"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const Home = lazy(() => import("./pages/Home"));
 const Explore = lazy(() => import("./pages/Explore"));
@@ -133,6 +134,7 @@ export function App() {
           <Route path="reset" element={<ResetPage />} />
           <Route path="terms" element={<TermsPage />} />
           <Route path="privacy" element={<PrivacyPage />} />
+          <Route path="help" element={<HelpPage />} />
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>

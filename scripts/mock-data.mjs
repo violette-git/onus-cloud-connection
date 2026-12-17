@@ -320,6 +320,7 @@ export const MOCK_ROUTES = [
   ["reset", "/reset", "ONUS"],
   ["terms", "/terms", "Terms"],
   ["privacy", "/privacy", "Privacy"],
+  ["help", "/help", "Words we use"],
   ["not-found", "/this-page-does-not-exist", "ONUS"],
   ["song-missing", `/songs/${missing}`, "Song not found"],
 ];
@@ -355,5 +356,6 @@ export const LIVE_ROUTES = [
   ["reset", "/reset"],
   ["terms", "/terms"],
   ["privacy", "/privacy"],
+  ["help", "/help"],
   ["not-found", "/this-page-does-not-exist"],
 ];
