@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "../lib/supabase";
 import type { Profile } from "../lib/types";
 
-interface AuthState {
+export interface AuthState {
   session: Session | null;
   user: User | null;
   profile: Profile | null;
@@ -18,7 +18,8 @@ interface AuthState {
   signOut: () => Promise<void>;
 }
 
-const AuthContext = createContext<AuthState | null>(null);
+/** Exported so the server-render check can supply a signed-in or signed-out state. */
+export const AuthContext = createContext<AuthState | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
@@ -48,6 +49,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         queryClient.removeQueries({ queryKey: ["me"] });
         queryClient.removeQueries({ queryKey: ["inbox"] });
         queryClient.removeQueries({ queryKey: ["unread"] });
+        queryClient.removeQueries({ queryKey: ["notif-count"] });
+        queryClient.removeQueries({ queryKey: ["notifications"] });
+        queryClient.removeQueries({ queryKey: ["home-feed"] });
+        queryClient.removeQueries({ queryKey: ["liked"] });
+        queryClient.removeQueries({ queryKey: ["following-set"] });
       }
     });
     return () => {

@@ -1,4 +1,4 @@
-import type { RequestStatus } from "./types";
+import type { Accent, ForumCategory, RequestStatus } from "./types";
 
 export const GENRE_PRESETS = [
   "Pop",
@@ -78,4 +78,31 @@ export const LIMITS = {
   reportReason: { min: 3, max: 500 },
   tags: 8,
   tagLength: 30,
+  /* Social suite */
+  location: 60,
+  links: 5,
+  songTitle: { min: 1, max: 120 },
+  songDescription: 1000,
+  songGenres: 6,
+  postBody: { min: 1, max: 2000 },
+  commentBody: { min: 1, max: 1000 },
+  playlistTitle: { min: 1, max: 100 },
+  playlistDescription: 600,
+  videoTitle: { min: 1, max: 120 },
+  topicTitle: { min: 3, max: 140 },
+  topicBody: { min: 1, max: 5000 },
+  forumReply: { min: 1, max: 5000 },
 } as const;
+
+export const FORUM_CATEGORIES: Array<{ key: ForumCategory; label: string; blurb: string }> = [
+  { key: "general", label: "General", blurb: "Anything about making music with Suno." },
+  { key: "feedback", label: "Feedback", blurb: "Share a song and ask for honest notes." },
+  { key: "prompts", label: "Prompts", blurb: "Styles, tags and prompt craft that worked." },
+  { key: "showcase", label: "Showcase", blurb: "Show off something you are proud of." },
+  { key: "collabs", label: "Collabs", blurb: "Talk about working together." },
+  { key: "help", label: "Help", blurb: "Questions about ONUS or Suno features." },
+];
+
+export const FORUM_LABEL: Record<ForumCategory, string> = Object.fromEntries(FORUM_CATEGORIES.map((c) => [c.key, c.label])) as Record<ForumCategory, string>;
+
+export const ACCENTS: Accent[] = ["violet", "blue", "teal", "green", "amber", "rose", "mono"];
