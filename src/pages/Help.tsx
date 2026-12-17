@@ -30,6 +30,15 @@ const WORDS: Array<[string, ReactNode]> = [
   ["Forum topic", "A conversation in the forum. Anyone signed in can reply."],
   ["Inbox", "Private messages between you and one other person."],
   ["Notifications", "A list of things that happened to you: follows, likes, replies, pitches and deliveries."],
+  /* ideas-c words: Take Lineup, Happy Accident Vault, Prompt Detective */
+  ["Take", "One version of a song. Suno often makes several takes from the same prompt, and each one sounds a bit different."],
+  ["Lineup", "A Take Lineup: a creator shares 2 to 4 takes of one prompt and listeners vote for the best one. Names are hidden and the order is shuffled for each listener, so people judge by ear. Find them under Play."],
+  ["Keeper", "The take a lineup picks. Usually it is the one with the most votes, but the creator has the final say. The other takes are kept as alternate takes."],
+  ["Happy accident", "A moment where the AI did something nobody asked for, like a surprise key change or a stray ad lib. Mark one on a song page by its time, like 1:23. All of them are collected in the Happy Accident Vault."],
+  ["Me too", "A button on a happy accident. Press it if you heard the same surprise. The vault shows the ones with the most me too votes first."],
+  ["Case", "A Prompt Detective game: a song whose style prompt is hidden. Players guess the style tags and get one point for each real tag they match."],
+  ["Reveal", "The moment a case ends. Guessing stops, and everyone can see the real prompt and the top detectives."],
+  /* end ideas-c words */
 ];
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
