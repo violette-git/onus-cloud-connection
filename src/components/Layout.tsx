@@ -1,0 +1,307 @@
+import { useEffect, useRef, useState } from "react";
+import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { Inbox, LogOut, Menu, Plus, Settings, User, X } from "lucide-react";
+import { useAuth } from "../auth/AuthProvider";
+import { useUnreadCount } from "../hooks/useUnread";
+import { displayName } from "../lib/format";
+import { Avatar } from "./Avatar";
+import { LogoLockup } from "./Logo";
+import { ButtonLink, cx } from "./ui";
+
+const NAV = [
+  { to: "/requests", label: "Song requests" },
+  { to: "/collabs", label: "Collabs" },
+];
+
+function UnreadDot({ className }: { className?: string }) {
+  return <span className={cx("block h-2 w-2 rounded-full bg-accent ring-2 ring-ink-950", className)} aria-hidden />;
+}
+
+function UserMenu() {
+  const { profile, user, signOut } = useAuth();
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  useEffect(() => setOpen(false), [location.pathname]);
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  const mini = profile ?? { handle: user?.email?.split("@")[0] ?? "you", display_name: null, avatar_url: null };
+
+  return (
+    <div className="relative" ref={ref}>
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        aria-haspopup="menu"
+        className="flex items-center rounded-full p-0.5 transition-colors hover:bg-ink-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring"
+      >
+        <Avatar profile={mini} size="sm" />
+        <span className="sr-only">Open account menu</span>
+      </button>
+      {open && (
+        <div role="menu" className="absolute right-0 top-11 z-40 w-56 animate-pop-in rounded-card border border-ink-500 bg-ink-850 p-1.5 shadow-2xl">
+          <div className="border-b border-ink-600 px-3 pb-2.5 pt-1.5">
+            <p className="truncate text-sm font-medium text-fg">{displayName(mini)}</p>
+            <p className="truncate text-xs text-fg-subtle">@{mini.handle}</p>
+          </div>
+          {profile && (
+            <Link role="menuitem" to={`/u/${profile.handle}`} className="mt-1 flex items-center gap-2.5 rounded-md px-3 py-2 text-sm text-fg-soft hover:bg-ink-700 hover:text-fg">
+              <User className="h-4 w-4" aria-hidden /> Your profile
+            </Link>
+          )}
+          <Link role="menuitem" to="/settings" className="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm text-fg-soft hover:bg-ink-700 hover:text-fg">
+            <Settings className="h-4 w-4" aria-hidden /> Settings
+          </Link>
+          <button
+            role="menuitem"
+            type="button"
+            onClick={async () => {
+              await signOut();
+              navigate("/");
+            }}
+            className="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-left text-sm text-fg-soft hover:bg-ink-700 hover:text-fg"
+          >
+            <LogOut className="h-4 w-4" aria-hidden /> Sign out
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function MobileDrawer({ open, onClose, unread }: { open: boolean; onClose: () => void; unread: number }) {
+  const { user, profile, signOut } = useAuth();
+  const navigate = useNavigate();
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    document.addEventListener("keydown", onKey);
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = overflow;
+    };
+  }, [open, onClose]);
+  if (!open) return null;
+
+  const item = "flex items-center justify-between rounded-lg px-3 py-3 text-base text-fg-soft hover:bg-ink-700 hover:text-fg";
+  return (
+    <div className="fixed inset-0 z-50 md:hidden">
+      <div className="absolute inset-0 animate-fade-in bg-black/70" onClick={onClose} aria-hidden />
+      <nav
+        aria-label="Mobile"
+        className="absolute inset-y-0 right-0 flex w-[min(320px,88vw)] animate-slide-in flex-col border-l border-ink-600 bg-ink-900 px-4 pb-6 pt-4"
+      >
+        <div className="flex items-center justify-between">
+          <span className="pl-2 text-sm text-fg-subtle">Menu</span>
+          <button type="button" onClick={onClose} className="rounded-md p-2 text-fg-muted hover:bg-ink-700 hover:text-fg" aria-label="Close menu">
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+        {user && (
+          <div className="mt-4 flex items-center gap-3 rounded-card border border-ink-600 bg-ink-850 px-3 py-3">
+            <Avatar profile={profile ?? { handle: "you", display_name: null, avatar_url: null }} size="md" />
+            <div className="min-w-0">
+              <p className="truncate text-sm font-medium">{displayName(profile)}</p>
+              {profile && <p className="truncate text-xs text-fg-subtle">@{profile.handle}</p>}
+            </div>
+          </div>
+        )}
+        <div className="mt-4 flex flex-col gap-1">
+          {NAV.map((n) => (
+            <NavLink key={n.to} to={n.to} className={({ isActive }) => cx(item, isActive && "bg-ink-800 text-fg")}>
+              {n.label}
+            </NavLink>
+          ))}
+          {user && (
+            <>
+              <NavLink to="/inbox" className={({ isActive }) => cx(item, isActive && "bg-ink-800 text-fg")}>
+                <span>Inbox</span>
+                {unread > 0 && <span className="rounded-full bg-accent px-2 text-xs font-semibold leading-5 text-white">{unread}</span>}
+              </NavLink>
+              {profile && (
+                <NavLink to={`/u/${profile.handle}`} className={({ isActive }) => cx(item, isActive && "bg-ink-800 text-fg")}>
+                  Your profile
+                </NavLink>
+              )}
+              <NavLink to="/settings" className={({ isActive }) => cx(item, isActive && "bg-ink-800 text-fg")}>
+                Settings
+              </NavLink>
+            </>
+          )}
+        </div>
+        <div className="mt-auto flex flex-col gap-2 pt-6">
+          {user ? (
+            <>
+              <ButtonLink to="/requests/new" size="lg">
+                <Plus className="h-4 w-4" aria-hidden /> Request a song
+              </ButtonLink>
+              <button
+                type="button"
+                onClick={async () => {
+                  await signOut();
+                  onClose();
+                  navigate("/");
+                }}
+                className="h-12 rounded-lg text-sm text-fg-muted hover:bg-ink-700 hover:text-fg"
+              >
+                Sign out
+              </button>
+            </>
+          ) : (
+            <>
+              <ButtonLink to="/auth?mode=signup" size="lg">
+                Create an account
+              </ButtonLink>
+              <ButtonLink to="/auth" variant="secondary" size="lg">
+                Sign in
+              </ButtonLink>
+            </>
+          )}
+        </div>
+      </nav>
+    </div>
+  );
+}
+
+function Navbar() {
+  const { user, loading } = useAuth();
+  const unread = useUnreadCount();
+  const unreadCount = unread.data ?? 0;
+  const [drawer, setDrawer] = useState(false);
+  const location = useLocation();
+  useEffect(() => setDrawer(false), [location.pathname]);
+
+  const linkClass = ({ isActive }: { isActive: boolean }) =>
+    cx("rounded-md px-3 py-2 text-sm font-medium transition-colors", isActive ? "text-fg" : "text-fg-muted hover:text-fg");
+
+  return (
+    <header className="sticky top-0 z-30 border-b border-ink-600/80 bg-ink-950/80 backdrop-blur-md">
+      <div className="container-onus flex h-16 items-center justify-between gap-4">
+        <div className="flex items-center gap-8">
+          <Link to="/" className="rounded-md py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring" aria-label="ONUS home">
+            <LogoLockup size="sm" />
+          </Link>
+          <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
+            {NAV.map((n) => (
+              <NavLink key={n.to} to={n.to} className={linkClass}>
+                {n.label}
+              </NavLink>
+            ))}
+          </nav>
+        </div>
+
+        <div className="hidden items-center gap-2 md:flex">
+          {loading ? (
+            <div className="skeleton h-8 w-40" />
+          ) : user ? (
+            <>
+              <NavLink
+                to="/inbox"
+                className={({ isActive }) =>
+                  cx("relative rounded-md p-2 transition-colors", isActive ? "text-fg" : "text-fg-muted hover:bg-ink-800 hover:text-fg")
+                }
+                aria-label={unreadCount > 0 ? `Inbox, ${unreadCount} unread` : "Inbox"}
+              >
+                <Inbox className="h-5 w-5" aria-hidden />
+                {unreadCount > 0 && <UnreadDot className="absolute right-1.5 top-1.5" />}
+              </NavLink>
+              <ButtonLink to="/requests/new" size="sm" className="mx-1">
+                <Plus className="h-4 w-4" aria-hidden /> Request a song
+              </ButtonLink>
+              <UserMenu />
+            </>
+          ) : (
+            <>
+              <Link to="/auth" className="rounded-md px-3 py-2 text-sm font-medium text-fg-muted hover:text-fg">
+                Sign in
+              </Link>
+              <ButtonLink to="/auth?mode=signup" size="sm">
+                Get started
+              </ButtonLink>
+            </>
+          )}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setDrawer(true)}
+          className="relative -mr-2 rounded-md p-2 text-fg-soft hover:bg-ink-800 hover:text-fg md:hidden"
+          aria-label="Open menu"
+          aria-expanded={drawer}
+        >
+          <Menu className="h-6 w-6" aria-hidden />
+          {user && unreadCount > 0 && <UnreadDot className="absolute right-1.5 top-1.5" />}
+        </button>
+      </div>
+      <MobileDrawer open={drawer} onClose={() => setDrawer(false)} unread={unreadCount} />
+    </header>
+  );
+}
+
+function Footer() {
+  return (
+    <footer className="mt-24 border-t border-ink-600">
+      <div className="container-onus py-12">
+        <div className="flex flex-col gap-10 md:flex-row md:items-start md:justify-between">
+          <div className="flex flex-col items-start gap-4">
+            <LogoLockup size="md" />
+            <p className="max-w-xs text-sm text-fg-muted">Custom songs and collaborations, made by Suno creators.</p>
+          </div>
+          <div className="grid grid-cols-2 gap-x-14 gap-y-2 text-sm sm:grid-cols-3">
+            <div className="flex flex-col gap-2">
+              <span className="mb-1 font-display text-xs font-semibold uppercase tracking-[0.16em] text-fg-subtle">Make</span>
+              <Link to="/requests" className="text-fg-muted hover:text-fg">Song requests</Link>
+              <Link to="/requests/new" className="text-fg-muted hover:text-fg">Request a song</Link>
+              <Link to="/collabs" className="text-fg-muted hover:text-fg">Collabs</Link>
+            </div>
+            <div className="flex flex-col gap-2">
+              <span className="mb-1 font-display text-xs font-semibold uppercase tracking-[0.16em] text-fg-subtle">About</span>
+              <Link to="/terms" className="text-fg-muted hover:text-fg">Terms</Link>
+              <Link to="/privacy" className="text-fg-muted hover:text-fg">Privacy</Link>
+            </div>
+          </div>
+        </div>
+        <div className="mt-10 flex flex-col gap-2 border-t border-ink-600 pt-6 text-xs text-fg-subtle sm:flex-row sm:items-center sm:justify-between">
+          <p>ONUS is an independent community for Suno creators and is not affiliated with Suno.</p>
+          <p>© {new Date().getFullYear()} ONUS</p>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+export function Layout() {
+  const location = useLocation();
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [location.pathname]);
+  return (
+    <div className="flex min-h-screen flex-col">
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-accent focus:px-3 focus:py-2 focus:text-white">
+        Skip to content
+      </a>
+      <Navbar />
+      <main id="main" className="flex-1">
+        <Outlet />
+      </main>
+      <Footer />
+    </div>
+  );
+}

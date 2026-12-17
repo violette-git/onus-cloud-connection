@@ -1,0 +1,98 @@
+import { useState } from "react";
+import { Flag } from "lucide-react";
+import { useNavigate, useLocation } from "react-router-dom";
+import { useAuth } from "../auth/AuthProvider";
+import { supabase } from "../lib/supabase";
+import type { ReportTarget } from "../lib/types";
+import { LIMITS } from "../lib/constants";
+import { friendlyError } from "../lib/errors";
+import { Modal } from "./Dialog";
+import { TextArea } from "./Field";
+import { Button, cx } from "./ui";
+
+export function ReportButton({ targetType, targetId, label = "Report", className }: { targetType: ReportTarget; targetId: string; label?: string; className?: string }) {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [open, setOpen] = useState(false);
+  const [reason, setReason] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [sent, setSent] = useState(false);
+
+  const start = () => {
+    if (!user) {
+      navigate(`/auth?next=${encodeURIComponent(location.pathname)}`);
+      return;
+    }
+    setOpen(true);
+  };
+
+  const close = () => {
+    setOpen(false);
+    setError(null);
+    if (sent) {
+      setReason("");
+      setSent(false);
+    }
+  };
+
+  const submit = async () => {
+    const r = reason.trim();
+    if (r.length < LIMITS.reportReason.min) {
+      setError("Tell us a little more, at least 3 characters.");
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    const { error: err } = await supabase.from("reports").insert({ reporter_id: user!.id, target_type: targetType, target_id: targetId, reason: r });
+    setBusy(false);
+    if (err) setError(friendlyError(err));
+    else setSent(true);
+  };
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={start}
+        className={cx("inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs text-fg-subtle transition-colors hover:bg-ink-800 hover:text-fg-soft", className)}
+      >
+        <Flag className="h-3.5 w-3.5" aria-hidden /> {label}
+      </button>
+      <Modal
+        open={open}
+        onClose={close}
+        title={sent ? "Thanks for the report" : "Report this"}
+        description={sent ? "We will review it. You can close this window." : "Reports are private. Tell us what is wrong so we can review it."}
+        footer={
+          sent ? (
+            <Button onClick={close}>Done</Button>
+          ) : (
+            <>
+              <Button variant="ghost" onClick={close}>
+                Cancel
+              </Button>
+              <Button onClick={submit} loading={busy}>
+                Send report
+              </Button>
+            </>
+          )
+        }
+      >
+        {!sent && (
+          <TextArea
+            label="What is the problem?"
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+            maxLength={LIMITS.reportReason.max}
+            showCount
+            rows={4}
+            error={error}
+            placeholder="Spam, harassment, stolen work, broken link..."
+          />
+        )}
+      </Modal>
+    </>
+  );
+}

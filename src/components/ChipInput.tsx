@@ -1,0 +1,129 @@
+import { useId, useState, type KeyboardEvent } from "react";
+import { Plus, X } from "lucide-react";
+import { Chip, cx } from "./ui";
+
+interface ChipInputProps {
+  label: string;
+  value: string[];
+  onChange: (next: string[]) => void;
+  presets: readonly string[];
+  max?: number;
+  maxLength?: number;
+  optional?: boolean;
+  hint?: string;
+  allowCustom?: boolean;
+}
+
+/** Pick from a preset list, or type a custom value and press Enter. */
+export function ChipInput({
+  label,
+  value,
+  onChange,
+  presets,
+  max = 8,
+  maxLength = 30,
+  optional,
+  hint,
+  allowCustom = true,
+}: ChipInputProps) {
+  const id = useId();
+  const [draft, setDraft] = useState("");
+  const [note, setNote] = useState<string | null>(null);
+  const lower = value.map((v) => v.toLowerCase());
+  const atMax = value.length >= max;
+
+  const toggle = (tag: string) => {
+    setNote(null);
+    const i = lower.indexOf(tag.toLowerCase());
+    if (i >= 0) {
+      onChange(value.filter((_, idx) => idx !== i));
+    } else if (atMax) {
+      setNote(`You can pick up to ${max}.`);
+    } else {
+      onChange([...value, tag]);
+    }
+  };
+
+  const addDraft = () => {
+    const tag = draft.trim().replace(/\s+/g, " ");
+    if (!tag) return;
+    if (tag.length > maxLength) {
+      setNote(`Keep each one under ${maxLength} characters.`);
+      return;
+    }
+    if (lower.includes(tag.toLowerCase())) {
+      setDraft("");
+      return;
+    }
+    if (atMax) {
+      setNote(`You can pick up to ${max}.`);
+      return;
+    }
+    onChange([...value, tag]);
+    setDraft("");
+    setNote(null);
+  };
+
+  const onKey = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter" || e.key === ",") {
+      e.preventDefault();
+      addDraft();
+    }
+  };
+
+  const custom = value.filter((v) => !presets.some((p) => p.toLowerCase() === v.toLowerCase()));
+
+  return (
+    <fieldset>
+      <legend className="field-label flex w-full items-baseline justify-between gap-3">
+        <span>
+          {label}
+          {optional && <span className="ml-1.5 font-normal text-fg-subtle">(optional)</span>}
+        </span>
+        <span className="text-xs font-normal tabular-nums text-fg-subtle">
+          {value.length}/{max}
+        </span>
+      </legend>
+      <div className="flex flex-wrap gap-2">
+        {presets.map((p) => (
+          <Chip key={p} selected={lower.includes(p.toLowerCase())} onClick={() => toggle(p)}>
+            {p}
+          </Chip>
+        ))}
+        {custom.map((c) => (
+          <Chip key={c} selected onClick={() => toggle(c)}>
+            {c}
+            <X className="h-3.5 w-3.5" aria-label={`Remove ${c}`} />
+          </Chip>
+        ))}
+      </div>
+      {allowCustom && (
+        <div className="mt-3 flex gap-2">
+          <label htmlFor={id} className="sr-only">
+            Add your own
+          </label>
+          <input
+            id={id}
+            className="input h-10 max-w-xs py-0"
+            placeholder="Add your own"
+            value={draft}
+            maxLength={maxLength}
+            onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={onKey}
+          />
+          <button
+            type="button"
+            onClick={addDraft}
+            disabled={!draft.trim()}
+            className={cx(
+              "inline-flex h-10 items-center gap-1 rounded-lg border border-ink-500 bg-ink-800 px-3 text-sm text-fg-soft transition-colors hover:bg-ink-700 disabled:opacity-50",
+            )}
+          >
+            <Plus className="h-4 w-4" aria-hidden /> Add
+          </button>
+        </div>
+      )}
+      {note ? <p className="field-error">{note}</p> : hint ? <p className="field-hint">{hint}</p> : null}
+    </fieldset>
+  );
+}

@@ -1,0 +1,118 @@
+import type { ReactNode } from "react";
+import { Link } from "react-router-dom";
+import { CalendarDays, Wallet, Users, ArrowUpRight } from "lucide-react";
+import type { CollabPost, ProfileMini, SongRequest } from "../lib/types";
+import { displayName, formatDate, formatMoney, timeAgo } from "../lib/format";
+import { STATUS_LABEL } from "../lib/constants";
+import { Avatar } from "./Avatar";
+import { StatusBadgeTone } from "./StatusStepper";
+import { Badge, Tag, cx } from "./ui";
+
+export function PersonLine({ profile, suffix, size = "xs" }: { profile: ProfileMini | null | undefined; suffix?: string; size?: "xs" | "sm" }) {
+  return (
+    <span className="flex min-w-0 items-center gap-2 text-sm text-fg-muted">
+      <Avatar profile={profile} size={size} />
+      <span className="min-w-0 truncate">
+        <span className="text-fg-soft">{displayName(profile)}</span>
+        {suffix && <span className="text-fg-subtle"> · {suffix}</span>}
+      </span>
+    </span>
+  );
+}
+
+export function TagList({ tags, max = 4 }: { tags: string[] | null | undefined; max?: number }) {
+  const list = tags ?? [];
+  if (!list.length) return null;
+  const shown = list.slice(0, max);
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {shown.map((t) => (
+        <Tag key={t}>{t}</Tag>
+      ))}
+      {list.length > max && <Tag>+{list.length - max}</Tag>}
+    </div>
+  );
+}
+
+export function RequestCard({ request, showStatus = false }: { request: SongRequest; showStatus?: boolean }) {
+  return (
+    <Link to={`/requests/${request.id}`} className="card card-hover group flex h-full flex-col p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring">
+      <div className="flex items-start justify-between gap-3">
+        <h3 className="line-clamp-2 text-base font-semibold leading-snug text-fg">{request.title}</h3>
+        {showStatus ? (
+          <Badge tone={StatusBadgeTone(request.status)} className="shrink-0">
+            {STATUS_LABEL[request.status]}
+          </Badge>
+        ) : (
+          <ArrowUpRight className="h-4 w-4 shrink-0 text-fg-subtle transition-colors group-hover:text-accent-text" aria-hidden />
+        )}
+      </div>
+      {request.occasion && <p className="mt-1 truncate text-sm text-fg-muted">For: {request.occasion}</p>}
+      <div className="mt-4">
+        <TagList tags={request.genres} />
+      </div>
+      <div className="mt-auto pt-5">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm">
+          <span className={cx("inline-flex items-center gap-1.5", request.budget_cents === null ? "text-fg-muted" : "font-medium text-fg")}>
+            <Wallet className="h-3.5 w-3.5 text-fg-subtle" aria-hidden />
+            {formatMoney(request.budget_cents)}
+          </span>
+          {request.deadline && (
+            <span className="inline-flex items-center gap-1.5 text-fg-muted">
+              <CalendarDays className="h-3.5 w-3.5 text-fg-subtle" aria-hidden />
+              Due {formatDate(request.deadline)}
+            </span>
+          )}
+        </div>
+        <div className="mt-4 border-t border-ink-600 pt-4">
+          <PersonLine profile={request.requester} suffix={timeAgo(request.created_at)} />
+        </div>
+      </div>
+    </Link>
+  );
+}
+
+export function CollabCard({ post }: { post: CollabPost }) {
+  return (
+    <Link to={`/collabs/${post.id}`} className="card card-hover group flex h-full flex-col p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring">
+      <div className="flex items-start justify-between gap-3">
+        <h3 className="line-clamp-2 text-base font-semibold leading-snug text-fg">{post.title}</h3>
+        {post.status === "closed" ? (
+          <Badge className="shrink-0">Closed</Badge>
+        ) : (
+          <ArrowUpRight className="h-4 w-4 shrink-0 text-fg-subtle transition-colors group-hover:text-accent-text" aria-hidden />
+        )}
+      </div>
+      <p className="mt-2 line-clamp-2 text-sm text-fg-muted">{post.description}</p>
+      {(post.looking_for?.length ?? 0) > 0 && (
+        <div className="mt-4 flex flex-wrap items-center gap-1.5">
+          <Users className="mr-0.5 h-3.5 w-3.5 text-fg-subtle" aria-label="Looking for" />
+          {post.looking_for!.map((l) => (
+            <Badge key={l} tone="accent">
+              {l}
+            </Badge>
+          ))}
+        </div>
+      )}
+      <div className="mt-auto pt-5">
+        <TagList tags={post.genres} max={3} />
+        <div className="mt-4 border-t border-ink-600 pt-4">
+          <PersonLine profile={post.author} suffix={timeAgo(post.created_at)} />
+        </div>
+      </div>
+    </Link>
+  );
+}
+
+export function PageHeader({ eyebrow, title, description, actions }: { eyebrow?: string; title: string; description?: string; actions?: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div className="min-w-0">
+        {eyebrow && <p className="eyebrow mb-2">{eyebrow}</p>}
+        <h1 className="text-3xl font-semibold sm:text-4xl">{title}</h1>
+        {description && <p className="mt-2 max-w-2xl text-fg-muted">{description}</p>}
+      </div>
+      {actions && <div className="flex shrink-0 gap-2">{actions}</div>}
+    </div>
+  );
+}
