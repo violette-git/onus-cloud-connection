@@ -1,17 +1,34 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { Inbox, LogOut, Menu, Plus, Settings, User, X } from "lucide-react";
+import { Bell, Inbox, LogOut, Menu, Plus, Settings, User, X } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { useUnreadCount } from "../hooks/useUnread";
+import { useNotificationCount } from "../hooks/useSocial";
 import { displayName } from "../lib/format";
 import { Avatar } from "./Avatar";
 import { LogoLockup } from "./Logo";
 import { ButtonLink, cx } from "./ui";
 
-const NAV = [
-  { to: "/requests", label: "Song requests" },
+interface NavItem {
+  to: string;
+  label: string;
+  end?: boolean;
+}
+const NAV_SIGNED_OUT: NavItem[] = [
+  { to: "/explore", label: "Explore" },
+  { to: "/requests", label: "Requests" },
   { to: "/collabs", label: "Collabs" },
+  { to: "/forum", label: "Forum" },
 ];
+const NAV_SIGNED_IN: NavItem[] = [{ to: "/", label: "Home", end: true }, ...NAV_SIGNED_OUT];
+
+function CountPill({ n, className }: { n: number; className?: string }) {
+  return (
+    <span className={cx("min-w-[18px] rounded-full bg-accent px-1.5 text-center text-[11px] font-semibold leading-[18px] text-white ring-2 ring-ink-950", className)} aria-hidden>
+      {n > 9 ? "9+" : n}
+    </span>
+  );
+}
 
 function UnreadDot({ className }: { className?: string }) {
   return <span className={cx("block h-2 w-2 rounded-full bg-accent ring-2 ring-ink-950", className)} aria-hidden />;
@@ -61,7 +78,7 @@ function UserMenu() {
           </div>
           {profile && (
             <Link role="menuitem" to={`/u/${profile.handle}`} className="mt-1 flex items-center gap-2.5 rounded-md px-3 py-2 text-sm text-fg-soft hover:bg-ink-700 hover:text-fg">
-              <User className="h-4 w-4" aria-hidden /> Your profile
+              <User className="h-4 w-4" aria-hidden /> Profile
             </Link>
           )}
           <Link role="menuitem" to="/settings" className="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm text-fg-soft hover:bg-ink-700 hover:text-fg">
@@ -84,7 +101,7 @@ function UserMenu() {
   );
 }
 
-function MobileDrawer({ open, onClose, unread }: { open: boolean; onClose: () => void; unread: number }) {
+function MobileDrawer({ open, onClose, unread, notifications }: { open: boolean; onClose: () => void; unread: number; notifications: number }) {
   const { user, profile, signOut } = useAuth();
   const navigate = useNavigate();
   useEffect(() => {
@@ -102,7 +119,7 @@ function MobileDrawer({ open, onClose, unread }: { open: boolean; onClose: () =>
 
   const item = "flex items-center justify-between rounded-lg px-3 py-3 text-base text-fg-soft hover:bg-ink-700 hover:text-fg";
   return (
-    <div className="fixed inset-0 z-50 md:hidden">
+    <div className="fixed inset-0 z-50 lg:hidden">
       <div className="absolute inset-0 animate-fade-in bg-black/70" onClick={onClose} aria-hidden />
       <nav
         aria-label="Mobile"
@@ -124,20 +141,25 @@ function MobileDrawer({ open, onClose, unread }: { open: boolean; onClose: () =>
           </div>
         )}
         <div className="mt-4 flex flex-col gap-1">
-          {NAV.map((n) => (
-            <NavLink key={n.to} to={n.to} className={({ isActive }) => cx(item, isActive && "bg-ink-800 text-fg")}>
+          {(user ? NAV_SIGNED_IN : NAV_SIGNED_OUT).map((n) => (
+            <NavLink key={n.to} to={n.to} end={n.end} className={({ isActive }) => cx(item, isActive && "bg-ink-800 text-fg")}>
               {n.label}
             </NavLink>
           ))}
           {user && (
             <>
+              <div className="my-2 border-t border-ink-600" />
+              <NavLink to="/notifications" className={({ isActive }) => cx(item, isActive && "bg-ink-800 text-fg")}>
+                <span>Notifications</span>
+                {notifications > 0 && <span className="rounded-full bg-accent px-2 text-xs font-semibold leading-5 text-white">{notifications}</span>}
+              </NavLink>
               <NavLink to="/inbox" className={({ isActive }) => cx(item, isActive && "bg-ink-800 text-fg")}>
                 <span>Inbox</span>
                 {unread > 0 && <span className="rounded-full bg-accent px-2 text-xs font-semibold leading-5 text-white">{unread}</span>}
               </NavLink>
               {profile && (
                 <NavLink to={`/u/${profile.handle}`} className={({ isActive }) => cx(item, isActive && "bg-ink-800 text-fg")}>
-                  Your profile
+                  Profile
                 </NavLink>
               )}
               <NavLink to="/settings" className={({ isActive }) => cx(item, isActive && "bg-ink-800 text-fg")}>
@@ -149,8 +171,11 @@ function MobileDrawer({ open, onClose, unread }: { open: boolean; onClose: () =>
         <div className="mt-auto flex flex-col gap-2 pt-6">
           {user ? (
             <>
-              <ButtonLink to="/requests/new" size="lg">
-                <Plus className="h-4 w-4" aria-hidden /> Request a song
+              <ButtonLink to="/songs/new" size="lg">
+                <Plus className="h-4 w-4" aria-hidden /> Add a song
+              </ButtonLink>
+              <ButtonLink to="/requests/new" variant="secondary" size="lg">
+                Request a song
               </ButtonLink>
               <button
                 type="button"
@@ -184,6 +209,8 @@ function Navbar() {
   const { user, loading } = useAuth();
   const unread = useUnreadCount();
   const unreadCount = unread.data ?? 0;
+  const notif = useNotificationCount();
+  const notifCount = notif.data ?? 0;
   const [drawer, setDrawer] = useState(false);
   const location = useLocation();
   useEffect(() => setDrawer(false), [location.pathname]);
@@ -198,20 +225,30 @@ function Navbar() {
           <Link to="/" className="rounded-md py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring" aria-label="ONUS home">
             <LogoLockup size="sm" />
           </Link>
-          <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
-            {NAV.map((n) => (
-              <NavLink key={n.to} to={n.to} className={linkClass}>
+          <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
+            {(user ? NAV_SIGNED_IN : NAV_SIGNED_OUT).map((n) => (
+              <NavLink key={n.to} to={n.to} end={n.end} className={linkClass}>
                 {n.label}
               </NavLink>
             ))}
           </nav>
         </div>
 
-        <div className="hidden items-center gap-2 md:flex">
+        <div className="hidden items-center gap-2 lg:flex">
           {loading ? (
             <div className="skeleton h-8 w-40" />
           ) : user ? (
             <>
+              <NavLink
+                to="/notifications"
+                className={({ isActive }) =>
+                  cx("relative rounded-md p-2 transition-colors", isActive ? "text-fg" : "text-fg-muted hover:bg-ink-800 hover:text-fg")
+                }
+                aria-label={notifCount > 0 ? `Notifications, ${notifCount} unread` : "Notifications"}
+              >
+                <Bell className="h-5 w-5" aria-hidden />
+                {notifCount > 0 && <CountPill n={notifCount} className="absolute -right-0.5 top-0.5" />}
+              </NavLink>
               <NavLink
                 to="/inbox"
                 className={({ isActive }) =>
@@ -222,10 +259,9 @@ function Navbar() {
                 <Inbox className="h-5 w-5" aria-hidden />
                 {unreadCount > 0 && <UnreadDot className="absolute right-1.5 top-1.5" />}
               </NavLink>
-              <ButtonLink to="/requests/new" size="sm" className="mx-1">
-                <Plus className="h-4 w-4" aria-hidden /> Request a song
-              </ButtonLink>
-              <UserMenu />
+              <span className="ml-1">
+                <UserMenu />
+              </span>
             </>
           ) : (
             <>
@@ -242,15 +278,15 @@ function Navbar() {
         <button
           type="button"
           onClick={() => setDrawer(true)}
-          className="relative -mr-2 rounded-md p-2 text-fg-soft hover:bg-ink-800 hover:text-fg md:hidden"
+          className="relative -mr-2 rounded-md p-2 text-fg-soft hover:bg-ink-800 hover:text-fg lg:hidden"
           aria-label="Open menu"
           aria-expanded={drawer}
         >
           <Menu className="h-6 w-6" aria-hidden />
-          {user && unreadCount > 0 && <UnreadDot className="absolute right-1.5 top-1.5" />}
+          {user && unreadCount + notifCount > 0 && <UnreadDot className="absolute right-1.5 top-1.5" />}
         </button>
       </div>
-      <MobileDrawer open={drawer} onClose={() => setDrawer(false)} unread={unreadCount} />
+      <MobileDrawer open={drawer} onClose={() => setDrawer(false)} unread={unreadCount} notifications={notifCount} />
     </header>
   );
 }
@@ -262,9 +298,15 @@ function Footer() {
         <div className="flex flex-col gap-10 md:flex-row md:items-start md:justify-between">
           <div className="flex flex-col items-start gap-4">
             <LogoLockup size="md" />
-            <p className="max-w-xs text-sm text-fg-muted">Custom songs and collaborations, made by Suno creators.</p>
+            <p className="max-w-xs text-sm text-fg-muted">A home for Suno musicians: songs, people, the forum, collabs and custom song requests.</p>
           </div>
           <div className="grid grid-cols-2 gap-x-14 gap-y-2 text-sm sm:grid-cols-3">
+            <div className="flex flex-col gap-2">
+              <span className="mb-1 font-display text-xs font-semibold uppercase tracking-[0.16em] text-fg-subtle">Community</span>
+              <Link to="/explore" className="text-fg-muted hover:text-fg">Explore</Link>
+              <Link to="/forum" className="text-fg-muted hover:text-fg">Forum</Link>
+              <Link to="/songs/new" className="text-fg-muted hover:text-fg">Add a song</Link>
+            </div>
             <div className="flex flex-col gap-2">
               <span className="mb-1 font-display text-xs font-semibold uppercase tracking-[0.16em] text-fg-subtle">Make</span>
               <Link to="/requests" className="text-fg-muted hover:text-fg">Song requests</Link>

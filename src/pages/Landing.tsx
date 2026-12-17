@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, FileText, Handshake, MessageSquareQuote, Music2, PenLine, Sparkles, CheckCircle2, Users } from "lucide-react";
+import { ArrowRight, FileText, Handshake, MessageSquareQuote, MessagesSquare, Music2, PenLine, Rss, Sparkles, CheckCircle2, UserRound, Users } from "lucide-react";
 import { Link } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import { COLLAB_SELECT, REQUEST_LIST_SELECT } from "../lib/selects";
@@ -10,6 +10,37 @@ import { EmptyState, ErrorState, SkeletonCards } from "../components/States";
 import { LogoMark } from "../components/Logo";
 import { ButtonLink, Badge } from "../components/ui";
 import { LOOKING_FOR } from "../lib/constants";
+
+const COMMUNITY = [
+  {
+    icon: UserRound,
+    title: "Profiles",
+    body: "A page for your music: banner, accent color, links, your Suno profile and a pinned song.",
+    to: "/explore?tab=musicians",
+    cta: "Meet musicians",
+  },
+  {
+    icon: Music2,
+    title: "Songs",
+    body: "Add songs you made on Suno. They play with the official Suno player, and people can like, comment and save them to playlists.",
+    to: "/explore",
+    cta: "Explore songs",
+  },
+  {
+    icon: Rss,
+    title: "Feed",
+    body: "Follow musicians and genres you love. Your home feed shows their posts and the songs they share.",
+    to: "/auth?mode=signup",
+    cta: "Start your feed",
+  },
+  {
+    icon: MessagesSquare,
+    title: "Forum",
+    body: "Ask for feedback, trade prompt ideas, show off a song or get help from people who make music the same way.",
+    to: "/forum",
+    cta: "Visit the forum",
+  },
+];
 
 const STEPS = [
   {
@@ -142,6 +173,29 @@ export default function Landing() {
             </div>
           </div>
         </div>
+      </section>
+
+      {/* Community */}
+      <section className="container-onus pb-20">
+        <div className="max-w-2xl">
+          <p className="eyebrow mb-2">Community</p>
+          <h2 className="text-2xl font-semibold sm:text-3xl">A home for Suno musicians.</h2>
+          <p className="mt-3 text-fg-muted">Share what you make, follow the people whose songs you love and talk shop in the forum.</p>
+        </div>
+        <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {COMMUNITY.map((c) => (
+            <li key={c.title} className="card flex flex-col p-6">
+              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent-soft text-accent-text">
+                <c.icon className="h-5 w-5" aria-hidden />
+              </span>
+              <h3 className="mt-5 text-lg font-semibold">{c.title}</h3>
+              <p className="mt-2 text-sm text-fg-muted">{c.body}</p>
+              <Link to={c.to} className="mt-auto inline-flex items-center gap-1.5 pt-5 text-sm font-medium text-accent-text hover:underline">
+                {c.cta} <ArrowRight className="h-4 w-4" aria-hidden />
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
 
       {/* How it works */}

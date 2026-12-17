@@ -2,7 +2,18 @@ import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 
 const TITLES: Array<[RegExp, string]> = [
-  [/^\/$/, "ONUS: custom songs and collabs from Suno creators"],
+  [/^\/$/, "ONUS: a home for Suno musicians"],
+  [/^\/explore$/, "Explore · ONUS"],
+  [/^\/songs\/new$/, "Add a song · ONUS"],
+  [/^\/songs\/[^/]+$/, "Song · ONUS"],
+  [/^\/posts\/[^/]+$/, "Post · ONUS"],
+  [/^\/playlists\/[^/]+$/, "Playlist · ONUS"],
+  [/^\/forum\/new$/, "New topic · ONUS"],
+  [/^\/forum\/[^/]+$/, "Forum topic · ONUS"],
+  [/^\/forum$/, "Forum · ONUS"],
+  [/^\/notifications$/, "Notifications · ONUS"],
+  [/^\/u\/[^/]+\/followers$/, "Followers · ONUS"],
+  [/^\/u\/[^/]+\/following$/, "Following · ONUS"],
   [/^\/requests\/new$/, "Request a song · ONUS"],
   [/^\/requests\/[^/]+$/, "Song request · ONUS"],
   [/^\/requests$/, "Song requests · ONUS"],

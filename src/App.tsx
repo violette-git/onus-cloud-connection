@@ -4,6 +4,7 @@ import { Layout } from "./components/Layout";
 import { RequireAuth } from "./components/RequireAuth";
 import { PageLoading } from "./components/States";
 import { useDocumentTitle } from "./hooks/useDocumentTitle";
+import { useAuth } from "./auth/AuthProvider";
 import Landing from "./pages/Landing";
 
 const RequestsBoard = lazy(() => import("./pages/RequestsBoard"));
@@ -21,6 +22,24 @@ const ResetPage = lazy(() => import("./pages/Reset"));
 const TermsPage = lazy(() => import("./pages/Terms"));
 const PrivacyPage = lazy(() => import("./pages/Privacy"));
 const NotFound = lazy(() => import("./pages/NotFound"));
+const Home = lazy(() => import("./pages/Home"));
+const Explore = lazy(() => import("./pages/Explore"));
+const SongNew = lazy(() => import("./pages/SongNew"));
+const SongDetail = lazy(() => import("./pages/SongDetail"));
+const PostDetail = lazy(() => import("./pages/PostDetail"));
+const FollowList = lazy(() => import("./pages/FollowList"));
+const PlaylistDetail = lazy(() => import("./pages/PlaylistDetail"));
+const Forum = lazy(() => import("./pages/Forum"));
+const ForumNew = lazy(() => import("./pages/ForumNew"));
+const ForumTopic = lazy(() => import("./pages/ForumTopic"));
+const Notifications = lazy(() => import("./pages/Notifications"));
+
+/** Signed out: the landing page. Signed in: the home feed. */
+function IndexRoute() {
+  const { user, loading } = useAuth();
+  if (loading) return <PageLoading />;
+  return user ? <Home /> : <Landing />;
+}
 
 function Fallback() {
   return <PageLoading />;
@@ -32,7 +51,37 @@ export function App() {
     <Suspense fallback={<Fallback />}>
       <Routes>
         <Route element={<Layout />}>
-          <Route index element={<Landing />} />
+          <Route index element={<IndexRoute />} />
+          <Route path="explore" element={<Explore />} />
+          <Route
+            path="songs/new"
+            element={
+              <RequireAuth>
+                <SongNew />
+              </RequireAuth>
+            }
+          />
+          <Route path="songs/:id" element={<SongDetail />} />
+          <Route path="posts/:id" element={<PostDetail />} />
+          <Route path="playlists/:id" element={<PlaylistDetail />} />
+          <Route path="forum" element={<Forum />} />
+          <Route
+            path="forum/new"
+            element={
+              <RequireAuth>
+                <ForumNew />
+              </RequireAuth>
+            }
+          />
+          <Route path="forum/:id" element={<ForumTopic />} />
+          <Route
+            path="notifications"
+            element={
+              <RequireAuth>
+                <Notifications />
+              </RequireAuth>
+            }
+          />
           <Route path="requests" element={<RequestsBoard />} />
           <Route
             path="requests/new"
@@ -54,6 +103,8 @@ export function App() {
           />
           <Route path="collabs/:id" element={<CollabDetail />} />
           <Route path="u/:handle" element={<ProfilePage />} />
+          <Route path="u/:handle/followers" element={<FollowList mode="followers" />} />
+          <Route path="u/:handle/following" element={<FollowList mode="following" />} />
           <Route
             path="inbox"
             element={
