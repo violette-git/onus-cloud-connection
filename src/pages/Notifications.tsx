@@ -15,8 +15,9 @@ import { useToast } from "../components/Toast";
 import { Button, ButtonLink, cx } from "../components/ui";
 import { WaitingLinks } from "../components/FamilyTree";
 import { describeIdeasC, loadIdeasCTitles, type IdeasCTitles } from "../components/ideasC/notifications";
+import { describeGift, loadGiftTitles, type GiftTitles } from "../components/giftNotifications";
 
-type Titles = Record<"song" | "post" | "topic" | "request" | "collab" | "recipe" | "relay", Map<string, string>> & { ideasC?: IdeasCTitles };
+type Titles = Record<"song" | "post" | "topic" | "request" | "collab" | "recipe" | "relay", Map<string, string>> & { ideasC?: IdeasCTitles; gifts?: GiftTitles };
 
 /** Titles for the linked items. Best effort: a sentence still reads well without them. */
 async function loadTitles(list: AppNotification[]): Promise<Titles> {
@@ -27,7 +28,7 @@ async function loadTitles(list: AppNotification[]): Promise<Titles> {
     if (error) return new Map<string, string>();
     return new Map(((data ?? []) as unknown as Array<Record<string, string>>).map((r) => [r.id!, r[col] ?? ""]));
   };
-  const [song, post, topic, request, collab, recipe, relay, ideasC] = await Promise.all([
+  const [song, post, topic, request, collab, recipe, relay, ideasC, gifts] = await Promise.all([
     fetchMap("songs", "title", ids((n) => n.song_id)),
     fetchMap("posts", "body", ids((n) => n.post_id)),
     fetchMap("forum_topics", "title", ids((n) => n.topic_id)),
@@ -36,8 +37,9 @@ async function loadTitles(list: AppNotification[]): Promise<Titles> {
     fetchMap("recipes", "title", ids((n) => n.recipe_id ?? null)),
     fetchMap("relays", "title", ids((n) => n.relay_id ?? null)),
     loadIdeasCTitles(list),
+    loadGiftTitles(list),
   ]);
-  return { song, post, topic, request, collab, recipe, relay, ideasC };
+  return { song, post, topic, request, collab, recipe, relay, ideasC, gifts };
 }
 
 function clip(text: string | undefined, max = 60): string | null {
@@ -58,6 +60,8 @@ function describe(n: AppNotification, titles: Titles | undefined): { text: strin
   const itemName = n.song_id ? song ?? "your song" : post ? `your post "${post}"` : "your post";
   const ideasC = describeIdeasC(n, titles?.ideasC, song);
   if (ideasC) return ideasC;
+  const gift = describeGift(n, titles?.gifts, request);
+  if (gift) return gift;
   switch (n.kind) {
     case "follow":
       return { text: "started following you", target: null, to: actor };
@@ -122,7 +126,7 @@ function Row({ n, titles }: { n: AppNotification; titles: Titles | undefined }) 
       <Avatar profile={n.actor} size="md" />
       <div className="min-w-0 flex-1">
         <p className="text-sm text-fg-soft">
-          <span className="font-semibold text-fg">{n.actor ? displayName(n.actor) : "Someone"}</span> {text}
+          <span className="font-semibold text-fg">{n.actor ? displayName(n.actor) : n.kind === "seal_reaction" ? "The person" : "Someone"}</span> {text}
           {target && (
             <>
               {" "}

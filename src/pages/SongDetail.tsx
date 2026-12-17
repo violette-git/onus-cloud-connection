@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Music2, Pencil, Trash2 } from "lucide-react";
+import { Gift, Music2, Pencil, Trash2 } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { supabase } from "../lib/supabase";
 import { SONG_SELECT } from "../lib/selects";
@@ -27,6 +27,7 @@ import { Breadcrumbs } from "../components/Breadcrumbs";
 import { FamilySection } from "../components/FamilyTree";
 import { SongRecipes } from "../components/Recipes";
 import { HappyAccidents } from "../components/ideasC/HappyAccidents";
+import { SongMadeWith } from "../components/ChipIn";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -165,6 +166,9 @@ export default function SongDetail() {
                 <Button variant="secondary" size="sm" onClick={() => setEditing(true)}>
                   <Pencil className="h-4 w-4" aria-hidden /> Edit
                 </Button>
+                <ButtonLink to={`/seals/new?song=${song.id}`} variant="secondary" size="sm">
+                  <Gift className="h-4 w-4" aria-hidden /> Seal as a gift
+                </ButtonLink>
                 <Button variant="ghost" size="sm" className="text-danger hover:bg-danger/10 hover:text-danger" onClick={() => setDeleting(true)}>
                   <Trash2 className="h-4 w-4" aria-hidden /> Remove
                 </Button>
@@ -180,6 +184,7 @@ export default function SongDetail() {
             </section>
           )}
 
+          <SongMadeWith sunoSongId={song.suno_song_id} />
           <FamilySection song={song} />
           <HappyAccidents songId={song.id} ownerId={song.owner_id} />
 

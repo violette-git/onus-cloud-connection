@@ -50,6 +50,12 @@ const WORDS: Array<[string, ReactNode]> = [
   ["Case", "A Prompt Detective game: a song whose style prompt is hidden. Players guess the style tags and get one point for each real tag they match."],
   ["Reveal", "The moment a case ends. Guessing stops, and everyone can see the real prompt and the top detectives."],
   /* end ideas-c words */
+  ["Sealed song", <>A song given as a gift on a private page that only its link opens. Seal a song you made from the song page, a delivered request or <Link to="/seals" className="link">Sealed songs</Link>. Anyone who has the link can open it, so send it only to the person it is for.</>],
+  ["Unlock date", "The day a sealed song opens. Before then the page only shows the date and a countdown. Keep the song unlisted on Suno until that day."],
+  ["Unwrap", "Opening a sealed song in three steps, one button each: the title and a message, then one line from the song, then the song itself. Show everything now skips the steps."],
+  ["Chip-In", "A song request that a group puts song tokens toward, together. The requester turns it on and sets a goal. Everyone who pledges is credited as Made with on the finished song. No money moves on ONUS."],
+  ["Pledge", "A promise of song tokens toward a Chip-In song. ONUS only writes down how many; the tokens themselves stay on Suno. You can change or take back a pledge while Chip-In is open."],
+  ["Memory", "One memory or line you add with a pledge. Only the requester and the creator see it, and the creator may use it in the song."],
 ];
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {

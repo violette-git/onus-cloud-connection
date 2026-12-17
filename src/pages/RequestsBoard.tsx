@@ -11,6 +11,7 @@ import { PageHeader, RequestCard } from "../components/Cards";
 import { ChipRow, SearchInput, Segmented } from "../components/Filters";
 import { EmptyState, ErrorState, SkeletonCards } from "../components/States";
 import { Button, ButtonLink, Chip } from "../components/ui";
+import { useChipInIds } from "../components/ChipIn";
 
 type StatusFilter = RequestStatus | "all";
 const STATUS_OPTIONS: Array<{ key: StatusFilter; label: string }> = [
@@ -59,6 +60,7 @@ export default function RequestsBoard() {
   });
 
   const items = query.data?.slice(0, limit) ?? [];
+  const chipIn = useChipInIds(items.map((r) => r.id));
   const hasMore = (query.data?.length ?? 0) > limit;
   const filtered = Boolean(genre || q || status !== "open");
 
@@ -67,7 +69,7 @@ export default function RequestsBoard() {
       <PageHeader
         eyebrow="Song requests"
         title="Songs people want made"
-        description="People ask for custom songs here. To make one, send a pitch: a short offer with your price in song tokens and a sample. The requester picks one creator and sets the token budget."
+        description="People ask for custom songs here. To make one, send a pitch: a short offer with your price in song tokens and a sample. The requester picks one creator and sets the token budget. Requests marked Chip-In are group songs anyone can pledge song tokens to."
         actions={
           <ButtonLink to="/requests/new">
             <Plus className="h-4 w-4" aria-hidden /> Request a song
@@ -133,7 +135,7 @@ export default function RequestsBoard() {
           <>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {items.map((r) => (
-                <RequestCard key={r.id} request={r} showStatus={status !== "open"} />
+                <RequestCard key={r.id} request={r} showStatus={status !== "open"} chipIn={Boolean(chipIn.data?.has(r.id))} />
               ))}
             </div>
             {hasMore && (

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { BookOpen, Handshake, Music2, Repeat2 } from "lucide-react";
+import { BookOpen, Gift, Handshake, Music2, Repeat2 } from "lucide-react";
 import { PageHeader } from "../components/Cards";
 
 function Way({ to, icon, title, body, cta }: { to: string; icon: ReactNode; title: string; body: string; cta: string }) {
@@ -51,8 +51,15 @@ export default function MakePage() {
           to="/requests"
           icon={<Music2 className="h-5 w-5" aria-hidden />}
           title="Song requests"
-          body="Ask a creator to make a custom song for you, or make songs for others."
+          body="Ask a creator to make a custom song for you, or make songs for others. Turn on Chip-In to let friends pledge song tokens and memories toward one song."
           cta="See song requests"
+        />
+        <Way
+          to="/seals"
+          icon={<Gift className="h-5 w-5" aria-hidden />}
+          title="Sealed songs"
+          body="Give a song as a gift. It opens from a private link, on a day you pick, in three steps, and the person can send you a reaction."
+          cta="Seal a song"
         />
       </ul>
       <p className="mt-8 text-sm text-fg-muted">

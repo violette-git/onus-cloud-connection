@@ -34,7 +34,7 @@ export function TagList({ tags, max = 4 }: { tags: string[] | null | undefined; 
   );
 }
 
-export function RequestCard({ request, showStatus = false }: { request: SongRequest; showStatus?: boolean }) {
+export function RequestCard({ request, showStatus = false, chipIn = false }: { request: SongRequest; showStatus?: boolean; chipIn?: boolean }) {
   return (
     <Link to={`/requests/${request.id}`} className="card card-hover group flex h-full flex-col p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring">
       <div className="flex items-start justify-between gap-3">
@@ -47,6 +47,14 @@ export function RequestCard({ request, showStatus = false }: { request: SongRequ
           <ArrowUpRight className="h-4 w-4 shrink-0 text-fg-subtle transition-colors group-hover:text-accent-text" aria-hidden />
         )}
       </div>
+      {chipIn && (
+        <p className="mt-2">
+          <Badge tone="accent">
+            <Users className="h-3 w-3" aria-hidden /> Chip-In
+          </Badge>
+          <span className="sr-only"> A group song: people can pledge song tokens and a memory.</span>
+        </p>
+      )}
       {request.occasion && <p className="mt-1 truncate text-sm text-fg-muted">For: {request.occasion}</p>}
       <div className="mt-4">
         <TagList tags={request.genres} />

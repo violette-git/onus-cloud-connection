@@ -1,7 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CalendarDays, CheckCircle2, Clock, Mail, Music2, Pencil, PartyPopper, Send, Sparkles, Tag as TagIcon, Ticket, XCircle } from "lucide-react";
+import { CalendarDays, CheckCircle2, Clock, Gift, Mail, Music2, Pencil, PartyPopper, Send, Sparkles, Tag as TagIcon, Ticket, XCircle } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { useDraft } from "../hooks/useDraft";
 import { supabase } from "../lib/supabase";
@@ -23,6 +23,7 @@ import { StatusBadgeTone, StatusStepper } from "../components/StatusStepper";
 import { SunoMedia } from "../components/SunoEmbed";
 import { Badge, Button, ButtonLink, cx } from "../components/ui";
 import { Breadcrumbs } from "../components/Breadcrumbs";
+import { ChipInSection, RequestMadeWith } from "../components/ChipIn";
 
 /* ---------- small building blocks ---------- */
 
@@ -603,6 +604,8 @@ export default function RequestDetail() {
             </Panel>
           )}
 
+          {!editing && <ChipInSection request={request} />}
+
           {/* Deliveries: visible to everyone */}
           {deliveriesQ.isError ? (
             <ErrorState compact error={deliveriesQ.error} onRetry={() => deliveriesQ.refetch()} />
@@ -635,6 +638,8 @@ export default function RequestDetail() {
               )}
             </section>
           ) : null}
+
+          {(request.status === "delivered" || request.status === "completed") && <RequestMadeWith requestId={request.id} />}
 
           {/* Pitches for the requester */}
           {isRequester && (
@@ -685,6 +690,16 @@ export default function RequestDetail() {
         {/* Side column */}
         <aside className="min-w-0 space-y-4 lg:sticky lg:top-24 lg:self-start">
           {side}
+          {isChosen && latest && (request.status === "delivered" || request.status === "completed") && (
+            <Panel title="Gift it as a sealed song">
+              <p className="text-sm text-fg-muted">
+                Wrap this song in a private page with an optional unlock date, like a birthday. The person unwraps it step by step and can send you a reaction.
+              </p>
+              <ButtonLink to={`/seals/new?request=${request.id}`} variant="secondary" className="mt-4 w-full">
+                <Gift className="h-4 w-4" aria-hidden /> Seal this song
+              </ButtonLink>
+            </Panel>
+          )}
           {request.creator && !isRequester && !isChosen && request.status !== "open" && request.status !== "cancelled" && (
             <Panel>
               <p className="text-xs uppercase tracking-wide text-fg-subtle">Creator</p>
