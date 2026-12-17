@@ -77,6 +77,7 @@ export default function Forum() {
       <div className="mt-10">
         <Tabs<CatKey>
           label="Forum categories"
+          panelId="forum-panel"
           value={category}
           onChange={(k) => {
             setParams(k === "all" ? new URLSearchParams() : new URLSearchParams({ category: k }), { replace: true });
@@ -85,7 +86,7 @@ export default function Forum() {
           tabs={[{ key: "all", label: "All" }, ...FORUM_CATEGORIES.map((c) => ({ key: c.key as CatKey, label: c.label }))]}
         />
         {blurb && <p className="mt-4 text-sm text-fg-muted">{blurb}</p>}
-        <div className="mt-6" role="tabpanel">
+        <div className="mt-6" role="tabpanel" id="forum-panel" aria-labelledby={`forum-panel-tab-${category}`}>
           {q.isLoading ? (
             <div className="space-y-3" aria-busy="true" aria-label="Loading topics">
               {[0, 1, 2, 3].map((i) => (

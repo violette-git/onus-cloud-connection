@@ -568,8 +568,8 @@ export default function ProfilePage() {
       )}
 
       <div className="mt-10">
-        <Tabs<TabKey> label="Profile sections" value={tab} onChange={(k) => setParams(k === "songs" ? {} : { tab: k }, { replace: true })} tabs={TAB_LIST} />
-        <div className="mt-6" role="tabpanel">
+        <Tabs<TabKey> label="Profile sections" panelId="profile-panel" value={tab} onChange={(k) => setParams(k === "songs" ? {} : { tab: k }, { replace: true })} tabs={TAB_LIST} />
+        <div className="mt-6" role="tabpanel" id="profile-panel" aria-labelledby={`profile-panel-tab-${tab}`}>
           {tab === "songs" && <ProfileSongs profileId={profile.id} isMe={isMe} />}
           {tab === "posts" && <ProfilePosts profileId={profile.id} isMe={isMe} />}
           {tab === "playlists" && <ProfilePlaylists profileId={profile.id} isMe={isMe} />}

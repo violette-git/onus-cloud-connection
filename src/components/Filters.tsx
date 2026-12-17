@@ -27,7 +27,7 @@ export function SearchInput({ value, onChange, placeholder }: { value: string; o
 
 export function Segmented<T extends string>({ options, value, onChange, label }: { options: Array<{ key: T; label: string }>; value: T; onChange: (v: T) => void; label: string }) {
   return (
-    <div role="radiogroup" aria-label={label} className="inline-flex max-w-full overflow-x-auto rounded-lg border border-ink-600 bg-ink-900 p-1">
+    <div role="radiogroup" aria-label={label} className="no-scrollbar inline-flex max-w-full overflow-x-auto overflow-y-hidden rounded-lg border border-ink-600 bg-ink-900 p-1">
       {options.map((o) => (
         <button
           key={o.key}
@@ -53,7 +53,7 @@ export function ChipRow({ label, children }: { label: string; children: ReactNod
     <div
       role="group"
       aria-label={label}
-      className="-mx-6 flex gap-2 overflow-x-auto px-6 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0 [&>*]:shrink-0 [&::-webkit-scrollbar]:hidden"
+      className="no-scrollbar -mx-6 -my-1 flex gap-2 overflow-x-auto overflow-y-hidden px-6 py-1 sm:mx-0 sm:my-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:py-0 [&>*]:shrink-0"
     >
       {children}
     </div>

@@ -19,12 +19,15 @@ export function LogoMark({ size = 28, className, alt = "" }: { size?: number; cl
 }
 
 const lockupSizes = {
-  sm: { mark: 22, text: "text-[11px]", gap: "gap-1.5" },
-  md: { mark: 34, text: "text-sm", gap: "gap-2" },
+  sm: { mark: 22, text: "text-[12px] wordmark-plain", gap: "gap-1.5" },
+  md: { mark: 34, text: "text-sm wordmark-plain", gap: "gap-2" },
   lg: { mark: 60, text: "text-xl", gap: "gap-3" },
 } as const;
 
-/** Mark stacked above the wide-tracked wordmark with its slanted violet shadow. */
+/**
+ * Mark stacked above the wide-tracked wordmark. Only the large size keeps the slanted
+ * violet echo; at small sizes it made the letters look blurry.
+ */
 export function LogoLockup({ size = "sm", className }: { size?: keyof typeof lockupSizes; className?: string }) {
   const s = lockupSizes[size];
   return (

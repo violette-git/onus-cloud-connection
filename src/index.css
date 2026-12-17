@@ -114,10 +114,38 @@
     position: absolute;
     inset: 0;
     z-index: -1;
-    color: hsl(262 83% 62% / 0.6);
-    transform: translate(0.14em, 0.16em) skewX(-14deg);
+    color: hsl(262 83% 62% / 0.4);
+    transform: translate(0.1em, 0.12em) skewX(-14deg);
     transform-origin: bottom left;
     pointer-events: none;
+  }
+
+  /* At header and footer sizes the echo blurs the letters, so it is left out. */
+  .wordmark-plain::after {
+    content: none;
+  }
+
+  /* Sideways-scrolling rows: no scrollbar (it drew small arrow buttons), scrolling still works. */
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Soft edge on a row that has more items hidden past that edge. */
+  .fade-end {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+  }
+  .fade-start {
+    -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 40px), transparent);
+    mask-image: linear-gradient(to left, #000 calc(100% - 40px), transparent);
+  }
+  .fade-both {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 40px, #000 calc(100% - 40px), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 40px, #000 calc(100% - 40px), transparent);
   }
 
   .skeleton {
