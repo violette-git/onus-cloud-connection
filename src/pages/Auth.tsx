@@ -50,7 +50,7 @@ export default function AuthPage() {
     setParams(p, { replace: true });
   };
 
-  const redirect = `${window.location.origin}${next}`;
+  const redirect = `${typeof window === "undefined" ? "" : window.location.origin}${next}`;
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();

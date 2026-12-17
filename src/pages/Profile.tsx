@@ -1,23 +1,303 @@
-import { useState } from "react";
-import { Link, useParams } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
-import { ExternalLink, Mail, Music2, Pencil, UserX, Users, FileText } from "lucide-react";
+import { useState, type ReactNode } from "react";
+import { Link, useParams, useSearchParams } from "react-router-dom";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { ExternalLink, FileText, Link2, ListMusic, Mail, MapPin, MessageSquare, Music2, Pencil, Pin, Plus, Trash2, UserX, Users, Video as VideoIcon } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { supabase } from "../lib/supabase";
-import { COLLAB_SELECT, DELIVERY_WITH_REQUEST_SELECT, REQUEST_LIST_SELECT } from "../lib/selects";
-import type { CollabPost, Delivery, Profile, SongRequest } from "../lib/types";
+import { COLLAB_SELECT, DELIVERY_WITH_REQUEST_SELECT, POST_SELECT, REQUEST_LIST_SELECT, SONG_SELECT } from "../lib/selects";
+import type { CollabPost, Delivery, Playlist, Post, Profile, Song, SongRequest, Video } from "../lib/types";
 import { displayName, formatDate } from "../lib/format";
+import { friendlyError } from "../lib/errors";
 import { sunoProfileUrl } from "../lib/suno";
+import { accentStyle } from "../lib/accent";
 import { useTitle } from "../hooks/useDocumentTitle";
+import { useFollowingSet, useLikedSet, usePostStats, useProfileStats } from "../hooks/useSocial";
 import { Avatar } from "../components/Avatar";
 import { CollabCard, RequestCard } from "../components/Cards";
+import { ConfirmDialog } from "../components/Dialog";
+import { NewPlaylistButton, sortPlaylists } from "../components/Playlists";
+import { PostCard } from "../components/Posts";
 import { ReportButton } from "../components/ReportButton";
+import { FollowButton, formatCount } from "../components/Social";
+import { SongList } from "../components/Songs";
 import { EmptyState, ErrorState, PageLoading, SkeletonCards } from "../components/States";
 import { SunoMedia } from "../components/SunoEmbed";
 import { Tabs } from "../components/Tabs";
-import { Badge, ButtonLink, Tag, buttonClass } from "../components/ui";
+import { useToast } from "../components/Toast";
+import { AddVideoButton } from "../components/Videos";
+import { YouTubeEmbed } from "../components/YouTubeEmbed";
+import { ButtonLink, Tag, buttonClass } from "../components/ui";
 
-type TabKey = "songs" | "requests" | "collabs";
+type TabKey = "songs" | "posts" | "playlists" | "videos" | "delivered" | "requests" | "collabs";
+const TAB_LIST: Array<{ key: TabKey; label: string }> = [
+  { key: "songs", label: "Songs" },
+  { key: "posts", label: "Posts" },
+  { key: "playlists", label: "Playlists" },
+  { key: "videos", label: "Videos" },
+  { key: "delivered", label: "Delivered songs" },
+  { key: "requests", label: "Requests" },
+  { key: "collabs", label: "Collabs" },
+];
+
+/** Badge tinted with the profile's accent (reads the --acc variables set on the page). */
+function AccentBadge({ children }: { children: ReactNode }) {
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-[hsl(var(--acc)/0.45)] bg-[hsl(var(--acc)/0.14)] px-2.5 py-0.5 text-xs font-medium leading-5 text-[hsl(var(--acc-text))]">
+      {children}
+    </span>
+  );
+}
+
+/** A number from profile_stats; a shimmer while it loads, nothing if it failed. */
+function Count({ value, loading }: { value: number | undefined; loading: boolean }) {
+  if (typeof value === "number") return <span className="font-semibold tabular-nums text-fg">{formatCount(value)}</span>;
+  if (loading) return <span className="skeleton inline-block h-3.5 w-5 align-middle" aria-hidden />;
+  return null;
+}
+
+function linkLabel(url: string): string {
+  try {
+    const u = new URL(url);
+    return u.hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
+}
+
+function TabSkeleton() {
+  return (
+    <div className="space-y-3" aria-busy="true" aria-label="Loading">
+      {[0, 1, 2].map((i) => (
+        <div key={i} className="skeleton h-[68px] w-full" />
+      ))}
+    </div>
+  );
+}
+
+function OwnerBar({ children }: { children: ReactNode }) {
+  return <div className="mb-5 flex flex-wrap justify-end gap-2">{children}</div>;
+}
+
+function ProfileSongs({ profileId, isMe }: { profileId: string; isMe: boolean }) {
+  const q = useQuery({
+    queryKey: ["profile-songs", profileId],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("songs").select(SONG_SELECT).eq("owner_id", profileId).order("created_at", { ascending: false }).limit(60);
+      if (error) throw error;
+      return (data ?? []) as Song[];
+    },
+  });
+  return (
+    <div>
+      {isMe && (
+        <OwnerBar>
+          <ButtonLink to="/songs/new" variant="secondary" size="sm">
+            <Plus className="h-4 w-4" aria-hidden /> Add song
+          </ButtonLink>
+        </OwnerBar>
+      )}
+      {q.isLoading ? (
+        <TabSkeleton />
+      ) : q.isError ? (
+        <ErrorState error={q.error} onRetry={() => q.refetch()} />
+      ) : !q.data?.length ? (
+        <EmptyState
+          icon={<Music2 className="h-5 w-5" aria-hidden />}
+          title="No songs yet"
+          body={isMe ? "Add a song you made on Suno so people can listen, like and comment." : undefined}
+          action={isMe ? <ButtonLink to="/songs/new">Add a song</ButtonLink> : undefined}
+        />
+      ) : (
+        <SongList songs={q.data} showOwner={false} />
+      )}
+    </div>
+  );
+}
+
+function ProfilePosts({ profileId, isMe }: { profileId: string; isMe: boolean }) {
+  const q = useQuery({
+    queryKey: ["profile-posts", profileId],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("posts").select(POST_SELECT).eq("author_id", profileId).order("created_at", { ascending: false }).limit(30);
+      if (error) throw error;
+      return (data ?? []) as Post[];
+    },
+  });
+  const ids = (q.data ?? []).map((p) => p.id);
+  const stats = usePostStats(ids);
+  const liked = useLikedSet("post", ids);
+  if (q.isLoading) return <TabSkeleton />;
+  if (q.isError) return <ErrorState error={q.error} onRetry={() => q.refetch()} />;
+  if (!q.data?.length)
+    return (
+      <EmptyState
+        icon={<MessageSquare className="h-5 w-5" aria-hidden />}
+        title="No posts yet"
+        body={isMe ? "Write your first post from your home feed." : undefined}
+        action={isMe ? <ButtonLink to="/">Go to your feed</ButtonLink> : undefined}
+      />
+    );
+  return (
+    <ul className="mx-auto max-w-2xl space-y-4">
+      {q.data.map((p) => (
+        <li key={p.id}>
+          <PostCard post={p} stats={stats.data?.get(p.id)} liked={liked.data?.has(p.id)} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function ProfilePlaylists({ profileId, isMe }: { profileId: string; isMe: boolean }) {
+  const q = useQuery({
+    queryKey: ["profile-playlists", profileId],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("playlists").select("*").eq("owner_id", profileId).limit(60);
+      if (error) throw error;
+      return sortPlaylists((data ?? []) as Playlist[]);
+    },
+  });
+  return (
+    <div>
+      {isMe && (
+        <OwnerBar>
+          <NewPlaylistButton />
+        </OwnerBar>
+      )}
+      {q.isLoading ? (
+        <SkeletonCards count={3} />
+      ) : q.isError ? (
+        <ErrorState error={q.error} onRetry={() => q.refetch()} />
+      ) : !q.data?.length ? (
+        <EmptyState
+          icon={<ListMusic className="h-5 w-5" aria-hidden />}
+          title="No playlists yet"
+          body={isMe ? "Make a playlist and add any song on ONUS to it." : undefined}
+        />
+      ) : (
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {q.data.map((p) => (
+            <li key={p.id}>
+              <Link to={`/playlists/${p.id}`} className="card card-hover flex h-full items-start gap-4 p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[hsl(var(--acc)/0.16)] text-[hsl(var(--acc-text))]">
+                  <ListMusic className="h-5 w-5" aria-hidden />
+                </span>
+                <span className="min-w-0">
+                  <span className="block truncate font-semibold text-fg">{p.title}</span>
+                  {p.description && <span className="mt-1 line-clamp-2 block text-sm text-fg-muted">{p.description}</span>}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+function ProfileVideos({ profileId, isMe }: { profileId: string; isMe: boolean }) {
+  const qc = useQueryClient();
+  const toast = useToast();
+  const [removing, setRemoving] = useState<Video | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const q = useQuery({
+    queryKey: ["profile-videos", profileId],
+    queryFn: async () => {
+      const { data, error: err } = await supabase.from("videos").select("*").eq("owner_id", profileId).limit(60);
+      if (err) throw err;
+      const list = (data ?? []) as Video[];
+      return list.every((v) => v.created_at) ? [...list].sort((a, b) => b.created_at!.localeCompare(a.created_at!)) : list;
+    },
+  });
+  const remove = async () => {
+    if (!removing) return;
+    setBusy(true);
+    setError(null);
+    const { error: err } = await supabase.from("videos").delete().eq("id", removing.id);
+    setBusy(false);
+    if (err) {
+      setError(friendlyError(err));
+      return;
+    }
+    setRemoving(null);
+    toast.success("Video removed.");
+    await qc.invalidateQueries({ queryKey: ["profile-videos", profileId] });
+  };
+  return (
+    <div>
+      {isMe && (
+        <OwnerBar>
+          <AddVideoButton />
+        </OwnerBar>
+      )}
+      {q.isLoading ? (
+        <SkeletonCards count={2} className="lg:grid-cols-2" />
+      ) : q.isError ? (
+        <ErrorState error={q.error} onRetry={() => q.refetch()} />
+      ) : !q.data?.length ? (
+        <EmptyState icon={<VideoIcon className="h-5 w-5" aria-hidden />} title="No videos yet" body={isMe ? "Add music videos or visualizers from YouTube." : undefined} />
+      ) : (
+        <ul className="grid gap-6 lg:grid-cols-2">
+          {q.data.map((v) => (
+            <li key={v.id} className="min-w-0">
+              <YouTubeEmbed id={v.youtube_id} title={v.title} />
+              {isMe && (
+                <button
+                  type="button"
+                  onClick={() => setRemoving(v)}
+                  className="mt-2 inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs text-fg-muted hover:bg-danger/10 hover:text-danger"
+                >
+                  <Trash2 className="h-3.5 w-3.5" aria-hidden /> Remove video
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      <ConfirmDialog
+        open={Boolean(removing)}
+        onClose={() => {
+          setRemoving(null);
+          setError(null);
+        }}
+        onConfirm={() => void remove()}
+        title="Remove this video?"
+        description="It comes off your profile. The video stays on YouTube."
+        confirmLabel="Remove video"
+        danger
+        loading={busy}
+        error={error}
+      />
+    </div>
+  );
+}
+
+function PinnedSong({ songId }: { songId: string }) {
+  const q = useQuery({
+    queryKey: ["song", songId],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("songs").select(SONG_SELECT).eq("id", songId).maybeSingle();
+      if (error) throw error;
+      return data as Song | null;
+    },
+  });
+  if (q.isLoading) return <div className="skeleton h-[290px] w-full" />;
+  if (!q.data) return null;
+  return (
+    <section aria-label="Pinned song">
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-fg-subtle">
+          <Pin className="h-4 w-4 text-[hsl(var(--acc-text))]" aria-hidden /> Pinned
+        </h2>
+        <Link to={`/songs/${q.data.id}`} className="min-w-0 truncate text-sm font-medium text-fg-soft hover:text-accent-text">
+          {q.data.title}
+        </Link>
+      </div>
+      <SunoMedia url={q.data.suno_url} songId={q.data.suno_song_id} title={q.data.title} />
+    </section>
+  );
+}
 
 function DeliveredSongs({ profileId }: { profileId: string }) {
   const q = useQuery({
@@ -110,7 +390,10 @@ function PostedCollabs({ profileId }: { profileId: string }) {
 export default function ProfilePage() {
   const { handle = "" } = useParams();
   const { user } = useAuth();
-  const [tab, setTab] = useState<TabKey>("songs");
+  const [params, setParams] = useSearchParams();
+  const rawTab = params.get("tab");
+  const tab: TabKey = TAB_LIST.some((t) => t.key === rawTab) ? (rawTab as TabKey) : "songs";
+  const [bannerFailed, setBannerFailed] = useState(false);
   const validHandle = /^[A-Za-z0-9_]{1,40}$/.test(handle);
 
   const q = useQuery({
@@ -124,6 +407,8 @@ export default function ProfilePage() {
   });
   const profile = q.data;
   useTitle(profile ? `${displayName(profile)} (@${profile.handle})` : null);
+  const stats = useProfileStats(profile?.id);
+  const following = useFollowingSet(profile ? [profile.id] : []);
 
   if (q.isLoading) return <PageLoading />;
   if (q.isError)
@@ -139,102 +424,157 @@ export default function ProfilePage() {
           icon={<UserX className="h-5 w-5" aria-hidden />}
           title="No one goes by that handle"
           body={validHandle ? `We could not find @${handle}.` : "That is not a valid handle."}
-          action={<ButtonLink to="/">Go home</ButtonLink>}
+          action={<ButtonLink to="/explore?tab=musicians">Find musicians</ButtonLink>}
         />
       </div>
     );
 
   const isMe = user?.id === profile.id;
+  const banner = profile.banner_url && profile.banner_url.startsWith("https://") && !bannerFailed ? profile.banner_url : null;
+  const links = (profile.links ?? []).filter((l) => /^https:\/\//.test(l)).slice(0, 5);
+  const s = stats.data;
 
   return (
-    <div className="container-onus py-12 sm:py-16">
-      <section className="card relative overflow-hidden p-6 sm:p-8">
-        <div className="absolute inset-x-0 top-0 h-24 bg-[radial-gradient(80%_100%_at_20%_0%,hsl(262_83%_62%/0.18),transparent)]" aria-hidden />
-        <div className="relative flex flex-col gap-6 sm:flex-row sm:items-start">
-          <Avatar profile={profile} size="xl" />
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-              <div className="min-w-0">
-                <h1 className="break-words text-2xl font-semibold sm:text-3xl">{displayName(profile)}</h1>
-                <p className="mt-0.5 text-fg-subtle">@{profile.handle}</p>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {isMe ? (
-                  <ButtonLink to="/settings" variant="secondary" size="sm">
-                    <Pencil className="h-3.5 w-3.5" aria-hidden /> Edit profile
-                  </ButtonLink>
-                ) : (
-                  <ButtonLink to={user ? `/inbox/${profile.handle}` : `/auth?next=${encodeURIComponent(`/inbox/${profile.handle}`)}`} size="sm">
+    <div className="container-onus py-8 sm:py-12" style={accentStyle(profile.accent)}>
+      <section className="card relative overflow-hidden">
+        <div className="relative h-32 sm:h-44">
+          {banner ? (
+            <img src={banner} alt="" className="h-full w-full object-cover" referrerPolicy="no-referrer" onError={() => setBannerFailed(true)} />
+          ) : (
+            <div
+              className="h-full w-full bg-[radial-gradient(90%_140%_at_15%_0%,hsl(var(--acc)/0.60),transparent_60%),radial-gradient(70%_120%_at_95%_100%,hsl(var(--acc)/0.30),transparent_65%),linear-gradient(180deg,hsl(var(--acc)/0.10),transparent)]"
+              aria-hidden
+            />
+          )}
+          <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-ink-850 to-transparent" aria-hidden />
+        </div>
+        <div className="relative px-5 pb-6 sm:px-8 sm:pb-8">
+          <div className="-mt-12 flex flex-col gap-4 sm:-mt-14 sm:flex-row sm:items-end sm:justify-between">
+            <Avatar profile={profile} size="xl" className="ring-4 ring-ink-850" />
+            <div className="flex flex-wrap gap-2">
+              {isMe ? (
+                <ButtonLink to="/settings" variant="secondary" size="sm">
+                  <Pencil className="h-3.5 w-3.5" aria-hidden /> Edit profile
+                </ButtonLink>
+              ) : (
+                <>
+                  <FollowButton profileId={profile.id} following={following.data?.has(profile.id)} />
+                  <ButtonLink to={user ? `/inbox/${profile.handle}` : `/auth?next=${encodeURIComponent(`/inbox/${profile.handle}`)}`} variant="secondary" size="sm">
                     <Mail className="h-3.5 w-3.5" aria-hidden /> Message
                   </ButtonLink>
-                )}
-                {profile.suno_handle && (
-                  <a href={sunoProfileUrl(profile.suno_handle)} target="_blank" rel="noopener noreferrer" className={buttonClass("secondary", "sm")}>
-                    @{profile.suno_handle} on Suno <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+                </>
+              )}
+              {profile.suno_handle && (
+                <a href={sunoProfileUrl(profile.suno_handle)} target="_blank" rel="noopener noreferrer" className={buttonClass("secondary", "sm")}>
+                  @{profile.suno_handle} on Suno <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+                </a>
+              )}
+            </div>
+          </div>
+
+          <div className="mt-4">
+            <h1 className="break-words text-2xl font-semibold sm:text-3xl">{displayName(profile)}</h1>
+            <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-fg-subtle">
+              <span>@{profile.handle}</span>
+              {profile.location && (
+                <span className="inline-flex items-center gap-1">
+                  <MapPin className="h-3.5 w-3.5" aria-hidden /> {profile.location}
+                </span>
+              )}
+            </p>
+          </div>
+
+          <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+            <Link to={`/u/${profile.handle}/followers`} className="rounded-md text-fg-muted hover:text-fg">
+              <Count value={s?.follower_count} loading={stats.isLoading} /> {s?.follower_count === 1 ? "follower" : "followers"}
+            </Link>
+            <Link to={`/u/${profile.handle}/following`} className="rounded-md text-fg-muted hover:text-fg">
+              <Count value={s?.following_count} loading={stats.isLoading} /> following
+            </Link>
+            <button type="button" onClick={() => setParams({}, { replace: true })} className="rounded-md text-fg-muted hover:text-fg">
+              <Count value={s?.song_count} loading={stats.isLoading} /> {s?.song_count === 1 ? "song" : "songs"}
+            </button>
+          </div>
+
+          {(profile.open_to_requests || profile.open_to_collabs) && (
+            <div className="mt-4 flex flex-wrap gap-2">
+              {profile.open_to_requests && <AccentBadge>Taking requests</AccentBadge>}
+              {profile.open_to_collabs && <AccentBadge>Open to collabs</AccentBadge>}
+            </div>
+          )}
+
+          {profile.bio ? (
+            <p className="mt-4 max-w-2xl whitespace-pre-line break-words text-fg-soft">{profile.bio}</p>
+          ) : (
+            isMe && (
+              <p className="mt-4 text-sm text-fg-subtle">
+                Your bio is empty. <Link to="/settings" className="link">Add one</Link> so people know what you make.
+              </p>
+            )
+          )}
+
+          {links.length > 0 && (
+            <ul className="mt-4 flex flex-wrap gap-2">
+              {links.map((l) => (
+                <li key={l}>
+                  <a
+                    href={l}
+                    target="_blank"
+                    rel="noopener noreferrer nofollow"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-ink-600 bg-ink-900 px-3 py-1 text-sm text-fg-soft hover:border-ink-500 hover:text-fg"
+                  >
+                    <Link2 className="h-3.5 w-3.5 text-[hsl(var(--acc-text))]" aria-hidden /> {linkLabel(l)}
                   </a>
-                )}
-              </div>
-            </div>
-            {(profile.open_to_requests || profile.open_to_collabs) && (
-              <div className="mt-4 flex flex-wrap gap-2">
-                {profile.open_to_requests && <Badge tone="success">Taking requests</Badge>}
-                {profile.open_to_collabs && <Badge tone="accent">Open to collabs</Badge>}
-              </div>
-            )}
-            {profile.bio ? (
-              <p className="mt-4 max-w-2xl whitespace-pre-line break-words text-fg-soft">{profile.bio}</p>
-            ) : (
-              isMe && (
-                <p className="mt-4 text-sm text-fg-subtle">
-                  Your bio is empty. <Link to="/settings" className="link">Add one</Link> so people know what you make.
-                </p>
-              )
-            )}
-            {((profile.genres?.length ?? 0) > 0 || (profile.skills?.length ?? 0) > 0) && (
-              <dl className="mt-5 grid gap-4 sm:grid-cols-2">
-                {(profile.genres?.length ?? 0) > 0 && (
-                  <div>
-                    <dt className="mb-2 text-xs uppercase tracking-wide text-fg-subtle">Genres</dt>
-                    <dd className="flex flex-wrap gap-1.5">
-                      {profile.genres!.map((g) => (
-                        <Tag key={g}>{g}</Tag>
-                      ))}
-                    </dd>
-                  </div>
-                )}
-                {(profile.skills?.length ?? 0) > 0 && (
-                  <div>
-                    <dt className="mb-2 text-xs uppercase tracking-wide text-fg-subtle">Skills</dt>
-                    <dd className="flex flex-wrap gap-1.5">
-                      {profile.skills!.map((s) => (
-                        <Tag key={s}>{s}</Tag>
-                      ))}
-                    </dd>
-                  </div>
-                )}
-              </dl>
-            )}
-            <div className="mt-5 flex items-center justify-between gap-3 text-xs text-fg-subtle">
-              <span>Joined {formatDate(profile.created_at)}</span>
-              {!isMe && <ReportButton targetType="profile" targetId={profile.id} />}
-            </div>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {((profile.genres?.length ?? 0) > 0 || (profile.skills?.length ?? 0) > 0) && (
+            <dl className="mt-5 grid gap-4 sm:grid-cols-2">
+              {(profile.genres?.length ?? 0) > 0 && (
+                <div>
+                  <dt className="mb-2 text-xs uppercase tracking-wide text-fg-subtle">Genres</dt>
+                  <dd className="flex flex-wrap gap-1.5">
+                    {profile.genres!.map((g) => (
+                      <Tag key={g}>{g}</Tag>
+                    ))}
+                  </dd>
+                </div>
+              )}
+              {(profile.skills?.length ?? 0) > 0 && (
+                <div>
+                  <dt className="mb-2 text-xs uppercase tracking-wide text-fg-subtle">Skills</dt>
+                  <dd className="flex flex-wrap gap-1.5">
+                    {profile.skills!.map((sk) => (
+                      <Tag key={sk}>{sk}</Tag>
+                    ))}
+                  </dd>
+                </div>
+              )}
+            </dl>
+          )}
+          <div className="mt-5 flex items-center justify-between gap-3 text-xs text-fg-subtle">
+            <span>Joined {formatDate(profile.created_at)}</span>
+            {!isMe && <ReportButton targetType="profile" targetId={profile.id} />}
           </div>
         </div>
       </section>
 
+      {profile.pinned_song_id && (
+        <div className="mt-8">
+          <PinnedSong songId={profile.pinned_song_id} />
+        </div>
+      )}
+
       <div className="mt-10">
-        <Tabs<TabKey>
-          label="Profile sections"
-          value={tab}
-          onChange={setTab}
-          tabs={[
-            { key: "songs", label: "Delivered songs" },
-            { key: "requests", label: "Requests posted" },
-            { key: "collabs", label: "Collabs" },
-          ]}
-        />
+        <Tabs<TabKey> label="Profile sections" value={tab} onChange={(k) => setParams(k === "songs" ? {} : { tab: k }, { replace: true })} tabs={TAB_LIST} />
         <div className="mt-6" role="tabpanel">
-          {tab === "songs" && <DeliveredSongs profileId={profile.id} />}
+          {tab === "songs" && <ProfileSongs profileId={profile.id} isMe={isMe} />}
+          {tab === "posts" && <ProfilePosts profileId={profile.id} isMe={isMe} />}
+          {tab === "playlists" && <ProfilePlaylists profileId={profile.id} isMe={isMe} />}
+          {tab === "videos" && <ProfileVideos profileId={profile.id} isMe={isMe} />}
+          {tab === "delivered" && <DeliveredSongs profileId={profile.id} />}
           {tab === "requests" && <PostedRequests profileId={profile.id} />}
           {tab === "collabs" && <PostedCollabs profileId={profile.id} />}
         </div>
