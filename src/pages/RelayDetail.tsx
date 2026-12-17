@@ -134,7 +134,7 @@ export default function RelayDetail() {
         toast.success("Relay wrapped up. The last player is asked to make the song.");
       } else {
         await deleteRelay(relay.id);
-        toast.success("Relay deleted.");
+        toast.success("Relay removed.");
         setAsk(null);
         await refresh();
         navigate("/relays");
@@ -169,9 +169,9 @@ export default function RelayDetail() {
       cancel: "No, keep it going",
     },
     delete: {
-      title: "Delete this relay?",
+      title: "Remove this relay?",
       description: "The relay and every piece in it are removed for everyone. You cannot undo this.",
-      confirm: "Delete relay",
+      confirm: "Remove relay",
     },
   };
 
@@ -314,7 +314,7 @@ export default function RelayDetail() {
               )}
               {isStarter && (
                 <Button variant="ghost" size="sm" className="text-danger hover:bg-danger/10 hover:text-danger" onClick={() => setAsk({ type: "delete" })}>
-                  <Trash2 className="h-4 w-4" aria-hidden /> Delete relay
+                  <Trash2 className="h-4 w-4" aria-hidden /> Remove relay
                 </Button>
               )}
               {!isStarter && isPlayer && !myPiece && (
@@ -594,7 +594,7 @@ function Missing() {
         className="mt-6"
         icon={<Repeat2 className="h-5 w-5" aria-hidden />}
         title="Relay not found"
-        body="It may have been deleted, or the link is wrong."
+        body="It may have been removed, or the link is wrong."
         action={<ButtonLink to="/relays">See all relays</ButtonLink>}
       />
     </div>

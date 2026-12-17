@@ -105,7 +105,7 @@ function SealItem({ seal, reaction, highlight, onAsk }: { seal: Seal; reaction?:
           <RefreshCw className="h-4 w-4" aria-hidden /> Make a new link
         </Button>
         <Button variant="ghost" size="sm" className="text-danger hover:bg-danger/10 hover:text-danger" onClick={() => onAsk({ kind: "delete", seal })}>
-          <Trash2 className="h-4 w-4" aria-hidden /> Delete
+          <Trash2 className="h-4 w-4" aria-hidden /> Remove
         </Button>
       </div>
     </li>
@@ -136,7 +136,7 @@ export default function SealsPage() {
         return "Hidden. The reaction no longer shows on your profile.";
       }
       await deleteSeal(c.seal.id);
-      return `The sealed song for ${c.seal.recipient_name} is deleted. Its link no longer works.`;
+      return `The sealed song for ${c.seal.recipient_name} is removed. Its link no longer works.`;
     },
     onSuccess: async (msg) => {
       setConfirm(null);
@@ -154,6 +154,7 @@ export default function SealsPage() {
         title: "Make a new private link?",
         description: `The link you sent to ${confirm.seal.recipient_name} stops working right away. Use this if the link went to the wrong person. You will need to send the new link.`,
         label: "Make a new link",
+        cancel: "No, keep the old link",
         danger: true,
       };
     if (confirm.kind === "hide")
@@ -161,12 +162,14 @@ export default function SealsPage() {
         title: "Hide this reaction from your profile?",
         description: "Only the person who sent it can let it show, so you cannot put it back yourself.",
         label: "Hide it",
+        cancel: "No, keep it showing",
         danger: true,
       };
     return {
-      title: `Delete the sealed song for ${confirm.seal.recipient_name}?`,
+      title: `Remove the sealed song for ${confirm.seal.recipient_name}?`,
       description: "The private link stops working and their reaction is removed. The song itself stays on Suno. This cannot be undone.",
-      label: "Delete",
+      label: "Remove sealed song",
+      cancel: undefined as string | undefined,
       danger: true,
     };
   })();
@@ -236,6 +239,7 @@ export default function SealsPage() {
           title={copy.title}
           description={copy.description}
           confirmLabel={copy.label}
+          cancelLabel={copy.cancel}
           danger={copy.danger}
           loading={action.isPending}
           error={confirmError}

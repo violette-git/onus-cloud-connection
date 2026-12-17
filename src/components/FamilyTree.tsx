@@ -412,7 +412,7 @@ const EMPTY: LinkDraft = { source: "", mySongId: "", otherSongId: "", otherSongT
 const SOURCES: Array<{ key: Source; label: string; hint: string }> = [
   { key: "mine", label: "One of my songs on ONUS", hint: "The link counts right away." },
   { key: "onus", label: "Someone else's song on ONUS", hint: "Its creator is asked to confirm it." },
-  { key: "suno", label: "A song on Suno that is not on ONUS", hint: "Paste its Suno link." },
+  { key: "suno", label: "A song on Suno that is not on ONUS", hint: "Paste its Suno song link." },
 ];
 
 function RadioGroup<T extends string>({

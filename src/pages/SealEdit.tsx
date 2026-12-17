@@ -44,7 +44,7 @@ export default function SealEdit() {
           className="mt-6"
           icon={<Gift className="h-5 w-5" aria-hidden />}
           title="Sealed song not found"
-          body="It may have been deleted, or it belongs to someone else."
+          body="It may have been removed, or it belongs to someone else."
           action={<ButtonLink to="/seals">See your sealed songs</ButtonLink>}
         />
       </div>
@@ -71,10 +71,10 @@ export default function SealEdit() {
               message: seal.message ?? "",
               unlockDate: isoToDateInput(seal.unlock_at),
             }}
-            draftName={null}
+            draftName={`seal-edit:${seal.id}`}
             submitLabel="Save changes"
             onCancel={() => navigate("/seals")}
-            onSubmit={async (v) => {
+            onSubmit={async (v, clearDraft) => {
               try {
                 await updateSeal(seal.id, {
                   recipientName: v.recipientName,
@@ -84,6 +84,7 @@ export default function SealEdit() {
                   message: v.message,
                   unlockAt: dateInputToIso(v.unlockDate),
                 });
+                clearDraft();
                 await qc.invalidateQueries({ queryKey: sealKeys.all });
                 toast.success("Your changes were saved.");
                 navigate("/seals", { state: { created: seal.id } });

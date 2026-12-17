@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useParams } from "react-router-dom";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Gift, Lock, Music2, Quote, Send } from "lucide-react";
+import { AlertCircle, Gift, Lock, Music2, Quote, Send } from "lucide-react";
 import { openSeal, reactToSeal, sealKeys } from "../lib/features/seals";
 import type { SealStage, SealView } from "../lib/types";
 import { friendlyError } from "../lib/errors";
@@ -199,8 +199,9 @@ function ReactionForm({ token, view, onSent }: { token: string; view: SealView; 
         </div>
         {emoji && <p className="mt-2 text-sm text-fg-muted">Picked: {SEAL_EMOJI.find((x) => x.emoji === emoji)?.name}</p>}
         {error && (
-          <p id="react-faces-err" role="alert" className="mt-2 text-sm text-danger">
-            {error}
+          <p id="react-faces-err" role="alert" className="field-error flex items-start gap-1.5">
+            <AlertCircle className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden />
+            <span>{error}</span>
           </p>
         )}
       </div>
@@ -302,9 +303,9 @@ function Unwrap({ token, first }: { token: string; first: SealView }) {
 
   return (
     <Shell>
-      <p className="text-sm text-fg-muted">
+      <h1 className="text-sm font-normal text-fg-muted">
         A song for {view.recipient_name}, from {name}
-      </p>
+      </h1>
       <p className="mt-1 text-xs text-fg-subtle" aria-live="polite">
         Step {stage} of 3
       </p>

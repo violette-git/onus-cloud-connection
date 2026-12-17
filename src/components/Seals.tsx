@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { EyeOff, Gift, Info } from "lucide-react";
 import { useDraft } from "../hooks/useDraft";
 import { listSealReactions, sealKeys } from "../lib/features/seals";
-import { SUNO_SONG_URL } from "../lib/features/shared";
+import { SUNO_SONG_LINK_ERROR, SUNO_SONG_LINK_HINT, SUNO_SONG_URL } from "../lib/features/shared";
 import type { Seal, SealReaction } from "../lib/types";
 import { DraftNote, FormError, RequiredNote, TextArea, TextField, focusFirstInvalid } from "./Field";
 import { Button } from "./ui";
@@ -122,9 +122,8 @@ export function SealForm({
     if (!v.recipientName.trim()) next.recipientName = "Write who the song is for, like their first name.";
     if (!v.title.trim()) next.title = "Give the song a title.";
     const url = v.sunoUrl.trim();
-    if (!url) next.sunoUrl = "Paste the Suno link for the song.";
-    else if (!SUNO_SONG_URL.test(url))
-      next.sunoUrl = "Use the full song link. It looks like https://suno.com/song/ followed by a long code. Short share links do not work here.";
+    if (!url) next.sunoUrl = "Paste the Suno song link.";
+    else if (!SUNO_SONG_URL.test(url)) next.sunoUrl = SUNO_SONG_LINK_ERROR;
     if (v.unlockDate) {
       const iso = dateInputToIso(v.unlockDate);
       if (!iso) next.unlockDate = "Pick a date from the calendar, or leave it empty.";
@@ -194,7 +193,7 @@ export function SealForm({
           value={v.sunoUrl}
           onChange={(e) => set({ sunoUrl: e.target.value })}
           placeholder="https://suno.com/song/..."
-          hint="Use Share, then Copy link on Suno. It plays inside the page at the last step."
+          hint={`${SUNO_SONG_LINK_HINT} It plays inside the page at the last step.`}
           error={errors.sunoUrl}
         />
         <TextField
