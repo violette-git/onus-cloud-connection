@@ -1,0 +1,142 @@
+// Server-render every route without a browser, to catch crashes, React warnings and broken data paths.
+//
+//   node scripts/ssr-check.mjs
+//
+// Runs three passes over the routes:
+//   mock-in   signed in, Supabase answered from scripts/mock-data.mjs (labeled demo data)
+//   live-out  signed out, network blocked (every Supabase call fails like it does in this sandbox)
+//   live-in   signed in, network blocked (error states for signed-in pages)
+//
+// Effects do not run on the server, so this script plays the part of the browser for data:
+// after each render it runs every enabled query the page created, then renders again,
+// until no new queries appear. The final HTML must contain the route's expected text
+// (mock pass), must not still be loading, and must contain no em or en dashes.
+//
+// Options (environment variables):
+//   PASS=mock-in          run one pass only
+//   ONLY=home-feed,forum  run only these route slugs
+//   DUMP=1 | DUMP=text    print each rendered page (HTML or plain text)
+//   DEBUGQ=1              print the query cache state after each render
+import { Writable } from "node:stream";
+import { createServer } from "vite";
+import { LIVE_ROUTES, MOCK_ROUTES, ME, fullMe, mockRest } from "./mock-data.mjs";
+
+const realFetch = globalThis.fetch;
+let mode = "mock";
+globalThis.fetch = async (input, init = {}) => {
+  const url = typeof input === "string" ? input : input.url;
+  if (!url.includes("supabase.co")) return realFetch(input, init);
+  if (mode !== "mock") throw new TypeError("fetch failed");
+  const headers = new Headers(init.headers ?? (typeof input === "string" ? undefined : input.headers));
+  const res = mockRest((init.method ?? "GET").toUpperCase(), url, headers.get("accept") ?? "");
+  return new Response(res.body, { status: res.status, headers: res.headers });
+};
+
+const problems = [];
+const origError = console.error;
+const origWarn = console.warn;
+let current = "";
+// React Router's MemoryRouter uses useLayoutEffect; React warns about that on the server, which is harmless here.
+const ignorable = (args) => /useLayoutEffect does nothing on the server/.test(String(args[0]));
+console.error = (...args) => ignorable(args) || problems.push(`[${current}] console.error: ${args.map(String).join(" ").slice(0, 400)}`);
+console.warn = (...args) => problems.push(`[${current}] console.warn: ${args.map(String).join(" ").slice(0, 400)}`);
+
+const vite = await createServer({ server: { middlewareMode: true, hmr: false }, appType: "custom", logLevel: "error" });
+const entry = await vite.ssrLoadModule("/scripts/ssr-entry.tsx");
+
+function renderOnce(element) {
+  return new Promise((resolve, reject) => {
+    let html = "";
+    const sink = new Writable({
+      write(chunk, _enc, cb) {
+        html += chunk.toString();
+        cb();
+      },
+    });
+    sink.on("finish", () => resolve(html));
+    const stream = entry.renderToPipeableStream(element, {
+      onAllReady() {
+        stream.pipe(sink);
+      },
+      onShellError: reject,
+      onError(err) {
+        problems.push(`[${current}] render error: ${err?.stack ?? err}`);
+      },
+    });
+  });
+}
+
+function isEnabled(q) {
+  const e = q.options.enabled;
+  if (typeof e === "function") return e(q) !== false;
+  return e !== false;
+}
+
+async function renderRoute(url, auth) {
+  const client = entry.makeClient();
+  const fetched = new Set();
+  let html = "";
+  for (let pass = 0; pass < 8; pass++) {
+    html = await renderOnce(entry.app(url, client, auth));
+    const pending = client
+      .getQueryCache()
+      .getAll()
+      .filter((q) => !fetched.has(q.queryHash) && q.state.status === "pending" && isEnabled(q) && q.options.queryFn);
+    if (process.env.DEBUGQ) origError(pass, client.getQueryCache().getAll().map((q) => `${q.queryHash} ${q.state.status} ${q.state.fetchStatus} ${isEnabled(q)} ${String(q.state.error).slice(0, 120)}`).join("\n"));
+    if (!pending.length) break;
+    await Promise.all(
+      pending.map((q) => {
+        fetched.add(q.queryHash);
+        return q.fetch().catch(() => undefined);
+      }),
+    );
+  }
+  return html;
+}
+
+const text = (html) => html.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/\s+/g, " ");
+
+const signedIn = entry.makeAuth({ id: ME.id, email: "demo@example.com" }, fullMe);
+const signedOut = entry.makeAuth(null, null);
+const passes = [
+  { name: "mock-in", mode: "mock", auth: signedIn, routes: MOCK_ROUTES },
+  { name: "live-out", mode: "live", auth: signedOut, routes: LIVE_ROUTES },
+  { name: "live-in", mode: "live", auth: signedIn, routes: LIVE_ROUTES },
+];
+
+let count = 0;
+for (const pass of passes) {
+  if (process.env.PASS && process.env.PASS !== pass.name) continue;
+  mode = pass.mode;
+  for (const [slug, url, expect] of pass.routes) {
+    if (process.env.ONLY && !process.env.ONLY.split(",").includes(slug)) continue;
+    current = `${pass.name} ${url}`;
+    const before = problems.length;
+    let html = "";
+    try {
+      html = await renderRoute(url, pass.auth);
+    } catch (err) {
+      problems.push(`[${current}] crashed: ${err?.stack ?? err}`);
+    }
+    const body = text(html);
+    if (!html) problems.push(`[${current}] rendered nothing`);
+    if (/[\u2013\u2014]/.test(body)) problems.push(`[${current}] contains an em or en dash`);
+    if (html.includes('aria-busy="true"')) problems.push(`[${current}] still loading after data passes`);
+    if (pass.mode === "mock") {
+      if (expect && !body.includes(expect)) problems.push(`[${current}] expected text missing: ${expect}`);
+      if (/Something went wrong|Can't reach ONUS|Can&#x27;t reach ONUS/.test(html)) problems.push(`[${current}] shows an error state with mock data`);
+    } else if (pass.mode === "live" && /\/(explore|forum|requests|collabs)(\?|$)/.test(url) && !/reach ONUS|went wrong/.test(body)) {
+      problems.push(`[${current}] expected a friendly error state with the network blocked`);
+    }
+    if (process.env.DUMP) origError(process.env.DUMP === "text" ? text(html) : html);
+    count++;
+    const mine = problems.slice(before);
+    origError(`${mine.length ? "!!" : "ok"} ${pass.name.padEnd(8)} ${slug.padEnd(36)} ${(body.length / 1000).toFixed(1)}k chars${mine.length ? `\n   ${mine.join("\n   ")}` : ""}`);
+  }
+}
+
+await vite.close();
+console.error = origError;
+console.warn = origWarn;
+console.log(`\n${count} route renders, ${problems.length} problems.`);
+process.exit(problems.length ? 1 : 0);

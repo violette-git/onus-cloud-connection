@@ -9,7 +9,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --port 4173",
     "screenshots": "node scripts/screenshots.mjs",
-    "screenshots:mock": "node scripts/screenshots.mjs --mock"
+    "screenshots:mock": "node scripts/screenshots.mjs --mock",
+    "check:ssr": "node scripts/ssr-check.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.1",

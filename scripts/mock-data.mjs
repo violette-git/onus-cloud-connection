@@ -1,0 +1,359 @@
+// Labeled demo data for local checks only (screenshots --mock and ssr-check).
+// The app itself never ships or shows this data. Every name starts with "Demo".
+//
+// mockRest(method, url, accept) answers a Supabase REST or RPC request the way
+// PostgREST would, for the small filter subset the app uses.
+
+export const SUPABASE = "https://lskrhgtxospgnjucjtdp.supabase.co";
+export const STORAGE_KEY = "sb-lskrhgtxospgnjucjtdp-auth-token";
+
+const now = Date.now();
+export const iso = (minsAgo) => new Date(now - minsAgo * 60000).toISOString();
+const day = (daysAhead) => new Date(now + daysAhead * 86400000).toISOString().slice(0, 10);
+export const uuid = (n) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+
+/* ---------------- people ---------------- */
+export const ME = { id: uuid(1), handle: "demo_you", display_name: "Demo You", avatar_url: null, suno_handle: "demo.you" };
+export const P2 = { id: uuid(2), handle: "demo_creator", display_name: "Demo Creator", avatar_url: null, suno_handle: "demo.creator" };
+export const P3 = { id: uuid(3), handle: "demo_listener", display_name: "Demo Listener", avatar_url: null, suno_handle: null };
+const P4 = { id: uuid(4), handle: "demo_newcomer", display_name: "Demo Newcomer", avatar_url: null, suno_handle: null };
+
+const fullProfile = (p, extra = {}) => ({
+  ...p,
+  bio: "Demo profile used only for local checks.",
+  genres: ["Pop", "R&B", "Lo-fi"],
+  skills: ["Songwriting", "Vocals"],
+  open_to_requests: true,
+  open_to_collabs: true,
+  created_at: iso(60 * 24 * 40),
+  banner_url: null,
+  location: null,
+  links: [],
+  accent: "violet",
+  pinned_song_id: null,
+  ...extra,
+});
+
+export const profiles = [
+  fullProfile(ME, { location: "Demo City", links: ["https://example.com/demo", "https://www.youtube.com/@demo"], accent: "teal", pinned_song_id: uuid(701) }),
+  fullProfile(P2, { accent: "amber", genres: ["Soul", "Lo-fi", "House"], created_at: iso(60 * 24 * 20) }),
+  fullProfile(P3, { open_to_requests: false, accent: "mono", created_at: iso(60 * 24 * 10) }),
+  fullProfile(P4, { bio: null, genres: ["Rock"], open_to_requests: false, open_to_collabs: false, created_at: iso(60 * 5) }),
+];
+export const fullMe = profiles[0];
+const byId = (id) => profiles.find((p) => p.id === id);
+const mini = (p) => (p ? { id: p.id, handle: p.handle, display_name: p.display_name, avatar_url: p.avatar_url, suno_handle: p.suno_handle } : null);
+const card = (p) => (p ? { ...mini(p), bio: p.bio, genres: p.genres, open_to_requests: p.open_to_requests, open_to_collabs: p.open_to_collabs, created_at: p.created_at } : null);
+
+/* ---------------- requests, collabs, messages (v2) ---------------- */
+const requests = [
+  { id: uuid(101), requester_id: ME.id, title: "Demo request: a birthday song for my sister", brief: "Demo brief. She loves 90s R&B and road trips.\nPlease mention her dog.", occasion: "Birthday", genres: ["R&B", "Pop"], mood: "Warm, playful", budget_cents: 4000, deadline: day(9), status: "open", creator_id: null },
+  { id: uuid(102), requester_id: P3.id, title: "Demo request: first dance song", brief: "Demo brief for a slow first dance.", occasion: "Wedding", genres: ["Soul", "Indie"], mood: "Tender", budget_cents: null, deadline: null, status: "open", creator_id: null },
+  { id: uuid(103), requester_id: P3.id, title: "Demo request: team launch anthem with a very long title to test wrapping", brief: "Demo brief.", occasion: "Product launch", genres: ["Electronic", "House", "Pop", "Cinematic", "Rock"], mood: "Big", budget_cents: 12550, deadline: day(3), status: "open", creator_id: null },
+  { id: uuid(104), requester_id: ME.id, title: "Demo request: delivered example", brief: "Demo brief for a delivered request.", occasion: null, genres: ["Lo-fi"], mood: null, budget_cents: 2500, deadline: null, status: "delivered", creator_id: P2.id },
+].map((r, i) => ({ ...r, created_at: iso(30 + i * 180), updated_at: iso(10) }));
+
+const pitches = [
+  { id: uuid(201), request_id: uuid(101), creator_id: P2.id, message: "Demo pitch. I would build it around a road trip chorus.", price_cents: 3500, sample_url: "https://suno.com/song/" + uuid(901), status: "pending", created_at: iso(20) },
+  { id: uuid(202), request_id: uuid(101), creator_id: P3.id, message: "Demo pitch with no price or sample.", price_cents: null, sample_url: null, status: "pending", created_at: iso(15) },
+];
+const deliveries = [
+  { id: uuid(301), request_id: uuid(104), creator_id: P2.id, suno_url: "https://suno.com/song/" + uuid(902), suno_song_id: uuid(902), note: "Demo delivery note.", created_at: iso(12) },
+  { id: uuid(302), request_id: uuid(104), creator_id: P2.id, suno_url: "https://suno.com/s/demoShort", suno_song_id: null, note: null, created_at: iso(300) },
+];
+const collabs = [
+  { id: uuid(401), author_id: P2.id, title: "Demo collab: need a soulful hook", description: "Demo description for a lo-fi track that needs vocals.", looking_for: ["Vocals", "Lyrics"], genres: ["Lo-fi", "Soul"], suno_url: "https://suno.com/song/" + uuid(903), status: "open" },
+  { id: uuid(402), author_id: ME.id, title: "Demo collab: cover art for an EP", description: "Demo description for cover art.", looking_for: ["Cover art"], genres: ["Indie"], suno_url: null, status: "open" },
+].map((c, i) => ({ ...c, created_at: iso(45 + i * 200) }));
+const collabReplies = [{ id: uuid(501), post_id: uuid(401), author_id: ME.id, message: "Demo reply. I can try a hook.", suno_url: "https://suno.com/s/demoReply", created_at: iso(5) }];
+const messages = [
+  { id: uuid(601), sender_id: P2.id, recipient_id: ME.id, body: "Demo message: thanks for picking my pitch!", created_at: iso(90), read_at: iso(80) },
+  { id: uuid(602), sender_id: ME.id, recipient_id: P2.id, body: "Demo reply: can you make the chorus a bit longer?", created_at: iso(60), read_at: null },
+  { id: uuid(603), sender_id: P3.id, recipient_id: ME.id, body: "Demo unread message.", created_at: iso(4), read_at: null },
+];
+
+/* ---------------- social suite (v2.1) ---------------- */
+const songs = [
+  { id: uuid(701), owner_id: ME.id, n: 911, title: "Demo song: Porch Light", description: "Demo description. Written on a slow Sunday.", genres: ["Soul", "Lo-fi"], mins: 60 * 24 * 3 },
+  { id: uuid(702), owner_id: P2.id, n: 912, title: "Demo song: Night Bus Home", description: null, genres: ["House", "Electronic"], mins: 60 * 30 },
+  { id: uuid(703), owner_id: P2.id, n: 913, title: "Demo song: Paper Boats", description: "Demo description for a gentle folk tune.", genres: ["Folk"], mins: 60 * 5 },
+  { id: uuid(704), owner_id: P3.id, n: 914, title: "Demo song with a deliberately long title to test how rows truncate on phones", description: null, genres: ["Pop", "R&B"], mins: 25 },
+].map((s) => ({ id: s.id, owner_id: s.owner_id, suno_url: `https://suno.com/song/${uuid(s.n)}`, suno_song_id: uuid(s.n), title: s.title, description: s.description, genres: s.genres, created_at: iso(s.mins) }));
+const songWithOwner = (s) => (s ? { ...s, owner: mini(byId(s.owner_id)) } : null);
+
+const posts = [
+  { id: uuid(801), author_id: P2.id, body: "Demo post: finally finished the bridge on this one. Headphones recommended.", song_id: uuid(702), mins: 40, edited_at: null },
+  { id: uuid(802), author_id: ME.id, body: "Demo post: what prompt tricks do you use to keep vocals dry?", song_id: null, mins: 60 * 7, edited_at: iso(60 * 6) },
+  { id: uuid(803), author_id: P3.id, body: "Demo post from yesterday.", song_id: null, mins: 60 * 26, edited_at: null },
+].map((p) => ({ id: p.id, author_id: p.author_id, body: p.body, song_id: p.song_id, created_at: iso(p.mins), edited_at: p.edited_at }));
+
+const comments = [
+  { id: uuid(1001), author_id: P2.id, song_id: uuid(701), post_id: null, parent_id: null, body: "Demo comment: love the chord change at the end.", created_at: iso(120) },
+  { id: uuid(1002), author_id: ME.id, song_id: uuid(701), post_id: null, parent_id: uuid(1001), body: "Demo reply: thank you!", created_at: iso(100) },
+  { id: uuid(1003), author_id: P3.id, song_id: null, post_id: uuid(801), parent_id: null, body: "Demo comment on a post.", created_at: iso(30) },
+];
+const songLikes = [
+  { song_id: uuid(702), user_id: ME.id },
+  { song_id: uuid(701), user_id: P2.id },
+];
+const postLikes = [{ post_id: uuid(801), user_id: ME.id }];
+const follows = [
+  { follower_id: ME.id, followee_id: P2.id },
+  { follower_id: P2.id, followee_id: ME.id },
+  { follower_id: P3.id, followee_id: ME.id },
+];
+const genreFollows = [
+  { user_id: ME.id, genre: "Soul" },
+  { user_id: ME.id, genre: "Demo genre" },
+];
+const playlists = [
+  { id: uuid(1101), owner_id: ME.id, title: "Demo playlist: late night", description: "Demo description for a playlist.", created_at: iso(60 * 24) },
+  { id: uuid(1102), owner_id: ME.id, title: "Demo playlist: empty", description: null, created_at: iso(60 * 2) },
+];
+const playlistSongs = [
+  { playlist_id: uuid(1101), song_id: uuid(702), position: 1 },
+  { playlist_id: uuid(1101), song_id: uuid(701), position: 2 },
+  { playlist_id: uuid(1101), song_id: uuid(704), position: 3 },
+];
+const videos = [{ id: uuid(1201), owner_id: ME.id, title: "Demo video: visualizer", youtube_id: "aqz-KE-bpKQ", created_at: iso(60 * 50) }];
+const topics = [
+  { id: uuid(1301), author_id: P2.id, category: "prompts", title: "Demo topic: style tags that keep vocals upfront", body: "Demo body. Share what works for you.", song_id: uuid(702), created_at: iso(60 * 30), last_activity_at: iso(20), reply_count: 2 },
+  { id: uuid(1302), author_id: ME.id, category: "feedback", title: "Demo topic: is my mix too bright?", body: "Demo body asking for feedback.", song_id: null, created_at: iso(60 * 50), last_activity_at: iso(60 * 49), reply_count: 0 },
+];
+const forumReplies = [
+  { id: uuid(1401), topic_id: uuid(1301), author_id: ME.id, body: "Demo forum reply.", created_at: iso(60) },
+  { id: uuid(1402), topic_id: uuid(1301), author_id: P3.id, body: "Another demo forum reply.", created_at: iso(20) },
+];
+const notifications = [
+  { id: uuid(1501), user_id: ME.id, actor_id: P2.id, kind: "song_like", song_id: uuid(701), post_id: null, topic_id: null, request_id: null, collab_id: null, read_at: null, created_at: iso(15) },
+  { id: uuid(1502), user_id: ME.id, actor_id: P3.id, kind: "follow", song_id: null, post_id: null, topic_id: null, request_id: null, collab_id: null, read_at: null, created_at: iso(50) },
+  { id: uuid(1503), user_id: ME.id, actor_id: P2.id, kind: "pitch", song_id: null, post_id: null, topic_id: null, request_id: uuid(101), collab_id: null, read_at: iso(60 * 30), created_at: iso(60 * 31) },
+  { id: uuid(1504), user_id: ME.id, actor_id: P3.id, kind: "forum_reply", song_id: null, post_id: null, topic_id: uuid(1302), request_id: null, collab_id: null, read_at: iso(60 * 40), created_at: iso(60 * 41) },
+];
+
+const count = (rows, pred) => rows.filter(pred).length;
+const songStats = songs.map((s) => ({
+  song_id: s.id,
+  like_count: count(songLikes, (l) => l.song_id === s.id),
+  comment_count: count(comments, (c) => c.song_id === s.id),
+}));
+const postStats = posts.map((p) => ({
+  post_id: p.id,
+  like_count: count(postLikes, (l) => l.post_id === p.id),
+  comment_count: count(comments, (c) => c.post_id === p.id),
+}));
+const profileStats = profiles.map((p) => ({
+  profile_id: p.id,
+  follower_count: count(follows, (f) => f.followee_id === p.id),
+  following_count: count(follows, (f) => f.follower_id === p.id),
+  song_count: count(songs, (s) => s.owner_id === p.id),
+}));
+
+export const tables = {
+  profiles,
+  song_requests: requests.map((r) => ({ ...r, requester: mini(byId(r.requester_id)), creator: mini(byId(r.creator_id)) })),
+  request_pitches: pitches.map((p) => ({ ...p, creator: mini(byId(p.creator_id)) })),
+  deliveries: deliveries.map((d) => {
+    const r = requests.find((x) => x.id === d.request_id);
+    return { ...d, creator: mini(P2), request: { id: r.id, title: r.title, status: r.status } };
+  }),
+  collab_posts: collabs.map((c) => ({ ...c, author: mini(byId(c.author_id)) })),
+  collab_replies: collabReplies.map((r) => ({ ...r, author: mini(byId(r.author_id)) })),
+  messages: messages.map((m) => ({ ...m, sender: mini(byId(m.sender_id)), recipient: mini(byId(m.recipient_id)) })),
+  songs: songs.map(songWithOwner),
+  posts: posts.map((p) => ({ ...p, author: mini(byId(p.author_id)), song: songWithOwner(songs.find((s) => s.id === p.song_id)) })),
+  comments: comments.map((c) => ({ ...c, author: mini(byId(c.author_id)) })),
+  song_likes: songLikes,
+  post_likes: postLikes,
+  follows: follows.map((f) => ({ ...f, follower: card(byId(f.follower_id)), followee: card(byId(f.followee_id)) })),
+  genre_follows: genreFollows,
+  playlists: playlists.map((p) => ({ ...p, owner: mini(byId(p.owner_id)) })),
+  playlist_songs: playlistSongs.map((ps) => ({ ...ps, song: songWithOwner(songs.find((s) => s.id === ps.song_id)) })),
+  videos,
+  forum_topics: topics.map((t) => ({ ...t, author: mini(byId(t.author_id)), song: songWithOwner(songs.find((s) => s.id === t.song_id)) })),
+  forum_replies: forumReplies.map((r) => ({ ...r, author: mini(byId(r.author_id)) })),
+  notifications: notifications.map((n) => ({ ...n, actor: mini(byId(n.actor_id)) })),
+  song_stats: songStats,
+  post_stats: postStats,
+  profile_stats: profileStats,
+};
+
+const rpcs = {
+  trending_songs: () => [
+    { song_id: uuid(702), recent_likes: 1 },
+    { song_id: uuid(701), recent_likes: 1 },
+  ],
+  home_feed: () => posts.filter((p) => p.author_id === ME.id || follows.some((f) => f.follower_id === ME.id && f.followee_id === p.author_id)).sort((a, b) => b.created_at.localeCompare(a.created_at)),
+};
+
+/* ---------------- tiny PostgREST ---------------- */
+const unquote = (s) => s.replace(/^"|"$/g, "");
+const likeTest = (value, pattern) => String(value ?? "").toLowerCase().includes(pattern.replace(/[%*]/g, "").toLowerCase());
+
+function testCondition(row, cond) {
+  // cond like: handle.ilike.*demo* or a.eq.1
+  const [col, op, ...rest] = cond.split(".");
+  const v = rest.join(".");
+  if (op === "eq") return String(row[col]) === v;
+  if (op === "ilike") return likeTest(row[col], v);
+  return false;
+}
+
+export function applyFilters(rows, params) {
+  let out = rows;
+  for (const [key, raw] of params) {
+    if (["select", "order", "limit", "offset"].includes(key)) continue;
+    if (key === "or") {
+      const inner = raw.replace(/^\(|\)$/g, "");
+      const groups = inner.includes("and(") ? [...inner.matchAll(/and\(([^)]*)\)/g)].map((m) => m[1].split(",")) : inner.split(",").map((c) => [c]);
+      out = out.filter((r) => groups.some((g) => g.every((c) => testCondition(r, c))));
+      continue;
+    }
+    const [op, ...rest] = raw.split(".");
+    const val = rest.join(".");
+    if (op === "eq") out = out.filter((r) => String(r[key]).toLowerCase() === val.toLowerCase());
+    else if (op === "neq") out = out.filter((r) => String(r[key]) !== val);
+    else if (op === "is" && val === "null") out = out.filter((r) => r[key] == null);
+    else if (op === "in") {
+      const want = val.replace(/^\(|\)$/g, "").split(",").map(unquote);
+      out = out.filter((r) => want.includes(String(r[key])));
+    } else if (op === "cs") {
+      const want = val.replace(/^\{|\}$/g, "").split(",").map(unquote);
+      out = out.filter((r) => want.every((w) => (r[key] ?? []).some((x) => x.toLowerCase() === w.toLowerCase())));
+    } else if (op === "ilike") out = out.filter((r) => likeTest(r[key], val));
+  }
+  const order = params.get("order");
+  if (order) {
+    const [col, dir = "asc"] = order.split(",")[0].split(".");
+    out = [...out].sort((a, b) => {
+      const x = a[col];
+      const y = b[col];
+      const c = typeof x === "number" && typeof y === "number" ? x - y : String(x ?? "").localeCompare(String(y ?? ""));
+      return dir === "desc" ? -c : c;
+    });
+  }
+  const offset = Number(params.get("offset") ?? 0);
+  const limit = Number(params.get("limit") ?? 1000);
+  return out.slice(offset, offset + limit);
+}
+
+const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-expose-headers": "content-range" };
+
+/**
+ * Answer one Supabase request. Returns { status, headers, body } where body is a JSON string or null.
+ * Writes succeed without changing the fixtures.
+ */
+export function mockRest(method, urlString, accept = "", user = ME) {
+  const url = new URL(urlString);
+  const json = (status, data, extra = {}) => ({ status, headers: { ...CORS, "content-type": "application/json", ...extra }, body: JSON.stringify(data) });
+  if (method === "OPTIONS") return { status: 204, headers: CORS, body: null };
+  if (url.pathname.startsWith("/auth/v1/user")) return json(200, user);
+  if (url.pathname.startsWith("/auth/v1/")) return json(200, {});
+  if (url.pathname.startsWith("/rest/v1/rpc/")) {
+    const name = url.pathname.replace("/rest/v1/rpc/", "");
+    const fn = rpcs[name];
+    return json(200, fn ? fn() : null);
+  }
+  const table = url.pathname.replace("/rest/v1/", "");
+  const rows = applyFilters(tables[table] ?? [], url.searchParams);
+  const range = { "content-range": `0-${Math.max(rows.length - 1, 0)}/${rows.length}` };
+  if (method === "HEAD") return { status: 200, headers: { ...CORS, ...range }, body: null };
+  if (method !== "GET") return json(201, { id: uuid(999) });
+  const single = accept.includes("vnd.pgrst.object");
+  return json(200, single ? (rows[0] ?? null) : rows, range);
+}
+
+export function fakeSession() {
+  const b64 = (obj) => Buffer.from(JSON.stringify(obj)).toString("base64url");
+  const exp = Math.floor(now / 1000) + 3600 * 24;
+  const jwt = `${b64({ alg: "HS256", typ: "JWT" })}.${b64({ sub: ME.id, exp, role: "authenticated", aud: "authenticated", email: "demo@example.com" })}.demo`;
+  return {
+    access_token: jwt,
+    token_type: "bearer",
+    expires_in: 3600 * 24,
+    expires_at: exp,
+    refresh_token: "demo-refresh",
+    user: { id: ME.id, aud: "authenticated", role: "authenticated", email: "demo@example.com", app_metadata: {}, user_metadata: {}, created_at: iso(60 * 24 * 40) },
+  };
+}
+
+/** Routes worth checking, with ids from the fixtures. `expect` is text that must render in mock mode. */
+const missing = "11111111-2222-4333-8444-555555555555";
+export const MOCK_ROUTES = [
+  ["home-feed", "/", "Demo post: finally finished the bridge"],
+  ["explore-trending", "/explore", "Demo song: Night Bus Home"],
+  ["explore-new", "/explore?tab=new", "Demo song: Paper Boats"],
+  ["explore-musicians", "/explore?tab=musicians", "Demo Newcomer"],
+  ["explore-genres", "/explore?tab=genres", "Lo-fi"],
+  ["explore-genre-soul", "/explore?tab=genres&genre=Soul", "Demo song: Porch Light"],
+  ["song-new", "/songs/new", "Add a Suno song"],
+  ["song-detail-own", `/songs/${uuid(701)}`, "Demo comment: love the chord change"],
+  ["song-detail-other", `/songs/${uuid(702)}`, "More from @demo_creator"],
+  ["post-detail", `/posts/${uuid(801)}`, "Demo comment on a post."],
+  ["playlist", `/playlists/${uuid(1101)}`, "Demo playlist: late night"],
+  ["playlist-empty", `/playlists/${uuid(1102)}`, "This playlist is empty"],
+  ["forum", "/forum", "Demo topic: style tags"],
+  ["forum-feedback", "/forum?category=feedback", "Demo topic: is my mix too bright?"],
+  ["forum-new", "/forum/new", "Start a topic"],
+  ["forum-topic", `/forum/${uuid(1301)}`, "Another demo forum reply."],
+  ["notifications", "/notifications", "liked your song"],
+  ["profile-own", `/u/${ME.handle}`, "Demo song: Porch Light"],
+  ["profile-own-posts", `/u/${ME.handle}?tab=posts`, "keep vocals dry"],
+  ["profile-own-playlists", `/u/${ME.handle}?tab=playlists`, "Demo playlist: late night"],
+  ["profile-own-videos", `/u/${ME.handle}?tab=videos`, "Demo video: visualizer"],
+  ["profile-other", `/u/${P2.handle}`, "Demo song: Paper Boats"],
+  ["profile-other-delivered", `/u/${P2.handle}?tab=delivered`, "Demo request: delivered example"],
+  ["followers", `/u/${ME.handle}/followers`, "Demo Listener"],
+  ["following", `/u/${ME.handle}/following`, "Demo Creator"],
+  ["settings", "/settings", "Followed genres"],
+  ["requests", "/requests", "Demo request: first dance song"],
+  ["requests-new", "/requests/new", "Request a song"],
+  ["request-detail-requester-open", `/requests/${uuid(101)}`, "Demo pitch. I would build it"],
+  ["request-detail-requester-delivered", `/requests/${uuid(104)}`, "Demo delivery note."],
+  ["request-detail-creator-pitch", `/requests/${uuid(102)}`, "Demo request: first dance song"],
+  ["collabs", "/collabs", "Demo collab: need a soulful hook"],
+  ["collabs-new", "/collabs/new", "Start a collab"],
+  ["collab-detail", `/collabs/${uuid(401)}`, "Demo reply. I can try a hook."],
+  ["inbox", "/inbox", "Demo unread message."],
+  ["inbox-thread", `/inbox/${P2.handle}`, "can you make the chorus a bit longer"],
+  ["auth", "/auth", "ONUS"],
+  ["reset", "/reset", "ONUS"],
+  ["terms", "/terms", "Terms"],
+  ["privacy", "/privacy", "Privacy"],
+  ["not-found", "/this-page-does-not-exist", "ONUS"],
+  ["song-missing", `/songs/${missing}`, "Song not found"],
+];
+
+/** Routes for the real-network run (Supabase unreachable here, so error and empty states). */
+export const LIVE_ROUTES = [
+  ["landing", "/"],
+  ["explore", "/explore"],
+  ["explore-musicians", "/explore?tab=musicians"],
+  ["explore-genres", "/explore?tab=genres"],
+  ["song-detail", `/songs/${missing}`],
+  ["song-new", "/songs/new"],
+  ["post-detail", `/posts/${missing}`],
+  ["playlist", `/playlists/${missing}`],
+  ["forum", "/forum"],
+  ["forum-new", "/forum/new"],
+  ["forum-topic", `/forum/${missing}`],
+  ["notifications", "/notifications"],
+  ["requests", "/requests"],
+  ["requests-new", "/requests/new"],
+  ["request-detail", `/requests/${missing}`],
+  ["collabs", "/collabs"],
+  ["collabs-new", "/collabs/new"],
+  ["collab-detail", `/collabs/${missing}`],
+  ["profile", "/u/someone"],
+  ["followers", "/u/someone/followers"],
+  ["following", "/u/someone/following"],
+  ["inbox", "/inbox"],
+  ["inbox-thread", "/inbox/someone"],
+  ["settings", "/settings"],
+  ["auth", "/auth"],
+  ["auth-signup", "/auth?mode=signup"],
+  ["reset", "/reset"],
+  ["terms", "/terms"],
+  ["privacy", "/privacy"],
+  ["not-found", "/this-page-does-not-exist"],
+];
