@@ -17,6 +17,7 @@ import { PersonLine, TagList } from "../components/Cards";
 import { ConfirmDialog } from "../components/Dialog";
 import { DraftNote, FormError, TextArea, TextField, focusFirstInvalid } from "../components/Field";
 import { ReportButton } from "../components/ReportButton";
+import { FlyerButton } from "../components/ShareButton";
 import { RequestForm, type RequestValues } from "../components/RequestForm";
 import { EmptyState, ErrorState, PageLoading } from "../components/States";
 import { StatusBadgeTone, StatusStepper } from "../components/StatusStepper";
@@ -559,6 +560,10 @@ export default function RequestDetail() {
           </Link>
           <div className="flex items-center gap-1">
             {user && !isRequester && request.requester && <MessageButton handle={request.requester.handle} />}
+            <FlyerButton
+              path={`/requests/${request.id}`}
+              flyer={{ kind: "Request", title: request.title, seed: request.id, plateTitle: request.title, handle: request.requester?.handle, tags: request.genres }}
+            />
             <ReportButton targetType="request" targetId={request.id} />
           </div>
         </div>

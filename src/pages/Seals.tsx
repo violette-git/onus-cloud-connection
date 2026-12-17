@@ -12,6 +12,7 @@ import { PageHeader } from "../components/Cards";
 import { ConfirmDialog } from "../components/Dialog";
 import { EmptyState, ErrorState, SkeletonCards } from "../components/States";
 import { useToast } from "../components/Toast";
+import { FlyerButton } from "../components/ShareButton";
 import { Badge, Button, ButtonLink } from "../components/ui";
 import { HiddenLabel, KeepUnlistedNote, ReactionCard, isLocked, longDate } from "../components/Seals";
 
@@ -98,6 +99,8 @@ function SealItem({ seal, reaction, highlight, onAsk }: { seal: Seal; reaction?:
 
       <div className="mt-5 flex flex-wrap gap-2 border-t border-ink-600 pt-4">
         <CopyLink seal={seal} />
+        {/* The flyer never shows the title, the recipient or the private link: it points at ONUS itself. */}
+        <FlyerButton path="/" flyer={{ kind: "Sealed song", title: "A SEALED SONG FOR SOMEONE", seed: "sealed-song", art: "seal" }} />
         <ButtonLink to={`/seals/${seal.id}/edit`} variant="secondary" size="sm">
           <Pencil className="h-4 w-4" aria-hidden /> Edit
         </ButtonLink>

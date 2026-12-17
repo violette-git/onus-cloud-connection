@@ -167,7 +167,10 @@ export default function SongDetail() {
           <div className="flex flex-wrap items-center gap-2">
             <LikeButton kind="song" id={song.id} liked={Boolean(liked.data?.has(song.id))} count={s?.like_count} size="md" />
             <AddToPlaylistButton songId={song.id} songTitle={song.title} />
-            <ShareButton path={`/songs/${song.id}`} />
+            <ShareButton
+              path={`/songs/${song.id}`}
+              flyer={{ kind: "Song", title: song.title, seed: song.id, plateTitle: song.title, handle: song.owner?.handle, tags: song.genres }}
+            />
             {isOwner && (
               <>
                 <Button variant="secondary" size="sm" onClick={() => setEditing(true)}>

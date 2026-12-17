@@ -18,6 +18,7 @@ import { ConfirmDialog } from "../components/Dialog";
 import { NewPlaylistButton, sortPlaylists } from "../components/Playlists";
 import { PostCard } from "../components/Posts";
 import { ReportButton } from "../components/ReportButton";
+import { FlyerButton } from "../components/ShareButton";
 import { FollowButton, formatCount } from "../components/Social";
 import { SongList } from "../components/Songs";
 import { EmptyState, ErrorState, PageLoading, SkeletonCards } from "../components/States";
@@ -511,6 +512,7 @@ export default function ProfilePage() {
                   </ButtonLink>
                 </>
               )}
+              <FlyerButton path={`/u/${profile.handle}`} flyer={{ kind: "Musician", title: displayName(profile), seed: profile.id, plateTitle: displayName(profile), handle: profile.handle, tags: profile.genres }} />
               {profile.suno_handle && (
                 <a href={sunoProfileUrl(profile.suno_handle)} target="_blank" rel="noopener noreferrer" className={buttonClass("secondary", "sm")}>
                   @{profile.suno_handle} on Suno <ExternalLink className="h-3.5 w-3.5" aria-hidden />
