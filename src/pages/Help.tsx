@@ -50,6 +50,10 @@ const WORDS: Array<[string, ReactNode]> = [
   ["Lineup", "A Take Lineup: a creator shares 2 to 4 takes of one prompt and listeners vote for the best one. Names are hidden and the order is shuffled for each listener, so people judge by ear. Find them under Play."],
   ["Keeper", "The take a lineup picks. Usually it is the one with the most votes, but the creator has the final say. The other takes are kept as alternate takes."],
   ["Happy accident", "A moment where the AI did something nobody asked for, like a surprise key change or a stray ad lib. Mark one on a song page by its time, like 1:23. All of them are collected in the Happy Accident Vault."],
+  [
+    "Weather takes",
+    "Other takes of one song, each tied to a moment like morning, late night, rain or the first cold day. The song page cues the take that fits your clock. Press Match my weather to fit your weather too; your place stays on your device. The creator sets them up on their own song page.",
+  ],
   ["Me too", "A button on a happy accident. Press it if you heard the same surprise. The vault shows the ones with the most me too votes first."],
   ["Case", "A Prompt Detective game: a song whose style prompt is hidden. Players guess the style tags and get one point for each real tag they match."],
   ["Reveal", "The moment a case ends. Guessing stops, and everyone can see the real prompt and the top detectives."],

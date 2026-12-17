@@ -213,6 +213,25 @@ const ideasCNotifications = [
 ].map((n) => ({ id: n.id, user_id: ME.id, actor_id: n.actor_id, kind: n.kind, song_id: n.song_id, post_id: null, topic_id: null, request_id: null, collab_id: null, lineup_id: n.lineup_id, case_id: n.case_id, read_at: iso(n.mins - 5), created_at: iso(n.mins) }));
 notifications.push(...ideasCNotifications);
 /* end ideas-c fixtures */
+/* weather takes fixtures (idea 9): takes of Paper Boats for every time of day plus rain, so a take always fits */
+const weatherTakes = [
+  ["morning", 931, "Demo take: brighter, more guitar"],
+  ["afternoon", 932, null],
+  ["evening", 933, "Demo take: slower"],
+  ["late_night", 934, "Demo take: just piano"],
+  ["rain", 935, null],
+].map(([moment, n, label], i) => ({
+  id: uuid(2101 + i),
+  song_id: uuid(703),
+  moment,
+  suno_url: songUrl(n),
+  suno_song_id: uuid(n),
+  label,
+  position: i + 1,
+  created_at: iso(60),
+  updated_at: iso(60),
+}));
+/* end weather takes fixtures */
 
 export const tables = {
   profiles,
@@ -258,6 +277,7 @@ export const tables = {
   detective_guesses: caseGuesses,
   detective_scores: caseScores,
   /* end ideas-c tables */
+  song_weather_takes: weatherTakes,
   ...GIFTS.tables,
 };
 
@@ -444,6 +464,11 @@ export const MOCK_ROUTES = [
   ["lineup-missing", `/lineups/${missing}`, "Lineup not found"],
   ["case-missing", `/detective/${missing}`, "Case not found"],
   /* end ideas-c routes */
+  /* weather takes routes */
+  ["song-weather-takes", `/songs/${uuid(703)}`, "Hear the other takes"],
+  ["song-weather-owner-empty", `/songs/${uuid(701)}`, "Set up weather takes"],
+  ["help-weather-takes", "/help", "Weather takes"],
+  /* end weather takes routes */
   ...GIFTS.mockRoutes,
 ];
 

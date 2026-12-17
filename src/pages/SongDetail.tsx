@@ -23,7 +23,7 @@ import { LikeButton, formatCount } from "../components/Social";
 import { SongEditForm } from "../components/SongForm";
 import { SongMiniLink } from "../components/Songs";
 import { EmptyState, ErrorState, PageLoading } from "../components/States";
-import { SunoMedia } from "../components/SunoEmbed";
+import { WeatherTakesPlayer } from "../components/WeatherTakes";
 import { useToast } from "../components/Toast";
 import { Button, ButtonLink, cx } from "../components/ui";
 import { Breadcrumbs } from "../components/Breadcrumbs";
@@ -162,7 +162,7 @@ export default function SongDetail() {
             </div>
           </header>
 
-          <SunoMedia url={song.suno_url} songId={song.suno_song_id} title={song.title} onAir={{ id: song.id, title: song.title, href: `/songs/${song.id}` }} />
+          <WeatherTakesPlayer song={song} isOwner={isOwner} />
 
           <div className="flex flex-wrap items-center gap-2">
             <LikeButton kind="song" id={song.id} liked={Boolean(liked.data?.has(song.id))} count={s?.like_count} size="md" />
