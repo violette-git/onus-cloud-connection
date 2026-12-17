@@ -30,8 +30,10 @@ import { AddVideoButton } from "../components/Videos";
 import { YouTubeEmbed } from "../components/YouTubeEmbed";
 import { ButtonLink, Tag, buttonClass } from "../components/ui";
 import { ProfileSealReactions } from "../components/Seals";
+import { FeaturedPrompt, FeaturedSection, useFeatured } from "../components/Featured";
+import { ProfileCollaborators } from "../components/Collaborators";
 
-type TabKey = "songs" | "posts" | "playlists" | "videos" | "delivered" | "requests" | "collabs";
+type TabKey = "songs" | "posts" | "playlists" | "videos" | "delivered" | "requests" | "collabs" | "collaborators";
 const TAB_LIST: Array<{ key: TabKey; label: string }> = [
   { key: "songs", label: "Songs" },
   { key: "posts", label: "Posts" },
@@ -40,6 +42,7 @@ const TAB_LIST: Array<{ key: TabKey; label: string }> = [
   { key: "delivered", label: "Delivered songs" },
   { key: "requests", label: "Requests" },
   { key: "collabs", label: "Collabs" },
+  { key: "collaborators", label: "Collaborators" },
 ];
 
 /** Badge tinted with the profile's accent (reads the --acc variables set on the page). */
@@ -425,6 +428,36 @@ function PostedCollabs({ profileId, isMe }: { profileId: string; isMe: boolean }
   );
 }
 
+/**
+ * The Featured section. Falls back to the older single pinned song when nothing is featured
+ * (or the featured list cannot be read), so pinned songs keep working.
+ */
+function ProfileTop({ profile, isMe }: { profile: Profile; isMe: boolean }) {
+  const featured = useFeatured(profile.id);
+  const items = featured.data ?? [];
+  if (featured.isLoading)
+    return profile.pinned_song_id ? <div className="skeleton mt-8 h-[290px] w-full" aria-hidden /> : null;
+  if (items.length > 0)
+    return (
+      <div className="mt-8">
+        <FeaturedSection items={items} owner={{ id: profile.id, handle: profile.handle, display_name: profile.display_name, avatar_url: profile.avatar_url }} isMe={isMe} />
+      </div>
+    );
+  if (profile.pinned_song_id)
+    return (
+      <div className="mt-8">
+        <PinnedSong songId={profile.pinned_song_id} />
+      </div>
+    );
+  if (isMe && !featured.isError)
+    return (
+      <div className="mt-8">
+        <FeaturedPrompt />
+      </div>
+    );
+  return null;
+}
+
 function ProfileReactionsBlock({ profileId }: { profileId: string }) {
   return (
     <div className="mt-8 empty:hidden">
@@ -481,7 +514,7 @@ export default function ProfilePage() {
   const s = stats.data;
 
   return (
-    <div className="container-onus py-8 sm:py-12" style={accentStyle(profile.accent)}>
+    <div className="container-onus py-8 sm:py-12" style={accentStyle(profile.accent, profile.accent_custom)}>
       <section className="card relative overflow-hidden">
         <div className="relative h-32 sm:h-44">
           {banner ? (
@@ -608,11 +641,7 @@ export default function ProfilePage() {
         </div>
       </section>
 
-      {profile.pinned_song_id && (
-        <div className="mt-8">
-          <PinnedSong songId={profile.pinned_song_id} />
-        </div>
-      )}
+      <ProfileTop profile={profile} isMe={isMe} />
 
       <ProfileReactionsBlock profileId={profile.id} />
 
@@ -626,6 +655,7 @@ export default function ProfilePage() {
           {tab === "delivered" && <DeliveredSongs profileId={profile.id} />}
           {tab === "requests" && <PostedRequests profileId={profile.id} isMe={isMe} />}
           {tab === "collabs" && <PostedCollabs profileId={profile.id} isMe={isMe} />}
+          {tab === "collaborators" && <ProfileCollaborators profileId={profile.id} handle={profile.handle} isMe={isMe} />}
         </div>
       </div>
     </div>

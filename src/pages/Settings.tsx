@@ -1,13 +1,13 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
-import { Check, CheckCircle2, LogOut, Plus, X } from "lucide-react";
+import { AlertTriangle, Check, CheckCircle2, LogOut, Palette, Plus, X } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { supabase } from "../lib/supabase";
 import type { Accent, Profile } from "../lib/types";
 import { ACCENTS, GENRE_PRESETS, LIMITS, SKILL_PRESETS } from "../lib/constants";
-import { ACCENT_TONES, accentOf } from "../lib/accent";
-import { useMySongs } from "../hooks/useSocial";
+import { ACCENT_TONES, accentOf, presetHex } from "../lib/accent";
+import { blend, checkAccent, formatRatio, inkOn, normalizeHex } from "../lib/contrast";
 import { useGenreFollows, useToggleGenre } from "../hooks/useGenreFollows";
 import { useToast } from "../components/Toast";
 import { friendlyError } from "../lib/errors";
@@ -16,28 +16,94 @@ import { PageHeader } from "../components/Cards";
 import { ChipInput } from "../components/ChipInput";
 import { FormError, TextArea, TextField, Toggle, focusFirstInvalid } from "../components/Field";
 import { DisplaySettings } from "../components/DisplaySettings";
+import { FeaturedEditor } from "../components/Featured";
 import { ErrorState, PageLoading } from "../components/States";
 import { Button, Chip, cx } from "../components/ui";
 
-type Errors = Partial<Record<"handle" | "display_name" | "bio" | "avatar_url" | "suno_handle" | "banner_url" | "location" | "links", string>>;
+type Errors = Partial<Record<"handle" | "display_name" | "bio" | "avatar_url" | "suno_handle" | "banner_url" | "location" | "links" | "accent_custom", string>>;
 
 const HTTPS_URL = /^https:\/\/[^\s/$.?#][^\s]*$/i;
 
-function AccentPicker({ value, onChange }: { value: Accent; onChange: (a: Accent) => void }) {
+function ContrastReport({ hex, onUse }: { hex: string; onUse: (hex: string) => void }) {
+  const c = checkAccent(hex);
+  return (
+    <div className="mt-4 space-y-3">
+      <div className="rounded-card border border-ink-600 bg-ink-850 p-4">
+        <p className="label mb-2 text-fg-subtle">Preview</p>
+        <div className="flex flex-wrap items-center gap-3">
+          <span
+            className="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium leading-5"
+            style={{ color: c.text, borderColor: `${c.base}73`, background: blend(c.base, "#1b1a15", 0.14) }}
+          >
+            Open to collabs
+          </span>
+          <span className="text-sm font-medium" style={{ color: c.text }}>
+            Text in your color
+          </span>
+          <span className="h-6 w-16 rounded-sm border border-ink-600" style={{ background: c.base }} aria-hidden />
+        </div>
+      </div>
+      {c.readable ? (
+        <p className="flex items-start gap-2 text-sm text-success" role="status">
+          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+          <span>
+            Easy to read. Text in this color has {formatRatio(c.ratio)} contrast on ONUS. It needs 4.5:1.
+          </span>
+        </p>
+      ) : (
+        <div className="space-y-2" role="status">
+          <p className="flex items-start gap-2 text-sm text-warn">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+            <span>
+              Too dark to read as text on ONUS: {formatRatio(c.ratio)}, and it needs 4.5:1. Your banner keeps this color. Text on your page will use a lighter
+              shade, <span className="font-mono">{c.text}</span>.
+            </span>
+          </p>
+          <Button type="button" variant="secondary" size="sm" onClick={() => onUse(c.text)}>
+            Use the nearest readable shade
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function AccentPicker({
+  value,
+  onChange,
+  customOn,
+  onCustomOn,
+  customDraft,
+  onCustomDraft,
+  error,
+}: {
+  value: Accent;
+  onChange: (a: Accent) => void;
+  customOn: boolean;
+  onCustomOn: (on: boolean) => void;
+  customDraft: string;
+  onCustomDraft: (v: string) => void;
+  error?: string;
+}) {
+  const colorId = useId();
+  const valid = normalizeHex(customDraft);
   return (
     <fieldset>
-      <legend className="field-label">Accent color</legend>
-      <div role="radiogroup" aria-label="Accent color" className="flex flex-wrap gap-3">
+      <legend className="field-label">Profile color</legend>
+      <div role="radiogroup" aria-label="Profile color" className="flex flex-wrap gap-3">
         {ACCENTS.map((a) => {
           const tone = ACCENT_TONES[a];
-          const selected = a === value;
+          const selected = !customOn && a === value;
           return (
             <button
               key={a}
               type="button"
               role="radio"
               aria-checked={selected}
-              onClick={() => onChange(a)}
+              onClick={() => {
+                onChange(a);
+                onCustomOn(false);
+              }}
               className={cx(
                 "flex flex-col items-center gap-1.5 rounded-lg p-1.5 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring",
                 selected ? "text-fg" : "text-fg-muted hover:text-fg",
@@ -53,8 +119,63 @@ function AccentPicker({ value, onChange }: { value: Accent; onChange: (a: Accent
             </button>
           );
         })}
+        <button
+          type="button"
+          role="radio"
+          aria-checked={customOn}
+          onClick={() => {
+            if (!customOn && !normalizeHex(customDraft)) onCustomDraft(presetHex(value));
+            onCustomOn(true);
+          }}
+          className={cx(
+            "flex flex-col items-center gap-1.5 rounded-lg p-1.5 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring",
+            customOn ? "text-fg" : "text-fg-muted hover:text-fg",
+          )}
+        >
+          <span
+            className={cx("flex h-9 w-9 items-center justify-center rounded-full border-2", customOn ? "border-fg" : "border-line")}
+            style={customOn && valid ? { background: valid } : undefined}
+          >
+            {customOn && valid ? <Check className="h-4 w-4" style={{ color: inkOn(valid) }} aria-hidden /> : <Palette className="h-4 w-4" aria-hidden />}
+          </span>
+          Custom
+        </button>
       </div>
       <p className="field-hint">Tints the banner and badges on your profile.</p>
+      {customOn && (
+        <div className="mt-4 rounded-card border border-ink-600 bg-ink-900 p-4">
+          <div className="flex flex-wrap items-start gap-4">
+            <div>
+              <label htmlFor={colorId} className="field-label">
+                Pick a color
+              </label>
+              <input
+                id={colorId}
+                type="color"
+                value={valid ?? "#000000"}
+                onChange={(e) => onCustomDraft(e.target.value)}
+                className="block h-10 w-16 cursor-pointer rounded-lg border border-line bg-ink-850 p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring"
+              />
+            </div>
+            <div className="min-w-[12rem] flex-1">
+              <TextField
+                label="Hex code"
+                value={customDraft}
+                onChange={(e) => onCustomDraft(e.target.value.trim())}
+                maxLength={7}
+                placeholder="#3fa9f5"
+                spellCheck={false}
+                autoComplete="off"
+                autoCapitalize="off"
+                hint="A # and 6 letters or numbers, like #3fa9f5."
+                error={error}
+                className="font-mono"
+              />
+            </div>
+          </div>
+          {valid && <ContrastReport hex={valid} onUse={onCustomDraft} />}
+        </div>
+      )}
     </fieldset>
   );
 }
@@ -116,37 +237,6 @@ function LinksEditor({ value, onChange, error }: { value: string[]; onChange: (v
         </p>
       )}
     </fieldset>
-  );
-}
-
-function PinnedSongSelect({ value, onChange }: { value: string; onChange: (v: string) => void }) {
-  const songs = useMySongs();
-  const list = songs.data ?? [];
-  return (
-    <div>
-      <label htmlFor="pinned-song" className="field-label">
-        Pinned song<span className="ml-1.5 font-normal text-fg-subtle">(optional)</span>
-      </label>
-      <select id="pinned-song" className="input h-10 py-0" value={value} onChange={(e) => onChange(e.target.value)} disabled={songs.isLoading || songs.isError}>
-        <option value="">{songs.isLoading ? "Loading your songs..." : "No pinned song"}</option>
-        {list.map((s) => (
-          <option key={s.id} value={s.id}>
-            {s.title}
-          </option>
-        ))}
-      </select>
-      <p className="field-hint">
-        {songs.isError ? (
-          "Your songs could not be loaded right now."
-        ) : list.length === 0 && !songs.isLoading ? (
-          <>
-            Add a song first, then pin it. <Link to="/songs/new" className="link">Add a Suno song</Link>.
-          </>
-        ) : (
-          "Shown at the top of your profile. Only your own songs can be pinned."
-        )}
-      </p>
-    </div>
   );
 }
 
@@ -234,7 +324,10 @@ function ProfileForm({ profile }: { profile: Profile }) {
   const [location, setLocation] = useState(profile.location ?? "");
   const [links, setLinks] = useState<string[]>(profile.links ?? []);
   const [accent, setAccent] = useState<Accent>(accentOf(profile.accent));
-  const [pinned, setPinned] = useState(profile.pinned_song_id ?? "");
+  const [customOn, setCustomOn] = useState(Boolean(normalizeHex(profile.accent_custom)));
+  const [customDraft, setCustomDraft] = useState(normalizeHex(profile.accent_custom) ?? "");
+  // The custom color as last saved. Only sent when it changes, so saving other fields never depends on it.
+  const savedCustom = useRef<string | null>(normalizeHex(profile.accent_custom));
   const [errors, setErrors] = useState<Errors>({});
   const [serverError, setServerError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
@@ -242,7 +335,7 @@ function ProfileForm({ profile }: { profile: Profile }) {
 
   // A snapshot of the form lets us say plainly whether there are unsaved changes,
   // and keep the "Saved" message on screen until the next edit.
-  const snapshot = JSON.stringify([handle, displayName, bio, avatarUrl, sunoHandle, genres, skills, openRequests, openCollabs, bannerUrl, location, links, accent, pinned]);
+  const snapshot = JSON.stringify([handle, displayName, bio, avatarUrl, sunoHandle, genres, skills, openRequests, openCollabs, bannerUrl, location, links, accent, customOn, customOn ? customDraft : ""]);
   const [savedSnapshot, setSavedSnapshot] = useState(snapshot);
   const dirty = snapshot !== savedSnapshot;
 
@@ -275,6 +368,8 @@ function ProfileForm({ profile }: { profile: Profile }) {
     if (loc.length > LIMITS.location) next.location = `Keep it under ${LIMITS.location} characters.`;
     if (cleanLinks.length > LIMITS.links) next.links = `Up to ${LIMITS.links} links.`;
     else if (cleanLinks.some((l) => !HTTPS_URL.test(l))) next.links = "Each link must start with https://";
+    const customHex = customOn ? normalizeHex(customDraft) : null;
+    if (customOn && !customHex) next.accent_custom = "Use a # and 6 letters or numbers, like #3fa9f5.";
     setErrors(next);
     if (Object.keys(next).length) {
       focusFirstInvalid(formEl);
@@ -299,19 +394,21 @@ function ProfileForm({ profile }: { profile: Profile }) {
         location: loc || null,
         links: cleanLinks,
         accent,
-        pinned_song_id: pinned || null,
+        ...(customHex !== savedCustom.current ? { accent_custom: customHex } : {}),
       })
       .eq("id", profile.id);
     setBusy(false);
     if (error) {
       if (error.code === "23505") setErrors({ handle: "That handle is taken. Try another one." });
-      else if (/pinned/i.test(error.message ?? "")) setServerError("That song cannot be pinned. Pin one of your own songs.");
+      else if (/accent_custom/i.test(error.message ?? "")) setServerError("Custom colors are not available yet. Pick one of the preset colors for now.");
       else setServerError(friendlyError(error));
       return;
     }
     setSunoHandle(s);
     setLinks(cleanLinks);
-    setSavedSnapshot(JSON.stringify([handle, displayName, bio, avatarUrl, s, genres, skills, openRequests, openCollabs, bannerUrl, location, cleanLinks, accent, pinned]));
+    savedCustom.current = customHex;
+    if (customHex) setCustomDraft(customHex);
+    setSavedSnapshot(JSON.stringify([handle, displayName, bio, avatarUrl, s, genres, skills, openRequests, openCollabs, bannerUrl, location, cleanLinks, accent, customOn, customOn ? (customHex ?? customDraft) : ""]));
     setSaved(true);
     await refreshProfile();
     await qc.invalidateQueries({ queryKey: ["profile"] });
@@ -428,9 +525,16 @@ function ProfileForm({ profile }: { profile: Profile }) {
             error={errors.location}
           />
         </div>
-        <AccentPicker value={accent} onChange={setAccent} />
+        <AccentPicker
+          value={accent}
+          onChange={setAccent}
+          customOn={customOn}
+          onCustomOn={setCustomOn}
+          customDraft={customDraft}
+          onCustomDraft={setCustomDraft}
+          error={errors.accent_custom}
+        />
         <LinksEditor value={links} onChange={setLinks} error={errors.links} />
-        <PinnedSongSelect value={pinned} onChange={setPinned} />
       </section>
 
       <section className="card space-y-6 p-6 sm:p-8">
@@ -474,6 +578,9 @@ export default function SettingsPage() {
           ) : profile ? (
             <>
               <ProfileForm key={profile.id} profile={profile} />
+              <div className="mt-8">
+                <FeaturedEditor profileId={profile.id} />
+              </div>
               <div className="mt-8">
                 <GenreFollowsManager />
               </div>

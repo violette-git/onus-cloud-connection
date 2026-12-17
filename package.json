@@ -17,7 +17,9 @@
     "og:default": "node scripts/og-test.mjs --default-only",
     "test:og": "node scripts/og-test.mjs",
     "test:radio": "node scripts/radio-test.mjs",
-    "test:radio-db": "bash scripts/radio-db-test.sh"
+    "test:radio-db": "bash scripts/radio-db-test.sh",
+    "test:contrast": "node scripts/contrast-test.mjs",
+    "test:profile-db": "bash scripts/profile-extras-db-test.sh"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.1",

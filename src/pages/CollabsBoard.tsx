@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
-import { Plus, Users } from "lucide-react";
+import { Plus, Search, Users } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import { COLLAB_SELECT } from "../lib/selects";
 import type { CollabPost } from "../lib/types";
@@ -51,9 +51,14 @@ export default function CollabsBoard() {
         title="Find collaborators"
         description="A collab is a song you make together. Creators here are looking for vocals, lyrics, beats, cover art and more. Reply with a Suno link to your work."
         actions={
-          <ButtonLink to="/collabs/new">
-            <Plus className="h-4 w-4" aria-hidden /> Start a collab
-          </ButtonLink>
+          <>
+            <ButtonLink to="/explore?tab=musicians&open=collabs" variant="secondary">
+              <Search className="h-4 w-4" aria-hidden /> Find people open to collabs
+            </ButtonLink>
+            <ButtonLink to="/collabs/new">
+              <Plus className="h-4 w-4" aria-hidden /> Start a collab
+            </ButtonLink>
+          </>
         }
       />
 

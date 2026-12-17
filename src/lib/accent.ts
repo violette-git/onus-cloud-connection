@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import type { Accent } from "./types";
+import { checkAccent, hslChannels, hslToHex, normalizeHex } from "./contrast";
 
 /**
  * Profile accent colors as HSL channel strings. `base` tints banners and soft fills,
@@ -19,8 +20,23 @@ export function accentOf(value: string | null | undefined): Accent {
   return value && value in ACCENT_TONES ? (value as Accent) : "violet";
 }
 
-/** CSS variables that `bg-[hsl(var(--acc)/x)]` and `text-[hsl(var(--acc-text))]` classes read. */
-export function accentStyle(value: string | null | undefined): CSSProperties {
+/**
+ * CSS variables that `bg-[hsl(var(--acc)/x)]` and `text-[hsl(var(--acc-text))]` classes read.
+ * A custom color (profiles.accent_custom) wins over the preset. Its text tone is worked out here
+ * every time, so even a very dark custom color never makes text on the profile hard to read.
+ */
+export function accentStyle(value: string | null | undefined, custom?: string | null): CSSProperties {
+  const hex = normalizeHex(custom);
+  if (hex) {
+    const c = checkAccent(hex);
+    return { "--acc": hslChannels(c.base), "--acc-text": hslChannels(c.text) } as CSSProperties;
+  }
   const tone = ACCENT_TONES[accentOf(value)];
   return { "--acc": tone.base, "--acc-text": tone.text } as CSSProperties;
+}
+
+/** A preset's base color as #rrggbb, to start the custom color picker from the current preset. */
+export function presetHex(value: string | null | undefined): string {
+  const [h = 0, s = 0, l = 0] = ACCENT_TONES[accentOf(value)].base.replace(/%/g, "").split(/\s+/).map(Number);
+  return hslToHex({ h, s, l });
 }

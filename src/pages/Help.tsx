@@ -7,6 +7,7 @@ const SECTIONS: Array<{ id: string; title: string }> = [
   { id: "requests", title: "Asking for a custom song" },
   { id: "pitches", title: "Making songs for others" },
   { id: "collabs", title: "Collabs" },
+  { id: "collaborators", title: "Collaborators on a profile" },
   { id: "songs", title: "Sharing your songs" },
   { id: "drafts", title: "If you get interrupted" },
   { id: "display", title: "Calmer, easier display" },
@@ -24,6 +25,9 @@ const WORDS: Array<[string, ReactNode]> = [
   ["Deliver", "The creator shares the finished song by pasting its Suno link on the request."],
   ["Approve", "The requester says the delivered song is right. The request is then Completed."],
   ["Collab", "Short for collaboration: making a song together. A collab post says what kind of help you are looking for."],
+  ["Collaborator", "Someone a person has finished something with on ONUS: a delivered song request, a revealed relay or a confirmed song link. Listed on their profile."],
+  ["Featured", "Up to 6 songs and videos a person picks to show first on their profile, in the order they choose. Set them in Settings."],
+  ["Profile color", "The color that tints a profile's banner and badges. Pick one of the presets or any color you like; ONUS keeps text in it readable."],
   ["Suno link", <>The web address of a song on Suno. It starts with https://suno.com/</>],
   ["Handle", "Your public name on ONUS, shown with an @ in front, like @your_name. It is also part of your page link."],
   ["Follow", "Puts someone's songs and posts in your Home feed. They get a notification."],
@@ -158,6 +162,21 @@ export default function HelpPage() {
               their work. When you have found the right people, close the post.{" "}
               <Link to="/collabs" className="link">
                 See collabs
+              </Link>
+            </p>
+          </Section>
+
+          <Section id="collaborators" title="Collaborators on a profile">
+            <p>The Collaborators tab on a profile lists people that person has finished something with on ONUS. Only real, public work counts:</p>
+            <ul>
+              <li>A song request where one made the song for the other, once it was delivered.</li>
+              <li>A prompt relay they both wrote a piece of, once the song was revealed.</li>
+              <li>A family tree link between their songs that the parent song&apos;s creator confirmed.</li>
+            </ul>
+            <p className="mt-3">
+              Replies to a collab post do not count on their own, because nobody accepts them. Private things, like pitches and sealed songs, never show.{" "}
+              <Link to="/explore?tab=musicians&open=collabs" className="link">
+                Find people open to collabs
               </Link>
             </p>
           </Section>

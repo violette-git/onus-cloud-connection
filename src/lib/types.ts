@@ -55,6 +55,9 @@ export interface Profile {
   location?: string | null;
   links?: string[] | null;
   accent?: Accent | null;
+  /** Custom profile color as #rrggbb (lowercase). Wins over `accent` when set. */
+  accent_custom?: string | null;
+  /** Older single pinned song. Kept in step with the first featured song. */
   pinned_song_id?: string | null;
 }
 
@@ -617,4 +620,43 @@ export interface RelayTurnView {
   prev_position: number | null;
   prev_kind: RelayPieceKind | null;
   prev_text: string | null;
+}
+
+/* ------------------------------------------------------------------ */
+/* Profile extras (migration onus_profile_extras)                      */
+/* ------------------------------------------------------------------ */
+
+export type FeatureKind = "song" | "video";
+
+/** One row of the profile_featured view: an item the viewer may see, in the owner's order. */
+export interface FeaturedItem {
+  feature_id: string;
+  profile_id: string;
+  position: number;
+  kind: FeatureKind;
+  song_id: string | null;
+  video_id: string | null;
+  title: string;
+  suno_url: string | null;
+  suno_song_id: string | null;
+  description: string | null;
+  genres: string[] | null;
+  youtube_id: string | null;
+  item_created_at: string;
+}
+
+/** One person from profile_collaborators(): counts are real, finished, public work together. */
+export interface Collaborator {
+  collaborator_id: string;
+  handle: string;
+  display_name: string | null;
+  avatar_url: string | null;
+  bio: string | null;
+  genres: string[] | null;
+  open_to_requests: boolean;
+  open_to_collabs: boolean;
+  request_count: number;
+  relay_count: number;
+  song_link_count: number;
+  last_worked_at: string;
 }

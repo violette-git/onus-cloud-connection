@@ -115,6 +115,15 @@ Creators send an audio file (mp3 or m4a, up to 20 MB, 30 s to 10 min) for one of
 - Moderation: 3 reports hide a track until someone sets `status` back to `active` (or `removed`) in SQL.
 - `npm run test:radio` tests the worker routes; `npm run test:radio-db` runs the migration and its schedule tests on a throwaway local Postgres 16.
 
+### Profile extras
+
+Migration `20261217220000_onus_profile_extras.sql` (additive only):
+
+- Featured: `profile_features` (up to 6 of the owner's own songs and videos, `position` 1 to 6), read through the security invoker view `profile_featured`, written only with `set_profile_features(p_items jsonb)`, which replaces the whole list and keeps `profiles.pinned_song_id` in step with the first featured song. Existing pinned songs were copied in as item 1. Edited in Settings, shown at the top of the profile; profiles with no featured items still show their pinned song.
+- Profile color: `profiles.accent_custom` (`#rrggbb`, lowercase, or null). It wins over the `accent` preset. `src/lib/contrast.ts` works out a text shade with 4.5:1 or better on every ONUS surface, so text stays readable whatever color is stored; Settings shows the contrast and offers the nearest readable shade.
+- Collaborators: `profile_collaborators(p_profile uuid)` (security invoker, anon and signed in) lists people someone finished something with: delivered or completed requests, revealed relays, confirmed song links between two people's songs. Shown as the Collaborators tab on a profile. Explore's Musicians tab filters `?open=collabs`.
+- `npm run test:contrast` checks the color math; `npm run test:profile-db` runs the migration and its checks on a throwaway local Postgres 16.
+
 ## Supabase schema summary
 
 The backend is already live. The app treats it as read-only reference.

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import type { ProfileMini } from "../lib/types";
 import { displayName } from "../lib/format";
@@ -14,8 +15,8 @@ export interface PersonCardData extends ProfileMini {
   open_to_collabs?: boolean;
 }
 
-/** A person in a directory or follower list, with a follow button. */
-export function PersonCard({ person, following }: { person: PersonCardData; following: boolean | undefined }) {
+/** A person in a directory or follower list, with a follow button. `note` adds one line under the name block. */
+export function PersonCard({ person, following, note }: { person: PersonCardData; following: boolean | undefined; note?: ReactNode }) {
   return (
     <div className="card flex h-full flex-col p-4 sm:p-5">
       <div className="flex items-start gap-3">
@@ -30,10 +31,12 @@ export function PersonCard({ person, following }: { person: PersonCardData; foll
         </div>
         <FollowButton profileId={person.id} following={following} />
       </div>
+      {note && <div className="mt-3 text-sm text-fg-soft">{note}</div>}
       {person.bio && <p className="mt-3 line-clamp-2 text-sm text-fg-muted">{person.bio}</p>}
       {((person.genres?.length ?? 0) > 0 || person.open_to_requests || person.open_to_collabs) && (
         <div className="mt-auto flex flex-wrap gap-1.5 pt-3">
           {person.open_to_requests && <Badge tone="success">Taking requests</Badge>}
+          {person.open_to_collabs && <Badge tone="accent">Open to collabs</Badge>}
           {(person.genres ?? []).slice(0, 3).map((g) => (
             <Tag key={g}>{g}</Tag>
           ))}

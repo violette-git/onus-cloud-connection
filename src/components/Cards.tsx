@@ -121,7 +121,7 @@ export function PageHeader({ eyebrow, title, description, actions }: { eyebrow?:
         <span className="tape-rule" aria-hidden />
         {description && <p className="mt-4 max-w-2xl text-fg-soft">{description}</p>}
       </div>
-      {actions && <div className="flex shrink-0 gap-2">{actions}</div>}
+      {actions && <div className="flex shrink-0 flex-wrap gap-2">{actions}</div>}
     </div>
   );
 }

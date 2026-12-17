@@ -39,7 +39,7 @@ const fullProfile = (p, extra = {}) => ({
 
 export const profiles = [
   fullProfile(ME, { location: "Demo City", links: ["https://example.com/demo", "https://www.youtube.com/@demo"], accent: "teal", pinned_song_id: uuid(701) }),
-  fullProfile(P2, { accent: "amber", genres: ["Soul", "Lo-fi", "House"], created_at: iso(60 * 24 * 20) }),
+  fullProfile(P2, { accent: "amber", accent_custom: "#2b4a8c", genres: ["Soul", "Lo-fi", "House"], created_at: iso(60 * 24 * 20) }),
   fullProfile(P3, { open_to_requests: false, accent: "mono", created_at: iso(60 * 24 * 10) }),
   fullProfile(P4, { bio: null, genres: ["Rock"], open_to_requests: false, open_to_collabs: false, created_at: iso(60 * 5) }),
 ];
@@ -265,6 +265,37 @@ const radioTracksMine = [
 ];
 /* end Late Night Radio fixtures */
 
+/* Profile extras fixtures: featured items (the view's shape) and collaborators from the demo request, relay and link */
+const featuredRow = (n, profileId, position, item) => {
+  const song = item.kind === "song" ? songs.find((x) => x.id === item.id) : null;
+  const video = item.kind === "video" ? videos.find((x) => x.id === item.id) : null;
+  return {
+    feature_id: uuid(2400 + n), profile_id: profileId, position, kind: item.kind,
+    song_id: song?.id ?? null, video_id: video?.id ?? null, title: (song ?? video).title,
+    suno_url: song?.suno_url ?? null, suno_song_id: song?.suno_song_id ?? null, description: song?.description ?? null,
+    genres: song?.genres ?? null, youtube_id: video?.youtube_id ?? null, item_created_at: (song ?? video).created_at,
+  };
+};
+const profileFeatured = [
+  featuredRow(1, ME.id, 1, { kind: "song", id: uuid(701) }),
+  featuredRow(2, ME.id, 2, { kind: "video", id: uuid(1201) }),
+  featuredRow(3, P2.id, 1, { kind: "song", id: uuid(703) }),
+  featuredRow(4, P2.id, 2, { kind: "song", id: uuid(702) }),
+  featuredRow(5, P2.id, 3, { kind: "song", id: uuid(705) }),
+];
+const collaboratorRow = (p, counts, mins) => ({
+  collaborator_id: p.id, handle: p.handle, display_name: p.display_name, avatar_url: p.avatar_url, bio: byId(p.id).bio, genres: byId(p.id).genres,
+  open_to_requests: byId(p.id).open_to_requests, open_to_collabs: byId(p.id).open_to_collabs,
+  request_count: 0, relay_count: 0, song_link_count: 0, ...counts, last_worked_at: iso(mins),
+});
+// Matches the fixtures: request 104 (ME and P2, delivered), revealed relay RL2 (P2 and P3), confirmed cover link (P3's song from ME's).
+const COLLABORATORS = {
+  [ME.id]: [collaboratorRow(P2, { request_count: 1 }, 10), collaboratorRow(P3, { song_link_count: 1 }, 895)],
+  [P2.id]: [collaboratorRow(ME, { request_count: 1 }, 10), collaboratorRow(P3, { relay_count: 1 }, 60 * 39)],
+  [P3.id]: [collaboratorRow(P2, { relay_count: 1 }, 60 * 39), collaboratorRow(ME, { song_link_count: 1 }, 895)],
+};
+/* end profile extras fixtures */
+
 export const tables = {
   profiles,
   song_requests: requests.map((r) => ({ ...r, requester: mini(byId(r.requester_id)), creator: mini(byId(r.creator_id)) })),
@@ -312,6 +343,7 @@ export const tables = {
   song_weather_takes: weatherTakes,
   radio_tracks: radioTracksMine,
   radio_reports: [],
+  profile_featured: profileFeatured,
   ...GIFTS.tables,
 };
 
@@ -323,6 +355,8 @@ const rpcs = {
   ...IDEAS_B.rpcs,
   ...GIFTS.rpcs,
   radio_now: () => radioNow(),
+  profile_collaborators: (args) => COLLABORATORS[args.p_profile] ?? [],
+  set_profile_features: (args) => (Array.isArray(args.p_items) ? args.p_items.length : 0),
   /* ideas-c: the demo ballot is always lineup 1601's takes, lettered A and B */
   lineup_ballot: () =>
     lineupTakes
@@ -512,6 +546,18 @@ export const MOCK_ROUTES = [
   ["play-radio", "/play", "Late Night Radio"],
   ["help-radio", "/help", "Host voice"],
   /* end Late Night Radio routes */
+  /* profile extras routes */
+  ["profile-featured-own", `/u/${ME.handle}`, "Edit featured"],
+  ["profile-featured-other", `/u/${P2.handle}`, "Demo song: Chip-In birthday song"],
+  ["profile-collaborators", `/u/${ME.handle}?tab=collaborators`, "1 song request"],
+  ["profile-collaborators-other", `/u/${P2.handle}?tab=collaborators`, "1 prompt relay"],
+  ["profile-collaborators-empty", `/u/demo_newcomer?tab=collaborators`, "No collaborators yet"],
+  ["settings-featured", "/settings", "Featured on your profile"],
+  ["settings-featured-list", "/settings", "2 of 6 used"],
+  ["explore-open-collabs", "/explore?tab=musicians&open=collabs", "Open to collabs"],
+  ["collabs-find-people", "/collabs", "Find people open to collabs"],
+  ["help-collaborators", "/help", "Collaborators on a profile"],
+  /* end profile extras routes */
   ...GIFTS.mockRoutes,
 ];
 
@@ -536,6 +582,7 @@ export const LIVE_ROUTES = [
   ["collabs-new", "/collabs/new"],
   ["collab-detail", `/collabs/${missing}`],
   ["profile", "/u/someone"],
+  ["profile-collaborators", "/u/someone?tab=collaborators"],
   ["followers", "/u/someone/followers"],
   ["following", "/u/someone/following"],
   ["inbox", "/inbox"],

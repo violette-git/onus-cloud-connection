@@ -16,6 +16,16 @@ const BASE = `http://localhost:${PORT}`;
 
 const desktop = { viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 };
 const phone = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true };
+const narrow = { viewport: { width: 500, height: 900 }, deviceScaleFactor: 1 };
+
+// Profile extras: pick the custom color, then type a dark one (keyboard only, so focus rings show).
+const customDark = async (page) => {
+  await page.getByRole("radio", { name: "Custom" }).focus();
+  await page.keyboard.press("Enter");
+  const hex = page.getByLabel("Hex code");
+  await hex.fill("#2b4a8c");
+  await hex.focus();
+};
 
 // [name, path, size, options]
 const SHOTS = [
@@ -38,6 +48,44 @@ const SHOTS = [
   ["landing-simple", "/", desktop, { signedOut: true, prefs: { simple: true } }],
   ["landing-large-phone", "/", phone, { signedOut: true, prefs: { largeText: true } }],
   ["explore-simple-large", "/explore", desktop, { prefs: { simple: true, largeText: true } }],
+  /* profile extras (ONLY=^px-) */
+  ["px-profile-featured-own", `/u/demo_you`, desktop, {}],
+  ["px-profile-featured-custom-color", `/u/${P2.handle}`, desktop, {}],
+  ["px-profile-featured-500", `/u/${P2.handle}`, narrow, {}],
+  ["px-profile-featured-phone", `/u/demo_you`, phone, {}],
+  ["px-profile-collaborators", `/u/demo_you?tab=collaborators`, desktop, {}],
+  ["px-profile-collaborators-other-500", `/u/${P2.handle}?tab=collaborators`, narrow, {}],
+  ["px-profile-collaborators-empty", `/u/demo_newcomer?tab=collaborators`, desktop, {}],
+  ["px-profile-collaborators-empty-own", `/u/demo_you?tab=collaborators`, desktop, { empty: true }],
+  ["px-settings-featured", "/settings", desktop, { selector: "#featured" }],
+  [
+    "px-settings-featured-moved-keyboard",
+    "/settings",
+    narrow,
+    {
+      selector: "#featured",
+      act: async (page) => {
+        await page.getByRole("button", { name: "Move Demo video: visualizer up" }).focus();
+        await page.keyboard.press("Enter");
+      },
+    },
+  ],
+  ["px-settings-color-presets", "/settings", desktop, { selector: "section:has(> div > h2:text('Look and links'))" }],
+  ["px-settings-color-custom-dark", "/settings", desktop, { selector: "section:has(> div > h2:text('Look and links'))", act: customDark }],
+  [
+    "px-settings-color-custom-fixed",
+    "/settings",
+    narrow,
+    {
+      selector: "section:has(> div > h2:text('Look and links'))",
+      act: async (page) => {
+        await customDark(page);
+        await page.getByRole("button", { name: "Use the nearest readable shade" }).click();
+      },
+    },
+  ],
+  ["px-explore-open-collabs", "/explore?tab=musicians&open=collabs", desktop, {}],
+  ["px-collabs-board", "/collabs", narrow, {}],
 ];
 
 async function serverUp() {
@@ -97,10 +145,15 @@ async function main() {
       await page.goto(BASE + path, { waitUntil: "domcontentloaded" });
       await page.waitForFunction(() => !document.querySelector('[aria-busy="true"]'), null, { timeout: 20000 }).catch(() => problems.push("still loading"));
       await page.evaluate(() => document.fonts.ready);
+      if (opts.act) {
+        await opts.act(page);
+        await page.waitForTimeout(300);
+      }
       await page.waitForTimeout(500);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       if (overflow > 0) problems.push(`horizontal overflow ${overflow}px`);
-      await page.screenshot({ path: join(OUT, `${name}.png`), fullPage: true });
+      if (opts.selector) await page.locator(opts.selector).first().screenshot({ path: join(OUT, `${name}.png`) });
+      else await page.screenshot({ path: join(OUT, `${name}.png`), fullPage: true });
       console.log(`${problems.length ? "!!" : "ok"} ${name} ${problems.join(" | ")}`);
       await context.close();
     }

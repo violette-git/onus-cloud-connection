@@ -108,17 +108,19 @@ function cleanSearch(v: string): string {
 function MusiciansTab() {
   const [params, setParams] = useSearchParams();
   const genre = params.get("genre");
+  const openCollabs = params.get("open") === "collabs";
   const [search, setSearch] = useState(params.get("q") ?? "");
   const term = cleanSearch(useDebounced(search, 300));
   const [limit, setLimit] = useState(24);
 
   const q = useQuery({
-    queryKey: ["explore", "musicians", term, genre, limit],
+    queryKey: ["explore", "musicians", term, genre, openCollabs, limit],
     placeholderData: keepPreviousData,
     queryFn: async () => {
       let req = supabase.from("profiles").select(PROFILE_CARD).order("created_at", { ascending: false }).limit(limit + 1);
       if (term) req = req.or(`handle.ilike.*${term}*,display_name.ilike.*${term}*`);
       if (genre) req = req.contains("genres", [genre]);
+      if (openCollabs) req = req.eq("open_to_collabs", true);
       const { data, error } = await req;
       if (error) throw error;
       return (data ?? []) as PersonCardData[];
@@ -134,7 +136,7 @@ function MusiciansTab() {
   };
 
   const people = q.data?.slice(0, limit) ?? [];
-  const filtered = Boolean(term || genre);
+  const filtered = Boolean(term || genre || openCollabs);
   return (
     <div>
       <div className="flex flex-col gap-4">
@@ -149,6 +151,11 @@ function MusiciansTab() {
           />
           <p className="text-sm text-fg-subtle">Newest members first</p>
         </div>
+        <ChipRow label="Filter musicians by availability">
+          <Chip selected={openCollabs} onClick={() => setParam("open", openCollabs ? null : "collabs")}>
+            Open to collabs
+          </Chip>
+        </ChipRow>
         <ChipRow label="Filter musicians by genre">
           <Chip selected={!genre} onClick={() => setParam("genre", null)}>
             All genres
@@ -169,7 +176,7 @@ function MusiciansTab() {
           <EmptyState
             icon={<Users className="h-5 w-5" aria-hidden />}
             title={filtered ? "No one matches that" : "No musicians yet"}
-            body={filtered ? "Try another name or genre." : "When people join ONUS they show up here."}
+            body={filtered ? (openCollabs ? "No one open to collabs matches that. Try another name or genre." : "Try another name or genre.") : "When people join ONUS they show up here."}
             variant="flyer"
             kicker={filtered ? "No signal" : "Empty room"}
             tabs={filtered ? undefined : [{ label: "Set up your profile", to: "/settings" }]}
