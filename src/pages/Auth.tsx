@@ -7,7 +7,7 @@ import { LIMITS } from "../lib/constants";
 import { friendlyError } from "../lib/errors";
 import type { Profile } from "../lib/types";
 import { LogoLockup } from "../components/Logo";
-import { FormError, TextField } from "../components/Field";
+import { FormError, PasswordField, TextField, focusFirstInvalid } from "../components/Field";
 import { Segmented } from "../components/Filters";
 import { Button } from "../components/ui";
 
@@ -52,19 +52,24 @@ export default function AuthPage() {
 
   const redirect = `${typeof window === "undefined" ? "" : window.location.origin}${next}`;
 
-  const submit = async (e: FormEvent) => {
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const form = e.currentTarget;
     const errs: typeof errors = {};
     const em = email.trim();
-    if (!/^\S+@\S+\.\S+$/.test(em)) errs.email = "Enter a valid email address.";
+    if (!/^\S+@\S+\.\S+$/.test(em)) errs.email = em ? "Check the email address. It should look like you@example.com." : "Enter your email address.";
     if ((mode === "signin" || mode === "signup") && password.length < (mode === "signup" ? 8 : 1))
       errs.password = mode === "signup" ? "Use at least 8 characters." : "Enter your password.";
     if (mode === "signup") {
-      if (!LIMITS.handle.pattern.test(handle.trim())) errs.handle = "Use 3 to 24 letters, numbers or underscores.";
+      if (!LIMITS.handle.pattern.test(handle.trim()))
+        errs.handle = handle.trim().length < 3 ? "Use at least 3 characters." : "Use only letters, numbers and underscores (_), up to 24.";
       if (name.trim().length > LIMITS.displayName) errs.name = `Keep it under ${LIMITS.displayName} characters.`;
     }
     setErrors(errs);
-    if (Object.keys(errs).length) return;
+    if (Object.keys(errs).length) {
+      focusFirstInvalid(form);
+      return;
+    }
 
     setBusy(true);
     setServerError(null);
@@ -178,10 +183,19 @@ export default function AuthPage() {
                       maxLength={LIMITS.handle.max}
                       autoComplete="username"
                       placeholder="your_name"
-                      hint="3 to 24 letters, numbers or underscores."
+                      hint="Your public name, used in your page link (/u/your_name). 3 to 24 letters, numbers or underscores. You can change it later."
                       error={errors.handle}
                     />
-                    <TextField label="Display name" optional value={name} onChange={(e) => setName(e.target.value)} maxLength={LIMITS.displayName} autoComplete="name" error={errors.name} />
+                    <TextField
+                      label="Display name"
+                      optional
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      maxLength={LIMITS.displayName}
+                      autoComplete="nickname"
+                      hint="The name people see on your posts. Leave it empty to use your handle."
+                      error={errors.name}
+                    />
                   </>
                 )}
                 <TextField
@@ -196,13 +210,12 @@ export default function AuthPage() {
                 />
                 {(mode === "signin" || mode === "signup") && (
                   <div>
-                    <TextField
+                    <PasswordField
                       label="Password"
-                      type="password"
                       value={password}
-                      onChange={(e) => setPassword(e.target.value)}
+                      onChange={setPassword}
                       autoComplete={mode === "signup" ? "new-password" : "current-password"}
-                      hint={mode === "signup" ? "At least 8 characters." : undefined}
+                      hint={mode === "signup" ? "At least 8 characters. A password manager can make and remember one for you." : undefined}
                       error={errors.password}
                     />
                     {mode === "signin" && (
@@ -222,9 +235,12 @@ export default function AuthPage() {
 
               <div className="mt-6 border-t border-ink-600 pt-5 text-center text-sm text-fg-muted">
                 {mode === "signin" && (
-                  <button type="button" onClick={() => switchMode("link")} className="link">
-                    Email me a sign-in link instead
-                  </button>
+                  <>
+                    <p className="mb-2 text-xs text-fg-subtle">Hard to remember passwords? Skip it:</p>
+                    <button type="button" onClick={() => switchMode("link")} className="link inline-flex min-h-[32px] items-center">
+                      Email me a sign-in link instead
+                    </button>
+                  </>
                 )}
                 {mode === "signup" && (
                   <p className="text-xs text-fg-subtle">
@@ -240,7 +256,7 @@ export default function AuthPage() {
                   </p>
                 )}
                 {(mode === "link" || mode === "forgot") && (
-                  <button type="button" onClick={() => switchMode("signin")} className="link">
+                  <button type="button" onClick={() => switchMode("signin")} className="link inline-flex min-h-[32px] items-center">
                     Back to sign in with a password
                   </button>
                 )}

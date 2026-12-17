@@ -25,11 +25,12 @@ export default function RequestNew() {
     setBusy(false);
     if (err || !data) {
       setError(friendlyError(err));
-      return;
+      return false;
     }
     await qc.invalidateQueries({ queryKey: ["requests"] });
     await qc.invalidateQueries({ queryKey: ["landing"] });
     navigate(`/requests/${(data as { id: string }).id}`);
+    return true;
   };
 
   return (

@@ -14,7 +14,7 @@ import { friendlyError } from "../lib/errors";
 import { Avatar } from "../components/Avatar";
 import { PageHeader } from "../components/Cards";
 import { ChipInput } from "../components/ChipInput";
-import { FormError, TextArea, TextField, Toggle } from "../components/Field";
+import { FormError, TextArea, TextField, Toggle, focusFirstInvalid } from "../components/Field";
 import { ErrorState, PageLoading } from "../components/States";
 import { Button, Chip, cx } from "../components/ui";
 
@@ -82,6 +82,7 @@ function LinksEditor({ value, onChange, error }: { value: string[]; onChange: (v
               className="input h-10 py-0"
               value={link}
               placeholder="https://..."
+              autoComplete="url"
               onChange={(e) => onChange(value.map((v, idx) => (idx === i ? e.target.value : v)))}
               aria-invalid={error && link.trim() && !HTTPS_URL.test(link.trim()) ? true : undefined}
             />
@@ -107,7 +108,12 @@ function LinksEditor({ value, onChange, error }: { value: string[]; onChange: (v
           <Plus className="h-4 w-4" aria-hidden /> Add a link
         </button>
       )}
-      {error ? <p className="field-error">{error}</p> : <p className="field-hint">Your site, YouTube, Instagram, a store. Up to 5, each starting with https://</p>}
+      <p className="field-hint">Your site, YouTube, Instagram, a store. Up to 5, each starting with https://</p>
+      {error && (
+        <p className="field-error" role="alert">
+          {error}
+        </p>
+      )}
     </fieldset>
   );
 }
@@ -233,14 +239,25 @@ function ProfileForm({ profile }: { profile: Profile }) {
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => {
-    if (!saved) return;
-    const t = setTimeout(() => setSaved(false), 4000);
-    return () => clearTimeout(t);
-  }, [saved]);
+  // A snapshot of the form lets us say plainly whether there are unsaved changes,
+  // and keep the "Saved" message on screen until the next edit.
+  const snapshot = JSON.stringify([handle, displayName, bio, avatarUrl, sunoHandle, genres, skills, openRequests, openCollabs, bannerUrl, location, links, accent, pinned]);
+  const [savedSnapshot, setSavedSnapshot] = useState(snapshot);
+  const dirty = snapshot !== savedSnapshot;
 
-  const submit = async (e: FormEvent) => {
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
+
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const formEl = e.currentTarget;
     const next: Errors = {};
     const h = handle.trim();
     const s = sunoHandle.trim().replace(/^@/, "");
@@ -258,7 +275,10 @@ function ProfileForm({ profile }: { profile: Profile }) {
     if (cleanLinks.length > LIMITS.links) next.links = `Up to ${LIMITS.links} links.`;
     else if (cleanLinks.some((l) => !HTTPS_URL.test(l))) next.links = "Each link must start with https://";
     setErrors(next);
-    if (Object.keys(next).length) return;
+    if (Object.keys(next).length) {
+      focusFirstInvalid(formEl);
+      return;
+    }
 
     setBusy(true);
     setServerError(null);
@@ -290,6 +310,7 @@ function ProfileForm({ profile }: { profile: Profile }) {
     }
     setSunoHandle(s);
     setLinks(cleanLinks);
+    setSavedSnapshot(JSON.stringify([handle, displayName, bio, avatarUrl, s, genres, skills, openRequests, openCollabs, bannerUrl, location, cleanLinks, accent, pinned]));
     setSaved(true);
     await refreshProfile();
     await qc.invalidateQueries({ queryKey: ["profile"] });
@@ -324,7 +345,7 @@ function ProfileForm({ profile }: { profile: Profile }) {
             onChange={(e) => setHandle(e.target.value.replace(/\s/g, ""))}
             maxLength={LIMITS.handle.max}
             autoComplete="username"
-            hint={`Your page: ${typeof window === "undefined" ? "" : window.location.host}/u/${handle || "handle"}`}
+            hint={`Your public name, used in your page link: ${typeof window === "undefined" ? "" : window.location.host}/u/${handle || "handle"}. If you change it, old links to your page stop working.`}
             error={errors.handle}
           />
           <TextField
@@ -333,7 +354,8 @@ function ProfileForm({ profile }: { profile: Profile }) {
             value={displayName}
             onChange={(e) => setDisplayName(e.target.value)}
             maxLength={LIMITS.displayName}
-            autoComplete="name"
+            autoComplete="nickname"
+            hint="The name shown above your handle. Spaces are fine."
             error={errors.display_name}
           />
         </div>
@@ -357,6 +379,8 @@ function ProfileForm({ profile }: { profile: Profile }) {
               value={avatarUrl}
               onChange={(e) => setAvatarUrl(e.target.value)}
               placeholder="https://..."
+              autoComplete="photo"
+              hint="A link to a square picture of you or your logo."
               error={errors.avatar_url}
             />
             <TextField
@@ -366,6 +390,7 @@ function ProfileForm({ profile }: { profile: Profile }) {
               value={sunoHandle}
               onChange={(e) => setSunoHandle(e.target.value.replace(/\s/g, ""))}
               maxLength={41}
+              autoComplete="off"
               hint="We link to your public Suno profile."
               error={errors.suno_handle}
             />
@@ -397,6 +422,7 @@ function ProfileForm({ profile }: { profile: Profile }) {
             value={location}
             onChange={(e) => setLocation(e.target.value)}
             maxLength={LIMITS.location}
+            autoComplete="address-level2"
             placeholder="City, country"
             error={errors.location}
           />
@@ -414,11 +440,15 @@ function ProfileForm({ profile }: { profile: Profile }) {
 
       <FormError message={serverError} />
       <div className="flex flex-col-reverse items-stretch gap-3 sm:flex-row sm:items-center sm:justify-end">
-        {saved && (
-          <span role="status" className="inline-flex items-center justify-center gap-1.5 text-sm text-success">
-            <CheckCircle2 className="h-4 w-4" aria-hidden /> Saved
-          </span>
-        )}
+        <span role="status" className="inline-flex items-center justify-center gap-1.5 text-sm">
+          {dirty ? (
+            <span className="text-warn">You have unsaved changes. Press Save changes to keep them.</span>
+          ) : saved ? (
+            <span className="inline-flex items-center gap-1.5 text-success">
+              <CheckCircle2 className="h-4 w-4" aria-hidden /> Saved. Your page shows the changes.
+            </span>
+          ) : null}
+        </span>
         <Button type="submit" size="lg" loading={busy}>
           Save changes
         </Button>

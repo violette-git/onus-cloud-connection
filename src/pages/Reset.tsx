@@ -4,7 +4,7 @@ import { KeyRound } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { supabase } from "../lib/supabase";
 import { friendlyError } from "../lib/errors";
-import { FormError, TextField } from "../components/Field";
+import { FormError, PasswordField, focusFirstInvalid } from "../components/Field";
 import { PageLoading } from "../components/States";
 import { Button, ButtonLink } from "../components/ui";
 
@@ -18,13 +18,17 @@ export default function ResetPage() {
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
 
-  const submit = async (e: FormEvent) => {
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const form = e.currentTarget;
     const errs: typeof errors = {};
     if (password.length < 8) errs.password = "Use at least 8 characters.";
-    if (confirm !== password) errs.confirm = "The passwords do not match.";
+    if (confirm !== password) errs.confirm = "The two passwords are different. Use Show to compare them.";
     setErrors(errs);
-    if (Object.keys(errs).length) return;
+    if (Object.keys(errs).length) {
+      focusFirstInvalid(form);
+      return;
+    }
     setBusy(true);
     setServerError(null);
     const { error } = await supabase.auth.updateUser({ password });
@@ -64,8 +68,15 @@ export default function ResetPage() {
             <h1 className="mt-5 text-center text-2xl font-semibold">Choose a new password</h1>
             <p className="mt-2 text-center text-sm text-fg-muted">For {user.email}</p>
             <form onSubmit={submit} noValidate className="mt-7 space-y-5">
-              <TextField label="New password" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} hint="At least 8 characters." error={errors.password} />
-              <TextField label="Confirm new password" type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} error={errors.confirm} />
+              <PasswordField label="New password" autoComplete="new-password" value={password} onChange={setPassword} hint="At least 8 characters." error={errors.password} />
+              <PasswordField
+                label="Type the new password again"
+                autoComplete="new-password"
+                value={confirm}
+                onChange={setConfirm}
+                hint="This checks for typos. Paste works here."
+                error={errors.confirm}
+              />
               <FormError message={serverError} />
               <Button type="submit" size="lg" className="w-full" loading={busy}>
                 Update password

@@ -3,11 +3,12 @@ import { Link, useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Info } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
+import { useDraft } from "../hooks/useDraft";
 import { supabase } from "../lib/supabase";
 import { friendlyError } from "../lib/errors";
 import { parseSunoUrl } from "../lib/suno";
 import { PageHeader } from "../components/Cards";
-import { FormError, TextField } from "../components/Field";
+import { DraftNote, FormError, RequiredNote, TextField, focusFirstInvalid } from "../components/Field";
 import { SongDetailsFields, validateSongFields, type SongFields } from "../components/SongForm";
 import { SunoEmbed } from "../components/SunoEmbed";
 import { Button } from "../components/ui";
@@ -22,8 +23,10 @@ export default function SongNew() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const qc = useQueryClient();
-  const [url, setUrl] = useState("");
-  const [fields, setFields] = useState<SongFields>({ title: "", description: "", genres: [] });
+  const [form, setForm, draft] = useDraft<{ url: string; fields: SongFields }>("song", { url: "", fields: { title: "", description: "", genres: [] } });
+  const { url, fields } = form;
+  const setUrl = (u: string) => setForm((f) => ({ ...f, url: u }));
+  const setFields = (next: SongFields) => setForm((f) => ({ ...f, fields: next }));
   const [errors, setErrors] = useState<{ url?: string; title?: string }>({});
   const [serverError, setServerError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -31,8 +34,9 @@ export default function SongNew() {
   const songId = songIdFromUrl(url);
   const short = parseSunoUrl(url)?.kind === "short";
 
-  const submit = async (e: FormEvent) => {
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const formEl = e.currentTarget;
     const next: typeof errors = { ...validateSongFields(fields) };
     if (!url.trim()) next.url = "Paste the link to your song on Suno.";
     else if (!songId)
@@ -40,7 +44,10 @@ export default function SongNew() {
         ? "Short links do not include the song id. Open the link, then copy the full song link from the address bar."
         : "Use a song link like https://suno.com/song/... from Share > Copy link.";
     setErrors(next);
-    if (Object.keys(next).length) return;
+    if (Object.keys(next).length) {
+      focusFirstInvalid(formEl);
+      return;
+    }
     setBusy(true);
     setServerError(null);
     const { data, error } = await supabase
@@ -61,6 +68,7 @@ export default function SongNew() {
       else setServerError(friendlyError(error));
       return;
     }
+    draft.clear();
     await Promise.all([
       qc.invalidateQueries({ queryKey: ["my-songs"] }),
       qc.invalidateQueries({ queryKey: ["profile-songs"] }),
@@ -79,11 +87,16 @@ export default function SongNew() {
           <PageHeader eyebrow="Songs" title="Add a Suno song" description="Share a song you made on Suno. It plays on ONUS with the official Suno player." />
         </div>
         <form onSubmit={submit} noValidate className="mt-10 space-y-8">
+          <div className="space-y-3">
+            <RequiredNote />
+            <DraftNote draft={draft} />
+          </div>
           <section className="card space-y-6 p-6 sm:p-8">
             <TextField
               label="Suno song link"
               type="url"
               inputMode="url"
+              autoComplete="off"
               value={url}
               onChange={(e) => setUrl(e.target.value)}
               placeholder="https://suno.com/song/..."

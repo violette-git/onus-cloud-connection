@@ -2,40 +2,47 @@ import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../auth/AuthProvider";
+import { useDraft } from "../hooks/useDraft";
 import { supabase } from "../lib/supabase";
 import { friendlyError } from "../lib/errors";
 import { GENRE_PRESETS, LIMITS, LOOKING_FOR } from "../lib/constants";
 import { isSunoUrl } from "../lib/suno";
 import { PageHeader } from "../components/Cards";
 import { ChipInput } from "../components/ChipInput";
-import { FormError, TextArea, TextField } from "../components/Field";
+import { DraftNote, FormError, RequiredNote, TextArea, TextField, focusFirstInvalid } from "../components/Field";
 import { Button } from "../components/ui";
 
 export default function CollabNew() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const qc = useQueryClient();
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
-  const [lookingFor, setLookingFor] = useState<string[]>([]);
-  const [genres, setGenres] = useState<string[]>([]);
-  const [sunoUrl, setSunoUrl] = useState("");
+  const [v, setV, draft] = useDraft("collab", { title: "", description: "", lookingFor: [] as string[], genres: [] as string[], sunoUrl: "" });
+  const { title, description, lookingFor, genres, sunoUrl } = v;
+  const setTitle = (x: string) => setV((p) => ({ ...p, title: x }));
+  const setDescription = (x: string) => setV((p) => ({ ...p, description: x }));
+  const setLookingFor = (x: string[]) => setV((p) => ({ ...p, lookingFor: x }));
+  const setGenres = (x: string[]) => setV((p) => ({ ...p, genres: x }));
+  const setSunoUrl = (x: string) => setV((p) => ({ ...p, sunoUrl: x }));
   const [errors, setErrors] = useState<{ title?: string; description?: string; lookingFor?: string; sunoUrl?: string }>({});
   const [serverError, setServerError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const submit = async (e: FormEvent) => {
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const formEl = e.currentTarget;
     const next: typeof errors = {};
     const t = title.trim();
     const d = description.trim();
     const s = sunoUrl.trim();
     if (t.length < LIMITS.collabTitle.min) next.title = "Give it a title of at least 3 characters.";
     if (d.length < LIMITS.collabDescription.min) next.description = "Describe the project, at least 10 characters.";
-    if (lookingFor.length === 0) next.lookingFor = "Pick at least one thing you are looking for.";
+    if (lookingFor.length === 0) next.lookingFor = "Pick at least one thing you need help with, like Vocals or Lyrics.";
     if (s && !isSunoUrl(s)) next.sunoUrl = "Use a link that starts with https://suno.com/";
     setErrors(next);
-    if (Object.keys(next).length) return;
+    if (Object.keys(next).length) {
+      focusFirstInvalid(formEl);
+      return;
+    }
     setBusy(true);
     setServerError(null);
     const { data, error } = await supabase
@@ -48,6 +55,7 @@ export default function CollabNew() {
       setServerError(friendlyError(error));
       return;
     }
+    draft.clear();
     await qc.invalidateQueries({ queryKey: ["collabs"] });
     await qc.invalidateQueries({ queryKey: ["landing"] });
     navigate(`/collabs/${(data as { id: string }).id}`);
@@ -56,8 +64,16 @@ export default function CollabNew() {
   return (
     <div className="container-onus py-12 sm:py-16">
       <div className="mx-auto max-w-2xl">
-        <PageHeader eyebrow="New collab" title="Start a collab" description="Say what your track needs. Other creators reply with their ideas and Suno links." />
+        <PageHeader
+          eyebrow="New collab"
+          title="Start a collab"
+          description="A collab (short for collaboration) is a call for help on a track. Say what your track needs. Other creators reply with their ideas and Suno links, and you message the ones you like."
+        />
         <form onSubmit={submit} noValidate className="card mt-10 space-y-7 p-6 sm:p-8">
+          <div className="space-y-3">
+            <RequiredNote />
+            <DraftNote draft={draft} />
+          </div>
           <TextField
             label="Title"
             value={title}
@@ -78,8 +94,16 @@ export default function CollabNew() {
             error={errors.description}
           />
           <div>
-            <ChipInput label="Looking for" value={lookingFor} onChange={setLookingFor} presets={LOOKING_FOR} max={LOOKING_FOR.length} allowCustom={false} />
-            {errors.lookingFor && <p className="field-error">{errors.lookingFor}</p>}
+            <ChipInput
+              label="Looking for"
+              value={lookingFor}
+              onChange={setLookingFor}
+              presets={LOOKING_FOR}
+              max={LOOKING_FOR.length}
+              allowCustom={false}
+              hint="Pick one or more. These help the right people find your post."
+              error={errors.lookingFor}
+            />
           </div>
           <ChipInput label="Genres" optional value={genres} onChange={setGenres} presets={GENRE_PRESETS} max={LIMITS.tags} maxLength={LIMITS.tagLength} />
           <TextField
@@ -89,6 +113,7 @@ export default function CollabNew() {
             value={sunoUrl}
             onChange={(e) => setSunoUrl(e.target.value)}
             placeholder="https://suno.com/song/..."
+            hint="A link to the track as it is now, so people can hear it before they reply."
             error={errors.sunoUrl}
           />
           <FormError message={serverError} />

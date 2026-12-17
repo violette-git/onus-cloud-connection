@@ -3,6 +3,7 @@ import type { Session, User } from "@supabase/supabase-js";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "../lib/supabase";
 import type { Profile } from "../lib/types";
+import { clearAllDrafts } from "../hooks/useDraft";
 
 export interface AuthState {
   session: Session | null;
@@ -87,6 +88,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // Try a normal sign out; if the server cannot be reached, still clear this browser.
         const result = await supabase.auth.signOut().catch((e: unknown) => ({ error: e }));
         if (result.error) await supabase.auth.signOut({ scope: "local" }).catch(() => undefined);
+        // Unsent drafts stay private to the person who wrote them.
+        clearAllDrafts();
         setSession(null);
       },
     }),

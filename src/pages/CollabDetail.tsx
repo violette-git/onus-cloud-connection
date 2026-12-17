@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Lock, Mail, MessageCircle, Trash2, Unlock, Users } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
+import { useDraft } from "../hooks/useDraft";
 import { supabase } from "../lib/supabase";
 import { COLLAB_SELECT, REPLY_SELECT } from "../lib/selects";
 import type { CollabPost, CollabReply } from "../lib/types";
@@ -14,36 +15,41 @@ import { useTitle } from "../hooks/useDocumentTitle";
 import { Avatar } from "../components/Avatar";
 import { PersonLine, TagList } from "../components/Cards";
 import { ConfirmDialog } from "../components/Dialog";
-import { FormError, TextArea, TextField } from "../components/Field";
+import { FormError, TextArea, TextField, focusFirstInvalid } from "../components/Field";
 import { ReportButton } from "../components/ReportButton";
 import { EmptyState, ErrorState, PageLoading } from "../components/States";
 import { SunoMedia } from "../components/SunoEmbed";
 import { Badge, Button, ButtonLink } from "../components/ui";
 
 function ReplyForm({ postId, userId, onDone }: { postId: string; userId: string; onDone: () => void }) {
-  const [message, setMessage] = useState("");
-  const [url, setUrl] = useState("");
+  const [v, setV, draft] = useDraft(`collab-reply:${postId}`, { message: "", url: "" });
+  const { message, url } = v;
+  const setMessage = (x: string) => setV((p) => ({ ...p, message: x }));
+  const setUrl = (x: string) => setV((p) => ({ ...p, url: x }));
   const [errors, setErrors] = useState<{ message?: string; url?: string }>({});
   const [serverError, setServerError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const submit = async (e: FormEvent) => {
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const formEl = e.currentTarget;
     const next: typeof errors = {};
     const m = message.trim();
     const u = url.trim();
     if (m.length < LIMITS.replyMessage.min) next.message = "Write a reply, at least 2 characters.";
     if (u && !isSunoUrl(u)) next.url = "Use a link that starts with https://suno.com/";
     setErrors(next);
-    if (Object.keys(next).length) return;
+    if (Object.keys(next).length) {
+      focusFirstInvalid(formEl);
+      return;
+    }
     setBusy(true);
     setServerError(null);
     const { error } = await supabase.from("collab_replies").insert({ post_id: postId, author_id: userId, message: m, suno_url: u || null });
     setBusy(false);
     if (error) setServerError(friendlyError(error));
     else {
-      setMessage("");
-      setUrl("");
+      draft.clear();
       onDone();
     }
   };

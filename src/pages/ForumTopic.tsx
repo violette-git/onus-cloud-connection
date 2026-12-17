@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, MessageCircle, MessagesSquare, Pencil, Trash2 } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
+import { useDraft } from "../hooks/useDraft";
 import { supabase } from "../lib/supabase";
 import { FORUM_REPLY_SELECT, FORUM_TOPIC_DETAIL_SELECT } from "../lib/selects";
 import type { ForumReply, ForumTopic as Topic } from "../lib/types";
@@ -66,7 +67,7 @@ function EditTopic({ topic, onDone }: { topic: Topic; onDone: () => void }) {
 
 function ReplyComposer({ topicId, onDone }: { topicId: string; onDone: () => void }) {
   const { user } = useAuth();
-  const [body, setBody] = useState("");
+  const [body, setBody, draft] = useDraft(`forum-reply:${topicId}`, "");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const submit = async (e: FormEvent) => {
@@ -82,7 +83,7 @@ function ReplyComposer({ topicId, onDone }: { topicId: string; onDone: () => voi
     setBusy(false);
     if (err) setError(friendlyError(err));
     else {
-      setBody("");
+      draft.clear();
       onDone();
     }
   };

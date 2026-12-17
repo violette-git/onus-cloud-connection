@@ -3,6 +3,7 @@ import { Link, useLocation, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, CalendarDays, CheckCircle2, Clock, Mail, Music2, Pencil, PartyPopper, Send, Sparkles, Tag as TagIcon, Wallet, XCircle } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
+import { useDraft } from "../hooks/useDraft";
 import { supabase } from "../lib/supabase";
 import { DELIVERY_SELECT, PITCH_SELECT, REQUEST_SELECT } from "../lib/selects";
 import type { Delivery, Pitch, ProfileMini, SongRequest } from "../lib/types";
@@ -14,7 +15,7 @@ import { useTitle } from "../hooks/useDocumentTitle";
 import { Avatar } from "../components/Avatar";
 import { PersonLine, TagList } from "../components/Cards";
 import { ConfirmDialog } from "../components/Dialog";
-import { FormError, TextArea, TextField } from "../components/Field";
+import { DraftNote, FormError, TextArea, TextField, focusFirstInvalid } from "../components/Field";
 import { ReportButton } from "../components/ReportButton";
 import { RequestForm, type RequestValues } from "../components/RequestForm";
 import { EmptyState, ErrorState, PageLoading } from "../components/States";
@@ -99,15 +100,18 @@ function PitchItem({ pitch, actions }: { pitch: Pitch; actions?: ReactNode }) {
 /* ---------- forms ---------- */
 
 function PitchForm({ requestId, userId, onDone }: { requestId: string; userId: string; onDone: () => void }) {
-  const [message, setMessage] = useState("");
-  const [price, setPrice] = useState("");
-  const [sample, setSample] = useState("");
+  const [v, setV, draft] = useDraft(`pitch:${requestId}`, { message: "", price: "", sample: "" });
+  const { message, price, sample } = v;
+  const setMessage = (x: string) => setV((p) => ({ ...p, message: x }));
+  const setPrice = (x: string) => setV((p) => ({ ...p, price: x }));
+  const setSample = (x: string) => setV((p) => ({ ...p, sample: x }));
   const [errors, setErrors] = useState<{ message?: string; price?: string; sample?: string }>({});
   const [serverError, setServerError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const submit = async (e: FormEvent) => {
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const formEl = e.currentTarget;
     const next: typeof errors = {};
     const m = message.trim();
     if (m.length < LIMITS.pitchMessage.min) next.message = "Write a short pitch, at least 5 characters.";
@@ -121,7 +125,10 @@ function PitchForm({ requestId, userId, onDone }: { requestId: string; userId: s
     const s = sample.trim();
     if (s && !isSunoUrl(s)) next.sample = "Use a link that starts with https://suno.com/";
     setErrors(next);
-    if (Object.keys(next).length) return;
+    if (Object.keys(next).length) {
+      focusFirstInvalid(formEl);
+      return;
+    }
     setBusy(true);
     setServerError(null);
     const { error } = await supabase.from("request_pitches").insert({
@@ -133,11 +140,18 @@ function PitchForm({ requestId, userId, onDone }: { requestId: string; userId: s
     });
     setBusy(false);
     if (error) setServerError(error.code === "23505" ? "You have already pitched on this request." : friendlyError(error));
-    else onDone();
+    else {
+      draft.clear();
+      onDone();
+    }
   };
 
   return (
     <form onSubmit={submit} noValidate className="space-y-5">
+      <p className="text-sm text-fg-muted">
+        A pitch is your offer to make this song: a short note, your price and a sample. The requester reads every pitch and picks one creator.
+      </p>
+      <DraftNote draft={draft} />
       <TextArea
         label="Your pitch"
         value={message}
@@ -156,6 +170,7 @@ function PitchForm({ requestId, userId, onDone }: { requestId: string; userId: s
         value={price}
         onChange={(e) => setPrice(e.target.value)}
         placeholder="Leave empty to discuss"
+        hint="ONUS does not handle money. You and the requester agree on how to pay."
         error={errors.price}
       />
       <TextField
@@ -172,33 +187,39 @@ function PitchForm({ requestId, userId, onDone }: { requestId: string; userId: s
       <Button type="submit" className="w-full" loading={busy}>
         <Send className="h-4 w-4" aria-hidden /> Send pitch
       </Button>
+      <p className="text-xs text-fg-subtle">Next: you get a notification if the requester picks you. You can withdraw a pitch until then.</p>
     </form>
   );
 }
 
 function DeliverForm({ requestId, redeliver, onDone }: { requestId: string; redeliver: boolean; onDone: () => void }) {
-  const [url, setUrl] = useState("");
-  const [note, setNote] = useState("");
+  const [v, setV, draft] = useDraft(`delivery:${requestId}`, { url: "", note: "" });
+  const { url, note } = v;
+  const setUrl = (x: string) => setV((p) => ({ ...p, url: x }));
+  const setNote = (x: string) => setV((p) => ({ ...p, note: x }));
   const [errors, setErrors] = useState<{ url?: string; note?: string }>({});
   const [serverError, setServerError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const submit = async (e: FormEvent) => {
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const formEl = e.currentTarget;
     const next: typeof errors = {};
     const u = url.trim();
     if (!isSunoSongUrl(u)) next.url = "Paste a Suno song link, like https://suno.com/song/... or https://suno.com/s/...";
     if (note.trim().length > LIMITS.deliveryNote) next.note = `Keep the note under ${LIMITS.deliveryNote} characters.`;
     setErrors(next);
-    if (Object.keys(next).length) return;
+    if (Object.keys(next).length) {
+      focusFirstInvalid(formEl);
+      return;
+    }
     setBusy(true);
     setServerError(null);
     const { error } = await supabase.rpc("deliver_song", { p_request: requestId, p_url: u, p_note: note.trim() || null });
     setBusy(false);
     if (error) setServerError(friendlyError(error));
     else {
-      setUrl("");
-      setNote("");
+      draft.clear();
       onDone();
     }
   };

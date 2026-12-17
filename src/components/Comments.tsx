@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CornerDownRight, MessageCircle, Trash2 } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
+import { useDraft } from "../hooks/useDraft";
 import { supabase } from "../lib/supabase";
 import { COMMENT_SELECT } from "../lib/selects";
 import type { Comment } from "../lib/types";
@@ -33,7 +34,7 @@ function Composer({
   autoFocus?: boolean;
 }) {
   const { user } = useAuth();
-  const [body, setBody] = useState("");
+  const [body, setBody, draft] = useDraft(`comment:${target.kind}:${target.id}:${parentId ?? "top"}`, "");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const label = parentId ? "Write a reply" : "Add a comment";
@@ -58,7 +59,7 @@ function Composer({
     setBusy(false);
     if (err) setError(friendlyError(err));
     else {
-      setBody("");
+      draft.clear();
       onDone();
     }
   };

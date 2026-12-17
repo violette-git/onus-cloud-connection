@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Send, UserX } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
+import { useDraft } from "../hooks/useDraft";
 import { supabase } from "../lib/supabase";
 import type { Message, Profile } from "../lib/types";
 import { LIMITS } from "../lib/constants";
@@ -18,7 +19,7 @@ export default function ThreadPage() {
   const { handle = "" } = useParams();
   const { user } = useAuth();
   const qc = useQueryClient();
-  const [body, setBody] = useState("");
+  const [body, setBody, draft] = useDraft(`message:${handle.toLowerCase()}`, "");
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -93,7 +94,7 @@ export default function ThreadPage() {
       setSendError(friendlyError(error));
       return;
     }
-    setBody("");
+    draft.clear();
     await qc.invalidateQueries({ queryKey: ["thread", me, other.id] });
     void qc.invalidateQueries({ queryKey: ["inbox"] });
   };

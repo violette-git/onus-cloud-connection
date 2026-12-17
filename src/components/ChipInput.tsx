@@ -11,6 +11,8 @@ interface ChipInputProps {
   maxLength?: number;
   optional?: boolean;
   hint?: string;
+  /** A problem from the form, shown under the chips. */
+  error?: string;
   allowCustom?: boolean;
 }
 
@@ -24,6 +26,7 @@ export function ChipInput({
   maxLength = 30,
   optional,
   hint,
+  error,
   allowCustom = true,
 }: ChipInputProps) {
   const id = useId();
@@ -81,7 +84,7 @@ export function ChipInput({
           {optional && <span className="ml-1.5 font-normal text-fg-subtle">(optional)</span>}
         </span>
         <span className="text-xs font-normal tabular-nums text-fg-subtle">
-          {value.length}/{max}
+          {value.length} of {max} picked
         </span>
       </legend>
       <div className="flex flex-wrap gap-2">
@@ -105,7 +108,7 @@ export function ChipInput({
           <input
             id={id}
             className="input h-10 max-w-xs py-0"
-            placeholder="Add your own"
+            placeholder="Type your own, then Add"
             value={draft}
             maxLength={maxLength}
             onChange={(e) => setDraft(e.target.value)}
@@ -123,7 +126,12 @@ export function ChipInput({
           </button>
         </div>
       )}
-      {note ? <p className="field-error">{note}</p> : hint ? <p className="field-hint">{hint}</p> : null}
+      {hint ? <p className="field-hint">{hint}</p> : null}
+      {note || error ? (
+        <p className="field-error" role="alert">
+          {note ?? error}
+        </p>
+      ) : null}
     </fieldset>
   );
 }

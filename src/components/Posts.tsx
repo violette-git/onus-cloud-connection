@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { Send } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
+import { useDraft } from "../hooks/useDraft";
 import { supabase } from "../lib/supabase";
 import type { Post, PostStats } from "../lib/types";
 import { LIMITS } from "../lib/constants";
@@ -21,11 +22,13 @@ export function PostComposer({ onPosted }: { onPosted?: () => void }) {
   const { user, profile } = useAuth();
   const qc = useQueryClient();
   const toast = useToast();
-  const [body, setBody] = useState("");
-  const [songId, setSongId] = useState("");
+  const [v, setV, draft] = useDraft("post", { body: "", songId: "" });
+  const { body, songId } = v;
+  const setBody = (x: string) => setV((p) => ({ ...p, body: x }));
+  const setSongId = (x: string) => setV((p) => ({ ...p, songId: x }));
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [attach, setAttach] = useState(false);
+  const [attach, setAttach] = useState(Boolean(songId));
 
   if (!user) return null;
 
@@ -44,8 +47,7 @@ export function PostComposer({ onPosted }: { onPosted?: () => void }) {
       setError(friendlyError(err));
       return;
     }
-    setBody("");
-    setSongId("");
+    draft.clear();
     setAttach(false);
     toast.success("Posted.");
     await qc.invalidateQueries({ queryKey: ["home-feed"] });
@@ -70,6 +72,7 @@ export function PostComposer({ onPosted }: { onPosted?: () => void }) {
             onChange={(e) => setBody(e.target.value)}
             placeholder="What are you working on? Share a song, a prompt that worked, a question."
             aria-invalid={error ? true : undefined}
+            aria-describedby={error ? "composer-error" : undefined}
           />
           {attach && (
             <div className="mt-3">
@@ -77,7 +80,7 @@ export function PostComposer({ onPosted }: { onPosted?: () => void }) {
             </div>
           )}
           {error && (
-            <p role="alert" className="mt-2 text-xs text-danger">
+            <p id="composer-error" role="alert" className="mt-2 text-xs text-danger">
               {error}
             </p>
           )}
@@ -90,6 +93,7 @@ export function PostComposer({ onPosted }: { onPosted?: () => void }) {
               )}
               <span className="text-xs tabular-nums text-fg-subtle">
                 {body.length}/{LIMITS.postBody.max}
+                {draft.saved && body ? " · draft saved" : ""}
               </span>
             </div>
             <Button type="submit" size="sm" loading={busy}>
