@@ -12,6 +12,7 @@ import { useTitle } from "../hooks/useDocumentTitle";
 import { useLikedSet, useSongStats } from "../hooks/useSocial";
 import { Avatar } from "../components/Avatar";
 import { Comments } from "../components/Comments";
+import { CoverPlate } from "../components/CoverPlate";
 import { ConfirmDialog, Modal } from "../components/Dialog";
 import { AddToPlaylistButton } from "../components/Playlists";
 import { ReportButton } from "../components/ReportButton";
@@ -129,33 +130,37 @@ export default function SongDetail() {
       <BackLink owner={song.owner} current={song.title} />
       <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0 space-y-8">
-          <SunoMedia url={song.suno_url} songId={song.suno_song_id} title={song.title} />
-          <header>
-            <h1 className="normal-case break-words text-3xl font-extrabold leading-tight sm:text-4xl">{song.title}</h1>
-            <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-              {song.owner && (
-                <Link to={`/u/${song.owner.handle}`} className="flex items-center gap-2 rounded-full border border-ink-600 bg-ink-900 py-1 pl-1 pr-3 text-sm hover:border-ink-500">
-                  <Avatar profile={song.owner} size="xs" />
-                  <span className="font-medium text-fg-soft">{displayName(song.owner)}</span>
-                </Link>
-              )}
-              <span className="text-sm text-fg-subtle">Added {formatDate(song.created_at)}</span>
-              {s && (
-                <span className="text-sm text-fg-subtle">
-                  {formatCount(s.like_count)} {s.like_count === 1 ? "like" : "likes"} · {formatCount(s.comment_count)} {s.comment_count === 1 ? "comment" : "comments"}
-                </span>
+          <header className="flex flex-col gap-5 sm:flex-row sm:items-end sm:gap-7">
+            <CoverPlate seed={song.id} title={song.title} cut="lg" className="w-40 sm:w-56" />
+            <div className="min-w-0 flex-1">
+              <h1 className="normal-case break-words text-3xl font-extrabold leading-tight sm:text-4xl">{song.title}</h1>
+              <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+                {song.owner && (
+                  <Link to={`/u/${song.owner.handle}`} className="flex items-center gap-2 rounded-full border border-ink-600 bg-ink-900 py-1 pl-1 pr-3 text-sm hover:border-ink-500">
+                    <Avatar profile={song.owner} size="xs" />
+                    <span className="font-medium text-fg-soft">{displayName(song.owner)}</span>
+                  </Link>
+                )}
+                <span className="text-sm text-fg-subtle">Added {formatDate(song.created_at)}</span>
+                {s && (
+                  <span className="text-sm text-fg-subtle">
+                    {formatCount(s.like_count)} {s.like_count === 1 ? "like" : "likes"} · {formatCount(s.comment_count)} {s.comment_count === 1 ? "comment" : "comments"}
+                  </span>
+                )}
+              </div>
+              {(song.genres?.length ?? 0) > 0 && (
+                <div className="mt-4 flex flex-wrap gap-1.5">
+                  {song.genres!.map((g) => (
+                    <Link key={g} to={`/explore?tab=genres&genre=${encodeURIComponent(g)}`} className="inline-flex min-h-[28px] items-center rounded-md bg-ink-700 px-2.5 text-xs font-medium text-fg-soft hover:bg-ink-600 hover:text-fg">
+                      {g}
+                    </Link>
+                  ))}
+                </div>
               )}
             </div>
-            {(song.genres?.length ?? 0) > 0 && (
-              <div className="mt-4 flex flex-wrap gap-1.5">
-                {song.genres!.map((g) => (
-                  <Link key={g} to={`/explore?tab=genres&genre=${encodeURIComponent(g)}`} className="inline-flex min-h-[28px] items-center rounded-md bg-ink-700 px-2.5 text-xs font-medium text-fg-soft hover:bg-ink-600 hover:text-fg">
-                    {g}
-                  </Link>
-                ))}
-              </div>
-            )}
           </header>
+
+          <SunoMedia url={song.suno_url} songId={song.suno_song_id} title={song.title} />
 
           <div className="flex flex-wrap items-center gap-2">
             <LikeButton kind="song" id={song.id} liked={Boolean(liked.data?.has(song.id))} count={s?.like_count} size="md" />

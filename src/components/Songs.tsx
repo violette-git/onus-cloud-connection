@@ -1,10 +1,11 @@
 import { useId, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { ChevronDown, Music2, Play } from "lucide-react";
+import { ChevronDown, Play } from "lucide-react";
 import type { Song, SongStats } from "../lib/types";
 import { displayName, timeAgo } from "../lib/format";
 import { useLikedSet, useSongStats } from "../hooks/useSocial";
 import { Avatar } from "./Avatar";
+import { CoverPlate } from "./CoverPlate";
 import { CommentCount, LikeButton } from "./Social";
 import { SunoMedia } from "./SunoEmbed";
 import { Tag, cx } from "./ui";
@@ -42,6 +43,10 @@ export function SongRow({
             {String(rank).padStart(2, "0")}
           </span>
         )}
+        {/* The plate is a second way to the song page for pointer users; the title link is the one for keyboards and screen readers. */}
+        <Link to={`/songs/${song.id}`} tabIndex={-1} aria-hidden className="shrink-0">
+          <CoverPlate seed={song.id} title={song.title} className="h-12 w-12 sm:h-[88px] sm:w-[88px]" />
+        </Link>
         <button
           type="button"
           onClick={() => setOpen((o) => !o)}
@@ -117,9 +122,7 @@ export function SongMiniLink({ song, rank, likes }: { song: Song; rank?: number;
       {typeof rank === "number" ? (
         <span className="boxnum">{String(rank).padStart(2, "0")}</span>
       ) : (
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center border-[1.5px] border-line text-fg-soft">
-          <Music2 className="h-4 w-4" aria-hidden />
-        </span>
+        <CoverPlate seed={song.id} title={song.title} className="h-10 w-10" />
       )}
       <span className="min-w-0 flex-1">
         <span className="block truncate font-display text-sm font-bold stretch-87 text-fg">{song.title}</span>

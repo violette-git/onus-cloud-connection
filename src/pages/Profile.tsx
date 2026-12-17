@@ -22,6 +22,7 @@ import { FollowButton, formatCount } from "../components/Social";
 import { SongList } from "../components/Songs";
 import { EmptyState, ErrorState, PageLoading, SkeletonCards } from "../components/States";
 import { SunoMedia } from "../components/SunoEmbed";
+import { CoverPlate } from "../components/CoverPlate";
 import { Tabs } from "../components/Tabs";
 import { useToast } from "../components/Toast";
 import { AddVideoButton } from "../components/Videos";
@@ -297,7 +298,14 @@ function PinnedSong({ songId }: { songId: string }) {
           {q.data.title}
         </Link>
       </div>
-      <SunoMedia url={q.data.suno_url} songId={q.data.suno_song_id} title={q.data.title} />
+      <div className="grid gap-4 sm:grid-cols-[minmax(0,10rem)_minmax(0,1fr)] sm:items-start">
+        <Link to={`/songs/${q.data.id}`} tabIndex={-1} aria-hidden className="hidden sm:block">
+          <CoverPlate seed={q.data.id} title={q.data.title} cut="lg" className="w-full" />
+        </Link>
+        <div className="min-w-0">
+          <SunoMedia url={q.data.suno_url} songId={q.data.suno_song_id} title={q.data.title} />
+        </div>
+      </div>
     </section>
   );
 }
