@@ -26,6 +26,7 @@ import { Button, ButtonLink } from "../components/ui";
 import { Breadcrumbs } from "../components/Breadcrumbs";
 import { FamilySection } from "../components/FamilyTree";
 import { SongRecipes } from "../components/Recipes";
+import { HappyAccidents } from "../components/ideasC/HappyAccidents";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -180,6 +181,7 @@ export default function SongDetail() {
           )}
 
           <FamilySection song={song} />
+          <HappyAccidents songId={song.id} ownerId={song.owner_id} />
 
           <Comments target={{ kind: "song", id: song.id, ownerId: song.owner_id }} />
         </div>

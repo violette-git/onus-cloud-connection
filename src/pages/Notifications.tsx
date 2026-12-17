@@ -14,8 +14,9 @@ import { EmptyState, ErrorState } from "../components/States";
 import { useToast } from "../components/Toast";
 import { Button, ButtonLink, cx } from "../components/ui";
 import { WaitingLinks } from "../components/FamilyTree";
+import { describeIdeasC, loadIdeasCTitles, type IdeasCTitles } from "../components/ideasC/notifications";
 
-type Titles = Record<"song" | "post" | "topic" | "request" | "collab" | "recipe" | "relay", Map<string, string>>;
+type Titles = Record<"song" | "post" | "topic" | "request" | "collab" | "recipe" | "relay", Map<string, string>> & { ideasC?: IdeasCTitles };
 
 /** Titles for the linked items. Best effort: a sentence still reads well without them. */
 async function loadTitles(list: AppNotification[]): Promise<Titles> {
@@ -26,7 +27,7 @@ async function loadTitles(list: AppNotification[]): Promise<Titles> {
     if (error) return new Map<string, string>();
     return new Map(((data ?? []) as unknown as Array<Record<string, string>>).map((r) => [r.id!, r[col] ?? ""]));
   };
-  const [song, post, topic, request, collab, recipe, relay] = await Promise.all([
+  const [song, post, topic, request, collab, recipe, relay, ideasC] = await Promise.all([
     fetchMap("songs", "title", ids((n) => n.song_id)),
     fetchMap("posts", "body", ids((n) => n.post_id)),
     fetchMap("forum_topics", "title", ids((n) => n.topic_id)),
@@ -34,8 +35,9 @@ async function loadTitles(list: AppNotification[]): Promise<Titles> {
     fetchMap("collab_posts", "title", ids((n) => n.collab_id)),
     fetchMap("recipes", "title", ids((n) => n.recipe_id ?? null)),
     fetchMap("relays", "title", ids((n) => n.relay_id ?? null)),
+    loadIdeasCTitles(list),
   ]);
-  return { song, post, topic, request, collab, recipe, relay };
+  return { song, post, topic, request, collab, recipe, relay, ideasC };
 }
 
 function clip(text: string | undefined, max = 60): string | null {
@@ -54,6 +56,8 @@ function describe(n: AppNotification, titles: Titles | undefined): { text: strin
   const collab = n.collab_id ? clip(titles?.collab.get(n.collab_id)) : null;
   const onItem = n.song_id ? `/songs/${n.song_id}#comments` : n.post_id ? `/posts/${n.post_id}#comments` : actor;
   const itemName = n.song_id ? song ?? "your song" : post ? `your post "${post}"` : "your post";
+  const ideasC = describeIdeasC(n, titles?.ideasC, song);
+  if (ideasC) return ideasC;
   switch (n.kind) {
     case "follow":
       return { text: "started following you", target: null, to: actor };

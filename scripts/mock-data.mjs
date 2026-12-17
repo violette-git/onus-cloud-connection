@@ -153,6 +153,61 @@ const profileStats = profiles.map((p) => ({
 
 // Family Tree, Prompt Recipes and Prompt Relay fixtures (scripts/mock-ideas-b.mjs).
 const IDEAS_B = ideasB({ uuid, iso, mini, byId, songs, ME, P2, P3 });
+/* ---------------- ideas-c: Take Lineup, Happy Accident Vault, Prompt Detective ---------------- */
+const songUrl = (n) => `https://suno.com/song/${uuid(n)}`;
+const lineupRows = [
+  { id: uuid(1601), creator_id: P2.id, title: "Demo lineup: which take of Porch Light should I keep?", prompt: "Demo prompt: warm soul, brushed drums, late night porch.", status: "open", closes_at: iso(-60 * 30), winner_take_id: null, song_id: null, vote_count: 2, created_at: iso(60 * 5), closed_at: null },
+  { id: uuid(1602), creator_id: P2.id, title: "Demo lineup: closed example", prompt: "Demo prompt for a closed lineup.", status: "closed", closes_at: null, winner_take_id: uuid(1613), song_id: uuid(703), vote_count: 2, created_at: iso(60 * 50), closed_at: iso(60 * 2) },
+  { id: uuid(1603), creator_id: ME.id, title: "Demo lineup: my own lineup", prompt: "Demo prompt for my own lineup.", status: "open", closes_at: null, winner_take_id: null, song_id: null, vote_count: 3, created_at: iso(60 * 3), closed_at: null },
+];
+const lineupTakes = [
+  { id: uuid(1611), lineup_id: uuid(1601), suno_url: songUrl(1911), label: "Demo label: slow", position: 1 },
+  { id: uuid(1612), lineup_id: uuid(1601), suno_url: songUrl(1912), label: null, position: 2 },
+  { id: uuid(1613), lineup_id: uuid(1602), suno_url: songUrl(1913), label: "Demo label: the keeper", position: 1 },
+  { id: uuid(1614), lineup_id: uuid(1602), suno_url: songUrl(1914), label: "Demo label: brighter", position: 2 },
+  { id: uuid(1615), lineup_id: uuid(1602), suno_url: songUrl(1915), label: null, position: 3 },
+  { id: uuid(1616), lineup_id: uuid(1603), suno_url: songUrl(1916), label: "Demo label: first try", position: 1 },
+  { id: uuid(1617), lineup_id: uuid(1603), suno_url: songUrl(1917), label: null, position: 2 },
+].map((t) => ({ ...t, created_at: iso(60 * 5) }));
+const lineupVotes = [
+  { lineup_id: uuid(1601), voter_id: ME.id, take_id: uuid(1611), reason: "Demo reason: the slower one breathes." },
+  { lineup_id: uuid(1602), voter_id: P3.id, take_id: uuid(1613), reason: "Demo reason: the chorus lands harder." },
+  { lineup_id: uuid(1602), voter_id: ME.id, take_id: uuid(1614), reason: null },
+].map((v) => ({ ...v, created_at: iso(60), updated_at: iso(60) }));
+const lineupTallies = lineupTakes
+  .filter((t) => t.lineup_id === uuid(1602))
+  .map((t) => ({ lineup_id: t.lineup_id, take_id: t.id, position: t.position, label: t.label, suno_url: t.suno_url, votes: count(lineupVotes, (v) => v.take_id === t.id), is_winner: t.id === uuid(1613) }));
+const accidentRows = [
+  { id: uuid(1701), song_id: uuid(701), marked_by: P2.id, at_seconds: 83, kind: "key_change", note: "Demo accident: the whole band jumps up a key.", creator_verdict: null, creator_prompt_note: null, verdict_at: null },
+  { id: uuid(1702), song_id: uuid(702), marked_by: ME.id, at_seconds: 145, kind: "stray_ad_lib", note: "Demo accident: a little laugh before the drop.", creator_verdict: "pure_accident", creator_prompt_note: "Demo prompt note: I only asked for dry vocals.", verdict_at: iso(30) },
+].map((a) => ({ ...a, created_at: iso(120) }));
+const accidentVotes = [
+  { accident_id: uuid(1701), user_id: ME.id, created_at: iso(20) },
+  { accident_id: uuid(1702), user_id: P3.id, created_at: iso(20) },
+  { accident_id: uuid(1702), user_id: P2.id, created_at: iso(20) },
+];
+const caseRows = [
+  { id: uuid(1801), creator_id: P2.id, title: "Demo case: guess my lo-fi prompt", song_id: uuid(702), suno_url: songUrl(912), reveal_at: iso(-60 * 48), status: "open", guess_count: 4, revealed_at: null },
+  { id: uuid(1802), creator_id: P2.id, title: "Demo case: revealed example", song_id: null, suno_url: songUrl(1922), reveal_at: iso(60 * 3), status: "revealed", guess_count: 2, revealed_at: iso(60 * 3) },
+  { id: uuid(1803), creator_id: ME.id, title: "Demo case: my own case", song_id: uuid(701), suno_url: songUrl(911), reveal_at: iso(-60 * 5), status: "open", guess_count: 0, revealed_at: null },
+].map((c) => ({ ...c, created_at: iso(60 * 10) }));
+const caseSecrets = [
+  { case_id: uuid(1801), true_tags: ["lo-fi", "piano"], true_prompt: null },
+  { case_id: uuid(1802), true_tags: ["soul", "female vocals", "piano"], true_prompt: "Demo true prompt: soul, female vocals, piano, rainy." },
+  { case_id: uuid(1803), true_tags: ["soul", "lo-fi"], true_prompt: "Demo secret prompt for my case." },
+];
+const caseGuesses = [{ case_id: uuid(1801), guesser_id: ME.id, tags: ["lo-fi", "synth"], created_at: iso(30), updated_at: iso(30) }];
+const caseScores = [
+  { case_id: uuid(1802), guesser_id: ME.id, tags: ["piano", "soul", "synth"], hits: ["piano", "soul"], score: 2, total_tags: 3, created_at: iso(60 * 4) },
+  { case_id: uuid(1802), guesser_id: P3.id, tags: ["piano"], hits: ["piano"], score: 1, total_tags: 3, created_at: iso(60 * 5) },
+];
+const ideasCNotifications = [
+  { id: uuid(1505), kind: "lineup_closed", actor_id: P2.id, lineup_id: uuid(1602), song_id: null, case_id: null, mins: 100 },
+  { id: uuid(1506), kind: "accident_marked", actor_id: P2.id, lineup_id: null, song_id: uuid(701), case_id: null, mins: 110 },
+  { id: uuid(1507), kind: "case_revealed", actor_id: P2.id, lineup_id: null, song_id: null, case_id: uuid(1802), mins: 120 },
+].map((n) => ({ id: n.id, user_id: ME.id, actor_id: n.actor_id, kind: n.kind, song_id: n.song_id, post_id: null, topic_id: null, request_id: null, collab_id: null, lineup_id: n.lineup_id, case_id: n.case_id, read_at: iso(n.mins - 5), created_at: iso(n.mins) }));
+notifications.push(...ideasCNotifications);
+/* end ideas-c fixtures */
 
 export const tables = {
   profiles,
@@ -182,6 +237,22 @@ export const tables = {
   post_stats: postStats,
   profile_stats: profileStats,
   ...IDEAS_B.tables,
+  /* ideas-c tables */
+  lineups: lineupRows.map((l) => ({ ...l, creator: mini(byId(l.creator_id)) })),
+  lineup_takes: lineupTakes,
+  lineup_votes: lineupVotes.map((v) => ({ ...v, voter: mini(byId(v.voter_id)) })),
+  lineup_tallies: lineupTallies,
+  accidents: accidentRows.map((a) => ({ ...a, marker: mini(byId(a.marked_by)) })),
+  accident_votes: accidentVotes,
+  accident_vault: accidentRows.map((a) => {
+    const s = songs.find((x) => x.id === a.song_id);
+    return { ...a, song_title: s.title, song_owner_id: s.owner_id, suno_url: s.suno_url, metoo_count: count(accidentVotes, (v) => v.accident_id === a.id) };
+  }),
+  detective_cases: caseRows.map((c) => ({ ...c, creator: mini(byId(c.creator_id)) })),
+  detective_case_secrets: caseSecrets,
+  detective_guesses: caseGuesses,
+  detective_scores: caseScores,
+  /* end ideas-c tables */
 };
 
 const rpcs = {
@@ -190,6 +261,12 @@ const rpcs = {
     { song_id: uuid(701), recent_likes: 1 },
   ],
   ...IDEAS_B.rpcs,
+  /* ideas-c: the demo ballot is always lineup 1601's takes, lettered A and B */
+  lineup_ballot: () =>
+    lineupTakes
+      .filter((t) => t.lineup_id === uuid(1601))
+      .reverse()
+      .map((t, i) => ({ take_id: t.id, letter: String.fromCharCode(65 + i), suno_url: t.suno_url, is_my_vote: lineupVotes.some((v) => v.take_id === t.id && v.voter_id === ME.id) })),
   home_feed: () => posts.filter((p) => p.author_id === ME.id || follows.some((f) => f.follower_id === ME.id && f.followee_id === p.author_id)).sort((a, b) => b.created_at.localeCompare(a.created_at)),
 };
 
@@ -331,6 +408,29 @@ export const MOCK_ROUTES = [
   ["not-found", "/this-page-does-not-exist", "ONUS"],
   ["song-missing", `/songs/${missing}`, "Song not found"],
   ...IDEAS_B.mockRoutes,
+  /* ideas-c routes */
+  ["play", "/play", "Listen, vote and guess"],
+  ["lineups", "/lineups", "Demo lineup: which take of Porch Light"],
+  ["lineups-closed", "/lineups?status=closed", "Demo lineup: closed example"],
+  ["lineup-new", "/lineups/new", "Start a lineup"],
+  ["lineup-vote", `/lineups/${uuid(1601)}`, "Take B picked"],
+  ["lineup-creator", `/lineups/${uuid(1603)}`, "people have voted"],
+  ["lineup-closed", `/lineups/${uuid(1602)}`, "Demo reason: the chorus lands harder."],
+  ["vault", "/vault", "Demo accident: the whole band jumps up a key."],
+  ["vault-kind", "/vault?kind=stray_ad_lib", "Demo accident: a little laugh"],
+  ["song-accidents-owner", `/songs/${uuid(701)}`, "Your song. Was this on purpose?"],
+  ["song-accidents-other", `/songs/${uuid(702)}`, "Demo prompt note: I only asked for dry vocals."],
+  ["detective", "/detective", "Demo case: guess my lo-fi prompt"],
+  ["detective-revealed", "/detective?status=revealed", "Demo case: revealed example"],
+  ["detective-new", "/detective/new", "Open a case"],
+  ["detective-guess", `/detective/${uuid(1801)}`, "Your guess"],
+  ["detective-creator", `/detective/${uuid(1803)}`, "Your secret prompt"],
+  ["detective-answer", `/detective/${uuid(1802)}`, "Top detectives"],
+  ["notifications-ideas-c", "/notifications", "picked the keeper in the lineup you voted on"],
+  ["help-ideas-c", "/help", "Happy accident"],
+  ["lineup-missing", `/lineups/${missing}`, "Lineup not found"],
+  ["case-missing", `/detective/${missing}`, "Case not found"],
+  /* end ideas-c routes */
 ];
 
 /** Routes for the real-network run (Supabase unreachable here, so error and empty states). */
@@ -367,4 +467,14 @@ export const LIVE_ROUTES = [
   ["help", "/help"],
   ["not-found", "/this-page-does-not-exist"],
   ...IDEAS_B.liveRoutes,
+  /* ideas-c routes */
+  ["play", "/play"],
+  ["lineups", "/lineups"],
+  ["lineup-new", "/lineups/new"],
+  ["lineup-detail", `/lineups/${missing}`],
+  ["vault", "/vault"],
+  ["detective", "/detective"],
+  ["detective-new", "/detective/new"],
+  ["detective-detail", `/detective/${missing}`],
+  /* end ideas-c routes */
 ];
