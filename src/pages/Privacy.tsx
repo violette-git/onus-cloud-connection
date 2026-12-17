@@ -28,6 +28,14 @@ export default function PrivacyPage() {
         </p>
       </section>
       <section>
+        <h2>Weather takes</h2>
+        <p>
+          Some songs cue a different take for the weather where you are, but only after you press Match my weather. Your location, rounded to about 10 km,
+          or the city you type, goes straight from your browser to Open-Meteo, a free weather service, under its own privacy policy. ONUS never receives or
+          stores it. Your choice is kept on your device, and Stop matching weather removes it.
+        </p>
+      </section>
+      <section>
         <h2>Your choices</h2>
         <p>You can edit your profile at any time in Settings. To delete your account and its data, message the ONUS team from your account.</p>
       </section>
