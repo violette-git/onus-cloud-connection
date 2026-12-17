@@ -124,3 +124,20 @@ export function PageHeader({ eyebrow, title, description, actions }: { eyebrow?:
     </div>
   );
 }
+
+/**
+ * One choice on a hub page (Make, Play): an icon, a title, one or two sentences and a
+ * short link that says where it goes. The same shape on both hubs, so people learn it once.
+ */
+export function HubCard({ to, icon, title, body, cta }: { to: string; icon: ReactNode; title: string; body: string; cta: string }) {
+  return (
+    <li className="card flex flex-col p-5 sm:p-6">
+      <span className="mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-accent-soft text-accent-text">{icon}</span>
+      <h2 className="text-lg font-semibold">{title}</h2>
+      <p className="mt-1.5 flex-1 text-sm text-fg-muted">{body}</p>
+      <Link to={to} className="link mt-4 inline-flex min-h-[28px] items-center text-sm font-medium">
+        {cta}
+      </Link>
+    </li>
+  );
+}

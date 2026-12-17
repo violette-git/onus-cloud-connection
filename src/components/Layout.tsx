@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Bell, CircleHelp, Inbox, LogOut, Menu, Plus, Settings, User, X } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
@@ -110,8 +110,11 @@ function UserMenu() {
 function MobileDrawer({ open, onClose, unread, notifications }: { open: boolean; onClose: () => void; unread: number; notifications: number }) {
   const { user, profile, signOut } = useAuth();
   const navigate = useNavigate();
+  const closeRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!open) return;
+    // Start keyboard focus inside the menu, on Close.
+    closeRef.current?.focus();
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     document.addEventListener("keydown", onKey);
     const overflow = document.body.style.overflow;
@@ -125,15 +128,15 @@ function MobileDrawer({ open, onClose, unread, notifications }: { open: boolean;
 
   const item = "flex items-center justify-between rounded-lg px-3 py-3 text-base text-fg-soft hover:bg-ink-700 hover:text-fg";
   return (
-    <div className="fixed inset-0 z-50 lg:hidden">
+    <div className="fixed inset-0 z-50 xl:hidden">
       <div className="absolute inset-0 animate-fade-in bg-black/70" onClick={onClose} aria-hidden />
       <nav
         aria-label="Mobile"
-        className="absolute inset-y-0 right-0 flex w-[min(320px,88vw)] animate-slide-in flex-col border-l border-ink-600 bg-ink-900 px-4 pb-6 pt-4"
+        className="absolute inset-y-0 right-0 flex w-[min(320px,88vw)] animate-slide-in flex-col overflow-y-auto overscroll-contain border-l border-ink-600 bg-ink-900 px-4 pb-6 pt-4"
       >
         <div className="flex items-center justify-between">
           <span className="pl-2 text-sm text-fg-subtle">Menu</span>
-          <button type="button" onClick={onClose} className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-2 text-sm font-medium text-fg-muted hover:bg-ink-700 hover:text-fg">
+          <button ref={closeRef} type="button" onClick={onClose} className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-2 text-sm font-medium text-fg-muted hover:bg-ink-700 hover:text-fg">
             <X className="h-5 w-5" aria-hidden /> Close
           </button>
         </div>
@@ -222,20 +225,27 @@ function Navbar() {
   const notif = useNotificationCount();
   const notifCount = notif.data ?? 0;
   const [drawer, setDrawer] = useState(false);
+  const menuRef = useRef<HTMLButtonElement>(null);
+  // Stable, so the drawer's effect (which moves focus in) runs only when it opens.
+  const closeDrawer = useCallback(() => {
+    setDrawer(false);
+    menuRef.current?.focus();
+  }, []);
   const location = useLocation();
   useEffect(() => setDrawer(false), [location.pathname]);
 
   const linkClass = ({ isActive }: { isActive: boolean }) =>
-    cx("rounded-md px-2.5 py-2 text-sm font-medium transition-colors xl:px-3", isActive ? "text-fg" : "text-fg-muted hover:text-fg");
+    cx("rounded-md px-3 py-2 text-sm font-medium transition-colors", isActive ? "text-fg" : "text-fg-muted hover:text-fg");
 
   return (
     <header className="sticky top-0 z-30 border-b border-ink-600/80 bg-ink-950/80 backdrop-blur-md">
       <div className="container-onus flex h-16 items-center justify-between gap-4">
-        <div className="flex items-center gap-6 xl:gap-8">
+        <div className="flex items-center gap-8">
           <Link to="/" className="rounded-md py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring" aria-label="ONUS home">
             <LogoLockup size="sm" />
           </Link>
-          <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
+          {/* The full row needs about 1000px, and more with Larger text, so it shows from 1280px; narrower screens use the Menu. */}
+          <nav aria-label="Main" className="hidden items-center gap-1 xl:flex">
             {(user ? NAV_SIGNED_IN : NAV_SIGNED_OUT).map((n) => (
               <NavLink key={n.to} to={n.to} end={n.end} className={linkClass}>
                 {n.label}
@@ -244,7 +254,7 @@ function Navbar() {
           </nav>
         </div>
 
-        <div className="hidden items-center gap-2 lg:flex">
+        <div className="hidden items-center gap-2 xl:flex">
           {/* Help sits in the same spot on every page, signed in or out (WCAG 3.2.6). */}
           <NavLink
             to="/help"
@@ -304,8 +314,9 @@ function Navbar() {
 
         <button
           type="button"
+          ref={menuRef}
           onClick={() => setDrawer(true)}
-          className="relative -mr-2 inline-flex items-center gap-2 rounded-md px-2.5 py-2 text-sm font-medium text-fg-soft hover:bg-ink-800 hover:text-fg lg:hidden"
+          className="relative -mr-2 inline-flex items-center gap-2 rounded-md px-2.5 py-2 text-sm font-medium text-fg-soft hover:bg-ink-800 hover:text-fg xl:hidden"
           aria-expanded={drawer}
         >
           <Menu className="h-6 w-6" aria-hidden />
@@ -318,7 +329,12 @@ function Navbar() {
           )}
         </button>
       </div>
-      <MobileDrawer open={drawer} onClose={() => setDrawer(false)} unread={unreadCount} notifications={notifCount} />
+      <MobileDrawer
+        open={drawer}
+        onClose={closeDrawer}
+        unread={unreadCount}
+        notifications={notifCount}
+      />
     </header>
   );
 }
@@ -330,22 +346,25 @@ function Footer() {
         <div className="flex flex-col gap-10 md:flex-row md:items-start md:justify-between">
           <div className="flex flex-col items-start gap-4">
             <LogoLockup size="md" />
-            <p className="max-w-xs text-sm text-fg-muted">A home for Suno musicians: songs, people, the forum, collabs and custom song requests.</p>
+            <p className="max-w-xs text-sm text-fg-muted">A home for Suno musicians: songs, people, the forum, collabs, custom song requests and listening games.</p>
           </div>
           <div className="grid grid-cols-2 gap-x-14 gap-y-2 text-sm sm:grid-cols-3">
             <div className="flex flex-col gap-2">
               <span className="mb-1 font-display text-xs font-semibold uppercase tracking-[0.16em] text-fg-subtle">Community</span>
               <Link to="/explore" className="text-fg-muted hover:text-fg">Explore</Link>
               <Link to="/forum" className="text-fg-muted hover:text-fg">Forum</Link>
+              <Link to="/play" className="text-fg-muted hover:text-fg">Play: listen, vote and guess</Link>
               <Link to="/songs/new" className="text-fg-muted hover:text-fg">Add a song</Link>
             </div>
             <div className="flex flex-col gap-2">
               <span className="mb-1 font-display text-xs font-semibold uppercase tracking-[0.16em] text-fg-subtle">Make</span>
+              <Link to="/make" className="text-fg-muted hover:text-fg">All ways to make</Link>
               <Link to="/requests" className="text-fg-muted hover:text-fg">Song requests</Link>
               <Link to="/requests/new" className="text-fg-muted hover:text-fg">Request a song</Link>
               <Link to="/collabs" className="text-fg-muted hover:text-fg">Collabs</Link>
               <Link to="/recipes" className="text-fg-muted hover:text-fg">Prompt recipes</Link>
               <Link to="/relays" className="text-fg-muted hover:text-fg">Prompt relays</Link>
+              <Link to="/seals" className="text-fg-muted hover:text-fg">Sealed songs</Link>
             </div>
             <div className="flex flex-col gap-2">
               <span className="mb-1 font-display text-xs font-semibold uppercase tracking-[0.16em] text-fg-subtle">About</span>
