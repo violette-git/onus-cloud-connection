@@ -1,0 +1,48 @@
+=== device gone at 03:05:18 ===
+List of devices attached
+
+--- emulator processes ---
+2129 /home/runner/actions-runner/extracted/externals/node24/bin/node /home/runner/work/_actions/reactivecircus/android-emulator-runner/v2/lib/main.js
+2764 /usr/bin/sh -c bash .github/scripts/android-emulator-shots.sh "apk/onus-android-test-10.apk" screenshots
+2765 bash .github/scripts/android-emulator-shots.sh apk/onus-android-test-10.apk screenshots
+--- host kernel log (OOM or crash) ---
+[    4.065042] cfg80211: failed to load regulatory.db
+[    5.489464] hv_netvsc f8615163-0000-1000-2000-002248a6076a eth0: Data path switched from VF: ens1
+[    5.489670] mana 7870:00:00.0 ens1: Configured steering vPort 0 entries 64
+[    5.523808] mana 7870:00:00.0 mana_0: Port: 1 Link DOWN
+[    5.942600] mana 7870:00:00.0 ens1: Configured vPort 0 PD 18 DB 16
+[    5.949711] mana 7870:00:00.0 ens1: Configured steering vPort 0 entries 64
+[    5.950348] hv_netvsc f8615163-0000-1000-2000-002248a6076a eth0: Data path switched to VF: ens1
+[    5.950520] mana 7870:00:00.0 mana_0: Port: 1 Link ACTIVE
+[    7.342908] EXT4-fs (nvme0n1p1): resizing filesystem from 19370235 to 39031035 blocks
+[    8.278230] EXT4-fs (nvme0n1p1): resized filesystem to 39031035
+[    8.349416] ephemeral0: Can't lookup blockdev
+[    8.395903] systemd-fstab-generator[849]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[    8.897768] ephemeral0: Can't lookup blockdev
+[    9.064514] kauditd_printk_skb: 175 callbacks suppressed
+[    9.064520] audit: type=1400 audit(1797562895.524:186): apparmor="STATUS" operation="profile_replace" info="same as current profile, skipping" profile="unconfined" name="rsyslogd" pid=1041 comm="apparmor_parser"
+[    9.115681] audit: type=1400 audit(1797562895.575:187): apparmor="DENIED" operation="sendmsg" class="file" profile="systemd-detect-virt" name="/att/systemd-detect-virt/run/systemd/journal/socket" pid=1127 comm="systemd-detect-" requested_mask="w" denied_mask="w" fsuid=0 ouid=0
+[    9.115812] audit: type=1400 audit(1797562895.575:188): apparmor="DENIED" operation="capable" class="cap" profile="systemd-detect-virt" pid=1127 comm="systemd-detect-" capability=38  capname="perfmon"
+[    9.116036] audit: type=1400 audit(1797562895.575:189): apparmor="DENIED" operation="sendmsg" class="file" profile="systemd-detect-virt" name="/att/systemd-detect-virt/run/systemd/notify" pid=1127 comm="systemd-detect-" requested_mask="w" denied_mask="w" fsuid=0 ouid=0
+[    9.252583] block nvme0n1: No UUID available providing old NGUID
+[    9.313027] loop0: detected capacity change from 0 to 8
+[    9.390681] NET: Registered PF_QIPCRTR protocol family
+[    9.478714] audit: type=1400 audit(1797562895.938:190): apparmor="STATUS" operation="profile_replace" info="same as current profile, skipping" profile="unconfined" name="/usr/lib/snapd/snap-confine" pid=1289 comm="apparmor_parser"
+[    9.828221] audit: type=1400 audit(1797562896.287:191): apparmor="STATUS" operation="profile_load" profile="unconfined" name="docker-default" pid=1439 comm="apparmor_parser"
+[   10.019937] Initializing XFRM netlink socket
+[   10.032367] bridge: filtering via arp/ip/ip6tables is no longer available by default. Update your scripts to load br_netfilter if you need this.
+[   10.130447] systemd-fstab-generator[1734]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   10.375437] systemd-fstab-generator[1834]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   10.581499] Adding 3145724k swap on /swapfile.  Priority:-1 extents:4 across:67854332k SS
+[   49.325378] hv_balloon: Max. dynamic memory size: 16384 MB
+[  109.191641] kvm: kvm [2584]: vcpu0, guest rIP: 0xffffffff86609cbd Unhandled WRMSR(0xc0010007) = 0xffff
+--- emulator crash reports ---
+/tmp/android-runner/emu-crash-37.3.10.db:
+total 28
+drwx------ 6 runner runner 4096 Dec 18 03:03 .
+drwxr--r-- 4 runner runner 4096 Dec 18 03:03 ..
+drwx------ 2 runner runner 4096 Dec 18 03:03 attachments
+drwx------ 2 runner runner 4096 Dec 18 03:03 completed
+drwx------ 2 runner runner 4096 Dec 18 03:03 new
+drwx------ 2 runner runner 4096 Dec 18 03:03 pending
+-rw------- 1 runner runner   40 Dec 18 03:03 settings.dat
