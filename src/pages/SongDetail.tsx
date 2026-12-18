@@ -12,7 +12,7 @@ import { useTitle } from "../hooks/useDocumentTitle";
 import { useLikedSet, useSongStats } from "../hooks/useSocial";
 import { Avatar } from "../components/Avatar";
 import { Comments } from "../components/Comments";
-import { CoverPlate } from "../components/CoverPlate";
+import { SongCoverPlate } from "../components/CoverPlate";
 import { ListeningTape, SignalBars } from "../components/OnAir";
 import { useIsOnAir } from "../lib/onAir";
 import { ConfirmDialog, Modal } from "../components/Dialog";
@@ -264,14 +264,14 @@ export default function SongDetail() {
 function SongPlate({ song }: { song: Song }) {
   const onAir = useIsOnAir(song.id);
   return (
-    <CoverPlate seed={song.id} title={song.title} cut="lg" className={cx("w-40 sm:w-56", onAir && "moving:bold:animate-plate-misregister")}>
+    <SongCoverPlate song={song} title={song.title} cut="lg" className={cx("w-40 sm:w-56", onAir && "moving:bold:animate-plate-misregister")}>
       {onAir && (
         <>
           <ListeningTape className="absolute -left-2 -top-3 z-10" />
           <SignalBars className="absolute bottom-2.5 right-2.5 h-7 rounded-sm bg-ink-950/85 p-1.5 text-flare-text" />
         </>
       )}
-    </CoverPlate>
+    </SongCoverPlate>
   );
 }
 

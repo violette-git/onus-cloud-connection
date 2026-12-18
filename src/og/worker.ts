@@ -9,12 +9,14 @@
  * - Anything unknown, private, missing or failing falls back to the default card, never an error page.
  * - /radio/status, /radio/upload, /radio/audio/<key>, /radio/remove: Late Night Radio (src/radio/routes.ts).
  *   They need the R2 binding RADIO; without it they answer 503 and nothing else changes.
+ * - POST /api/song-cover/<song id>: finds the song's cover on its public Suno page (src/cover/route.ts).
  */
 import { renderCard } from "./card";
 import type { Item, Target } from "./meta";
 import { DEFAULT_IMAGE_PATH, KIND_LABEL, defaultMeta, injectMeta, itemMeta, matchImage, matchPage, restPath, toItem } from "./meta";
 import { deflateWithStream } from "./raster";
 import { handleRadio, isRadioApi, type RadioEnv } from "../radio/routes";
+import { handleCover, isCoverApi } from "../cover/route";
 
 declare const __SUPABASE_URL__: string;
 declare const __SUPABASE_KEY__: string;
@@ -162,6 +164,16 @@ async function image(request: Request, env: Env, ctx: ExecutionContext, t: Targe
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const { pathname } = new URL(request.url);
+    if (isCoverApi(pathname)) {
+      try {
+        return await handleCover(request, env, ctx, { supabaseUrl: __SUPABASE_URL__, supabaseKey: __SUPABASE_KEY__ });
+      } catch {
+        return new Response(JSON.stringify({ cover_url: null, checked: false }), {
+          status: 200,
+          headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+        });
+      }
+    }
     if (isRadioApi(pathname)) {
       try {
         return await handleRadio(request, env, ctx, { supabaseUrl: __SUPABASE_URL__, supabaseKey: __SUPABASE_KEY__ });

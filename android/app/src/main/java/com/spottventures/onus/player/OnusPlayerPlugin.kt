@@ -294,7 +294,7 @@ class OnusPlayerPlugin : Plugin() {
             .setIsPlayable(true)
             .setMediaType(MediaMetadata.MEDIA_TYPE_MUSIC)
             .setExtras(extras)
-        if (art.startsWith("https://")) meta.setArtworkUri(Uri.parse(art))
+        if (art.startsWith("https://")) meta.setArtworkUri(CoverArt.uri(art))
         val uri = Uri.parse(audio)
         return MediaItem.Builder()
             .setMediaId(id)

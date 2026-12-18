@@ -8,7 +8,7 @@ import { NOTIFICATION_SELECT } from "../lib/selects";
 import type { AppNotification } from "../lib/types";
 import { displayName, timeAgo } from "../lib/format";
 import { friendlyError } from "../lib/errors";
-import { CoverPlate } from "../components/CoverPlate";
+import { SongCoverPlate } from "../components/CoverPlate";
 import { Avatar } from "../components/Avatar";
 import { PageHeader } from "../components/Cards";
 import { EmptyState, ErrorState } from "../components/States";
@@ -140,7 +140,7 @@ function Row({ n, titles, onOpen }: { n: AppNotification; titles: Titles | undef
         </p>
         <p className="mt-0.5 font-mono text-xs text-fg-muted">{timeAgo(n.created_at)}</p>
       </div>
-      {songTitle && n.song_id && <CoverPlate seed={n.song_id} title={songTitle} className="h-10 w-10" />}
+      {songTitle && n.song_id && <SongCoverPlate song={{ id: n.song_id }} title={songTitle} className="h-10 w-10" />}
       {unread && (
         <>
           <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-flare" aria-hidden />

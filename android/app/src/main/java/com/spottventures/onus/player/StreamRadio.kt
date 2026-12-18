@@ -17,7 +17,9 @@ data class StreamNow(
     val title: String,
     val handle: String,
     val startsMs: Long,
-    val updatedMs: Long
+    val updatedMs: Long,
+    /** The song's Suno cover, when the stream's /now gives one (else the radio tile). */
+    val coverUrl: String? = null
 )
 
 /**
@@ -52,7 +54,8 @@ object StreamRadio {
                 title = o.optString("title").takeIf { it.isNotEmpty() && it != "null" } ?: "ONUS Radio",
                 handle = o.optString("handle").takeIf { it != "null" } ?: "",
                 startsMs = o.optLong("starts_ms", 0L),
-                updatedMs = o.optLong("updated_ms", 0L)
+                updatedMs = o.optLong("updated_ms", 0L),
+                coverUrl = CoverArt.sunoCover(o.optString("cover_url"))
             )
         } finally {
             conn.disconnect()
@@ -76,7 +79,7 @@ object StreamRadio {
                     .setTitle(n?.title ?: "ONUS Radio")
                     .setArtist(n?.handle?.takeIf { it.isNotEmpty() }?.let { "@$it" } ?: "ONUS Radio")
                     .setStation("ONUS Radio")
-                    .setArtworkUri(BrowseTree.art("tile_radio"))
+                    .setArtworkUri(n?.coverUrl?.let { CoverArt.uri(it) } ?: BrowseTree.art("tile_radio"))
                     .setIsPlayable(true)
                     .setIsBrowsable(false)
                     .setMediaType(MediaMetadata.MEDIA_TYPE_RADIO_STATION)

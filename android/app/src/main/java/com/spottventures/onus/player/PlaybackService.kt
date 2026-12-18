@@ -53,6 +53,7 @@ class PlaybackService : MediaLibraryService() {
     override fun onCreate() {
         super.onCreate()
         BrowseTree.pkg = packageName
+        CoverArt.appContext = applicationContext
         val player = ExoPlayer.Builder(this)
             .setAudioAttributes(
                 AudioAttributes.Builder()

@@ -32,6 +32,8 @@ export interface RadioTrackInfo {
   explicit?: boolean;
   /** The smaller copy for phones and cars, or null. */
   car_audio_key?: string | null;
+  /** The song's cover from its Suno page (song covers migration), or null. */
+  cover_url?: string | null;
 }
 
 export interface RadioItem {

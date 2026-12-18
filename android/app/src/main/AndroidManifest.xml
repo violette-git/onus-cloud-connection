@@ -44,6 +44,13 @@
             android:name="com.google.android.gms.car.application"
             android:resource="@xml/automotive_app_desc" />
 
+        <!-- Song cover art for Android Auto and the lock screen (see CoverArt.kt). -->
+        <provider
+            android:name="com.spottventures.onus.player.CoverArtProvider"
+            android:authorities="${applicationId}.coverart"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

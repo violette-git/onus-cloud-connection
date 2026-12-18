@@ -27,7 +27,7 @@ import { DraftNote, FormError, TextArea, TextField, focusFirstInvalid } from "./
 import { SongPicker } from "./SongPicker";
 import { ErrorState } from "./States";
 import { useToast } from "./Toast";
-import { CoverPlate } from "./CoverPlate";
+import { CoverPlate, SongCoverPlate } from "./CoverPlate";
 import { Avatar } from "./Avatar";
 import { Badge, Button, ButtonLink, cx } from "./ui";
 
@@ -114,7 +114,7 @@ function NodeCard({ songId, sunoUrl, songs }: { songId: string | null; sunoUrl: 
     <div className="flex items-center gap-3">
       {s ? (
         // Same plate as the song's own page: its ONUS id and title.
-        <CoverPlate seed={s.id} title={s.title} className="h-12 w-12" />
+        <SongCoverPlate song={s} title={s.title} className="h-12 w-12" />
       ) : (
         <span className="flex h-12 w-12 shrink-0 items-center justify-center border-[1.5px] border-line text-fg-soft">
           <Music2 className="h-4 w-4" aria-hidden />

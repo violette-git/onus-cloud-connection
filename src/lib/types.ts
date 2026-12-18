@@ -157,6 +157,10 @@ export interface Song {
   description: string | null;
   genres: string[] | null;
   created_at: string;
+  /** Cover image from the song's public Suno page (Suno image host only); null: the generated plate. */
+  cover_url?: string | null;
+  /** When ONUS last looked for the Suno cover (at most once a day). */
+  cover_checked_at?: string | null;
   owner?: ProfileMini | null;
 }
 

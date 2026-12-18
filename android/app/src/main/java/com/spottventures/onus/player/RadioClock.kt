@@ -598,7 +598,7 @@ class RadioClock(private val player: Player) {
                     explicit = t.optBoolean("explicit", false),
                     hostLine = o.optString("line").takeIf { it.isNotEmpty() && it != "null" },
                     songId = t.optString("song_id").takeIf { it.isNotEmpty() && it != "null" },
-                    artUrl = CarLibrary.abs(t.optString("art_path"))
+                    artUrl = CoverArt.sunoCover(t.optString("cover_url")) ?: CarLibrary.abs(t.optString("art_path"))
                 )
             )
         }
@@ -620,7 +620,7 @@ class RadioClock(private val player: Player) {
                     .setTitle(s.title)
                     .setArtist(if (s.handle.isNotEmpty()) "@${s.handle}" else "ONUS Radio")
                     .setStation("ONUS Radio")
-                    .setArtworkUri(s.artUrl?.let { Uri.parse(it) } ?: BrowseTree.art("tile_radio"))
+                    .setArtworkUri(s.artUrl?.let { CoverArt.uri(it) } ?: BrowseTree.art("tile_radio"))
                     .setIsPlayable(true)
                     .setIsBrowsable(false)
                     .setMediaType(MediaMetadata.MEDIA_TYPE_MUSIC)
