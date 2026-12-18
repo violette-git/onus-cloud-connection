@@ -17,6 +17,8 @@ import androidx.media3.session.SessionToken
  *     -n com.spottventures.onus/.player.DebugBrowseReceiver
  * It connects to PlaybackService as a media browser (the way Android Auto does), lists the
  * top level and the New folder, logs them under the tag OnusDebugBrowse, then disconnects.
+ * With --es voice "Road trip" it instead taps "New playlist, say a name" and then voice searches
+ * those words, logging "voice result: ..." (signed out, the service shows the sign-in message).
  */
 class DebugBrowseReceiver : BroadcastReceiver() {
 
@@ -41,6 +43,26 @@ class DebugBrowseReceiver : BroadcastReceiver() {
         future.addListener({
             val b = try { future.get() } catch (e: Exception) {
                 Log.e(TAG, "browse connect failed", e); done(); return@addListener
+            }
+            val voice = intent.getStringExtra("voice")
+            if (voice != null) {
+                // Voice playlist naming stand-in: tap "New playlist, say a name", then say the words.
+                // The tap goes through setMediaItem like the car; the service answers it without touching playback.
+                b.setMediaItem(CarLibrary.action(CarLibrary.ADD_VOICE, "New playlist, say a name"))
+                handler.postDelayed({
+                    val sF = b.search(voice, null)
+                    sF.addListener({
+                        handler.postDelayed({
+                            val rF = b.getSearchResult(voice, 0, 20, null)
+                            rF.addListener({
+                                val items = try { rF.get().value } catch (e: Exception) { null }
+                                Log.i(TAG, "voice result: ${items?.firstOrNull()?.mediaMetadata?.title ?: "none"} (${items?.size ?: -1} rows)")
+                                done()
+                            }, main)
+                        }, 2500)
+                    }, main)
+                }, 2500)
+                return@addListener
             }
             val rootF = b.getLibraryRoot(null)
             rootF.addListener({

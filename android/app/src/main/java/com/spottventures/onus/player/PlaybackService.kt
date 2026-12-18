@@ -315,11 +315,75 @@ class PlaybackService : MediaLibraryService() {
         }
     }
 
+    /**
+     * "New playlist, say a name": the car has no keyboard, so tapping that row opens a short
+     * naming window (60 s) and remembers the song. The next voice query in that window (the
+     * search mic in ONUS, or "Hey Google, play <name> on ONUS") becomes the playlist name instead
+     * of a search. Outside the window voice search works as before. Playback is never touched.
+     */
+    private val naming = NamingWindow()
+
+    private fun armNaming() {
+        val songId = currentSongId
+        val ctx = this
+        work.execute {
+            val msg = when {
+                songId == null -> "Nothing to add right now"
+                !SessionStore.signedIn(ctx) -> "Sign in on your phone to use playlists"
+                else -> {
+                    naming.arm(songId, currentTitle)
+                    "Say the name now: tap search, or say Hey Google, play <name> on ONUS"
+                }
+            }
+            Log.i(TAG, "naming window: $msg")
+            main.post { showInfo(msg) }
+        }
+    }
+
+    /**
+     * If a naming window is open, makes the playlist from this voice query and returns the
+     * message to show. Returns null when no window is open (the query is a normal search).
+     * Runs on the worker thread.
+     */
+    private fun nameFromVoice(rawQuery: String?): String? {
+        val q = rawQuery?.trim().orEmpty()
+        if (q.isEmpty()) return null
+        naming.recentResult(q)?.let { return it } // the same words again (prepare then play): no second playlist
+        val pick = naming.take() ?: return null
+        val name = q.take(100)
+        val msg = if (!SessionStore.signedIn(this)) "Sign in on your phone to use playlists"
+            else if (CarLibrary.playlistCreate(this, name, pick.songId) != null) "Made $name" else "Could not make a playlist"
+        naming.remember(q, msg)
+        Log.i(TAG, "voice playlist name: $msg")
+        main.post {
+            val s = session ?: return@post
+            try {
+                s.notifyChildrenChanged(BrowseTree.PLAYLISTS, 1, null)
+                s.notifyChildrenChanged(CarLibrary.ADD_TO, 1, null)
+            } catch (e: Exception) { Log.w(TAG, "playlist refresh failed: ${e.message}") }
+            showInfo(msg)
+        }
+        return msg
+    }
+
+    /** Non-fatal message: Android Auto and the notification show it briefly. */
+    private fun showInfo(msg: String) {
+        val s = session ?: return
+        try { s.sendError(androidx.media3.session.SessionError(androidx.media3.session.SessionError.INFO_CANCELLED, msg)) } catch (e: Exception) { Log.w(TAG, "could not show message: ${e.message}") }
+    }
+
     /** Add to playlist rows are actions, not songs: handle them and leave the player as it is. */
     private fun handledAddTo(items: List<MediaItem>): Boolean {
         val hit = items.firstOrNull { it.mediaId.startsWith(CarLibrary.ADD_PREFIX) } ?: return false
-        addToPlaylist(hit.mediaId)
+        if (hit.mediaId == CarLibrary.ADD_VOICE) armNaming() else addToPlaylist(hit.mediaId)
         return true
+    }
+
+    /** A voice "play <words> on ONUS" while a naming window is open names the playlist instead. */
+    private fun voiceNameFuture(items: List<MediaItem>): ListenableFuture<Unit>? {
+        val q = items.singleOrNull()?.requestMetadata?.searchQuery ?: return null
+        if (q.isBlank() || !naming.isOpen() && naming.recentResult(q.trim()) == null) return null
+        return work.submit<Unit> { nameFromVoice(q); Unit }
     }
 
     private inner class LibraryCallback(private val ctx: Context, private val radio: RadioClock) : MediaLibrarySession.Callback {
@@ -358,6 +422,10 @@ class PlaybackService : MediaLibraryService() {
             params: LibraryParams?
         ): ListenableFuture<LibraryResult<Void>> {
             work.execute {
+                if (nameFromVoice(query) != null) {
+                    android.os.Handler(android.os.Looper.getMainLooper()).post { session.notifySearchResultChanged(browser, query, 1, params) }
+                    return@execute
+                }
                 val n = withRetry("search:$query") { CarLibrary.songs(ctx, "search", query) }?.size ?: 1
                 android.os.Handler(android.os.Looper.getMainLooper()).post {
                     session.notifySearchResultChanged(browser, query, n, params)
@@ -374,6 +442,9 @@ class PlaybackService : MediaLibraryService() {
             pageSize: Int,
             params: LibraryParams?
         ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> = work.submit<LibraryResult<ImmutableList<MediaItem>>> {
+            naming.recentResult(query.trim())?.let { msg ->
+                return@submit LibraryResult.ofItemList(ImmutableList.of(CarLibrary.infoItem(msg)), params)
+            }
             val list = withRetry("search:$query") { CarLibrary.songs(ctx, "search", query) } ?: listOf(CarLibrary.offlineItem())
             LibraryResult.ofItemList(ImmutableList.copyOf(list), params)
         }
@@ -387,6 +458,7 @@ class PlaybackService : MediaLibraryService() {
             startPositionMs: Long
         ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
             if (handledAddTo(mediaItems)) return Futures.immediateFailedFuture(UnsupportedOperationException("add to playlist handled, player unchanged"))
+            if (voiceNameFuture(mediaItems) != null) return Futures.immediateFailedFuture(UnsupportedOperationException("voice playlist name handled, player unchanged"))
             if (mediaItems.size == 1 && mediaItems[0].mediaId == BrowseTree.RADIO) return radio.load()
             radio.stop()
             return super.onSetMediaItems(mediaSession, controller, mediaItems, startIndex, startPositionMs)
@@ -444,7 +516,10 @@ class PlaybackService : MediaLibraryService() {
                         parentId == CarLibrary.ADD_TO -> if (!signedIn) listOf(CarLibrary.signInItem()) else {
                             CarLibrary.playlists(ctx) // refreshes the titles
                             val name = "Car mix, " + java.text.SimpleDateFormat("MMM d", java.util.Locale.US).format(java.util.Date())
-                            listOf(CarLibrary.action(CarLibrary.ADD_NEW, "New playlist", name)) +
+                            listOf(
+                                CarLibrary.action(CarLibrary.ADD_NEW, "New playlist", name),
+                                CarLibrary.action(CarLibrary.ADD_VOICE, "New playlist, say a name", "Tap, then say the name")
+                            ) +
                                 CarLibrary.playlistTitles.entries.sortedBy { it.value.lowercase() }.map { CarLibrary.action(CarLibrary.ADD_PREFIX + it.key, it.value) }
                         }
                         parentId.startsWith(CarLibrary.PL_PREFIX) -> CarLibrary.songs(ctx, "playlist", parentId.removePrefix(CarLibrary.PL_PREFIX))
@@ -465,6 +540,7 @@ class PlaybackService : MediaLibraryService() {
             mediaItems: MutableList<MediaItem>
         ): ListenableFuture<MutableList<MediaItem>> {
             if (handledAddTo(mediaItems)) return Futures.immediateFailedFuture(UnsupportedOperationException("add to playlist handled, player unchanged"))
+            if (voiceNameFuture(mediaItems) != null) return Futures.immediateFailedFuture(UnsupportedOperationException("voice playlist name handled, player unchanged"))
             val resolved = mediaItems.map { item ->
                 val uri: Uri? = item.requestMetadata.mediaUri
                 when {
@@ -612,4 +688,24 @@ object BrowseTree {
                     .build()
             )
             .build()
+}
+
+/** The 60 second naming window for "New playlist, say a name". Thread safe. */
+class NamingWindow(private val openMs: Long = 60_000, private val dedupeMs: Long = 15_000) {
+    data class Pick(val songId: String, val title: String?)
+
+    private var pick: Pick? = null
+    private var until = 0L
+    private var lastQuery: String? = null
+    private var lastMsg: String? = null
+    private var lastAt = 0L
+
+    @Synchronized fun arm(songId: String, title: String?) { pick = Pick(songId, title); until = System.currentTimeMillis() + openMs }
+    @Synchronized fun isOpen(): Boolean = pick != null && System.currentTimeMillis() < until
+    /** Closes the window and hands back the remembered song, or null if the window is shut. */
+    @Synchronized fun take(): Pick? { val p = if (isOpen()) pick else null; pick = null; until = 0; return p }
+    @Synchronized fun remember(query: String, msg: String) { lastQuery = query.lowercase(); lastMsg = msg; lastAt = System.currentTimeMillis() }
+    /** The message for the same words said again just now (Assistant can send prepare and then play). */
+    @Synchronized fun recentResult(query: String): String? =
+        if (lastQuery == query.lowercase() && System.currentTimeMillis() - lastAt < dedupeMs) lastMsg else null
 }

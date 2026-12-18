@@ -200,6 +200,14 @@ object CarLibrary {
     const val ADD_TO = "addto"
     const val ADD_PREFIX = "addto:"
     const val ADD_NEW = "addto:new"
+    const val ADD_VOICE = "addto:voice"
+
+    /** A row that only shows a message (for example "Made Road trip"). Not playable. */
+    fun infoItem(msg: String): MediaItem = MediaItem.Builder().setMediaId("info")
+        .setMediaMetadata(
+            MediaMetadata.Builder().setTitle(msg)
+                .setIsBrowsable(false).setIsPlayable(false).build()
+        ).build()
 
     fun action(id: String, title: String, subtitle: String? = null): MediaItem = MediaItem.Builder().setMediaId(id)
         .setMediaMetadata(
