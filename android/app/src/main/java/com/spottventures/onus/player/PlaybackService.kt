@@ -139,7 +139,9 @@ class PlaybackService : MediaLibraryService() {
         ): ListenableFuture<LibraryResult<Void>> {
             work.execute {
                 val n = try { CarLibrary.songs(ctx, "search", query).size } catch (e: Exception) { 0 }
-                session.notifySearchResultChanged(browser, query, n, params)
+                android.os.Handler(android.os.Looper.getMainLooper()).post {
+                    session.notifySearchResultChanged(browser, query, n, params)
+                }
             }
             return Futures.immediateFuture(LibraryResult.ofVoid())
         }
