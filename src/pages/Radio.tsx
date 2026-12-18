@@ -20,6 +20,7 @@ import { ExplicitBadge } from "../components/SongFile";
 import { EmptyState, ErrorState, PageLoading } from "../components/States";
 import { Button, ButtonLink, cx } from "../components/ui";
 import { friendlyError } from "../lib/errors";
+import { hasNativePlayer, nativePlayer, type NativePlayerState } from "../native/onusPlayer";
 import {
   HOST_NAME,
   RADIO_REPORTS_TO_HIDE,
@@ -80,6 +81,16 @@ export default function RadioPage() {
   const loadedFor = useRef<number | null>(null);
   const spokenFor = useRef<number | null>(null);
   const [tunedIn, setTunedIn] = useState(false);
+  // Inside the Android app the phone's own player plays the radio (screen off, lock screen, car).
+  const native = useMemo(() => hasNativePlayer(), []);
+  const webOn = tunedIn && !native;
+  const [nativeState, setNativeState] = useState<NativePlayerState | null>(null);
+  useEffect(() => {
+    if (!native) return;
+    let stop: (() => void) | undefined;
+    void nativePlayer.onState(setNativeState).then((fn) => (stop = fn));
+    return () => stop?.();
+  }, [native]);
   const [blocked, setBlocked] = useState(false);
   const [failedId, setFailedId] = useState<number | null>(null);
   const [volume, setVolume] = useState(80);
@@ -131,28 +142,28 @@ export default function RadioPage() {
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
-    if (!tunedIn || !cur || !at?.started || cur.kind !== "song" || failedId === cur.id) {
+    if (!webOn || !cur || !at?.started || cur.kind !== "song" || failedId === cur.id) {
       if (!audio.paused) audio.pause();
       return;
     }
     startSong(cur);
-  }, [tunedIn, cur, at?.started, failedId, startSong]);
+  }, [webOn, cur, at?.started, failedId, startSong]);
 
   // Drift check while a song plays.
   useEffect(() => {
     const audio = audioRef.current;
-    if (!tunedIn || !audio || !cur || cur.kind !== "song" || audio.paused || loadedFor.current !== cur.id) return;
+    if (!webOn || !audio || !cur || cur.kind !== "song" || audio.paused || loadedFor.current !== cur.id) return;
     const expect = offsetSeconds(cur, t);
     if (audio.readyState >= 1 && Math.abs(audio.currentTime - expect) > DRIFT_S && expect < cur.track.duration_ms / 1000 - 1) audio.currentTime = expect;
-  }, [t, tunedIn, cur]);
+  }, [t, webOn, cur]);
 
   // The host speaks each break once, if the listener wants the voice and there is time left to say it.
   useEffect(() => {
-    if (!tunedIn || !voice || !cur || cur.kind !== "host" || !at?.started || !cur.line) return;
+    if (!webOn || !voice || !cur || cur.kind !== "host" || !at?.started || !cur.line) return;
     if (spokenFor.current === cur.id) return;
     spokenFor.current = cur.id;
     if (cur.ends_ms - t > 2500) speakHost(cur.line, volume);
-  }, [tunedIn, voice, cur, at?.started, t, volume]);
+  }, [webOn, voice, cur, at?.started, t, volume]);
 
   // Re-sync at every new item that is a song, when the plan runs short, and when the tab comes back.
   const curId = cur?.id ?? null;
@@ -188,6 +199,13 @@ export default function RadioPage() {
   );
 
   const tuneIn = () => {
+    if (native) {
+      setBlocked(false);
+      void nativePlayer.startRadio().catch(() => setBlocked(true));
+      setTunedIn(true);
+      resync();
+      return;
+    }
     setBlocked(false);
     setFailedId(null);
     unlockSpeech();
@@ -219,6 +237,7 @@ export default function RadioPage() {
   };
   const pause = () => {
     setTunedIn(false);
+    if (native) void nativePlayer.stopRadio();
     audioRef.current?.pause();
     loadedFor.current = null;
     hushHost();
@@ -366,6 +385,13 @@ export default function RadioPage() {
               {failedId !== null && failedId === cur.id && (
                 <p role="status" className="mt-3 text-sm text-warn">
                   This song did not load. The station moves on at the next song.
+                </p>
+              )}
+              {native && tunedIn && nativeState?.radio && nativeState.title && (
+                <p className="mt-3 text-sm text-fg-muted">
+                  {nativeState.playing ? "Playing on your phone: " : "Up next on your phone: "}
+                  {nativeState.title}
+                  {nativeState.artist ? ` by ${nativeState.artist}` : ""}
                 </p>
               )}
               {!tunedIn && !blocked && <p className="mt-3 text-sm text-fg-muted">Tune in to hear the station live. Pausing and tuning in again jumps back to the live moment.</p>}

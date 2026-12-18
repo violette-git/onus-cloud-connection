@@ -16,6 +16,11 @@ export interface NativePlayerState {
   duration: number;
   currentId: string | null;
   index: number;
+  /** Song title and artist the phone's player shows (Android app only). */
+  title?: string | null;
+  artist?: string | null;
+  /** True while the phone plays ONUS Radio on the shared clock. */
+  radio?: boolean;
 }
 
 interface OnusPlayerPlugin {
@@ -25,6 +30,8 @@ interface OnusPlayerPlugin {
   next(): Promise<void>;
   previous(): Promise<void>;
   stop(): Promise<void>;
+  startRadio(): Promise<void>;
+  stopRadio(): Promise<void>;
   getState(): Promise<NativePlayerState>;
   addListener(event: 'state', fn: (state: NativePlayerState) => void): Promise<PluginListenerHandle>;
 }
@@ -44,6 +51,9 @@ export const nativePlayer = {
   next: () => (hasNativePlayer() ? OnusPlayer.next() : skip()),
   previous: () => (hasNativePlayer() ? OnusPlayer.previous() : skip()),
   stop: () => (hasNativePlayer() ? OnusPlayer.stop() : skip()),
+  /** Tunes in to ONUS Radio in the phone's player, in step with everyone listening. */
+  startRadio: () => (hasNativePlayer() ? OnusPlayer.startRadio() : skip()),
+  stopRadio: () => (hasNativePlayer() ? OnusPlayer.stopRadio() : skip()),
   getState: async (): Promise<NativePlayerState | null> => (hasNativePlayer() ? OnusPlayer.getState() : null),
   /** Calls fn with playing, position and current song id. Returns a function that stops listening. */
   onState: async (fn: (state: NativePlayerState) => void): Promise<() => void> => {

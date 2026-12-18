@@ -127,6 +127,36 @@ class OnusPlayerPlugin : Plugin() {
         }
     }
 
+    /** Tunes in to ONUS Radio on the shared clock (the service fetches the schedule). */
+    @PluginMethod
+    fun startRadio(call: PluginCall) {
+        if (Build.VERSION.SDK_INT >= 33 && getPermissionState("notifications") != PermissionState.GRANTED) {
+            requestPermissionForAlias("notifications", call, "afterRadioAsk")
+            return
+        }
+        tuneIn(call)
+    }
+
+    @PermissionCallback
+    private fun afterRadioAsk(call: PluginCall) {
+        tuneIn(call)
+    }
+
+    private fun tuneIn(call: PluginCall) {
+        withController { c ->
+            c.setMediaItem(MediaItem.Builder().setMediaId(BrowseTree.RADIO).build())
+            c.prepare()
+            c.play()
+            call.resolve()
+        }
+    }
+
+    @PluginMethod
+    fun stopRadio(call: PluginCall) = control(call) {
+        it.stop()
+        it.clearMediaItems()
+    }
+
     @PluginMethod
     fun pause(call: PluginCall) = control(call) { it.pause() }
 
@@ -162,6 +192,9 @@ class OnusPlayerPlugin : Plugin() {
         s.put("duration", if (c.duration > 0) c.duration else 0L)
         s.put("currentId", c.currentMediaItem?.mediaId)
         s.put("index", c.currentMediaItemIndex)
+        s.put("title", c.mediaMetadata.title?.toString())
+        s.put("artist", c.mediaMetadata.artist?.toString())
+        s.put("radio", c.currentMediaItem?.mediaId?.startsWith("radio:") == true)
         return s
     }
 

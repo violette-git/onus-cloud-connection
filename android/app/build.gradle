@@ -7,14 +7,31 @@ def junitVersion = rootProject.ext.junitVersion
 def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
+// The radio reads the station clock from Supabase. Only the public (publishable) key is used,
+// read at build time from the web app's .env.production.
+def onusEnv = [:]
+def onusEnvFile = rootProject.file('../.env.production')
+if (onusEnvFile.exists()) {
+    onusEnvFile.eachLine { line ->
+        def m = line =~ /^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/
+        if (m.matches()) onusEnv[m.group(1)] = m.group(2).replaceAll(/^["']|["']$/, '')
+    }
+}
+
 android {
     namespace = "com.spottventures.onus"
+    buildFeatures {
+        buildConfig = true
+    }
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
         applicationId "com.spottventures.onus"
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode 1
         versionName "1.0"
+        buildConfigField "String", "SUPABASE_URL", "\"${onusEnv.get('VITE_SUPABASE_URL', '')}\""
+        buildConfigField "String", "SUPABASE_PUBLISHABLE_KEY", "\"${onusEnv.get('VITE_SUPABASE_PUBLISHABLE_KEY', '')}\""
+        buildConfigField "String", "RADIO_AUDIO_BASE", "\"https://onus-2rv.pages.dev/radio/audio/\""
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

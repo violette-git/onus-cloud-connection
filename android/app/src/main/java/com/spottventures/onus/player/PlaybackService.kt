@@ -27,6 +27,7 @@ import com.spottventures.onus.MainActivity
 class PlaybackService : MediaLibraryService() {
 
     private var session: MediaLibrarySession? = null
+    private var radio: RadioClock? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -49,7 +50,9 @@ class PlaybackService : MediaLibraryService() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
 
-        session = MediaLibrarySession.Builder(this, player, LibraryCallback())
+        val clock = RadioClock(player)
+        radio = clock
+        session = MediaLibrarySession.Builder(this, player, LibraryCallback(clock))
             .setSessionActivity(openApp)
             .build()
     }
@@ -64,6 +67,8 @@ class PlaybackService : MediaLibraryService() {
     }
 
     override fun onDestroy() {
+        radio?.release()
+        radio = null
         session?.run {
             player.release()
             release()
@@ -72,7 +77,20 @@ class PlaybackService : MediaLibraryService() {
         super.onDestroy()
     }
 
-    private class LibraryCallback : MediaLibrarySession.Callback {
+    private class LibraryCallback(private val radio: RadioClock) : MediaLibrarySession.Callback {
+
+        /** Picking "Radio" (from the app, the car or the debug hook) tunes in to the shared clock. */
+        override fun onSetMediaItems(
+            mediaSession: MediaSession,
+            controller: MediaSession.ControllerInfo,
+            mediaItems: MutableList<MediaItem>,
+            startIndex: Int,
+            startPositionMs: Long
+        ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
+            if (mediaItems.size == 1 && mediaItems[0].mediaId == BrowseTree.RADIO) return radio.load()
+            radio.stop()
+            return super.onSetMediaItems(mediaSession, controller, mediaItems, startIndex, startPositionMs)
+        }
 
         override fun onGetLibraryRoot(
             session: MediaLibrarySession,
@@ -132,7 +150,7 @@ object BrowseTree {
 
     private val top: List<MediaItem> by lazy {
         listOf(
-            folder(RADIO, "Radio"),
+            station(RADIO, "Radio"),
             folder(LIKED, "Liked"),
             folder(PLAYLISTS, "Playlists")
         )
@@ -142,6 +160,21 @@ object BrowseTree {
         if (parentId == ROOT) ImmutableList.copyOf(top) else ImmutableList.of()
 
     fun find(id: String): MediaItem? = if (id == ROOT) root() else top.firstOrNull { it.mediaId == id }
+
+    /** The radio is one playable item: selecting it starts the station where everyone else is. */
+    private fun station(id: String, title: String): MediaItem =
+        MediaItem.Builder()
+            .setMediaId(id)
+            .setMediaMetadata(
+                MediaMetadata.Builder()
+                    .setTitle(title)
+                    .setSubtitle("Live, in step with everyone listening")
+                    .setIsBrowsable(false)
+                    .setIsPlayable(true)
+                    .setMediaType(MediaMetadata.MEDIA_TYPE_RADIO_STATION)
+                    .build()
+            )
+            .build()
 
     private fun folder(id: String, title: String): MediaItem =
         MediaItem.Builder()

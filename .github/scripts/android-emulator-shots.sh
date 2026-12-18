@@ -222,6 +222,38 @@ timeout 15 adb shell dumpsys notification --noredact 2>/dev/null | grep -iE "pkg
 if grep -q "pkg=$PKG" "$OUT/notification.txt"; then note "ONUS notification present"; else note "no ONUS notification found in dumpsys"; fi
 timeout 15 adb shell cmd statusbar collapse >/dev/null 2>&1 || true
 
+# Radio on the shared clock: start it through the debug hook, check PLAYING and that the
+# notification shows the song the radio clock picked.
+if device_ok; then
+  timeout 15 adb logcat -c >/dev/null 2>&1 || true
+  timeout 20 adb shell am broadcast -a com.spottventures.onus.DEBUG_RADIO \
+    -n "$PKG/.player.DebugPlayReceiver" >> "$OUT/run-notes.txt" 2>&1 || fail "debug radio broadcast failed"
+  sleep 12
+  RPLAY=0
+  for _ in 1 2 3 4; do
+    device_ok || break
+    timeout 20 adb shell dumpsys media_session > "$OUT/radio-media-session.txt" 2>&1 || true
+    if grep -qE "state=PlaybackState \{state=(3|PLAYING\(3\))" "$OUT/radio-media-session.txt"; then RPLAY=1; break; fi
+    sleep 4
+  done
+  timeout 15 adb logcat -d -s OnusRadio:V OnusDebugPlay:V > "$OUT/radio-log.txt" 2>&1 || true
+  RTITLE=$(grep -oE "radio start: .* at [0-9]+ ms" "$OUT/radio-log.txt" | tail -1 | sed -E "s/radio start: (.*) at ([0-9]+) ms/\1/")
+  RPOS=$(grep -oE "radio start: .* at [0-9]+ ms, offset -?[0-9]+ ms" "$OUT/radio-log.txt" | tail -1 | sed -E "s/.* at //")
+  timeout 15 adb shell dumpsys notification --noredact 2>/dev/null | grep -iE "android.title" > "$OUT/radio-notification.txt" || true
+  note "radio clock picked: ${RTITLE:-none} (start ${RPOS:-?})"
+  if [ "$RPLAY" = 1 ]; then note "radio playback: PLAYING"; else fail "radio playback not PLAYING"; fi
+  if [ -n "$RTITLE" ] && grep -qF "$RTITLE" "$OUT/radio-notification.txt"; then
+    note "radio notification title matches the current song"
+  else
+    fail "radio notification title does not match (log: ${RTITLE:-none})"
+  fi
+  timeout 15 adb shell cmd statusbar expand-notifications >/dev/null 2>&1 || true
+  timeout 10 adb shell input swipe 540 5 540 1500 300 >/dev/null 2>&1 || true
+  sleep 3
+  shot 06-radio-notification
+  timeout 15 adb shell cmd statusbar collapse >/dev/null 2>&1 || true
+fi
+
 # Offline page: turn the network off and relaunch.
 device_ok || finish
 timeout 15 adb shell svc wifi disable || true
