@@ -1,0 +1,34 @@
+Performing Streamed Install
+Success
+Starting: Intent { cmp=com.spottventures.onus/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.spottventures.onus/.MainActivity
+TotalTime: 8089
+WaitTime: 8090
+Complete
+open /radio
+Starting: Intent { act=android.intent.action.VIEW dat=onus://open/... pkg=com.spottventures.onus }
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+song page: 2d6f1855-584f-4edd-9b0c-ef284c01e70a
+open /songs/2d6f1855-584f-4edd-9b0c-ef284c01e70a
+Starting: Intent { act=android.intent.action.VIEW dat=onus://open/... pkg=com.spottventures.onus }
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+radio file check: HTTP 206
+using an ONUS radio file from onus-2rv.pages.dev
+Broadcasting: Intent { act=com.spottventures.onus.DEBUG_PLAY flg=0x400000 pkg=test cmp=com.spottventures.onus/.player.DebugPlayReceiver (has extras) }
+Broadcast completed: result=0
+playback state: PLAYING (state=3) (state=PlaybackState {state=PLAYING(3), position=6153 state=PlaybackState {state=ERROR(7), position=0 state=PlaybackState {state=ERROR(7), position=0 )
+ONUS notification present
+Broadcasting: Intent { act=com.spottventures.onus.DEBUG_RADIO flg=0x400000 cmp=com.spottventures.onus/.player.DebugPlayReceiver }
+Broadcast completed: result=0
+radio clock picked: soon. (start 104496 ms, offset 224 ms)
+radio playback: PLAYING
+radio notification title matches the current song
+Starting: Intent { cmp=com.spottventures.onus/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.spottventures.onus/.MainActivity
+TotalTime: 4530
+WaitTime: 4544
+Complete
