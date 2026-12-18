@@ -193,14 +193,14 @@ if device_ok; then
   for _ in 1 2 3 4; do
     device_ok || break
     timeout 20 adb shell dumpsys media_session > "$OUT/media-session.txt" 2>&1 || true
-    if grep -q "state=PlaybackState {state=3" "$OUT/media-session.txt"; then PLAYING=1; break; fi
+    if grep -qE "state=PlaybackState \{state=(3|PLAYING\(3\))" "$OUT/media-session.txt"; then PLAYING=1; break; fi
     # Some emulators report buffering (2) while sound still runs: accept a moving position too.
-    POS=$(grep -o "state=PlaybackState {state=[0-9]*, position=[0-9]*" "$OUT/media-session.txt" | head -1 | sed 's/.*position=//')
+    POS=$(grep -oE "state=PlaybackState \{state=[A-Z_]*\(?[0-9]+\)?, position=[0-9]+" "$OUT/media-session.txt" | head -1 | sed "s/.*position=//")
     if [ -n "$POS" ] && [ -n "$LASTPOS" ] && [ "$POS" -gt "$LASTPOS" ]; then PLAYING=2; break; fi
     LASTPOS="$POS"
     sleep 4
   done
-  STATE=$(grep -o "state=PlaybackState {state=[0-9]*, position=[0-9]*" "$OUT/media-session.txt" 2>/dev/null | head -3 | tr '\n' ' ')
+  STATE=$(grep -oE "state=PlaybackState \{state=[A-Z_]*\(?[0-9]+\)?, position=[0-9]+" "$OUT/media-session.txt" 2>/dev/null | head -3 | tr '\n' ' ')
   case "$PLAYING" in
     1) note "playback state: PLAYING (state=3) ($STATE)" ;;
     2) note "playback position is moving, treating as playing ($STATE)" ;;
@@ -211,6 +211,11 @@ else
 fi
 device_ok || finish
 timeout 15 adb shell cmd statusbar expand-notifications >/dev/null 2>&1 || true
+sleep 2
+# Run 9: the command alone left the shade closed, so also pull it down with two swipes.
+timeout 10 adb shell input swipe 540 5 540 1500 300 >/dev/null 2>&1 || true
+sleep 1
+timeout 10 adb shell input swipe 540 5 540 1500 300 >/dev/null 2>&1 || true
 sleep 3
 shot 05-notification
 timeout 15 adb shell dumpsys notification --noredact 2>/dev/null | grep -iE "pkg=$PKG|android.title|MediaStyle|category=transport" | head -30 > "$OUT/notification.txt" || true
