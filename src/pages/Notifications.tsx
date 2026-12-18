@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useCallback } from "react";
 import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bell, CheckCheck } from "lucide-react";
@@ -113,7 +113,7 @@ function isToday(iso: string): boolean {
   return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
 }
 
-function Row({ n, titles }: { n: AppNotification; titles: Titles | undefined }) {
+function Row({ n, titles, onOpen }: { n: AppNotification; titles: Titles | undefined; onOpen: (n: AppNotification) => void }) {
   const { text, target, to } = describe(n, titles);
   const unread = !n.read_at;
   // The song's plate, only for a song ONUS could read the title of (the same plate as its page).
@@ -121,6 +121,7 @@ function Row({ n, titles }: { n: AppNotification; titles: Titles | undefined }) 
   return (
     <Link
       to={to}
+      onClick={() => onOpen(n)}
       className={cx(
         "relative flex items-start gap-3 rounded-card border px-4 py-3.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring",
         unread ? "border-line bg-ink-800 hover:border-fg-muted" : "border-ink-600 bg-ink-900 hover:border-line hover:bg-ink-850",
@@ -154,7 +155,6 @@ export default function NotificationsPage() {
   const { user } = useAuth();
   const qc = useQueryClient();
   const toast = useToast();
-  const marked = useRef(false);
   const key = ["notifications", user?.id];
 
   const q = useQuery({
@@ -168,25 +168,53 @@ export default function NotificationsPage() {
     },
   });
 
-  // Opening the page marks the visible unread ones as read; they stay highlighted until next visit.
-  useEffect(() => {
-    if (marked.current || !q.data) return;
-    const unread = q.data.list.filter((n) => !n.read_at).map((n) => n.id);
-    marked.current = true;
-    if (!unread.length) return;
-    void supabase.rpc("mark_notifications_read", { p_ids: unread }).then(({ error }) => {
-      if (!error) void qc.invalidateQueries({ queryKey: ["notif-count"] });
-    });
-  }, [q.data, qc]);
+  type PageData = { list: AppNotification[]; titles: Titles };
+
+  /** Mark rows read on screen and in every unread counter right away; the server call follows. */
+  const markLocally = useCallback(
+    (ids: string[] | null) => {
+      const now = new Date().toISOString();
+      let cleared = 0;
+      qc.setQueryData<PageData>(key, (old) =>
+        old
+          ? {
+              ...old,
+              list: old.list.map((n) => {
+                if (n.read_at || (ids && !ids.includes(n.id))) return n;
+                cleared += 1;
+                return { ...n, read_at: now };
+              }),
+            }
+          : old,
+      );
+      // The bell, the drawer and the menu dot all read this count.
+      qc.setQueriesData<number>({ queryKey: ["notif-count"] }, (c) => (typeof c === "number" ? (ids ? Math.max(0, c - cleared) : 0) : c));
+    },
+    [qc, user?.id],
+  );
+
+  // Tapping a notification marks that one read, then the link opens its page.
+  const openOne = useCallback(
+    (n: AppNotification) => {
+      if (n.read_at) return;
+      markLocally([n.id]);
+      void supabase.rpc("mark_notifications_read", { p_ids: [n.id] }).then(({ error }) => {
+        // On failure the next refetch shows the true state again.
+        void qc.invalidateQueries({ queryKey: ["notif-count"] });
+        if (error) void qc.invalidateQueries({ queryKey: ["notifications"] });
+      });
+    },
+    [markLocally, qc],
+  );
 
   const markAll = async () => {
+    const before = qc.getQueryData<PageData>(key);
+    markLocally(null);
     const { error } = await supabase.rpc("mark_notifications_read", { p_ids: null });
     if (error) {
+      if (before) qc.setQueryData(key, before);
       toast.error(friendlyError(error));
-      return;
     }
-    const now = new Date().toISOString();
-    qc.setQueryData<{ list: AppNotification[]; titles: Titles }>(key, (old) => (old ? { ...old, list: old.list.map((n) => ({ ...n, read_at: n.read_at ?? now })) } : old));
     await qc.invalidateQueries({ queryKey: ["notif-count"] });
   };
 
@@ -244,7 +272,7 @@ export default function NotificationsPage() {
                     <ul className="space-y-2">
                       {g.items.map((n) => (
                         <li key={n.id}>
-                          <Row n={n} titles={q.data?.titles} />
+                          <Row n={n} titles={q.data?.titles} onOpen={openOne} />
                         </li>
                       ))}
                     </ul>
