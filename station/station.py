@@ -86,7 +86,9 @@ def audio_path(track):
     if not os.path.exists(local):
         tmp = local + ".part"
         log("downloading", key)
-        urllib.request.urlretrieve(AUDIO_BASE_URL + key, tmp)
+        # same rule as the app (src/lib/features/radio.ts): drop the "radio/" prefix
+        name = key[len("radio/"):] if key.startswith("radio/") else key
+        urllib.request.urlretrieve(AUDIO_BASE_URL + name, tmp)
         os.replace(tmp, local)
     return local
 
