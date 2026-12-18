@@ -5,6 +5,7 @@ import { useAuth } from "../auth/AuthProvider";
 import { supabase } from "../lib/supabase";
 import { LIMITS } from "../lib/constants";
 import { friendlyError } from "../lib/errors";
+import { safeNext } from "../lib/safeNext";
 import type { Profile } from "../lib/types";
 import { LogoLockup } from "../components/Logo";
 import { FormError, PasswordField, TextField, focusFirstInvalid } from "../components/Field";
@@ -20,12 +21,6 @@ const TAB_TITLES: Record<Mode, string> = {
   link: "Sign in with a link",
   forgot: "Reset your password",
 };
-
-function safeNext(value: string | null): string {
-  // Only allow same-site paths.
-  if (!value || !value.startsWith("/") || value.startsWith("//")) return "/";
-  return value;
-}
 
 export default function AuthPage() {
   const [params, setParams] = useSearchParams();
