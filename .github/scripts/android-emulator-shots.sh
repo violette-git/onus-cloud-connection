@@ -13,6 +13,7 @@ shot() {
 }
 
 open_path() {
+  echo "open $1" >> "$OUT/run-notes.txt"
   adb shell am start -W -a android.intent.action.VIEW -d "onus://open$1" "$PKG" >/dev/null
 }
 
@@ -39,10 +40,10 @@ if [ -n "$URL" ] && [ -n "$KEY" ]; then
   SONG=$(curl -s "$URL/rest/v1/songs?select=id&order=created_at.desc&limit=1" -H "apikey: $KEY" -H "Authorization: Bearer $KEY" | sed -n 's/.*"id":"\([^"]*\)".*/\1/p')
 fi
 if [ -n "$SONG" ]; then
-  echo "song page: $SONG"
+  echo "song page: $SONG" | tee -a "$OUT/run-notes.txt"
   open_path "/songs/$SONG"
 else
-  echo "no song id found, showing explore"
+  echo "no song id found, showing explore" | tee -a "$OUT/run-notes.txt"
   open_path /explore
 fi
 sleep 18
