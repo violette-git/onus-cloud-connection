@@ -386,6 +386,104 @@ class PlaybackService : MediaLibraryService() {
         return work.submit<Unit> { nameFromVoice(q); Unit }
     }
 
+    /** What a "play <words> on ONUS" query resolved to. items null means the radio. */
+    private class SearchPick(val items: List<MediaItem>?, val info: String?, val chose: String)
+
+    private val radioWords = setOf("", "radio", "onus radio", "the radio", "onus", "the onus radio", "late night radio")
+    private val likedWords = setOf("liked", "likes", "my likes", "liked songs", "my liked songs", "my liked", "songs i liked", "my favorites", "favorites")
+
+    /** Lowercase, drop "play", "on onus", "playlist" wrappers and end punctuation. */
+    private fun cleanQuery(raw: String): String {
+        var q = raw.trim().lowercase(java.util.Locale.US).trimEnd('.', '!', '?', ',').trim()
+        q = q.removePrefix("play ").trim()
+        for (tail in listOf(" on onus radio", " on onus", " from onus", " in onus")) if (q.endsWith(tail)) q = q.removeSuffix(tail).trim()
+        return q
+    }
+
+    /** Closest playlist title (case-insensitive): exact, then contains, then near spelling. */
+    private fun closestPlaylist(q: String, titles: Map<String, String>): String? {
+        if (q.isEmpty() || titles.isEmpty()) return null
+        val norm = titles.mapValues { it.value.lowercase(java.util.Locale.US).trim() }
+        norm.entries.firstOrNull { it.value == q }?.let { return it.key }
+        norm.entries.filter { q.length >= 3 && (it.value.contains(q) || q.contains(it.value)) }
+            .minByOrNull { kotlin.math.abs(it.value.length - q.length) }?.let { return it.key }
+        val best = norm.entries.map { it.key to similarity(q, it.value) }.maxByOrNull { it.second } ?: return null
+        return if (best.second >= 0.75) best.first else null
+    }
+
+    private fun similarity(a: String, b: String): Double {
+        val m = a.length; val n = b.length
+        if (m == 0 || n == 0) return 0.0
+        var prev = IntArray(n + 1) { it }
+        for (i in 1..m) {
+            val cur = IntArray(n + 1); cur[0] = i
+            for (j in 1..n) cur[j] = minOf(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + if (a[i - 1] == b[j - 1]) 0 else 1)
+            prev = cur
+        }
+        return 1.0 - prev[n].toDouble() / maxOf(m, n)
+    }
+
+    /**
+     * Play from search (Hey Google, play <words> on ONUS). Runs on the worker thread.
+     * Radio words or nothing: the radio. Liked words: Liked songs. A playlist name: that playlist.
+     * Anything else: search results as a queue, best match first. No match: the radio with a note.
+     */
+    private fun resolveSearch(raw: String): SearchPick {
+        val shown = raw.trim().removeSuffix(" on ONUS").removeSuffix(" on onus").trim().take(60)
+        val q = cleanQuery(raw)
+        val signedIn = SessionStore.signedIn(this)
+        val signIn = "Sign in on your phone to use your likes and playlists. Here's the radio"
+        if (q in radioWords) return SearchPick(null, null, "radio")
+        if (q in likedWords) {
+            if (!signedIn) return SearchPick(null, signIn, "radio (signed out, asked for liked)")
+            val liked = try { CarLibrary.songs(this, "liked", null) } catch (e: Exception) { null }
+            return when {
+                liked == null -> SearchPick(null, "No connection for your likes. Here's the radio", "radio (liked failed)")
+                liked.isEmpty() -> SearchPick(null, "No liked songs yet. Here's the radio", "radio (no liked songs)")
+                else -> SearchPick(liked, null, "liked songs (${liked.size})")
+            }
+        }
+        val plWord = q.startsWith("playlist ") || q.endsWith(" playlist") || q.startsWith("my playlist ")
+        val plQuery = q.removePrefix("my playlist ").removePrefix("playlist ").removeSuffix(" playlist").removePrefix("my ").trim()
+        if (signedIn) {
+            try { CarLibrary.playlists(this) } catch (e: Exception) { Log.w(TAG, "play from search: playlists failed: ${e.message}") }
+            val id = closestPlaylist(plQuery, CarLibrary.playlistTitles) ?: if (plQuery != q) null else closestPlaylist(q, CarLibrary.playlistTitles)
+            if (id != null) {
+                val title = CarLibrary.playlistTitles[id] ?: "playlist"
+                val songs = try { CarLibrary.songs(this, "playlist", id) } catch (e: Exception) { null }
+                if (!songs.isNullOrEmpty()) return SearchPick(songs, null, "playlist $title (${songs.size})")
+                return SearchPick(null, "$title has nothing to play yet. Here's the radio", "radio (playlist $title empty)")
+            }
+        } else if (plWord) {
+            return SearchPick(null, signIn, "radio (signed out, asked for a playlist)")
+        }
+        val found = try { CarLibrary.songs(this, "search", q) } catch (e: Exception) { null }
+        if (found.isNullOrEmpty()) return SearchPick(null, "Couldn't find $shown, here's the radio", "radio (no match for '$q')")
+        return SearchPick(found, null, "search '$q' (${found.size} results, first: ${found[0].mediaMetadata.title})")
+    }
+
+    /** The single item a play-from-search request carries: empty mediaId and a searchQuery. */
+    private fun searchQueryOf(items: List<MediaItem>): String? {
+        val item = items.singleOrNull() ?: return null
+        if (item.mediaId.isNotEmpty() && item.mediaId != MediaItem.DEFAULT_MEDIA_ID) return null
+        return item.requestMetadata.searchQuery?.toString() ?: ""
+    }
+
+    private fun playFromSearch(raw: String): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
+        val r = radio ?: return Futures.immediateFailedFuture(IllegalStateException("no radio"))
+        val picked = work.submit<SearchPick> { resolveSearch(raw) }
+        return Futures.transformAsync<SearchPick, MediaSession.MediaItemsWithStartPosition>(picked, { p ->
+            Log.i(TAG, "play from search: '${raw.trim()}' -> ${p!!.chose}")
+            p.info?.let { showInfo(it) }
+            val items = p.items
+            if (items == null) r.load()
+            else {
+                r.stop()
+                Futures.immediateFuture(MediaSession.MediaItemsWithStartPosition(items, 0, 0L))
+            }
+        }, java.util.concurrent.Executor { main.post(it) })
+    }
+
     private inner class LibraryCallback(private val ctx: Context, private val radio: RadioClock) : MediaLibrarySession.Callback {
 
         override fun onConnect(session: MediaSession, controller: MediaSession.ControllerInfo): MediaSession.ConnectionResult {
@@ -460,6 +558,7 @@ class PlaybackService : MediaLibraryService() {
             if (handledAddTo(mediaItems)) return Futures.immediateFailedFuture(UnsupportedOperationException("add to playlist handled, player unchanged"))
             if (voiceNameFuture(mediaItems) != null) return Futures.immediateFailedFuture(UnsupportedOperationException("voice playlist name handled, player unchanged"))
             if (mediaItems.size == 1 && mediaItems[0].mediaId == BrowseTree.RADIO) return radio.load()
+            searchQueryOf(mediaItems)?.let { return playFromSearch(it) }
             radio.stop()
             return super.onSetMediaItems(mediaSession, controller, mediaItems, startIndex, startPositionMs)
         }
@@ -541,6 +640,14 @@ class PlaybackService : MediaLibraryService() {
         ): ListenableFuture<MutableList<MediaItem>> {
             if (handledAddTo(mediaItems)) return Futures.immediateFailedFuture(UnsupportedOperationException("add to playlist handled, player unchanged"))
             if (voiceNameFuture(mediaItems) != null) return Futures.immediateFailedFuture(UnsupportedOperationException("voice playlist name handled, player unchanged"))
+            searchQueryOf(mediaItems)?.let { q ->
+                // Adding (not replacing) from a search: queue the songs it finds; radio words add nothing.
+                return Futures.transform<SearchPick, MutableList<MediaItem>>(work.submit<SearchPick> { resolveSearch(q) }, { p ->
+                    Log.i(TAG, "add from search: '${q.trim()}' -> ${p!!.chose}")
+                    p.info?.let { msg -> main.post { showInfo(msg) } }
+                    (p.items ?: emptyList()).toMutableList()
+                }, MoreExecutors.directExecutor())
+            }
             val resolved = mediaItems.map { item ->
                 val uri: Uri? = item.requestMetadata.mediaUri
                 when {

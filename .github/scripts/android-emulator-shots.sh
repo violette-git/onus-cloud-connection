@@ -354,6 +354,28 @@ if device_ok; then
   note "${VRES:-voice result: none}"
   if grep -q "FATAL EXCEPTION" "$OUT/voice-log.txt"; then note "voice check: FAIL (crash)"
   else case "$VWIN" in *"Sign in on your phone"*|*"Nothing to add"*|*"Say the name"*) note "voice check: pass" ;; *) note "voice check: FAIL (not failing the job)" ;; esac; fi
+  # Play from search stand-in ("Hey Google, play <words> on ONUS"), signed out.
+  for PQ in "radio" "night" "liked songs"; do
+    device_ok || break
+    timeout 15 adb logcat -c >/dev/null 2>&1 || true
+    timeout 20 adb shell am broadcast -a com.spottventures.onus.DEBUG_BROWSE \
+      -n "$PKG/.player.DebugBrowseReceiver" --es play "'$PQ'" >> "$OUT/run-notes.txt" 2>&1 || note "debug play broadcast failed ($PQ)"
+    sleep 12
+    timeout 15 adb logcat -d -s OnusDebugBrowse:V OnusPlayer:V OnusRadio:V AndroidRuntime:E > "$OUT/play-log-${PQ// /-}.txt" 2>&1 || true
+    PCH=$(grep -oE "play from search: .*" "$OUT/play-log-${PQ// /-}.txt" | tail -1)
+    PRS=$(grep -oE "play result: .*" "$OUT/play-log-${PQ// /-}.txt" | tail -1)
+    note "${PCH:-play from search: none ($PQ)}"
+    note "${PRS:-play result: none ($PQ)}"
+    if grep -q "FATAL EXCEPTION" "$OUT/play-log-${PQ// /-}.txt"; then note "play check ($PQ): FAIL (crash)"
+    else
+      case "$PQ|$PCH" in
+        "radio|"*"-> radio") note "play check (radio): pass" ;;
+        "night|"*"-> search"*|"night|"*"-> radio (no match"*) note "play check (night): pass" ;;
+        "liked songs|"*"radio (signed out, asked for liked)"*) note "play check (liked, signed out): pass" ;;
+        *) note "play check ($PQ): FAIL (not failing the job)" ;;
+      esac
+    fi
+  done
 fi
 
 # Offline page: turn the network off and relaunch.

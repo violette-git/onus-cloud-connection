@@ -19,6 +19,9 @@ import androidx.media3.session.SessionToken
  * top level and the New folder, logs them under the tag OnusDebugBrowse, then disconnects.
  * With --es voice "Road trip" it instead taps "New playlist, say a name" and then voice searches
  * those words, logging "voice result: ..." (signed out, the service shows the sign-in message).
+ * With --es play "<words>" it sends a play-from-search request (what "Hey Google, play <words>
+ * on ONUS" sends), plays it, and logs "play result: ..." after 7 s; the service logs its choice
+ * as "play from search: ...".
  */
 class DebugBrowseReceiver : BroadcastReceiver() {
 
@@ -33,7 +36,7 @@ class DebugBrowseReceiver : BroadcastReceiver() {
             pending.finish()
         }
         val handler = Handler(Looper.getMainLooper())
-        handler.postDelayed(timeout, 9000)
+        handler.postDelayed(timeout, if (intent.hasExtra("play")) 15000L else 9000L)
         fun done() {
             handler.removeCallbacks(timeout)
             MediaBrowser.releaseFuture(future)
@@ -43,6 +46,21 @@ class DebugBrowseReceiver : BroadcastReceiver() {
         future.addListener({
             val b = try { future.get() } catch (e: Exception) {
                 Log.e(TAG, "browse connect failed", e); done(); return@addListener
+            }
+            val play = intent.getStringExtra("play")
+            if (play != null) {
+                // Play-from-search stand-in: what Google Assistant sends for "play <words> on ONUS".
+                val req = androidx.media3.common.MediaItem.RequestMetadata.Builder().setSearchQuery(play).build()
+                b.setMediaItem(androidx.media3.common.MediaItem.Builder().setMediaId("").setRequestMetadata(req).build())
+                b.prepare()
+                b.play()
+                handler.postDelayed({
+                    val title = b.currentMediaItem?.mediaMetadata?.title ?: "none"
+                    Log.i(TAG, "play result: '$play' -> playing=${b.isPlaying} state=${b.playbackState} items=${b.mediaItemCount} now=$title")
+                    b.stop()
+                    done()
+                }, 7000)
+                return@addListener
             }
             val voice = intent.getStringExtra("voice")
             if (voice != null) {
