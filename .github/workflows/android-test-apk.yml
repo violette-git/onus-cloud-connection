@@ -116,7 +116,8 @@ jobs:
           script: bash .github/scripts/android-emulator-shots.sh "apk/${{ needs.build.outputs.apk_name }}" screenshots
 
       # The emulator itself sometimes dies a minute after launch (runs 7, 8, 10, 12; no app crash in
-      # the device log). One more try on a fresh Android 14 emulator, cold boot, only if attempt 1 failed.
+      # the device log). Run 12 showed why: the emulator host RenderThread segfaulted (swiftshader GPU path).
+      # One more try on a fresh Android 14 emulator, cold boot, ANGLE renderer, only if attempt 1 failed.
       - name: Run app and capture screens (attempt 2, Android 14, only if attempt 1 failed)
         if: steps.attempt1.outcome == 'failure'
         timeout-minutes: 12
@@ -130,7 +131,7 @@ jobs:
           arch: x86_64
           profile: pixel_6
           force-avd-creation: true
-          emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -no-boot-anim -camera-back none
+          emulator-options: -no-snapshot -no-window -gpu swangle_indirect -no-boot-anim -camera-back none
           disable-animations: true
           script: rm -rf screenshots-attempt1 && mv screenshots screenshots-attempt1 2>/dev/null; bash .github/scripts/android-emulator-shots.sh "apk/${{ needs.build.outputs.apk_name }}" screenshots
 
