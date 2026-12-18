@@ -1,0 +1,73 @@
+package com.spottventures.onus.player
+
+import android.content.BroadcastReceiver
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.os.Handler
+import android.os.Looper
+import android.util.Log
+import androidx.core.content.ContextCompat
+import androidx.media3.session.MediaBrowser
+import androidx.media3.session.SessionToken
+
+/**
+ * Debug builds only (src/debug). Stands in for the car until a real Android Auto check:
+ *   adb shell am broadcast -a com.spottventures.onus.DEBUG_BROWSE \
+ *     -n com.spottventures.onus/.player.DebugBrowseReceiver
+ * It connects to PlaybackService as a media browser (the way Android Auto does), lists the
+ * top level and the New folder, logs them under the tag OnusDebugBrowse, then disconnects.
+ */
+class DebugBrowseReceiver : BroadcastReceiver() {
+
+    override fun onReceive(context: Context, intent: Intent) {
+        val app = context.applicationContext
+        val pending = goAsync()
+        val main = ContextCompat.getMainExecutor(app)
+        val future = MediaBrowser.Builder(app, SessionToken(app, ComponentName(app, PlaybackService::class.java))).buildAsync()
+        val timeout = Runnable {
+            Log.w(TAG, "browse timed out")
+            MediaBrowser.releaseFuture(future)
+            pending.finish()
+        }
+        val handler = Handler(Looper.getMainLooper())
+        handler.postDelayed(timeout, 9000)
+        fun done() {
+            handler.removeCallbacks(timeout)
+            MediaBrowser.releaseFuture(future)
+            Log.i(TAG, "browse controller released")
+            pending.finish()
+        }
+        future.addListener({
+            val b = try { future.get() } catch (e: Exception) {
+                Log.e(TAG, "browse connect failed", e); done(); return@addListener
+            }
+            val rootF = b.getLibraryRoot(null)
+            rootF.addListener({
+                val rootId = try { rootF.get().value?.mediaId } catch (e: Exception) { null } ?: BrowseTree.ROOT
+                val kidsF = b.getChildren(rootId, 0, 50, null)
+                kidsF.addListener({
+                    val kids = try { kidsF.get().value } catch (e: Exception) { null }
+                    val names = kids?.joinToString(", ") { (it.mediaMetadata.title ?: it.mediaId).toString() } ?: "error"
+                    Log.i(TAG, "browse root: $names")
+                    val newF = b.getChildren(BrowseTree.NEW, 0, 100, null)
+                    newF.addListener({
+                        val res = try { newF.get() } catch (e: Exception) { null }
+                        val items = res?.value
+                        if (items == null) {
+                            Log.i(TAG, "browse new: error (code ${res?.resultCode})")
+                        } else {
+                            val first = items.firstOrNull()?.mediaMetadata?.title ?: "none"
+                            Log.i(TAG, "browse new: ${items.size} items (first: $first)")
+                        }
+                        done()
+                    }, main)
+                }, main)
+            }, main)
+        }, main)
+    }
+
+    companion object {
+        private const val TAG = "OnusDebugBrowse"
+    }
+}

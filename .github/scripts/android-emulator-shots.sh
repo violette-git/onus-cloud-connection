@@ -272,6 +272,66 @@ if device_ok; then
   timeout 15 adb shell cmd statusbar collapse >/dev/null 2>&1 || true
 fi
 
+# State of the ONUS session only (other apps, like the system Bluetooth service, keep their own
+# sessions, some sitting in ERROR at position 0; those are not ONUS).
+onus_state() {
+  timeout 20 adb shell dumpsys media_session 2>/dev/null \
+    | awk '/^    [^ ].*com\.spottventures\.onus\/.*\(userId=/{f=1;next} f&&/^    [^ ].*\(userId=/{f=0} f&&/state=PlaybackState/{print;exit}' \
+    | grep -oE "state=PlaybackState \{state=[A-Z_]*\(?[0-9]+\)?" | sed -E 's/.*state=//'
+}
+
+# Network drop test: radio is playing; pull wifi and mobile data for 10 s, then bring them back.
+if device_ok && [ "${RPLAY:-0}" = 1 ]; then
+  timeout 15 adb logcat -c >/dev/null 2>&1 || true
+  timeout 15 adb shell svc wifi disable || true
+  timeout 15 adb shell svc data disable || true
+  sleep 10
+  NS_OFF=$(onus_state)
+  note "network drop: state with no network after 10 s: ${NS_OFF:-none}"
+  timeout 15 adb shell svc wifi enable || true
+  timeout 15 adb shell svc data enable || true
+  sleep 15
+  NS_ON=""
+  for _ in 1 2 3; do
+    NS_ON=$(onus_state)
+    case "$NS_ON" in *3*|PLAYING*) break ;; esac
+    sleep 5
+  done
+  timeout 15 adb logcat -d -s OnusRadio:V OnusPlayer:V > "$OUT/network-drop-log.txt" 2>&1 || true
+  BACK=$(grep -E "network is back|radio start:|resync|no connection to the radio schedule" "$OUT/network-drop-log.txt" | tail -3 | cut -c1-160)
+  note "network drop: state after network back: ${NS_ON:-none}"
+  note "network drop: log lines: ${BACK:-none}"
+  ND=pass
+  case "$NS_OFF" in *ERROR*|*7\)*) ND=fail ;; esac
+  case "$NS_ON" in *PLAYING*|3) ;; *) ND=fail ;; esac
+  if [ "$ND" = pass ]; then note "network drop test: pass"; else fail "network drop test: fail (off: ${NS_OFF:-none}, back: ${NS_ON:-none})"; fi
+fi
+
+# Exactly one ONUS media session, and the debug hook's remotes are released.
+if device_ok; then
+  timeout 20 adb shell dumpsys media_session > "$OUT/session-count.txt" 2>&1 || true
+  NSESS=$(grep -cE "^    [^ ].*com\.spottventures\.onus/.*\(userId=" "$OUT/session-count.txt" || true)
+  NCTRL=$(awk '/^    [^ ].*com\.spottventures\.onus\/.*\(userId=/{f=1;next} f&&/^    [^ ].*\(userId=/{f=0} f&&/controllers:/{print $2;exit}' "$OUT/session-count.txt")
+  OTHERS=$(grep -E "^    [^ ].*\(userId=" "$OUT/session-count.txt" | grep -v spottventures | grep -oE ' [a-z0-9_]+(\.[a-z0-9_]+)+/' | tr -d ' /' | sort | uniq -c | tr -s ' ' | tr '\n' ';')
+  note "ONUS media sessions: ${NSESS:-0} (controllers connected: ${NCTRL:-?})"
+  note "other apps' sessions: ${OTHERS:-none}"
+  [ "${NSESS:-0}" = 1 ] || fail "expected exactly 1 ONUS media session, found ${NSESS:-0}"
+fi
+
+# Android Auto stand-in: browse the library the way a car does.
+if device_ok; then
+  timeout 15 adb logcat -c >/dev/null 2>&1 || true
+  timeout 20 adb shell am broadcast -a com.spottventures.onus.DEBUG_BROWSE \
+    -n "$PKG/.player.DebugBrowseReceiver" >> "$OUT/run-notes.txt" 2>&1 || note "debug browse broadcast failed"
+  sleep 10
+  timeout 15 adb logcat -d -s OnusDebugBrowse:V OnusPlayer:V > "$OUT/browse-log.txt" 2>&1 || true
+  BROOT=$(grep -oE "browse root: .*" "$OUT/browse-log.txt" | tail -1)
+  BNEW=$(grep -oE "browse new: .*" "$OUT/browse-log.txt" | tail -1)
+  note "${BROOT:-browse root: none}"
+  note "${BNEW:-browse new: none}"
+  case "$BROOT" in *Radio*New*Liked*Playlists*) note "browse check: pass" ;; *) note "browse check: FAIL (not failing the job)" ;; esac
+fi
+
 # Offline page: turn the network off and relaunch.
 device_ok || finish
 timeout 15 adb shell svc wifi disable || true

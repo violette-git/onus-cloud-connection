@@ -4,6 +4,8 @@ import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import androidx.core.content.ContextCompat
 import androidx.media3.common.MediaItem
@@ -56,9 +58,10 @@ class DebugPlayReceiver : BroadcastReceiver() {
                 controller.prepare()
                 controller.play()
                 Log.i(TAG, "debug play started: $title")
+                releaseSoon(future, pending)
             } catch (e: Exception) {
                 Log.e(TAG, "debug play failed", e)
-            } finally {
+                MediaController.releaseFuture(future)
                 pending.finish()
             }
         }, ContextCompat.getMainExecutor(app))
@@ -76,12 +79,25 @@ class DebugPlayReceiver : BroadcastReceiver() {
                 c.prepare()
                 c.play()
                 Log.i(TAG, "debug radio started")
+                releaseSoon(future, pending)
             } catch (e: Exception) {
                 Log.e(TAG, "debug radio failed", e)
-            } finally {
+                MediaController.releaseFuture(future)
                 pending.finish()
             }
         }, ContextCompat.getMainExecutor(app))
+    }
+
+    /**
+     * The hook's controller is only a remote: once the commands are sent, let it go so it is not
+     * left connected to the one ONUS session (the service keeps playing in the foreground).
+     */
+    private fun releaseSoon(future: com.google.common.util.concurrent.ListenableFuture<MediaController>, pending: PendingResult) {
+        Handler(Looper.getMainLooper()).postDelayed({
+            MediaController.releaseFuture(future)
+            Log.i(TAG, "debug controller released")
+            pending.finish()
+        }, 1500)
     }
 
     companion object {

@@ -10,5 +10,12 @@
                 <action android:name="com.spottventures.onus.DEBUG_RADIO" />
             </intent-filter>
         </receiver>
+        <receiver
+            android:name=".player.DebugBrowseReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.spottventures.onus.DEBUG_BROWSE" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>
