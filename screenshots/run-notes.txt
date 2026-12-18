@@ -1,0 +1,38 @@
+Performing Streamed Install
+Success
+Starting: Intent { cmp=com.spottventures.onus/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.spottventures.onus/.MainActivity
+TotalTime: 4774
+WaitTime: 4790
+Complete
+screenshot 00-launch empty (attempt 1)
+FAIL: device lost before screenshot 00-launch (attempt 2)
+FAIL: screenshot 00-launch is empty
+FAIL: device lost before screenshot 01-home (attempt 1)
+FAIL: device lost before screenshot 01-home (attempt 2)
+FAIL: screenshot 01-home is empty
+open /radio
+adb: device 'emulator-5554' not found
+deep link start timed out
+FAIL: device lost before screenshot 02-radio (attempt 1)
+FAIL: device lost before screenshot 02-radio (attempt 2)
+FAIL: screenshot 02-radio is empty
+song page: 2d6f1855-584f-4edd-9b0c-ef284c01e70a
+open /songs/2d6f1855-584f-4edd-9b0c-ef284c01e70a
+adb: device 'emulator-5554' not found
+deep link start timed out
+FAIL: device lost before screenshot 03-song (attempt 1)
+FAIL: device lost before screenshot 03-song (attempt 2)
+FAIL: screenshot 03-song is empty
+radio file check: HTTP 206
+using an ONUS radio file from onus-2rv.pages.dev
+FAIL: device lost before playback test
+adb: device 'emulator-5554' not found
+FAIL: debug play broadcast failed
+FAIL: playback state not PLAYING (found: none)
+FAIL: device lost before screenshot 05-notification (attempt 1)
+FAIL: device lost before screenshot 05-notification (attempt 2)
+FAIL: screenshot 05-notification is empty
+no ONUS notification found in dumpsys
