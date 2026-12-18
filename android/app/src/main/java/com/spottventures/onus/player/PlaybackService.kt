@@ -78,14 +78,27 @@ class PlaybackService : MediaLibraryService() {
         clock.voice = vesper
         clock.onHostBreak = { line, ms -> vesper.onBreak(player, line, ms) }
         clock.onUpcomingHost = { line -> vesper.prerender(line) }
-        session = MediaLibrarySession.Builder(this, player, LibraryCallback(this, clock))
+        // The session sees a guarded player: while the radio plays, no seeking, no skipping.
+        val guarded = RadioGuardPlayer(player, { clock.active }, { clock.resumeLive() })
+        session = MediaLibrarySession.Builder(this, guarded, LibraryCallback(this, clock))
             .setSessionActivity(openApp)
             .setMediaButtonPreferences(ImmutableList.of(likeButton(false)))
             .build()
         player.addListener(object : Player.Listener {
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
                 waitingForNetwork = false
+                currentSongId = mediaItem?.mediaMetadata?.extras?.getString("song_id")
+                currentTitle = mediaItem?.mediaMetadata?.title?.toString()
                 refreshLike()
+                applyRadioCommands()
+            }
+
+            override fun onTimelineChanged(timeline: androidx.media3.common.Timeline, reason: Int) {
+                applyRadioCommands()
+            }
+
+            override fun onIsPlayingChanged(isPlaying: Boolean) {
+                applyRadioCommands()
             }
 
             override fun onPlayerError(error: PlaybackException) {
@@ -226,19 +239,96 @@ class PlaybackService : MediaLibraryService() {
 
     private val work: ListeningExecutorService = MoreExecutors.listeningDecorator(Executors.newSingleThreadExecutor())
 
-    /** Updates the heart button to match the song now playing. */
+    /** The ONUS song now playing (null for Vesper breaks), kept here so worker threads can read it. */
+    @Volatile private var currentSongId: String? = null
+    @Volatile private var currentTitle: String? = null
+
+    /** Updates the heart button to match the song now playing. Vesper breaks get no heart. */
     private fun refreshLike() {
         val s = session ?: return
         val id = s.player.currentMediaItem?.mediaMetadata?.extras?.getString("song_id")
-        val on = id != null && CarLibrary.liked[id] == true
+        if (id == null) {
+            s.setMediaButtonPreferences(ImmutableList.of())
+            return
+        }
+        if (!CarLibrary.likedLoaded && !CarLibrary.liked.containsKey(id) && SessionStore.signedIn(this)) {
+            CarLibrary.likedLoaded = true // one try per service run
+            work.execute {
+                CarLibrary.loadLiked(this)
+                main.post { refreshLike() }
+            }
+        }
+        val on = CarLibrary.liked[id] == true
         s.setMediaButtonPreferences(ImmutableList.of(likeButton(on)))
+    }
+
+    private var radioCommandsOn: Boolean? = null
+
+    /**
+     * Radio on: every connected controller (the car, the notification, the lock screen, the app)
+     * gets play and pause only, no seek bar, no next or previous. Radio off: normal controls.
+     */
+    private fun applyRadioCommands() {
+        val s = session ?: return
+        val on = radio?.active == true
+        if (radioCommandsOn == on) return
+        radioCommandsOn = on
+        for (c in s.connectedControllers) {
+            try { s.setAvailableCommands(c, sessionCommands(), playerCommands(on)) } catch (e: Exception) { Log.w(TAG, "could not update controls: ${e.message}") }
+        }
+        Log.i(TAG, if (on) "radio controls: play and pause only" else "library controls: full")
+    }
+
+    /** Adds the playing song to a playlist, or makes "Car mix, <Mon D>" with it. Playback is untouched. */
+    private fun addToPlaylist(target: String) {
+        val songId = currentSongId
+        val ctx = this
+        work.execute {
+            val msg: String = when {
+                songId == null -> "Nothing to add right now"
+                !SessionStore.signedIn(ctx) -> "Sign in on your phone to use playlists"
+                target == CarLibrary.ADD_NEW -> {
+                    // A phone media app cannot read whether the car is moving, so this is always allowed.
+                    val name = "Car mix, " + java.text.SimpleDateFormat("MMM d", java.util.Locale.US).format(java.util.Date())
+                    if (CarLibrary.playlistCreate(ctx, name, songId) != null) "Made $name" else "Could not make a playlist"
+                }
+                else -> {
+                    val id = target.removePrefix(CarLibrary.ADD_PREFIX)
+                    val title = CarLibrary.playlistTitles[id] ?: "your playlist"
+                    when (CarLibrary.playlistAdd(ctx, id, songId)) {
+                        true -> "Added to $title"
+                        false -> "Already in $title"
+                        null -> "Could not add to $title"
+                    }
+                }
+            }
+            Log.i(TAG, "add to playlist: $msg")
+            main.post {
+                val s = session ?: return@post
+                try {
+                    s.notifyChildrenChanged(BrowseTree.PLAYLISTS, 1, null)
+                    s.notifyChildrenChanged(CarLibrary.ADD_TO, 1, null)
+                } catch (e: Exception) { Log.w(TAG, "playlist refresh failed: ${e.message}") }
+                // Non-fatal message: Android Auto and the notification show it briefly.
+                try { s.sendError(androidx.media3.session.SessionError(androidx.media3.session.SessionError.INFO_CANCELLED, msg)) } catch (e: Exception) { Log.w(TAG, "could not show message: ${e.message}") }
+            }
+        }
+    }
+
+    /** Add to playlist rows are actions, not songs: handle them and leave the player as it is. */
+    private fun handledAddTo(items: List<MediaItem>): Boolean {
+        val hit = items.firstOrNull { it.mediaId.startsWith(CarLibrary.ADD_PREFIX) } ?: return false
+        addToPlaylist(hit.mediaId)
+        return true
     }
 
     private inner class LibraryCallback(private val ctx: Context, private val radio: RadioClock) : MediaLibrarySession.Callback {
 
         override fun onConnect(session: MediaSession, controller: MediaSession.ControllerInfo): MediaSession.ConnectionResult {
-            val cmds = MediaSession.ConnectionResult.DEFAULT_SESSION_AND_LIBRARY_COMMANDS.buildUpon().add(LIKE).build()
-            return MediaSession.ConnectionResult.AcceptedResultBuilder(session).setAvailableSessionCommands(cmds).build()
+            return MediaSession.ConnectionResult.AcceptedResultBuilder(session)
+                .setAvailableSessionCommands(sessionCommands())
+                .setAvailablePlayerCommands(playerCommands(radio.active))
+                .build()
         }
 
         /** The heart in the player: likes or unlikes the song now playing (signed in only). */
@@ -296,6 +386,7 @@ class PlaybackService : MediaLibraryService() {
             startIndex: Int,
             startPositionMs: Long
         ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
+            if (handledAddTo(mediaItems)) return Futures.immediateFailedFuture(UnsupportedOperationException("add to playlist handled, player unchanged"))
             if (mediaItems.size == 1 && mediaItems[0].mediaId == BrowseTree.RADIO) return radio.load()
             radio.stop()
             return super.onSetMediaItems(mediaSession, controller, mediaItems, startIndex, startPositionMs)
@@ -342,7 +433,20 @@ class PlaybackService : MediaLibraryService() {
                     when {
                         parentId == BrowseTree.NEW -> CarLibrary.songs(ctx, "new", null)
                         parentId == BrowseTree.LIKED -> if (signedIn) CarLibrary.songs(ctx, "liked", null) else listOf(CarLibrary.signInItem())
-                        parentId == BrowseTree.PLAYLISTS -> if (signedIn) CarLibrary.playlists(ctx) else listOf(CarLibrary.signInItem())
+                        parentId == BrowseTree.PLAYLISTS -> if (!signedIn) listOf(CarLibrary.signInItem()) else {
+                            val lists = CarLibrary.playlists(ctx)
+                            val top = ArrayList<MediaItem>()
+                            top.add(BrowseTree.likedSongs())
+                            val playing = currentSongId
+                            if (playing != null) top.add(CarLibrary.folderItem(CarLibrary.ADD_TO, "Add this song to a playlist", currentTitle, MediaMetadata.MEDIA_TYPE_FOLDER_PLAYLISTS))
+                            top + lists
+                        }
+                        parentId == CarLibrary.ADD_TO -> if (!signedIn) listOf(CarLibrary.signInItem()) else {
+                            CarLibrary.playlists(ctx) // refreshes the titles
+                            val name = "Car mix, " + java.text.SimpleDateFormat("MMM d", java.util.Locale.US).format(java.util.Date())
+                            listOf(CarLibrary.action(CarLibrary.ADD_NEW, "New playlist", name)) +
+                                CarLibrary.playlistTitles.entries.sortedBy { it.value.lowercase() }.map { CarLibrary.action(CarLibrary.ADD_PREFIX + it.key, it.value) }
+                        }
                         parentId.startsWith(CarLibrary.PL_PREFIX) -> CarLibrary.songs(ctx, "playlist", parentId.removePrefix(CarLibrary.PL_PREFIX))
                         else -> emptyList()
                     }
@@ -360,6 +464,7 @@ class PlaybackService : MediaLibraryService() {
             controller: MediaSession.ControllerInfo,
             mediaItems: MutableList<MediaItem>
         ): ListenableFuture<MutableList<MediaItem>> {
+            if (handledAddTo(mediaItems)) return Futures.immediateFailedFuture(UnsupportedOperationException("add to playlist handled, player unchanged"))
             val resolved = mediaItems.map { item ->
                 val uri: Uri? = item.requestMetadata.mediaUri
                 when {
@@ -378,13 +483,67 @@ private val LIST_BACKOFF_MS = longArrayOf(5_000, 15_000, 30_000)
 
 private val LIKE = SessionCommand("onus.LIKE", Bundle.EMPTY)
 
+private fun sessionCommands() = MediaSession.ConnectionResult.DEFAULT_SESSION_AND_LIBRARY_COMMANDS.buildUpon().add(LIKE).build()
+
+/** Seek, skip and scrub commands, all removed while the radio plays (it is live, like a real station). */
+val RADIO_BLOCKED = intArrayOf(
+    Player.COMMAND_SEEK_IN_CURRENT_MEDIA_ITEM,
+    Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM,
+    Player.COMMAND_SEEK_TO_PREVIOUS,
+    Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM,
+    Player.COMMAND_SEEK_TO_NEXT,
+    Player.COMMAND_SEEK_TO_MEDIA_ITEM,
+    Player.COMMAND_SEEK_TO_DEFAULT_POSITION,
+    Player.COMMAND_SEEK_BACK,
+    Player.COMMAND_SEEK_FORWARD
+)
+
+private fun playerCommands(radioOn: Boolean): Player.Commands =
+    if (!radioOn) MediaSession.ConnectionResult.DEFAULT_PLAYER_COMMANDS
+    else MediaSession.ConnectionResult.DEFAULT_PLAYER_COMMANDS.buildUpon().removeAll(*RADIO_BLOCKED).build()
+
+/**
+ * What the session (car, notification, lock screen, app) sees. While the radio plays it hides
+ * every seek and skip command and ignores them if one still arrives, and Play after a pause goes
+ * back to the live spot. The radio clock itself drives the real player underneath.
+ */
+class RadioGuardPlayer(
+    player: Player,
+    private val radioOn: () -> Boolean,
+    private val resumeLive: () -> Unit
+) : androidx.media3.common.ForwardingPlayer(player) {
+
+    override fun getAvailableCommands(): Player.Commands =
+        if (radioOn()) super.getAvailableCommands().buildUpon().removeAll(*RADIO_BLOCKED).build() else super.getAvailableCommands()
+
+    override fun isCommandAvailable(command: Int): Boolean =
+        if (radioOn() && RADIO_BLOCKED.contains(command)) false else super.isCommandAvailable(command)
+
+    override fun play() {
+        val resume = radioOn() && !playWhenReady
+        super.play()
+        if (resume) resumeLive()
+    }
+
+    override fun seekTo(positionMs: Long) { if (!radioOn()) super.seekTo(positionMs) }
+    override fun seekTo(mediaItemIndex: Int, positionMs: Long) { if (!radioOn()) super.seekTo(mediaItemIndex, positionMs) }
+    override fun seekToDefaultPosition() { if (!radioOn()) super.seekToDefaultPosition() }
+    override fun seekToDefaultPosition(mediaItemIndex: Int) { if (!radioOn()) super.seekToDefaultPosition(mediaItemIndex) }
+    override fun seekToNext() { if (!radioOn()) super.seekToNext() }
+    override fun seekToPrevious() { if (!radioOn()) super.seekToPrevious() }
+    override fun seekToNextMediaItem() { if (!radioOn()) super.seekToNextMediaItem() }
+    override fun seekToPreviousMediaItem() { if (!radioOn()) super.seekToPreviousMediaItem() }
+    override fun seekForward() { if (!radioOn()) super.seekForward() }
+    override fun seekBack() { if (!radioOn()) super.seekBack() }
+}
+
 private fun likeButton(on: Boolean): CommandButton =
     CommandButton.Builder(if (on) CommandButton.ICON_HEART_FILLED else CommandButton.ICON_HEART_UNFILLED)
         .setDisplayName(if (on) "Unlike" else "Like")
         .setSessionCommand(LIKE)
         .build()
 
-/** The tree Android Auto sees: Radio (playable), New (works signed out), Liked and Playlists (signed in). */
+/** The tree Android Auto sees: Radio (playable), New (works signed out), Playlists (Liked songs first, signed in). */
 object BrowseTree {
     const val ROOT = "root"
     const val RADIO = "radio"
@@ -398,7 +557,6 @@ object BrowseTree {
         listOf(
             station(RADIO, "Radio"),
             folder(NEW, "New"),
-            folder(LIKED, "Liked"),
             folder(PLAYLISTS, "Playlists")
         )
     }
@@ -406,7 +564,25 @@ object BrowseTree {
     fun children(parentId: String): ImmutableList<MediaItem> =
         if (parentId == ROOT) ImmutableList.copyOf(top) else ImmutableList.of()
 
-    fun find(id: String): MediaItem? = if (id == ROOT) root() else top.firstOrNull { it.mediaId == id }
+    fun find(id: String): MediaItem? = when (id) {
+        ROOT -> root()
+        LIKED -> likedSongs()
+        else -> top.firstOrNull { it.mediaId == id }
+    }
+
+    /** Always the first row of Playlists: the songs the user hearted. */
+    fun likedSongs(): MediaItem =
+        MediaItem.Builder()
+            .setMediaId(LIKED)
+            .setMediaMetadata(
+                MediaMetadata.Builder()
+                    .setTitle("Liked songs")
+                    .setIsBrowsable(true)
+                    .setIsPlayable(false)
+                    .setMediaType(MediaMetadata.MEDIA_TYPE_PLAYLIST)
+                    .build()
+            )
+            .build()
 
     /** The radio is one playable item: selecting it starts the station where everyone else is. */
     private fun station(id: String, title: String): MediaItem =

@@ -152,6 +152,7 @@ object CarLibrary {
         for (i in 0 until arr.length()) {
             val o = arr.optJSONObject(i) ?: continue
             val n = o.optInt("playable_count", 0)
+            playlistTitles[o.optString("id")] = o.optString("title").ifEmpty { "Playlist" }
             out.add(
                 MediaItem.Builder().setMediaId(PL_PREFIX + o.optString("id"))
                     .setMediaMetadata(
@@ -172,6 +173,48 @@ object CarLibrary {
         return now
     }
 
+    /** Adds a song to one of the user's playlists. True: added, false: it was already there, null: failed. */
+    fun playlistAdd(ctx: Context, playlistId: String, songId: String): Boolean? {
+        val text = Api.rpc(ctx, "car_playlist_add", JSONObject().put("p_playlist", playlistId).put("p_song", songId)) ?: return null
+        return text.trim() == "true"
+    }
+
+    /** Makes a new playlist with this song in it. Returns the new playlist id, or null. */
+    fun playlistCreate(ctx: Context, name: String, songId: String?): String? {
+        val args = JSONObject().put("p_name", name)
+        if (songId != null) args.put("p_song", songId)
+        val text = Api.rpc(ctx, "car_playlist_create", args) ?: return null
+        return text.trim().trim('"').takeIf { it.isNotEmpty() && it != "null" }
+    }
+
+    /** Playlist ids and titles from the last car_playlists read, for the Add to playlist list. */
+    val playlistTitles = java.util.concurrent.ConcurrentHashMap<String, String>()
+
+    @Volatile var likedLoaded = false
+
+    /** Fills the liked map once, so the heart is right for radio songs that never came from a list. */
+    fun loadLiked(ctx: Context) {
+        try { songs(ctx, "liked", null); likedLoaded = true } catch (e: Exception) { Log.w("OnusCar", "liked load failed: ${e.message}") }
+    }
+
+    const val ADD_TO = "addto"
+    const val ADD_PREFIX = "addto:"
+    const val ADD_NEW = "addto:new"
+
+    fun action(id: String, title: String, subtitle: String? = null): MediaItem = MediaItem.Builder().setMediaId(id)
+        .setMediaMetadata(
+            MediaMetadata.Builder().setTitle(title).setSubtitle(subtitle)
+                .setIsBrowsable(false).setIsPlayable(true)
+                .setMediaType(MediaMetadata.MEDIA_TYPE_MUSIC).build()
+        ).build()
+
+    fun folderItem(id: String, title: String, subtitle: String?, type: Int): MediaItem = MediaItem.Builder().setMediaId(id)
+        .setMediaMetadata(
+            MediaMetadata.Builder().setTitle(title).setSubtitle(subtitle)
+                .setIsBrowsable(true).setIsPlayable(false)
+                .setMediaType(type).build()
+        ).build()
+
     const val OFFLINE = "offline"
 
     /** Shown as the only row when a car list could not load. Not playable. */
@@ -183,7 +226,7 @@ object CarLibrary {
 
     fun signInItem(): MediaItem = MediaItem.Builder().setMediaId(SIGN_IN)
         .setMediaMetadata(
-            MediaMetadata.Builder().setTitle("Sign in on your phone to see your likes")
+            MediaMetadata.Builder().setTitle("Sign in on your phone to see your playlists")
                 .setIsBrowsable(false).setIsPlayable(false).build()
         ).build()
 

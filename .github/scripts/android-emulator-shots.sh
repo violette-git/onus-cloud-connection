@@ -268,6 +268,15 @@ if device_ok; then
   else
     fail "radio notification title does not match (log: ${RTITLE:-none})"
   fi
+  # Radio is live: the session should offer no seek or skip actions while it plays (noted, not failing).
+  timeout 15 adb logcat -d -s OnusPlayer:V | grep -E "radio controls|library controls" | tail -2 >> "$OUT/run-notes.txt" 2>&1 || true
+  RACT=$(grep -A12 -i "com.spottventures.onus" "$OUT/radio-media-session.txt" | grep -oE "actions=[0-9]+" | head -1 | cut -d= -f2)
+  if [ -n "$RACT" ]; then
+    # PlaybackState: SKIP_TO_PREVIOUS 16, SKIP_TO_NEXT 32, SEEK_TO 256
+    if [ $(( RACT & (16|32|256) )) -eq 0 ]; then note "radio controls check: pass (actions=$RACT, no seek or skip)"; else note "radio controls check: FAIL actions=$RACT still has seek or skip (not failing the job)"; fi
+  else
+    note "radio controls check: no actions line found"
+  fi
   shade_shot 06-radio-notification
   timeout 15 adb shell cmd statusbar collapse >/dev/null 2>&1 || true
 fi
@@ -329,7 +338,10 @@ if device_ok; then
   BNEW=$(grep -oE "browse new: .*" "$OUT/browse-log.txt" | tail -1)
   note "${BROOT:-browse root: none}"
   note "${BNEW:-browse new: none}"
-  case "$BROOT" in *Radio*New*Liked*Playlists*) note "browse check: pass" ;; *) note "browse check: FAIL (not failing the job)" ;; esac
+  BPL=$(grep -oE "browse playlists first: .*" "$OUT/browse-log.txt" | tail -1)
+  note "${BPL:-browse playlists first: none}"
+  case "$BROOT" in *"Radio, New, Playlists") note "browse check: pass" ;; *) note "browse check: FAIL (not failing the job)" ;; esac
+  case "$BPL" in *"Liked songs"*|*"Sign in on your phone"*) note "browse playlists check: pass" ;; *) note "browse playlists check: FAIL (not failing the job)" ;; esac
 fi
 
 # Offline page: turn the network off and relaunch.

@@ -60,7 +60,13 @@ class DebugBrowseReceiver : BroadcastReceiver() {
                             val first = items.firstOrNull()?.mediaMetadata?.title ?: "none"
                             Log.i(TAG, "browse new: ${items.size} items (first: $first)")
                         }
-                        done()
+                        val plF = b.getChildren(BrowseTree.PLAYLISTS, 0, 50, null)
+                        plF.addListener({
+                            val pl = try { plF.get().value } catch (e: Exception) { null }
+                            val firstPl = pl?.firstOrNull()?.mediaMetadata?.title ?: "error"
+                            Log.i(TAG, "browse playlists first: $firstPl")
+                            done()
+                        }, main)
                     }, main)
                 }, main)
             }, main)

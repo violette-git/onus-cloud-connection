@@ -29,7 +29,9 @@ data class RadioSlot(
     val handle: String,
     val audioUrl: String,
     val explicit: Boolean,
-    val hostLine: String?
+    val hostLine: String?,
+    /** The ONUS song this slot plays, so the heart and Add to playlist work on the radio. */
+    val songId: String? = null
 )
 
 /**
@@ -255,6 +257,11 @@ class RadioClock(private val player: Player) {
      * of an error, and seeks if it drifted more than 1.5 s. If radio_now fails, buffered audio keeps
      * playing and the check is retried with backoff (and at once when the network comes back).
      */
+    /** Play pressed after a pause: go back to the live spot instead of resuming where it stopped. */
+    fun resumeLive() {
+        if (active) resync()
+    }
+
     private fun resync() {
         io.execute {
             val got = try { fetch() } catch (e: Exception) {
@@ -354,7 +361,8 @@ class RadioClock(private val player: Player) {
                     handle = t.optString("handle"),
                     audioUrl = BuildConfig.RADIO_AUDIO_BASE + key2.removePrefix("radio/").split('/').joinToString("/") { Uri.encode(it) },
                     explicit = t.optBoolean("explicit", false),
-                    hostLine = o.optString("line").takeIf { it.isNotEmpty() && it != "null" }
+                    hostLine = o.optString("line").takeIf { it.isNotEmpty() && it != "null" },
+                    songId = t.optString("song_id").takeIf { it.isNotEmpty() && it != "null" }
                 )
             )
         }
@@ -364,6 +372,8 @@ class RadioClock(private val player: Player) {
     private fun toItem(s: RadioSlot): MediaItem {
         val extras = Bundle()
         if (s.explicit) extras.putLong("android.media.IS_EXPLICIT", 1L)
+        // Without this the heart on the radio screen had no song to like (build 16).
+        s.songId?.let { extras.putString("song_id", it) }
         val uri = Uri.parse(s.audioUrl)
         return MediaItem.Builder()
             .setMediaId(s.playId)
