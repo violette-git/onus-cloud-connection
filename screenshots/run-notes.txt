@@ -1,0 +1,79 @@
+Performing Streamed Install
+Success
+Starting: Intent { cmp=com.spottventures.onus/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.spottventures.onus/.MainActivity
+TotalTime: 4579
+WaitTime: 4583
+Complete
+open /radio
+Starting: Intent { act=android.intent.action.VIEW dat=onus://open/... pkg=com.spottventures.onus }
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+song page: 2d6f1855-584f-4edd-9b0c-ef284c01e70a
+open /songs/2d6f1855-584f-4edd-9b0c-ef284c01e70a
+Starting: Intent { act=android.intent.action.VIEW dat=onus://open/... pkg=com.spottventures.onus }
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+radio file check: HTTP 206
+using an ONUS radio file from onus-2rv.pages.dev
+Broadcasting: Intent { act=com.spottventures.onus.DEBUG_PLAY flg=0x400000 pkg=test cmp=com.spottventures.onus/.player.DebugPlayReceiver (has extras) }
+Broadcast completed: result=0
+playback state: PLAYING (state=3) (state=PlaybackState {state=PLAYING(3), position=6094 state=PlaybackState {state=ERROR(7), position=0 state=PlaybackState {state=ERROR(7), position=0 )
+shade not open after expand-notifications (  mCurrentFocus=Window{6bb12c u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}), swiping down
+focus at 05-notification:   mCurrentFocus=Window{6bb12c u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+ONUS notification present
+Broadcasting: Intent { act=com.spottventures.onus.DEBUG_RADIO flg=0x400000 cmp=com.spottventures.onus/.player.DebugPlayReceiver }
+Broadcast completed: result=0
+host voice ready: true
+host voice: no tts ready line
+host line rendered ahead: 12-18 06:12:00.001
+host item played: not in this test
+radio clock picked: soon. (start 80220 ms, offset 658 ms)
+radio mode: clock (stream not fresh, using the clock)
+stream fallback check: pass (clock)
+radio playback: PLAYING
+radio notification title matches the current song
+12-18 06:11:59.260  4666  4666 I OnusPlayer: radio controls: play and pause only
+radio controls check: pass (actions=7335555, no seek or skip)
+shade not open after expand-notifications (  mCurrentFocus=Window{6bb12c u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}), swiping down
+focus at 06-radio-notification:   mCurrentFocus=Window{6bb12c u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+network drop: state with no network after 10 s: PLAYING(3)
+network drop: state after network back: PLAYING(3)
+network drop: log lines: none
+network drop test: pass
+ONUS media sessions: 1 (controllers connected: 8)
+other apps' sessions:  1 com.google.android.apps.youtube.music; 4 com.google.android.bluetooth; 1 com.google.android.googlequicksearchbox; 1 com.google.android.youtube;
+Broadcasting: Intent { act=com.spottventures.onus.DEBUG_BROWSE flg=0x400000 cmp=com.spottventures.onus/.player.DebugBrowseReceiver }
+Broadcast completed: result=0
+browse root: Radio, New, Playlists
+browse new: 2 items (first: soon.)
+browse playlists first: Sign in on your phone to see your playlists
+browse check: pass
+browse playlists check: pass
+Broadcasting: Intent { act=com.spottventures.onus.DEBUG_BROWSE flg=0x400000 cmp=com.spottventures.onus/.player.DebugBrowseReceiver (has extras) }
+Broadcast completed: result=0
+naming window: Sign in on your phone to use playlists
+voice result: none (0 rows)
+voice check: pass
+Broadcasting: Intent { act=com.spottventures.onus.DEBUG_BROWSE flg=0x400000 cmp=com.spottventures.onus/.player.DebugBrowseReceiver (has extras) }
+Broadcast completed: result=0
+play from search: 'radio' -> radio
+play result: 'radio' -> playing=true state=3 items=6 now=soon.
+play check (radio): pass
+Broadcasting: Intent { act=com.spottventures.onus.DEBUG_BROWSE flg=0x400000 cmp=com.spottventures.onus/.player.DebugBrowseReceiver (has extras) }
+Broadcast completed: result=0
+play from search: 'night' -> radio (no match for 'night')
+play result: 'night' -> playing=true state=3 items=6 now=undercover
+play check (night): pass
+Broadcasting: Intent { act=com.spottventures.onus.DEBUG_BROWSE flg=0x400000 cmp=com.spottventures.onus/.player.DebugBrowseReceiver (has extras) }
+Broadcast completed: result=0
+play from search: 'liked songs' -> radio (signed out, asked for liked)
+play result: 'liked songs' -> playing=true state=3 items=6 now=undercover
+play check (liked, signed out): pass
+Starting: Intent { cmp=com.spottventures.onus/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.spottventures.onus/.MainActivity
+TotalTime: 2649
+WaitTime: 2650
+Complete
