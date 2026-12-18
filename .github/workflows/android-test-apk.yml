@@ -107,3 +107,19 @@ jobs:
           name: onus-screenshots
           path: screenshots
           if-no-files-found: warn
+
+      # Also keep the screenshots in a git ref (not a branch), so tools that cannot download
+      # workflow artifacts can fetch them with: git fetch origin refs/onus-shots/run-<run number>
+      - name: Save screenshots to a git ref
+        if: always()
+        run: |
+          [ -d screenshots ] || exit 0
+          tmp=$(mktemp -d)
+          cp -r screenshots "$tmp/"
+          cd "$tmp"
+          git init -q
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "ONUS Android emulator screenshots, run ${{ github.run_number }} (${{ github.sha }})"
+          git push -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "HEAD:refs/onus-shots/run-${{ github.run_number }}"
