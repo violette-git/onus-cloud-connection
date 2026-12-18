@@ -1,0 +1,217 @@
+package com.spottventures.onus.player
+
+import android.content.Context
+import android.content.SharedPreferences
+import android.net.Uri
+import android.os.Bundle
+import android.util.Log
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
+import androidx.security.crypto.EncryptedSharedPreferences
+import androidx.security.crypto.MasterKey
+import com.spottventures.onus.BuildConfig
+import org.json.JSONArray
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+
+/**
+ * The signed-in Supabase session, kept on the phone with EncryptedSharedPreferences.
+ * The web page is the owner while it runs (it calls setSession on sign in, token refresh and sign out).
+ * When the app is closed and the token is near expiry, this refreshes it itself and saves the new pair.
+ * Race risk: if the page and this both refresh the same refresh token at once, one of them loses
+ * (Supabase rotates refresh tokens). The page wins on its next onAuthStateChange, so it heals itself.
+ */
+object SessionStore {
+    private const val TAG = "OnusSession"
+    @Volatile private var prefs: SharedPreferences? = null
+    @Volatile var webAlive: Boolean = false
+
+    private fun prefs(ctx: Context): SharedPreferences? {
+        prefs?.let { return it }
+        return try {
+            val key = MasterKey.Builder(ctx.applicationContext).setKeyScheme(MasterKey.KeyScheme.AES256_GCM).build()
+            EncryptedSharedPreferences.create(
+                ctx.applicationContext, "onus_session", key,
+                EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
+                EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
+            ).also { prefs = it }
+        } catch (e: Exception) {
+            Log.w(TAG, "secure storage not available: ${e.message}")
+            null
+        }
+    }
+
+    fun save(ctx: Context, access: String?, refresh: String?, expiresAt: Long) {
+        val p = prefs(ctx) ?: return
+        if (access.isNullOrEmpty() || refresh.isNullOrEmpty()) {
+            p.edit().clear().apply()
+        } else {
+            p.edit().putString("access", access).putString("refresh", refresh).putLong("expires_at", expiresAt).apply()
+        }
+    }
+
+    fun signedIn(ctx: Context): Boolean = !prefs(ctx)?.getString("refresh", null).isNullOrEmpty()
+
+    /** A usable access token, refreshing it here when the page is not running. Null when signed out. Off the main thread. */
+    @Synchronized
+    fun accessToken(ctx: Context): String? {
+        val p = prefs(ctx) ?: return null
+        val access = p.getString("access", null) ?: return null
+        val refresh = p.getString("refresh", null) ?: return null
+        val expiresAt = p.getLong("expires_at", 0L)
+        val nowS = System.currentTimeMillis() / 1000
+        if (expiresAt - nowS > 120) return access
+        if (webAlive && expiresAt > nowS) return access // the page refreshes it and tells us
+        return try {
+            val url = URL(BuildConfig.SUPABASE_URL.trimEnd('/') + "/auth/v1/token?grant_type=refresh_token")
+            val body = JSONObject().put("refresh_token", refresh).toString()
+            val (code, text) = Api.post(url, body, null)
+            if (code !in 200..299) {
+                Log.w(TAG, "refresh failed $code")
+                if (code == 400 || code == 401) p.edit().clear().apply()
+                return null
+            }
+            val o = JSONObject(text)
+            val a = o.optString("access_token")
+            val r = o.optString("refresh_token")
+            val exp = o.optLong("expires_at", nowS + o.optLong("expires_in", 3600))
+            save(ctx, a, r, exp)
+            a
+        } catch (e: Exception) {
+            Log.w(TAG, "refresh error: ${e.message}")
+            if (expiresAt > nowS) access else null
+        }
+    }
+}
+
+/** Small Supabase REST helper for the car lists. */
+object Api {
+    fun post(url: URL, body: String, bearer: String?): Pair<Int, String> {
+        val key = BuildConfig.SUPABASE_PUBLISHABLE_KEY
+        val conn = url.openConnection() as HttpURLConnection
+        conn.requestMethod = "POST"
+        conn.connectTimeout = 8000
+        conn.readTimeout = 8000
+        conn.doOutput = true
+        conn.setRequestProperty("apikey", key)
+        conn.setRequestProperty("Authorization", "Bearer ${bearer ?: key}")
+        conn.setRequestProperty("Content-Type", "application/json")
+        try {
+            conn.outputStream.use { it.write(body.toByteArray()) }
+            val code = conn.responseCode
+            val text = (if (code in 200..299) conn.inputStream else conn.errorStream)?.bufferedReader()?.use { it.readText() } ?: ""
+            return code to text
+        } finally {
+            conn.disconnect()
+        }
+    }
+
+    fun rpc(ctx: Context, name: String, args: JSONObject): String? {
+        val token = SessionStore.accessToken(ctx)
+        val url = URL(BuildConfig.SUPABASE_URL.trimEnd('/') + "/rest/v1/rpc/$name")
+        val (code, text) = post(url, args.toString(), token)
+        if (code !in 200..299) {
+            Log.w("OnusCar", "$name returned $code")
+            return null
+        }
+        return text
+    }
+}
+
+/** Builds the Liked, Playlists, New and search lists from car_songs / car_playlists. */
+object CarLibrary {
+    const val SIGN_IN = "signin"
+    const val PL_PREFIX = "pl:"
+    const val SONG_PREFIX = "song:"
+    private const val SITE = "https://onus-2rv.pages.dev"
+
+    /** Song ids that are liked, so the heart button knows its state. */
+    val liked = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
+
+    /** Items handed out in lists, so a car that sends back only an id gets the full item. */
+    val known = java.util.concurrent.ConcurrentHashMap<String, MediaItem>()
+
+    fun songs(ctx: Context, scope: String, arg: String?): List<MediaItem> {
+        val args = JSONObject().put("p_scope", scope).put("p_limit", 100)
+        if (arg != null) args.put("p_arg", arg)
+        val text = Api.rpc(ctx, "car_songs", args) ?: return emptyList()
+        val arr = JSONArray(text)
+        val out = ArrayList<MediaItem>()
+        for (i in 0 until arr.length()) {
+            val o = arr.optJSONObject(i) ?: continue
+            toItem(o)?.let { out.add(it) }
+        }
+        return out
+    }
+
+    fun playlists(ctx: Context): List<MediaItem> {
+        val text = Api.rpc(ctx, "car_playlists", JSONObject()) ?: return emptyList()
+        val arr = JSONArray(text)
+        val out = ArrayList<MediaItem>()
+        for (i in 0 until arr.length()) {
+            val o = arr.optJSONObject(i) ?: continue
+            val n = o.optInt("playable_count", 0)
+            out.add(
+                MediaItem.Builder().setMediaId(PL_PREFIX + o.optString("id"))
+                    .setMediaMetadata(
+                        MediaMetadata.Builder().setTitle(o.optString("title").ifEmpty { "Playlist" })
+                            .setSubtitle(if (n == 1) "1 song" else "$n songs")
+                            .setIsBrowsable(true).setIsPlayable(false)
+                            .setMediaType(MediaMetadata.MEDIA_TYPE_PLAYLIST).build()
+                    ).build()
+            )
+        }
+        return out
+    }
+
+    fun like(ctx: Context, songId: String, on: Boolean): Boolean? {
+        val text = Api.rpc(ctx, "car_like", JSONObject().put("p_song", songId).put("p_on", on)) ?: return null
+        val now = text.trim() == "true"
+        liked[songId] = now
+        return now
+    }
+
+    fun signInItem(): MediaItem = MediaItem.Builder().setMediaId(SIGN_IN)
+        .setMediaMetadata(
+            MediaMetadata.Builder().setTitle("Sign in on your phone to see your likes")
+                .setIsBrowsable(false).setIsPlayable(false).build()
+        ).build()
+
+    private fun abs(path: String?): String? {
+        if (path.isNullOrEmpty() || path == "null") return null
+        if (path.startsWith("http")) return path
+        return SITE + (if (path.startsWith("/")) "" else "/") + path
+    }
+
+    private fun toItem(o: JSONObject): MediaItem? {
+        val audio = abs(o.optString("car_audio_path")) ?: abs(o.optString("audio_path")) ?: return null
+        val songId = o.optString("song_id")
+        val isLiked = o.optBoolean("liked", false)
+        if (songId.isNotEmpty()) liked[songId] = isLiked
+        val extras = Bundle()
+        extras.putString("song_id", songId)
+        if (o.optBoolean("explicit", false)) extras.putLong("android.media.IS_EXPLICIT", 1L)
+        val uri = Uri.parse(audio)
+        val handle = o.optString("handle")
+        val name = o.optString("display_name").takeIf { it.isNotEmpty() && it != "null" }
+        val meta = MediaMetadata.Builder()
+            .setTitle(o.optString("title").ifEmpty { "Untitled" })
+            .setArtist(name ?: if (handle.isNotEmpty()) "@$handle" else "ONUS")
+            .setIsPlayable(true).setIsBrowsable(false)
+            .setMediaType(MediaMetadata.MEDIA_TYPE_MUSIC)
+            .setUserRating(androidx.media3.common.HeartRating(isLiked))
+            .setExtras(extras)
+        abs(o.optString("art_path"))?.let { meta.setArtworkUri(Uri.parse(it)) }
+        val dur = o.optLong("duration_ms", 0L)
+        if (dur > 0) meta.setDurationMs(dur)
+        val item = MediaItem.Builder()
+            .setMediaId(SONG_PREFIX + o.optString("track_id").ifEmpty { songId })
+            .setUri(uri)
+            .setRequestMetadata(MediaItem.RequestMetadata.Builder().setMediaUri(uri).build())
+            .setMediaMetadata(meta.build())
+            .build()
+        known[item.mediaId] = item
+        return item
+    }
+}

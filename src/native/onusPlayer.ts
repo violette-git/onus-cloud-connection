@@ -53,6 +53,7 @@ interface OnusPlayerPlugin {
   getVoiceSettings(): Promise<VoiceInfo>;
   setVoiceSettings(options: Partial<VoiceSettings>): Promise<void>;
   previewVoice(options: { line?: string }): Promise<{ spoken: boolean }>;
+  setSession(options: { access_token: string | null; refresh_token: string | null; expires_at: number | null }): Promise<void>;
   addListener(event: 'state', fn: (state: NativePlayerState) => void): Promise<PluginListenerHandle>;
 }
 

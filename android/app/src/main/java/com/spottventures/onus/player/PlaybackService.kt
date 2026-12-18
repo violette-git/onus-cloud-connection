@@ -17,6 +17,13 @@ import androidx.media3.session.MediaSession
 import com.google.common.collect.ImmutableList
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
+import com.google.common.util.concurrent.ListeningExecutorService
+import com.google.common.util.concurrent.MoreExecutors
+import androidx.media3.session.CommandButton
+import androidx.media3.session.SessionCommand
+import androidx.media3.session.SessionResult
+import android.content.Context
+import java.util.concurrent.Executors
 import com.spottventures.onus.MainActivity
 
 /**
@@ -57,9 +64,13 @@ class PlaybackService : MediaLibraryService() {
         clock.voice = vesper
         clock.onHostBreak = { line, ms -> vesper.onBreak(player, line, ms) }
         clock.onUpcomingHost = { line -> vesper.prerender(line) }
-        session = MediaLibrarySession.Builder(this, player, LibraryCallback(clock))
+        session = MediaLibrarySession.Builder(this, player, LibraryCallback(this, clock))
             .setSessionActivity(openApp)
+            .setMediaButtonPreferences(ImmutableList.of(likeButton(false)))
             .build()
+        player.addListener(object : androidx.media3.common.Player.Listener {
+            override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) = refreshLike()
+        })
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? = session
@@ -72,6 +83,7 @@ class PlaybackService : MediaLibraryService() {
     }
 
     override fun onDestroy() {
+        work.shutdownNow()
         radio?.release()
         radio = null
         session?.run {
@@ -82,7 +94,67 @@ class PlaybackService : MediaLibraryService() {
         super.onDestroy()
     }
 
-    private class LibraryCallback(private val radio: RadioClock) : MediaLibrarySession.Callback {
+    private val work: ListeningExecutorService = MoreExecutors.listeningDecorator(Executors.newSingleThreadExecutor())
+
+    /** Updates the heart button to match the song now playing. */
+    private fun refreshLike() {
+        val s = session ?: return
+        val id = s.player.currentMediaItem?.mediaMetadata?.extras?.getString("song_id")
+        val on = id != null && CarLibrary.liked[id] == true
+        s.setMediaButtonPreferences(ImmutableList.of(likeButton(on)))
+    }
+
+    private inner class LibraryCallback(private val ctx: Context, private val radio: RadioClock) : MediaLibrarySession.Callback {
+
+        override fun onConnect(session: MediaSession, controller: MediaSession.ControllerInfo): MediaSession.ConnectionResult {
+            val cmds = MediaSession.ConnectionResult.DEFAULT_SESSION_AND_LIBRARY_COMMANDS.buildUpon().add(LIKE).build()
+            return MediaSession.ConnectionResult.AcceptedResultBuilder(session).setAvailableSessionCommands(cmds).build()
+        }
+
+        /** The heart in the player: likes or unlikes the song now playing (signed in only). */
+        override fun onCustomCommand(
+            session: MediaSession,
+            controller: MediaSession.ControllerInfo,
+            customCommand: SessionCommand,
+            args: Bundle
+        ): ListenableFuture<SessionResult> {
+            if (customCommand.customAction != LIKE.customAction) return super.onCustomCommand(session, controller, customCommand, args)
+            val id = session.player.currentMediaItem?.mediaMetadata?.extras?.getString("song_id")
+                ?: return Futures.immediateFuture(SessionResult(SessionResult.RESULT_ERROR_BAD_VALUE))
+            val want = CarLibrary.liked[id] != true
+            val done = work.submit<SessionResult> {
+                if (!SessionStore.signedIn(ctx)) return@submit SessionResult(SessionResult.RESULT_ERROR_SESSION_AUTHENTICATION_EXPIRED)
+                val now = CarLibrary.like(ctx, id, want) ?: return@submit SessionResult(SessionResult.RESULT_ERROR_UNKNOWN)
+                android.os.Handler(android.os.Looper.getMainLooper()).post { refreshLike() }
+                SessionResult(SessionResult.RESULT_SUCCESS, Bundle().apply { putBoolean("liked", now) })
+            }
+            return done
+        }
+
+        override fun onSearch(
+            session: MediaLibrarySession,
+            browser: MediaSession.ControllerInfo,
+            query: String,
+            params: LibraryParams?
+        ): ListenableFuture<LibraryResult<Void>> {
+            work.execute {
+                val n = try { CarLibrary.songs(ctx, "search", query).size } catch (e: Exception) { 0 }
+                session.notifySearchResultChanged(browser, query, n, params)
+            }
+            return Futures.immediateFuture(LibraryResult.ofVoid())
+        }
+
+        override fun onGetSearchResult(
+            session: MediaLibrarySession,
+            browser: MediaSession.ControllerInfo,
+            query: String,
+            page: Int,
+            pageSize: Int,
+            params: LibraryParams?
+        ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> = work.submit<LibraryResult<ImmutableList<MediaItem>>> {
+            val list = try { CarLibrary.songs(ctx, "search", query) } catch (e: Exception) { emptyList() }
+            LibraryResult.ofItemList(ImmutableList.copyOf(list), params)
+        }
 
         /** Picking "Radio" (from the app, the car or the debug hook) tunes in to the shared clock. */
         override fun onSetMediaItems(
@@ -102,7 +174,14 @@ class PlaybackService : MediaLibraryService() {
             browser: MediaSession.ControllerInfo,
             params: LibraryParams?
         ): ListenableFuture<LibraryResult<MediaItem>> =
-            Futures.immediateFuture(LibraryResult.ofItem(BrowseTree.root(), params))
+            Futures.immediateFuture(
+                LibraryResult.ofItem(
+                    BrowseTree.root(),
+                    LibraryParams.Builder()
+                        .setExtras(Bundle().apply { putBoolean("android.media.browse.SEARCH_SUPPORTED", true) })
+                        .build()
+                )
+            )
 
         override fun onGetItem(
             session: MediaLibrarySession,
@@ -123,8 +202,25 @@ class PlaybackService : MediaLibraryService() {
             page: Int,
             pageSize: Int,
             params: LibraryParams?
-        ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> =
-            Futures.immediateFuture(LibraryResult.ofItemList(BrowseTree.children(parentId), params))
+        ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> {
+            if (parentId == BrowseTree.ROOT) return Futures.immediateFuture(LibraryResult.ofItemList(BrowseTree.children(parentId), params))
+            return work.submit<LibraryResult<ImmutableList<MediaItem>>> {
+                val list: List<MediaItem> = try {
+                    val signedIn = SessionStore.signedIn(ctx)
+                    when {
+                        parentId == BrowseTree.NEW -> CarLibrary.songs(ctx, "new", null)
+                        parentId == BrowseTree.LIKED -> if (signedIn) CarLibrary.songs(ctx, "liked", null) else listOf(CarLibrary.signInItem())
+                        parentId == BrowseTree.PLAYLISTS -> if (signedIn) CarLibrary.playlists(ctx) else listOf(CarLibrary.signInItem())
+                        parentId.startsWith(CarLibrary.PL_PREFIX) -> CarLibrary.songs(ctx, "playlist", parentId.removePrefix(CarLibrary.PL_PREFIX))
+                        else -> emptyList()
+                    }
+                } catch (e: Exception) {
+                    android.util.Log.w("OnusCar", "list $parentId failed: ${e.message}")
+                    emptyList()
+                }
+                LibraryResult.ofItemList(ImmutableList.copyOf(list), params)
+            }
+        }
 
         /**
          * A MediaController sends items without their audio address, so the page puts it in
@@ -137,25 +233,39 @@ class PlaybackService : MediaLibraryService() {
         ): ListenableFuture<MutableList<MediaItem>> {
             val resolved = mediaItems.map { item ->
                 val uri: Uri? = item.requestMetadata.mediaUri
-                if (item.localConfiguration == null && uri != null) item.buildUpon().setUri(uri).build() else item
+                when {
+                    item.localConfiguration != null -> item
+                    uri != null -> item.buildUpon().setUri(uri).build()
+                    else -> CarLibrary.known[item.mediaId] ?: item
+                }
             }.toMutableList()
             return Futures.immediateFuture(resolved)
         }
     }
 }
 
-/** The tree Android Auto sees. Radio, Liked and Playlists are empty until the next build fills them. */
+private val LIKE = SessionCommand("onus.LIKE", Bundle.EMPTY)
+
+private fun likeButton(on: Boolean): CommandButton =
+    CommandButton.Builder(if (on) CommandButton.ICON_HEART_FILLED else CommandButton.ICON_HEART_UNFILLED)
+        .setDisplayName(if (on) "Unlike" else "Like")
+        .setSessionCommand(LIKE)
+        .build()
+
+/** The tree Android Auto sees: Radio (playable), New (works signed out), Liked and Playlists (signed in). */
 object BrowseTree {
     const val ROOT = "root"
     const val RADIO = "radio"
     const val LIKED = "liked"
     const val PLAYLISTS = "playlists"
+    const val NEW = "new"
 
     fun root(): MediaItem = folder(ROOT, "ONUS")
 
     private val top: List<MediaItem> by lazy {
         listOf(
             station(RADIO, "Radio"),
+            folder(NEW, "New"),
             folder(LIKED, "Liked"),
             folder(PLAYLISTS, "Playlists")
         )

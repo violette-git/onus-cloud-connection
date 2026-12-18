@@ -80,7 +80,7 @@ jobs:
     name: Run in emulator and take screenshots
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
@@ -95,7 +95,9 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      - name: Run app and capture screens
+      - name: Run app and capture screens (attempt 1, Android 15)
+        id: attempt1
+        continue-on-error: true
         timeout-minutes: 12
         uses: reactivecircus/android-emulator-runner@v2
         env:
@@ -112,6 +114,25 @@ jobs:
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -no-boot-anim -camera-back none
           disable-animations: true
           script: bash .github/scripts/android-emulator-shots.sh "apk/${{ needs.build.outputs.apk_name }}" screenshots
+
+      # The emulator itself sometimes dies a minute after launch (runs 7, 8, 10, 12; no app crash in
+      # the device log). One more try on a fresh Android 14 emulator, cold boot, only if attempt 1 failed.
+      - name: Run app and capture screens (attempt 2, Android 14, only if attempt 1 failed)
+        if: steps.attempt1.outcome == 'failure'
+        timeout-minutes: 12
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          QEMU_AUDIO_DRV: none
+        with:
+          ram-size: 4096M
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          force-avd-creation: true
+          emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -no-boot-anim -camera-back none
+          disable-animations: true
+          script: rm -rf screenshots-attempt1 && mv screenshots screenshots-attempt1 2>/dev/null; bash .github/scripts/android-emulator-shots.sh "apk/${{ needs.build.outputs.apk_name }}" screenshots
 
       - uses: actions/upload-artifact@v4
         if: always()

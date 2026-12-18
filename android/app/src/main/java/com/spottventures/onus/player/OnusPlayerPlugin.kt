@@ -56,6 +56,7 @@ class OnusPlayerPlugin : Plugin() {
     }
 
     override fun load() {
+        SessionStore.webAlive = true
         val token = SessionToken(context, ComponentName(context, PlaybackService::class.java))
         val future = MediaController.Builder(context, token).buildAsync()
         controllerFuture = future
@@ -70,6 +71,7 @@ class OnusPlayerPlugin : Plugin() {
     }
 
     override fun handleOnDestroy() {
+        SessionStore.webAlive = false
         main.removeCallbacks(ticker)
         controller?.removeListener(listener)
         controllerFuture?.let { MediaController.releaseFuture(it) }
@@ -177,6 +179,19 @@ class OnusPlayerPlugin : Plugin() {
 
     @PluginMethod
     fun getState(call: PluginCall) = control(call, resolveWith = true) { }
+
+    /**
+     * The page hands over the Supabase session on sign in, token refresh and sign out, so the car
+     * lists (Liked, Playlists, the heart) work while the app is closed. Stored encrypted on the phone.
+     */
+    @PluginMethod
+    fun setSession(call: PluginCall) {
+        val access = call.getString("access_token")
+        val refresh = call.getString("refresh_token")
+        val expires = (call.getDouble("expires_at") ?: 0.0).toLong()
+        Thread { SessionStore.save(context, access, refresh, expires) }.start()
+        call.resolve()
+    }
 
     /** Radio voice settings and the voices installed on this phone. */
     @PluginMethod

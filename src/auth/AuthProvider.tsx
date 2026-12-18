@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 import type { Session, User } from "@supabase/supabase-js";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "../lib/supabase";
+import { startSessionBridge } from "../native/sessionBridge";
 import type { Profile } from "../lib/types";
 import { clearAllDrafts } from "../hooks/useDraft";
 
@@ -27,6 +28,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [recovering, setRecovering] = useState(false);
   const queryClient = useQueryClient();
+
+  useEffect(() => startSessionBridge(), []);
 
   useEffect(() => {
     let active = true;

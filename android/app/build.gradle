@@ -59,6 +59,7 @@ dependencies {
     implementation project(':capacitor-android')
     implementation "androidx.media3:media3-session:${rootProject.ext.media3Version}"
     implementation "androidx.media3:media3-exoplayer:${rootProject.ext.media3Version}"
+    implementation "androidx.security:security-crypto:1.1.0"
     implementation "com.google.guava:guava:${rootProject.ext.guavaVersion}"
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
