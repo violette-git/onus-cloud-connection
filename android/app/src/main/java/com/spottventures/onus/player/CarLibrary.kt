@@ -135,7 +135,7 @@ object CarLibrary {
     fun songs(ctx: Context, scope: String, arg: String?): List<MediaItem> {
         val args = JSONObject().put("p_scope", scope).put("p_limit", 100)
         if (arg != null) args.put("p_arg", arg)
-        val text = Api.rpc(ctx, "car_songs", args) ?: return emptyList()
+        val text = Api.rpc(ctx, "car_songs", args) ?: throw java.io.IOException("car_songs failed")
         val arr = JSONArray(text)
         val out = ArrayList<MediaItem>()
         for (i in 0 until arr.length()) {
@@ -146,7 +146,7 @@ object CarLibrary {
     }
 
     fun playlists(ctx: Context): List<MediaItem> {
-        val text = Api.rpc(ctx, "car_playlists", JSONObject()) ?: return emptyList()
+        val text = Api.rpc(ctx, "car_playlists", JSONObject()) ?: throw java.io.IOException("car_playlists failed")
         val arr = JSONArray(text)
         val out = ArrayList<MediaItem>()
         for (i in 0 until arr.length()) {
@@ -171,6 +171,15 @@ object CarLibrary {
         liked[songId] = now
         return now
     }
+
+    const val OFFLINE = "offline"
+
+    /** Shown as the only row when a car list could not load. Not playable. */
+    fun offlineItem(): MediaItem = MediaItem.Builder().setMediaId(OFFLINE)
+        .setMediaMetadata(
+            MediaMetadata.Builder().setTitle("No connection. Try again in a moment.")
+                .setIsBrowsable(false).setIsPlayable(false).build()
+        ).build()
 
     fun signInItem(): MediaItem = MediaItem.Builder().setMediaId(SIGN_IN)
         .setMediaMetadata(

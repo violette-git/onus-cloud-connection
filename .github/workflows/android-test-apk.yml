@@ -95,9 +95,30 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      - name: Run app and capture screens (attempt 1, Android 15)
+      # Attempt 1: Android 14, cold boot, ANGLE renderer. This one survived in run 14.
+      # Android 15 with swiftshader died about a minute after launch in runs 7, 8, 10 and 12
+      # (run 12: emulator host RenderThread segfault in the swiftshader path), so it is now the fallback.
+      - name: Run app and capture screens (attempt 1, Android 14, ANGLE)
         id: attempt1
         continue-on-error: true
+        timeout-minutes: 12
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          QEMU_AUDIO_DRV: none
+        with:
+          ram-size: 4096M
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          force-avd-creation: true
+          emulator-options: -no-snapshot -no-window -gpu swangle_indirect -no-boot-anim -camera-back none
+          disable-animations: true
+          script: bash .github/scripts/android-emulator-shots.sh "apk/${{ needs.build.outputs.apk_name }}" screenshots
+
+      # Fallback, only if attempt 1 failed: Android 15.
+      - name: Run app and capture screens (attempt 2, Android 15, only if attempt 1 failed)
+        if: steps.attempt1.outcome == 'failure'
         timeout-minutes: 12
         uses: reactivecircus/android-emulator-runner@v2
         env:
@@ -107,26 +128,6 @@ jobs:
         with:
           ram-size: 4096M
           api-level: 35
-          target: google_apis
-          arch: x86_64
-          profile: pixel_6
-          force-avd-creation: false
-          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -no-boot-anim -camera-back none
-          disable-animations: true
-          script: bash .github/scripts/android-emulator-shots.sh "apk/${{ needs.build.outputs.apk_name }}" screenshots
-
-      # The emulator itself sometimes dies a minute after launch (runs 7, 8, 10, 12; no app crash in
-      # the device log). Run 12 showed why: the emulator host RenderThread segfaulted (swiftshader GPU path).
-      # One more try on a fresh Android 14 emulator, cold boot, ANGLE renderer, only if attempt 1 failed.
-      - name: Run app and capture screens (attempt 2, Android 14, only if attempt 1 failed)
-        if: steps.attempt1.outcome == 'failure'
-        timeout-minutes: 12
-        uses: reactivecircus/android-emulator-runner@v2
-        env:
-          QEMU_AUDIO_DRV: none
-        with:
-          ram-size: 4096M
-          api-level: 34
           target: google_apis
           arch: x86_64
           profile: pixel_6

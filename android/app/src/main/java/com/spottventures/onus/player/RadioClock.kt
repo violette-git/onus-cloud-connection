@@ -7,6 +7,8 @@ import android.os.Looper
 import android.util.Log
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
+import androidx.media3.common.PlaybackException
+import androidx.media3.datasource.HttpDataSource
 import androidx.media3.common.Player
 import androidx.media3.session.MediaSession
 import com.google.common.util.concurrent.ListenableFuture
@@ -68,6 +70,43 @@ class RadioClock(private val player: Player) {
     }
 
     private val startAtSlot = Runnable { if (active) player.play() }
+
+    /** Failed radio_now calls in a row, for the retry backoff (2, 5, 15, 30 s, then every 30 s). */
+    private var failCount = 0
+    private val retry = Runnable { if (active) resync() }
+
+    /** Radio slots whose audio answered 404 or 410: skipped until the schedule moves on. */
+    private val badIds = HashSet<String>()
+
+    private fun scheduleRetry() {
+        val d = BACKOFF_MS[minOf(failCount, BACKOFF_MS.size - 1)]
+        failCount++
+        main.removeCallbacks(retry)
+        main.postDelayed(retry, d)
+        Log.w(TAG, "no connection to the radio schedule, retry in $d ms (buffered audio keeps playing)")
+    }
+
+    /** The phone is back online: check the schedule now and jump to the live spot. */
+    fun onNetworkBack() {
+        if (!active) return
+        failCount = 0
+        main.removeCallbacks(retry)
+        resync()
+    }
+
+    /** The player hit an error on the radio: never stay stuck, resync to the live spot. */
+    fun onPlayerError(error: PlaybackException) {
+        if (!active) return
+        val id = player.currentMediaItem?.mediaId
+        val code = httpCode(error)
+        if (id != null && (code == 404 || code == 410)) {
+            badIds.add(id)
+            Log.w(TAG, "radio audio answered $code for $id, skipping it")
+        } else {
+            Log.w(TAG, "radio player error ${error.errorCodeName} on $id, resyncing")
+        }
+        resync()
+    }
 
     /**
      * Volume ramps, every 100 ms on the main thread: the song fades out over its last moments
@@ -150,8 +189,19 @@ class RadioClock(private val player: Player) {
         val out = SettableFuture.create<MediaSession.MediaItemsWithStartPosition>()
         io.execute {
             try {
-                val got = fetch()
+                var got: List<RadioSlot>? = null
+                var last: Exception? = null
+                for (d in LOAD_RETRY_MS) {
+                    if (d > 0) Thread.sleep(d)
+                    try { got = fetch(); break } catch (e: Exception) {
+                        last = e
+                        Log.w(TAG, "radio load try failed: ${e.message}")
+                    }
+                }
+                if (got == null) throw (last ?: IllegalStateException("radio load failed"))
                 main.post {
+                    failCount = 0
+                    badIds.clear()
                     slots = got
                     val now = nowMs()
                     val idx = got.indexOfFirst { it.endsMs > now }
@@ -189,6 +239,7 @@ class RadioClock(private val player: Player) {
         main.removeCallbacks(tick)
         main.removeCallbacks(startAtSlot)
         main.removeCallbacks(ramp)
+        main.removeCallbacks(retry)
         player.volume = 1f
     }
 
@@ -198,29 +249,69 @@ class RadioClock(private val player: Player) {
         io.shutdown()
     }
 
-    /** Compares the player to the clock: seeks if it drifted more than 1.5 s, adds new songs to the end. */
+    /**
+     * Compares the player to the clock: drops songs that left the schedule (deleted, hidden or
+     * reported), adds new songs to the end, skips audio that answered 404/410, gets the player out
+     * of an error, and seeks if it drifted more than 1.5 s. If radio_now fails, buffered audio keeps
+     * playing and the check is retried with backoff (and at once when the network comes back).
+     */
     private fun resync() {
         io.execute {
-            val got = try { fetch() } catch (e: Exception) { Log.w(TAG, "resync fetch failed", e); return@execute }
+            val got = try { fetch() } catch (e: Exception) {
+                Log.w(TAG, "resync fetch failed: ${e.message}")
+                main.post { if (active) scheduleRetry() }
+                return@execute
+            }
             main.post {
                 if (!active) return@post
-                val known = slots.map { it.playId }.toSet()
-                val fresh = got.filter { it.playId !in known }
-                slots = (slots + fresh).filter { it.endsMs > nowMs() - 60_000 }
-                if (fresh.isNotEmpty()) player.addMediaItems(fresh.map { toItem(it) })
-                val now = nowMs()
-                val cur = got.firstOrNull { it.startsMs <= now && it.endsMs > now } ?: return@post
-                val curIndex = (0 until player.mediaItemCount).firstOrNull { player.getMediaItemAt(it).mediaId == cur.playId }
-                    ?: return@post
-                val want = now - cur.startsMs
-                if (player.currentMediaItemIndex != curIndex) {
-                    player.seekTo(curIndex, want)
-                    player.play()
-                } else if (abs(player.currentPosition - want) > 1500) {
-                    Log.i(TAG, "drift ${player.currentPosition - want} ms, seeking")
-                    player.seekTo(want)
+                failCount = 0
+                main.removeCallbacks(retry)
+                try { applySchedule(got) } catch (e: Exception) { Log.e(TAG, "resync apply failed", e) }
+            }
+        }
+    }
+
+    private fun applySchedule(got: List<RadioSlot>) {
+        val now = nowMs()
+        val gotIds = got.map { it.playId }.toSet()
+        // Songs taken off the schedule while queued or playing: remove them from the queue.
+        if (got.isNotEmpty()) {
+            val from = maxOf(player.currentMediaItemIndex, 0)
+            for (i in player.mediaItemCount - 1 downTo from) {
+                val id = player.getMediaItemAt(i).mediaId
+                if (!id.startsWith("radio:") || id in gotIds) continue
+                val ends = slots.firstOrNull { it.playId == id }?.endsMs ?: Long.MAX_VALUE
+                if (ends > now) {
+                    Log.w(TAG, "$id left the schedule, skipping to the live spot")
+                    player.removeMediaItem(i)
                 }
             }
+        }
+        val known = slots.map { it.playId }.toSet()
+        val fresh = got.filter { it.playId !in known }
+        slots = (slots.filter { it.playId in gotIds || it.endsMs <= now } + fresh).filter { it.endsMs > now - 60_000 }
+        if (fresh.isNotEmpty()) player.addMediaItems(fresh.map { toItem(it) })
+        badIds.retainAll(gotIds)
+
+        val curPos = got.indexOfFirst { it.startsMs <= now && it.endsMs > now }
+        if (curPos < 0) return
+        var cur = got[curPos]
+        var want = now - cur.startsMs
+        if (cur.playId in badIds) {
+            // This song's audio is missing: go to the next song, which waits for its start time.
+            cur = got.drop(curPos + 1).firstOrNull { it.playId !in badIds } ?: return
+            want = 0
+        }
+        val curIndex = (0 until player.mediaItemCount).firstOrNull { player.getMediaItemAt(it).mediaId == cur.playId }
+            ?: return
+        val stuck = player.playbackState == Player.STATE_IDLE || player.playerError != null
+        if (stuck) player.prepare()
+        if (player.currentMediaItemIndex != curIndex || stuck) {
+            player.seekTo(curIndex, want)
+            player.play()
+        } else if (abs(player.currentPosition - want) > 1500) {
+            Log.i(TAG, "drift ${player.currentPosition - want} ms, seeking")
+            player.seekTo(want)
         }
     }
 
@@ -294,5 +385,19 @@ class RadioClock(private val player: Player) {
 
     companion object {
         private const val TAG = "OnusRadio"
+        private val BACKOFF_MS = longArrayOf(2_000, 5_000, 15_000, 30_000)
+        private val LOAD_RETRY_MS = longArrayOf(0, 2_000, 5_000, 15_000)
     }
+}
+
+/** The HTTP status behind a playback error (404, 410, ...), or 0 if it was not an HTTP status. */
+fun httpCode(error: Throwable?): Int {
+    var e: Throwable? = error
+    var depth = 0
+    while (e != null && depth < 8) {
+        if (e is HttpDataSource.InvalidResponseCodeException) return e.responseCode
+        e = e.cause
+        depth++
+    }
+    return 0
 }

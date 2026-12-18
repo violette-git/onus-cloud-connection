@@ -23,6 +23,15 @@ import androidx.media3.session.CommandButton
 import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionResult
 import android.content.Context
+import android.net.ConnectivityManager
+import android.net.Network
+import android.os.Handler
+import android.os.Looper
+import android.util.Log
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy
 import java.util.concurrent.Executors
 import com.spottventures.onus.MainActivity
 
@@ -47,7 +56,12 @@ class PlaybackService : MediaLibraryService() {
                 /* handleAudioFocus = */ true
             )
             .setHandleAudioBecomingNoisy(true)
+            // Keeps the CPU and Wi-Fi awake while streaming with the screen off.
             .setWakeMode(C.WAKE_MODE_NETWORK)
+            // Ride out short signal drops (about 40 s of retries) before the player gives up.
+            .setMediaSourceFactory(
+                DefaultMediaSourceFactory(this).setLoadErrorHandlingPolicy(DefaultLoadErrorHandlingPolicy(10))
+            )
             .build()
 
         val openApp = PendingIntent.getActivity(
@@ -68,9 +82,120 @@ class PlaybackService : MediaLibraryService() {
             .setSessionActivity(openApp)
             .setMediaButtonPreferences(ImmutableList.of(likeButton(false)))
             .build()
-        player.addListener(object : androidx.media3.common.Player.Listener {
-            override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) = refreshLike()
+        player.addListener(object : Player.Listener {
+            override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+                waitingForNetwork = false
+                refreshLike()
+            }
+
+            override fun onPlayerError(error: PlaybackException) {
+                try { recover(player, clock, error) } catch (e: Exception) { Log.e(TAG, "error recovery failed", e) }
+            }
         })
+        watchNetwork()
+    }
+
+    private val main = Handler(Looper.getMainLooper())
+
+    /** A queue song stopped on a lost connection: start it again when the network is back. */
+    private var waitingForNetwork = false
+
+    /** Never stay in the error state: radio goes back to the live spot, a queue skips the song. */
+    private fun recover(player: ExoPlayer, clock: RadioClock, error: PlaybackException) {
+        if (clock.active) { clock.onPlayerError(error); return }
+        val id = player.currentMediaItem?.mediaId
+        val code = httpCode(error)
+        val network = code == 0 && (error.errorCode == PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED ||
+            error.errorCode == PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT)
+        if (network) {
+            Log.w(TAG, "lost the connection on $id, waiting for the network")
+            waitingForNetwork = true
+            return
+        }
+        Log.w(TAG, "could not play $id (${error.errorCodeName}, http $code), skipping to the next song")
+        if (player.hasNextMediaItem()) {
+            player.seekToNextMediaItem()
+            player.prepare()
+            player.play()
+        } else {
+            player.stop()
+        }
+    }
+
+    private var netCallback: ConnectivityManager.NetworkCallback? = null
+
+    /** Retries the radio and any car list that failed as soon as the phone is online again. */
+    private fun watchNetwork() {
+        val cm = getSystemService(ConnectivityManager::class.java) ?: return
+        val cb = object : ConnectivityManager.NetworkCallback() {
+            override fun onAvailable(network: Network) {
+                main.post { onNetworkBack() }
+            }
+        }
+        try {
+            cm.registerDefaultNetworkCallback(cb)
+            netCallback = cb
+        } catch (e: Exception) {
+            Log.w(TAG, "could not watch the network: ${e.message}")
+        }
+    }
+
+    private fun onNetworkBack() {
+        radio?.onNetworkBack()
+        val p = session?.player
+        if (waitingForNetwork && p != null) {
+            waitingForNetwork = false
+            Log.i(TAG, "network is back, resuming")
+            p.prepare()
+            p.play()
+        }
+        if (failedLists.isNotEmpty()) refreshFailedLists()
+    }
+
+    /** Car lists that showed the no connection row, and the backoff for asking the car to reload them. */
+    private val failedLists = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+    private var listFails = 0
+    private val listRetry = Runnable { refreshFailedLists() }
+
+    private fun listFailed(parentId: String) {
+        if (parentId.startsWith("search:")) return // a search is asked again by the driver, not reloaded
+        failedLists.add(parentId)
+        main.post {
+            val d = LIST_BACKOFF_MS[minOf(listFails, LIST_BACKOFF_MS.size - 1)]
+            listFails++
+            main.removeCallbacks(listRetry)
+            main.postDelayed(listRetry, d)
+        }
+    }
+
+    private fun listLoaded(parentId: String) {
+        if (failedLists.remove(parentId) && failedLists.isEmpty()) {
+            main.post { listFails = 0; main.removeCallbacks(listRetry) }
+        }
+    }
+
+    /** Asks the car to load the failed lists again (it calls onGetChildren). */
+    private fun refreshFailedLists() {
+        val s = session ?: return
+        for (id in failedLists.toList()) {
+            try { s.notifyChildrenChanged(id, 1, null) } catch (e: Exception) { Log.w(TAG, "notify $id failed: ${e.message}") }
+        }
+    }
+
+    /** Loads a car list, trying again after 2 s once before showing the no connection row. */
+    private fun <T> withRetry(parentId: String, load: () -> T): T? {
+        for (attempt in 0..1) {
+            try {
+                val got = load()
+                listLoaded(parentId)
+                return got
+            } catch (e: Exception) {
+                Log.w("OnusCar", "list $parentId failed (try ${attempt + 1}): ${e.message}")
+                if (attempt == 0) Thread.sleep(2_000)
+            }
+        }
+        listFailed(parentId)
+        return null
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? = session
@@ -83,6 +208,11 @@ class PlaybackService : MediaLibraryService() {
     }
 
     override fun onDestroy() {
+        main.removeCallbacksAndMessages(null)
+        netCallback?.let { cb ->
+            try { getSystemService(ConnectivityManager::class.java)?.unregisterNetworkCallback(cb) } catch (e: Exception) { Log.w(TAG, "unregister network watch failed: ${e.message}") }
+        }
+        netCallback = null
         work.shutdownNow()
         radio?.release()
         radio = null
@@ -138,7 +268,7 @@ class PlaybackService : MediaLibraryService() {
             params: LibraryParams?
         ): ListenableFuture<LibraryResult<Void>> {
             work.execute {
-                val n = try { CarLibrary.songs(ctx, "search", query).size } catch (e: Exception) { 0 }
+                val n = withRetry("search:$query") { CarLibrary.songs(ctx, "search", query) }?.size ?: 1
                 android.os.Handler(android.os.Looper.getMainLooper()).post {
                     session.notifySearchResultChanged(browser, query, n, params)
                 }
@@ -154,7 +284,7 @@ class PlaybackService : MediaLibraryService() {
             pageSize: Int,
             params: LibraryParams?
         ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> = work.submit<LibraryResult<ImmutableList<MediaItem>>> {
-            val list = try { CarLibrary.songs(ctx, "search", query) } catch (e: Exception) { emptyList() }
+            val list = withRetry("search:$query") { CarLibrary.songs(ctx, "search", query) } ?: listOf(CarLibrary.offlineItem())
             LibraryResult.ofItemList(ImmutableList.copyOf(list), params)
         }
 
@@ -207,8 +337,8 @@ class PlaybackService : MediaLibraryService() {
         ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> {
             if (parentId == BrowseTree.ROOT) return Futures.immediateFuture(LibraryResult.ofItemList(BrowseTree.children(parentId), params))
             return work.submit<LibraryResult<ImmutableList<MediaItem>>> {
-                val list: List<MediaItem> = try {
-                    val signedIn = SessionStore.signedIn(ctx)
+                val signedIn = SessionStore.signedIn(ctx)
+                val list: List<MediaItem> = withRetry(parentId) {
                     when {
                         parentId == BrowseTree.NEW -> CarLibrary.songs(ctx, "new", null)
                         parentId == BrowseTree.LIKED -> if (signedIn) CarLibrary.songs(ctx, "liked", null) else listOf(CarLibrary.signInItem())
@@ -216,10 +346,7 @@ class PlaybackService : MediaLibraryService() {
                         parentId.startsWith(CarLibrary.PL_PREFIX) -> CarLibrary.songs(ctx, "playlist", parentId.removePrefix(CarLibrary.PL_PREFIX))
                         else -> emptyList()
                     }
-                } catch (e: Exception) {
-                    android.util.Log.w("OnusCar", "list $parentId failed: ${e.message}")
-                    emptyList()
-                }
+                } ?: listOf(CarLibrary.offlineItem())
                 LibraryResult.ofItemList(ImmutableList.copyOf(list), params)
             }
         }
@@ -245,6 +372,9 @@ class PlaybackService : MediaLibraryService() {
         }
     }
 }
+
+private const val TAG = "OnusPlayer"
+private val LIST_BACKOFF_MS = longArrayOf(5_000, 15_000, 30_000)
 
 private val LIKE = SessionCommand("onus.LIKE", Bundle.EMPTY)
 
