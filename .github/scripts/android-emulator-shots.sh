@@ -51,6 +51,26 @@ gone_diag() {
   note "device gone, skipping the remaining device steps (see device-gone.txt)"
 }
 
+# Shot of the open notification shade. Runs 9 to 11 showed the app instead: shot() sends
+# CLOSE_SYSTEM_DIALOGS first, which also closes the shade. This one does not.
+shade_shot() {
+  local f="$OUT/$1.png"
+  device_ok || { fail "device lost before screenshot $1"; return 1; }
+  timeout 15 adb shell cmd statusbar expand-notifications >/dev/null 2>&1 || true
+  sleep 2
+  local focus
+  focus=$(timeout 10 adb shell dumpsys window 2>/dev/null | grep -E "mCurrentFocus" | head -1)
+  if ! echo "$focus" | grep -qi "NotificationShade\|StatusBar"; then
+    note "shade not open after expand-notifications (${focus:-no focus line}), swiping down"
+    timeout 10 adb shell input swipe 540 0 540 1600 400 >/dev/null 2>&1 || true
+    sleep 2
+    focus=$(timeout 10 adb shell dumpsys window 2>/dev/null | grep -E "mCurrentFocus" | head -1)
+  fi
+  note "focus at $1: ${focus:-unknown}"
+  timeout 30 adb exec-out screencap -p > "$f" 2>/dev/null || true
+  if [ -s "$f" ]; then echo "saved $f ($(stat -c %s "$f") bytes)"; else fail "empty screenshot $1"; fi
+}
+
 shot() {
   local f="$OUT/$1.png"
   for attempt in 1 2; do
@@ -210,14 +230,7 @@ else
   fail "device lost before playback test"
 fi
 device_ok || finish
-timeout 15 adb shell cmd statusbar expand-notifications >/dev/null 2>&1 || true
-sleep 2
-# Run 9: the command alone left the shade closed, so also pull it down with two swipes.
-timeout 10 adb shell input swipe 540 5 540 1500 300 >/dev/null 2>&1 || true
-sleep 1
-timeout 10 adb shell input swipe 540 5 540 1500 300 >/dev/null 2>&1 || true
-sleep 3
-shot 05-notification
+shade_shot 05-notification
 timeout 15 adb shell dumpsys notification --noredact 2>/dev/null | grep -iE "pkg=$PKG|android.title|MediaStyle|category=transport" | head -30 > "$OUT/notification.txt" || true
 if grep -q "pkg=$PKG" "$OUT/notification.txt"; then note "ONUS notification present"; else note "no ONUS notification found in dumpsys"; fi
 timeout 15 adb shell cmd statusbar collapse >/dev/null 2>&1 || true
@@ -236,7 +249,15 @@ if device_ok; then
     if grep -qE "state=PlaybackState \{state=(3|PLAYING\(3\))" "$OUT/radio-media-session.txt"; then RPLAY=1; break; fi
     sleep 4
   done
-  timeout 15 adb logcat -d -s OnusRadio:V OnusDebugPlay:V > "$OUT/radio-log.txt" 2>&1 || true
+  timeout 15 adb logcat -d -s OnusRadio:V OnusDebugPlay:V OnusVesper:V > "$OUT/radio-log.txt" 2>&1 || true
+  # Vesper (phone text to speech): a host break may not come up in a short test, which is fine.
+  note "$(grep -oE 'host voice ready: [a-z]+' "$OUT/radio-log.txt" | tail -1)"
+  if grep -q "tts ready" "$OUT/radio-log.txt"; then note "host voice: phone text to speech ready ($(grep -oE 'tts ready.*' "$OUT/radio-log.txt" | tail -1))"; else note "host voice: no tts ready line"; fi
+  if grep -q "tts not available" "$OUT/radio-log.txt"; then note "host voice: phone has no working text to speech"; fi
+  HREADY=$(grep -E "host line ready ahead" "$OUT/radio-log.txt" | tail -1 | cut -c1-18)
+  HPLAY=$(grep -E "host item played" "$OUT/radio-log.txt" | tail -1)
+  note "host line rendered ahead: ${HREADY:-not in this test}"
+  note "host item played: ${HPLAY:-not in this test}"
   RTITLE=$(grep -oE "radio start: .* at [0-9]+ ms" "$OUT/radio-log.txt" | tail -1 | sed -E "s/radio start: (.*) at ([0-9]+) ms/\1/")
   RPOS=$(grep -oE "radio start: .* at [0-9]+ ms, offset -?[0-9]+ ms" "$OUT/radio-log.txt" | tail -1 | sed -E "s/.* at //")
   timeout 15 adb shell dumpsys notification --noredact 2>/dev/null | grep -iE "android.title" > "$OUT/radio-notification.txt" || true
@@ -247,10 +268,7 @@ if device_ok; then
   else
     fail "radio notification title does not match (log: ${RTITLE:-none})"
   fi
-  timeout 15 adb shell cmd statusbar expand-notifications >/dev/null 2>&1 || true
-  timeout 10 adb shell input swipe 540 5 540 1500 300 >/dev/null 2>&1 || true
-  sleep 3
-  shot 06-radio-notification
+  shade_shot 06-radio-notification
   timeout 15 adb shell cmd statusbar collapse >/dev/null 2>&1 || true
 fi
 

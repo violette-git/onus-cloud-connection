@@ -178,6 +178,52 @@ class OnusPlayerPlugin : Plugin() {
     @PluginMethod
     fun getState(call: PluginCall) = control(call, resolveWith = true) { }
 
+    /** Radio voice settings and the voices installed on this phone. */
+    @PluginMethod
+    fun getVoiceSettings(call: PluginCall) {
+        val v = HostVoice.get(context)
+        val s = v.settings()
+        val out = JSObject()
+        out.put("enabled", s.enabled)
+        out.put("voiceName", s.voiceName)
+        out.put("speed", s.speed.toDouble())
+        out.put("pitch", s.pitch.toDouble())
+        out.put("fadeOutMs", s.fadeOutMs)
+        out.put("fadeInMs", s.fadeInMs)
+        out.put("duckLevel", s.duckLevel.toDouble())
+        out.put("available", v.available())
+        out.put("voices", com.getcapacitor.JSArray(v.voices()))
+        call.resolve(out)
+    }
+
+    @PluginMethod
+    fun setVoiceSettings(call: PluginCall) {
+        val v = HostVoice.get(context)
+        val old = v.settings()
+        v.save(
+            VoiceSettings(
+                enabled = call.getBoolean("enabled", old.enabled) ?: old.enabled,
+                voiceName = call.getString("voiceName", old.voiceName) ?: old.voiceName,
+                speed = (call.getDouble("speed") ?: old.speed.toDouble()).toFloat(),
+                pitch = (call.getDouble("pitch") ?: old.pitch.toDouble()).toFloat(),
+                fadeOutMs = (call.getDouble("fadeOutMs") ?: old.fadeOutMs.toDouble()).toLong(),
+                fadeInMs = (call.getDouble("fadeInMs") ?: old.fadeInMs.toDouble()).toLong(),
+                duckLevel = (call.getDouble("duckLevel") ?: old.duckLevel.toDouble()).toFloat()
+            )
+        )
+        call.resolve()
+    }
+
+    /** Speaks a sample line with the current settings (music is lowered while it talks). */
+    @PluginMethod
+    fun previewVoice(call: PluginCall) {
+        val line = call.getString("line") ?: "This is Vesper on ONUS Late Night Radio. Stay up with me."
+        val ok = HostVoice.get(context).preview(line)
+        val out = JSObject()
+        out.put("spoken", ok)
+        call.resolve(out)
+    }
+
     private fun control(call: PluginCall, resolveWith: Boolean = false, block: (MediaController) -> Unit) {
         withController { c ->
             block(c)
@@ -194,7 +240,8 @@ class OnusPlayerPlugin : Plugin() {
         s.put("index", c.currentMediaItemIndex)
         s.put("title", c.mediaMetadata.title?.toString())
         s.put("artist", c.mediaMetadata.artist?.toString())
-        s.put("radio", c.currentMediaItem?.mediaId?.startsWith("radio:") == true)
+        val id = c.currentMediaItem?.mediaId ?: ""
+        s.put("radio", id.startsWith("radio:") || id.startsWith(HostVoice.HOST_PREFIX))
         return s
     }
 

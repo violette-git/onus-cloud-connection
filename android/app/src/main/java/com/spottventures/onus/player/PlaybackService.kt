@@ -52,6 +52,11 @@ class PlaybackService : MediaLibraryService() {
 
         val clock = RadioClock(player)
         radio = clock
+        // Vesper: the phone's own text to speech, rendered to a file and played in this queue.
+        val vesper = HostVoice.get(this)
+        clock.voice = vesper
+        clock.onHostBreak = { line, ms -> vesper.onBreak(player, line, ms) }
+        clock.onUpcomingHost = { line -> vesper.prerender(line) }
         session = MediaLibrarySession.Builder(this, player, LibraryCallback(clock))
             .setSessionActivity(openApp)
             .build()

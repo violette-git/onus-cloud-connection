@@ -16,6 +16,7 @@ import { Modal } from "../components/Dialog";
 import { TextArea, Toggle } from "../components/Field";
 import { ListeningTape, SignalBars } from "../components/OnAir";
 import { MyRadioTracks, RadioSendForm } from "../components/RadioSend";
+import { RadioVoicePanel } from "../components/RadioVoicePanel";
 import { ExplicitBadge } from "../components/SongFile";
 import { EmptyState, ErrorState, PageLoading } from "../components/States";
 import { Button, ButtonLink, cx } from "../components/ui";
@@ -405,6 +406,8 @@ export default function RadioPage() {
               </div>
             </div>
           </section>
+
+          {native && <RadioVoicePanel />}
 
           {caption && (
             <section aria-label={`${HOST_NAME} on the mic`} className="mt-10">

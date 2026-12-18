@@ -23,6 +23,23 @@ export interface NativePlayerState {
   radio?: boolean;
 }
 
+/** Settings for Vesper, the radio host voice (the phone's own text to speech). */
+export interface VoiceSettings {
+  enabled: boolean;
+  voiceName: string;
+  speed: number;
+  pitch: number;
+  fadeOutMs: number;
+  fadeInMs: number;
+  duckLevel: number;
+}
+
+export interface VoiceInfo extends VoiceSettings {
+  /** False when the phone has no working text to speech. */
+  available: boolean;
+  voices: string[];
+}
+
 interface OnusPlayerPlugin {
   play(options: { queue: NativeTrack[]; index?: number }): Promise<void>;
   pause(): Promise<void>;
@@ -33,6 +50,9 @@ interface OnusPlayerPlugin {
   startRadio(): Promise<void>;
   stopRadio(): Promise<void>;
   getState(): Promise<NativePlayerState>;
+  getVoiceSettings(): Promise<VoiceInfo>;
+  setVoiceSettings(options: Partial<VoiceSettings>): Promise<void>;
+  previewVoice(options: { line?: string }): Promise<{ spoken: boolean }>;
   addListener(event: 'state', fn: (state: NativePlayerState) => void): Promise<PluginListenerHandle>;
 }
 
@@ -55,6 +75,10 @@ export const nativePlayer = {
   startRadio: () => (hasNativePlayer() ? OnusPlayer.startRadio() : skip()),
   stopRadio: () => (hasNativePlayer() ? OnusPlayer.stopRadio() : skip()),
   getState: async (): Promise<NativePlayerState | null> => (hasNativePlayer() ? OnusPlayer.getState() : null),
+  getVoiceSettings: async (): Promise<VoiceInfo | null> => (hasNativePlayer() ? OnusPlayer.getVoiceSettings() : null),
+  setVoiceSettings: (s: Partial<VoiceSettings>) => (hasNativePlayer() ? OnusPlayer.setVoiceSettings(s) : skip()),
+  previewVoice: async (line?: string): Promise<boolean> =>
+    hasNativePlayer() ? (await OnusPlayer.previewVoice({ line })).spoken : false,
   /** Calls fn with playing, position and current song id. Returns a function that stops listening. */
   onState: async (fn: (state: NativePlayerState) => void): Promise<() => void> => {
     if (!hasNativePlayer()) return () => undefined;
