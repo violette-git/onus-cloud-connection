@@ -1,0 +1,55 @@
+Performing Streamed Install
+Success
+Starting: Intent { cmp=com.spottventures.onus/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.spottventures.onus/.MainActivity
+TotalTime: 5451
+WaitTime: 5517
+Complete
+open /radio
+Starting: Intent { act=android.intent.action.VIEW dat=onus://open/... pkg=com.spottventures.onus }
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+song page: 2d6f1855-584f-4edd-9b0c-ef284c01e70a
+open /songs/2d6f1855-584f-4edd-9b0c-ef284c01e70a
+Starting: Intent { act=android.intent.action.VIEW dat=onus://open/... pkg=com.spottventures.onus }
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+radio file check: HTTP 206
+using an ONUS radio file from onus-2rv.pages.dev
+Broadcasting: Intent { act=com.spottventures.onus.DEBUG_PLAY flg=0x400000 pkg=test cmp=com.spottventures.onus/.player.DebugPlayReceiver (has extras) }
+Broadcast completed: result=0
+playback state: PLAYING (state=3) (state=PlaybackState {state=PLAYING(3), position=6068 state=PlaybackState {state=ERROR(7), position=0 state=PlaybackState {state=ERROR(7), position=0 )
+focus at 05-notification:   mCurrentFocus=Window{cdfdccc u0 NotificationShade}
+ONUS notification present
+Broadcasting: Intent { act=com.spottventures.onus.DEBUG_RADIO flg=0x400000 cmp=com.spottventures.onus/.player.DebugPlayReceiver }
+Broadcast completed: result=0
+host voice ready: true
+host voice: no tts ready line
+host line rendered ahead: 12-18 05:09:00.956
+host item played: not in this test
+radio clock picked: undercover (start 118528 ms, offset 620 ms)
+radio playback: PLAYING
+radio notification title matches the current song
+12-18 05:09:00.179  4168  4168 I OnusPlayer: radio controls: play and pause only
+radio controls check: pass (actions=7335555, no seek or skip)
+focus at 06-radio-notification:   mCurrentFocus=Window{cdfdccc u0 NotificationShade}
+network drop: state with no network after 10 s: PLAYING(3)
+network drop: state after network back: PLAYING(3)
+network drop: log lines: none
+network drop test: pass
+ONUS media sessions: 1 (controllers connected: 8)
+other apps' sessions:  1 com.google.android.apps.youtube.music; 4 com.google.android.bluetooth; 1 com.google.android.googlequicksearchbox; 1 com.google.android.youtube;
+Broadcasting: Intent { act=com.spottventures.onus.DEBUG_BROWSE flg=0x400000 cmp=com.spottventures.onus/.player.DebugBrowseReceiver }
+Broadcast completed: result=0
+browse root: Radio, New, Playlists
+browse new: 2 items (first: soon.)
+browse playlists first: Sign in on your phone to see your playlists
+browse check: pass
+browse playlists check: pass
+Starting: Intent { cmp=com.spottventures.onus/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.spottventures.onus/.MainActivity
+TotalTime: 2669
+WaitTime: 2672
+Complete
