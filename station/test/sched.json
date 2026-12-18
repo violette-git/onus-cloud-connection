@@ -1,0 +1,50 @@
+{
+ "relative": true,
+ "items": [
+  {
+   "id": 1,
+   "kind": "song",
+   "starts_ms": -5000,
+   "ends_ms": 7000,
+   "track": {
+    "song_id": "t1",
+    "title": "Tone A",
+    "handle": "test",
+    "audio_key": "file:./test/tone440.mp3"
+   }
+  },
+  {
+   "id": 2,
+   "kind": "host",
+   "starts_ms": 7000,
+   "ends_ms": 9000,
+   "track": {
+    "title": "Tone B"
+   }
+  },
+  {
+   "id": 3,
+   "kind": "song",
+   "starts_ms": 9000,
+   "ends_ms": 21000,
+   "track": {
+    "song_id": "t2",
+    "title": "Tone B",
+    "handle": "test",
+    "audio_key": "file:./test/tone660.mp3"
+   }
+  },
+  {
+   "id": 4,
+   "kind": "song",
+   "starts_ms": 21000,
+   "ends_ms": 33000,
+   "track": {
+    "song_id": "t3",
+    "title": "Tone C",
+    "handle": "test",
+    "audio_key": "file:./test/tone880.mp3"
+   }
+  }
+ ]
+}
