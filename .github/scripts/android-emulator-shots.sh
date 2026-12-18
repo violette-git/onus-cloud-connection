@@ -66,5 +66,19 @@ shot 04-offline
 adb shell svc wifi enable || true
 adb shell svc data enable || true
 
-timeout 30 adb logcat -d | grep -iE "capacitor|chromium|onus|AndroidRuntime" | tail -300 > "$OUT/logcat.txt" || true
+# Media service: can Android Auto and other players find ONUS's playback service?
+{
+  echo "=== services answering androidx.media3.session.MediaLibraryService ==="
+  timeout 20 adb shell cmd package query-services -a androidx.media3.session.MediaLibraryService || true
+  echo "=== services answering android.media.browse.MediaBrowserService (Android Auto) ==="
+  timeout 20 adb shell cmd package query-services -a android.media.browse.MediaBrowserService | grep -A3 -i onus || true
+  echo "=== car meta-data in the app's manifest ==="
+  timeout 20 adb shell dumpsys package "$PKG" | grep -iE "PlaybackService|mediaPlayback|POST_NOTIFICATIONS" || true
+  echo "=== dumpsys media_session ==="
+  timeout 20 adb shell dumpsys media_session | head -120 || true
+  echo "=== running services of the app ==="
+  timeout 20 adb shell dumpsys activity services "$PKG" | head -40 || true
+} > "$OUT/media-session.txt" 2>&1
+
+timeout 30 adb logcat -d | grep -iE "capacitor|chromium|onus|media3|ExoPlayer|MediaSession|AndroidRuntime" | tail -300 > "$OUT/logcat.txt" || true
 ls -la "$OUT"
