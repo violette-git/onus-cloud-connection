@@ -1,0 +1,42 @@
+Performing Streamed Install
+Success
+Starting: Intent { cmp=com.spottventures.onus/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.spottventures.onus/.MainActivity
+TotalTime: 4513
+WaitTime: 4546
+Complete
+open /radio
+Starting: Intent { act=android.intent.action.VIEW dat=onus://open/... pkg=com.spottventures.onus }
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+song page: 2d6f1855-584f-4edd-9b0c-ef284c01e70a
+open /songs/2d6f1855-584f-4edd-9b0c-ef284c01e70a
+Starting: Intent { act=android.intent.action.VIEW dat=onus://open/... pkg=com.spottventures.onus }
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+radio file check: HTTP 206
+using an ONUS radio file from onus-2rv.pages.dev
+Broadcasting: Intent { act=com.spottventures.onus.DEBUG_PLAY flg=0x400000 pkg=test cmp=com.spottventures.onus/.player.DebugPlayReceiver (has extras) }
+Broadcast completed: result=0
+playback state: PLAYING (state=3) (state=PlaybackState {state=PLAYING(3), position=6131 state=PlaybackState {state=ERROR(7), position=0 state=PlaybackState {state=ERROR(7), position=0 )
+shade not open after expand-notifications (  mCurrentFocus=Window{49edb69 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}), swiping down
+focus at 05-notification:   mCurrentFocus=Window{49edb69 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+ONUS notification present
+Broadcasting: Intent { act=com.spottventures.onus.DEBUG_RADIO flg=0x400000 cmp=com.spottventures.onus/.player.DebugPlayReceiver }
+Broadcast completed: result=0
+host voice ready: true
+host voice: no tts ready line
+host line rendered ahead: 12-18 03:53:18.618
+host item played: not in this test
+radio clock picked: undercover (start 0 ms, offset 709 ms)
+radio playback: PLAYING
+radio notification title matches the current song
+shade not open after expand-notifications (  mCurrentFocus=Window{49edb69 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}), swiping down
+focus at 06-radio-notification:   mCurrentFocus=Window{49edb69 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+Starting: Intent { cmp=com.spottventures.onus/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.spottventures.onus/.MainActivity
+TotalTime: 2991
+WaitTime: 2997
+Complete
