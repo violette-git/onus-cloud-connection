@@ -345,7 +345,7 @@ if device_ok; then
   # Voice playlist naming stand-in (signed out in CI: expect the sign-in message, no crash).
   timeout 15 adb logcat -c >/dev/null 2>&1 || true
   timeout 20 adb shell am broadcast -a com.spottventures.onus.DEBUG_BROWSE \
-    -n "$PKG/.player.DebugBrowseReceiver" --es voice "Road trip" >> "$OUT/run-notes.txt" 2>&1 || note "debug voice broadcast failed"
+    -n "$PKG/.player.DebugBrowseReceiver" --es voice "'Road trip'" >> "$OUT/run-notes.txt" 2>&1 || note "debug voice broadcast failed"
   sleep 9
   timeout 15 adb logcat -d -s OnusDebugBrowse:V OnusPlayer:V AndroidRuntime:E > "$OUT/voice-log.txt" 2>&1 || true
   VWIN=$(grep -oE "naming window: .*" "$OUT/voice-log.txt" | tail -1)
