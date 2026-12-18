@@ -327,6 +327,37 @@ if device_ok && [ "${RPLAY:-0}" = 1 ]; then
   if [ "$ND" = pass ]; then note "network drop test: pass"; else fail "network drop test: fail (off: ${NS_OFF:-none}, back: ${NS_ON:-none})"; fi
 fi
 
+# Pause stays paused: the owner found that a song change after a pause started the radio again.
+# Pause through the session, force a song boundary (next song, scheduled start, network callback,
+# resync), check it is still paused, then press play and check it plays again.
+if device_ok && [ "${RPLAY:-0}" = 1 ]; then
+  timeout 15 adb logcat -c >/dev/null 2>&1 || true
+  timeout 20 adb shell am broadcast -a com.spottventures.onus.DEBUG_RADIO --es cmd pause \
+    -n "$PKG/.player.DebugPlayReceiver" >> "$OUT/run-notes.txt" 2>&1 || note "pause broadcast failed"
+  sleep 4
+  PB_PAUSED=$(onus_state)
+  timeout 20 adb shell am broadcast -a com.spottventures.onus.DEBUG_RADIO --es cmd boundary \
+    -n "$PKG/.player.DebugPlayReceiver" >> "$OUT/run-notes.txt" 2>&1 || note "boundary broadcast failed"
+  sleep 12
+  PB_AFTER=$(onus_state)
+  timeout 15 adb logcat -d -s OnusRadio:V OnusUserPlay:V OnusVesper:V OnusPlayer:V OnusDebugPlay:V > "$OUT/pause-boundary-log.txt" 2>&1 || true
+  note "pause check: state after pause: ${PB_PAUSED:-none}, after forced boundary: ${PB_AFTER:-none}"
+  note "pause check log: $(grep -E 'user wants playing|debug boundary|staying paused' "$OUT/pause-boundary-log.txt" | tail -5 | cut -c1-140 | tr '\n' ';')"
+  timeout 20 adb shell am broadcast -a com.spottventures.onus.DEBUG_RADIO --es cmd play \
+    -n "$PKG/.player.DebugPlayReceiver" >> "$OUT/run-notes.txt" 2>&1 || note "play broadcast failed"
+  PB_PLAY=""
+  for _ in 1 2 3 4; do
+    sleep 4
+    PB_PLAY=$(onus_state)
+    case "$PB_PLAY" in *PLAYING*|3) break ;; esac
+  done
+  note "pause check: state after play: ${PB_PLAY:-none}"
+  PB=pass
+  case "$PB_AFTER" in *PLAYING*|3|*BUFFERING*|6) PB=fail ;; esac
+  case "$PB_PLAY" in *PLAYING*|3) ;; *) PB=fail ;; esac
+  if [ "$PB" = pass ]; then note "pause stays paused check: pass"; else fail "pause stays paused check: fail (after boundary: ${PB_AFTER:-none}, after play: ${PB_PLAY:-none})"; fi
+fi
+
 # Exactly one ONUS media session, and the debug hook's remotes are released.
 if device_ok; then
   timeout 20 adb shell dumpsys media_session > "$OUT/session-count.txt" 2>&1 || true

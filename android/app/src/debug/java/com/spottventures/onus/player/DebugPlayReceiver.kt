@@ -27,6 +27,19 @@ class DebugPlayReceiver : BroadcastReceiver() {
             return
         }
         if (intent.action == ACTION_RADIO) {
+            // --es cmd pause|play|boundary: the user's pause and play (through the session, like
+            // the car), or a forced song boundary that must not start playback while paused.
+            when (intent.getStringExtra("cmd")) {
+                "pause" -> { control(context, false); return }
+                "play" -> { control(context, true); return }
+                "boundary" -> {
+                    Handler(Looper.getMainLooper()).post {
+                        val clock = RadioClock.debugInstance
+                        if (clock == null) Log.i(TAG, "debug boundary: no radio clock") else clock.debugBoundary()
+                    }
+                    return
+                }
+            }
             // --es mode clock|stream|auto: force the radio mode for CI ("auto" clears it).
             intent.getStringExtra("mode")?.let {
                 RadioClock.forceMode = if (it == "auto") null else it
@@ -91,6 +104,25 @@ class DebugPlayReceiver : BroadcastReceiver() {
                 releaseSoon(future, pending)
             } catch (e: Exception) {
                 Log.e(TAG, "debug radio failed", e)
+                MediaController.releaseFuture(future)
+                pending.finish()
+            }
+        }, ContextCompat.getMainExecutor(app))
+    }
+
+    /** Play or pause through a session controller, the same path as the car or the notification. */
+    private fun control(context: Context, play: Boolean) {
+        val app = context.applicationContext
+        val pending = goAsync()
+        val future = MediaController.Builder(app, SessionToken(app, ComponentName(app, PlaybackService::class.java))).buildAsync()
+        future.addListener({
+            try {
+                val c = future.get()
+                if (play) c.play() else c.pause()
+                Log.i(TAG, if (play) "debug play pressed" else "debug pause pressed")
+                releaseSoon(future, pending)
+            } catch (e: Exception) {
+                Log.e(TAG, "debug control failed", e)
                 MediaController.releaseFuture(future)
                 pending.finish()
             }

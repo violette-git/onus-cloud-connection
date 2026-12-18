@@ -166,6 +166,7 @@ class HostVoice private constructor(private val ctx: Context) {
         if (durationMs < 1500) return
         render(line) { file ->
             if (file == null) { Log.i(TAG, "host break silent (no voice)"); return@render }
+            if (!UserPlay.wants) { Log.i(TAG, "host break skipped (user paused)"); return@render }
             val idx = player.currentMediaItemIndex
             val item = MediaItem.Builder()
                 .setMediaId(HOST_PREFIX + file.nameWithoutExtension)
@@ -183,7 +184,7 @@ class HostVoice private constructor(private val ctx: Context) {
                 .build()
             player.addMediaItem(idx, item)
             player.seekTo(idx, 0)
-            player.play()
+            if (UserPlay.wants) player.play()
             Log.i(TAG, "host item played: ${durationMs} ms break")
         }
     }

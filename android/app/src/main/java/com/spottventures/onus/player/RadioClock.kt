@@ -85,7 +85,7 @@ class RadioClock(private val player: Player) {
         }
     }
 
-    private val startAtSlot = Runnable { if (active) player.play() }
+    private val startAtSlot = Runnable { if (active && UserPlay.wants) player.play() }
 
     /** Failed radio_now calls in a row, for the retry backoff (2, 5, 15, 30 s, then every 30 s). */
     private var failCount = 0
@@ -107,7 +107,7 @@ class RadioClock(private val player: Player) {
         if (!active) return
         if (mode == Mode.STREAM) {
             if (player.playerError != null || player.playbackState == Player.STATE_IDLE) {
-                player.prepare(); player.seekToDefaultPosition(); player.play()
+                player.prepare(); player.seekToDefaultPosition(); if (UserPlay.wants) player.play()
             }
             return
         }
@@ -122,7 +122,7 @@ class RadioClock(private val player: Player) {
         if (mode == Mode.STREAM) {
             if (error.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW) {
                 Log.w(TAG, "stream fell behind the live window, back to the live edge")
-                player.seekToDefaultPosition(); player.prepare(); player.play()
+                player.seekToDefaultPosition(); player.prepare(); if (UserPlay.wants) player.play()
             } else {
                 switchToClock("stream player error ${error.errorCodeName}")
             }
@@ -225,6 +225,7 @@ class RadioClock(private val player: Player) {
 
     init {
         player.addListener(listener)
+        debugInstance = this
     }
 
     /** Fetches the schedule and returns the queue with the right start song and position. */
@@ -325,6 +326,27 @@ class RadioClock(private val player: Player) {
             if (player.playerError != null || player.playbackState == Player.STATE_IDLE) player.prepare()
             player.seekToDefaultPosition()
         } else resync()
+    }
+
+    /**
+     * Debug and CI only: act as if a song boundary came while the user is paused. Moves the queue
+     * to the next song, fires the scheduled start, the network callback and a resync; in stream
+     * mode it also swaps the stream title and switches to the clock. None of it may start playback.
+     */
+    fun debugBoundary() {
+        if (!active) { Log.i(TAG, "debug boundary: radio not active"); return }
+        Log.i(TAG, "debug boundary: mode $mode, user wants playing ${UserPlay.wants}")
+        if (mode == Mode.CLOCK) {
+            val next = player.currentMediaItemIndex + 1
+            if (next < player.mediaItemCount) player.seekTo(next, 0)
+            startAtSlot.run()
+            onNetworkBack()
+            resync()
+        } else {
+            onNetworkBack()
+            switchToClock("debug boundary")
+        }
+        main.postDelayed({ Log.i(TAG, "debug boundary done: playWhenReady ${player.playWhenReady}") }, 5_000)
     }
 
     // ---- Server stream mode ----
@@ -431,7 +453,9 @@ class RadioClock(private val player: Player) {
                 Log.i(TAG, "radio start: ${s.title} at ${(now - s.startsMs).coerceAtLeast(0)} ms, offset ${offsetMs} ms")
                 player.setMediaItems(got.map { toItem(it) }, idx, (now - s.startsMs).coerceAtLeast(0))
                 player.prepare()
-                if (now >= s.startsMs) player.play() else { main.removeCallbacks(startAtSlot); main.postDelayed(startAtSlot, s.startsMs - now) }
+                // setMediaItems keeps playWhenReady as it was; only play if the user wants it.
+                if (!UserPlay.wants) Log.i(TAG, "clock ready, staying paused (user paused)")
+                else if (now >= s.startsMs) player.play() else { main.removeCallbacks(startAtSlot); main.postDelayed(startAtSlot, s.startsMs - now) }
                 main.removeCallbacks(tick); main.postDelayed(tick, 60_000)
                 main.removeCallbacks(ramp); main.post(ramp)
                 got.getOrNull(idx + 1)?.hostLine?.let { onUpcomingHost?.invoke(it) }
@@ -461,7 +485,7 @@ class RadioClock(private val player: Player) {
                 beginStream(n)
                 player.setMediaItem(StreamRadio.item(n))
                 player.prepare()
-                player.play()
+                if (UserPlay.wants) player.play()
             }
         }
     }
@@ -518,6 +542,12 @@ class RadioClock(private val player: Player) {
             ?: return
         val stuck = player.playbackState == Player.STATE_IDLE || player.playerError != null
         if (stuck) player.prepare()
+        if (!UserPlay.wants) {
+            // Paused by the user: keep the queue in step with the schedule, but never seek or play.
+            // Play later goes to the live spot (resumeLive).
+            Log.i(TAG, "resync while paused: queue updated, staying paused")
+            return
+        }
         if (player.currentMediaItemIndex != curIndex || stuck) {
             player.seekTo(curIndex, want)
             player.play()
@@ -609,6 +639,8 @@ class RadioClock(private val player: Player) {
 
         /** Debug builds and CI: "clock" skips the stream, "stream" or null tries it first. */
         @Volatile @JvmStatic var forceMode: String? = null
+        /** The running clock, for the debug hook only. */
+        @Volatile @JvmStatic var debugInstance: RadioClock? = null
     }
 }
 
@@ -622,4 +654,21 @@ fun httpCode(error: Throwable?): Int {
         depth++
     }
     return 0
+}
+
+/**
+ * The one "the user wants it playing" flag. Set only by the user's own play and pause (from the
+ * app, the car, the notification or the lock screen, all through the session), by Tune in, play
+ * from search and the car autoplay on connect. Nothing automatic (a song boundary, a resync, a
+ * Vesper break, a retry, the network coming back, a stream title swap or a clock and stream
+ * switch) may start playback while it is false.
+ */
+object UserPlay {
+    @Volatile var wants = false
+        private set
+
+    fun set(on: Boolean, why: String) {
+        if (wants != on) Log.i("OnusUserPlay", "user wants playing: $on ($why)")
+        wants = on
+    }
 }

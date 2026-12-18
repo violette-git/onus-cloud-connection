@@ -118,6 +118,14 @@ class PlaybackService : MediaLibraryService() {
                 applyRadioCommands()
             }
 
+            override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+                // Headphones pulled or another app took audio for good: that is a stop by the user.
+                if (!playWhenReady && (reason == Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_BECOMING_NOISY ||
+                        reason == Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_FOCUS_LOSS)) {
+                    UserPlay.set(false, "audio became noisy or focus lost")
+                }
+            }
+
             override fun onPlayerError(error: PlaybackException) {
                 try { recover(player, clock, error) } catch (e: Exception) { Log.e(TAG, "error recovery failed", e) }
             }
@@ -152,6 +160,7 @@ class PlaybackService : MediaLibraryService() {
                 if (p.isPlaying) return@addListener // the driver picked something meanwhile
                 p.setMediaItems(r.mediaItems, r.startIndex, r.startPositionMs)
                 p.prepare()
+                UserPlay.set(true, "car autoplay")
                 p.play()
                 Log.i(TAG, "car connect: radio started")
             } catch (e: Exception) {
@@ -181,7 +190,7 @@ class PlaybackService : MediaLibraryService() {
         if (player.hasNextMediaItem()) {
             player.seekToNextMediaItem()
             player.prepare()
-            player.play()
+            if (UserPlay.wants) player.play()
         } else {
             player.stop()
         }
@@ -212,7 +221,7 @@ class PlaybackService : MediaLibraryService() {
             waitingForNetwork = false
             Log.i(TAG, "network is back, resuming")
             p.prepare()
-            p.play()
+            if (UserPlay.wants) p.play() else Log.i(TAG, "network is back, staying paused (user paused)")
         }
         if (failedLists.isNotEmpty()) refreshFailedLists()
     }
@@ -784,9 +793,24 @@ class RadioGuardPlayer(
         if (radioOn() && RADIO_BLOCKED.contains(command)) false else super.isCommandAvailable(command)
 
     override fun play() {
+        UserPlay.set(true, "play")
         val resume = radioOn() && !playWhenReady
         super.play()
         if (resume) resumeLive()
+    }
+
+    override fun pause() {
+        UserPlay.set(false, "pause")
+        super.pause()
+    }
+
+    override fun setPlayWhenReady(playWhenReady: Boolean) {
+        if (playWhenReady) play() else pause()
+    }
+
+    override fun stop() {
+        UserPlay.set(false, "stop")
+        super.stop()
     }
 
     override fun seekTo(positionMs: Long) { if (!radioOn()) super.seekTo(positionMs) }
