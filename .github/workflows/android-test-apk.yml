@@ -1,0 +1,109 @@
+name: Android test APK
+
+on:
+  push:
+    branches: [android-app]
+  workflow_dispatch:
+
+concurrency:
+  group: android-test-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build debug APK and publish test prerelease
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      apk_name: ${{ steps.apk.outputs.name }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Install packages
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Copy the app shell and plugins into the Android project
+        run: npx cap sync android
+
+      - name: Build debug APK
+        working-directory: android
+        run: ./gradlew --no-daemon assembleDebug
+
+      - name: Name the APK
+        id: apk
+        run: |
+          name="onus-android-test-${{ github.run_number }}.apk"
+          cp android/app/build/outputs/apk/debug/app-debug.apk "$name"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          ls -la "$name"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: onus-apk
+          path: ${{ steps.apk.outputs.name }}
+          if-no-files-found: error
+
+      - name: Publish test prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="onus-android-test-${{ github.run_number }}"
+          gh release create "$tag" "${{ steps.apk.outputs.name }}" \
+            --repo "${{ github.repository }}" \
+            --target "${{ github.sha }}" \
+            --prerelease \
+            --title "ONUS Android test ${{ github.run_number }}" \
+            --notes "Debug test build from branch ${{ github.ref_name }} at ${{ github.sha }}. Not for the Play Store. Loads the ONUS test site (android-preview)."
+
+  emulator:
+    name: Run in emulator and take screenshots
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: onus-apk
+          path: apk
+
+      - name: Turn on KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run app and capture screens
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          force-avd-creation: false
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: bash .github/scripts/android-emulator-shots.sh "apk/${{ needs.build.outputs.apk_name }}" screenshots
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: onus-screenshots
+          path: screenshots
+          if-no-files-found: warn

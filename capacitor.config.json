@@ -1,0 +1,24 @@
+{
+  "appId": "com.spottventures.onus",
+  "appName": "ONUS",
+  "webDir": "android-shell",
+  "backgroundColor": "#0E0D0B",
+  "server": {
+    "url": "https://android-preview.onus-2rv.pages.dev",
+    "errorPath": "offline.html",
+    "allowNavigation": ["onus-2rv.pages.dev", "*.onus-2rv.pages.dev"]
+  },
+  "android": {
+    "backgroundColor": "#0E0D0B",
+    "allowMixedContent": false,
+    "appendUserAgent": "ONUS-Android"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 600,
+      "launchAutoHide": true,
+      "backgroundColor": "#0E0D0B",
+      "showSpinner": false
+    }
+  }
+}

@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# Installs the ONUS test APK in the running emulator, opens a few pages and saves screenshots.
+# Usage: android-emulator-shots.sh <apk> <out-dir>
+set -u
+APK="$1"
+OUT="$2"
+PKG="com.spottventures.onus"
+mkdir -p "$OUT"
+
+shot() {
+  adb exec-out screencap -p > "$OUT/$1.png"
+  echo "saved $OUT/$1.png ($(stat -c %s "$OUT/$1.png") bytes)"
+}
+
+open_path() {
+  adb shell am start -W -a android.intent.action.VIEW -d "onus://open$1" "$PKG" >/dev/null
+}
+
+adb wait-for-device
+adb shell settings put global window_animation_scale 0 || true
+adb install -r "$APK" || { echo "install failed"; exit 1; }
+
+adb logcat -c || true
+adb shell am start -W -n "$PKG/.MainActivity"
+sleep 4
+shot 00-launch
+sleep 20
+shot 01-home
+
+open_path /radio
+sleep 18
+shot 02-radio
+
+# Find a recent public song with the publishable key, to show a song page.
+URL=$(grep '^VITE_SUPABASE_URL=' .env.production | cut -d= -f2- | tr -d '"')
+KEY=$(grep '^VITE_SUPABASE_PUBLISHABLE_KEY=' .env.production | cut -d= -f2- | tr -d '"')
+SONG=""
+if [ -n "$URL" ] && [ -n "$KEY" ]; then
+  SONG=$(curl -s "$URL/rest/v1/songs?select=id&order=created_at.desc&limit=1" -H "apikey: $KEY" -H "Authorization: Bearer $KEY" | sed -n 's/.*"id":"\([^"]*\)".*/\1/p')
+fi
+if [ -n "$SONG" ]; then
+  echo "song page: $SONG"
+  open_path "/songs/$SONG"
+else
+  echo "no song id found, showing explore"
+  open_path /explore
+fi
+sleep 18
+shot 03-song
+
+# Offline page: turn the network off and relaunch.
+adb shell svc wifi disable || true
+adb shell svc data disable || true
+adb shell am force-stop "$PKG"
+adb shell am start -W -n "$PKG/.MainActivity"
+sleep 12
+shot 04-offline
+adb shell svc wifi enable || true
+adb shell svc data enable || true
+
+adb logcat -d | grep -iE "capacitor|chromium|onus|AndroidRuntime" | tail -300 > "$OUT/logcat.txt" || true
+ls -la "$OUT"
