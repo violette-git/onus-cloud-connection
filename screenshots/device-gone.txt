@@ -1,0 +1,48 @@
+=== device gone at 03:23:08 ===
+List of devices attached
+
+--- emulator processes ---
+2898 /home/runner/actions-runner/extracted/externals/node24/bin/node /home/runner/work/_actions/reactivecircus/android-emulator-runner/v2/lib/main.js
+3524 /usr/bin/sh -c bash .github/scripts/android-emulator-shots.sh "apk/onus-android-test-12.apk" screenshots
+3525 bash .github/scripts/android-emulator-shots.sh apk/onus-android-test-12.apk screenshots
+--- host kernel log (OOM or crash) ---
+[    6.128587] Loaded X.509 cert 'wens: 61c038651aabdcf94bd0ac7ff06c7248db18c600'
+[    6.128662] faux_driver regulatory: Direct firmware load for regulatory.db failed with error -2
+[    6.128668] cfg80211: failed to load regulatory.db
+[    6.993810] hv_netvsc 000d3afc-bca6-000d-3afc-bca6000d3afc eth0: Data path switched from VF: enP47425s1
+[    7.013962] mlx5_core b941:00:02.0 mlx5_0: Port: 1 Link DOWN
+[    7.693885] mlx5_core b941:00:02.0 enP47425s1: Link up
+[    7.708688] hv_netvsc 000d3afc-bca6-000d-3afc-bca6000d3afc eth0: Data path switched to VF: enP47425s1
+[    7.709704] mlx5_core b941:00:02.0 mlx5_0: Port: 1 Link ACTIVE
+[    8.390104] EXT4-fs (sda1): resizing filesystem from 19370235 to 39031035 blocks
+[    9.393513] EXT4-fs (sda1): resized filesystem to 39031035
+[    9.409171] ephemeral0: Can't lookup blockdev
+[    9.469779] systemd-fstab-generator[1070]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   10.307222] ephemeral0: Can't lookup blockdev
+[   10.824514] loop0: detected capacity change from 0 to 8
+[   11.127851] NET: Registered PF_QIPCRTR protocol family
+[   11.169818] kauditd_printk_skb: 178 callbacks suppressed
+[   11.169823] audit: type=1400 audit(1797563571.206:190): apparmor="STATUS" operation="profile_replace" info="same as current profile, skipping" profile="unconfined" name="/usr/lib/snapd/snap-confine" pid=1456 comm="apparmor_parser"
+[   12.212788] systemd-fstab-generator[1715]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   12.359147] audit: type=1400 audit(1797563572.395:191): apparmor="STATUS" operation="profile_load" profile="unconfined" name="docker-default" pid=1750 comm="apparmor_parser"
+[   12.689969] Initializing XFRM netlink socket
+[   12.709881] bridge: filtering via arp/ip/ip6tables is no longer available by default. Update your scripts to load br_netfilter if you need this.
+[   13.193606] systemd-fstab-generator[2104]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   13.533335] systemd-fstab-generator[2175]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   13.891517] systemd-fstab-generator[2254]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   14.919035] systemd-fstab-generator[2547]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   15.234633] Adding 3145724k swap on /swapfile.  Priority:-1 extents:17 across:154894336k 
+[   48.928660] hv_balloon: Max. dynamic memory size: 16384 MB
+[  515.479607] kvm: kvm [3324]: vcpu0, guest rIP: 0xffffffff8f609cbd Unhandled WRMSR(0xc0010007) = 0xffff
+[  580.612170] RenderThread[3692]: segfault at 559853550600 ip 000055988f149c6b sp 00007f524b961bf0 error 4 likely on CPU 3 (core 1, socket 0)
+[  580.612187] Code: 0f 6f e7 0f 85 d0 fc ff ff 0f 28 e9 66 44 0f 7f a4 24 20 02 00 00 0f 29 ac 24 00 01 00 00 66 0f 3a 17 e8 00 c1 e0 04 48 63 c0 <f3> 0f 6f a4 08 f0 84 01 00 f3 0f 6f 84 08 30 85 01 00 66 0f 70 cc
+--- emulator crash reports ---
+/tmp/android-runner/emu-crash-37.3.10.db:
+total 28
+drwx------ 6 runner runner 4096 Dec 18 03:21 .
+drwxr--r-- 4 runner runner 4096 Dec 18 03:21 ..
+drwx------ 2 runner runner 4096 Dec 18 03:21 attachments
+drwx------ 2 runner runner 4096 Dec 18 03:21 completed
+drwx------ 2 runner runner 4096 Dec 18 03:21 new
+drwx------ 2 runner runner 4096 Dec 18 03:21 pending
+-rw------- 1 runner runner   40 Dec 18 03:21 settings.dat
