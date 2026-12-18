@@ -1,0 +1,29 @@
+Performing Streamed Install
+Success
+Starting: Intent { cmp=com.spottventures.onus/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.spottventures.onus/.MainActivity
+TotalTime: 4676
+WaitTime: 4731
+Complete
+open /radio
+Starting: Intent { act=android.intent.action.VIEW dat=onus://open/... pkg=com.spottventures.onus }
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+song page: 2d6f1855-584f-4edd-9b0c-ef284c01e70a
+open /songs/2d6f1855-584f-4edd-9b0c-ef284c01e70a
+Starting: Intent { act=android.intent.action.VIEW dat=onus://open/... pkg=com.spottventures.onus }
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+radio file check: HTTP 206
+using an ONUS radio file from onus-2rv.pages.dev
+Broadcasting: Intent { act=com.spottventures.onus.DEBUG_PLAY flg=0x400000 pkg=test cmp=com.spottventures.onus/.player.DebugPlayReceiver (has extras) }
+Broadcast completed: result=0
+FAIL: playback state not PLAYING (found: none)
+ONUS notification present
+Starting: Intent { cmp=com.spottventures.onus/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.spottventures.onus/.MainActivity
+TotalTime: 2650
+WaitTime: 2657
+Complete
