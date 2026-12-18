@@ -131,6 +131,7 @@ class PlaybackService : MediaLibraryService() {
             }
         })
         watchNetwork()
+        Log.i(TAG, "car autoplay setting: default=${if (CAR_AUTOPLAY_DEFAULT) "on" else "off"} now=${if (carAutoplay(this)) "on" else "off"}")
     }
 
     private val main = Handler(Looper.getMainLooper())
@@ -138,12 +139,12 @@ class PlaybackService : MediaLibraryService() {
     /**
      * Android Auto connected: if nothing is playing, start the radio so the car opens on it,
      * playing. Never runs for the phone app alone (only the car's package or the debug hint).
-     * Setting PREF_CAR_AUTOPLAY (default on) turns it off.
+     * Setting PREF_CAR_AUTOPLAY turns it on or off (default: on in debug test builds, off in release).
      */
     private fun autoStartRadioForCar(from: String) {
         val p = exo ?: return
         val clock = radio ?: return
-        val on = getSharedPreferences("onus_car", Context.MODE_PRIVATE).getBoolean(PREF_CAR_AUTOPLAY, true)
+        val on = carAutoplay(this)
         if (!on) { Log.i(TAG, "car connect: autoplay off ($from)"); return }
         if (p.isPlaying || p.playWhenReady && p.playbackState == Player.STATE_BUFFERING) {
             Log.i(TAG, "car connect: already playing, left alone ($from)")
@@ -750,8 +751,18 @@ private const val TAG = "OnusPlayer"
 private const val GEARHEAD = "com.google.android.projection.gearhead"
 /** Debug builds only: a MediaController with this connection hint is treated as the car. */
 const val DEBUG_CAR_HINT = "onus.debug_car"
-/** Setting (default on): start the radio when Android Auto connects and nothing is playing. */
+/** Setting: start the radio when Android Auto connects and nothing is playing. */
 const val PREF_CAR_AUTOPLAY = "car_autoplay"
+const val CAR_PREFS = "onus_car"
+/** Default when the owner never touched the switch: on for debug test builds, off for the Play Store build. */
+val CAR_AUTOPLAY_DEFAULT: Boolean = BuildConfig.DEBUG
+
+fun carAutoplay(ctx: Context): Boolean =
+    ctx.getSharedPreferences(CAR_PREFS, Context.MODE_PRIVATE).getBoolean(PREF_CAR_AUTOPLAY, CAR_AUTOPLAY_DEFAULT)
+
+fun setCarAutoplay(ctx: Context, on: Boolean) {
+    ctx.getSharedPreferences(CAR_PREFS, Context.MODE_PRIVATE).edit().putBoolean(PREF_CAR_AUTOPLAY, on).apply()
+}
 private val LIST_BACKOFF_MS = longArrayOf(5_000, 15_000, 30_000)
 
 private val LIKE = SessionCommand("onus.LIKE", Bundle.EMPTY)

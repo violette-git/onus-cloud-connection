@@ -40,6 +40,12 @@ export interface VoiceInfo extends VoiceSettings {
   voices: string[];
 }
 
+/** Car settings kept on the phone. autoplay: start the radio when Android Auto connects. */
+export interface CarSettings {
+  autoplay: boolean;
+  autoplayDefault: boolean;
+}
+
 interface OnusPlayerPlugin {
   play(options: { queue: NativeTrack[]; index?: number }): Promise<void>;
   pause(): Promise<void>;
@@ -53,6 +59,8 @@ interface OnusPlayerPlugin {
   getVoiceSettings(): Promise<VoiceInfo>;
   setVoiceSettings(options: Partial<VoiceSettings>): Promise<void>;
   previewVoice(options: { line?: string }): Promise<{ spoken: boolean }>;
+  getCarSettings(): Promise<CarSettings>;
+  setCarSettings(options: { autoplay: boolean }): Promise<{ autoplay: boolean }>;
   setSession(options: { access_token: string | null; refresh_token: string | null; expires_at: number | null }): Promise<void>;
   addListener(event: 'state', fn: (state: NativePlayerState) => void): Promise<PluginListenerHandle>;
 }
@@ -80,6 +88,10 @@ export const nativePlayer = {
   setVoiceSettings: (s: Partial<VoiceSettings>) => (hasNativePlayer() ? OnusPlayer.setVoiceSettings(s) : skip()),
   previewVoice: async (line?: string): Promise<boolean> =>
     hasNativePlayer() ? (await OnusPlayer.previewVoice({ line })).spoken : false,
+  getCarSettings: async (): Promise<CarSettings | null> => (hasNativePlayer() ? OnusPlayer.getCarSettings() : null),
+  setCarSettings: async (autoplay: boolean): Promise<void> => {
+    if (hasNativePlayer()) await OnusPlayer.setCarSettings({ autoplay });
+  },
   /** Calls fn with playing, position and current song id. Returns a function that stops listening. */
   onState: async (fn: (state: NativePlayerState) => void): Promise<() => void> => {
     if (!hasNativePlayer()) return () => undefined;

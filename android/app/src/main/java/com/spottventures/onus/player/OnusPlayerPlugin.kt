@@ -193,6 +193,24 @@ class OnusPlayerPlugin : Plugin() {
         call.resolve()
     }
 
+    /** Car settings: autoplay = start the radio when Android Auto connects. */
+    @PluginMethod
+    fun getCarSettings(call: PluginCall) {
+        val out = JSObject()
+        out.put("autoplay", carAutoplay(context))
+        out.put("autoplayDefault", CAR_AUTOPLAY_DEFAULT)
+        call.resolve(out)
+    }
+
+    @PluginMethod
+    fun setCarSettings(call: PluginCall) {
+        val on = call.getBoolean("autoplay")
+        if (on != null) setCarAutoplay(context, on)
+        val out = JSObject()
+        out.put("autoplay", carAutoplay(context))
+        call.resolve(out)
+    }
+
     /** Radio voice settings and the voices installed on this phone. */
     @PluginMethod
     fun getVoiceSettings(call: PluginCall) {

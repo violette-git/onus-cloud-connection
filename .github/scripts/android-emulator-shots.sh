@@ -443,6 +443,9 @@ if device_ok; then
   done
   timeout 15 adb logcat -d -s OnusPlayer:V OnusDebugPlay:V > "$OUT/car-connect-log.txt" 2>&1 || true
   note "$(grep -oE 'car connect: .*' "$OUT/car-connect-log.txt" | tr '\n' ';')"
+  CSET="$(grep -oE 'car autoplay setting: .*' "$OUT/car-connect-log.txt" | head -1)"
+  note "${CSET:-car autoplay setting: no log line}"
+  case "$CSET" in *"default=on"*) note "car autoplay default check (debug build expects on): pass" ;; *) note "car autoplay default check (debug build expects on): FAIL (not failing the job)" ;; esac
   if [ "$CPLAY" = 1 ]; then note "car connect autoplay check: pass"; else note "car connect autoplay check: FAIL (not failing the job)"; fi
 fi
 

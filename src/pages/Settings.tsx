@@ -16,6 +16,7 @@ import { PageHeader } from "../components/Cards";
 import { ChipInput } from "../components/ChipInput";
 import { FormError, TextArea, TextField, Toggle, focusFirstInvalid } from "../components/Field";
 import { DisplaySettings } from "../components/DisplaySettings";
+import { CarSettingsPanel } from "../components/CarSettingsPanel";
 import { FeaturedEditor } from "../components/Featured";
 import { ErrorState, PageLoading } from "../components/States";
 import { Button, Chip, cx } from "../components/ui";
@@ -596,6 +597,7 @@ export default function SettingsPage() {
           <p className="mb-6 mt-1 text-sm text-fg-muted">Make ONUS calmer or easier to read. Changes apply right away.</p>
           <DisplaySettings />
         </section>
+        <CarSettingsPanel />
         <section className="card mt-8 flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
           <div>
             <h2 className="text-lg font-[750]">Sign out</h2>
