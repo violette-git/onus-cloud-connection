@@ -22,6 +22,10 @@ import androidx.media3.session.SessionToken
 class DebugPlayReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action == ACTION_CAR) {
+            pretendCar(context)
+            return
+        }
         if (intent.action == ACTION_RADIO) {
             // --es mode clock|stream|auto: force the radio mode for CI ("auto" clears it).
             intent.getStringExtra("mode")?.let {
@@ -94,6 +98,30 @@ class DebugPlayReceiver : BroadcastReceiver() {
     }
 
     /**
+     * Stand-in for Android Auto connecting (the car's package cannot be faked from adb):
+     *   adb shell am broadcast -a com.spottventures.onus.DEBUG_CAR -n com.spottventures.onus/.player.DebugPlayReceiver
+     * Connects with the debug car hint and sends nothing; the service decides to start the radio.
+     */
+    private fun pretendCar(context: Context) {
+        val app = context.applicationContext
+        val pending = goAsync()
+        val hints = android.os.Bundle().apply { putBoolean(DEBUG_CAR_HINT, true) }
+        val future = MediaController.Builder(app, SessionToken(app, ComponentName(app, PlaybackService::class.java)))
+            .setConnectionHints(hints).buildAsync()
+        future.addListener({
+            try {
+                future.get()
+                Log.i(TAG, "debug car connected")
+                releaseSoon(future, pending)
+            } catch (e: Exception) {
+                Log.e(TAG, "debug car failed", e)
+                MediaController.releaseFuture(future)
+                pending.finish()
+            }
+        }, ContextCompat.getMainExecutor(app))
+    }
+
+    /**
      * The hook's controller is only a remote: once the commands are sent, let it go so it is not
      * left connected to the one ONUS session (the service keeps playing in the foreground).
      */
@@ -107,6 +135,7 @@ class DebugPlayReceiver : BroadcastReceiver() {
 
     companion object {
         private const val ACTION_RADIO = "com.spottventures.onus.DEBUG_RADIO"
+        private const val ACTION_CAR = "com.spottventures.onus.DEBUG_CAR"
         private const val TAG = "OnusDebugPlay"
     }
 }

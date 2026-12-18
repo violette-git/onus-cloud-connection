@@ -352,6 +352,12 @@ if device_ok; then
   BPL=$(grep -oE "browse playlists first: .*" "$OUT/browse-log.txt" | tail -1)
   note "${BPL:-browse playlists first: none}"
   case "$BROOT" in *"Radio, New, Playlists") note "browse check: pass" ;; *) note "browse check: FAIL (not failing the job)" ;; esac
+  BTABS=$(grep -oE "browse tabs browsable: .*" "$OUT/browse-log.txt" | tail -1)
+  BRAD=$(grep -oE "browse radio first: .*" "$OUT/browse-log.txt" | tail -1)
+  note "${BTABS:-browse tabs browsable: none}"
+  note "${BRAD:-browse radio first: none}"
+  case "$BTABS" in *"true") note "browse tabs check: pass" ;; *) note "browse tabs check: FAIL (not failing the job)" ;; esac
+  case "$BRAD" in *"ONUS Radio, live playable=true") note "browse radio tab check: pass" ;; *) note "browse radio tab check: FAIL (not failing the job)" ;; esac
   case "$BPL" in *"Liked songs"*|*"Sign in on your phone"*) note "browse playlists check: pass" ;; *) note "browse playlists check: FAIL (not failing the job)" ;; esac
   # Voice playlist naming stand-in (signed out in CI: expect the sign-in message, no crash).
   timeout 15 adb logcat -c >/dev/null 2>&1 || true
@@ -387,6 +393,26 @@ if device_ok; then
       esac
     fi
   done
+fi
+
+# Android Auto connect stand-in: stop ONUS, connect with the debug car hint, expect the radio playing.
+if device_ok; then
+  timeout 15 adb shell am force-stop "$PKG" || true
+  sleep 2
+  timeout 15 adb logcat -c >/dev/null 2>&1 || true
+  timeout 20 adb shell am broadcast -a com.spottventures.onus.DEBUG_CAR \
+    -n "$PKG/.player.DebugPlayReceiver" >> "$OUT/run-notes.txt" 2>&1 || note "debug car broadcast failed"
+  sleep 12
+  CPLAY=0
+  for _ in 1 2 3 4; do
+    device_ok || break
+    timeout 20 adb shell dumpsys media_session > "$OUT/car-connect-session.txt" 2>&1 || true
+    if grep -A12 "spottventures" "$OUT/car-connect-session.txt" | grep -qE "state=PlaybackState \{state=(3|PLAYING\(3\))"; then CPLAY=1; break; fi
+    sleep 4
+  done
+  timeout 15 adb logcat -d -s OnusPlayer:V OnusDebugPlay:V > "$OUT/car-connect-log.txt" 2>&1 || true
+  note "$(grep -oE 'car connect: .*' "$OUT/car-connect-log.txt" | tr '\n' ';')"
+  if [ "$CPLAY" = 1 ]; then note "car connect autoplay check: pass"; else note "car connect autoplay check: FAIL (not failing the job)"; fi
 fi
 
 # Offline page: turn the network off and relaunch.

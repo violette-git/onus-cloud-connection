@@ -34,6 +34,8 @@ import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy
 import java.util.concurrent.Executors
 import com.spottventures.onus.MainActivity
+import com.spottventures.onus.BuildConfig
+import androidx.media3.session.MediaConstants
 
 /**
  * Plays ONUS audio in the background as a media playback service.
@@ -45,8 +47,12 @@ class PlaybackService : MediaLibraryService() {
     private var session: MediaLibrarySession? = null
     private var radio: RadioClock? = null
 
+    /** The raw player, for starting the radio when the car connects. */
+    private var exo: ExoPlayer? = null
+
     override fun onCreate() {
         super.onCreate()
+        BrowseTree.pkg = packageName
         val player = ExoPlayer.Builder(this)
             .setAudioAttributes(
                 AudioAttributes.Builder()
@@ -71,6 +77,7 @@ class PlaybackService : MediaLibraryService() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
 
+        exo = player
         val clock = RadioClock(player)
         radio = clock
         // Vesper: the phone's own text to speech, rendered to a file and played in this queue.
@@ -119,6 +126,41 @@ class PlaybackService : MediaLibraryService() {
     }
 
     private val main = Handler(Looper.getMainLooper())
+
+    /**
+     * Android Auto connected: if nothing is playing, start the radio so the car opens on it,
+     * playing. Never runs for the phone app alone (only the car's package or the debug hint).
+     * Setting PREF_CAR_AUTOPLAY (default on) turns it off.
+     */
+    private fun autoStartRadioForCar(from: String) {
+        val p = exo ?: return
+        val clock = radio ?: return
+        val on = getSharedPreferences("onus_car", Context.MODE_PRIVATE).getBoolean(PREF_CAR_AUTOPLAY, true)
+        if (!on) { Log.i(TAG, "car connect: autoplay off ($from)"); return }
+        if (p.isPlaying || p.playWhenReady && p.playbackState == Player.STATE_BUFFERING) {
+            Log.i(TAG, "car connect: already playing, left alone ($from)")
+            return
+        }
+        if (autoStarting) return
+        autoStarting = true
+        Log.i(TAG, "car connect: starting radio ($from)")
+        val f = clock.load()
+        f.addListener({
+            autoStarting = false
+            try {
+                val r = f.get()
+                if (p.isPlaying) return@addListener // the driver picked something meanwhile
+                p.setMediaItems(r.mediaItems, r.startIndex, r.startPositionMs)
+                p.prepare()
+                p.play()
+                Log.i(TAG, "car connect: radio started")
+            } catch (e: Exception) {
+                Log.w(TAG, "car connect: radio did not start: ${e.message}")
+            }
+        }, { main.post(it) })
+    }
+
+    @Volatile private var autoStarting = false
 
     /** A queue song stopped on a lost connection: start it again when the network is back. */
     private var waitingForNetwork = false
@@ -497,10 +539,24 @@ class PlaybackService : MediaLibraryService() {
     private inner class LibraryCallback(private val ctx: Context, private val radio: RadioClock) : MediaLibrarySession.Callback {
 
         override fun onConnect(session: MediaSession, controller: MediaSession.ControllerInfo): MediaSession.ConnectionResult {
+            val debugCar = BuildConfig.DEBUG && controller.connectionHints.getBoolean(DEBUG_CAR_HINT, false)
+            if (controller.packageName == GEARHEAD || debugCar) main.post { autoStartRadioForCar(controller.packageName) }
             return MediaSession.ConnectionResult.AcceptedResultBuilder(session)
                 .setAvailableSessionCommands(sessionCommands())
                 .setAvailablePlayerCommands(playerCommands(radio.active))
                 .build()
+        }
+
+        /**
+         * Resume from the car or the system media controls with nothing loaded: the radio is the
+         * thing to resume (it is live, so there is no old spot to return to).
+         */
+        override fun onPlaybackResumption(
+            mediaSession: MediaSession,
+            controller: MediaSession.ControllerInfo
+        ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
+            Log.i(TAG, "playback resumption from ${controller.packageName}: radio")
+            return radio.load()
         }
 
         /** The heart in the player: likes or unlikes the song now playing (signed in only). */
@@ -582,7 +638,12 @@ class PlaybackService : MediaLibraryService() {
                 LibraryResult.ofItem(
                     BrowseTree.root(),
                     LibraryParams.Builder()
-                        .setExtras(Bundle().apply { putBoolean("android.media.browse.SEARCH_SUPPORTED", true) })
+                        .setExtras(Bundle().apply {
+                            putBoolean("android.media.browse.SEARCH_SUPPORTED", true)
+                            putBoolean("android.media.browse.CONTENT_STYLE_SUPPORTED", true)
+                            putInt(MediaConstants.EXTRAS_KEY_CONTENT_STYLE_BROWSABLE, MediaConstants.EXTRAS_VALUE_CONTENT_STYLE_GRID_ITEM)
+                            putInt(MediaConstants.EXTRAS_KEY_CONTENT_STYLE_PLAYABLE, MediaConstants.EXTRAS_VALUE_CONTENT_STYLE_LIST_ITEM)
+                        })
                         .build()
                 )
             )
@@ -608,6 +669,10 @@ class PlaybackService : MediaLibraryService() {
             params: LibraryParams?
         ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> {
             if (parentId == BrowseTree.ROOT) return Futures.immediateFuture(LibraryResult.ofItemList(BrowseTree.children(parentId), params))
+            if (parentId == BrowseTree.RADIO_TAB) {
+                val onAir = if (radio.active) currentTitle else null
+                return Futures.immediateFuture(LibraryResult.ofItemList(ImmutableList.copyOf(BrowseTree.radioTab(onAir)), params))
+            }
             return work.submit<LibraryResult<ImmutableList<MediaItem>>> {
                 val signedIn = SessionStore.signedIn(ctx)
                 val list: List<MediaItem> = withRetry(parentId) {
@@ -672,6 +737,12 @@ class PlaybackService : MediaLibraryService() {
 }
 
 private const val TAG = "OnusPlayer"
+/** Android Auto's own package: its media browser connects with this name. */
+private const val GEARHEAD = "com.google.android.projection.gearhead"
+/** Debug builds only: a MediaController with this connection hint is treated as the car. */
+const val DEBUG_CAR_HINT = "onus.debug_car"
+/** Setting (default on): start the radio when Android Auto connects and nothing is playing. */
+const val PREF_CAR_AUTOPLAY = "car_autoplay"
 private val LIST_BACKOFF_MS = longArrayOf(5_000, 15_000, 30_000)
 
 private val LIKE = SessionCommand("onus.LIKE", Bundle.EMPTY)
@@ -736,30 +807,60 @@ private fun likeButton(on: Boolean): CommandButton =
         .setSessionCommand(LIKE)
         .build()
 
-/** The tree Android Auto sees: Radio (playable), New (works signed out), Playlists (Liked songs first, signed in). */
+/**
+ * The tree Android Auto sees. Android Auto turns browsable root children into tabs (up to 4),
+ * so the root is exactly three folders, in this order: Radio, New, Playlists. The Radio tab
+ * opens on one playable row, "ONUS Radio, live", which starts the station.
+ */
 object BrowseTree {
     const val ROOT = "root"
+    /** The Radio tab (a folder). */
+    const val RADIO_TAB = "radio_tab"
+    /** The playable station row inside the Radio tab. Also what the app and play-from-search use. */
     const val RADIO = "radio"
     const val LIKED = "liked"
     const val PLAYLISTS = "playlists"
     const val NEW = "new"
 
-    fun root(): MediaItem = folder(ROOT, "ONUS")
+    /** Set from the service, so debug and release builds point at their own resources. */
+    @Volatile var pkg: String = "com.spottventures.onus"
 
-    private val top: List<MediaItem> by lazy {
-        listOf(
-            station(RADIO, "Radio"),
-            folder(NEW, "New"),
-            folder(PLAYLISTS, "Playlists")
+    /** A drawable in this app as a URI Android Auto and the session bitmap loader can open. */
+    fun art(name: String): Uri = Uri.parse("android.resource://$pkg/drawable/$name")
+
+    fun root(): MediaItem = folder(ROOT, "ONUS", null, Bundle())
+
+    private val top: List<MediaItem>
+        get() = listOf(
+            folder(RADIO_TAB, "Radio", "ic_tab_radio", style(browsable = MediaConstants.EXTRAS_VALUE_CONTENT_STYLE_LIST_ITEM, playable = MediaConstants.EXTRAS_VALUE_CONTENT_STYLE_LIST_ITEM)),
+            folder(NEW, "New", "ic_tab_new", style(browsable = MediaConstants.EXTRAS_VALUE_CONTENT_STYLE_GRID_ITEM, playable = MediaConstants.EXTRAS_VALUE_CONTENT_STYLE_GRID_ITEM)),
+            folder(PLAYLISTS, "Playlists", "ic_tab_playlists", style(browsable = MediaConstants.EXTRAS_VALUE_CONTENT_STYLE_GRID_ITEM, playable = MediaConstants.EXTRAS_VALUE_CONTENT_STYLE_LIST_ITEM))
         )
-    }
 
     fun children(parentId: String): ImmutableList<MediaItem> =
         if (parentId == ROOT) ImmutableList.copyOf(top) else ImmutableList.of()
 
+    /** The Radio tab: the live station first, then what is on air (info only) when the radio plays. */
+    fun radioTab(nowPlaying: String?): List<MediaItem> {
+        val out = ArrayList<MediaItem>()
+        out.add(station())
+        if (!nowPlaying.isNullOrEmpty()) {
+            out.add(
+                MediaItem.Builder().setMediaId("radio_now")
+                    .setMediaMetadata(
+                        MediaMetadata.Builder().setTitle("On air now").setSubtitle(nowPlaying)
+                            .setArtworkUri(art("tile_song"))
+                            .setIsBrowsable(false).setIsPlayable(false).build()
+                    ).build()
+            )
+        }
+        return out
+    }
+
     fun find(id: String): MediaItem? = when (id) {
         ROOT -> root()
         LIKED -> likedSongs()
+        RADIO -> station()
         else -> top.firstOrNull { it.mediaId == id }
     }
 
@@ -772,39 +873,44 @@ object BrowseTree {
                     .setTitle("Liked songs")
                     .setIsBrowsable(true)
                     .setIsPlayable(false)
+                    .setArtworkUri(art("tile_liked"))
                     .setMediaType(MediaMetadata.MEDIA_TYPE_PLAYLIST)
+                    .setExtras(style(browsable = MediaConstants.EXTRAS_VALUE_CONTENT_STYLE_LIST_ITEM, playable = MediaConstants.EXTRAS_VALUE_CONTENT_STYLE_LIST_ITEM))
                     .build()
             )
             .build()
 
     /** The radio is one playable item: selecting it starts the station where everyone else is. */
-    private fun station(id: String, title: String): MediaItem =
+    fun station(): MediaItem =
         MediaItem.Builder()
-            .setMediaId(id)
+            .setMediaId(RADIO)
             .setMediaMetadata(
                 MediaMetadata.Builder()
-                    .setTitle(title)
-                    .setSubtitle("Live, in step with everyone listening")
+                    .setTitle("ONUS Radio, live")
+                    .setSubtitle("In step with everyone listening")
                     .setIsBrowsable(false)
                     .setIsPlayable(true)
+                    .setArtworkUri(art("tile_radio"))
                     .setMediaType(MediaMetadata.MEDIA_TYPE_RADIO_STATION)
                     .build()
             )
             .build()
 
-    private fun folder(id: String, title: String): MediaItem =
-        MediaItem.Builder()
-            .setMediaId(id)
-            .setMediaMetadata(
-                MediaMetadata.Builder()
-                    .setTitle(title)
-                    .setIsBrowsable(true)
-                    .setIsPlayable(false)
-                    .setMediaType(MediaMetadata.MEDIA_TYPE_FOLDER_MIXED)
-                    .setExtras(Bundle())
-                    .build()
-            )
-            .build()
+    private fun style(browsable: Int, playable: Int): Bundle = Bundle().apply {
+        putInt(MediaConstants.EXTRAS_KEY_CONTENT_STYLE_BROWSABLE, browsable)
+        putInt(MediaConstants.EXTRAS_KEY_CONTENT_STYLE_PLAYABLE, playable)
+    }
+
+    private fun folder(id: String, title: String, icon: String?, extras: Bundle): MediaItem {
+        val meta = MediaMetadata.Builder()
+            .setTitle(title)
+            .setIsBrowsable(true)
+            .setIsPlayable(false)
+            .setMediaType(MediaMetadata.MEDIA_TYPE_FOLDER_MIXED)
+            .setExtras(extras)
+        if (icon != null) meta.setArtworkUri(art(icon))
+        return MediaItem.Builder().setMediaId(id).setMediaMetadata(meta.build()).build()
+    }
 }
 
 /** The 60 second naming window for "New playlist, say a name". Thread safe. */

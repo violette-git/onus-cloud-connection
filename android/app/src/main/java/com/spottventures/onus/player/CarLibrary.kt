@@ -159,6 +159,7 @@ object CarLibrary {
                         MediaMetadata.Builder().setTitle(o.optString("title").ifEmpty { "Playlist" })
                             .setSubtitle(if (n == 1) "1 song" else "$n songs")
                             .setIsBrowsable(true).setIsPlayable(false)
+                            .setArtworkUri(BrowseTree.art("tile_playlist"))
                             .setMediaType(MediaMetadata.MEDIA_TYPE_PLAYLIST).build()
                     ).build()
             )
@@ -213,6 +214,7 @@ object CarLibrary {
         .setMediaMetadata(
             MediaMetadata.Builder().setTitle(title).setSubtitle(subtitle)
                 .setIsBrowsable(false).setIsPlayable(true)
+                .setArtworkUri(BrowseTree.art("tile_playlist"))
                 .setMediaType(MediaMetadata.MEDIA_TYPE_MUSIC).build()
         ).build()
 
@@ -220,6 +222,7 @@ object CarLibrary {
         .setMediaMetadata(
             MediaMetadata.Builder().setTitle(title).setSubtitle(subtitle)
                 .setIsBrowsable(true).setIsPlayable(false)
+                .setArtworkUri(BrowseTree.art("tile_playlist"))
                 .setMediaType(type).build()
         ).build()
 
@@ -238,7 +241,7 @@ object CarLibrary {
                 .setIsBrowsable(false).setIsPlayable(false).build()
         ).build()
 
-    private fun abs(path: String?): String? {
+    fun abs(path: String?): String? {
         if (path.isNullOrEmpty() || path == "null") return null
         if (path.startsWith("http")) return path
         return SITE + (if (path.startsWith("/")) "" else "/") + path
@@ -262,7 +265,7 @@ object CarLibrary {
             .setMediaType(MediaMetadata.MEDIA_TYPE_MUSIC)
             .setUserRating(androidx.media3.common.HeartRating(isLiked))
             .setExtras(extras)
-        abs(o.optString("art_path"))?.let { meta.setArtworkUri(Uri.parse(it)) }
+        meta.setArtworkUri(abs(o.optString("art_path"))?.let { Uri.parse(it) } ?: BrowseTree.art("tile_song"))
         val dur = o.optLong("duration_ms", 0L)
         if (dur > 0) meta.setDurationMs(dur)
         val item = MediaItem.Builder()

@@ -90,6 +90,13 @@ class DebugBrowseReceiver : BroadcastReceiver() {
                     val kids = try { kidsF.get().value } catch (e: Exception) { null }
                     val names = kids?.joinToString(", ") { (it.mediaMetadata.title ?: it.mediaId).toString() } ?: "error"
                     Log.i(TAG, "browse root: $names")
+                    val allBrowsable = kids != null && kids.isNotEmpty() && kids.all { it.mediaMetadata.isBrowsable == true }
+                    Log.i(TAG, "browse tabs browsable: $allBrowsable")
+                    val radF = b.getChildren(BrowseTree.RADIO_TAB, 0, 20, null)
+                    radF.addListener({
+                        val r = try { radF.get().value?.firstOrNull() } catch (e: Exception) { null }
+                        Log.i(TAG, "browse radio first: ${r?.mediaMetadata?.title ?: "error"} playable=${r?.mediaMetadata?.isPlayable == true}")
+                    }, main)
                     val newF = b.getChildren(BrowseTree.NEW, 0, 100, null)
                     newF.addListener({
                         val res = try { newF.get() } catch (e: Exception) { null }

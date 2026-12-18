@@ -32,7 +32,9 @@ data class RadioSlot(
     val explicit: Boolean,
     val hostLine: String?,
     /** The ONUS song this slot plays, so the heart and Add to playlist work on the radio. */
-    val songId: String? = null
+    val songId: String? = null,
+    /** Cover art of the song on air, when radio_now gives one (else the radio tile). */
+    val artUrl: String? = null
 )
 
 /**
@@ -565,7 +567,8 @@ class RadioClock(private val player: Player) {
                     audioUrl = BuildConfig.RADIO_AUDIO_BASE + key2.removePrefix("radio/").split('/').joinToString("/") { Uri.encode(it) },
                     explicit = t.optBoolean("explicit", false),
                     hostLine = o.optString("line").takeIf { it.isNotEmpty() && it != "null" },
-                    songId = t.optString("song_id").takeIf { it.isNotEmpty() && it != "null" }
+                    songId = t.optString("song_id").takeIf { it.isNotEmpty() && it != "null" },
+                    artUrl = CarLibrary.abs(t.optString("art_path"))
                 )
             )
         }
@@ -587,6 +590,7 @@ class RadioClock(private val player: Player) {
                     .setTitle(s.title)
                     .setArtist(if (s.handle.isNotEmpty()) "@${s.handle}" else "ONUS Radio")
                     .setStation("ONUS Radio")
+                    .setArtworkUri(s.artUrl?.let { Uri.parse(it) } ?: BrowseTree.art("tile_radio"))
                     .setIsPlayable(true)
                     .setIsBrowsable(false)
                     .setMediaType(MediaMetadata.MEDIA_TYPE_MUSIC)
