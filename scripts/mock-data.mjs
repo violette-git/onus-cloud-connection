@@ -236,6 +236,7 @@ const weatherTakes = [
 /* Late Night Radio fixtures: the schedule is built at call time, so the current song is always on air */
 const radioTrack = (n, songId, title, handle, ms) => ({
   id: uuid(2200 + n), song_id: songId, title, handle, audio_key: `radio/${String(n).repeat(32).slice(0, 32)}.mp3`, content_type: "audio/mpeg", duration_ms: ms, first_upload: n === 3,
+  explicit: n === 1, car_audio_key: null,
 });
 const RADIO_TRACKS = [
   radioTrack(1, uuid(702), "Demo song: Night Bus Home", P2.handle, 184000),
@@ -260,8 +261,15 @@ function radioNow() {
   });
   return { server_now_ms: t, on_air: true, track_count: RADIO_TRACKS.length, host: { name: "Vesper" }, items: items.filter((x) => x.ends_ms > t) };
 }
+/* radio_tracks rows double as song files (song files migration): ME's Porch Light, and Demo Creator's explicit Night Bus Home */
+const songFileRow = (n, songId, uploader, title, ms, extra = {}) => ({
+  id: uuid(2200 + n), song_id: songId, uploader_id: uploader, status: "active", on_radio: true, explicit: false, duration_ms: ms,
+  content_type: "audio/mpeg", byte_size: 4_800_000, car_r2_key: null, car_byte_size: null, created_at: iso(90),
+  song: { id: songId, title }, ...extra,
+});
 const radioTracksMine = [
-  { id: uuid(2202), song_id: uuid(701), uploader_id: ME.id, status: "active", duration_ms: 151000, created_at: iso(90), song: { id: uuid(701), title: "Demo song: Porch Light" } },
+  songFileRow(2, uuid(701), ME.id, "Demo song: Porch Light", 151000, { content_type: "audio/mp4", car_r2_key: `radio/${"2".repeat(32)}.mp3`, car_byte_size: 2_400_000 }),
+  songFileRow(1, uuid(702), P2.id, "Demo song: Night Bus Home", 184000, { explicit: true }),
 ];
 /* end Late Night Radio fixtures */
 
@@ -543,6 +551,8 @@ export const MOCK_ROUTES = [
   ["radio-up-next", "/radio", "Demo song: Paper Boats"],
   ["radio-host-caption", "/radio", "On the mic: Vesper"],
   ["radio-my-tracks", "/radio", "Your songs on the radio"],
+  ["song-file-owner", `/songs/${uuid(701)}`, "Audio file attached"],
+  ["song-file-other", `/songs/${uuid(702)}`, "This song can play in the ONUS app"],
   ["play-radio", "/play", "Late Night Radio"],
   ["help-radio", "/help", "Host voice"],
   /* end Late Night Radio routes */
