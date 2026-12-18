@@ -8,21 +8,21 @@ PKG="com.spottventures.onus"
 mkdir -p "$OUT"
 
 shot() {
-  adb exec-out screencap -p > "$OUT/$1.png"
+  timeout 30 adb exec-out screencap -p > "$OUT/$1.png" || echo "screencap $1 timed out" >> "$OUT/run-notes.txt"
   echo "saved $OUT/$1.png ($(stat -c %s "$OUT/$1.png") bytes)"
 }
 
 open_path() {
   echo "open $1" >> "$OUT/run-notes.txt"
-  adb shell am start -W -a android.intent.action.VIEW -d "onus://open$1" "$PKG" >/dev/null
+  timeout 20 adb shell am start -a android.intent.action.VIEW -d "onus://open$1" "$PKG" >> "$OUT/run-notes.txt" 2>&1 || echo "deep link start timed out" >> "$OUT/run-notes.txt"
 }
 
 adb wait-for-device
 adb shell settings put global window_animation_scale 0 || true
-adb install -r "$APK" || { echo "install failed"; exit 1; }
+timeout 180 adb install -r "$APK" || { echo "install failed"; exit 1; }
 
 adb logcat -c || true
-adb shell am start -W -n "$PKG/.MainActivity"
+timeout 30 adb shell am start -W -n "$PKG/.MainActivity" || true
 sleep 4
 shot 00-launch
 sleep 20
@@ -37,7 +37,7 @@ URL=$(grep '^VITE_SUPABASE_URL=' .env.production | cut -d= -f2- | tr -d '"')
 KEY=$(grep '^VITE_SUPABASE_PUBLISHABLE_KEY=' .env.production | cut -d= -f2- | tr -d '"')
 SONG=""
 if [ -n "$URL" ] && [ -n "$KEY" ]; then
-  SONG=$(curl -s "$URL/rest/v1/songs?select=id&order=created_at.desc&limit=1" -H "apikey: $KEY" -H "Authorization: Bearer $KEY" | sed -n 's/.*"id":"\([^"]*\)".*/\1/p')
+  SONG=$(curl -s --max-time 15 "$URL/rest/v1/songs?select=id&order=created_at.desc&limit=1" -H "apikey: $KEY" -H "Authorization: Bearer $KEY" | sed -n 's/.*"id":"\([^"]*\)".*/\1/p')
 fi
 if [ -n "$SONG" ]; then
   echo "song page: $SONG" | tee -a "$OUT/run-notes.txt"
@@ -53,11 +53,11 @@ shot 03-song
 adb shell svc wifi disable || true
 adb shell svc data disable || true
 adb shell am force-stop "$PKG"
-adb shell am start -W -n "$PKG/.MainActivity"
+timeout 30 adb shell am start -W -n "$PKG/.MainActivity" || true
 sleep 12
 shot 04-offline
 adb shell svc wifi enable || true
 adb shell svc data enable || true
 
-adb logcat -d | grep -iE "capacitor|chromium|onus|AndroidRuntime" | tail -300 > "$OUT/logcat.txt" || true
+timeout 30 adb logcat -d | grep -iE "capacitor|chromium|onus|AndroidRuntime" | tail -300 > "$OUT/logcat.txt" || true
 ls -la "$OUT"
