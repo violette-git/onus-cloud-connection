@@ -96,15 +96,20 @@ jobs:
           sudo udevadm trigger --name-match=kvm
 
       - name: Run app and capture screens
-        timeout-minutes: 15
+        timeout-minutes: 12
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          # Give the emulator a sound card with a silent host side. With -noaudio the emulator
+          # lost the device as soon as the app's player service started (runs 7 and 8).
+          QEMU_AUDIO_DRV: none
         with:
+          ram-size: 4096M
           api-level: 35
           target: google_apis
           arch: x86_64
           profile: pixel_6
           force-avd-creation: false
-          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -no-boot-anim -camera-back none
           disable-animations: true
           script: bash .github/scripts/android-emulator-shots.sh "apk/${{ needs.build.outputs.apk_name }}" screenshots
 

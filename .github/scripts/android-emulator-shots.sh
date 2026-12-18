@@ -15,22 +15,48 @@ note() { echo "$*" | tee -a "$OUT/run-notes.txt"; }
 fail() { note "FAIL: $*"; FAILED=1; }
 
 # Wait up to 60 s for adb to see a ready device. Returns 1 if it never comes back.
+# Once the device is gone for good (emulator process dead or no answer for 60 s), every later
+# call returns at once, so a lost emulator ends the run in seconds instead of minutes.
+GONE=0
 device_ok() {
-  timeout 60 adb wait-for-device >/dev/null 2>&1 || return 1
+  [ "$GONE" = 1 ] && return 1
+  if ! pgrep -f qemu-system >/dev/null 2>&1; then
+    note "emulator process is not running"
+    gone_diag
+    return 1
+  fi
+  timeout 60 adb wait-for-device >/dev/null 2>&1 || { gone_diag; return 1; }
   for _ in 1 2 3 4 5 6; do
     [ "$(timeout 10 adb get-state 2>/dev/null)" = "device" ] && \
       [ "$(timeout 10 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && return 0
     sleep 5
   done
+  gone_diag
   return 1
+}
+
+# Record why the device went away (host side), once.
+gone_diag() {
+  GONE=1
+  {
+    echo "=== device gone at $(date -u +%H:%M:%S) ==="
+    timeout 10 adb devices -l || true
+    echo "--- emulator processes ---"
+    pgrep -af "qemu-system|emulator" || echo "none"
+    echo "--- host kernel log (OOM or crash) ---"
+    sudo dmesg 2>/dev/null | tail -30 || true
+    echo "--- emulator crash reports ---"
+    ls -la /tmp/android-*/emu-crash* "$HOME"/.android/breakpad 2>/dev/null || true
+  } >> "$OUT/device-gone.txt" 2>&1
+  note "device gone, skipping the remaining device steps (see device-gone.txt)"
 }
 
 shot() {
   local f="$OUT/$1.png"
   for attempt in 1 2; do
     if ! device_ok; then
-      fail "device lost before screenshot $1 (attempt $attempt)"
-      continue
+      fail "device lost before screenshot $1"
+      return 1
     fi
     # Close any system "isn't responding" dialog from the slow emulator so it does not cover the app.
     timeout 10 adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1 || true
@@ -50,12 +76,13 @@ shot() {
 
 open_path() {
   note "open $1"
+  device_ok || return 1
   timeout 20 adb shell am start -a android.intent.action.VIEW -d "onus://open$1" "$PKG" >> "$OUT/run-notes.txt" 2>&1 || note "deep link start timed out"
 }
 
 launch_app() {
   for attempt in 1 2 3; do
-    device_ok || { note "device not ready for launch (attempt $attempt)"; sleep 10; continue; }
+    device_ok || { fail "device not ready for launch"; return 1; }
     if timeout 45 adb shell am start -W -n "$PKG/.MainActivity" >> "$OUT/run-notes.txt" 2>&1; then
       return 0
     fi
@@ -67,6 +94,12 @@ launch_app() {
 }
 
 finish() {
+  [ -n "${LOGPID:-}" ] && kill "$LOGPID" 2>/dev/null || true
+  # Trim the live log to the lines that matter, keep the end in full.
+  if [ -s "$OUT/logcat-live.txt" ]; then
+    tail -1500 "$OUT/logcat-live.txt" > "$OUT/logcat-live-tail.txt"
+    rm -f "$OUT/logcat-live.txt"
+  fi
   timeout 30 adb logcat -d 2>/dev/null | grep -iE "capacitor|chromium|onus|media3|ExoPlayer|MediaSession|AndroidRuntime|FATAL" | tail -400 > "$OUT/logcat.txt" || true
   if grep -q "FATAL EXCEPTION" "$OUT/logcat.txt" 2>/dev/null; then
     note "logcat has a FATAL EXCEPTION:"
@@ -82,14 +115,14 @@ finish() {
 }
 
 device_ok || { fail "emulator never became ready"; finish; }
-adb shell settings put global window_animation_scale 0 || true
+timeout 15 adb shell settings put global window_animation_scale 0 || true
 # Do not show "app isn't responding" dialogs for the emulator's own launcher.
-adb shell settings put global hide_error_dialogs 1 || true
-adb shell settings put secure anr_show_background 0 || true
+timeout 15 adb shell settings put global hide_error_dialogs 1 || true
+timeout 15 adb shell settings put secure anr_show_background 0 || true
 sleep 15
 INSTALLED=0
 for attempt in 1 2 3; do
-  device_ok || { note "device not ready for install (attempt $attempt)"; sleep 10; continue; }
+  device_ok || { note "device not ready for install"; break; }
   if timeout 180 adb install -r "$APK" >> "$OUT/run-notes.txt" 2>&1; then INSTALLED=1; break; fi
   note "install attempt $attempt failed"
   sleep 10
@@ -98,7 +131,10 @@ done
 # Media notifications do not need this on Android 13+, but grant it so nothing hides the shade entry.
 timeout 15 adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true
 
-adb logcat -c || true
+timeout 15 adb logcat -c || true
+# Keep a live copy of the device log on the host, so it survives if the emulator dies.
+timeout 600 adb logcat -v time > "$OUT/logcat-live.txt" 2>&1 &
+LOGPID=$!
 launch_app || finish
 sleep 4
 shot 00-launch
@@ -147,23 +183,33 @@ if [ -z "$AUDIO" ]; then
 else
   note "using an ONUS radio file from onus-2rv.pages.dev"
 fi
-device_ok || fail "device lost before playback test"
-timeout 20 adb shell am broadcast -a com.spottventures.onus.DEBUG_PLAY \
-  -n "$PKG/.player.DebugPlayReceiver" --es url "$AUDIO" --es title "ONUS test" >> "$OUT/run-notes.txt" 2>&1 \
-  || fail "debug play broadcast failed"
-sleep 8
-PLAYING=0
-for _ in 1 2 3 4; do
-  timeout 20 adb shell dumpsys media_session > "$OUT/media-session.txt" 2>&1 || true
-  if grep -q "state=PlaybackState {state=3" "$OUT/media-session.txt"; then PLAYING=1; break; fi
-  sleep 4
-done
-if [ "$PLAYING" = 1 ]; then
-  note "playback state: PLAYING (state=3)"
+if device_ok; then
+  timeout 20 adb shell am broadcast -a com.spottventures.onus.DEBUG_PLAY \
+    -n "$PKG/.player.DebugPlayReceiver" --es url "$AUDIO" --es title "ONUS test" >> "$OUT/run-notes.txt" 2>&1 \
+    || fail "debug play broadcast failed"
+  sleep 8
+  PLAYING=0
+  LASTPOS=""
+  for _ in 1 2 3 4; do
+    device_ok || break
+    timeout 20 adb shell dumpsys media_session > "$OUT/media-session.txt" 2>&1 || true
+    if grep -q "state=PlaybackState {state=3" "$OUT/media-session.txt"; then PLAYING=1; break; fi
+    # Some emulators report buffering (2) while sound still runs: accept a moving position too.
+    POS=$(grep -o "state=PlaybackState {state=[0-9]*, position=[0-9]*" "$OUT/media-session.txt" | head -1 | sed 's/.*position=//')
+    if [ -n "$POS" ] && [ -n "$LASTPOS" ] && [ "$POS" -gt "$LASTPOS" ]; then PLAYING=2; break; fi
+    LASTPOS="$POS"
+    sleep 4
+  done
+  STATE=$(grep -o "state=PlaybackState {state=[0-9]*, position=[0-9]*" "$OUT/media-session.txt" 2>/dev/null | head -3 | tr '\n' ' ')
+  case "$PLAYING" in
+    1) note "playback state: PLAYING (state=3) ($STATE)" ;;
+    2) note "playback position is moving, treating as playing ($STATE)" ;;
+    *) fail "playback state not PLAYING (found: ${STATE:-none})" ;;
+  esac
 else
-  STATE=$(grep -o "state=PlaybackState {state=[0-9]*" "$OUT/media-session.txt" | head -3 | tr '\n' ' ')
-  fail "playback state not PLAYING (found: ${STATE:-none})"
+  fail "device lost before playback test"
 fi
+device_ok || finish
 timeout 15 adb shell cmd statusbar expand-notifications >/dev/null 2>&1 || true
 sleep 3
 shot 05-notification
@@ -172,14 +218,15 @@ if grep -q "pkg=$PKG" "$OUT/notification.txt"; then note "ONUS notification pres
 timeout 15 adb shell cmd statusbar collapse >/dev/null 2>&1 || true
 
 # Offline page: turn the network off and relaunch.
-adb shell svc wifi disable || true
-adb shell svc data disable || true
-adb shell am force-stop "$PKG"
+device_ok || finish
+timeout 15 adb shell svc wifi disable || true
+timeout 15 adb shell svc data disable || true
+timeout 15 adb shell am force-stop "$PKG"
 launch_app || true
 sleep 12
 shot 04-offline
-adb shell svc wifi enable || true
-adb shell svc data enable || true
+timeout 15 adb shell svc wifi enable || true
+timeout 15 adb shell svc data enable || true
 
 # Media service: can Android Auto and other players find ONUS's playback service?
 {
