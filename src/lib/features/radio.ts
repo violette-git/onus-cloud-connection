@@ -27,6 +27,8 @@ export interface RadioTrackInfo {
   content_type: string;
   duration_ms: number;
   first_upload: boolean;
+  /** The song's cover from its Suno page (song covers migration), or null. */
+  cover_url?: string | null;
 }
 
 export interface RadioItem {

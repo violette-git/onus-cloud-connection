@@ -13,6 +13,7 @@ import { SongDetailsFields, validateSongFields, type SongFields } from "../compo
 import { SunoEmbed } from "../components/SunoEmbed";
 import { Button } from "../components/ui";
 import { Breadcrumbs } from "../components/Breadcrumbs";
+import { requestSongCover } from "../lib/cover";
 
 /** Only full song links carry the song id that the database and the player need. */
 function songIdFromUrl(value: string): string | null {
@@ -70,6 +71,8 @@ export default function SongNew() {
       return;
     }
     draft.clear();
+    // Look up the song's cover on its Suno page in the background (src/lib/cover.ts).
+    requestSongCover((data as { id: string }).id);
     await Promise.all([
       qc.invalidateQueries({ queryKey: ["my-songs"] }),
       qc.invalidateQueries({ queryKey: ["profile-songs"] }),

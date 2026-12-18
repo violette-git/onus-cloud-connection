@@ -11,7 +11,7 @@ import { Link, useLocation } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Flag, Mic, Pause, Play, Radio as RadioIcon, Send, Volume1, Volume2, VolumeX } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
-import { CoverPlate } from "../components/CoverPlate";
+import { SongCoverPlate } from "../components/CoverPlate";
 import { Modal } from "../components/Dialog";
 import { TextArea, Toggle } from "../components/Field";
 import { ListeningTape, SignalBars } from "../components/OnAir";
@@ -308,14 +308,14 @@ export default function RadioPage() {
       ) : cur && song ? (
         <>
           <section aria-labelledby="now-h" className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)] lg:items-start">
-            <CoverPlate seed={song.track.song_id} title={song.track.title} cut="lg" className="w-56 sm:w-72 lg:w-full">
+            <SongCoverPlate song={{ id: song.track.song_id, cover_url: song.track.cover_url ?? null }} title={song.track.title} cut="lg" className="w-56 sm:w-72 lg:w-full">
               {playing && (
                 <>
                   <ListeningTape className="absolute -left-2 -top-3 z-10" />
                   <SignalBars className="absolute bottom-3 right-3 h-8 rounded-sm bg-ink-950/85 p-1.5 text-flare-text" />
                 </>
               )}
-            </CoverPlate>
+            </SongCoverPlate>
             <div className="min-w-0">
               <p className="label flex items-center gap-2 text-flare-text">
                 {cur.kind === "song" ? (
@@ -397,7 +397,7 @@ export default function RadioPage() {
               <ol className="mt-4 divide-y divide-ink-600 border-y border-ink-600">
                 {upNext.map((x) => (
                   <li key={x.id} className="flex items-center gap-4 py-3">
-                    <CoverPlate seed={x.track.song_id} title={x.track.title} className="w-14" />
+                    <SongCoverPlate song={{ id: x.track.song_id, cover_url: x.track.cover_url ?? null }} title={x.track.title} className="w-14" />
                     <div className="min-w-0 flex-1">
                       <Link to={`/songs/${x.track.song_id}`} className="link line-clamp-2 font-semibold">
                         {x.track.title}

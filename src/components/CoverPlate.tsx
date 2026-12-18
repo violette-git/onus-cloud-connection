@@ -1,4 +1,5 @@
-import { createElement, useMemo, type ReactNode } from "react";
+import { createElement, useMemo, useState, type ReactNode } from "react";
+import { useSongCover, type CoverSong } from "../lib/cover";
 import { plateTree, type SvgNode } from "../lib/plate";
 import { cx } from "./ui";
 
@@ -16,7 +17,8 @@ function toReact(node: SvgNode, key?: number): ReactNode {
 }
 
 /**
- * Generative two-ink cover art for a song that has no cover image (ONUS never shows Suno's).
+ * Cover art: the song's own cover from its Suno page when ONUS has one (coverUrl, see src/lib/cover.ts),
+ * drawn over the generative two-ink plate, which shows whenever there is no cover or it fails to load.
  * Decorative: aria-hidden, so the song title must be real text nearby. Fixed square box, so
  * no layout shift. Simpler look swaps the pattern for one flat shape (index.css, .cp-flat).
  */
@@ -25,10 +27,13 @@ export function CoverPlate({
   title,
   className,
   cut = "sm",
+  coverUrl,
   children,
 }: {
   seed: string;
   title?: string;
+  /** The song's cover image (Suno image host only); the plate shows when missing or broken. */
+  coverUrl?: string | null;
   className?: string;
   /** The ONUS cut corners: small on rows and cards, large on the song page. */
   cut?: "sm" | "lg";
@@ -41,10 +46,48 @@ export function CoverPlate({
     return toReact(tree);
   }, [seed, title]);
   const round = cut === "lg" ? "rounded-cut" : "rounded-cut-sm";
+  const [broken, setBroken] = useState<string | null>(null);
+  const showImg = coverUrl && broken !== coverUrl;
   return (
     <span className={cx("cover-plate block aspect-square shrink-0", round, children ? "relative" : undefined, className)} aria-hidden>
-      <span className={cx("block h-full w-full overflow-hidden bg-ink-900", round)}>{svg}</span>
+      <span className={cx("relative block h-full w-full overflow-hidden bg-ink-900", round)}>
+        {svg}
+        {showImg && (
+          <img
+            src={coverUrl}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            referrerPolicy="no-referrer"
+            draggable={false}
+            onError={() => setBroken(coverUrl)}
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+        )}
+      </span>
       {children}
     </span>
+  );
+}
+
+/** CoverPlate for an ONUS song: shows its Suno cover when there is one, and asks for it lazily. */
+export function SongCoverPlate({
+  song,
+  title,
+  className,
+  cut,
+  children,
+}: {
+  song: CoverSong;
+  title?: string;
+  className?: string;
+  cut?: "sm" | "lg";
+  children?: ReactNode;
+}) {
+  const cover = useSongCover(song);
+  return (
+    <CoverPlate seed={song.id} title={title} className={className} cut={cut} coverUrl={cover}>
+      {children}
+    </CoverPlate>
   );
 }

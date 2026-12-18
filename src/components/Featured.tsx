@@ -7,7 +7,7 @@ import type { FeatureKind, FeaturedItem, ProfileMini, Song, Video } from "../lib
 import { friendlyError } from "../lib/errors";
 import { useAuth } from "../auth/AuthProvider";
 import { useMySongs, useSongStats, useLikedSet } from "../hooks/useSocial";
-import { CoverPlate } from "./CoverPlate";
+import { SongCoverPlate } from "./CoverPlate";
 import { FormError } from "./Field";
 import { SongRow } from "./Songs";
 import { SunoMedia } from "./SunoEmbed";
@@ -58,7 +58,7 @@ function LeadItem({ item }: { item: FeaturedItem }) {
       </div>
       <div className="grid gap-4 sm:grid-cols-[minmax(0,10rem)_minmax(0,1fr)] sm:items-start">
         <Link to={href} tabIndex={-1} aria-hidden className="hidden sm:block">
-          <CoverPlate seed={item.song_id} title={item.title} cut="lg" className="w-full" />
+          <SongCoverPlate song={{ id: item.song_id, suno_song_id: item.suno_song_id ?? null }} title={item.title} cut="lg" className="w-full" />
         </Link>
         <div className="min-w-0">
           <SunoMedia url={item.suno_url} songId={item.suno_song_id} title={item.title} onAir={{ id: item.song_id, title: item.title, href }} />

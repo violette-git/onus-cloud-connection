@@ -5,7 +5,7 @@ import type { Song, SongStats } from "../lib/types";
 import { displayName, timeAgo } from "../lib/format";
 import { useLikedSet, useSongStats } from "../hooks/useSocial";
 import { Avatar } from "./Avatar";
-import { CoverPlate } from "./CoverPlate";
+import { SongCoverPlate } from "./CoverPlate";
 import { ListeningTape, SignalBars } from "./OnAir";
 import { useIsOnAir } from "../lib/onAir";
 import { CommentCount, LikeButton } from "./Social";
@@ -48,8 +48,8 @@ export function SongRow({
         )}
         {/* The plate is a second way to the song page for pointer users; the title link is the one for keyboards and screen readers. */}
         <Link to={`/songs/${song.id}`} tabIndex={-1} aria-hidden className="shrink-0">
-          <CoverPlate
-            seed={song.id}
+          <SongCoverPlate
+            song={song}
             title={song.title}
             className={cx("h-12 w-12 sm:h-[88px] sm:w-[88px]", onAir && "moving:bold:animate-plate-misregister")}
           >
@@ -59,7 +59,7 @@ export function SongRow({
                 <SignalBars className="absolute bottom-1 right-1 h-5 rounded-sm bg-ink-950/85 p-1 text-flare-text sm:bottom-1.5 sm:right-1.5" />
               </>
             )}
-          </CoverPlate>
+          </SongCoverPlate>
         </Link>
         <button
           type="button"
@@ -137,7 +137,7 @@ export function SongMiniLink({ song, rank, likes }: { song: Song; rank?: number;
       {typeof rank === "number" ? (
         <span className="boxnum">{String(rank).padStart(2, "0")}</span>
       ) : (
-        <CoverPlate seed={song.id} title={song.title} className="h-10 w-10" />
+        <SongCoverPlate song={song} title={song.title} className="h-10 w-10" />
       )}
       <span className="min-w-0 flex-1">
         <span className="block truncate font-display text-sm font-bold stretch-87 text-fg">{song.title}</span>
@@ -149,10 +149,10 @@ export function SongMiniLink({ song, rank, likes }: { song: Song; rank?: number;
 }
 
 /** The line under an embedded player: a small plate and the song's title as a link to its page. */
-export function SongCaption({ song, className }: { song: Pick<Song, "id" | "title">; className?: string }) {
+export function SongCaption({ song, className }: { song: Pick<Song, "id" | "title" | "cover_url" | "cover_checked_at">; className?: string }) {
   return (
     <Link to={`/songs/${song.id}`} className={cx("group mt-2 inline-flex max-w-full items-center gap-2.5 text-sm font-medium text-fg-soft hover:text-accent-text", className)}>
-      <CoverPlate seed={song.id} title={song.title} className="h-8 w-8" />
+      <SongCoverPlate song={song} title={song.title} className="h-8 w-8" />
       <span className="min-w-0 truncate">{song.title}</span>
     </Link>
   );
