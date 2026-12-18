@@ -31,6 +31,8 @@ android {
         versionName "1.0"
         buildConfigField "String", "SUPABASE_URL", "\"${onusEnv.get('VITE_SUPABASE_URL', '')}\""
         buildConfigField "String", "SUPABASE_PUBLISHABLE_KEY", "\"${onusEnv.get('VITE_SUPABASE_PUBLISHABLE_KEY', '')}\""
+        // Server radio stream (HLS on R2 behind a Worker). Empty turns stream mode off (clock only).
+        buildConfigField "String", "RADIO_STREAM_URL", "\"${onusEnv.get('VITE_RADIO_STREAM_URL', 'https://onus-radio-stream.boss-agent-office.workers.dev')}\""
         buildConfigField "String", "RADIO_AUDIO_BASE", "\"https://onus-2rv.pages.dev/radio/audio/\""
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
@@ -59,6 +61,7 @@ dependencies {
     implementation project(':capacitor-android')
     implementation "androidx.media3:media3-session:${rootProject.ext.media3Version}"
     implementation "androidx.media3:media3-exoplayer:${rootProject.ext.media3Version}"
+    implementation "androidx.media3:media3-exoplayer-hls:${rootProject.ext.media3Version}"
     implementation "androidx.security:security-crypto:1.1.0"
     implementation "com.google.guava:guava:${rootProject.ext.guavaVersion}"
     testImplementation "junit:junit:$junitVersion"

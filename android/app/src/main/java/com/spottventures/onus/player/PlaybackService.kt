@@ -97,6 +97,16 @@ class PlaybackService : MediaLibraryService() {
                 applyRadioCommands()
             }
 
+            override fun onMediaMetadataChanged(mediaMetadata: androidx.media3.common.MediaMetadata) {
+                // The server stream keeps one item and swaps its title per song: follow it for the heart.
+                val id = player.currentMediaItem?.mediaMetadata?.extras?.getString("song_id")
+                if (id != currentSongId) {
+                    currentSongId = id
+                    currentTitle = player.currentMediaItem?.mediaMetadata?.title?.toString()
+                    refreshLike()
+                }
+            }
+
             override fun onIsPlayingChanged(isPlaying: Boolean) {
                 applyRadioCommands()
             }

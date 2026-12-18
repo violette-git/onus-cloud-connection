@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.PlaybackException
@@ -56,6 +57,16 @@ class RadioClock(private val player: Player) {
     var active = false
         private set
 
+    /** Which radio is playing: the server stream, or songs on the shared clock (the fallback). */
+    enum class Mode { CLOCK, STREAM }
+    var mode = Mode.CLOCK
+        private set
+
+    /** Clock mode found the stream healthy again: switch at the next song boundary. */
+    private var pendingStream = false
+    private var streamSongId: String? = null
+    private var streamPollFails = 0
+
     private val io = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
     @Volatile private var offsetMs = 0L
@@ -65,8 +76,9 @@ class RadioClock(private val player: Player) {
 
     private val tick = object : Runnable {
         override fun run() {
-            if (!active) return
+            if (!active || mode != Mode.CLOCK) return
             resync()
+            checkStreamBack()
             main.postDelayed(this, 60_000)
         }
     }
@@ -91,6 +103,12 @@ class RadioClock(private val player: Player) {
     /** The phone is back online: check the schedule now and jump to the live spot. */
     fun onNetworkBack() {
         if (!active) return
+        if (mode == Mode.STREAM) {
+            if (player.playerError != null || player.playbackState == Player.STATE_IDLE) {
+                player.prepare(); player.seekToDefaultPosition(); player.play()
+            }
+            return
+        }
         failCount = 0
         main.removeCallbacks(retry)
         resync()
@@ -99,6 +117,15 @@ class RadioClock(private val player: Player) {
     /** The player hit an error on the radio: never stay stuck, resync to the live spot. */
     fun onPlayerError(error: PlaybackException) {
         if (!active) return
+        if (mode == Mode.STREAM) {
+            if (error.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW) {
+                Log.w(TAG, "stream fell behind the live window, back to the live edge")
+                player.seekToDefaultPosition(); player.prepare(); player.play()
+            } else {
+                switchToClock("stream player error ${error.errorCodeName}")
+            }
+            return
+        }
         val id = player.currentMediaItem?.mediaId
         val code = httpCode(error)
         if (id != null && (code == 404 || code == 410)) {
@@ -117,7 +144,7 @@ class RadioClock(private val player: Player) {
      */
     private val ramp = object : Runnable {
         override fun run() {
-            if (!active) { player.volume = 1f; return }
+            if (!active || mode != Mode.CLOCK) { player.volume = 1f; return }
             val v = voice
             var vol = 1f
             val id = player.currentMediaItem?.mediaId ?: ""
@@ -159,8 +186,20 @@ class RadioClock(private val player: Player) {
             }
         }
 
+        override fun onPlaybackStateChanged(state: Int) {
+            if (!active || mode != Mode.STREAM) return
+            main.removeCallbacks(stallCheck)
+            if (state == Player.STATE_BUFFERING) main.postDelayed(stallCheck, STALL_MS)
+        }
+
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
-            if (!active) return
+            if (!active || mode != Mode.CLOCK) return
+            if (pendingStream && mediaItem?.mediaId?.startsWith("radio:") == true) {
+                // Song boundary and the stream is healthy again: move back to it.
+                pendingStream = false
+                switchToStream()
+                return
+            }
             val slot = slots.firstOrNull { it.playId == mediaItem?.mediaId } ?: return
             // A host line that was played before this song leaves the queue.
             main.post {
@@ -190,6 +229,19 @@ class RadioClock(private val player: Player) {
     fun load(): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
         val out = SettableFuture.create<MediaSession.MediaItemsWithStartPosition>()
         io.execute {
+            if (streamAllowed()) {
+                val n = try { StreamRadio.now() } catch (e: Exception) {
+                    Log.w(TAG, "stream check failed: ${e.message}"); null
+                }
+                if (n != null && n.fresh) {
+                    main.post {
+                        beginStream(n)
+                        out.set(MediaSession.MediaItemsWithStartPosition(listOf(StreamRadio.item(n)), 0, C.TIME_UNSET))
+                    }
+                    return@execute
+                }
+                if (n != null) Log.i(TAG, "stream not fresh, using the clock")
+            }
             try {
                 var got: List<RadioSlot>? = null
                 var last: Exception? = null
@@ -214,6 +266,9 @@ class RadioClock(private val player: Player) {
                     val s = got[idx]
                     val pos = (now - s.startsMs).coerceAtLeast(0)
                     active = true
+                    mode = Mode.CLOCK
+                    pendingStream = false
+                    Log.i(TAG, "radio mode: clock")
                     main.removeCallbacks(tick)
                     main.postDelayed(tick, 60_000)
                     main.removeCallbacks(ramp)
@@ -238,6 +293,10 @@ class RadioClock(private val player: Player) {
 
     fun stop() {
         active = false
+        pendingStream = false
+        main.removeCallbacks(streamPoll)
+        main.removeCallbacks(stallCheck)
+        main.removeCallbacks(clockRetry)
         main.removeCallbacks(tick)
         main.removeCallbacks(startAtSlot)
         main.removeCallbacks(ramp)
@@ -259,10 +318,154 @@ class RadioClock(private val player: Player) {
      */
     /** Play pressed after a pause: go back to the live spot instead of resuming where it stopped. */
     fun resumeLive() {
-        if (active) resync()
+        if (!active) return
+        if (mode == Mode.STREAM) {
+            if (player.playerError != null || player.playbackState == Player.STATE_IDLE) player.prepare()
+            player.seekToDefaultPosition()
+        } else resync()
+    }
+
+    // ---- Server stream mode ----
+
+    private fun streamAllowed(): Boolean = StreamRadio.configured() && forceMode != "clock"
+
+    /** Stream mode on the main thread: one live item, no clock, no Vesper (the stream carries its own). */
+    private fun beginStream(n: StreamNow) {
+        main.removeCallbacks(tick)
+        main.removeCallbacks(startAtSlot)
+        main.removeCallbacks(ramp)
+        main.removeCallbacks(retry)
+        main.removeCallbacks(clockRetry)
+        player.volume = 1f
+        active = true
+        mode = Mode.STREAM
+        pendingStream = false
+        slots = emptyList()
+        streamSongId = n.songId
+        streamPollFails = 0
+        main.removeCallbacks(streamPoll)
+        main.postDelayed(streamPoll, STREAM_POLL_MS)
+        Log.i(TAG, "radio mode: stream (${n.title})")
+    }
+
+    /** Every 15 s: who is on air. A new song shows when the listener actually hears it. */
+    private val streamPoll = object : Runnable {
+        override fun run() {
+            if (!active || mode != Mode.STREAM) return
+            io.execute {
+                val n = try { StreamRadio.now() } catch (e: Exception) { null }
+                main.post {
+                    if (!active || mode != Mode.STREAM) return@post
+                    if (n == null) {
+                        streamPollFails++
+                        Log.w(TAG, "stream /now failed ($streamPollFails in a row)")
+                        if (streamPollFails >= 2) { switchToClock("stream /now failed twice"); return@post }
+                    } else if (!n.fresh) {
+                        switchToClock("stream not fresh"); return@post
+                    } else {
+                        streamPollFails = 0
+                        if (n.songId != streamSongId) scheduleStreamMeta(n)
+                    }
+                    main.postDelayed(this, STREAM_POLL_MS)
+                }
+            }
+        }
+    }
+
+    /** HLS plays behind the live edge: show the new song when it reaches the ear, not when it starts on the server. */
+    private fun scheduleStreamMeta(n: StreamNow) {
+        streamSongId = n.songId
+        val behind = player.currentLiveOffset.takeIf { it != C.TIME_UNSET && it > 0 } ?: 0L
+        val wait = if (n.startsMs > 0) (n.startsMs + behind - System.currentTimeMillis()).coerceIn(0L, 60_000L) else 0L
+        main.postDelayed({
+            if (!active || mode != Mode.STREAM) return@postDelayed
+            val i = player.currentMediaItemIndex
+            if (i >= 0 && i < player.mediaItemCount && player.getMediaItemAt(i).mediaId == StreamRadio.STREAM_ID) {
+                // Same address, new title: ExoPlayer keeps playing without a rebuffer.
+                player.replaceMediaItem(i, StreamRadio.item(n))
+                Log.i(TAG, "stream now playing: ${n.title}")
+            }
+        }, wait)
+    }
+
+    /** Stalled more than about 15 s while meant to play: fall back to the clock. */
+    private val stallCheck = Runnable {
+        if (active && mode == Mode.STREAM && player.playWhenReady && player.playbackState == Player.STATE_BUFFERING) {
+            switchToClock("stream stalled")
+        }
+    }
+
+    private val clockRetry = Runnable { if (active && mode == Mode.CLOCK && slots.isEmpty()) startClockNow() }
+
+    /** No user action: leave the stream and play the same schedule from the shared clock. */
+    private fun switchToClock(reason: String) {
+        if (mode != Mode.STREAM) return
+        Log.w(TAG, "leaving the stream: $reason")
+        main.removeCallbacks(streamPoll)
+        main.removeCallbacks(stallCheck)
+        mode = Mode.CLOCK
+        slots = emptyList()
+        startClockNow()
+    }
+
+    private fun startClockNow() {
+        io.execute {
+            val got = try { fetch() } catch (e: Exception) {
+                Log.w(TAG, "clock start failed: ${e.message}, retry in 15 s")
+                main.post { main.removeCallbacks(clockRetry); main.postDelayed(clockRetry, 15_000) }
+                return@execute
+            }
+            main.post {
+                if (!active || mode != Mode.CLOCK) return@post
+                val now = nowMs()
+                val idx = got.indexOfFirst { it.endsMs > now }
+                if (idx < 0) { main.postDelayed(clockRetry, 15_000); return@post }
+                val s = got[idx]
+                failCount = 0
+                badIds.clear()
+                slots = got
+                songStartedAt = System.currentTimeMillis()
+                Log.i(TAG, "radio mode: clock")
+                Log.i(TAG, "radio start: ${s.title} at ${(now - s.startsMs).coerceAtLeast(0)} ms, offset ${offsetMs} ms")
+                player.setMediaItems(got.map { toItem(it) }, idx, (now - s.startsMs).coerceAtLeast(0))
+                player.prepare()
+                if (now >= s.startsMs) player.play() else { main.removeCallbacks(startAtSlot); main.postDelayed(startAtSlot, s.startsMs - now) }
+                main.removeCallbacks(tick); main.postDelayed(tick, 60_000)
+                main.removeCallbacks(ramp); main.post(ramp)
+                got.getOrNull(idx + 1)?.hostLine?.let { onUpcomingHost?.invoke(it) }
+            }
+        }
+    }
+
+    /** Clock mode, every 60 s: is the stream healthy again? If so, switch at the next song boundary. */
+    private fun checkStreamBack() {
+        if (!streamAllowed() || pendingStream) return
+        io.execute {
+            val n = try { StreamRadio.now() } catch (e: Exception) { null }
+            if (n != null && n.fresh) main.post {
+                if (active && mode == Mode.CLOCK && !pendingStream) {
+                    pendingStream = true
+                    Log.i(TAG, "stream is back, switching at the next song")
+                }
+            }
+        }
+    }
+
+    private fun switchToStream() {
+        io.execute {
+            val n = try { StreamRadio.now() } catch (e: Exception) { null }
+            main.post {
+                if (!active || mode != Mode.CLOCK || n == null || !n.fresh) return@post
+                beginStream(n)
+                player.setMediaItem(StreamRadio.item(n))
+                player.prepare()
+                player.play()
+            }
+        }
     }
 
     private fun resync() {
+        if (mode != Mode.CLOCK) return
         io.execute {
             val got = try { fetch() } catch (e: Exception) {
                 Log.w(TAG, "resync fetch failed: ${e.message}")
@@ -270,7 +473,7 @@ class RadioClock(private val player: Player) {
                 return@execute
             }
             main.post {
-                if (!active) return@post
+                if (!active || mode != Mode.CLOCK) return@post
                 failCount = 0
                 main.removeCallbacks(retry)
                 try { applySchedule(got) } catch (e: Exception) { Log.e(TAG, "resync apply failed", e) }
@@ -397,6 +600,11 @@ class RadioClock(private val player: Player) {
         private const val TAG = "OnusRadio"
         private val BACKOFF_MS = longArrayOf(2_000, 5_000, 15_000, 30_000)
         private val LOAD_RETRY_MS = longArrayOf(0, 2_000, 5_000, 15_000)
+        private const val STREAM_POLL_MS = 15_000L
+        private const val STALL_MS = 15_000L
+
+        /** Debug builds and CI: "clock" skips the stream, "stream" or null tries it first. */
+        @Volatile @JvmStatic var forceMode: String? = null
     }
 }
 

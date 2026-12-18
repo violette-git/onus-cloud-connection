@@ -23,6 +23,11 @@ class DebugPlayReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action == ACTION_RADIO) {
+            // --es mode clock|stream|auto: force the radio mode for CI ("auto" clears it).
+            intent.getStringExtra("mode")?.let {
+                RadioClock.forceMode = if (it == "auto") null else it
+                Log.i(TAG, "radio mode forced: $it")
+            }
             startRadio(context)
             return
         }
@@ -67,7 +72,7 @@ class DebugPlayReceiver : BroadcastReceiver() {
         }, ContextCompat.getMainExecutor(app))
     }
 
-    /** adb shell am broadcast -a com.spottventures.onus.DEBUG_RADIO -n com.spottventures.onus/.player.DebugPlayReceiver */
+    /** adb shell am broadcast -a com.spottventures.onus.DEBUG_RADIO -n com.spottventures.onus/.player.DebugPlayReceiver [--es mode clock|stream|auto] */
     private fun startRadio(context: Context) {
         val app = context.applicationContext
         val pending = goAsync()

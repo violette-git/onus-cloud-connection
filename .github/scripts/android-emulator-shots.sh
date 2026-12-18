@@ -262,9 +262,20 @@ if device_ok; then
   RPOS=$(grep -oE "radio start: .* at [0-9]+ ms, offset -?[0-9]+ ms" "$OUT/radio-log.txt" | tail -1 | sed -E "s/.* at //")
   timeout 15 adb shell dumpsys notification --noredact 2>/dev/null | grep -iE "android.title" > "$OUT/radio-notification.txt" || true
   note "radio clock picked: ${RTITLE:-none} (start ${RPOS:-?})"
+  # Server stream: not live yet, so /now fails and the radio must fall back to the clock by itself.
+  RMODE=$(grep -oE "radio mode: (clock|stream)" "$OUT/radio-log.txt" | tail -1)
+  RLEAVE=$(grep -oE "(stream check failed|stream not fresh|leaving the stream)[^\r]*" "$OUT/radio-log.txt" | tail -1)
+  note "${RMODE:-radio mode: none logged} (${RLEAVE:-no stream note})"
+  case "$RMODE" in
+    "radio mode: clock") note "stream fallback check: pass (clock)" ;;
+    "radio mode: stream") note "stream fallback check: stream is live, played the stream" ;;
+    *) fail "no 'radio mode:' line in the radio log" ;;
+  esac
   if [ "$RPLAY" = 1 ]; then note "radio playback: PLAYING"; else fail "radio playback not PLAYING"; fi
   if [ -n "$RTITLE" ] && grep -qF "$RTITLE" "$OUT/radio-notification.txt"; then
     note "radio notification title matches the current song"
+  elif [ "$RMODE" = "radio mode: stream" ]; then
+    note "radio notification title (stream mode): $(head -1 "$OUT/radio-notification.txt" | tr -s ' ')"
   else
     fail "radio notification title does not match (log: ${RTITLE:-none})"
   fi
