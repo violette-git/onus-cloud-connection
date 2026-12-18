@@ -1,0 +1,95 @@
+Performing Streamed Install
+Success
+Starting: Intent { cmp=com.spottventures.onus/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.spottventures.onus/.MainActivity
+TotalTime: 4007
+WaitTime: 4091
+Complete
+open /radio
+Starting: Intent { act=android.intent.action.VIEW dat=onus://open/... pkg=com.spottventures.onus }
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+song page: 2d6f1855-584f-4edd-9b0c-ef284c01e70a
+open /songs/2d6f1855-584f-4edd-9b0c-ef284c01e70a
+Starting: Intent { act=android.intent.action.VIEW dat=onus://open/... pkg=com.spottventures.onus }
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+radio file check: HTTP 206
+using an ONUS radio file from onus-2rv.pages.dev
+Broadcasting: Intent { act=com.spottventures.onus.DEBUG_PLAY flg=0x400000 pkg=test cmp=com.spottventures.onus/.player.DebugPlayReceiver (has extras) }
+Broadcast completed: result=0
+playback state: PLAYING (state=3) (state=PlaybackState {state=PLAYING(3), position=6067 state=PlaybackState {state=ERROR(7), position=0 state=PlaybackState {state=ERROR(7), position=0 )
+focus at 05-notification:   mCurrentFocus=Window{ea7a091 u0 NotificationShade}
+ONUS notification present
+Broadcasting: Intent { act=com.spottventures.onus.DEBUG_RADIO flg=0x400000 cmp=com.spottventures.onus/.player.DebugPlayReceiver }
+Broadcast completed: result=0
+host voice ready: true
+host voice: no tts ready line
+host line rendered ahead: 12-18 06:29:17.677
+host item played: not in this test
+radio clock picked: soon. (start 110666 ms, offset 297 ms)
+radio mode: clock (stream not fresh, using the clock)
+stream fallback check: pass (clock)
+radio playback: PLAYING
+radio notification title matches the current song
+12-18 06:29:17.045  3964  3964 I OnusPlayer: radio controls: play and pause only
+radio controls check: pass (actions=7335555, no seek or skip)
+focus at 06-radio-notification:   mCurrentFocus=Window{ea7a091 u0 NotificationShade}
+network drop: state with no network after 10 s: PLAYING(3)
+network drop: state after network back: PLAYING(3)
+network drop: log lines: none
+network drop test: pass
+Broadcasting: Intent { act=com.spottventures.onus.DEBUG_RADIO flg=0x400000 cmp=com.spottventures.onus/.player.DebugPlayReceiver (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { act=com.spottventures.onus.DEBUG_RADIO flg=0x400000 cmp=com.spottventures.onus/.player.DebugPlayReceiver (has extras) }
+Broadcast completed: result=0
+pause check: state after pause: PAUSED(2), after forced boundary: PAUSED(2)
+pause check log: 12-18 06:30:03.771  3964  3964 I OnusRadio: debug boundary: mode CLOCK, user wants playing false;12-18 06:30:04.572  3964  3964 I OnusRadio: resync while paused: queue updated, staying paused;12-18 06:30:04.665  3964  3964 I OnusRadio: resync while paused: queue updated, staying paused;12-18 06:30:04.754  3964  3964 I OnusRadio: resync while paused: queue updated, staying paused;12-18 06:30:09.132  3964  3964 I OnusRadio: debug boundary done: playWhenReady false;
+Broadcasting: Intent { act=com.spottventures.onus.DEBUG_RADIO flg=0x400000 cmp=com.spottventures.onus/.player.DebugPlayReceiver (has extras) }
+Broadcast completed: result=0
+pause check: state after play: PLAYING(3)
+pause stays paused check: pass
+ONUS media sessions: 1 (controllers connected: 8)
+other apps' sessions:  1 com.google.android.apps.youtube.music; 4 com.google.android.bluetooth; 1 com.google.android.googlequicksearchbox; 1 com.google.android.youtube;
+Broadcasting: Intent { act=com.spottventures.onus.DEBUG_BROWSE flg=0x400000 cmp=com.spottventures.onus/.player.DebugBrowseReceiver }
+Broadcast completed: result=0
+browse root: Radio, New, Playlists
+browse new: 2 items (first: soon.)
+browse playlists first: Sign in on your phone to see your playlists
+browse check: pass
+browse tabs browsable: true
+browse radio first: ONUS Radio, live playable=true
+browse tabs check: pass
+browse radio tab check: pass
+browse playlists check: pass
+Broadcasting: Intent { act=com.spottventures.onus.DEBUG_BROWSE flg=0x400000 cmp=com.spottventures.onus/.player.DebugBrowseReceiver (has extras) }
+Broadcast completed: result=0
+naming window: Sign in on your phone to use playlists
+voice result: none (0 rows)
+voice check: pass
+Broadcasting: Intent { act=com.spottventures.onus.DEBUG_BROWSE flg=0x400000 cmp=com.spottventures.onus/.player.DebugBrowseReceiver (has extras) }
+Broadcast completed: result=0
+play from search: 'radio' -> radio
+play result: 'radio' -> playing=true state=3 items=5 now=undercover
+play check (radio): pass
+Broadcasting: Intent { act=com.spottventures.onus.DEBUG_BROWSE flg=0x400000 cmp=com.spottventures.onus/.player.DebugBrowseReceiver (has extras) }
+Broadcast completed: result=0
+play from search: 'night' -> radio (no match for 'night')
+play result: 'night' -> playing=true state=3 items=5 now=undercover
+play check (night): pass
+Broadcasting: Intent { act=com.spottventures.onus.DEBUG_BROWSE flg=0x400000 cmp=com.spottventures.onus/.player.DebugBrowseReceiver (has extras) }
+Broadcast completed: result=0
+play from search: 'liked songs' -> radio (signed out, asked for liked)
+play result: 'liked songs' -> playing=true state=3 items=5 now=undercover
+play check (liked, signed out): pass
+Broadcasting: Intent { act=com.spottventures.onus.DEBUG_CAR flg=0x400000 cmp=com.spottventures.onus/.player.DebugPlayReceiver }
+Broadcast completed: result=0
+car connect: starting radio (com.spottventures.onus);car connect: radio started;
+car connect autoplay check: pass
+Starting: Intent { cmp=com.spottventures.onus/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.spottventures.onus/.MainActivity
+TotalTime: 1899
+WaitTime: 1977
+Complete
