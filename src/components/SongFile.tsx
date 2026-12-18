@@ -1,0 +1,435 @@
+/**
+ * Song files on the song page: the owner adds the song's audio file (with a smaller copy for phones and
+ * cars made on their device), marks explicit lyrics and chooses whether it also plays on Late Night
+ * Radio. Everyone else sees an E badge for explicit songs and a short note that the song can play in
+ * the ONUS app.
+ */
+import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { AlertCircle, AudioLines, Smartphone, Trash2, Upload } from "lucide-react";
+import { checkRadioFile, clockText, fetchRadioStatus, measureDuration, radioKeys, removeRadioTrack } from "../lib/features/radio";
+import { SONG_FILE_DAILY, fetchSongFile, songFileKeys, updateSongFile, uploadSongFile, type SongFile } from "../lib/features/songFile";
+import { canReuse, makeCarCopy } from "../lib/carCopy";
+import { friendlyError } from "../lib/errors";
+import { ConfirmDialog } from "./Dialog";
+import { FormError, Toggle, focusFirstInvalid } from "./Field";
+import { useToast } from "./Toast";
+import { Button, cx } from "./ui";
+
+/* ------------------------------------------------------------------ small parts */
+
+/** The "E" mark for explicit lyrics. */
+export function ExplicitBadge({ className }: { className?: string }) {
+  return (
+    <span
+      className={cx(
+        "inline-flex h-5 min-w-[1.25rem] shrink-0 select-none items-center justify-center rounded-sm bg-fg-soft px-1 align-middle font-mono text-xs font-bold leading-none text-ink-950",
+        className,
+      )}
+      title="Explicit lyrics"
+    >
+      <span aria-hidden>E</span>
+      <span className="sr-only">Explicit lyrics</span>
+    </span>
+  );
+}
+
+export function useSongFile(songId: string | null | undefined) {
+  return useQuery({
+    queryKey: songFileKeys.forSong(songId ?? ""),
+    queryFn: () => fetchSongFile(songId!),
+    enabled: Boolean(songId),
+    staleTime: 30_000,
+  });
+}
+
+/** For visitors: a quiet line under the song's title when the song has a file. */
+export function SongFileNote({ file }: { file: SongFile | null | undefined }) {
+  if (!file || file.status !== "active") return null;
+  return (
+    <p className="mt-3 inline-flex items-center gap-1.5 text-sm text-fg-muted">
+      <Smartphone className="h-4 w-4 shrink-0" aria-hidden />
+      This song can play in the ONUS app.
+    </p>
+  );
+}
+
+function CheckRow({
+  checked,
+  onChange,
+  label,
+  hint,
+  error,
+  required,
+}: {
+  checked: boolean;
+  onChange: (v: boolean) => void;
+  label: ReactNode;
+  hint?: ReactNode;
+  error?: string;
+  required?: boolean;
+}) {
+  const id = useId();
+  return (
+    <div>
+      <label htmlFor={id} className="flex min-h-[28px] cursor-pointer items-start gap-3 text-sm text-fg-soft">
+        <input
+          id={id}
+          type="checkbox"
+          checked={checked}
+          onChange={(e) => onChange(e.target.checked)}
+          aria-invalid={error ? true : undefined}
+          aria-required={required || undefined}
+          aria-describedby={hint ? `${id}-hint` : undefined}
+          className="mt-0.5 h-5 w-5 shrink-0 accent-[#D7FF3F]"
+        />
+        <span>
+          <span className="font-medium text-fg">{label}</span>
+          {hint ? (
+            <span id={`${id}-hint`} className="mt-0.5 block text-xs text-fg-muted">
+              {hint}
+            </span>
+          ) : null}
+        </span>
+      </label>
+      {error ? (
+        <p className="field-error mt-1 flex items-start gap-1.5" role="alert">
+          <AlertCircle className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden />
+          <span>{error}</span>
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+/** The rights box, worded the same everywhere a song file is added. */
+export function RightsCheck(props: { checked: boolean; onChange: (v: boolean) => void; error?: string }) {
+  return (
+    <CheckRow
+      {...props}
+      required
+      label="This is my song, and my Suno plan lets me share this file."
+      hint="Songs made on a free Suno plan are for personal use only, so check your plan first."
+    />
+  );
+}
+
+/* ------------------------------------------------------------------ sending a file */
+
+type Phase = { kind: "idle" } | { kind: "reading" } | { kind: "copying"; fraction: number } | { kind: "sending"; fraction: number };
+
+/** Picks a file, measures it, makes the car copy and sends both. Shared by the song page and the Radio page. */
+export function useSongFileSender() {
+  const [file, setFile] = useState<File | null>(null);
+  const [seconds, setSeconds] = useState<number | null>(null);
+  const [measuring, setMeasuring] = useState(false);
+  const [fileError, setFileError] = useState<string | undefined>();
+  const [phase, setPhase] = useState<Phase>({ kind: "idle" });
+
+  const pick = async (f: File | null) => {
+    setFile(f);
+    setSeconds(null);
+    setFileError(undefined);
+    if (!f) return;
+    setMeasuring(true);
+    const s = await measureDuration(f);
+    setMeasuring(false);
+    setSeconds(s);
+    setFileError(checkRadioFile(f, s) ?? undefined);
+  };
+
+  const reset = () => {
+    setFile(null);
+    setSeconds(null);
+    setFileError(undefined);
+    setPhase({ kind: "idle" });
+  };
+
+  /** Returns a note for the person when no copy could be made (the original was still sent). */
+  const send = async (songId: string, explicit: boolean, onRadio: boolean): Promise<{ note: string | null }> => {
+    if (!file) throw new Error("Choose the audio file first.");
+    setPhase({ kind: "reading" });
+    try {
+      const car = await makeCarCopy(file, seconds, (stage, fraction) => setPhase(stage === "reading" ? { kind: "reading" } : { kind: "copying", fraction }));
+      setPhase({ kind: "sending", fraction: 0 });
+      await uploadSongFile({
+        songId,
+        file,
+        car: car.kind === "copy" ? car.blob : null,
+        durationMs: seconds ? seconds * 1000 : null,
+        explicit,
+        onRadio,
+        onProgress: (fraction) => setPhase({ kind: "sending", fraction }),
+      });
+      return { note: car.kind === "failed" ? "This device could not make the smaller copy, so phones and cars will play the full file." : null };
+    } finally {
+      setPhase({ kind: "idle" });
+    }
+  };
+
+  return { file, seconds, measuring, fileError, setFileError, phase, busy: phase.kind !== "idle", pick, reset, send };
+}
+
+export function SendProgress({ phase, id }: { phase: Phase; id: string }) {
+  if (phase.kind === "idle") return null;
+  const label =
+    phase.kind === "reading"
+      ? "Reading the song..."
+      : phase.kind === "copying"
+        ? `Making a smaller copy for phones and cars: ${Math.round(phase.fraction * 100)}%`
+        : `Sending: ${Math.round(phase.fraction * 100)}%`;
+  const value = phase.kind === "reading" ? undefined : Math.round(phase.fraction * 100);
+  return (
+    <div role="status" aria-live="polite">
+      <label className="field-label" htmlFor={id}>
+        {label}
+      </label>
+      <progress id={id} value={value} max={100} className="radio-progress h-2 w-full" />
+    </div>
+  );
+}
+
+export function FileField({
+  sender,
+  label = "The song's audio file",
+}: {
+  sender: ReturnType<typeof useSongFileSender>;
+  label?: string;
+}) {
+  const id = useId();
+  const { file, seconds, measuring, fileError } = sender;
+  const small = file && canReuse(file, seconds);
+  return (
+    <div>
+      <label htmlFor={id} className="field-label">
+        {label}
+      </label>
+      <input
+        id={id}
+        type="file"
+        accept=".mp3,.m4a,audio/mpeg,audio/mp4,audio/x-m4a"
+        onChange={(e) => void sender.pick(e.target.files?.[0] ?? null)}
+        aria-describedby={`${id}-hint${fileError ? ` ${id}-error` : ""}`}
+        aria-invalid={fileError ? true : undefined}
+        aria-required
+        disabled={sender.busy}
+        className="input h-auto py-2.5 file:mr-3 file:rounded-sm file:border-0 file:bg-paper file:px-3 file:py-1.5 file:font-mono file:text-xs file:font-semibold file:uppercase file:text-accent-fg"
+      />
+      <p id={`${id}-hint`} className="field-hint">
+        An mp3 or m4a, up to 20 MB, 30 seconds to 10 minutes long. On Suno, open your song's menu, choose Download, then MP3 Audio.
+        {measuring ? " Checking the length..." : file && seconds ? ` This file plays for ${clockText(seconds)}.` : ""}
+        {file && seconds && !fileError ? (small ? " It is already small enough for phones and cars." : " ONUS will make a smaller copy for phones and cars on this device.") : ""}
+      </p>
+      {fileError ? (
+        <p id={`${id}-error`} className="field-error flex items-start gap-1.5" role="alert">
+          <AlertCircle className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden />
+          <span>{fileError}</span>
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ the owner's panel */
+
+export function SongFilePanel({ songId, songTitle }: { songId: string; songTitle: string }) {
+  const q = useSongFile(songId);
+  const status = useQuery({ queryKey: radioKeys.status, queryFn: fetchRadioStatus, staleTime: 60_000 });
+  const file = q.data;
+  return (
+    <section aria-labelledby="song-file-h" className="card p-5 sm:p-6">
+      <div className="flex items-center gap-2">
+        <AudioLines className="h-5 w-5 text-accent-text" aria-hidden />
+        <h2 id="song-file-h" className="label">
+          Audio file
+        </h2>
+      </div>
+      {q.isLoading ? (
+        <div className="mt-4 space-y-2" aria-busy="true">
+          <div className="skeleton h-5 w-2/3" />
+          <div className="skeleton h-10 w-full" />
+        </div>
+      ) : q.isError ? (
+        <p className="mt-3 text-sm text-fg-muted">ONUS could not check this song's file just now. Reload the page to try again.</p>
+      ) : file ? (
+        <AttachedFile file={file} songTitle={songTitle} />
+      ) : status.data?.uploads ? (
+        <AddFileForm songId={songId} />
+      ) : (
+        <p className="mt-3 text-sm text-fg-muted">
+          {status.isLoading ? "Checking the file storage..." : "Adding audio files opens when ONUS file storage is switched on."}
+        </p>
+      )}
+    </section>
+  );
+}
+
+function AddFileForm({ songId }: { songId: string }) {
+  const qc = useQueryClient();
+  const toast = useToast();
+  const sender = useSongFileSender();
+  const formRef = useRef<HTMLFormElement>(null);
+  const progressId = useId();
+  const [rights, setRights] = useState(false);
+  const [explicit, setExplicit] = useState(false);
+  const [onRadio, setOnRadio] = useState(true);
+  const [rightsError, setRightsError] = useState<string | undefined>();
+  const [serverError, setServerError] = useState<string | null>(null);
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    setServerError(null);
+    let bad = false;
+    if (!sender.file) {
+      sender.setFileError("Choose the audio file you downloaded from Suno.");
+      bad = true;
+    } else {
+      const problem = checkRadioFile(sender.file, sender.seconds);
+      if (problem) {
+        sender.setFileError(problem);
+        bad = true;
+      }
+    }
+    if (!rights) {
+      setRightsError("Tick the box to confirm the song is yours to share.");
+      bad = true;
+    }
+    if (bad) {
+      requestAnimationFrame(() => focusFirstInvalid(formRef.current));
+      return;
+    }
+    try {
+      const { note } = await sender.send(songId, explicit, onRadio);
+      toast.success(onRadio ? "Added. The song can play in the ONUS app and it joins Late Night Radio." : "Added. The song can play in the ONUS app.");
+      if (note) toast.show(note, "info");
+      sender.reset();
+      setRights(false);
+      await Promise.all([qc.invalidateQueries({ queryKey: songFileKeys.forSong(songId) }), qc.invalidateQueries({ queryKey: radioKeys.all })]);
+    } catch (err) {
+      setServerError(friendlyError(err, "ONUS could not add the file just now. Try again in a minute."));
+    }
+  };
+
+  return (
+    <form ref={formRef} onSubmit={submit} noValidate className="mt-3 flex flex-col gap-5">
+      <p className="text-sm text-fg-soft">Add the song's audio file so it can play in the ONUS app on phones and in cars.</p>
+      <FileField sender={sender} />
+      <RightsCheck
+        checked={rights}
+        onChange={(v) => {
+          setRights(v);
+          if (v) setRightsError(undefined);
+        }}
+        error={rightsError}
+      />
+      <CheckRow checked={explicit} onChange={setExplicit} label="Explicit lyrics" hint="Shows an E next to the song, so listeners know before they press play." />
+      <CheckRow checked={onRadio} onChange={setOnRadio} label="Also play it on Late Night Radio" hint="The station plays it for everyone who tunes in. You can turn this off later." />
+      <FormError message={serverError} />
+      <SendProgress phase={sender.phase} id={progressId} />
+      <div className="flex flex-wrap items-center gap-3">
+        <Button type="submit" loading={sender.busy} disabled={sender.measuring}>
+          <Upload className="h-4 w-4" aria-hidden /> Add the audio file
+        </Button>
+        <p className="text-sm text-fg-muted">Up to {SONG_FILE_DAILY} files a day.</p>
+      </div>
+    </form>
+  );
+}
+
+function AttachedFile({ file, songTitle }: { file: SongFile; songTitle: string }) {
+  const qc = useQueryClient();
+  const toast = useToast();
+  const [saving, setSaving] = useState<null | "explicit" | "radio">(null);
+  const [error, setError] = useState<string | null>(null);
+  const [confirm, setConfirm] = useState(false);
+  const [removing, setRemoving] = useState(false);
+  const [removeError, setRemoveError] = useState<string | null>(null);
+  const key = songFileKeys.forSong(file.song_id);
+
+  const change = async (what: "explicit" | "radio", value: boolean) => {
+    setSaving(what);
+    setError(null);
+    const before = qc.getQueryData<SongFile | null>(key);
+    qc.setQueryData<SongFile | null>(key, (f) => (f ? { ...f, ...(what === "explicit" ? { explicit: value } : { on_radio: value }) } : f));
+    try {
+      const next = await updateSongFile(file.id, what === "explicit" ? { explicit: value } : { onRadio: value });
+      qc.setQueryData(key, next);
+      if (what === "radio") {
+        toast.success(value ? "It joins Late Night Radio now." : "Taken off Late Night Radio. The file stays here for the app.");
+        await qc.invalidateQueries({ queryKey: radioKeys.all });
+      }
+    } catch (err) {
+      qc.setQueryData(key, before);
+      setError(friendlyError(err, "ONUS could not save that just now. Try again."));
+    } finally {
+      setSaving(null);
+    }
+  };
+
+  const remove = async () => {
+    setRemoving(true);
+    setRemoveError(null);
+    try {
+      await removeRadioTrack(file.id);
+      toast.success("The audio file is removed and deleted.");
+      setConfirm(false);
+      await Promise.all([qc.invalidateQueries({ queryKey: key }), qc.invalidateQueries({ queryKey: radioKeys.all })]);
+    } catch (err) {
+      setRemoveError(friendlyError(err));
+    } finally {
+      setRemoving(false);
+    }
+  };
+
+  const hidden = file.status === "hidden";
+  return (
+    <div className="mt-3">
+      <p className="text-base font-semibold text-fg">{hidden ? "The file is off for review" : "Audio file attached"}</p>
+      <p className={cx("mt-1 text-sm", hidden ? "text-warn" : "text-fg-muted")}>
+        {hidden
+          ? "Listeners reported this song, so its file does not play anywhere until someone reviews it."
+          : `Plays for ${clockText(file.duration_ms / 1000)}. ${file.car_r2_key ? "A smaller copy for phones and cars is ready." : "Phones and cars play this file as it is."}`}
+      </p>
+      <div className="mt-5 flex max-w-md flex-col gap-4">
+        <Toggle
+          checked={file.explicit}
+          onChange={(v) => void change("explicit", v)}
+          label="Explicit lyrics"
+          description="Shows an E next to the song."
+          disabled={saving !== null}
+        />
+        <Toggle
+          checked={file.on_radio}
+          onChange={(v) => void change("radio", v)}
+          label="Play it on Late Night Radio"
+          description={file.on_radio ? "On the station for everyone who tunes in." : "Only in the ONUS app for now."}
+          disabled={saving !== null || hidden}
+        />
+      </div>
+      {error ? (
+        <p role="alert" className="mt-3 text-sm text-danger">
+          {error}
+        </p>
+      ) : null}
+      <div className="mt-5">
+        <Button variant="secondary" size="sm" onClick={() => setConfirm(true)} aria-label={`Remove the audio file for ${songTitle}`}>
+          <Trash2 className="h-3.5 w-3.5" aria-hidden /> Remove the file
+        </Button>
+      </div>
+      <ConfirmDialog
+        open={confirm}
+        onClose={() => {
+          setConfirm(false);
+          setRemoveError(null);
+        }}
+        onConfirm={() => void remove()}
+        danger
+        loading={removing}
+        error={removeError}
+        title="Remove this song's audio file?"
+        description="It stops playing in the ONUS app and on Late Night Radio at once, and the file is deleted. The song itself stays on ONUS and on Suno. You can add a file again later."
+        confirmLabel="Remove the file"
+      />
+    </div>
+  );
+}

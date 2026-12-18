@@ -1,26 +1,19 @@
 /**
  * Late Night Radio: a creator sends one of their ONUS songs to the station as the audio file they
- * downloaded from their own Suno account, and sees (and can take off) the songs they already sent.
+ * downloaded from their own Suno account, and sees the songs they already sent (and can take them off
+ * the radio). Sending goes through song files: the file also lands on the song's page for the ONUS
+ * app, with a smaller copy for phones and cars made on this device.
  */
 import { useId, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertCircle, Trash2, Upload } from "lucide-react";
-import {
-  RADIO_DAILY_UPLOADS,
-  checkRadioFile,
-  clockText,
-  listMyRadioTracks,
-  measureDuration,
-  radioKeys,
-  removeRadioTrack,
-  trackSong,
-  uploadRadioTrack,
-  type MyRadioTrack,
-} from "../lib/features/radio";
+import { RadioTower, Upload } from "lucide-react";
+import { RADIO_DAILY_UPLOADS, checkRadioFile, clockText, listMyRadioTracks, radioKeys, trackSong, type MyRadioTrack } from "../lib/features/radio";
+import { songFileKeys, updateSongFile } from "../lib/features/songFile";
 import { friendlyError } from "../lib/errors";
 import { ConfirmDialog } from "./Dialog";
 import { FormError, focusFirstInvalid } from "./Field";
+import { FileField, RightsCheck, SendProgress, useSongFileSender } from "./SongFile";
 import { SongPicker } from "./SongPicker";
 import { useToast } from "./Toast";
 import { Button, cx } from "./ui";
@@ -28,135 +21,83 @@ import { Button, cx } from "./ui";
 export function RadioSendForm({ uid }: { uid: string }) {
   const qc = useQueryClient();
   const toast = useToast();
-  const fileId = useId();
+  const progressId = useId();
+  const explicitId = useId();
   const formRef = useRef<HTMLFormElement>(null);
-  const fileRef = useRef<HTMLInputElement>(null);
+  const sender = useSongFileSender();
   const [songId, setSongId] = useState("");
-  const [file, setFile] = useState<File | null>(null);
-  const [seconds, setSeconds] = useState<number | null>(null);
-  const [measuring, setMeasuring] = useState(false);
   const [rights, setRights] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [progress, setProgress] = useState(0);
-  const [errors, setErrors] = useState<{ song?: string; file?: string; rights?: string }>({});
+  const [explicit, setExplicit] = useState(false);
+  const [errors, setErrors] = useState<{ song?: string; rights?: string }>({});
   const [serverError, setServerError] = useState<string | null>(null);
-
-  const pick = async (f: File | null) => {
-    setFile(f);
-    setSeconds(null);
-    setServerError(null);
-    if (!f) return;
-    setMeasuring(true);
-    const s = await measureDuration(f);
-    setMeasuring(false);
-    setSeconds(s);
-    setErrors((e) => ({ ...e, file: checkRadioFile(f, s) ?? undefined }));
-  };
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     const next: typeof errors = {};
+    let bad = false;
     if (!songId) next.song = "Pick the ONUS song this file is.";
-    if (!file) next.file = "Choose the audio file you downloaded from Suno.";
-    else {
-      const problem = checkRadioFile(file, seconds);
-      if (problem) next.file = problem;
+    if (!sender.file) {
+      sender.setFileError("Choose the audio file you downloaded from Suno.");
+      bad = true;
+    } else {
+      const problem = checkRadioFile(sender.file, sender.seconds);
+      if (problem) {
+        sender.setFileError(problem);
+        bad = true;
+      }
     }
     if (!rights) next.rights = "Tick the box to confirm the song is yours to share.";
     setErrors(next);
     setServerError(null);
-    if (Object.keys(next).length) {
+    if (bad || Object.keys(next).length) {
       requestAnimationFrame(() => focusFirstInvalid(formRef.current));
       return;
     }
-    setBusy(true);
-    setProgress(0);
     try {
-      await uploadRadioTrack({ songId, file: file!, durationMs: seconds ? seconds * 1000 : null, onProgress: setProgress });
+      const { note } = await sender.send(songId, explicit, true);
       toast.success("Sent. Your song is on the station now, and it will come round in the shuffle.");
+      if (note) toast.show(note, "info");
+      const sent = songId;
       setSongId("");
-      setFile(null);
-      setSeconds(null);
       setRights(false);
-      if (fileRef.current) fileRef.current.value = "";
-      await Promise.all([qc.invalidateQueries({ queryKey: radioKeys.mine(uid) }), qc.invalidateQueries({ queryKey: radioKeys.now })]);
+      setExplicit(false);
+      sender.reset();
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: radioKeys.mine(uid) }),
+        qc.invalidateQueries({ queryKey: radioKeys.now }),
+        qc.invalidateQueries({ queryKey: songFileKeys.forSong(sent) }),
+      ]);
     } catch (err) {
       setServerError(friendlyError(err, "ONUS could not add the song just now. Try again in a minute."));
-    } finally {
-      setBusy(false);
     }
   };
 
   return (
     <form ref={formRef} onSubmit={submit} noValidate className="flex flex-col gap-5">
       <SongPicker value={songId} onChange={(v) => setSongId(v)} label="Which of your ONUS songs is it?" required error={errors.song} />
-      <div>
-        <label htmlFor={fileId} className="field-label">
-          The song's audio file
-        </label>
-        <input
-          ref={fileRef}
-          id={fileId}
-          type="file"
-          accept=".mp3,.m4a,audio/mpeg,audio/mp4,audio/x-m4a"
-          onChange={(e) => void pick(e.target.files?.[0] ?? null)}
-          aria-describedby={`${fileId}-hint${errors.file ? ` ${fileId}-error` : ""}`}
-          aria-invalid={errors.file ? true : undefined}
-          aria-required
-          className="input h-auto py-2.5 file:mr-3 file:rounded-sm file:border-0 file:bg-paper file:px-3 file:py-1.5 file:font-mono file:text-xs file:font-semibold file:uppercase file:text-accent-fg"
-        />
-        <p id={`${fileId}-hint`} className="field-hint">
-          An mp3 or m4a, up to 20 MB, 30 seconds to 10 minutes long. On Suno, open your song's menu, choose Download, then MP3 Audio.
-          {measuring ? " Checking the length..." : file && seconds ? ` This file plays for ${clockText(seconds)}.` : ""}
-        </p>
-        {errors.file ? (
-          <p id={`${fileId}-error`} className="field-error flex items-start gap-1.5" role="alert">
-            <AlertCircle className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden />
-            <span>{errors.file}</span>
-          </p>
-        ) : null}
-      </div>
-      <div>
-        <label className="flex min-h-[28px] cursor-pointer items-start gap-3 text-sm text-fg-soft">
-          <input
-            type="checkbox"
-            checked={rights}
-            onChange={(e) => {
-              setRights(e.target.checked);
-              if (e.target.checked) setErrors((x) => ({ ...x, rights: undefined }));
-            }}
-            aria-invalid={errors.rights ? true : undefined}
-            aria-required
-            className="mt-0.5 h-5 w-5 shrink-0 accent-[#D7FF3F]"
-          />
-          <span>
-            This song is mine to share on the radio
-            <span className="block text-xs text-fg-muted">
-              I made it on Suno on a paid plan, or it is otherwise mine to share, and it is not someone else's work. Anyone listening to ONUS Late Night Radio can hear it.
-            </span>
-          </span>
-        </label>
-        {errors.rights ? (
-          <p className="field-error mt-1 flex items-start gap-1.5" role="alert">
-            <AlertCircle className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden />
-            <span>{errors.rights}</span>
-          </p>
-        ) : null}
-      </div>
+      <FileField sender={sender} />
+      <RightsCheck
+        checked={rights}
+        onChange={(v) => {
+          setRights(v);
+          if (v) setErrors((x) => ({ ...x, rights: undefined }));
+        }}
+        error={errors.rights}
+      />
+      <label htmlFor={explicitId} className="flex min-h-[28px] cursor-pointer items-start gap-3 text-sm text-fg-soft">
+        <input id={explicitId} type="checkbox" checked={explicit} onChange={(e) => setExplicit(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[#D7FF3F]" />
+        <span>
+          <span className="font-medium text-fg">Explicit lyrics</span>
+          <span className="mt-0.5 block text-xs text-fg-muted">Shows an E next to the song, so listeners know before they press play.</span>
+        </span>
+      </label>
       <FormError message={serverError} />
-      {busy && (
-        <div>
-          <label className="field-label" htmlFor={`${fileId}-progress`}>
-            Sending {Math.round(progress * 100)}%
-          </label>
-          <progress id={`${fileId}-progress`} value={Math.round(progress * 100)} max={100} className="radio-progress h-2 w-full" />
-        </div>
-      )}
+      <SendProgress phase={sender.phase} id={progressId} />
       <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" loading={busy} disabled={measuring}>
+        <Button type="submit" loading={sender.busy} disabled={sender.measuring}>
           <Upload className="h-4 w-4" aria-hidden /> Send to the radio
         </Button>
-        <p className="text-sm text-fg-muted">Up to {RADIO_DAILY_UPLOADS} songs a day.</p>
+        <p className="text-sm text-fg-muted">Up to {RADIO_DAILY_UPLOADS} song files a day.</p>
       </div>
     </form>
   );
@@ -183,10 +124,14 @@ export function MyRadioTracks({ uid }: { uid: string }) {
     setBusy(true);
     setError(null);
     try {
-      await removeRadioTrack(confirm.id);
-      toast.success("Taken off the radio. The file is deleted.");
+      await updateSongFile(confirm.id, { onRadio: false });
+      toast.success("Taken off the radio. The file stays on the song's page for the ONUS app.");
       setConfirm(null);
-      await Promise.all([qc.invalidateQueries({ queryKey: radioKeys.mine(uid) }), qc.invalidateQueries({ queryKey: radioKeys.now })]);
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: radioKeys.mine(uid) }),
+        qc.invalidateQueries({ queryKey: radioKeys.now }),
+        qc.invalidateQueries({ queryKey: songFileKeys.forSong(confirm.song_id) }),
+      ]);
     } catch (err) {
       setError(friendlyError(err));
     } finally {
@@ -218,7 +163,7 @@ export function MyRadioTracks({ uid }: { uid: string }) {
                 </p>
               </div>
               <Button variant="secondary" size="sm" onClick={() => setConfirm(t)} aria-label={`Take ${song?.title ?? "this song"} off the radio`}>
-                <Trash2 className="h-3.5 w-3.5" aria-hidden /> Take off the radio
+                <RadioTower className="h-3.5 w-3.5" aria-hidden /> Take off the radio
               </Button>
             </li>
           );
@@ -235,7 +180,7 @@ export function MyRadioTracks({ uid }: { uid: string }) {
         loading={busy}
         error={error}
         title="Take this song off the radio?"
-        description="It stops playing at once and the audio file you sent is deleted. You can send it again later."
+        description="It stops playing on the station at once. The audio file stays on the song's page, so it still plays in the ONUS app. You can remove the file there, or put it back on the radio."
         confirmLabel="Take it off"
       />
     </section>

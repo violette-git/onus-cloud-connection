@@ -15,7 +15,8 @@ export const HOST_NAME = "Vesper";
 export const RADIO_MAX_BYTES = 20 * 1024 * 1024;
 export const RADIO_MIN_SECONDS = 30;
 export const RADIO_MAX_SECONDS = 600;
-export const RADIO_DAILY_UPLOADS = 5;
+/** Radio sends now go through song files, which allow 20 a day (the old 5 a day route is kept for older pages). */
+export const RADIO_DAILY_UPLOADS = 20;
 export const RADIO_REPORTS_TO_HIDE = 3;
 
 export interface RadioTrackInfo {
@@ -27,6 +28,10 @@ export interface RadioTrackInfo {
   content_type: string;
   duration_ms: number;
   first_upload: boolean;
+  /** Explicit lyrics (song files migration; missing before it). */
+  explicit?: boolean;
+  /** The smaller copy for phones and cars, or null. */
+  car_audio_key?: string | null;
 }
 
 export interface RadioItem {
@@ -135,6 +140,7 @@ export interface MyRadioTrack {
   id: string;
   song_id: string;
   status: "active" | "hidden" | "removed";
+  on_radio?: boolean;
   duration_ms: number;
   created_at: string;
   song: { id: string; title: string } | Array<{ id: string; title: string }> | null;
@@ -149,9 +155,10 @@ export async function listMyRadioTracks(uid: string): Promise<MyRadioTrack[]> {
   return rows<MyRadioTrack>(
     await supabase
       .from("radio_tracks")
-      .select("id, song_id, status, duration_ms, created_at, song:songs!radio_tracks_song_id_fkey(id, title)")
+      .select("id, song_id, status, on_radio, duration_ms, created_at, song:songs!radio_tracks_song_id_fkey(id, title)")
       .eq("uploader_id", uid)
       .neq("status", "removed")
+      .eq("on_radio", true)
       .order("created_at", { ascending: false }),
   );
 }

@@ -191,9 +191,10 @@ const THEIR_SONG = "00000000-0000-4000-8000-000000000702";
 const TOKEN = "demo.jwt.token-for-local-checks-only";
 
 /** Fake Supabase: auth, songs, the radio RPCs (checking the ticket like the database does) and track status. */
-function harness({ bucket = new FakeBucket(), secret = SECRET, allowance = 5, addFails = null, status = {}, supabaseDown = false } = {}) {
+function harness({ bucket = new FakeBucket(), secret = SECRET, allowance = 5, addFails = null, status = {}, supabaseDown = false, noSongFiles = false } = {}) {
   const calls = [];
   const added = [];
+  const files = [];
   const store = new Map();
   globalThis.caches = { default: { match: async (k) => store.get(String(k))?.clone(), put: async (k, r) => void store.set(String(k), r) } };
   globalThis.fetch = async (input, init = {}) => {
@@ -210,7 +211,10 @@ function harness({ bucket = new FakeBucket(), secret = SECRET, allowance = 5, ad
       return ok(rows[id] ? [rows[id]] : []);
     }
     if (u.pathname === "/rest/v1/radio_tracks") {
-      const key = u.searchParams.get("r2_key").replace("eq.", "");
+      // or=(r2_key.eq."K",car_r2_key.eq."K"): the original or its car copy
+      const m = (u.searchParams.get("or") ?? "").match(/^\(r2_key\.eq\."([^"]+)",car_r2_key\.eq\."([^"]+)"\)$/);
+      assert.ok(m && m[1] === m[2], `status lookup by either key: ${u.search}`);
+      const key = m[1];
       assert.equal(headers.get("authorization"), null, "status lookups use the publishable key only");
       const s = status[key] ?? "active";
       return ok(s === "gone" || s === "hidden" ? [] : [{ status: s }]);
@@ -225,6 +229,26 @@ function harness({ bucket = new FakeBucket(), secret = SECRET, allowance = 5, ad
       if (addFails) return ok({ message: addFails }, 400);
       added.push(a);
       return ok({ id: "00000000-0000-4000-8000-000000009001", song_id: a.p_song, r2_key: a.p_key, duration_ms: a.p_duration_ms, status: "active" });
+    }
+    if (u.pathname.startsWith("/rest/v1/rpc/song_file_") && noSongFiles) return ok({ message: "Could not find the function" }, 404);
+    if (u.pathname === "/rest/v1/rpc/song_file_allowance") return ok(allowance);
+    if (u.pathname === "/rest/v1/rpc/song_file_add") {
+      const a = JSON.parse(init.body);
+      const expect = createHmac("sha256", secret)
+        .update(
+          ["v2", ME, a.p_song, a.p_key, a.p_content_type, a.p_bytes, a.p_duration_ms, a.p_car_key ?? "", a.p_car_bytes ?? "", a.p_explicit ? "1" : "0", a.p_on_radio ? "1" : "0", a.p_expires].join("|"),
+        )
+        .digest("hex");
+      if (a.p_ticket !== expect) return ok({ message: "This upload could not be checked. Try again" }, 400);
+      if (addFails) return ok({ message: addFails }, 400);
+      files.push(a);
+      return ok({ id: "00000000-0000-4000-8000-000000009101", song_id: a.p_song, r2_key: a.p_key, car_r2_key: a.p_car_key, status: "active" });
+    }
+    if (u.pathname === "/rest/v1/rpc/song_file_remove") {
+      const a = JSON.parse(init.body);
+      if (a.p_track === "00000000-0000-4000-8000-000000009101") return ok(["radio/" + "c".repeat(32) + ".m4a", "radio/" + "d".repeat(32) + ".mp3"]);
+      if (a.p_track === "00000000-0000-4000-8000-000000009001") return ok(["radio/" + "a".repeat(32) + ".mp3"]);
+      return ok({ message: "Only the person who added a song file can remove it" }, 400);
     }
     if (u.pathname === "/rest/v1/rpc/radio_remove_track") {
       const a = JSON.parse(init.body);
@@ -256,7 +280,14 @@ function harness({ bucket = new FakeBucket(), secret = SECRET, allowance = 5, ad
       headers: { authorization: token ? `Bearer ${token}` : "", "content-type": type },
       body: file,
     });
-  return { run, send, calls, added, bucket, env };
+  /** POST /radio/song-file with the original and (optionally) the car copy in one body. */
+  const sendFile = (file, car, { song = MY_SONG, ms = 60000, rights = "1", explicit = "0", radio = "1", token = TOKEN, split } = {}) =>
+    run(`/radio/song-file?song=${song}&duration_ms=${ms}&rights=${rights}&explicit=${explicit}&radio=${radio}&split=${split ?? file.length}`, {
+      method: "POST",
+      headers: { authorization: token ? `Bearer ${token}` : "", "content-type": "application/octet-stream" },
+      body: car ? concat([file, car]) : file,
+    });
+  return { run, send, sendFile, calls, added, files, bucket, env };
 }
 
 /* ------------------------------------------------------------------ upload */
@@ -344,6 +375,103 @@ await test("upload: a worker secret that differs from the database's is refused"
   assert.equal(res.status, 409);
   assert.match((await res.json()).error, /could not be checked/);
   assert.equal(h.bucket.objects.size, 0);
+});
+
+
+/* ------------------------------------------------------------------ song files */
+
+await test("song file: original plus car copy in one request; both stored; the ticket covers every flag", async () => {
+  const h = harness();
+  const orig = m4a({ ms: 125000 });
+  const car = mp3({ frames: Math.round((125000 * 44100) / 1152 / 1000), xing: false, id3: false });
+  const res = await h.sendFile(orig, car, { explicit: "1", radio: "0", ms: 0 });
+  assert.equal(res.status, 201, await res.clone().text());
+  const body = await res.json();
+  assert.equal(body.car_copy, true);
+  assert.equal(h.files.length, 1);
+  const a = h.files[0];
+  assert.match(a.p_key, /^radio\/[0-9a-f]{32}\.m4a$/);
+  assert.match(a.p_car_key, /^radio\/[0-9a-f]{32}\.mp3$/);
+  assert.notEqual(a.p_key.slice(6, 38), a.p_car_key.slice(6, 38));
+  assert.equal(a.p_explicit, true);
+  assert.equal(a.p_on_radio, false);
+  assert.equal(a.p_bytes, orig.length);
+  assert.equal(a.p_car_bytes, car.length);
+  assert.deepEqual(h.bucket.objects.get(a.p_key).data, orig);
+  assert.deepEqual(h.bucket.objects.get(a.p_car_key).data, car);
+  assert.equal(h.bucket.objects.get(a.p_car_key).contentType, "audio/mpeg");
+  // the car copy plays through the same audio route
+  const play = await h.run(`/radio/audio/${a.p_car_key.slice(6)}`, { headers: { range: "bytes=0-9" } });
+  assert.equal(play.status, 206);
+  assert.equal(play.headers.get("content-type"), "audio/mpeg");
+});
+await test("song file: a small mp3 goes alone (no car copy)", async () => {
+  const h = harness();
+  const res = await h.sendFile(mp3({ frames: 2297 }), null);
+  assert.equal(res.status, 201, await res.clone().text());
+  assert.equal((await res.json()).car_copy, false);
+  assert.equal(h.files[0].p_car_key, null);
+  assert.equal(h.files[0].p_car_bytes, null);
+  assert.equal(h.files[0].p_on_radio, true);
+  assert.equal(h.bucket.objects.size, 1);
+});
+await test("song file: bad car copies and bad flags are refused and store nothing", async () => {
+  const orig = m4a({ ms: 125000 });
+  const png = new Uint8Array(30000);
+  png.set([137, 80, 78, 71]);
+  const cases = [
+    [png, {}, 422, /smaller copy/],
+    [m4a({ ms: 125000 }), {}, 422, /smaller copy/],
+    [mp3({ frames: 2297, xing: false }), {}, 422, /same length/],
+    [null, { explicit: "maybe" }, 400, /explicit/],
+    [null, { radio: "" }, 400, /radio/],
+    [null, { rights: "0" }, 400, /yours to share/],
+    [null, { split: "abc" }, 400, /put together/],
+    [null, { split: String(orig.length + 10) }, 400, /cut short/],
+    [null, { song: THEIR_SONG }, 403, /your own ONUS songs/],
+  ];
+  for (const [car, opts, status, re] of cases) {
+    const h = harness();
+    const res = await h.sendFile(orig, car, opts);
+    assert.equal(res.status, status, JSON.stringify(opts));
+    assert.match((await res.json()).error, re);
+    assert.equal(h.bucket.objects.size, 0);
+    assert.equal(h.files.length, 0);
+  }
+  const h = harness({ allowance: 0 });
+  const res = await h.sendFile(orig, null);
+  assert.equal(res.status, 429);
+  assert.match((await res.json()).error, /20 song files a day/);
+});
+await test("song file: when the database refuses, both stored files are deleted", async () => {
+  const h = harness({ addFails: "This song already has a file. Remove it first to add a new one" });
+  const car = mp3({ frames: Math.round((125000 * 44100) / 1152 / 1000), xing: false });
+  const res = await h.sendFile(m4a({ ms: 125000 }), car);
+  assert.equal(res.status, 409);
+  assert.match((await res.json()).error, /already has a file/);
+  assert.equal(h.bucket.objects.size, 0);
+  assert.deepEqual(h.bucket.ops.map((o) => o[0]), ["put", "put", "delete", "delete"]);
+});
+await test("song file: remove deletes the original and the car copy", async () => {
+  const bucket = new FakeBucket();
+  const k1 = "radio/" + "c".repeat(32) + ".m4a";
+  const k2 = "radio/" + "d".repeat(32) + ".mp3";
+  bucket.objects.set(k1, { data: new Uint8Array(10), contentType: "audio/mp4" });
+  bucket.objects.set(k2, { data: new Uint8Array(10), contentType: "audio/mpeg" });
+  const h = harness({ bucket });
+  const res = await h.run("/radio/remove", { method: "POST", headers: { authorization: `Bearer ${TOKEN}`, "content-type": "application/json" }, body: JSON.stringify({ track_id: "00000000-0000-4000-8000-000000009101" }) });
+  assert.equal(res.status, 200);
+  assert.equal(bucket.objects.size, 0);
+});
+await test("remove: before the song files migration, the radio's own remove is used", async () => {
+  const bucket = new FakeBucket();
+  const key = "radio/" + "a".repeat(32) + ".mp3";
+  bucket.objects.set(key, { data: new Uint8Array(10), contentType: "audio/mpeg" });
+  const h = harness({ bucket, noSongFiles: true });
+  const res = await h.run("/radio/remove", { method: "POST", headers: { authorization: `Bearer ${TOKEN}`, "content-type": "application/json" }, body: JSON.stringify({ track_id: "00000000-0000-4000-8000-000000009001" }) });
+  assert.equal(res.status, 200);
+  assert.equal(bucket.objects.has(key), false);
+  assert.ok(h.calls.some((c) => c.path === "/rest/v1/rpc/radio_remove_track"));
 });
 
 /* ------------------------------------------------------------------ audio */
@@ -442,6 +570,7 @@ await test("no RADIO binding: radio routes answer 503, the rest of the site is u
     [`/radio/audio/${"a".repeat(32)}.mp3`, {}],
     ["/radio/upload?song=" + MY_SONG, { method: "POST", body: "x" }],
     ["/radio/remove", { method: "POST", body: "{}" }],
+    ["/radio/song-file?song=" + MY_SONG, { method: "POST", body: "x" }],
   ]) {
     const res = await h.run(path, init);
     assert.equal(res.status, 503, path);

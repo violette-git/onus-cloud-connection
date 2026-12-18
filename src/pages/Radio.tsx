@@ -16,6 +16,7 @@ import { Modal } from "../components/Dialog";
 import { TextArea, Toggle } from "../components/Field";
 import { ListeningTape, SignalBars } from "../components/OnAir";
 import { MyRadioTracks, RadioSendForm } from "../components/RadioSend";
+import { ExplicitBadge } from "../components/SongFile";
 import { EmptyState, ErrorState, PageLoading } from "../components/States";
 import { Button, ButtonLink, cx } from "../components/ui";
 import { friendlyError } from "../lib/errors";
@@ -332,6 +333,7 @@ export default function RadioPage() {
                 <Link to={`/songs/${song.track.song_id}`} className="hover:text-accent-text hover:underline">
                   {song.track.title}
                 </Link>
+                {song.track.explicit && <ExplicitBadge className="ml-3 -translate-y-1 sm:-translate-y-2" />}
               </h2>
               {song.track.handle && (
                 <p className="mt-2 font-mono text-sm text-fg-muted">
@@ -399,9 +401,12 @@ export default function RadioPage() {
                   <li key={x.id} className="flex items-center gap-4 py-3">
                     <CoverPlate seed={x.track.song_id} title={x.track.title} className="w-14" />
                     <div className="min-w-0 flex-1">
-                      <Link to={`/songs/${x.track.song_id}`} className="link line-clamp-2 font-semibold">
-                        {x.track.title}
-                      </Link>
+                      <div className="flex items-start gap-2">
+                        <Link to={`/songs/${x.track.song_id}`} className="link line-clamp-2 font-semibold">
+                          {x.track.title}
+                        </Link>
+                        {x.track.explicit && <ExplicitBadge className="mt-0.5" />}
+                      </div>
                       {x.track.handle && (
                         <p className="font-mono text-xs text-fg-muted">
                           <Link to={`/u/${x.track.handle}`} className="hover:text-fg hover:underline">
@@ -429,7 +434,7 @@ export default function RadioPage() {
         <span className="tape-rule" aria-hidden />
         <p className="mt-4 max-w-2xl text-fg-soft">
           Add one of your ONUS songs to the station with the audio file you downloaded from your own Suno account. It joins the shuffle for everyone, and {HOST_NAME} will
-          introduce it. You can take it off at any time.
+          introduce it. The file also goes on the song's page, so it can play in the ONUS app. You can take it off the radio at any time.
         </p>
         <div className="mt-6 max-w-xl">
           {!user ? (
