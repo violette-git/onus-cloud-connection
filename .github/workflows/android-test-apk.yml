@@ -27,7 +27,7 @@ jobs:
           node-version: 24
           cache: npm
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 21
@@ -42,7 +42,13 @@ jobs:
 
       - name: Build debug APK
         working-directory: android
-        run: ./gradlew --no-daemon assembleDebug
+        run: |
+          set -o pipefail
+          if ! ./gradlew --no-daemon assembleDebug 2>&1 | tee ../gradle-build.log; then
+            # Show the end of the build log as annotations, readable through the checks API.
+            grep -E "error|Error|FAILURE|What went wrong|>" ../gradle-build.log | tail -40 | while IFS= read -r line; do echo "::error title=gradle::$line"; done
+            exit 1
+          fi
 
       - name: Name the APK
         id: apk
