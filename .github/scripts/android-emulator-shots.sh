@@ -8,6 +8,9 @@ PKG="com.spottventures.onus"
 mkdir -p "$OUT"
 
 shot() {
+  # Close any system "isn't responding" dialog from the slow emulator so it does not cover the app.
+  timeout 10 adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1 || true
+  sleep 1
   timeout 30 adb exec-out screencap -p > "$OUT/$1.png" || echo "screencap $1 timed out" >> "$OUT/run-notes.txt"
   echo "saved $OUT/$1.png ($(stat -c %s "$OUT/$1.png") bytes)"
 }
@@ -19,6 +22,10 @@ open_path() {
 
 adb wait-for-device
 adb shell settings put global window_animation_scale 0 || true
+# Do not show "app isn't responding" dialogs for the emulator's own launcher.
+adb shell settings put global hide_error_dialogs 1 || true
+adb shell settings put secure anr_show_background 0 || true
+sleep 15
 timeout 180 adb install -r "$APK" || { echo "install failed"; exit 1; }
 
 adb logcat -c || true
