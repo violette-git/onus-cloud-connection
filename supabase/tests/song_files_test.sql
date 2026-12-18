@@ -1,4 +1,4 @@
--- Local checks for 20261218120000_onus_song_files.sql. Run by scripts/song-files-db-test.sh on a throwaway cluster.
+-- Local checks for 20261218120000_onus_song_files.sql (and its follow-up). Run by scripts/song-files-db-test.sh on a throwaway cluster.
 \set ON_ERROR_STOP 1
 \set QUIET 1
 set client_min_messages = warning;

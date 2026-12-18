@@ -16,7 +16,7 @@ $RUN "$BIN/pg_ctl" -D "$DIR/data" -o "-p $PORT -k $DIR -c listen_addresses=''" -
 M="$ROOT/supabase/migrations"
 T="$ROOT/supabase/tests"
 cp "$T/radio_stub.sql" "$T/song_files_stub.sql" "$T/radio_test.sql" "$T/song_files_test.sql" \
-   "$M/20261217210000_onus_radio.sql" "$M/20261217221500_onus_radio_replan.sql" "$M/20261218120000_onus_song_files.sql" "$DIR/"
+   "$M/20261217210000_onus_radio.sql" "$M/20261217221500_onus_radio_replan.sql" "$M/20261218120000_onus_song_files.sql" "$M/20261218121000_onus_song_files_allowance_invoker.sql" "$DIR/"
 chmod a+r "$DIR"/*.sql
 for db in radio files; do
   psql -h "$DIR" -p "$PORT" -U postgres -d postgres -X -q -c "create database $db" >/dev/null
@@ -30,6 +30,7 @@ for db in radio files; do
   "${PSQL[@]}" -f "$DIR/20261217210000_onus_radio.sql"
   "${PSQL[@]}" -f "$DIR/20261217221500_onus_radio_replan.sql"
   "${PSQL[@]}" -f "$DIR/20261218120000_onus_song_files.sql"
+  "${PSQL[@]}" -f "$DIR/20261218121000_onus_song_files_allowance_invoker.sql"
   if [ "$db" = radio ]; then
     echo '== Late Night Radio checks with the song files migration applied'
     "${PSQL[@]}" -f "$DIR/radio_test.sql"
