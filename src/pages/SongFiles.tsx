@@ -157,9 +157,10 @@ export default function SongFilesPage() {
   const [dragging, setDragging] = useState(false);
   const rightsRef = useRef<HTMLDivElement>(null);
 
+  // seeded from the server, and set again only when the server is asked again (after each run)
   useEffect(() => {
-    if (typeof allowQ.data === "number" && !running) setLeft(allowQ.data);
-  }, [allowQ.data, running]);
+    if (typeof allowQ.data === "number") setLeft(allowQ.data);
+  }, [allowQ.data, allowQ.dataUpdatedAt]);
 
   // leaving mid-upload loses the rest of the batch, so ask first
   useEffect(() => {
@@ -349,6 +350,7 @@ export default function SongFilesPage() {
     if (waiting) toast.show(`You reached today's ${SONG_FILE_DAILY} files. ${waiting} ${waiting === 1 ? "file waits" : "files wait"} here for tomorrow.`, "info");
     if (failed) toast.error(`${failed} ${failed === 1 ? "file was" : "files were"} not added. See the list for why.`);
     await Promise.all([
+      // every "song-file" query: each song page's file, this page's song list and today's allowance
       qc.invalidateQueries({ queryKey: songFileKeys.all }),
       qc.invalidateQueries({ queryKey: radioKeys.all }),
     ]);
@@ -396,7 +398,7 @@ export default function SongFilesPage() {
               <p className="max-w-md text-sm text-fg-soft">
                 Drop your mp3 or wav files here, or choose them. ONUS matches each file to your song by its name.
               </p>
-              <input ref={inputRef} type="file" multiple accept={ACCEPT} className="sr-only" tabIndex={-1} aria-hidden onChange={(e) => onPick(e.target.files)} />
+              <input ref={inputRef} type="file" multiple accept={ACCEPT} className="hidden" tabIndex={-1} aria-hidden onChange={(e) => onPick(e.target.files)} />
               <Button type="button" variant="secondary" onClick={() => inputRef.current?.click()} disabled={running}>
                 <FolderOpen className="h-4 w-4" aria-hidden /> Choose files
               </Button>
@@ -491,7 +493,9 @@ function BatchNote({ toSend, left, unmatched }: { toSend: number; left: number |
   const lines: ReactNode[] = [];
   if (left !== null && left === 0) lines.push(`You have added ${SONG_FILE_DAILY} files in the last 24 hours. The list stays here: press Add again tomorrow, or pick the files again then.`);
   else if (left !== null && toSend > left)
-    lines.push(`Only ${left} can go today. The other ${toSend - left} stay in the list marked "Waits for tomorrow". Press Add again after 24 hours, or pick them again then.`);
+    lines.push(
+      `Only ${left} can go today. The other ${toSend - left === 1 ? "file stays" : `${toSend - left} stay`} in the list marked "Waits for tomorrow". Press Add again after 24 hours, or pick them again then.`,
+    );
   if (unmatched > 0) lines.push(`${unmatched} ${unmatched === 1 ? "file has" : "files have"} no song yet and will be left out unless you choose one.`);
   if (!lines.length) return null;
   return (
