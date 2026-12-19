@@ -11,7 +11,7 @@ const tmp = join(root, "node_modules", ".cache", "lyrics-test");
 mkdirSync(tmp, { recursive: true });
 const file = join(tmp, `lyrics-${Date.now()}.mjs`);
 await build({ input: join(root, "src/radio/lyrics.ts"), platform: "node", logLevel: "warn", output: { file, format: "esm" } });
-const { cleanLyrics, lyricsFromClip, handleLyrics, LYRICS_MAX } = await import(pathToFileURL(file).href);
+const { cleanLyrics, lyricsFromClip, handleLyrics, LYRICS_MAX, cleanStyle, styleFromClip, STYLE_MAX } = await import(pathToFileURL(file).href);
 
 let passed = 0;
 const failures = [];
@@ -55,12 +55,27 @@ await test("route returns lyrics and caches a day", async () => {
   let asked = "";
   const r = await handleLyrics(new Request(`https://onus.test/radio/lyrics?suno=${ID.toUpperCase()}`), ctx, async (u) => {
     asked = String(u);
-    return new Response(JSON.stringify({ metadata: { type: "gen", prompt: "Demo lyric" } }), { status: 200 });
+    return new Response(JSON.stringify({ metadata: { type: "gen", prompt: "Demo lyric", tags: "dark trap,  <b>female vocals</b>\n\nlo-fi" } }), { status: 200 });
   });
   assert.equal(asked, `https://studio-api.prod.suno.com/api/clip/${ID}`);
   assert.equal(r.status, 200);
   assert.match(r.headers.get("cache-control"), /max-age=86400/);
-  assert.deepEqual(await r.json(), { lyrics: "Demo lyric" });
+  assert.deepEqual(await r.json(), { lyrics: "Demo lyric", style: "dark trap, female vocals, lo-fi" });
+});
+await test("style reads metadata.tags, even on instrumentals", () => {
+  assert.equal(styleFromClip({ metadata: { type: "gen", tags: "ambient, piano", make_instrumental: true } }), "ambient, piano");
+  assert.equal(styleFromClip({ metadata: { prompt: "x" } }), "");
+  assert.equal(styleFromClip(null), "");
+});
+await test("style cleaning strips control chars and caps length", () => {
+  assert.equal(cleanStyle("pop\u0000\u200b,, ,  rock\r\n"), "pop, rock");
+  const long = cleanStyle("word, ".repeat(400));
+  assert.ok(long.length <= STYLE_MAX, `length ${long.length}`);
+  assert.ok(!/[,\s]$/.test(long));
+});
+await test("route answers empty style when the clip has none", async () => {
+  const r = await handleLyrics(new Request(`https://onus.test/radio/lyrics?suno=${ID}`), ctx, async () => new Response(JSON.stringify({ metadata: { type: "gen", prompt: "x" } }), { status: 200 }));
+  assert.deepEqual(await r.json(), { lyrics: "x", style: "" });
 });
 await test("route says 502 when Suno fails", async () => {
   const r = await handleLyrics(new Request(`https://onus.test/radio/lyrics?suno=${ID}`), ctx, async () => new Response("x", { status: 500 }));

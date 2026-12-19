@@ -163,6 +163,8 @@ export interface Song {
   cover_checked_at?: string | null;
   /** When true (the default) the song's lyrics in song_lyrics are readable by everyone. */
   share_lyrics?: boolean;
+  /** The Suno style prompt (comma separated style words), filled from the song's Suno page; owner can edit. */
+  style?: string | null;
   owner?: ProfileMini | null;
 }
 

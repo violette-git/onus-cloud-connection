@@ -20,17 +20,60 @@ export function sunoClipId(song: { suno_song_id?: string | null; suno_url?: stri
   return m?.[1] && UUID.test(m[1]) ? m[1].toLowerCase() : null;
 }
 
+export const STYLE_MAX = 1000;
+
+export interface SunoInfo {
+  lyrics: string;
+  /** The Suno style prompt (comma separated style words), empty when the page has none. */
+  style: string;
+}
+
+// One request per clip id per page load: the lyrics box and the style box ask at the same time.
+const infoCache = new Map<string, Promise<SunoInfo | null>>();
+
+/** Lyrics and style from the song's public Suno page (GET /radio/lyrics), or null when Suno did not answer. */
+export function fetchSunoInfo(clipId: string): Promise<SunoInfo | null> {
+  const id = clipId.toLowerCase();
+  if (!UUID.test(id)) return Promise.resolve(null);
+  const hit = infoCache.get(id);
+  if (hit) return hit;
+  const p = (async (): Promise<SunoInfo | null> => {
+    try {
+      const res = await fetch(`/radio/lyrics?suno=${encodeURIComponent(id)}`);
+      if (!res.ok) return null;
+      const body = (await res.json()) as { lyrics?: unknown; style?: unknown };
+      return {
+        lyrics: typeof body.lyrics === "string" ? body.lyrics : "",
+        style: typeof body.style === "string" ? body.style.slice(0, STYLE_MAX) : "",
+      };
+    } catch {
+      return null;
+    }
+  })();
+  infoCache.set(id, p);
+  // A failed read may work later: forget it so Fill again from Suno asks again.
+  void p.then((v) => {
+    if (v === null) infoCache.delete(id);
+  });
+  return p;
+}
+
+/** Forget a cached read, so a Refill button asks Suno again. */
+export function forgetSunoInfo(clipId: string): void {
+  infoCache.delete(clipId.toLowerCase());
+}
+
 /** Lyrics from the song's public Suno page, or null when Suno has none we can read. */
 export async function fetchSunoLyrics(clipId: string, signal?: AbortSignal): Promise<string | null> {
-  if (!UUID.test(clipId)) return null;
-  try {
-    const res = await fetch(`/radio/lyrics?suno=${encodeURIComponent(clipId)}`, { signal });
-    if (!res.ok) return null;
-    const body = (await res.json()) as { lyrics?: unknown };
-    return typeof body.lyrics === "string" ? body.lyrics : null;
-  } catch {
-    return null;
-  }
+  const info = await fetchSunoInfo(clipId);
+  if (signal?.aborted) return null;
+  return info ? info.lyrics : null;
+}
+
+/** Style from the song's public Suno page, or null when Suno did not answer. */
+export async function fetchSunoStyle(clipId: string): Promise<string | null> {
+  const info = await fetchSunoInfo(clipId);
+  return info ? info.style : null;
 }
 
 /** Lyrics of an ONUS song, as the database lets this visitor see them (null when hidden or not set). */

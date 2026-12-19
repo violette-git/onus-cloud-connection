@@ -10,6 +10,9 @@ import { parseSunoUrl } from "../lib/suno";
 import { PageHeader } from "../components/Cards";
 import { DraftNote, FormError, RequiredNote, TextField, Toggle, focusFirstInvalid } from "../components/Field";
 import { LyricsField } from "../components/LyricsField";
+import { StyleField } from "../components/StyleField";
+import { pickGenres } from "../lib/genres";
+import { GENRE_PRESETS } from "../lib/constants";
 import { saveSongLyrics } from "../lib/features/lyrics";
 import { SongDetailsFields, validateSongFields, type SongFields } from "../components/SongForm";
 import { SunoEmbed } from "../components/SunoEmbed";
@@ -27,16 +30,22 @@ export default function SongNew() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const qc = useQueryClient();
-  const [form, setForm, draft] = useDraft<{ url: string; fields: SongFields; lyrics?: string; shareLyrics?: boolean }>("song", {
+  const [form, setForm, draft] = useDraft<{ url: string; fields: SongFields; lyrics?: string; shareLyrics?: boolean; style?: string }>("song", {
     url: "",
     fields: { title: "", description: "", genres: [] },
     lyrics: "",
     shareLyrics: true,
+    style: "",
   });
   const { url, fields } = form;
   const lyrics = form.lyrics ?? "";
   const shareLyrics = form.shareLyrics ?? true;
   const setLyrics = (l: string) => setForm((f) => ({ ...f, lyrics: l }));
+  const style = form.style ?? "";
+  const setStyle = (v: string) => setForm((f) => ({ ...f, style: v }));
+  // Style filled from Suno: pre-select genres, only when the artist has not picked any yet.
+  const onStyleFilled = (s: string) =>
+    setForm((f) => (f.fields.genres.length ? f : { ...f, fields: { ...f.fields, genres: pickGenres(s, GENRE_PRESETS) } }));
   const setShareLyrics = (v: boolean) => setForm((f) => ({ ...f, shareLyrics: v }));
   const setUrl = (u: string) => setForm((f) => ({ ...f, url: u }));
   const setFields = (next: SongFields) => setForm((f) => ({ ...f, fields: next }));
@@ -72,6 +81,7 @@ export default function SongNew() {
         title: fields.title.trim(),
         description: fields.description.trim() || null,
         genres: fields.genres,
+        style: style.trim() || null,
       })
       .select("id")
       .single();
@@ -140,7 +150,10 @@ export default function SongNew() {
           </section>
           <section className="card p-6 sm:p-8">
             <h2 className="mb-6 text-lg font-[750]">About the song</h2>
-            <SongDetailsFields value={fields} onChange={setFields} errors={errors} />
+            <div className="space-y-6">
+              <StyleField clipId={songId} value={style} onChange={setStyle} onFilled={onStyleFilled} />
+              <SongDetailsFields value={fields} onChange={setFields} errors={errors} />
+            </div>
           </section>
           <section className="card space-y-6 p-6 sm:p-8">
             <h2 className="text-lg font-[750]">Lyrics and sharing</h2>

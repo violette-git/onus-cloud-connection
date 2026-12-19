@@ -29,6 +29,7 @@ import { Button, ButtonLink, cx } from "../components/ui";
 import { Breadcrumbs } from "../components/Breadcrumbs";
 import { FamilySection } from "../components/FamilyTree";
 import { SongLyrics } from "../components/SongLyrics";
+import { SongStyle } from "../components/SongStyle";
 import { SongRecipes } from "../components/Recipes";
 import { HappyAccidents } from "../components/ideasC/HappyAccidents";
 import { SongMadeWith } from "../components/ChipIn";
@@ -168,6 +169,7 @@ export default function SongDetail() {
                   ))}
                 </div>
               )}
+              <SongStyle song={song} isOwner={isOwner} />
             </div>
           </header>
 

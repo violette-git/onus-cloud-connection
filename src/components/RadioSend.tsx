@@ -16,6 +16,10 @@ import { FormError, focusFirstInvalid } from "./Field";
 import { FileField, RightsCheck, SendProgress, useSongFileSender } from "./SongFile";
 import { SongPicker } from "./SongPicker";
 import { LyricsField } from "./LyricsField";
+import { StyleField } from "./StyleField";
+import { supabase } from "../lib/supabase";
+import { GENRE_PRESETS } from "../lib/constants";
+import { pickGenres } from "../lib/genres";
 import { useMySongs } from "../hooks/useSocial";
 import { getSongLyrics, saveSongLyrics, sunoClipId } from "../lib/features/lyrics";
 import { useToast } from "./Toast";
@@ -34,14 +38,18 @@ export function RadioSendForm({ uid }: { uid: string }) {
   const [errors, setErrors] = useState<{ song?: string; rights?: string }>({});
   const [serverError, setServerError] = useState<string | null>(null);
   const [lyrics, setLyrics] = useState("");
+  const [style, setStyle] = useState("");
   const mySongs = useMySongs();
   const picked = (mySongs.data ?? []).find((s) => s.id === songId) ?? null;
   const clipId = picked ? sunoClipId(picked) : null;
+  // A song with no style yet gets it from its Suno page here, saved with the song when it is sent.
+  const needsStyle = Boolean(picked && !picked.style?.trim());
 
   // When a song is picked, start from lyrics already saved on ONUS; the Suno page fills the rest.
   const pickSong = async (id: string) => {
     setSongId(id);
     setLyrics("");
+    setStyle("");
     if (!id) return;
     try {
       const saved = await getSongLyrics(id);
@@ -76,12 +84,25 @@ export function RadioSendForm({ uid }: { uid: string }) {
     try {
       // Radio songs always share their lyrics (the hosts may riff on them).
       await saveSongLyrics(songId, lyrics, true);
+      if (needsStyle && style.trim()) {
+        // Best effort: genres are set from the style only when the song has none.
+        const patch: { style: string; genres?: string[] } = { style: style.trim() };
+        if (!(picked?.genres?.length ?? 0)) {
+          const g = pickGenres(style, GENRE_PRESETS);
+          if (g.length) patch.genres = g;
+        }
+        await supabase.from("songs").update(patch).eq("id", songId).then(
+          () => undefined,
+          () => undefined,
+        );
+      }
       const { note } = await sender.send(songId, explicit, true);
       toast.success("Sent. Your song is on the station now, and it will come round in the shuffle.");
       if (note) toast.show(note, "info");
       const sent = songId;
       setSongId("");
       setLyrics("");
+      setStyle("");
       setRights(false);
       setExplicit(false);
       sender.reset();
@@ -89,6 +110,8 @@ export function RadioSendForm({ uid }: { uid: string }) {
         qc.invalidateQueries({ queryKey: radioKeys.mine(uid) }),
         qc.invalidateQueries({ queryKey: radioKeys.now }),
         qc.invalidateQueries({ queryKey: songFileKeys.forSong(sent) }),
+        qc.invalidateQueries({ queryKey: ["my-songs"] }),
+        qc.invalidateQueries({ queryKey: ["song", sent] }),
       ]);
     } catch (err) {
       setServerError(friendlyError(err, "ONUS could not add the song just now. Try again in a minute."));
@@ -104,6 +127,11 @@ export function RadioSendForm({ uid }: { uid: string }) {
           <p className="mt-2 text-sm text-fg-muted">
             Songs on the radio always share their lyrics. The radio hosts may riff on them between songs, and they never read more than a few words on air.
           </p>
+          {needsStyle ? (
+            <div className="mt-5">
+              <StyleField key={songId} clipId={clipId} value={style} onChange={setStyle} />
+            </div>
+          ) : null}
         </div>
       ) : null}
       <FileField sender={sender} />

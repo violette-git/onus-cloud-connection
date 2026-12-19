@@ -4,7 +4,7 @@
  */
 import { useEffect, useRef, useState } from "react";
 import { RefreshCw } from "lucide-react";
-import { LYRICS_MAX, fetchSunoLyrics } from "../lib/features/lyrics";
+import { LYRICS_MAX, fetchSunoLyrics, forgetSunoInfo } from "../lib/features/lyrics";
 import { TextArea } from "./Field";
 
 export function LyricsField({
@@ -27,6 +27,7 @@ export function LyricsField({
 
   const load = async (id: string, force: boolean, signal?: AbortSignal) => {
     setState("loading");
+    if (force) forgetSunoInfo(id);
     const text = await fetchSunoLyrics(id, signal);
     if (signal?.aborted) return;
     if (text === null || text === "") {
