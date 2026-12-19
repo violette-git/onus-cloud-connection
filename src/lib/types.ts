@@ -161,6 +161,8 @@ export interface Song {
   cover_url?: string | null;
   /** When ONUS last looked for the Suno cover (at most once a day). */
   cover_checked_at?: string | null;
+  /** When true (the default) the song's lyrics in song_lyrics are readable by everyone. */
+  share_lyrics?: boolean;
   owner?: ProfileMini | null;
 }
 

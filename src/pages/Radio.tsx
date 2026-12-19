@@ -339,9 +339,12 @@ export default function RadioPage() {
                 {streamNow.data.title ?? "Untitled"}
               </Link>
             ) : (
-              (streamNow.data.title ?? "The ONUS stream")
+              (streamNow.data.title ?? (streamNow.data.kind === "voice" ? "On the mic" : "The ONUS stream"))
             )}
           </h2>
+          {!streamNow.data.handle && streamNow.data.artist && (
+            <p className="mt-2 font-mono text-sm text-fg-muted">{streamNow.data.artist}</p>
+          )}
           {streamNow.data.handle && (
             <p className="mt-2 font-mono text-sm text-fg-muted">
               by{" "}

@@ -8,7 +8,9 @@ import { supabase } from "../lib/supabase";
 import { friendlyError } from "../lib/errors";
 import { parseSunoUrl } from "../lib/suno";
 import { PageHeader } from "../components/Cards";
-import { DraftNote, FormError, RequiredNote, TextField, focusFirstInvalid } from "../components/Field";
+import { DraftNote, FormError, RequiredNote, TextField, Toggle, focusFirstInvalid } from "../components/Field";
+import { LyricsField } from "../components/LyricsField";
+import { saveSongLyrics } from "../lib/features/lyrics";
 import { SongDetailsFields, validateSongFields, type SongFields } from "../components/SongForm";
 import { SunoEmbed } from "../components/SunoEmbed";
 import { Button } from "../components/ui";
@@ -25,8 +27,17 @@ export default function SongNew() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const qc = useQueryClient();
-  const [form, setForm, draft] = useDraft<{ url: string; fields: SongFields }>("song", { url: "", fields: { title: "", description: "", genres: [] } });
+  const [form, setForm, draft] = useDraft<{ url: string; fields: SongFields; lyrics?: string; shareLyrics?: boolean }>("song", {
+    url: "",
+    fields: { title: "", description: "", genres: [] },
+    lyrics: "",
+    shareLyrics: true,
+  });
   const { url, fields } = form;
+  const lyrics = form.lyrics ?? "";
+  const shareLyrics = form.shareLyrics ?? true;
+  const setLyrics = (l: string) => setForm((f) => ({ ...f, lyrics: l }));
+  const setShareLyrics = (v: boolean) => setForm((f) => ({ ...f, shareLyrics: v }));
   const setUrl = (u: string) => setForm((f) => ({ ...f, url: u }));
   const setFields = (next: SongFields) => setForm((f) => ({ ...f, fields: next }));
   const [errors, setErrors] = useState<{ url?: string; title?: string }>({});
@@ -69,6 +80,13 @@ export default function SongNew() {
       if (error?.code === "23505") setErrors({ url: "You already added this song to ONUS." });
       else setServerError(friendlyError(error));
       return;
+    }
+    const newId = (data as { id: string }).id;
+    // Lyrics are saved after the song row exists. A failure here does not undo the song.
+    try {
+      if (lyrics.trim() || !shareLyrics) await saveSongLyrics(newId, lyrics, shareLyrics);
+    } catch {
+      /* the song is posted; lyrics can be added from the song page later */
     }
     draft.clear();
     // Look up the song's cover on its Suno page in the background (src/lib/cover.ts).
@@ -123,6 +141,16 @@ export default function SongNew() {
           <section className="card p-6 sm:p-8">
             <h2 className="mb-6 text-lg font-[750]">About the song</h2>
             <SongDetailsFields value={fields} onChange={setFields} errors={errors} />
+          </section>
+          <section className="card space-y-6 p-6 sm:p-8">
+            <h2 className="text-lg font-[750]">Lyrics</h2>
+            <LyricsField clipId={songId} value={lyrics} onChange={setLyrics} />
+            <Toggle
+              checked={shareLyrics}
+              onChange={setShareLyrics}
+              label="Share my lyrics"
+              description={shareLyrics ? "Anyone can read the lyrics on the song page." : "Only you can see the lyrics. You can turn this back on later."}
+            />
           </section>
           <FormError message={serverError} />
           <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">

@@ -22,6 +22,9 @@ import { friendlyError } from "../lib/errors";
 import { ConfirmDialog } from "./Dialog";
 import { FormError, focusFirstInvalid } from "./Field";
 import { SongPicker } from "./SongPicker";
+import { LyricsField } from "./LyricsField";
+import { useMySongs } from "../hooks/useSocial";
+import { getSongLyrics, saveSongLyrics, sunoClipId } from "../lib/features/lyrics";
 import { useToast } from "./Toast";
 import { Button, cx } from "./ui";
 
@@ -40,6 +43,23 @@ export function RadioSendForm({ uid }: { uid: string }) {
   const [progress, setProgress] = useState(0);
   const [errors, setErrors] = useState<{ song?: string; file?: string; rights?: string }>({});
   const [serverError, setServerError] = useState<string | null>(null);
+  const [lyrics, setLyrics] = useState("");
+  const mySongs = useMySongs();
+  const picked = (mySongs.data ?? []).find((s) => s.id === songId) ?? null;
+  const clipId = picked ? sunoClipId(picked) : null;
+
+  // When a song is picked, start from lyrics already saved on ONUS; the Suno page fills the rest.
+  const pickSong = async (id: string) => {
+    setSongId(id);
+    setLyrics("");
+    if (!id) return;
+    try {
+      const saved = await getSongLyrics(id);
+      if (saved?.lyrics) setLyrics(saved.lyrics);
+    } catch {
+      /* fall back to the Suno page */
+    }
+  };
 
   const pick = async (f: File | null) => {
     setFile(f);
@@ -72,9 +92,12 @@ export function RadioSendForm({ uid }: { uid: string }) {
     setBusy(true);
     setProgress(0);
     try {
+      // Radio songs always share their lyrics (the hosts may riff on them).
+      await saveSongLyrics(songId, lyrics, true);
       await uploadRadioTrack({ songId, file: file!, durationMs: seconds ? seconds * 1000 : null, onProgress: setProgress });
       toast.success("Sent. Your song is on the station now, and it will come round in the shuffle.");
       setSongId("");
+      setLyrics("");
       setFile(null);
       setSeconds(null);
       setRights(false);
@@ -89,7 +112,15 @@ export function RadioSendForm({ uid }: { uid: string }) {
 
   return (
     <form ref={formRef} onSubmit={submit} noValidate className="flex flex-col gap-5">
-      <SongPicker value={songId} onChange={(v) => setSongId(v)} label="Which of your ONUS songs is it?" required error={errors.song} />
+      <SongPicker value={songId} onChange={(v) => void pickSong(v)} label="Which of your ONUS songs is it?" required error={errors.song} />
+      {songId ? (
+        <div>
+          <LyricsField key={songId} clipId={clipId} value={lyrics} onChange={setLyrics} />
+          <p className="mt-2 text-sm text-fg-muted">
+            Songs on the radio always share their lyrics. The radio hosts may riff on them between songs, and they never read more than a few words on air.
+          </p>
+        </div>
+      ) : null}
       <div>
         <label htmlFor={fileId} className="field-label">
           The song's audio file

@@ -28,6 +28,7 @@ import { useToast } from "../components/Toast";
 import { Button, ButtonLink, cx } from "../components/ui";
 import { Breadcrumbs } from "../components/Breadcrumbs";
 import { FamilySection } from "../components/FamilyTree";
+import { SongLyrics } from "../components/SongLyrics";
 import { SongRecipes } from "../components/Recipes";
 import { HappyAccidents } from "../components/ideasC/HappyAccidents";
 import { SongMadeWith } from "../components/ChipIn";
@@ -194,6 +195,7 @@ export default function SongDetail() {
             </section>
           )}
 
+          <SongLyrics song={song} isOwner={isOwner} />
           <SongMadeWith sunoSongId={song.suno_song_id} />
           <FamilySection song={song} />
           <HappyAccidents songId={song.id} ownerId={song.owner_id} />

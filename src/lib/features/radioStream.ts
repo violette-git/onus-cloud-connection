@@ -18,9 +18,14 @@ export const STREAM_NOW_URL = `${STREAM_BASE}/now`;
 export const STREAM_POLL_MS = 10_000;
 
 export interface StreamNow {
+  /** The ONUS song on air; null during a host break (kind "voice") or anything that is not a song id. */
   song_id: string | null;
   title: string | null;
   handle: string | null;
+  /** "song" or "voice" (an AI host break). Missing in older answers: treated as a song. */
+  kind: "song" | "voice";
+  /** Free-text credit line, for host breaks like "Hosts, voiced by elevenlabs.io". */
+  artist: string | null;
   starts_ms: number | null;
   ends_ms: number | null;
   lead_ms: number | null;
@@ -46,15 +51,20 @@ export const streamKeys = {
 };
 
 const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
-const str = (v: unknown): string | null => (typeof v === "string" && v.length > 0 ? v : null);
+const str = (v: unknown): string | null => (typeof v === "string" && v.trim().length > 0 ? v.trim().slice(0, 200) : null);
+const SONG_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Reads /now. Anything that is not a clear JSON answer counts as "not fresh". */
 export function parseStreamNow(body: unknown): StreamNow {
   const b = (body && typeof body === "object" ? body : {}) as Record<string, unknown>;
+  const kind = b.kind === "voice" ? "voice" : "song";
+  const id = str(b.song_id);
   return {
-    song_id: str(b.song_id),
+    song_id: kind === "song" && id && SONG_UUID.test(id) ? id : null,
     title: str(b.title),
-    handle: str(b.handle),
+    handle: kind === "song" ? str(b.handle) : null,
+    kind,
+    artist: str(b.artist),
     starts_ms: num(b.starts_ms),
     ends_ms: num(b.ends_ms),
     lead_ms: num(b.lead_ms),

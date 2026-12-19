@@ -5,6 +5,7 @@
  *   POST /radio/upload          a creator sends one of their ONUS songs as an audio file
  *   GET  /radio/audio/<key>     stream a track from R2, with HTTP Range support (HEAD too)
  *   POST /radio/remove          the uploader takes their song off the station and the file is deleted
+ *   GET  /radio/lyrics?suno=id  the lyrics on a public Suno song page, to fill the lyrics box (see lyrics.ts)
  *
  * Storage is the R2 binding RADIO (bucket onus-radio). Without it every route answers 503 with a
  * plain message and the page shows the station as off the air; the rest of the site is untouched.
@@ -13,6 +14,7 @@
  *
  * No paid API is called here. The host's lines are picked by the database (radio_extend).
  */
+import { handleLyrics } from "./lyrics";
 import { RADIO_MAX_BYTES, RADIO_MAX_MS, RADIO_MIN_BYTES, RADIO_MIN_MS, settleDuration, sniffAudio } from "./audio";
 
 export interface R2ObjectLike {
@@ -74,13 +76,15 @@ function edgeCache(): EdgeCache | null {
 
 /** True for paths this module answers; other /radio/* paths (like the /radio page) are the app's. */
 export function isRadioApi(pathname: string): boolean {
-  return pathname === "/radio/status" || pathname === "/radio/upload" || pathname === "/radio/remove" || pathname.startsWith("/radio/audio/");
+  return pathname === "/radio/status" || pathname === "/radio/upload" || pathname === "/radio/remove" || pathname === "/radio/lyrics" || pathname.startsWith("/radio/audio/");
 }
 
 export async function handleRadio(request: Request, env: RadioEnv, ctx: Ctx, cfg: RadioConfig): Promise<Response> {
   const url = new URL(request.url);
   const path = url.pathname;
   const method = request.method;
+  // Lyrics need no storage, so they work while the station is off the air.
+  if (path === "/radio/lyrics") return handleLyrics(request, ctx);
   if (path === "/radio/status") {
     if (method !== "GET" && method !== "HEAD") return fail(405, "Use GET.");
     if (!env.RADIO) return json(503, { on: false, uploads: false, error: OFF_AIR });
