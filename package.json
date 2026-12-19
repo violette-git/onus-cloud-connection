@@ -22,6 +22,7 @@
     "test:lyrics": "node scripts/lyrics-test.mjs",
     "test:contrast": "node scripts/contrast-test.mjs",
     "test:cover": "node scripts/cover-test.mjs",
+    "test:stream-sync": "node --experimental-strip-types --no-warnings scripts/stream-sync-test.mjs",
     "test:safe-next": "node --experimental-strip-types --no-warnings scripts/safe-next-test.mjs",
     "test:profile-db": "bash scripts/profile-extras-db-test.sh"
   },

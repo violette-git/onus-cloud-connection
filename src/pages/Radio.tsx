@@ -44,7 +44,7 @@ import {
   type RadioItem,
 } from "../lib/features/radio";
 import { isFeatureMissing } from "../lib/features/weatherTakes";
-import { STREAM_POLL_MS, fetchStreamNow, streamAllowed, streamKeys } from "../lib/features/radioStream";
+import { STREAM_POLL_MS, fetchStreamNow, streamAllowed, streamKeys, streamShowing } from "../lib/features/radioStream";
 import { StreamPlayer } from "../components/StreamPlayer";
 
 /** After the stream fails, stay on the shared clock this long before trying the stream again (ms). */
@@ -94,12 +94,22 @@ export default function RadioPage() {
   const [streamFailedAt, setStreamFailedAt] = useState<number | null>(null);
   const streamCoolingDown = streamFailedAt !== null && Date.now() - streamFailedAt < STREAM_RETRY_MS;
   const useStream = streamAllowed(streamNow.data, streamNow.isError) && !streamCoolingDown;
+  // Program time of what the stream player is playing, so the title follows the audio, not /now.
+  const [streamPdt, setStreamPdt] = useState<number | null>(null);
+  const showing = streamNow.data ? streamShowing(streamNow.data, streamPdt) : null;
 
   /* ---------------- player state ---------------- */
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const loadedFor = useRef<number | null>(null);
   const spokenFor = useRef<number | null>(null);
   const [tunedIn, setTunedIn] = useState(false);
+  // Lock screen and car display show the same title as the page while the stream plays.
+  const msTitle = useStream && tunedIn && showing ? (showing.title ?? (showing.kind === "voice" ? "On the mic" : showing.kind === "live" ? "Live on air" : "The ONUS stream")) : null;
+  const msArtist = showing ? (showing.handle ? `@${showing.handle}` : (showing.artist ?? "ONUS Radio")) : "ONUS Radio";
+  useEffect(() => {
+    if (!msTitle || typeof navigator === "undefined" || !("mediaSession" in navigator) || typeof MediaMetadata === "undefined") return;
+    navigator.mediaSession.metadata = new MediaMetadata({ title: msTitle, artist: msArtist, album: "ONUS Radio" });
+  }, [msTitle, msArtist]);
   const [blocked, setBlocked] = useState(false);
   const [failedId, setFailedId] = useState<number | null>(null);
   const [volume, setVolume] = useState(80);
@@ -323,33 +333,32 @@ export default function RadioPage() {
         playing={useStream && tunedIn}
         volume={volume}
         onFail={() => setStreamFailedAt(Date.now())}
+        onProgramTime={setStreamPdt}
         onBlocked={() => {
           setTunedIn(false);
           setBlocked(true);
         }}
       />
-      {useStream && streamNow.data ? (
+      {useStream && showing ? (
         <section aria-labelledby="now-h" className="mt-10">
           <p className="label flex items-center gap-2 text-flare-text">
-            <RadioIcon className="h-4 w-4" aria-hidden /> Now playing on the live stream
+            <RadioIcon className="h-4 w-4" aria-hidden /> {showing.kind === "live" ? "Live on the mic" : "Now playing on the live stream"}
           </p>
           <h2 id="now-h" className="mt-2 text-3xl font-extrabold leading-[0.95] normal-case [overflow-wrap:anywhere] sm:text-5xl">
-            {streamNow.data.song_id ? (
-              <Link to={`/songs/${streamNow.data.song_id}`} className="hover:text-accent-text hover:underline">
-                {streamNow.data.title ?? "Untitled"}
+            {showing.song_id ? (
+              <Link to={`/songs/${showing.song_id}`} className="hover:text-accent-text hover:underline">
+                {showing.title ?? "Untitled"}
               </Link>
             ) : (
-              (streamNow.data.title ?? (streamNow.data.kind === "voice" ? "On the mic" : "The ONUS stream"))
+              (showing.title ?? (showing.kind === "voice" ? "On the mic" : showing.kind === "live" ? "Live on air" : "The ONUS stream"))
             )}
           </h2>
-          {!streamNow.data.handle && streamNow.data.artist && (
-            <p className="mt-2 font-mono text-sm text-fg-muted">{streamNow.data.artist}</p>
-          )}
-          {streamNow.data.handle && (
+          {!showing.handle && showing.artist && <p className="mt-2 font-mono text-sm text-fg-muted">{showing.artist}</p>}
+          {showing.handle && (
             <p className="mt-2 font-mono text-sm text-fg-muted">
               by{" "}
-              <Link to={`/u/${streamNow.data.handle}`} className="link text-fg-soft">
-                @{streamNow.data.handle}
+              <Link to={`/u/${showing.handle}`} className="link text-fg-soft">
+                @{showing.handle}
               </Link>
             </p>
           )}
