@@ -1,0 +1,31 @@
+# Deploys onus-v2 to Cloudflare Pages project "onus" (production, onus.social).
+# Needs the repo secret CLOUDFLARE_API_TOKEN (Account: Cloudflare Pages Edit, Workers Scripts Edit).
+name: Deploy ONUS to Cloudflare Pages
+on:
+  push:
+    branches: [onus-v2]
+  workflow_dispatch:
+concurrency:
+  group: deploy-onus
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      CLOUDFLARE_ACCOUNT_ID: 46dc8e0b61a6e20a01f9752662fa9b1f
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build:pages
+      - name: Deploy
+        if: ${{ env.HAS_TOKEN == 'true' }}
+        env:
+          HAS_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npx --yes wrangler@4 pages deploy dist --project-name onus --branch main --commit-hash "${GITHUB_SHA::7}" --commit-message "onus-v2 ${GITHUB_SHA::7}"
