@@ -25,6 +25,7 @@
     "test:cover": "node scripts/cover-test.mjs",
     "test:stream-sync": "node --experimental-strip-types --no-warnings scripts/stream-sync-test.mjs",
     "test:safe-next": "node --experimental-strip-types --no-warnings scripts/safe-next-test.mjs",
+    "test:conversation": "node --experimental-strip-types --no-warnings scripts/conversation-test.mjs",
     "test:profile-db": "bash scripts/profile-extras-db-test.sh",
     "test:song-files-db": "bash scripts/song-files-db-test.sh"
   },

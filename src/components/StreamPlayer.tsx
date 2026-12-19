@@ -1,7 +1,7 @@
 /**
  * Plays the ONUS server stream (HLS). Safari and iOS play HLS natively; other browsers use hls.js,
  * loaded only when needed. While `playing` is false nothing is fetched. Any fatal error calls
- * onFail, and the Radio page falls back to the shared clock.
+ * onFail, and the radio player (src/components/radio-player) falls back to the shared clock.
  *
  * Kept close to the live edge (about two 2 s segments behind), with a gentle speed-up when it lags
  * and a jump forward when it falls far behind, after a stall, or when the tab comes back.
@@ -202,5 +202,6 @@ export function StreamPlayer({
     };
   }, [playing]);
 
-  return <audio ref={audioRef} preload="none" className="hidden" />;
+  // data-onus-radio: the site-wide radio player knows this element is its own (it pauses for other players, not this one).
+  return <audio ref={audioRef} preload="none" data-onus-radio="" className="hidden" />;
 }

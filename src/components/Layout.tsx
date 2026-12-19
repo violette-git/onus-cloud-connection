@@ -10,6 +10,8 @@ import { LogoLockup } from "./Logo";
 import { OnAirStrip } from "./OnAir";
 import { ButtonLink, cx } from "./ui";
 import { PageLoading } from "./States";
+import { RadioPlayerProvider } from "./radio-player/RadioPlayerProvider";
+import { MiniPlayer } from "./radio-player/MiniPlayer";
 
 interface NavItem {
   to: string;
@@ -477,18 +479,22 @@ export function Layout() {
     find();
     return () => cancelAnimationFrame(frame);
   }, [location.pathname, location.hash]);
+  // The radio player sits above the routes, so Late Night Radio keeps playing from page to page.
   return (
-    <div className="flex min-h-screen flex-col">
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-sm focus:bg-accent focus:px-3 focus:py-2 focus:font-semibold focus:text-accent-fg">
-        Skip to content
-      </a>
-      <Navbar />
-      <main id="main" className="flex-1">
-        <Suspense fallback={<PageLoading />}>
-          <Outlet />
-        </Suspense>
-      </main>
-      <Footer />
-    </div>
+    <RadioPlayerProvider>
+      <div className="flex min-h-screen flex-col">
+        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-sm focus:bg-accent focus:px-3 focus:py-2 focus:font-semibold focus:text-accent-fg">
+          Skip to content
+        </a>
+        <Navbar />
+        <main id="main" className="flex-1">
+          <Suspense fallback={<PageLoading />}>
+            <Outlet />
+          </Suspense>
+        </main>
+        <Footer />
+        <MiniPlayer />
+      </div>
+    </RadioPlayerProvider>
   );
 }

@@ -11,7 +11,7 @@ import { useLikedSet, usePostStats } from "../hooks/useSocial";
 import { useTrendingSongs, useWhoToFollow } from "../hooks/useDiscovery";
 import { PersonRow } from "../components/People";
 import { PostCard, PostComposer } from "../components/Posts";
-import { SongMiniLink } from "../components/Songs";
+import { TrendingMiniList, TrendingStrip } from "../components/Trending";
 import { EmptyState, ErrorState } from "../components/States";
 import { Button, ButtonLink } from "../components/ui";
 
@@ -103,29 +103,34 @@ function WhoToFollow() {
   );
 }
 
-function TrendingRail() {
+function TrendingRail({ className }: { className?: string }) {
   const q = useTrendingSongs(5);
   return (
-    <RailCard
-      title={q.data?.fallback ? "New songs" : "Trending songs"}
-      icon={<Flame className="h-4 w-4" aria-hidden />}
-      link={{ to: "/explore", label: "Explore songs" }}
-    >
-      {q.isLoading ? (
-        <RailSkeleton />
-      ) : q.isError ? (
-        <RailNote>Songs are not available right now.</RailNote>
-      ) : (q.data?.items ?? []).length === 0 ? (
-        <RailNote>No songs on ONUS yet. Add the first one.</RailNote>
-      ) : (
-        <div className="flex flex-col">
-          {q.data!.items.map((t, i) => (
-            <SongMiniLink key={t.song.id} song={t.song} rank={q.data!.fallback ? undefined : i + 1} />
-          ))}
-        </div>
-      )}
-    </RailCard>
+    <div className={className}>
+      <RailCard
+        title={q.data?.fallback ? "New songs" : "Trending now"}
+        icon={<Flame className="h-4 w-4" aria-hidden />}
+        link={{ to: "/explore", label: q.data?.fallback ? "Explore songs" : "See all trending" }}
+      >
+        {q.isLoading ? (
+          <RailSkeleton />
+        ) : q.isError ? (
+          <RailNote>Songs are not available right now.</RailNote>
+        ) : (q.data?.items ?? []).length === 0 ? (
+          <RailNote>No songs on ONUS yet. Add the first one.</RailNote>
+        ) : (
+          <TrendingMiniList items={q.data!.items} ranked={!q.data!.fallback} />
+        )}
+      </RailCard>
+    </div>
   );
+}
+
+/** Phones: the side rail sits below an endless feed, so the top 5 show as a strip up top instead. */
+function TrendingNowStrip({ className }: { className?: string }) {
+  const q = useTrendingSongs(5);
+  if (!q.data?.items.length) return null;
+  return <TrendingStrip items={q.data.items} ranked={!q.data.fallback} className={className} />;
 }
 
 function OpenRequestsRail() {
@@ -234,6 +239,7 @@ export default function Home() {
               <Plus className="h-4 w-4" aria-hidden /> Add a song
             </ButtonLink>
           </div>
+          <TrendingNowStrip className="mt-6 lg:hidden" />
           <div className="mt-6">
             <PostComposer />
           </div>
@@ -243,7 +249,7 @@ export default function Home() {
         </div>
         <aside className="min-w-0 space-y-4 lg:sticky lg:top-24 lg:self-start" aria-label="Suggestions">
           <WhoToFollow />
-          <TrendingRail />
+          <TrendingRail className="hidden lg:block" />
           <OpenRequestsRail />
         </aside>
       </div>
