@@ -7,7 +7,7 @@
 import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertCircle, AudioLines, Smartphone, Trash2, Upload } from "lucide-react";
-import { checkRadioFile, clockText, fetchRadioStatus, measureDuration, radioKeys, removeRadioTrack } from "../lib/features/radio";
+import { checkRadioFile, clockText, fetchRadioStatus, isWavFile, measureDuration, radioKeys, removeRadioTrack } from "../lib/features/radio";
 import { SONG_FILE_DAILY, fetchSongFile, songFileKeys, updateSongFile, uploadSongFile, type SongFile } from "../lib/features/songFile";
 import { canReuse, makeCarCopy } from "../lib/carCopy";
 import { friendlyError } from "../lib/errors";
@@ -151,6 +151,10 @@ export function useSongFileSender() {
     setPhase({ kind: "reading" });
     try {
       const car = await makeCarCopy(file, seconds, (stage, fraction) => setPhase(stage === "reading" ? { kind: "reading" } : { kind: "copying", fraction }));
+      // a WAV is too big to stream to phones and cars, so it only goes with its smaller copy
+      if (car.kind !== "copy" && isWavFile(file)) {
+        throw new Error("This device could not make the smaller copy that a wav file needs. Try another browser, or choose the mp3 download.");
+      }
       setPhase({ kind: "sending", fraction: 0 });
       await uploadSongFile({
         songId,
@@ -207,7 +211,7 @@ export function FileField({
       <input
         id={id}
         type="file"
-        accept=".mp3,.m4a,audio/mpeg,audio/mp4,audio/x-m4a"
+        accept=".mp3,.m4a,.wav,audio/mpeg,audio/mp4,audio/x-m4a,audio/wav,audio/x-wav,audio/wave"
         onChange={(e) => void sender.pick(e.target.files?.[0] ?? null)}
         aria-describedby={`${id}-hint${fileError ? ` ${id}-error` : ""}`}
         aria-invalid={fileError ? true : undefined}
@@ -216,7 +220,7 @@ export function FileField({
         className="input h-auto py-2.5 file:mr-3 file:rounded-sm file:border-0 file:bg-paper file:px-3 file:py-1.5 file:font-mono file:text-xs file:font-semibold file:uppercase file:text-accent-fg"
       />
       <p id={`${id}-hint`} className="field-hint">
-        An mp3 or m4a, up to 20 MB, 30 seconds to 10 minutes long. On Suno, open your song's menu, choose Download, then MP3 Audio.
+        An mp3 or m4a up to 20 MB, or a wav up to 64 MB, 30 seconds to 10 minutes long. On Suno, open your song's menu, choose Download, then MP3 Audio or WAV Audio.
         {measuring ? " Checking the length..." : file && seconds ? ` This file plays for ${clockText(seconds)}.` : ""}
         {file && seconds && !fileError ? (small ? " It is already small enough for phones and cars." : " ONUS will make a smaller copy for phones and cars on this device.") : ""}
       </p>

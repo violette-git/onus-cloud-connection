@@ -93,6 +93,20 @@ function m4a({ ms, handler = "soun", brand = "M4A ", pad = 20000 }) {
   return concat([ftyp, moov, box("mdat", new Uint8Array(pad))]);
 }
 
+/** A RIFF/WAVE file: fmt chunk (PCM unless `format` says otherwise), an optional LIST chunk, then `ms` of silent data. */
+function wav({ ms, rate = 8000, channels = 1, bits = 8, format = 1, list = true, dataSize }) {
+  const le16 = (n) => [n & 255, (n >>> 8) & 255];
+  const le32 = (n) => [n & 255, (n >>> 8) & 255, (n >>> 16) & 255, (n >>> 24) & 255];
+  const align = (channels * bits) / 8;
+  const byteRate = rate * align;
+  const n = Math.round((ms * byteRate) / 1000);
+  const fmt = bytes(str("fmt "), le32(16), le16(format), le16(channels), le32(rate), le32(byteRate), le16(align), le16(bits));
+  const info = list ? bytes(str("LIST"), le32(5), str("INFOx"), [0]) : new Uint8Array(0); // odd size: one pad byte
+  const data = concat([bytes(str("data"), le32(dataSize ?? n)), new Uint8Array(n)]);
+  const body = concat([bytes(str("WAVE")), fmt, info, data]);
+  return concat([bytes(str("RIFF"), le32(body.length)), body]);
+}
+
 const audio = await bundle("src/radio/audio.ts", "audio");
 const routes = await bundle("src/radio/routes.ts", "routes");
 const workerMod = await bundle("src/og/worker.ts", "worker", { __SUPABASE_URL__: JSON.stringify(SUPA), __SUPABASE_KEY__: JSON.stringify(KEY) });
@@ -123,6 +137,25 @@ await test("sniff: m4a reads its length from mvhd; video and unknown brands are 
   assert.equal(audio.sniffAudio(m4a({ ms: 95000, handler: "vide" })), null);
   assert.equal(audio.sniffAudio(m4a({ ms: 95000, brand: "qt  " })), null);
   assert.equal(audio.settleDuration(info, 1), 95000, "the file's own length beats the browser's");
+});
+await test("sniff: wav (PCM, float, extensible) reads its length from the data chunk; other wavs are refused", () => {
+  const info = audio.sniffAudio(wav({ ms: 61000 }));
+  assert.equal(info.type, "audio/wav");
+  assert.equal(info.ext, "wav");
+  assert.equal(info.exact, true);
+  assert.equal(info.durationMs, 61000);
+  assert.equal(audio.sniffAudio(wav({ ms: 2000, rate: 48000, channels: 2, bits: 16, list: false })).durationMs, 2000);
+  assert.equal(audio.sniffAudio(wav({ ms: 2000, rate: 44100, channels: 2, bits: 32, format: 3 })).durationMs, 2000);
+  assert.equal(audio.sniffAudio(wav({ ms: 2000, format: 0xfffe })).type, "audio/wav");
+  // a streamed wav with no data size counts the bytes that are there
+  assert.equal(audio.sniffAudio(wav({ ms: 5000, dataSize: 0xffffffff })).durationMs, 5000);
+  assert.equal(audio.sniffAudio(wav({ ms: 5000, format: 2 })), null, "ADPCM is not taken");
+  assert.equal(audio.sniffAudio(wav({ ms: 5000, bits: 12 })), null);
+  const broken = wav({ ms: 5000 });
+  broken.set(str("WAVX"), 8);
+  assert.equal(audio.sniffAudio(broken), null);
+  assert.equal(audio.maxBytesFor("audio/wav"), 64 * 1024 * 1024);
+  assert.equal(audio.maxBytesFor("audio/mpeg"), 20 * 1024 * 1024);
 });
 await test("sniff: other files are refused whatever they are called", () => {
   const png = new Uint8Array(20000);
@@ -442,6 +475,59 @@ await test("song file: bad car copies and bad flags are refused and store nothin
   const res = await h.sendFile(orig, null);
   assert.equal(res.status, 429);
   assert.match((await res.json()).error, /20 song files a day/);
+});
+await test("song file: a wav goes with its car copy; stored as .wav, played as audio/wav", async () => {
+  const h = harness();
+  const orig = wav({ ms: 125000 });
+  const car = mp3({ frames: Math.round((125000 * 44100) / 1152 / 1000), xing: false, id3: false });
+  const res = await h.sendFile(orig, car, { radio: "1" });
+  assert.equal(res.status, 201, await res.clone().text());
+  assert.equal((await res.json()).duration_ms, 125000);
+  const a = h.files[0];
+  assert.match(a.p_key, /^radio\/[0-9a-f]{32}\.wav$/);
+  assert.equal(a.p_content_type, "audio/wav");
+  assert.match(a.p_car_key, /^radio\/[0-9a-f]{32}\.mp3$/);
+  assert.equal(h.bucket.objects.get(a.p_key).contentType, "audio/wav");
+  const play = await h.run(`/radio/audio/${a.p_key.slice(6)}`, { headers: { range: "bytes=0-11" } });
+  assert.equal(play.status, 206);
+  assert.equal(play.headers.get("content-type"), "audio/wav");
+});
+await test("song file: a wav without its car copy, and files over their size limit, are refused", async () => {
+  let h = harness();
+  let res = await h.sendFile(wav({ ms: 125000 }), null);
+  assert.equal(res.status, 422);
+  assert.match((await res.json()).error, /wav file needs the smaller copy/i);
+  assert.equal(h.bucket.objects.size, 0);
+  // an mp3 over 20 MB is refused even though a wav may be bigger
+  h = harness();
+  res = await h.sendFile(mp3({ frames: 50300, xing: true }), null);
+  assert.equal(res.status, 413);
+  assert.match((await res.json()).error, /mp3 or m4a up to 20 MB, or a wav up to 64 MB/);
+  assert.equal(h.bucket.objects.size, 0);
+  // a split past 64 MB is refused before anything is read
+  h = harness();
+  res = await h.sendFile(wav({ ms: 40000 }), null, { split: String(64 * 1024 * 1024 + 1) });
+  assert.equal(res.status, 413);
+});
+await test("song file: a declared length is read into one buffer, and a body longer than it is refused", async () => {
+  const orig = wav({ ms: 125000 });
+  const car = mp3({ frames: Math.round((125000 * 44100) / 1152 / 1000), xing: false, id3: false });
+  const body = concat([orig, car]);
+  const q = `/radio/song-file?song=${MY_SONG}&duration_ms=0&rights=1&explicit=0&radio=0&split=${orig.length}`;
+  let h = harness();
+  let res = await h.run(q, { method: "POST", headers: { authorization: `Bearer ${TOKEN}`, "content-length": String(body.length) }, body });
+  assert.equal(res.status, 201, await res.clone().text());
+  h = harness();
+  res = await h.run(q, { method: "POST", headers: { authorization: `Bearer ${TOKEN}`, "content-length": String(body.length - 100) }, body, duplex: "half" });
+  assert.notEqual(res.status, 201, "more bytes than declared must not be stored");
+  assert.equal(h.bucket.objects.size, 0);
+});
+await test("radio upload (older route): a wav is pointed to the song page", async () => {
+  const h = harness();
+  const res = await h.send(wav({ ms: 61000 }), { ms: 61000, type: "audio/wav" });
+  assert.equal(res.status, 415);
+  assert.match((await res.json()).error, /To add a WAV/);
+  assert.equal(h.bucket.objects.size, 0);
 });
 await test("song file: when the database refuses, both stored files are deleted", async () => {
   const h = harness({ addFails: "This song already has a file. Remove it first to add a new one" });
