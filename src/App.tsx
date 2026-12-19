@@ -59,6 +59,7 @@ const SealEdit = lazy(() => import("./pages/SealEdit"));
 const SealedPage = lazy(() => import("./pages/Sealed"));
 /* Late Night Radio */
 const RadioPage = lazy(() => import("./pages/Radio"));
+const SongFilesPage = lazy(() => import("./pages/SongFiles"));
 
 /** Signed out: the landing page. Signed in: the home feed. */
 function IndexRoute() {
@@ -177,6 +178,14 @@ export function App() {
           {/* ideas-c routes: Take Lineup, Happy Accident Vault, Prompt Detective */}
           <Route path="play" element={<Play />} />
           <Route path="radio" element={<RadioPage />} />
+          <Route
+            path="me/song-files"
+            element={
+              <RequireAuth>
+                <SongFilesPage />
+              </RequireAuth>
+            }
+          />
           <Route path="lineups" element={<LineupsBoard />} />
           <Route
             path="lineups/new"

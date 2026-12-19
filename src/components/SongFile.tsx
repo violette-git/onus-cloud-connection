@@ -6,6 +6,7 @@
  */
 import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link } from "react-router-dom";
 import { AlertCircle, AudioLines, Smartphone, Trash2, Upload } from "lucide-react";
 import { checkRadioFile, clockText, fetchRadioStatus, isWavFile, measureDuration, radioKeys, removeRadioTrack } from "../lib/features/radio";
 import { SONG_FILE_DAILY, fetchSongFile, songFileKeys, updateSongFile, uploadSongFile, type SongFile } from "../lib/features/songFile";
@@ -118,6 +119,43 @@ export function RightsCheck(props: { checked: boolean; onChange: (v: boolean) =>
 
 type Phase = { kind: "idle" } | { kind: "reading" } | { kind: "copying"; fraction: number } | { kind: "sending"; fraction: number };
 
+export type SendPhase = Phase;
+
+/**
+ * Makes the car copy and sends the file with it. Used by the song page, the Radio page and the
+ * "Add song files" screen. Returns a note when no copy could be made (the original was still sent).
+ * `copyLock` lets a caller run one copy at a time while uploads overlap (decoding is memory heavy).
+ */
+export async function sendSongFileNow(args: {
+  songId: string;
+  file: File;
+  seconds: number | null;
+  explicit: boolean;
+  onRadio: boolean;
+  onPhase: (p: Phase) => void;
+  copyLock?: <T>(work: () => Promise<T>) => Promise<T>;
+}): Promise<{ note: string | null }> {
+  const { songId, file, seconds, explicit, onRadio, onPhase } = args;
+  onPhase({ kind: "reading" });
+  const copy = () => makeCarCopy(file, seconds, (stage, fraction) => onPhase(stage === "reading" ? { kind: "reading" } : { kind: "copying", fraction }));
+  const car = args.copyLock ? await args.copyLock(copy) : await copy();
+  // a WAV is too big to stream to phones and cars, so it only goes with its smaller copy
+  if (car.kind !== "copy" && isWavFile(file)) {
+    throw new Error("This device could not make the smaller copy that a wav file needs. Try another browser, or choose the mp3 download.");
+  }
+  onPhase({ kind: "sending", fraction: 0 });
+  await uploadSongFile({
+    songId,
+    file,
+    car: car.kind === "copy" ? car.blob : null,
+    durationMs: seconds ? seconds * 1000 : null,
+    explicit,
+    onRadio,
+    onProgress: (fraction) => onPhase({ kind: "sending", fraction }),
+  });
+  return { note: car.kind === "failed" ? "This device could not make the smaller copy, so phones and cars will play the full file." : null };
+}
+
 /** Picks a file, measures it, makes the car copy and sends both. Shared by the song page and the Radio page. */
 export function useSongFileSender() {
   const [file, setFile] = useState<File | null>(null);
@@ -148,24 +186,8 @@ export function useSongFileSender() {
   /** Returns a note for the person when no copy could be made (the original was still sent). */
   const send = async (songId: string, explicit: boolean, onRadio: boolean): Promise<{ note: string | null }> => {
     if (!file) throw new Error("Choose the audio file first.");
-    setPhase({ kind: "reading" });
     try {
-      const car = await makeCarCopy(file, seconds, (stage, fraction) => setPhase(stage === "reading" ? { kind: "reading" } : { kind: "copying", fraction }));
-      // a WAV is too big to stream to phones and cars, so it only goes with its smaller copy
-      if (car.kind !== "copy" && isWavFile(file)) {
-        throw new Error("This device could not make the smaller copy that a wav file needs. Try another browser, or choose the mp3 download.");
-      }
-      setPhase({ kind: "sending", fraction: 0 });
-      await uploadSongFile({
-        songId,
-        file,
-        car: car.kind === "copy" ? car.blob : null,
-        durationMs: seconds ? seconds * 1000 : null,
-        explicit,
-        onRadio,
-        onProgress: (fraction) => setPhase({ kind: "sending", fraction }),
-      });
-      return { note: car.kind === "failed" ? "This device could not make the smaller copy, so phones and cars will play the full file." : null };
+      return await sendSongFileNow({ songId, file, seconds, explicit, onRadio, onPhase: setPhase });
     } finally {
       setPhase({ kind: "idle" });
     }
@@ -336,6 +358,12 @@ function AddFileForm({ songId }: { songId: string }) {
         </Button>
         <p className="text-sm text-fg-muted">Up to {SONG_FILE_DAILY} files a day.</p>
       </div>
+      <p className="text-sm text-fg-muted">
+        Adding files to many songs?{" "}
+        <Link to="/me/song-files" className="link font-semibold">
+          Add them all at once
+        </Link>
+      </p>
     </form>
   );
 }

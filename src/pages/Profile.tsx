@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ExternalLink, FileText, Link2, ListMusic, Mail, MapPin, MessageSquare, Music2, Pencil, Pin, Plus, Trash2, UserX, Users, Video as VideoIcon } from "lucide-react";
+import { AudioLines, ExternalLink, FileText, Link2, ListMusic, Mail, MapPin, MessageSquare, Music2, Pencil, Pin, Plus, Trash2, UserX, Users, Video as VideoIcon } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { supabase } from "../lib/supabase";
 import { COLLAB_SELECT, DELIVERY_WITH_REQUEST_SELECT, POST_SELECT, REQUEST_LIST_SELECT, SONG_SELECT } from "../lib/selects";
@@ -99,6 +99,9 @@ function ProfileSongs({ profileId, isMe }: { profileId: string; isMe: boolean })
         <OwnerBar>
           <ButtonLink to="/songs/new" variant="secondary" size="sm">
             <Plus className="h-4 w-4" aria-hidden /> Add song
+          </ButtonLink>
+          <ButtonLink to="/me/song-files" variant="secondary" size="sm">
+            <AudioLines className="h-4 w-4" aria-hidden /> Add song files
           </ButtonLink>
         </OwnerBar>
       )}

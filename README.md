@@ -125,6 +125,7 @@ Migration `20261218120000_onus_song_files.sql` (additive only) turns radio track
 - Worker route `POST /radio/song-file?song=<id>&rights=1&explicit=0|1&radio=0|1&split=<bytes>[&duration_ms=<ms>]`: the body is the original file followed by the car copy (`split` is the original's length; no car copy when `split` equals the body length). `/radio/audio/<key>` serves both files.
 - The car copy is made in the browser (`src/lib/carCopy/`): a 128 kbps MP3 encoded in a Web Worker with lamejs (`@breezystack/lamejs`, LGPL-3.0). An MP3 at 160 kbps or less is used as it is.
 - `npm run test:song-files-db` runs the migration and its checks on a throwaway local Postgres 16. `scripts/mock-boot.mjs` is a demo-only boot script for a throwaway screenshot preview (bundle it and load it before the app); never deploy it to production.
+- Add song files (`/me/song-files`, linked from your Songs tab and the song file box): pick or drop many mp3 or wav files, each is matched to your song by the Suno id in its name or by title (`src/lib/fileMatch.ts`, never guessed when two songs fit), radio is off by default per file, uploads go two at a time through the same car copy and `/radio/song-file` route, and stop cleanly at 20 files a day. `npm run test:file-match` checks the matcher against real titles.
 
 ### Profile extras
 

@@ -22,7 +22,8 @@
     "test:cover": "node scripts/cover-test.mjs",
     "test:safe-next": "node --experimental-strip-types --no-warnings scripts/safe-next-test.mjs",
     "test:profile-db": "bash scripts/profile-extras-db-test.sh",
-    "test:song-files-db": "bash scripts/song-files-db-test.sh"
+    "test:song-files-db": "bash scripts/song-files-db-test.sh",
+    "test:file-match": "node --experimental-strip-types --no-warnings scripts/file-match-test.mjs"
   },
   "dependencies": {
     "@breezystack/lamejs": "^1.2.7",
