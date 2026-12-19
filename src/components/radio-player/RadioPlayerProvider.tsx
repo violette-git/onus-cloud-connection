@@ -37,6 +37,7 @@ import {
 import { STREAM_POLL_MS, fetchStreamNow, streamAllowed, streamKeys, streamShowing, type StreamNow, type StreamShowing } from "../../lib/features/radioStream";
 import { useSongCover } from "../../lib/cover";
 import { StreamPlayer } from "../StreamPlayer";
+import { useResolvedShowing } from "./resolveStreamSong";
 import { NOTHING_ON, clockNowInfo, isRadioPath, sameNow, streamFallbackTitle, streamNowInfo, type RadioNowInfo } from "./radioNow";
 
 /** After the stream fails, stay on the shared clock this long before trying the stream again (ms). */
@@ -161,7 +162,8 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
   const useStream = streamAllowed(streamNow.data, streamNow.isError) && !streamCoolingDown;
   // Program time of what the stream player is playing, so the title follows the audio, not /now.
   const [streamPdt, setStreamPdt] = useState<number | null>(null);
-  const showing = streamNow.data ? streamShowing(streamNow.data, streamPdt) : null;
+  const rawShowing = streamNow.data ? streamShowing(streamNow.data, streamPdt) : null;
+  const showing = useResolvedShowing(rawShowing, active);
 
   /* ---------------- player state ---------------- */
   const audioRef = useRef<HTMLAudioElement | null>(null);
