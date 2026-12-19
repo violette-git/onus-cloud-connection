@@ -70,6 +70,20 @@ class RadioClock(private val player: Player) {
     private var streamPollFails = 0
 
     private val io = Executors.newSingleThreadExecutor()
+
+    /** Set once the service lets go of this clock; nothing may start again after that. */
+    @Volatile private var released = false
+
+    /**
+     * Runs work off the main thread. After release() the worker thread is gone, so late callbacks
+     * (a stream poll, a load that finished after the car disconnected) are dropped, not crashed on.
+     */
+    private fun bg(work: () -> Unit) {
+        if (released || io.isShutdown) return
+        try { io.execute(work) } catch (e: java.util.concurrent.RejectedExecutionException) {
+            Log.w(TAG, "background work dropped after release")
+        }
+    }
     private val main = Handler(Looper.getMainLooper())
     @Volatile private var offsetMs = 0L
     private var slots: List<RadioSlot> = emptyList()
@@ -231,7 +245,7 @@ class RadioClock(private val player: Player) {
     /** Fetches the schedule and returns the queue with the right start song and position. */
     fun load(): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
         val out = SettableFuture.create<MediaSession.MediaItemsWithStartPosition>()
-        io.execute {
+        bg {
             if (streamAllowed()) {
                 val n = try { StreamRadio.now() } catch (e: Exception) {
                     Log.w(TAG, "stream check failed: ${e.message}"); null
@@ -241,7 +255,7 @@ class RadioClock(private val player: Player) {
                         beginStream(n)
                         out.set(MediaSession.MediaItemsWithStartPosition(listOf(StreamRadio.item(n)), 0, C.TIME_UNSET))
                     }
-                    return@execute
+                    return@bg
                 }
                 if (n != null) Log.i(TAG, "stream not fresh, using the clock")
             }
@@ -308,6 +322,7 @@ class RadioClock(private val player: Player) {
     }
 
     fun release() {
+        released = true
         stop()
         player.removeListener(listener)
         io.shutdown()
@@ -355,6 +370,7 @@ class RadioClock(private val player: Player) {
 
     /** Stream mode on the main thread: one live item, no clock, no Vesper (the stream carries its own). */
     private fun beginStream(n: StreamNow) {
+        if (released) return
         main.removeCallbacks(tick)
         main.removeCallbacks(startAtSlot)
         main.removeCallbacks(ramp)
@@ -376,7 +392,7 @@ class RadioClock(private val player: Player) {
     private val streamPoll = object : Runnable {
         override fun run() {
             if (!active || mode != Mode.STREAM) return
-            io.execute {
+            bg {
                 val n = try { StreamRadio.now() } catch (e: Exception) { null }
                 main.post {
                     if (!active || mode != Mode.STREAM) return@post
@@ -433,11 +449,11 @@ class RadioClock(private val player: Player) {
     }
 
     private fun startClockNow() {
-        io.execute {
+        bg {
             val got = try { fetch() } catch (e: Exception) {
                 Log.w(TAG, "clock start failed: ${e.message}, retry in 15 s")
                 main.post { main.removeCallbacks(clockRetry); main.postDelayed(clockRetry, 15_000) }
-                return@execute
+                return@bg
             }
             main.post {
                 if (!active || mode != Mode.CLOCK) return@post
@@ -466,7 +482,7 @@ class RadioClock(private val player: Player) {
     /** Clock mode, every 60 s: is the stream healthy again? If so, switch at the next song boundary. */
     private fun checkStreamBack() {
         if (!streamAllowed() || pendingStream) return
-        io.execute {
+        bg {
             val n = try { StreamRadio.now() } catch (e: Exception) { null }
             if (n != null && n.fresh) main.post {
                 if (active && mode == Mode.CLOCK && !pendingStream) {
@@ -478,7 +494,7 @@ class RadioClock(private val player: Player) {
     }
 
     private fun switchToStream() {
-        io.execute {
+        bg {
             val n = try { StreamRadio.now() } catch (e: Exception) { null }
             main.post {
                 if (!active || mode != Mode.CLOCK || n == null || !n.fresh) return@post
@@ -492,11 +508,11 @@ class RadioClock(private val player: Player) {
 
     private fun resync() {
         if (mode != Mode.CLOCK) return
-        io.execute {
+        bg {
             val got = try { fetch() } catch (e: Exception) {
                 Log.w(TAG, "resync fetch failed: ${e.message}")
                 main.post { if (active) scheduleRetry() }
-                return@execute
+                return@bg
             }
             main.post {
                 if (!active || mode != Mode.CLOCK) return@post
