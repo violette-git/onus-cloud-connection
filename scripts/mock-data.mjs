@@ -6,6 +6,8 @@
 
 import { ideasB } from "./mock-ideas-b.mjs";
 import { ideasGifts } from "./mock-ideas-gifts.mjs";
+import { mock_convo } from "./mock-convo.mjs";
+import { mock_trending } from "./mock-trending.mjs";
 
 export const SUPABASE = "https://lskrhgtxospgnjucjtdp.supabase.co";
 export const STORAGE_KEY = "sb-lskrhgtxospgnjucjtdp-auth-token";
@@ -158,6 +160,9 @@ const profileStats = profiles.map((p) => ({
 const IDEAS_B = ideasB({ uuid, iso, mini, byId, songs, ME, P2, P3 });
 // Sealed Song and Chip-In fixtures (scripts/mock-ideas-gifts.mjs). Song tokens only, no money.
 const GIFTS = ideasGifts({ uuid, iso, mini, byId, ME, P2, P3 });
+// Song conversations fixtures (scripts/mock-convo.mjs, scripts/mock-trending.mjs).
+const CONVO = mock_convo({ uuid, iso, mini, byId, songs, ME, P2, P3 });
+const TREND = mock_trending({ uuid, iso, mini, byId, songs, ME, P2, P3 });
 /* ---------------- ideas-c: Take Lineup, Happy Accident Vault, Prompt Detective ---------------- */
 const songUrl = (n) => `https://suno.com/song/${uuid(n)}`;
 const lineupRows = [
@@ -353,6 +358,8 @@ export const tables = {
   radio_reports: [],
   profile_featured: profileFeatured,
   ...GIFTS.tables,
+  ...CONVO.tables,
+  ...TREND.tables,
 };
 
 const rpcs = {
@@ -362,6 +369,8 @@ const rpcs = {
   ],
   ...IDEAS_B.rpcs,
   ...GIFTS.rpcs,
+  ...CONVO.rpcs,
+  ...TREND.rpcs,
   radio_now: () => radioNow(),
   profile_collaborators: (args) => COLLABORATORS[args.p_profile] ?? [],
   set_profile_features: (args) => (Array.isArray(args.p_items) ? args.p_items.length : 0),
@@ -569,6 +578,8 @@ export const MOCK_ROUTES = [
   ["help-collaborators", "/help", "Collaborators on a profile"],
   /* end profile extras routes */
   ...GIFTS.mockRoutes,
+  ...CONVO.mockRoutes,
+  ...TREND.mockRoutes,
 ];
 
 /** Routes for the real-network run (Supabase unreachable here, so error and empty states). */
@@ -618,4 +629,6 @@ export const LIVE_ROUTES = [
   /* end ideas-c routes */
   ["radio", "/radio"],
   ...GIFTS.liveRoutes,
+  ...CONVO.liveRoutes,
+  ...TREND.liveRoutes,
 ];
