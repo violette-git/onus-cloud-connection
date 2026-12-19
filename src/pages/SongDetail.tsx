@@ -32,6 +32,7 @@ import { SongLyrics } from "../components/SongLyrics";
 import { SongRecipes } from "../components/Recipes";
 import { HappyAccidents } from "../components/ideasC/HappyAccidents";
 import { SongMadeWith } from "../components/ChipIn";
+import { ExplicitBadge, SongFileNote, SongFilePanel, useSongFile } from "../components/SongFile";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -98,6 +99,7 @@ export default function SongDetail() {
   useTitle(song?.title);
   const stats = useSongStats(song ? [song.id] : []);
   const liked = useLikedSet("song", song ? [song.id] : []);
+  const songFile = useSongFile(song?.id);
 
   if (!valid) return <Missing />;
   if (q.isLoading) return <PageLoading />;
@@ -112,6 +114,8 @@ export default function SongDetail() {
 
   const isOwner = user?.id === song.owner_id;
   const s = stats.data?.get(song.id);
+  const file = songFile.data;
+  const explicit = Boolean(file && file.status === "active" && file.explicit);
 
   const remove = async () => {
     setBusy(true);
@@ -136,7 +140,10 @@ export default function SongDetail() {
           <header className="flex flex-col gap-5 sm:flex-row sm:items-end sm:gap-7">
             <SongPlate song={song} />
             <div className="min-w-0 flex-1">
-              <h1 className="normal-case break-words text-3xl font-extrabold leading-tight sm:text-4xl">{song.title}</h1>
+              <h1 className="normal-case break-words text-3xl font-extrabold leading-tight sm:text-4xl">
+                {song.title}
+                {explicit && <ExplicitBadge className="ml-3 -translate-y-1" />}
+              </h1>
               <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
                 {song.owner && (
                   <Link to={`/u/${song.owner.handle}`} className="flex items-center gap-2 rounded-full border border-ink-600 bg-ink-900 py-1 pl-1 pr-3 text-sm hover:border-ink-500">
@@ -151,6 +158,7 @@ export default function SongDetail() {
                   </span>
                 )}
               </div>
+              {!isOwner && <SongFileNote file={file} />}
               {(song.genres?.length ?? 0) > 0 && (
                 <div className="mt-4 flex flex-wrap gap-1.5">
                   {song.genres!.map((g) => (
@@ -187,6 +195,8 @@ export default function SongDetail() {
             )}
             {!isOwner && <ReportButton targetType="song" targetId={song.id} className="ml-auto" />}
           </div>
+
+          {isOwner && <SongFilePanel songId={song.id} songTitle={song.title} />}
 
           {song.description && (
             <section className="card p-5 sm:p-6">

@@ -4,7 +4,9 @@
  *   GET  /radio/status          is the transmitter on? {on, uploads} (503 when storage is not connected)
  *   POST /radio/upload          a creator sends one of their ONUS songs as an audio file
  *   GET  /radio/audio/<key>     stream a track from R2, with HTTP Range support (HEAD too)
- *   POST /radio/remove          the uploader takes their song off the station and the file is deleted
+ *   POST /radio/remove          the uploader removes their song file (and its car copy); the files are deleted
+ *   POST /radio/song-file       a creator adds the audio file to one of their ONUS songs, with an optional
+ *                               smaller car copy, in one request (see songFile below)
  *   GET  /radio/lyrics?suno=id  the lyrics on a public Suno song page, to fill the lyrics box (see lyrics.ts)
  *
  * Storage is the R2 binding RADIO (bucket onus-radio). Without it every route answers 503 with a
@@ -56,6 +58,10 @@ interface EdgeCache {
 const AUDIO_PATH = /^\/radio\/audio\/([0-9a-f]{32})\.(mp3|m4a|wav)$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const AUDIO_CACHE = "public, max-age=31536000, immutable";
+/** The smaller copy for phones and cars (about 128 kbps MP3): 10 minutes at 160 kbps is 12 MB. */
+export const CAR_MAX_BYTES = 12 * 1024 * 1024;
+/** How far the car copy's length may be from the original's (ms), beyond 3 percent. */
+const CAR_LENGTH_SLACK_MS = 3000;
 /** How long the worker remembers that a track may be played (hidden ones stop within this time). */
 const STATUS_TTL = 60;
 
@@ -76,7 +82,14 @@ function edgeCache(): EdgeCache | null {
 
 /** True for paths this module answers; other /radio/* paths (like the /radio page) are the app's. */
 export function isRadioApi(pathname: string): boolean {
-  return pathname === "/radio/status" || pathname === "/radio/upload" || pathname === "/radio/remove" || pathname === "/radio/lyrics" || pathname.startsWith("/radio/audio/");
+  return (
+    pathname === "/radio/status" ||
+    pathname === "/radio/upload" ||
+    pathname === "/radio/song-file" ||
+    pathname === "/radio/remove" ||
+    pathname === "/radio/lyrics" ||
+    pathname.startsWith("/radio/audio/")
+  );
 }
 
 export async function handleRadio(request: Request, env: RadioEnv, ctx: Ctx, cfg: RadioConfig): Promise<Response> {
@@ -102,6 +115,12 @@ export async function handleRadio(request: Request, env: RadioEnv, ctx: Ctx, cfg
     if (!env.RADIO) return fail(503, OFF_AIR);
     if (!env.RADIO_UPLOAD_SECRET || env.RADIO_UPLOAD_SECRET.length < 32) return fail(503, "Radio uploads are not switched on yet.");
     return upload(request, env.RADIO, env.RADIO_UPLOAD_SECRET, cfg);
+  }
+  if (path === "/radio/song-file") {
+    if (method !== "POST") return fail(405, "Use POST.");
+    if (!env.RADIO) return fail(503, OFF_AIR);
+    if (!env.RADIO_UPLOAD_SECRET || env.RADIO_UPLOAD_SECRET.length < 32) return fail(503, "Song files are not switched on yet.");
+    return songFile(request, env.RADIO, env.RADIO_UPLOAD_SECRET, cfg);
   }
   if (path === "/radio/remove") {
     if (method !== "POST") return fail(405, "Use POST.");
@@ -134,7 +153,7 @@ export function parseRange(header: string | null): ByteRange | null | "bad" {
 
 async function playable(key: string, origin: string, ctx: Ctx, cfg: RadioConfig): Promise<boolean> {
   const cache = edgeCache();
-  const ck = `${origin}/__radio-status/v1/${encodeURIComponent(key)}`;
+  const ck = `${origin}/__radio-status/v2/${encodeURIComponent(key)}`;
   try {
     const hit = await cache?.match(ck);
     if (hit) return (await hit.text()) === "1";
@@ -143,7 +162,9 @@ async function playable(key: string, origin: string, ctx: Ctx, cfg: RadioConfig)
   }
   let ok = true;
   try {
-    const res = await fetch(`${cfg.supabaseUrl}/rest/v1/radio_tracks?r2_key=eq.${encodeURIComponent(key)}&select=status`, {
+    // the original or its car copy; active files play whether or not they are on the radio
+    const or = `(r2_key.eq."${key}",car_r2_key.eq."${key}")`;
+    const res = await fetch(`${cfg.supabaseUrl}/rest/v1/radio_tracks?or=${encodeURIComponent(or)}&select=status`, {
       headers: { apikey: cfg.supabaseKey, accept: "application/json" },
       signal: AbortSignal.timeout(2500),
     });
@@ -163,7 +184,7 @@ async function playable(key: string, origin: string, ctx: Ctx, cfg: RadioConfig)
 
 async function audio(request: Request, bucket: R2BucketLike, key: string, ext: string, ctx: Ctx, cfg: RadioConfig): Promise<Response> {
   const origin = new URL(request.url).origin;
-  if (!(await playable(key, origin, ctx, cfg))) return fail(404, "This track is not on the radio.");
+  if (!(await playable(key, origin, ctx, cfg))) return fail(404, "This song file is not available.");
   const range = parseRange(request.headers.get("range"));
   const base = (obj: R2ObjectLike): Headers =>
     new Headers({
@@ -415,16 +436,163 @@ async function remove(request: Request, bucket: R2BucketLike, cfg: RadioConfig):
   } catch {
     /* checked below */
   }
-  if (!UUID.test(track)) return fail(400, "Which song should come off the radio?");
+  if (!UUID.test(track)) return fail(400, "Which song file should be removed?");
   const who = await whoIs(request, cfg);
   if (who instanceof Response) return who;
   let res: { ok: boolean; status: number; data: unknown };
   try {
-    res = await rpc(cfg, who, "radio_remove_track", { p_track: track });
+    res = await rpc(cfg, who, "song_file_remove", { p_track: track });
+    // before the song files migration: the radio's own remove
+    if (res.status === 404) res = await rpc(cfg, who, "radio_remove_track", { p_track: track });
   } catch {
-    return fail(502, "ONUS could not reach the radio just now. Try again in a minute.");
+    return fail(502, "ONUS could not reach the song files just now. Try again in a minute.");
   }
-  if (!res.ok) return fail(res.status >= 500 ? 502 : 403, dbMessage(res.data, "Only the person who sent a song can take it off the radio."));
-  if (typeof res.data === "string" && /^radio\/[0-9a-f]{32}\.(mp3|m4a|wav)$/.test(res.data)) await bucket.delete(res.data).catch(() => undefined);
+  if (!res.ok) return fail(res.status >= 500 ? 502 : 403, dbMessage(res.data, "Only the person who added a song file can remove it."));
+  const keys = (Array.isArray(res.data) ? res.data : [res.data]).filter(
+    (k): k is string => typeof k === "string" && /^radio\/[0-9a-f]{32}\.(mp3|m4a|wav)$/.test(k),
+  );
+  await Promise.all(keys.map((k) => bucket.delete(k).catch(() => undefined)));
   return json(200, { removed: true });
+}
+
+/* ------------------------------------------------------------------ song files */
+
+/**
+ * POST /radio/song-file?song=<uuid>&rights=1&explicit=0|1&radio=0|1&split=<n>[&duration_ms=<n>]
+ * Body: the original file's bytes, then (when split is less than the body's length) the car copy's bytes.
+ * Both are checked by their own bytes; the car copy must be an MP3 about as long as the original.
+ * The ticket the database checks covers every key, size and switch, so nothing can be changed after the check.
+ */
+async function songFile(request: Request, bucket: R2BucketLike, secret: string, cfg: RadioConfig): Promise<Response> {
+  const url = new URL(request.url);
+  const q = url.searchParams;
+  const song = (q.get("song") ?? "").toLowerCase();
+  if (!UUID.test(song)) return fail(400, "Pick one of your ONUS songs first.");
+  if (q.get("rights") !== "1") return fail(400, "Confirm the song is yours to share before adding the file.");
+  const explicit = q.get("explicit");
+  const onRadio = q.get("radio");
+  if ((explicit !== "0" && explicit !== "1") || (onRadio !== "0" && onRadio !== "1")) return fail(400, "Say whether the song has explicit lyrics and whether it plays on the radio.");
+  const splitRaw = q.get("split") ?? "";
+  if (!/^\d{1,9}$/.test(splitRaw)) return fail(400, "The upload was not put together right. Reload the page and try again.");
+  const split = Number(splitRaw);
+  const claimed = q.get("duration_ms");
+  const clientMs = claimed && /^\d{1,7}$/.test(claimed) ? Number(claimed) : null;
+  const cap = RADIO_MAX_BYTES + CAR_MAX_BYTES;
+  const length = Number(request.headers.get("content-length") ?? "0");
+  if (split > RADIO_MAX_BYTES) return fail(413, "That file is over 20 MB. Choose a smaller mp3 or m4a.");
+  if (length > cap) return fail(413, "That upload is too big. Choose a file under 20 MB.");
+
+  const who = await whoIs(request, cfg);
+  if (who instanceof Response) return who;
+
+  try {
+    const res = await fetch(`${cfg.supabaseUrl}/rest/v1/songs?id=eq.${song}&select=id,owner_id`, {
+      headers: asUser(cfg, who),
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!res.ok) return fail(502, "ONUS could not check that song just now. Try again in a minute.");
+    const rows = (await res.json()) as Array<{ owner_id?: string }>;
+    if (!Array.isArray(rows) || rows.length === 0) return fail(404, "That song was not found on ONUS.");
+    if (rows[0]?.owner_id !== who.id) return fail(403, "You can only add files to your own ONUS songs.");
+  } catch {
+    return fail(502, "ONUS could not check that song just now. Try again in a minute.");
+  }
+
+  try {
+    const allowance = await rpc(cfg, who, "song_file_allowance", {});
+    if (!allowance.ok) return fail(allowance.status === 404 ? 503 : 502, allowance.status === 404 ? "Song files are not set up on ONUS yet." : "ONUS could not check your uploads just now.");
+    if (typeof allowance.data === "number" && allowance.data <= 0) return fail(429, "You can add 20 song files a day. Try again tomorrow.");
+  } catch {
+    return fail(502, "ONUS could not check your uploads just now.");
+  }
+
+  const body = await readCapped(request, cap);
+  if (!body) return fail(413, "That upload is too big. Choose a file under 20 MB.");
+  if (split > body.byteLength) return fail(400, "The upload was cut short. Check your connection and try again.");
+  const bytes = body.subarray(0, split);
+  const car = split < body.byteLength ? body.subarray(split) : null;
+  if (bytes.byteLength < RADIO_MIN_BYTES) return fail(400, "That file is too small to be a song.");
+  const info = sniffAudio(bytes);
+  if (!info) return fail(415, "That file is not an mp3 or m4a song. Download the audio from your song on Suno and choose that file.");
+  if (info.type === "audio/wav") return fail(415, "Send an mp3 or m4a here. A wav file is too large for this upload; choose the MP3 Audio download.");
+  const ms = settleDuration(info, clientMs);
+  if (ms === null) return fail(422, "ONUS could not tell how long this song is. Try the mp3 download from Suno.");
+  if (ms < RADIO_MIN_MS) return fail(422, "Song files need to be at least 30 seconds long.");
+  if (ms > RADIO_MAX_MS) return fail(422, "Song files can be up to 10 minutes long.");
+
+  if (car) {
+    if (car.byteLength > CAR_MAX_BYTES || car.byteLength < RADIO_MIN_BYTES) return fail(422, "The smaller copy for phones and cars did not come out right. Try again.");
+    const carInfo = sniffAudio(car);
+    if (!carInfo || carInfo.type !== "audio/mpeg") return fail(422, "The smaller copy for phones and cars did not come out right. Try again.");
+    const carMs = settleDuration(carInfo, ms);
+    if (carMs === null || Math.abs(carMs - ms) > Math.max(CAR_LENGTH_SLACK_MS, ms * 0.03)) {
+      return fail(422, "The smaller copy for phones and cars is not the same length as the song. Try again.");
+    }
+  }
+
+  const key = `radio/${hex(crypto.getRandomValues(new Uint8Array(16)))}.${info.ext}`;
+  const carKey = car ? `radio/${hex(crypto.getRandomValues(new Uint8Array(16)))}.mp3` : null;
+  const meta = { uploader: who.id, song };
+  await bucket.put(key, bytes, { httpMetadata: { contentType: info.type, cacheControl: AUDIO_CACHE }, customMetadata: meta });
+  if (car && carKey) {
+    try {
+      await bucket.put(carKey, car, { httpMetadata: { contentType: "audio/mpeg", cacheControl: AUDIO_CACHE }, customMetadata: { ...meta, copy: "car" } });
+    } catch {
+      await bucket.delete(key).catch(() => undefined);
+      return fail(502, "ONUS could not store the file just now. Try again in a minute.");
+    }
+  }
+  const expires = Math.floor(Date.now() / 1000) + 600;
+  const carBytes = car ? car.byteLength : null;
+  const ticket = await songFileTicket(secret, {
+    uid: who.id, song, key, type: info.type, bytes: bytes.byteLength, ms, carKey, carBytes, explicit: explicit === "1", onRadio: onRadio === "1", expires,
+  });
+  let added: { ok: boolean; status: number; data: unknown };
+  try {
+    added = await rpc(cfg, who, "song_file_add", {
+      p_song: song,
+      p_key: key,
+      p_content_type: info.type,
+      p_bytes: bytes.byteLength,
+      p_duration_ms: ms,
+      p_car_key: carKey,
+      p_car_bytes: carBytes,
+      p_explicit: explicit === "1",
+      p_on_radio: onRadio === "1",
+      p_rights: true,
+      p_expires: expires,
+      p_ticket: ticket,
+    });
+  } catch {
+    added = { ok: false, status: 502, data: null };
+  }
+  if (!added.ok) {
+    await bucket.delete(key).catch(() => undefined);
+    if (carKey) await bucket.delete(carKey).catch(() => undefined);
+    const status = added.status >= 500 ? 502 : 409;
+    return fail(status, dbMessage(added.data, "ONUS could not add the file just now. Try again in a minute."));
+  }
+  return json(201, { track: added.data, duration_ms: ms, car_copy: Boolean(carKey) });
+}
+
+export interface SongFileTicket {
+  uid: string;
+  song: string;
+  key: string;
+  type: string;
+  bytes: number;
+  ms: number;
+  carKey: string | null;
+  carBytes: number | null;
+  explicit: boolean;
+  onRadio: boolean;
+  expires: number;
+}
+
+/** HMAC over 'v2|uid|song|key|type|bytes|ms|car_key|car_bytes|explicit|on_radio|expires' (see song_file_add). */
+export async function songFileTicket(secret: string, t: SongFileTicket): Promise<string> {
+  const enc = new TextEncoder();
+  const k = await crypto.subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const msg = ["v2", t.uid, t.song, t.key, t.type, t.bytes, t.ms, t.carKey ?? "", t.carBytes ?? "", t.explicit ? "1" : "0", t.onRadio ? "1" : "0", t.expires].join("|");
+  return hex(await crypto.subtle.sign("HMAC", k, enc.encode(msg)));
 }

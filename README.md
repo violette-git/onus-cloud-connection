@@ -115,6 +115,17 @@ Creators send an audio file (mp3 or m4a, up to 20 MB, 30 s to 10 min) for one of
 - Moderation: 3 reports hide a track until someone sets `status` back to `active` (or `removed`) in SQL.
 - `npm run test:radio` tests the worker routes; `npm run test:radio-db` runs the migration and its schedule tests on a throwaway local Postgres 16.
 
+### Song files (for the ONUS app and Android Auto)
+
+Migration `20261218120000_onus_song_files.sql` (additive only) turns radio tracks into song files: a song's owner can attach its audio file on the song page whether or not it plays on the radio.
+
+- New columns on `radio_tracks`: `on_radio` (default true), `explicit` (default false), `car_r2_key` and `car_byte_size` (the smaller copy). The station plays only `status = 'active' and on_radio`.
+- Owner RPCs: `song_file_add(...)` (called only by the worker, with a signed ticket), `song_file_update(p_track, p_explicit, p_on_radio)`, `song_file_remove(p_track)` (returns the R2 keys to delete), `song_file_allowance()` (20 files a day, shared with radio uploads).
+- App RPCs: `car_songs(p_scope, p_arg, p_limit)` with scopes `liked`, `playlist`, `creator`, `search`, `new`; `car_playlists()`; `car_like(p_song, p_on)`.
+- Worker route `POST /radio/song-file?song=<id>&rights=1&explicit=0|1&radio=0|1&split=<bytes>[&duration_ms=<ms>]`: the body is the original file followed by the car copy (`split` is the original's length; no car copy when `split` equals the body length). `/radio/audio/<key>` serves both files.
+- The car copy is made in the browser (`src/lib/carCopy/`): a 128 kbps MP3 encoded in a Web Worker with lamejs (`@breezystack/lamejs`, LGPL-3.0). An MP3 at 160 kbps or less is used as it is.
+- `npm run test:song-files-db` runs the migration and its checks on a throwaway local Postgres 16. `scripts/mock-boot.mjs` is a demo-only boot script for a throwaway screenshot preview (bundle it and load it before the app); never deploy it to production.
+
 ### Profile extras
 
 Migration `20261217220000_onus_profile_extras.sql` (additive only):

@@ -24,9 +24,11 @@
     "test:cover": "node scripts/cover-test.mjs",
     "test:stream-sync": "node --experimental-strip-types --no-warnings scripts/stream-sync-test.mjs",
     "test:safe-next": "node --experimental-strip-types --no-warnings scripts/safe-next-test.mjs",
-    "test:profile-db": "bash scripts/profile-extras-db-test.sh"
+    "test:profile-db": "bash scripts/profile-extras-db-test.sh",
+    "test:song-files-db": "bash scripts/song-files-db-test.sh"
   },
   "dependencies": {
+    "@breezystack/lamejs": "^1.2.7",
     "@fontsource-variable/archivo": "^5.3.1",
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
     "@supabase/supabase-js": "^2.120.1",

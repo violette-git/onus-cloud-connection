@@ -146,11 +146,13 @@ export function Toggle({
   onChange,
   label,
   description,
+  disabled,
 }: {
   checked: boolean;
   onChange: (next: boolean) => void;
   label: string;
   description?: string;
+  disabled?: boolean;
 }) {
   const id = useId();
   return (
@@ -159,16 +161,22 @@ export function Toggle({
         <label htmlFor={id} className="block text-sm font-medium text-fg">
           {label}
         </label>
-        {description && <p className="mt-0.5 text-sm text-fg-muted">{description}</p>}
+        {description && (
+          <p id={`${id}-desc`} className="mt-0.5 text-sm text-fg-muted">
+            {description}
+          </p>
+        )}
       </div>
       <button
         id={id}
         type="button"
         role="switch"
         aria-checked={checked}
+        aria-describedby={description ? `${id}-desc` : undefined}
+        disabled={disabled}
         onClick={() => onChange(!checked)}
         className={cx(
-          "relative mt-0.5 inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950",
+          "relative mt-0.5 inline-flex h-6 w-11 shrink-0 disabled:cursor-not-allowed disabled:opacity-60 items-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950",
           checked ? "border-accent bg-accent" : "border-line bg-ink-700",
         )}
       >
