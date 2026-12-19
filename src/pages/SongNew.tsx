@@ -143,7 +143,7 @@ export default function SongNew() {
             <SongDetailsFields value={fields} onChange={setFields} errors={errors} />
           </section>
           <section className="card space-y-6 p-6 sm:p-8">
-            <h2 className="text-lg font-[750]">Lyrics</h2>
+            <h2 className="text-lg font-[750]">Lyrics and sharing</h2>
             <LyricsField clipId={songId} value={lyrics} onChange={setLyrics} />
             <Toggle
               checked={shareLyrics}

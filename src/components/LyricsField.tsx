@@ -59,8 +59,7 @@ export function LyricsField({
     <div>
       <TextArea
         label="Lyrics"
-        optional
-        rows={8}
+        rows={14}
         maxLength={LYRICS_MAX}
         showCount
         value={value}
