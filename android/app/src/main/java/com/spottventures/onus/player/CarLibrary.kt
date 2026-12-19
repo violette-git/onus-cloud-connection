@@ -234,7 +234,7 @@ object CarLibrary {
 
     /** Reads whether the user disliked this song (one read per song per run). Off the main thread. */
     fun loadDislike(ctx: Context, songId: String) {
-        val uid = userId(ctx) ?: return
+        val uid = Api.userId(ctx) ?: return
         dislikeChecked[songId] = true
         val text = Api.get(ctx, "song_dislikes?select=song_id&song_id=eq.$songId&user_id=eq.$uid&limit=1") ?: return
         disliked[songId] = try { org.json.JSONArray(text).length() > 0 } catch (e: Exception) { false }
