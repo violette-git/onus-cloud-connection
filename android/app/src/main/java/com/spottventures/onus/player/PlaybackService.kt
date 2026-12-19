@@ -90,7 +90,7 @@ class PlaybackService : MediaLibraryService() {
         val guarded = RadioGuardPlayer(player, { clock.active }, { clock.resumeLive() })
         session = MediaLibrarySession.Builder(this, guarded, LibraryCallback(this, clock))
             .setSessionActivity(openApp)
-            .setMediaButtonPreferences(ImmutableList.of(likeButton(false)))
+            .setMediaButtonPreferences(ImmutableList.of(likeButton(false), dislikeButton(false)))
             .build()
         player.addListener(object : Player.Listener {
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
@@ -321,8 +321,15 @@ class PlaybackService : MediaLibraryService() {
                 main.post { refreshLike() }
             }
         }
+        if (!CarLibrary.dislikeKnown(id) && SessionStore.signedIn(this)) {
+            work.execute {
+                CarLibrary.loadDislike(this, id)
+                main.post { refreshLike() }
+            }
+        }
         val on = CarLibrary.liked[id] == true
-        s.setMediaButtonPreferences(ImmutableList.of(likeButton(on)))
+        val down = CarLibrary.disliked[id] == true
+        s.setMediaButtonPreferences(ImmutableList.of(likeButton(on), dislikeButton(down)))
     }
 
     private var radioCommandsOn: Boolean? = null
@@ -570,22 +577,30 @@ class PlaybackService : MediaLibraryService() {
             return radio.load()
         }
 
-        /** The heart in the player: likes or unlikes the song now playing (signed in only). */
+        /**
+         * The heart and the thumbs down in the player: the same like and dislike as the website's
+         * vote bar, for the song now playing (signed in only). Pressing a lit one takes the vote back.
+         */
         override fun onCustomCommand(
             session: MediaSession,
             controller: MediaSession.ControllerInfo,
             customCommand: SessionCommand,
             args: Bundle
         ): ListenableFuture<SessionResult> {
-            if (customCommand.customAction != LIKE.customAction) return super.onCustomCommand(session, controller, customCommand, args)
+            val isLike = customCommand.customAction == LIKE.customAction
+            val isDislike = customCommand.customAction == DISLIKE.customAction
+            if (!isLike && !isDislike) return super.onCustomCommand(session, controller, customCommand, args)
             val id = session.player.currentMediaItem?.mediaMetadata?.extras?.getString("song_id")
                 ?: return Futures.immediateFuture(SessionResult(SessionResult.RESULT_ERROR_BAD_VALUE))
-            val want = CarLibrary.liked[id] != true
+            val value = if (isLike) { if (CarLibrary.liked[id] == true) 0 else 1 } else { if (CarLibrary.disliked[id] == true) 0 else -1 }
             val done = work.submit<SessionResult> {
                 if (!SessionStore.signedIn(ctx)) return@submit SessionResult(SessionResult.RESULT_ERROR_SESSION_AUTHENTICATION_EXPIRED)
-                val now = CarLibrary.like(ctx, id, want) ?: return@submit SessionResult(SessionResult.RESULT_ERROR_UNKNOWN)
+                val now = CarLibrary.vote(ctx, id, value) ?: return@submit SessionResult(SessionResult.RESULT_ERROR_UNKNOWN)
                 android.os.Handler(android.os.Looper.getMainLooper()).post { refreshLike() }
-                SessionResult(SessionResult.RESULT_SUCCESS, Bundle().apply { putBoolean("liked", now) })
+                SessionResult(SessionResult.RESULT_SUCCESS, Bundle().apply {
+                    putBoolean("liked", now == 1)
+                    putBoolean("disliked", now == -1)
+                })
             }
             return done
         }
@@ -767,8 +782,9 @@ fun setCarAutoplay(ctx: Context, on: Boolean) {
 private val LIST_BACKOFF_MS = longArrayOf(5_000, 15_000, 30_000)
 
 private val LIKE = SessionCommand("onus.LIKE", Bundle.EMPTY)
+private val DISLIKE = SessionCommand("onus.DISLIKE", Bundle.EMPTY)
 
-private fun sessionCommands() = MediaSession.ConnectionResult.DEFAULT_SESSION_AND_LIBRARY_COMMANDS.buildUpon().add(LIKE).build()
+private fun sessionCommands() = MediaSession.ConnectionResult.DEFAULT_SESSION_AND_LIBRARY_COMMANDS.buildUpon().add(LIKE).add(DISLIKE).build()
 
 /** Seek, skip and scrub commands, all removed while the radio plays (it is live, like a real station). */
 val RADIO_BLOCKED = intArrayOf(
@@ -841,6 +857,12 @@ private fun likeButton(on: Boolean): CommandButton =
     CommandButton.Builder(if (on) CommandButton.ICON_HEART_FILLED else CommandButton.ICON_HEART_UNFILLED)
         .setDisplayName(if (on) "Unlike" else "Like")
         .setSessionCommand(LIKE)
+        .build()
+
+private fun dislikeButton(on: Boolean): CommandButton =
+    CommandButton.Builder(if (on) CommandButton.ICON_THUMB_DOWN_FILLED else CommandButton.ICON_THUMB_DOWN_UNFILLED)
+        .setDisplayName(if (on) "Take back dislike" else "Dislike")
+        .setSessionCommand(DISLIKE)
         .build()
 
 /**

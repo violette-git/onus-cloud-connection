@@ -5,11 +5,14 @@
  *
  * Browsers only start sound after a tap, so nothing plays until Tune in. Pausing and tuning in again
  * jumps back to the live moment. The station re-syncs at every song and when the tab comes back.
+ *
+ * This page is a view: the sound, the station clock and the stream live in the site-wide player
+ * (src/components/radio-player/RadioPlayerProvider.tsx), so the radio keeps playing on other pages.
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Flag, Mic, Pause, Play, Radio as RadioIcon, Send, Volume1, Volume2, VolumeX } from "lucide-react";
+import { Flag, Mic, Pause, Play, Radio as RadioIcon, Send } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { SongCoverPlate } from "../components/CoverPlate";
 import { Modal } from "../components/Dialog";
@@ -20,245 +23,62 @@ import { RadioVoicePanel } from "../components/RadioVoicePanel";
 import { ExplicitBadge } from "../components/SongFile";
 import { EmptyState, ErrorState, PageLoading } from "../components/States";
 import { Button, ButtonLink, cx } from "../components/ui";
+import { useRadioNow, useRadioPlayer } from "../components/radio-player/RadioPlayerProvider";
+import { VolumeControl } from "../components/radio-player/VolumeControl";
+import { NowPlayingRoom } from "../components/conversation/NowPlayingRoom";
+import { SongVoteBar } from "../components/conversation/SongVoteBar";
 import { friendlyError } from "../lib/errors";
-import { hasNativePlayer, nativePlayer, type NativePlayerState } from "../native/onusPlayer";
 import {
   HOST_NAME,
   RADIO_REPORTS_TO_HIDE,
-  audioUrl,
-  playKey,
   canSpeak,
   clockText,
-  fetchRadioNow,
   fetchRadioStatus,
-  hushHost,
-  itemAt,
   listMyRadioReports,
   offsetSeconds,
   radioKeys,
-  readVoicePref,
-  readVolume,
   reportRadioTrack,
-  saveVoicePref,
-  saveVolume,
-  speakHost,
   startsIn,
-  unlockSpeech,
   type RadioItem,
 } from "../lib/features/radio";
 import { isFeatureMissing } from "../lib/features/weatherTakes";
 
-/** Re-seek when the player drifts this far from the live moment (seconds). */
-const DRIFT_S = 2.5;
-
-function useStationClock(skewMs: number) {
-  const [clientNow, setClientNow] = useState(() => Date.now());
-  useEffect(() => {
-    const id = window.setInterval(() => setClientNow(Date.now()), 500);
-    return () => window.clearInterval(id);
-  }, []);
-  return clientNow + skewMs;
-}
-
 export default function RadioPage() {
   const { user, profile } = useAuth();
-  const qc = useQueryClient();
   const location = useLocation();
   const status = useQuery({ queryKey: radioKeys.status, queryFn: fetchRadioStatus, staleTime: 60_000 });
-  const now = useQuery({ queryKey: radioKeys.now, queryFn: fetchRadioNow, staleTime: 10_000, refetchOnWindowFocus: false, retry: 1 });
   const reports = useQuery({ queryKey: radioKeys.myReports(user?.id ?? ""), queryFn: () => listMyRadioReports(user!.id), enabled: Boolean(user) });
-
-  const sync = now.data;
-  const skew = sync?.skewMs ?? 0;
-  const skewRef = useRef(skew);
-  skewRef.current = skew;
-  const t = useStationClock(skew);
-  const items = useMemo(() => sync?.now.items ?? [], [sync]);
-  const at = itemAt(items, t);
-  const cur = at?.item ?? null;
+  // Playback lives in the site-wide player (mounted in Layout), so leaving this page keeps the station on.
+  const {
+    native,
+    nativeState,
+    nowQuery: now,
+    sync,
+    t,
+    items,
+    at,
+    cur,
+    song,
+    songPlaying: playing,
+    useStream,
+    showing,
+    tunedIn,
+    blocked,
+    failedId,
+    volume,
+    voice,
+    tuneIn,
+    tuneInStream,
+    pause,
+    changeVoice,
+    changeVolume,
+  } = useRadioPlayer();
+  const { songId: nowSongId } = useRadioNow();
   const transmitterOn = status.data?.on === true;
-
-  /* ---------------- player state ---------------- */
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-  const loadedFor = useRef<number | null>(null);
-  const spokenFor = useRef<number | null>(null);
-  const [tunedIn, setTunedIn] = useState(false);
-  // Inside the Android app the phone's own player plays the radio (screen off, lock screen, car).
-  const native = useMemo(() => hasNativePlayer(), []);
-  const webOn = tunedIn && !native;
-  const [nativeState, setNativeState] = useState<NativePlayerState | null>(null);
-  useEffect(() => {
-    if (!native) return;
-    let stop: (() => void) | undefined;
-    void nativePlayer.onState(setNativeState).then((fn) => (stop = fn));
-    return () => stop?.();
-  }, [native]);
-  const [blocked, setBlocked] = useState(false);
-  const [failedId, setFailedId] = useState<number | null>(null);
-  const [volume, setVolume] = useState(80);
-  const [voice, setVoice] = useState(true);
-  useEffect(() => {
-    setVolume(readVolume());
-    setVoice(readVoicePref());
-  }, []);
-  useEffect(() => {
-    if (audioRef.current) audioRef.current.volume = volume / 100;
-  }, [volume]);
-
-  const resync = useCallback(() => void qc.invalidateQueries({ queryKey: radioKeys.now }), [qc]);
-
-  /** Loads a song and seeks to the live moment. Safe to call inside the Tune in tap. */
-  const startSong = useCallback((it: RadioItem) => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    const live = () => offsetSeconds(it, Date.now() + skewRef.current);
-    if (loadedFor.current !== it.id) {
-      loadedFor.current = it.id;
-      audio.src = audioUrl(playKey(it.track));
-      try {
-        audio.currentTime = live();
-      } catch {
-        /* some browsers only allow seeking once the length is known */
-      }
-      audio.addEventListener(
-        "loadedmetadata",
-        () => {
-          if (loadedFor.current === it.id) audio.currentTime = Math.min(live(), Math.max(0, audio.duration - 0.25));
-        },
-        { once: true },
-      );
-    } else if (Math.abs(audio.currentTime - live()) > DRIFT_S) {
-      audio.currentTime = live();
-    }
-    if (audio.paused) {
-      audio.play().catch((err: unknown) => {
-        if ((err as { name?: string })?.name === "NotAllowedError") {
-          setTunedIn(false);
-          setBlocked(true);
-        }
-      });
-    }
-  }, []);
-
-  // What the speaker does: play the song on air, or stay quiet through a host break.
-  useEffect(() => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    if (!webOn || !cur || !at?.started || cur.kind !== "song" || failedId === cur.id) {
-      if (!audio.paused) audio.pause();
-      return;
-    }
-    startSong(cur);
-  }, [webOn, cur, at?.started, failedId, startSong]);
-
-  // Drift check while a song plays.
-  useEffect(() => {
-    const audio = audioRef.current;
-    if (!webOn || !audio || !cur || cur.kind !== "song" || audio.paused || loadedFor.current !== cur.id) return;
-    const expect = offsetSeconds(cur, t);
-    if (audio.readyState >= 1 && Math.abs(audio.currentTime - expect) > DRIFT_S && expect < cur.track.duration_ms / 1000 - 1) audio.currentTime = expect;
-  }, [t, webOn, cur]);
-
-  // The host speaks each break once, if the listener wants the voice and there is time left to say it.
-  useEffect(() => {
-    if (!webOn || !voice || !cur || cur.kind !== "host" || !at?.started || !cur.line) return;
-    if (spokenFor.current === cur.id) return;
-    spokenFor.current = cur.id;
-    if (cur.ends_ms - t > 2500) speakHost(cur.line, volume);
-  }, [webOn, voice, cur, at?.started, t, volume]);
-
-  // Re-sync at every new item that is a song, when the plan runs short, and when the tab comes back.
-  const curId = cur?.id ?? null;
-  const curKind = cur?.kind ?? null;
-  useEffect(() => {
-    if (curKind === "song") resync();
-  }, [curId, curKind, resync]);
-  const remaining = at ? items.length - at.index : 0;
-  useEffect(() => {
-    if (sync?.now.on_air && remaining < 3 && !now.isFetching) resync();
-  }, [remaining, sync, now.isFetching, resync]);
-  useEffect(() => {
-    const onVis = () => {
-      if (document.visibilityState === "visible") resync();
-    };
-    document.addEventListener("visibilitychange", onVis);
-    return () => document.removeEventListener("visibilitychange", onVis);
-  }, [resync]);
-  // While tuned in, a light check every minute catches songs taken off the air.
-  useEffect(() => {
-    if (!tunedIn) return;
-    const id = window.setInterval(resync, 60_000);
-    return () => window.clearInterval(id);
-  }, [tunedIn, resync]);
-
-  // Stop the sound and the voice when leaving the page.
-  useEffect(
-    () => () => {
-      audioRef.current?.pause();
-      hushHost();
-    },
-    [],
-  );
-
-  const tuneIn = () => {
-    if (native) {
-      setBlocked(false);
-      void nativePlayer.startRadio().catch(() => setBlocked(true));
-      setTunedIn(true);
-      resync();
-      return;
-    }
-    setBlocked(false);
-    setFailedId(null);
-    unlockSpeech();
-    const audio = audioRef.current;
-    if (audio && cur && at?.started && cur.kind === "song") {
-      loadedFor.current = null;
-      startSong(cur);
-    } else if (audio) {
-      // A host break is on: start (and stop) the player inside this tap so the song after it may play.
-      const next = items.find((x) => x.kind === "song");
-      if (next) {
-        loadedFor.current = null;
-        audio.src = audioUrl(playKey(next.track));
-        audio.muted = true;
-        audio
-          .play()
-          .then(() => {
-            audio.pause();
-            audio.muted = false;
-          })
-          .catch(() => {
-            audio.muted = false;
-          });
-      }
-    }
-    spokenFor.current = null;
-    setTunedIn(true);
-    resync();
-  };
-  const pause = () => {
-    setTunedIn(false);
-    if (native) void nativePlayer.stopRadio();
-    audioRef.current?.pause();
-    loadedFor.current = null;
-    hushHost();
-  };
-  const changeVoice = (on: boolean) => {
-    setVoice(on);
-    saveVoicePref(on);
-    if (!on) hushHost();
-  };
-  const changeVolume = (v: number) => {
-    setVolume(v);
-    saveVolume(v);
-  };
 
   /* ---------------- what to show ---------------- */
   const featureMissing = now.isError && isFeatureMissing(now.error);
   const loading = status.isLoading || (now.isLoading && !now.isError);
-  const song = cur ? (cur.kind === "song" ? cur : (items.slice(at!.index + 1).find((x) => x.kind === "song" && x.track.id === cur.track.id) ?? null)) : null;
-  const playing = tunedIn && cur?.kind === "song" && Boolean(at?.started) && failedId !== cur?.id;
   const upNext = items
     .slice((at?.index ?? 0) + 1)
     .filter((x) => x.kind === "song" && x.id !== song?.id)
@@ -267,6 +87,8 @@ export default function RadioPage() {
   const announce = tunedIn && cur?.kind === "song" ? `Now playing: ${cur.track.title}${cur.track.handle ? ` by @${cur.track.handle}` : ""}` : "";
   const showError = !loading && transmitterOn && now.isError && !featureMissing;
   const offAir = !loading && !showError && (!transmitterOn || featureMissing || !sync || !sync.now.on_air);
+  // The shared clock's now playing block is showing (same order as the branches below).
+  const clockView = !(useStream && showing) && !loading && !showError && !offAir && Boolean(cur && song);
 
   const scrollToSend = () => {
     const el = document.getElementById("send-h");
@@ -276,14 +98,6 @@ export default function RadioPage() {
 
   return (
     <div className="container-onus py-12 sm:py-16">
-      <audio
-        ref={audioRef}
-        preload="none"
-        onError={() => {
-          if (tunedIn && cur?.kind === "song") setFailedId(cur.id);
-        }}
-        className="hidden"
-      />
       <p className="sr-only" aria-live="polite">
         {announce}
       </p>
@@ -292,7 +106,16 @@ export default function RadioPage() {
         <p className="eyebrow flex items-center gap-2">
           <span className={cx("inline-block h-2 w-2 rounded-full", offAir ? "bg-ink-500" : "bg-flare")} aria-hidden />
           Late Night Radio
-          <span className="text-fg-muted">/ {offAir ? "Off air" : "On air"}</span>
+          <span className="text-fg-muted">/ {useStream ? "On air" : offAir ? "Off air" : "On air"}</span>
+          <span
+            data-testid="radio-mode"
+            className={cx(
+              "ml-1 rounded-sm border px-1.5 py-0.5 font-mono text-[0.7rem] tracking-wide",
+              useStream ? "border-flare text-flare-text" : "border-ink-500 text-fg-muted",
+            )}
+          >
+            {useStream ? "LIVE STREAM" : "SHARED CLOCK"}
+          </span>
         </p>
         <h1 className="text-[2.5rem] font-extrabold leading-[0.95] sm:text-5xl">ONUS Late Night Radio</h1>
         <span className="tape-rule" aria-hidden />
@@ -302,7 +125,50 @@ export default function RadioPage() {
         </p>
       </header>
 
-      {loading ? (
+      {useStream && showing ? (
+        <section aria-labelledby="now-h" className="mt-10">
+          <p className="label flex items-center gap-2 text-flare-text">
+            <RadioIcon className="h-4 w-4" aria-hidden /> {showing.kind === "live" ? "Live on the mic" : "Now playing on the live stream"}
+          </p>
+          <h2 id="now-h" className="mt-2 text-3xl font-extrabold leading-[0.95] normal-case [overflow-wrap:anywhere] sm:text-5xl">
+            {showing.song_id ? (
+              <Link to={`/songs/${showing.song_id}`} className="hover:text-accent-text hover:underline">
+                {showing.title ?? "Untitled"}
+              </Link>
+            ) : (
+              (showing.title ?? (showing.kind === "voice" ? "On the mic" : showing.kind === "live" ? "Live on air" : "The ONUS stream"))
+            )}
+          </h2>
+          {!showing.handle && showing.artist && <p className="mt-2 font-mono text-sm text-fg-muted">{showing.artist}</p>}
+          {showing.handle && (
+            <p className="mt-2 font-mono text-sm text-fg-muted">
+              by{" "}
+              <Link to={`/u/${showing.handle}`} className="link text-fg-soft">
+                @{showing.handle}
+              </Link>
+            </p>
+          )}
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            {tunedIn ? (
+              <Button size="lg" variant="secondary" onClick={pause}>
+                <Pause className="h-5 w-5" aria-hidden /> Pause
+              </Button>
+            ) : (
+              <Button size="lg" onClick={tuneInStream}>
+                <Play className="h-5 w-5" aria-hidden /> Tune in
+              </Button>
+            )}
+            <VolumeControl value={volume} onChange={changeVolume} />
+          </div>
+          {showing.song_id && <SongVoteBar key={showing.song_id} songId={showing.song_id} compact className="mt-4" />}
+          {blocked && (
+            <p role="status" className="mt-3 text-sm text-warn">
+              Your browser stopped the sound before it started. Press Tune in again.
+            </p>
+          )}
+          {!tunedIn && !blocked && <p className="mt-3 text-sm text-fg-muted">The station is coming live from the ONUS tape deck. Tune in to hear it.</p>}
+        </section>
+      ) : loading ? (
         <div className="mt-10">
           <PageLoading />
         </div>
@@ -379,6 +245,7 @@ export default function RadioPage() {
                 )}
                 <VolumeControl value={volume} onChange={changeVolume} />
               </div>
+              {song.track.song_id && <SongVoteBar key={song.track.song_id} songId={song.track.song_id} compact className="mt-4" />}
               {blocked && (
                 <p role="status" className="mt-3 text-sm text-warn">
                   Your browser stopped the sound before it started. Press Tune in again.
@@ -407,9 +274,20 @@ export default function RadioPage() {
               </div>
             </div>
           </section>
-
-          {native && <RadioVoicePanel />}
-
+        </>
+      ) : (
+        <PageLoading />
+      )}
+      {native && (
+        <div className="mt-10">
+          <RadioVoicePanel />
+        </div>
+      )}
+      <div className="mt-10">
+        <NowPlayingRoom songId={nowSongId} voteBar={false} />
+      </div>
+      {clockView && (
+        <>
           {caption && (
             <section aria-label={`${HOST_NAME} on the mic`} className="mt-10">
               <div className="radio-caption">
@@ -452,8 +330,6 @@ export default function RadioPage() {
             </section>
           )}
         </>
-      ) : (
-        <PageLoading />
       )}
 
       <section aria-labelledby="send-h" className="mt-14 border-t border-ink-600 pt-10">
@@ -506,26 +382,6 @@ function TimeLine({ item, song, t }: { item: RadioItem; song: RadioItem; t: numb
         <span>{clockText(total - done)} left</span>
       </p>
     </div>
-  );
-}
-
-function VolumeControl({ value, onChange }: { value: number; onChange: (v: number) => void }) {
-  const Icon = value === 0 ? VolumeX : value < 50 ? Volume1 : Volume2;
-  return (
-    <label className="flex min-h-11 items-center gap-2 text-sm text-fg-soft">
-      <Icon className="h-5 w-5 shrink-0" aria-hidden />
-      <span className="sr-only">Volume</span>
-      <input
-        type="range"
-        min={0}
-        max={100}
-        step={5}
-        value={value}
-        onChange={(e) => onChange(Number(e.target.value))}
-        aria-valuetext={`${value} percent`}
-        className="radio-volume w-32"
-      />
-    </label>
   );
 }
 
@@ -612,3 +468,4 @@ function RadioReport({ item, reported, isMine }: { item: RadioItem; reported: bo
     </>
   );
 }
+

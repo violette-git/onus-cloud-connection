@@ -32,7 +32,7 @@ android {
         buildConfigField "String", "SUPABASE_URL", "\"${onusEnv.get('VITE_SUPABASE_URL', '')}\""
         buildConfigField "String", "SUPABASE_PUBLISHABLE_KEY", "\"${onusEnv.get('VITE_SUPABASE_PUBLISHABLE_KEY', '')}\""
         // Server radio stream (HLS on R2 behind a Worker). Empty turns stream mode off (clock only).
-        buildConfigField "String", "RADIO_STREAM_URL", "\"${onusEnv.get('VITE_RADIO_STREAM_URL', 'https://onus-radio-stream.boss-agent-office.workers.dev')}\""
+        buildConfigField "String", "RADIO_STREAM_URL", "\"${onusEnv.get('VITE_RADIO_STREAM_URL', 'https://radio.onus.social')}\""
         buildConfigField "String", "RADIO_AUDIO_BASE", "\"https://onus-2rv.pages.dev/radio/audio/\""
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {

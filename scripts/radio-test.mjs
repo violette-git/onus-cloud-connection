@@ -697,6 +697,24 @@ await test("dist/_routes.json (when built) runs the worker for /radio/*", async 
   assert.ok(r.include.includes("/radio/*"));
 });
 
+await test("radio upload: a wav is refused with a pointer to the mp3 download", async () => {
+  const h = harness();
+  const res = await h.send(wav({ ms: 61000 }), { ms: 61000, type: "audio/wav" });
+  assert.equal(res.status, 415);
+  assert.match((await res.json()).error, /choose the MP3 Audio download/);
+  assert.equal(h.bucket.objects.size, 0);
+});
+await test("upload: a declared length is read into one buffer, and a body longer than it is refused", async () => {
+  const f = mp3({ frames: 2297 });
+  const q = `/radio/upload?song=${MY_SONG}&duration_ms=59000&rights=1`;
+  let h = harness();
+  let res = await h.run(q, { method: "POST", headers: { authorization: `Bearer ${TOKEN}`, "content-length": String(f.length) }, body: f });
+  assert.equal(res.status, 201, await res.clone().text());
+  h = harness();
+  res = await h.run(q, { method: "POST", headers: { authorization: `Bearer ${TOKEN}`, "content-length": String(f.length - 100) }, body: f });
+  assert.notEqual(res.status, 201);
+  assert.equal(h.bucket.objects.size, 0);
+});
 console.log(`radio worker checks: ${passed} passed, ${failures.length} failed`);
 if (failures.length) {
   for (const f of failures) console.error(`\nFAIL ${f}`);

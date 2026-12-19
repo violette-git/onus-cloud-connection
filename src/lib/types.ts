@@ -161,6 +161,10 @@ export interface Song {
   cover_url?: string | null;
   /** When ONUS last looked for the Suno cover (at most once a day). */
   cover_checked_at?: string | null;
+  /** When true (the default) the song's lyrics in song_lyrics are readable by everyone. */
+  share_lyrics?: boolean;
+  /** The Suno style prompt (comma separated style words), filled from the song's Suno page; owner can edit. */
+  style?: string | null;
   owner?: ProfileMini | null;
 }
 
@@ -663,4 +667,50 @@ export interface Collaborator {
   relay_count: number;
   song_link_count: number;
   last_worked_at: string;
+}
+
+/* Song conversations (migration 20261219210000) */
+export interface CommentVote {
+  comment_id: string;
+  user_id: string;
+  value: -1 | 1;
+  created_at?: string;
+}
+
+export interface CommentScore {
+  comment_id: string;
+  ups: number;
+  downs: number;
+}
+
+export type ReactionTarget = "song" | "comment";
+
+export interface Reaction {
+  target_type: ReactionTarget;
+  target_id: string;
+  user_id: string;
+  emoji: string;
+  created_at?: string;
+}
+
+export interface ReactionCount {
+  target_type: ReactionTarget;
+  target_id: string;
+  emoji: string;
+  n: number;
+}
+
+export interface HeatVote {
+  user_id: string;
+  song_id: string;
+  given_at: string;
+}
+
+export interface SongConversationStats {
+  song_id: string;
+  like_count: number;
+  dislike_count: number;
+  comment_count: number;
+  reaction_count: number;
+  heat_count: number;
 }

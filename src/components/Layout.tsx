@@ -1,6 +1,6 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { Bell, CircleHelp, Inbox, LogOut, Menu, Plus, Settings, User, X } from "lucide-react";
+import { Bell, ChevronRight, CircleHelp, Inbox, LogOut, Menu, Plus, Settings, User, X } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { useUnreadCount } from "../hooks/useUnread";
 import { useNotificationCount } from "../hooks/useSocial";
@@ -10,6 +10,8 @@ import { LogoLockup } from "./Logo";
 import { OnAirStrip } from "./OnAir";
 import { ButtonLink, cx } from "./ui";
 import { PageLoading } from "./States";
+import { RadioPlayerProvider } from "./radio-player/RadioPlayerProvider";
+import { MiniPlayer } from "./radio-player/MiniPlayer";
 
 interface NavItem {
   to: string;
@@ -84,10 +86,17 @@ function UserMenu() {
       </button>
       {open && (
         <div role="menu" className="absolute right-0 top-12 z-40 w-56 rounded-card border border-line bg-ink-850 p-1.5 shadow-2xl moving:animate-pop-in">
-          <div className="border-b border-ink-600 px-3 pb-2.5 pt-1.5">
-            <p className="truncate text-sm font-medium text-fg">{displayName(mini)}</p>
-            <p className="truncate text-xs text-fg-subtle">@{mini.handle}</p>
-          </div>
+          {profile ? (
+            <Link role="menuitem" to={`/u/${profile.handle}`} className="block rounded-md border-b border-ink-600 px-3 pb-2.5 pt-1.5 hover:bg-ink-700">
+              <p className="truncate text-sm font-medium text-fg">{displayName(mini)}</p>
+              <p className="truncate text-xs text-fg-subtle">@{mini.handle}</p>
+            </Link>
+          ) : (
+            <div className="border-b border-ink-600 px-3 pb-2.5 pt-1.5">
+              <p className="truncate text-sm font-medium text-fg">{displayName(mini)}</p>
+              <p className="truncate text-xs text-fg-subtle">@{mini.handle}</p>
+            </div>
+          )}
           {profile && (
             <Link role="menuitem" to={`/u/${profile.handle}`} className="mt-1 flex items-center gap-2.5 rounded-md px-3 py-2 text-sm text-fg-soft hover:bg-ink-700 hover:text-fg">
               <User className="h-4 w-4" aria-hidden /> Profile
@@ -148,15 +157,29 @@ function MobileDrawer({ open, onClose, unread, notifications }: { open: boolean;
             <X className="h-5 w-5" aria-hidden /> Close
           </button>
         </div>
-        {user && (
-          <div className="mt-4 flex items-center gap-3 rounded-card border border-ink-600 bg-ink-850 px-3 py-3">
-            <Avatar profile={profile ?? { handle: "you", display_name: null, avatar_url: null }} size="md" />
-            <div className="min-w-0">
-              <p className="truncate text-sm font-medium">{displayName(profile)}</p>
-              {profile && <p className="truncate text-xs text-fg-subtle">@{profile.handle}</p>}
+        {user &&
+          (profile ? (
+            <Link
+              to={`/u/${profile.handle}`}
+              onClick={onClose}
+              aria-label={`Your profile, ${displayName(profile)}, @${profile.handle}`}
+              className="group mt-4 flex items-center gap-3 rounded-card border border-ink-600 bg-ink-850 px-3 py-3 transition-colors hover:border-fg-muted hover:bg-ink-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring"
+            >
+              <Avatar profile={profile} size="md" />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-medium">{displayName(profile)}</p>
+                <p className="truncate text-xs text-fg-subtle">@{profile.handle} · View profile</p>
+              </div>
+              <ChevronRight className="h-5 w-5 shrink-0 text-fg-subtle transition-transform group-hover:translate-x-0.5 group-hover:text-fg" aria-hidden />
+            </Link>
+          ) : (
+            <div className="mt-4 flex items-center gap-3 rounded-card border border-ink-600 bg-ink-850 px-3 py-3">
+              <Avatar profile={{ handle: "you", display_name: null, avatar_url: null }} size="md" />
+              <div className="min-w-0">
+                <p className="truncate text-sm font-medium">{displayName(profile)}</p>
+              </div>
             </div>
-          </div>
-        )}
+          ))}
         <div className="mt-4 flex flex-col gap-1">
           {(user ? NAV_SIGNED_IN : NAV_SIGNED_OUT).map((n) => (
             <NavLink key={n.to} to={n.to} end={n.end} className={({ isActive }) => cx(item, isActive ? itemActive : itemIdle)}>
@@ -456,18 +479,22 @@ export function Layout() {
     find();
     return () => cancelAnimationFrame(frame);
   }, [location.pathname, location.hash]);
+  // The radio player sits above the routes, so Late Night Radio keeps playing from page to page.
   return (
-    <div className="flex min-h-screen flex-col">
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-sm focus:bg-accent focus:px-3 focus:py-2 focus:font-semibold focus:text-accent-fg">
-        Skip to content
-      </a>
-      <Navbar />
-      <main id="main" className="flex-1">
-        <Suspense fallback={<PageLoading />}>
-          <Outlet />
-        </Suspense>
-      </main>
-      <Footer />
-    </div>
+    <RadioPlayerProvider>
+      <div className="flex min-h-screen flex-col">
+        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-sm focus:bg-accent focus:px-3 focus:py-2 focus:font-semibold focus:text-accent-fg">
+          Skip to content
+        </a>
+        <Navbar />
+        <main id="main" className="flex-1">
+          <Suspense fallback={<PageLoading />}>
+            <Outlet />
+          </Suspense>
+        </main>
+        <Footer />
+        <MiniPlayer />
+      </div>
+    </RadioPlayerProvider>
   );
 }

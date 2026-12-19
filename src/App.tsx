@@ -60,6 +60,7 @@ const SealedPage = lazy(() => import("./pages/Sealed"));
 /* Late Night Radio */
 const RadioPage = lazy(() => import("./pages/Radio"));
 const SongFilesPage = lazy(() => import("./pages/SongFiles"));
+const RadioAdminPage = lazy(() => import("./pages/RadioAdmin"));
 
 /** Signed out: the landing page. Signed in: the home feed. */
 function IndexRoute() {
@@ -183,6 +184,14 @@ export function App() {
             element={
               <RequireAuth>
                 <SongFilesPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="admin/radio"
+            element={
+              <RequireAuth>
+                <RadioAdminPage />
               </RequireAuth>
             }
           />

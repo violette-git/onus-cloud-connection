@@ -40,6 +40,7 @@ const TITLES: Array<[RegExp, string]> = [
   [/^\/play$/, "Play · ONUS"],
   [/^\/radio$/, "Late Night Radio · ONUS"],
   [/^\/me\/song-files$/, "Add song files · ONUS"],
+  [/^\/admin\/radio$/, "Radio admin · ONUS"],
   [/^\/lineups\/new$/, "Start a lineup · ONUS"],
   [/^\/lineups\/[^/]+$/, "Take Lineup · ONUS"],
   [/^\/lineups$/, "Take Lineups · ONUS"],

@@ -7,6 +7,7 @@
  *   POST /radio/remove          the uploader removes their song file (and its car copy); the files are deleted
  *   POST /radio/song-file       a creator adds the audio file to one of their ONUS songs, with an optional
  *                               smaller car copy, in one request (see songFile below)
+ *   GET  /radio/lyrics?suno=id  the lyrics on a public Suno song page, to fill the lyrics box (see lyrics.ts)
  *
  * Storage is the R2 binding RADIO (bucket onus-radio). Without it every route answers 503 with a
  * plain message and the page shows the station as off the air; the rest of the site is untouched.
@@ -15,6 +16,7 @@
  *
  * No paid API is called here. The host's lines are picked by the database (radio_extend).
  */
+import { handleLyrics } from "./lyrics";
 import { RADIO_MAX_BYTES, RADIO_MAX_MS, RADIO_MIN_BYTES, RADIO_MIN_MS, WAV_MAX_BYTES, maxBytesFor, settleDuration, sniffAudio } from "./audio";
 
 export interface R2ObjectLike {
@@ -87,6 +89,7 @@ export function isRadioApi(pathname: string): boolean {
     pathname === "/radio/upload" ||
     pathname === "/radio/song-file" ||
     pathname === "/radio/remove" ||
+    pathname === "/radio/lyrics" ||
     pathname.startsWith("/radio/audio/")
   );
 }
@@ -95,6 +98,8 @@ export async function handleRadio(request: Request, env: RadioEnv, ctx: Ctx, cfg
   const url = new URL(request.url);
   const path = url.pathname;
   const method = request.method;
+  // Lyrics need no storage, so they work while the station is off the air.
+  if (path === "/radio/lyrics") return handleLyrics(request, ctx);
   if (path === "/radio/status") {
     if (method !== "GET" && method !== "HEAD") return fail(405, "Use GET.");
     if (!env.RADIO) return json(503, { on: false, uploads: false, error: OFF_AIR });
@@ -388,7 +393,7 @@ async function upload(request: Request, bucket: R2BucketLike, secret: string, cf
   if (bytes.byteLength < RADIO_MIN_BYTES) return fail(400, "That file is too small to be a song.");
   const info = sniffAudio(bytes);
   if (!info) return fail(415, "That file is not an mp3 or m4a song. Download the audio from your song on Suno and send that file.");
-  if (info.type === "audio/wav") return fail(415, "Send an mp3 or m4a here. To add a WAV, use the song file box on your song's page.");
+  if (info.type === "audio/wav") return fail(415, "Send an mp3 or m4a here. A wav file is too large for this upload; choose the MP3 Audio download. To add a WAV, use the song file box on your song's page.");
   const ms = settleDuration(info, clientMs);
   if (ms === null) return fail(422, "ONUS could not tell how long this song is. Try the mp3 download from Suno.");
   if (ms < RADIO_MIN_MS) return fail(422, "Radio songs need to be at least 30 seconds long.");

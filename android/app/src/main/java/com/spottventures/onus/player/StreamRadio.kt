@@ -9,18 +9,27 @@ import com.spottventures.onus.BuildConfig
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
+import java.net.URLEncoder
 
 /** What the server stream says is on air now (GET <stream>/now). */
 data class StreamNow(
     val fresh: Boolean,
+    /** Only a real ONUS song id (uuid), the same rule as the website. Null for host breaks and the live mic. */
     val songId: String?,
     val title: String,
     val handle: String,
     val startsMs: Long,
     val updatedMs: Long,
     /** The song's Suno cover, when the stream's /now gives one (else the radio tile). */
-    val coverUrl: String? = null
-)
+    val coverUrl: String? = null,
+    /** "song", "voice" (an AI host break) or "live" (the live mic). */
+    val kind: String = "song",
+    /** Free-text credit for host breaks and the live mic. */
+    val artist: String? = null
+) {
+    /** Changes whenever what is on air changes, also between two host breaks with no song id. */
+    val key: String get() = "$kind|${songId ?: ""}|$title|$startsMs"
+}
 
 /**
  * The server radio stream: one HLS feed (128 kbps AAC and 64 kbps HE-AAC) that every phone plays.
@@ -37,6 +46,10 @@ object StreamRadio {
 
     fun masterUrl(): String = base() + "/hls/master.m3u8"
 
+    private val SONG_UUID = Regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
+
+    private fun clean(v: String?): String? = v?.trim()?.takeIf { it.isNotEmpty() && it != "null" }?.take(200)
+
     /** GET /now with a short timeout. Runs off the main thread. Throws on any failure. */
     fun now(): StreamNow {
         val conn = URL(base() + "/now").openConnection() as HttpURLConnection
@@ -48,17 +61,63 @@ object StreamRadio {
             val code = conn.responseCode
             if (code !in 200..299) throw IllegalStateException("stream /now returned $code")
             val o = JSONObject(conn.inputStream.bufferedReader().use { it.readText() })
+            val kind = when (o.optString("kind")) { "voice" -> "voice"; "live" -> "live"; else -> "song" }
+            val title = clean(o.optString("title"))
+            val handle = if (kind == "song") clean(o.optString("handle"))?.removePrefix("@") else null
+            // The Tape Deck may send its own library id; only an ONUS song id counts, like on the website.
+            var songId = if (kind == "song") clean(o.optString("song_id"))?.takeIf { SONG_UUID.matches(it) } else null
+            if (songId == null && kind == "song" && title != null && handle != null) songId = findOnusSong(title, handle)
             return StreamNow(
                 fresh = o.optBoolean("fresh", false),
-                songId = o.optString("song_id").takeIf { it.isNotEmpty() && it != "null" },
-                title = o.optString("title").takeIf { it.isNotEmpty() && it != "null" } ?: "ONUS Radio",
-                handle = o.optString("handle").takeIf { it != "null" } ?: "",
+                songId = songId,
+                title = title ?: when (kind) { "voice" -> "ONUS Radio hosts"; "live" -> "Live on the mic"; else -> "ONUS Radio" },
+                handle = handle ?: "",
                 startsMs = o.optLong("starts_ms", 0L),
                 updatedMs = o.optLong("updated_ms", 0L),
-                coverUrl = CoverArt.sunoCover(o.optString("cover_url"))
+                coverUrl = CoverArt.sunoCover(o.optString("cover_url")),
+                kind = kind,
+                artist = clean(o.optString("artist"))
             )
         } finally {
             conn.disconnect()
+        }
+    }
+
+    /** Title and handle to ONUS song id, remembered for the run. A miss is remembered too. */
+    private val found = java.util.concurrent.ConcurrentHashMap<String, String>()
+
+    /**
+     * The ONUS song with this exact title (any case) by this @handle, the same lookup the website
+     * makes. Only a single match counts, so a wrong song is never liked. Null on no match or error.
+     */
+    fun findOnusSong(title: String, handle: String): String? {
+        val k = title.lowercase() + "\u0000" + handle.lowercase()
+        found[k]?.let { return it.ifEmpty { null } }
+        val base = BuildConfig.SUPABASE_URL.trim().trimEnd('/')
+        if (!base.startsWith("https://")) return null
+        fun enc(v: String) = URLEncoder.encode(v, "UTF-8").replace("+", "%20")
+        val pattern = title.trim().replace(Regex("[\\\\%_]")) { "\\" + it.value }
+        val url = base + "/rest/v1/songs?select=id,owner:profiles!songs_owner_id_fkey!inner(handle)" +
+            "&title=ilike." + enc(pattern) + "&owner.handle=eq." + enc(handle) + "&limit=2"
+        return try {
+            val conn = URL(url).openConnection() as HttpURLConnection
+            conn.connectTimeout = 3000
+            conn.readTimeout = 3000
+            val key = BuildConfig.SUPABASE_PUBLISHABLE_KEY
+            conn.setRequestProperty("apikey", key)
+            conn.setRequestProperty("Authorization", "Bearer $key")
+            conn.setRequestProperty("Accept", "application/json")
+            try {
+                if (conn.responseCode !in 200..299) return null
+                val arr = org.json.JSONArray(conn.inputStream.bufferedReader().use { it.readText() })
+                val id = if (arr.length() == 1) arr.getJSONObject(0).optString("id").takeIf { SONG_UUID.matches(it) } else null
+                found[k] = id ?: ""
+                id
+            } finally {
+                conn.disconnect()
+            }
+        } catch (e: Exception) {
+            null
         }
     }
 
@@ -77,7 +136,7 @@ object StreamRadio {
             .setMediaMetadata(
                 MediaMetadata.Builder()
                     .setTitle(n?.title ?: "ONUS Radio")
-                    .setArtist(n?.handle?.takeIf { it.isNotEmpty() }?.let { "@$it" } ?: "ONUS Radio")
+                    .setArtist(n?.handle?.takeIf { it.isNotEmpty() }?.let { "@$it" } ?: n?.artist ?: "ONUS Radio")
                     .setStation("ONUS Radio")
                     .setArtworkUri(n?.coverUrl?.let { CoverArt.uri(it) } ?: BrowseTree.art("tile_radio"))
                     .setIsPlayable(true)

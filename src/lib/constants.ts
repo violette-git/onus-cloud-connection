@@ -95,6 +95,9 @@ export const LIMITS = {
   forumReply: { min: 1, max: 5000 },
 } as const;
 
+/** Comment replies nest this many levels deep (top-level comments are level 1). Mirrors the database rule. */
+export const COMMENT_MAX_DEPTH = 8;
+
 export const FORUM_CATEGORIES: Array<{ key: ForumCategory; label: string; blurb: string }> = [
   { key: "general", label: "General", blurb: "Anything about making music with Suno." },
   { key: "feedback", label: "Feedback", blurb: "Share a song and ask for honest notes." },

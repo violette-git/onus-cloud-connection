@@ -16,6 +16,7 @@ import { PageHeader } from "../components/Cards";
 import { ChipRow, SearchInput } from "../components/Filters";
 import { PeopleGrid, type PersonCardData } from "../components/People";
 import { SongList } from "../components/Songs";
+import { HowTrendingWorks, TrendingList } from "../components/Trending";
 import { EmptyState, ErrorState } from "../components/States";
 import { Tabs } from "../components/Tabs";
 import { useToast } from "../components/Toast";
@@ -54,19 +55,24 @@ function NoSongs() {
 }
 
 function TrendingTab() {
-  const q = useTrendingSongs(12);
+  const q = useTrendingSongs(20);
   if (q.isLoading) return <ListSkeleton />;
   if (q.isError) return <ErrorState error={q.error} onRetry={() => q.refetch()} />;
   const items = q.data?.items ?? [];
   if (!items.length) return <NoSongs />;
   return (
-    <div>
-      {q.data?.fallback && (
-        <p className="mb-4 flex items-center gap-2 text-sm text-fg-muted">
-          <Sparkles className="h-4 w-4 text-accent-text" aria-hidden /> Nothing is trending this week yet, so here are the newest songs.
-        </p>
+    <div className="space-y-4">
+      <HowTrendingWorks source={q.data?.source} />
+      {q.data?.fallback ? (
+        <>
+          <p className="flex items-center gap-2 text-sm text-fg-muted">
+            <Sparkles className="h-4 w-4 text-accent-text" aria-hidden /> Nothing is trending yet, so here are the newest songs. Like, comment or give your heat to get one moving.
+          </p>
+          <SongList songs={items.map((t) => t.song)} />
+        </>
+      ) : (
+        <TrendingList items={items} />
       )}
-      <SongList songs={items.map((t) => t.song)} ranked={!q.data?.fallback} />
     </div>
   );
 }

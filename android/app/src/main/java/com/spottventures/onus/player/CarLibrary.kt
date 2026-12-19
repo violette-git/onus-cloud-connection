@@ -107,6 +107,40 @@ object Api {
         }
     }
 
+    /** GET under /rest/v1 with the user's token (or the public key). Null on any failure. Off the main thread. */
+    fun get(ctx: Context, pathAndQuery: String): String? {
+        val key = BuildConfig.SUPABASE_PUBLISHABLE_KEY
+        val token = SessionStore.accessToken(ctx)
+        return try {
+            val conn = URL(BuildConfig.SUPABASE_URL.trimEnd('/') + "/rest/v1/" + pathAndQuery).openConnection() as HttpURLConnection
+            conn.connectTimeout = 8000
+            conn.readTimeout = 8000
+            conn.setRequestProperty("apikey", key)
+            conn.setRequestProperty("Authorization", "Bearer ${token ?: key}")
+            conn.setRequestProperty("Accept", "application/json")
+            try {
+                if (conn.responseCode !in 200..299) null else conn.inputStream.bufferedReader().use { it.readText() }
+            } finally {
+                conn.disconnect()
+            }
+        } catch (e: Exception) {
+            Log.w("OnusCar", "get failed: ${e.message}")
+            null
+        }
+    }
+
+    /** The signed-in user's id, read from the access token. Null when signed out. Off the main thread. */
+    fun userId(ctx: Context): String? {
+        val token = SessionStore.accessToken(ctx) ?: return null
+        return try {
+            val part = token.split(".").getOrNull(1) ?: return null
+            val json = String(android.util.Base64.decode(part, android.util.Base64.URL_SAFE or android.util.Base64.NO_PADDING or android.util.Base64.NO_WRAP))
+            JSONObject(json).optString("sub").takeIf { it.isNotEmpty() }
+        } catch (e: Exception) {
+            null
+        }
+    }
+
     fun rpc(ctx: Context, name: String, args: JSONObject): String? {
         val token = SessionStore.accessToken(ctx)
         val url = URL(BuildConfig.SUPABASE_URL.trimEnd('/') + "/rest/v1/rpc/$name")
@@ -167,11 +201,43 @@ object CarLibrary {
         return out
     }
 
-    fun like(ctx: Context, songId: String, on: Boolean): Boolean? {
-        val text = Api.rpc(ctx, "car_like", JSONObject().put("p_song", songId).put("p_on", on)) ?: return null
-        val now = text.trim() == "true"
-        liked[songId] = now
+    /** Song ids the user disliked, so the thumbs-down button knows its state. */
+    val disliked = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
+
+    /** Songs whose dislike state was read from the database this run. */
+    private val dislikeChecked = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
+
+    fun dislikeKnown(songId: String): Boolean = dislikeChecked.containsKey(songId) || disliked.containsKey(songId)
+
+    /**
+     * The same vote the website's vote bar makes (set_song_vote): 1 like, -1 dislike, 0 neither.
+     * A like takes away a dislike and the other way round. Returns the vote now kept, or null.
+     */
+    fun vote(ctx: Context, songId: String, value: Int): Int? {
+        val text = Api.rpc(ctx, "set_song_vote", JSONObject().put("p_song", songId).put("p_value", value)) ?: return null
+        val now = text.trim().toIntOrNull() ?: return null
+        liked[songId] = now == 1
+        disliked[songId] = now == -1
+        dislikeChecked[songId] = true
         return now
+    }
+
+    fun like(ctx: Context, songId: String, on: Boolean): Boolean? {
+        val now = vote(ctx, songId, if (on) 1 else 0) ?: return null
+        return now == 1
+    }
+
+    fun dislike(ctx: Context, songId: String, on: Boolean): Boolean? {
+        val now = vote(ctx, songId, if (on) -1 else 0) ?: return null
+        return now == -1
+    }
+
+    /** Reads whether the user disliked this song (one read per song per run). Off the main thread. */
+    fun loadDislike(ctx: Context, songId: String) {
+        val uid = userId(ctx) ?: return
+        dislikeChecked[songId] = true
+        val text = Api.get(ctx, "song_dislikes?select=song_id&song_id=eq.$songId&user_id=eq.$uid&limit=1") ?: return
+        disliked[songId] = try { org.json.JSONArray(text).length() > 0 } catch (e: Exception) { false }
     }
 
     /** Adds a song to one of the user's playlists. True: added, false: it was already there, null: failed. */

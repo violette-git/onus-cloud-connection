@@ -9,9 +9,8 @@ import type { ProfileMini, Song } from "../lib/types";
 import { displayName, formatDate } from "../lib/format";
 import { friendlyError } from "../lib/errors";
 import { useTitle } from "../hooks/useDocumentTitle";
-import { useLikedSet, useSongStats } from "../hooks/useSocial";
+import { useSongStats } from "../hooks/useSocial";
 import { Avatar } from "../components/Avatar";
-import { Comments } from "../components/Comments";
 import { SongCoverPlate } from "../components/CoverPlate";
 import { ListeningTape, SignalBars } from "../components/OnAir";
 import { useIsOnAir } from "../lib/onAir";
@@ -19,7 +18,9 @@ import { ConfirmDialog, Modal } from "../components/Dialog";
 import { AddToPlaylistButton } from "../components/Playlists";
 import { ReportButton } from "../components/ReportButton";
 import { ShareButton } from "../components/ShareButton";
-import { LikeButton, formatCount } from "../components/Social";
+import { formatCount } from "../components/Social";
+import { SongConversation } from "../components/conversation/SongConversation";
+import { SongVoteBar } from "../components/conversation/SongVoteBar";
 import { SongEditForm } from "../components/SongForm";
 import { SongMiniLink } from "../components/Songs";
 import { EmptyState, ErrorState, PageLoading } from "../components/States";
@@ -28,6 +29,8 @@ import { useToast } from "../components/Toast";
 import { Button, ButtonLink, cx } from "../components/ui";
 import { Breadcrumbs } from "../components/Breadcrumbs";
 import { FamilySection } from "../components/FamilyTree";
+import { SongLyrics } from "../components/SongLyrics";
+import { SongStyle } from "../components/SongStyle";
 import { SongRecipes } from "../components/Recipes";
 import { HappyAccidents } from "../components/ideasC/HappyAccidents";
 import { SongMadeWith } from "../components/ChipIn";
@@ -97,7 +100,6 @@ export default function SongDetail() {
   const song = q.data;
   useTitle(song?.title);
   const stats = useSongStats(song ? [song.id] : []);
-  const liked = useLikedSet("song", song ? [song.id] : []);
   const songFile = useSongFile(song?.id);
 
   if (!valid) return <Missing />;
@@ -167,13 +169,15 @@ export default function SongDetail() {
                   ))}
                 </div>
               )}
+              <SongStyle song={song} isOwner={isOwner} />
             </div>
           </header>
 
           <WeatherTakesPlayer song={song} isOwner={isOwner} />
 
+          <SongVoteBar songId={song.id} ownerId={song.owner_id} />
+
           <div className="flex flex-wrap items-center gap-2">
-            <LikeButton kind="song" id={song.id} liked={Boolean(liked.data?.has(song.id))} count={s?.like_count} size="md" />
             <AddToPlaylistButton songId={song.id} songTitle={song.title} />
             <ShareButton
               path={`/songs/${song.id}`}
@@ -204,11 +208,12 @@ export default function SongDetail() {
             </section>
           )}
 
+          <SongLyrics song={song} isOwner={isOwner} />
           <SongMadeWith sunoSongId={song.suno_song_id} />
           <FamilySection song={song} />
           <HappyAccidents songId={song.id} ownerId={song.owner_id} />
 
-          <Comments target={{ kind: "song", id: song.id, ownerId: song.owner_id }} />
+          <SongConversation songId={song.id} ownerId={song.owner_id} voteBar={false} />
         </div>
 
         <aside className="min-w-0 space-y-4 lg:sticky lg:top-24 lg:self-start">

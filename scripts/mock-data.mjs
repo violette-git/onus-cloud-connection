@@ -6,6 +6,8 @@
 
 import { ideasB } from "./mock-ideas-b.mjs";
 import { ideasGifts } from "./mock-ideas-gifts.mjs";
+import { mock_convo } from "./mock-convo.mjs";
+import { mock_trending } from "./mock-trending.mjs";
 
 export const SUPABASE = "https://lskrhgtxospgnjucjtdp.supabase.co";
 export const STORAGE_KEY = "sb-lskrhgtxospgnjucjtdp-auth-token";
@@ -96,6 +98,15 @@ const comments = [
   { id: uuid(1001), author_id: P2.id, song_id: uuid(701), post_id: null, parent_id: null, body: "Demo comment: love the chord change at the end.", created_at: iso(120) },
   { id: uuid(1002), author_id: ME.id, song_id: uuid(701), post_id: null, parent_id: uuid(1001), body: "Demo reply: thank you!", created_at: iso(100) },
   { id: uuid(1003), author_id: P3.id, song_id: null, post_id: uuid(801), parent_id: null, body: "Demo comment on a post.", created_at: iso(30) },
+  // Song conversations: a Reddit-style tree on Porch Light, 5 levels deep at its deepest (scripts/mock-convo.mjs adds the votes).
+  { id: uuid(1004), author_id: P2.id, song_id: uuid(701), post_id: null, parent_id: uuid(1002), body: "Demo reply: was the key change on purpose or a happy accident?", created_at: iso(95) },
+  { id: uuid(1005), author_id: ME.id, song_id: uuid(701), post_id: null, parent_id: uuid(1004), body: "Demo reply: a happy accident. I kept the take because of it.", created_at: iso(90) },
+  { id: uuid(1006), author_id: P3.id, song_id: uuid(701), post_id: null, parent_id: uuid(1005), body: "Demo reply: that is the best kind.", created_at: iso(80) },
+  { id: uuid(1007), author_id: P3.id, song_id: uuid(701), post_id: null, parent_id: uuid(1001), body: "Demo reply: same here, the last chorus hits hard.", created_at: iso(70) },
+  { id: uuid(1008), author_id: P3.id, song_id: uuid(701), post_id: null, parent_id: null, body: "Demo comment: the vocals sit a little low in the mix for me.", created_at: iso(60) },
+  { id: uuid(1009), author_id: P2.id, song_id: uuid(701), post_id: null, parent_id: uuid(1008), body: "Demo reply: try it on headphones, it opens up.", created_at: iso(50) },
+  { id: uuid(1010), author_id: P4.id, song_id: uuid(701), post_id: null, parent_id: null, body: "Demo comment: first time hearing this, added it to my late night list.", created_at: iso(20) },
+  { id: uuid(1011), author_id: P4.id, song_id: uuid(701), post_id: null, parent_id: null, body: "Demo comment: buried by downvotes, so it starts folded.", created_at: iso(10) },
 ];
 const songLikes = [
   { song_id: uuid(702), user_id: ME.id },
@@ -158,6 +169,9 @@ const profileStats = profiles.map((p) => ({
 const IDEAS_B = ideasB({ uuid, iso, mini, byId, songs, ME, P2, P3 });
 // Sealed Song and Chip-In fixtures (scripts/mock-ideas-gifts.mjs). Song tokens only, no money.
 const GIFTS = ideasGifts({ uuid, iso, mini, byId, ME, P2, P3 });
+// Song conversations fixtures (scripts/mock-convo.mjs, scripts/mock-trending.mjs).
+const CONVO = mock_convo({ uuid, iso, mini, byId, songs, ME, P2, P3, P4, comments, songLikes });
+const TREND = mock_trending({ uuid, iso, mini, byId, songs, ME, P2, P3 });
 /* ---------------- ideas-c: Take Lineup, Happy Accident Vault, Prompt Detective ---------------- */
 const songUrl = (n) => `https://suno.com/song/${uuid(n)}`;
 const lineupRows = [
@@ -353,6 +367,8 @@ export const tables = {
   radio_reports: [],
   profile_featured: profileFeatured,
   ...GIFTS.tables,
+  ...CONVO.tables,
+  ...TREND.tables,
 };
 
 const rpcs = {
@@ -362,6 +378,8 @@ const rpcs = {
   ],
   ...IDEAS_B.rpcs,
   ...GIFTS.rpcs,
+  ...CONVO.rpcs,
+  ...TREND.rpcs,
   radio_now: () => radioNow(),
   profile_collaborators: (args) => COLLABORATORS[args.p_profile] ?? [],
   set_profile_features: (args) => (Array.isArray(args.p_items) ? args.p_items.length : 0),
@@ -569,6 +587,8 @@ export const MOCK_ROUTES = [
   ["help-collaborators", "/help", "Collaborators on a profile"],
   /* end profile extras routes */
   ...GIFTS.mockRoutes,
+  ...CONVO.mockRoutes,
+  ...TREND.mockRoutes,
 ];
 
 /** Routes for the real-network run (Supabase unreachable here, so error and empty states). */
@@ -618,4 +638,6 @@ export const LIVE_ROUTES = [
   /* end ideas-c routes */
   ["radio", "/radio"],
   ...GIFTS.liveRoutes,
+  ...CONVO.liveRoutes,
+  ...TREND.liveRoutes,
 ];

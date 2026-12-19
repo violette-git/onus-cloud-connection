@@ -365,7 +365,7 @@ class RadioClock(private val player: Player) {
         mode = Mode.STREAM
         pendingStream = false
         slots = emptyList()
-        streamSongId = n.songId
+        streamSongId = n.key
         streamPollFails = 0
         main.removeCallbacks(streamPoll)
         main.postDelayed(streamPoll, STREAM_POLL_MS)
@@ -388,7 +388,7 @@ class RadioClock(private val player: Player) {
                         switchToClock("stream not fresh"); return@post
                     } else {
                         streamPollFails = 0
-                        if (n.songId != streamSongId) scheduleStreamMeta(n)
+                        if (n.key != streamSongId) scheduleStreamMeta(n)
                     }
                     main.postDelayed(this, STREAM_POLL_MS)
                 }
@@ -398,7 +398,7 @@ class RadioClock(private val player: Player) {
 
     /** HLS plays behind the live edge: show the new song when it reaches the ear, not when it starts on the server. */
     private fun scheduleStreamMeta(n: StreamNow) {
-        streamSongId = n.songId
+        streamSongId = n.key
         val behind = player.currentLiveOffset.takeIf { it != C.TIME_UNSET && it > 0 } ?: 0L
         val wait = if (n.startsMs > 0) (n.startsMs + behind - System.currentTimeMillis()).coerceIn(0L, 60_000L) else 0L
         main.postDelayed({

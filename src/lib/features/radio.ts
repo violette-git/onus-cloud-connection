@@ -32,7 +32,7 @@ export interface RadioTrackInfo {
   first_upload: boolean;
   /** Explicit lyrics (song files migration; missing before it). */
   explicit?: boolean;
-  /** The smaller copy for phones and cars, or null. */
+  /** The smaller copy for phones and cars (song files migration), or null. A wav always has one. */
   car_audio_key?: string | null;
   /** The song's cover from its Suno page (song covers migration), or null. */
   cover_url?: string | null;
