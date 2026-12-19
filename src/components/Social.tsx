@@ -23,13 +23,16 @@ export function LikeButton({
   liked,
   count,
   size = "sm",
+  showLabel = false,
   className,
 }: {
   kind: LikeKind;
   id: string;
   liked: boolean;
   count: number | undefined;
-  size?: "sm" | "md";
+  size?: "sm" | "md" | "lg";
+  /** Spell out Like / Liked beside the count, for big spots like the radio card. */
+  showLabel?: boolean;
   className?: string;
 }) {
   const { user } = useAuth();
@@ -73,14 +76,15 @@ export function LikeButton({
       aria-label={label}
       className={cx(
         "inline-flex items-center gap-1.5 rounded border-[1.5px] font-mono font-semibold tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring",
-        size === "sm" ? "h-9 px-2.5 text-[0.8125rem]" : "h-11 px-3.5 text-sm",
+        size === "sm" ? "h-9 px-2.5 text-[0.8125rem]" : size === "md" ? "h-11 px-3.5 text-sm" : "h-14 gap-2.5 px-6 text-base",
         // Flare means loved.
         state.liked ? "border-flare/70 bg-flare-soft text-flare-text hover:bg-flare/20" : "border-line bg-transparent text-fg-muted hover:border-fg hover:text-fg",
         className,
       )}
     >
-      <Heart className={cx("h-4 w-4", state.liked && "fill-current")} aria-hidden />
-      {formatCount(state.count)}
+      <Heart className={cx(size === "lg" ? "h-5 w-5" : "h-4 w-4", state.liked && "fill-current")} aria-hidden />
+      {showLabel && <span className="font-sans">{state.liked ? "Liked" : "Like"}</span>}
+      <span className={cx(showLabel && "opacity-70")}>{formatCount(state.count)}</span>
     </button>
   );
 }

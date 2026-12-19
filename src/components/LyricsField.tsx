@@ -12,15 +12,18 @@ export function LyricsField({
   value,
   onChange,
   hint,
+  autoFill = true,
 }: {
   clipId: string | null;
   value: string;
   onChange: (next: string) => void;
   hint?: string;
+  /** Off when editing lyrics already saved: nothing is replaced until Fill from Suno is pressed. */
+  autoFill?: boolean;
 }) {
   const [state, setState] = useState<"idle" | "loading" | "filled" | "none">("idle");
   const edited = useRef(false);
-  const lastClip = useRef<string | null>(null);
+  const lastClip = useRef<string | null>(autoFill ? null : clipId);
 
   const load = async (id: string, force: boolean, signal?: AbortSignal) => {
     setState("loading");
@@ -53,7 +56,9 @@ export function LyricsField({
         ? "Filled from the Suno page. Fix anything that is off."
         : state === "none"
           ? "No lyrics on the Suno page. Type them in, or leave this empty for an instrumental."
-          : "Paste the Suno link first and the lyrics fill in here. Leave empty for an instrumental.";
+          : autoFill
+            ? "Paste the Suno link first and the lyrics fill in here. Leave empty for an instrumental."
+            : "Edit your lyrics. Leave empty for an instrumental.";
 
   return (
     <div>
@@ -77,7 +82,7 @@ export function LyricsField({
           className="mt-2 inline-flex min-h-[32px] items-center gap-1.5 text-sm text-accent-text hover:underline"
         >
           <RefreshCw className="h-3.5 w-3.5" aria-hidden />
-          Fill again from Suno
+          {state === "idle" ? "Fill from Suno" : "Fill again from Suno"}
         </button>
       ) : null}
     </div>

@@ -17,7 +17,9 @@ import { TextArea, Toggle } from "../components/Field";
 import { ListeningTape, SignalBars } from "../components/OnAir";
 import { MyRadioTracks, RadioSendForm } from "../components/RadioSend";
 import { EmptyState, ErrorState, PageLoading } from "../components/States";
+import { LikeButton } from "../components/Social";
 import { Button, ButtonLink, cx } from "../components/ui";
+import { useLikedSet, useSongStats } from "../hooks/useSocial";
 import { friendlyError } from "../lib/errors";
 import {
   HOST_NAME,
@@ -373,6 +375,7 @@ export default function RadioPage() {
               </Button>
             )}
             <VolumeControl value={volume} onChange={changeVolume} />
+            {showing.song_id && <RadioLike songId={showing.song_id} />}
           </div>
           {blocked && (
             <p role="status" className="mt-3 text-sm text-warn">
@@ -456,6 +459,7 @@ export default function RadioPage() {
                   </Button>
                 )}
                 <VolumeControl value={volume} onChange={changeVolume} />
+                {song.track.song_id && <RadioLike songId={song.track.song_id} />}
               </div>
               {blocked && (
                 <p role="status" className="mt-3 text-sm text-warn">
@@ -677,4 +681,11 @@ function RadioReport({ item, reported, isMine }: { item: RadioItem; reported: bo
       </Modal>
     </>
   );
+}
+
+/** The big heart on the radio card: likes the song on air, same as on its song page. */
+function RadioLike({ songId }: { songId: string }) {
+  const stats = useSongStats([songId]);
+  const liked = useLikedSet("song", [songId]);
+  return <LikeButton key={songId} kind="song" id={songId} liked={Boolean(liked.data?.has(songId))} count={stats.data?.get(songId)?.like_count} size="lg" showLabel />;
 }
