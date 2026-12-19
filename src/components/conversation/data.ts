@@ -17,7 +17,7 @@ export const convoKeys = {
 };
 
 /** Poll as a fallback for realtime, so the room stays fresh even without a socket. */
-export const CONVO_POLL_MS = 15000;
+export const CONVO_POLL_MS = 5000;
 
 type Result = { data: unknown; error: unknown };
 
@@ -187,9 +187,20 @@ export interface LiveSub {
 
 let channelSeq = 0;
 
+/** True when the row fits a "column=eq.value" filter, or the row doesn't carry that column (a delete may not). */
+export function matchesFilter(filter: string | undefined, row: Record<string, unknown>): boolean {
+  if (!filter) return true;
+  const m = /^([a-z_]+)=eq\.(.+)$/.exec(filter);
+  if (!m) return true;
+  const col = m[1] ?? "";
+  const val = m[2] ?? "";
+  if (!(col in row) || row[col] == null) return true;
+  return String(row[col]) === val;
+}
+
 /**
  * Listen for database changes and call onChange (debounced). Quietly does nothing if realtime
- * is not available; the 15 s poll on each query covers that.
+ * is not available; the 5 s poll on each query covers that.
  */
 export function useConversationLive(key: string | null, subs: LiveSub[], onChange: () => void) {
   const cb = useRef(onChange);
@@ -212,16 +223,22 @@ export function useConversationLive(key: string | null, subs: LiveSub[], onChang
     try {
       channel = supabase.channel(`convo-${key}-${++channelSeq}`);
       subsRef.current.forEach((s, i) => {
-        channel!.on(
-          "postgres_changes" as never,
-          { event: "*", schema: "public", table: s.table, ...(s.filter ? { filter: s.filter } : {}) } as never,
-          ((payload: { new?: Record<string, unknown>; old?: Record<string, unknown> }) => {
-            const sub = subsRef.current[i];
-            const row = payload.new && Object.keys(payload.new).length ? payload.new : (payload.old ?? {});
-            if (sub?.relevant && !sub.relevant(row)) return;
-            schedule();
-          }) as never,
-        );
+        const handler = (payload: { eventType?: string; new?: Record<string, unknown>; old?: Record<string, unknown> }) => {
+          const sub = subsRef.current[i];
+          const row = payload.new && Object.keys(payload.new).length ? payload.new : (payload.old ?? {});
+          if (sub && !matchesFilter(sub.filter, row)) return;
+          if (sub?.relevant && Object.keys(row).length && !sub.relevant(row)) return;
+          schedule();
+        };
+        // Realtime cannot filter DELETE events, so inserts and updates are filtered on the server
+        // and deletes (an unlike, a removed reaction, a deleted comment) are checked here.
+        if (s.filter) {
+          channel!.on("postgres_changes" as never, { event: "INSERT", schema: "public", table: s.table, filter: s.filter } as never, handler as never);
+          channel!.on("postgres_changes" as never, { event: "UPDATE", schema: "public", table: s.table, filter: s.filter } as never, handler as never);
+          channel!.on("postgres_changes" as never, { event: "DELETE", schema: "public", table: s.table } as never, handler as never);
+        } else {
+          channel!.on("postgres_changes" as never, { event: "*", schema: "public", table: s.table } as never, handler as never);
+        }
       });
       channel.subscribe();
     } catch {

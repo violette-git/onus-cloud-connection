@@ -71,7 +71,7 @@ export function SortPicker({ value, onChange, className }: { value: SortMode; on
 /**
  * Reddit-style threaded comments for one song: replies nest up to COMMENT_MAX_DEPTH, thread lines
  * fold on click, up and down votes, emoji reactions, Best / Top / New, and live updates
- * (realtime when it is there, plus a 15 second poll).
+ * (realtime when it is there, plus a 5 second poll).
  */
 export function CommentTree({
   songId,
