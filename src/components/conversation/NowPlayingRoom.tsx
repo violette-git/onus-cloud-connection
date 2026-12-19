@@ -32,7 +32,7 @@ function useSong(id: string | null) {
  * current ONUS song. When the song changes it swaps, unless the listener is in the middle of
  * writing a comment here: then it waits and offers a button, so nothing vanishes under them.
  */
-export function NowPlayingRoom({ songId }: { songId: string | null }) {
+export function NowPlayingRoom({ songId, voteBar = true }: { songId: string | null; voteBar?: boolean }) {
   const live = songId && UUID.test(songId) ? songId : null;
   const [shown, setShown] = useState<string | null>(live);
   const [held, setHeld] = useState(false);
@@ -164,7 +164,7 @@ export function NowPlayingRoom({ songId }: { songId: string | null }) {
               )}
             </p>
           </div>
-          <SongVoteBar songId={s.id} ownerId={s.owner_id} compact className="mt-3" />
+          {voteBar && <SongVoteBar songId={s.id} ownerId={s.owner_id} compact className="mt-3" />}
           <CommentTree songId={s.id} ownerId={s.owner_id} compact headingLevel={3} className={cx("mt-5 border-t border-ink-700 pt-4")} />
         </div>
       )}

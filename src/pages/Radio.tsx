@@ -21,12 +21,11 @@ import { ListeningTape, SignalBars } from "../components/OnAir";
 import { MyRadioTracks, RadioSendForm } from "../components/RadioSend";
 import { ExplicitBadge } from "../components/SongFile";
 import { EmptyState, ErrorState, PageLoading } from "../components/States";
-import { LikeButton } from "../components/Social";
 import { Button, ButtonLink, cx } from "../components/ui";
 import { useRadioNow, useRadioPlayer } from "../components/radio-player/RadioPlayerProvider";
 import { VolumeControl } from "../components/radio-player/VolumeControl";
 import { NowPlayingRoom } from "../components/conversation/NowPlayingRoom";
-import { useLikedSet, useSongStats } from "../hooks/useSocial";
+import { SongVoteBar } from "../components/conversation/SongVoteBar";
 import { friendlyError } from "../lib/errors";
 import {
   HOST_NAME,
@@ -157,8 +156,8 @@ export default function RadioPage() {
               </Button>
             )}
             <VolumeControl value={volume} onChange={changeVolume} />
-            {showing.song_id && <RadioLike songId={showing.song_id} />}
           </div>
+          {showing.song_id && <SongVoteBar key={showing.song_id} songId={showing.song_id} compact className="mt-4" />}
           {blocked && (
             <p role="status" className="mt-3 text-sm text-warn">
               Your browser stopped the sound before it started. Press Tune in again.
@@ -242,8 +241,8 @@ export default function RadioPage() {
                   </Button>
                 )}
                 <VolumeControl value={volume} onChange={changeVolume} />
-                {song.track.song_id && <RadioLike songId={song.track.song_id} />}
               </div>
+              {song.track.song_id && <SongVoteBar key={song.track.song_id} songId={song.track.song_id} compact className="mt-4" />}
               {blocked && (
                 <p role="status" className="mt-3 text-sm text-warn">
                   Your browser stopped the sound before it started. Press Tune in again.
@@ -270,7 +269,7 @@ export default function RadioPage() {
         <PageLoading />
       )}
       <div className="mt-10">
-        <NowPlayingRoom songId={nowSongId} />
+        <NowPlayingRoom songId={nowSongId} voteBar={false} />
       </div>
       {clockView && (
         <>
@@ -455,9 +454,3 @@ function RadioReport({ item, reported, isMine }: { item: RadioItem; reported: bo
   );
 }
 
-/** The big heart on the radio card: likes the song on air, same as on its song page. */
-function RadioLike({ songId }: { songId: string }) {
-  const stats = useSongStats([songId]);
-  const liked = useLikedSet("song", [songId]);
-  return <LikeButton key={songId} kind="song" id={songId} liked={Boolean(liked.data?.has(songId))} count={stats.data?.get(songId)?.like_count} size="lg" showLabel />;
-}
