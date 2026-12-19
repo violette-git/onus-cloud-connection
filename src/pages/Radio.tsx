@@ -44,6 +44,11 @@ import {
   type RadioItem,
 } from "../lib/features/radio";
 import { isFeatureMissing } from "../lib/features/weatherTakes";
+import { STREAM_POLL_MS, fetchStreamNow, streamAllowed, streamKeys } from "../lib/features/radioStream";
+import { StreamPlayer } from "../components/StreamPlayer";
+
+/** After the stream fails, stay on the shared clock this long before trying the stream again (ms). */
+const STREAM_RETRY_MS = 60_000;
 
 /** Re-seek when the player drifts this far from the live moment (seconds). */
 const DRIFT_S = 2.5;
@@ -74,6 +79,21 @@ export default function RadioPage() {
   const at = itemAt(items, t);
   const cur = at?.item ?? null;
   const transmitterOn = status.data?.on === true;
+
+  /* ---------------- server stream or shared clock ---------------- */
+  // Ask the stream what is on every 10 s while this page is open. Only a fresh answer switches over.
+  const streamNow = useQuery({
+    queryKey: streamKeys.now,
+    queryFn: ({ signal }) => fetchStreamNow(signal),
+    refetchInterval: STREAM_POLL_MS,
+    refetchIntervalInBackground: true,
+    refetchOnWindowFocus: true,
+    retry: 0,
+    staleTime: 0,
+  });
+  const [streamFailedAt, setStreamFailedAt] = useState<number | null>(null);
+  const streamCoolingDown = streamFailedAt !== null && Date.now() - streamFailedAt < STREAM_RETRY_MS;
+  const useStream = streamAllowed(streamNow.data, streamNow.isError) && !streamCoolingDown;
 
   /* ---------------- player state ---------------- */
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -131,12 +151,17 @@ export default function RadioPage() {
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
-    if (!tunedIn || !cur || !at?.started || cur.kind !== "song" || failedId === cur.id) {
+    if (useStream || !tunedIn || !cur || !at?.started || cur.kind !== "song" || failedId === cur.id) {
       if (!audio.paused) audio.pause();
+      if (useStream) loadedFor.current = null;
       return;
     }
     startSong(cur);
-  }, [tunedIn, cur, at?.started, failedId, startSong]);
+  }, [useStream, tunedIn, cur, at?.started, failedId, startSong]);
+  // The clock's host voice never talks over the stream.
+  useEffect(() => {
+    if (useStream) hushHost();
+  }, [useStream]);
 
   // Drift check while a song plays.
   useEffect(() => {
@@ -148,11 +173,11 @@ export default function RadioPage() {
 
   // The host speaks each break once, if the listener wants the voice and there is time left to say it.
   useEffect(() => {
-    if (!tunedIn || !voice || !cur || cur.kind !== "host" || !at?.started || !cur.line) return;
+    if (useStream || !tunedIn || !voice || !cur || cur.kind !== "host" || !at?.started || !cur.line) return;
     if (spokenFor.current === cur.id) return;
     spokenFor.current = cur.id;
     if (cur.ends_ms - t > 2500) speakHost(cur.line, volume);
-  }, [tunedIn, voice, cur, at?.started, t, volume]);
+  }, [useStream, tunedIn, voice, cur, at?.started, t, volume]);
 
   // Re-sync at every new item that is a song, when the plan runs short, and when the tab comes back.
   const curId = cur?.id ?? null;
@@ -217,6 +242,10 @@ export default function RadioPage() {
     setTunedIn(true);
     resync();
   };
+  const tuneInStream = () => {
+    setBlocked(false);
+    setTunedIn(true);
+  };
   const pause = () => {
     setTunedIn(false);
     audioRef.current?.pause();
@@ -271,7 +300,16 @@ export default function RadioPage() {
         <p className="eyebrow flex items-center gap-2">
           <span className={cx("inline-block h-2 w-2 rounded-full", offAir ? "bg-ink-500" : "bg-flare")} aria-hidden />
           Late Night Radio
-          <span className="text-fg-muted">/ {offAir ? "Off air" : "On air"}</span>
+          <span className="text-fg-muted">/ {useStream ? "On air" : offAir ? "Off air" : "On air"}</span>
+          <span
+            data-testid="radio-mode"
+            className={cx(
+              "ml-1 rounded-sm border px-1.5 py-0.5 font-mono text-[0.7rem] tracking-wide",
+              useStream ? "border-flare text-flare-text" : "border-ink-500 text-fg-muted",
+            )}
+          >
+            {useStream ? "LIVE STREAM" : "SHARED CLOCK"}
+          </span>
         </p>
         <h1 className="text-[2.5rem] font-extrabold leading-[0.95] sm:text-5xl">ONUS Late Night Radio</h1>
         <span className="tape-rule" aria-hidden />
@@ -281,7 +319,57 @@ export default function RadioPage() {
         </p>
       </header>
 
-      {loading ? (
+      <StreamPlayer
+        playing={useStream && tunedIn}
+        volume={volume}
+        onFail={() => setStreamFailedAt(Date.now())}
+        onBlocked={() => {
+          setTunedIn(false);
+          setBlocked(true);
+        }}
+      />
+      {useStream && streamNow.data ? (
+        <section aria-labelledby="now-h" className="mt-10">
+          <p className="label flex items-center gap-2 text-flare-text">
+            <RadioIcon className="h-4 w-4" aria-hidden /> Now playing on the live stream
+          </p>
+          <h2 id="now-h" className="mt-2 text-3xl font-extrabold leading-[0.95] normal-case [overflow-wrap:anywhere] sm:text-5xl">
+            {streamNow.data.song_id ? (
+              <Link to={`/songs/${streamNow.data.song_id}`} className="hover:text-accent-text hover:underline">
+                {streamNow.data.title ?? "Untitled"}
+              </Link>
+            ) : (
+              (streamNow.data.title ?? "The ONUS stream")
+            )}
+          </h2>
+          {streamNow.data.handle && (
+            <p className="mt-2 font-mono text-sm text-fg-muted">
+              by{" "}
+              <Link to={`/u/${streamNow.data.handle}`} className="link text-fg-soft">
+                @{streamNow.data.handle}
+              </Link>
+            </p>
+          )}
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            {tunedIn ? (
+              <Button size="lg" variant="secondary" onClick={pause}>
+                <Pause className="h-5 w-5" aria-hidden /> Pause
+              </Button>
+            ) : (
+              <Button size="lg" onClick={tuneInStream}>
+                <Play className="h-5 w-5" aria-hidden /> Tune in
+              </Button>
+            )}
+            <VolumeControl value={volume} onChange={changeVolume} />
+          </div>
+          {blocked && (
+            <p role="status" className="mt-3 text-sm text-warn">
+              Your browser stopped the sound before it started. Press Tune in again.
+            </p>
+          )}
+          {!tunedIn && !blocked && <p className="mt-3 text-sm text-fg-muted">The station is coming live from the ONUS tape deck. Tune in to hear it.</p>}
+        </section>
+      ) : loading ? (
         <div className="mt-10">
           <PageLoading />
         </div>

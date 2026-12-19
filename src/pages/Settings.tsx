@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, Check, CheckCircle2, LogOut, Palette, Plus, X } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { supabase } from "../lib/supabase";
@@ -18,7 +18,8 @@ import { FormError, TextArea, TextField, Toggle, focusFirstInvalid } from "../co
 import { DisplaySettings } from "../components/DisplaySettings";
 import { FeaturedEditor } from "../components/Featured";
 import { ErrorState, PageLoading } from "../components/States";
-import { Button, Chip, cx } from "../components/ui";
+import { Button, ButtonLink, Chip, cx } from "../components/ui";
+import { fetchIsRadioAdmin, streamKeys } from "../lib/features/radioStream";
 
 type Errors = Partial<Record<"handle" | "display_name" | "bio" | "avatar_url" | "suno_handle" | "banner_url" | "location" | "links" | "accent_custom", string>>;
 
@@ -589,6 +590,7 @@ export default function SettingsPage() {
             <ErrorState error={new Error("Your profile is still being set up. Try again in a moment.")} onRetry={() => void refreshProfile()} />
           )}
         </div>
+        <RadioAdminLink />
         <section className="card mt-8 p-6 sm:p-8" aria-labelledby="display-h">
           <h2 id="display-h" className="text-lg font-[750]">
             Display
@@ -613,5 +615,25 @@ export default function SettingsPage() {
         </section>
       </div>
     </div>
+  );
+}
+
+/** Only radio admins see this: a link to the stream switch at /admin/radio. */
+function RadioAdminLink() {
+  const { user } = useAuth();
+  const admin = useQuery({ queryKey: streamKeys.admin(user?.id ?? ""), queryFn: fetchIsRadioAdmin, enabled: Boolean(user), staleTime: 300_000 });
+  if (admin.data !== true) return null;
+  return (
+    <section className="card mt-8 flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8" aria-labelledby="radio-admin-h">
+      <div>
+        <h2 id="radio-admin-h" className="text-lg font-[750]">
+          Radio stream
+        </h2>
+        <p className="mt-1 text-sm text-fg-muted">Turn the live server stream on or off for every listener, and see if the tape deck is on air.</p>
+      </div>
+      <ButtonLink to="/admin/radio" variant="secondary">
+        Open the stream switch
+      </ButtonLink>
+    </section>
   );
 }
