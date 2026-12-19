@@ -3,20 +3,23 @@
  * name or the browser's word), and how long it plays. Pure functions, used by the Pages worker and
  * by scripts/radio-test.mjs.
  *
- * Accepted: MP3 (MPEG audio layer III, with or without an ID3v2 tag) and M4A (an MP4 file with a
- * sound track and no video track).
+ * Accepted: MP3 (MPEG audio layer III, with or without an ID3v2 tag), M4A (an MP4 file with a
+ * sound track and no video track) and WAV (uncompressed PCM or float, the "WAV Audio" download on
+ * Suno). A WAV is large, so it always travels with the smaller car copy made on the uploader's device.
  */
 
 export const RADIO_MAX_BYTES = 20 * 1024 * 1024;
+/** WAV files are uncompressed: 64 MB is about 6 minutes at 44.1 kHz, 16 bit stereo (5.8 at 48 kHz). */
+export const WAV_MAX_BYTES = 64 * 1024 * 1024;
 export const RADIO_MIN_BYTES = 8 * 1024;
 export const RADIO_MIN_MS = 30_000;
 export const RADIO_MAX_MS = 600_000;
 
-export type RadioAudioType = "audio/mpeg" | "audio/mp4";
+export type RadioAudioType = "audio/mpeg" | "audio/mp4" | "audio/wav";
 
 export interface AudioInfo {
   type: RadioAudioType;
-  ext: "mp3" | "m4a";
+  ext: "mp3" | "m4a" | "wav";
   /** Play length in milliseconds, or null when the file does not say. */
   durationMs: number | null;
   /** True when the length comes from the file's own count (MP4 header, MP3 Xing/Info/VBRI frame count); false for a constant-bitrate estimate. */
@@ -159,9 +162,56 @@ function sniffM4a(b: Uint8Array): AudioInfo | null {
   return { type: "audio/mp4", ext: "m4a", durationMs, exact: durationMs !== null };
 }
 
-/** The file's real audio type and length, or null when it is neither an MP3 nor an audio-only M4A. */
+/* ---------------------------------------------------------------- WAV */
+
+const le16 = (b: Uint8Array, at: number): number => byte(b, at) | (byte(b, at + 1) << 8);
+const le32 = (b: Uint8Array, at: number): number => (le16(b, at) + le16(b, at + 2) * 65536) >>> 0;
+/** PCM (1), IEEE float (3) and WAVE_FORMAT_EXTENSIBLE (0xFFFE, PCM or float inside). */
+const WAV_FORMATS = new Set([1, 3, 0xfffe]);
+
+/** A RIFF/WAVE file with a plain PCM or float fmt chunk and a data chunk; its length comes from the data size. */
+function sniffWav(b: Uint8Array): AudioInfo | null {
+  if (b.length < 44 || ascii(b, 0, 4) !== "RIFF" || ascii(b, 8, 4) !== "WAVE") return null;
+  let at = 12;
+  let fmt: { format: number; channels: number; rate: number; byteRate: number; align: number; bits: number } | null = null;
+  for (let n = 0; at + 8 <= b.length && n < 64; n++) {
+    const id = ascii(b, at, 4);
+    const size = le32(b, at + 4);
+    const body = at + 8;
+    if (id === "fmt ") {
+      if (size < 16 || body + 16 > b.length) return null;
+      fmt = {
+        format: le16(b, body),
+        channels: le16(b, body + 2),
+        rate: le32(b, body + 4),
+        byteRate: le32(b, body + 8),
+        align: le16(b, body + 12),
+        bits: le16(b, body + 14),
+      };
+    } else if (id === "data") {
+      if (!fmt) return null;
+      const f = fmt;
+      if (!WAV_FORMATS.has(f.format) || f.channels < 1 || f.channels > 8) return null;
+      if (f.rate < 8000 || f.rate > 192000 || ![8, 16, 24, 32].includes(f.bits)) return null;
+      if (f.align !== (f.channels * f.bits) / 8 || f.byteRate !== f.rate * f.align) return null;
+      // a streamed WAV can say 0 or 0xFFFFFFFF here: then the bytes that are really there count
+      const dataBytes = size === 0 || size === 0xffffffff || body + size > b.length ? b.length - body : size;
+      if (dataBytes <= 0) return null;
+      return { type: "audio/wav", ext: "wav", durationMs: Math.round((dataBytes * 1000) / f.byteRate), exact: true };
+    }
+    at = body + size + (size & 1);
+  }
+  return null;
+}
+
+/** The file's real audio type and length, or null when it is not an MP3, an audio-only M4A or a PCM WAV. */
 export function sniffAudio(bytes: Uint8Array): AudioInfo | null {
-  return sniffM4a(bytes) ?? sniffMp3(bytes);
+  return sniffM4a(bytes) ?? sniffWav(bytes) ?? sniffMp3(bytes);
+}
+
+/** The largest file of this type that ONUS keeps. */
+export function maxBytesFor(type: RadioAudioType): number {
+  return type === "audio/wav" ? WAV_MAX_BYTES : RADIO_MAX_BYTES;
 }
 
 /**

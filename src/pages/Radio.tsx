@@ -23,6 +23,7 @@ import {
   HOST_NAME,
   RADIO_REPORTS_TO_HIDE,
   audioUrl,
+  playKey,
   canSpeak,
   clockText,
   fetchRadioNow,
@@ -100,7 +101,7 @@ export default function RadioPage() {
     const live = () => offsetSeconds(it, Date.now() + skewRef.current);
     if (loadedFor.current !== it.id) {
       loadedFor.current = it.id;
-      audio.src = audioUrl(it.track.audio_key);
+      audio.src = audioUrl(playKey(it.track));
       try {
         audio.currentTime = live();
       } catch {
@@ -199,7 +200,7 @@ export default function RadioPage() {
       const next = items.find((x) => x.kind === "song");
       if (next) {
         loadedFor.current = null;
-        audio.src = audioUrl(next.track.audio_key);
+        audio.src = audioUrl(playKey(next.track));
         audio.muted = true;
         audio
           .play()

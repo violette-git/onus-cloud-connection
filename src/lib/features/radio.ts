@@ -27,6 +27,8 @@ export interface RadioTrackInfo {
   content_type: string;
   duration_ms: number;
   first_upload: boolean;
+  /** The smaller copy for phones and cars (song files migration), or null. A wav always has one. */
+  car_audio_key?: string | null;
   /** The song's cover from its Suno page (song covers migration), or null. */
   cover_url?: string | null;
 }
@@ -101,6 +103,11 @@ export function startsIn(ms: number): string {
 /** The worker's address for a track's audio. */
 export function audioUrl(key: string): string {
   return `/radio/audio/${key.replace(/^radio\//, "")}`;
+}
+
+/** The key a listener's browser plays: a WAV's smaller copy when it has one (the full WAV is very large). */
+export function playKey(track: { audio_key: string; content_type: string; car_audio_key?: string | null }): string {
+  return track.content_type === "audio/wav" && track.car_audio_key ? track.car_audio_key : track.audio_key;
 }
 
 /* ------------------------------------------------------------------ data */

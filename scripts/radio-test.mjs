@@ -93,6 +93,20 @@ function m4a({ ms, handler = "soun", brand = "M4A ", pad = 20000 }) {
   return concat([ftyp, moov, box("mdat", new Uint8Array(pad))]);
 }
 
+/** A RIFF/WAVE file: fmt chunk (PCM unless `format` says otherwise), an optional LIST chunk, then `ms` of silent data. */
+function wav({ ms, rate = 8000, channels = 1, bits = 8, format = 1, list = true, dataSize }) {
+  const le16 = (n) => [n & 255, (n >>> 8) & 255];
+  const le32 = (n) => [n & 255, (n >>> 8) & 255, (n >>> 16) & 255, (n >>> 24) & 255];
+  const align = (channels * bits) / 8;
+  const byteRate = rate * align;
+  const n = Math.round((ms * byteRate) / 1000);
+  const fmt = bytes(str("fmt "), le32(16), le16(format), le16(channels), le32(rate), le32(byteRate), le16(align), le16(bits));
+  const info = list ? bytes(str("LIST"), le32(5), str("INFOx"), [0]) : new Uint8Array(0); // odd size: one pad byte
+  const data = concat([bytes(str("data"), le32(dataSize ?? n)), new Uint8Array(n)]);
+  const body = concat([bytes(str("WAVE")), fmt, info, data]);
+  return concat([bytes(str("RIFF"), le32(body.length)), body]);
+}
+
 const audio = await bundle("src/radio/audio.ts", "audio");
 const routes = await bundle("src/radio/routes.ts", "routes");
 const workerMod = await bundle("src/og/worker.ts", "worker", { __SUPABASE_URL__: JSON.stringify(SUPA), __SUPABASE_KEY__: JSON.stringify(KEY) });
@@ -123,6 +137,25 @@ await test("sniff: m4a reads its length from mvhd; video and unknown brands are 
   assert.equal(audio.sniffAudio(m4a({ ms: 95000, handler: "vide" })), null);
   assert.equal(audio.sniffAudio(m4a({ ms: 95000, brand: "qt  " })), null);
   assert.equal(audio.settleDuration(info, 1), 95000, "the file's own length beats the browser's");
+});
+await test("sniff: wav (PCM, float, extensible) reads its length from the data chunk; other wavs are refused", () => {
+  const info = audio.sniffAudio(wav({ ms: 61000 }));
+  assert.equal(info.type, "audio/wav");
+  assert.equal(info.ext, "wav");
+  assert.equal(info.exact, true);
+  assert.equal(info.durationMs, 61000);
+  assert.equal(audio.sniffAudio(wav({ ms: 2000, rate: 48000, channels: 2, bits: 16, list: false })).durationMs, 2000);
+  assert.equal(audio.sniffAudio(wav({ ms: 2000, rate: 44100, channels: 2, bits: 32, format: 3 })).durationMs, 2000);
+  assert.equal(audio.sniffAudio(wav({ ms: 2000, format: 0xfffe })).type, "audio/wav");
+  // a streamed wav with no data size counts the bytes that are there
+  assert.equal(audio.sniffAudio(wav({ ms: 5000, dataSize: 0xffffffff })).durationMs, 5000);
+  assert.equal(audio.sniffAudio(wav({ ms: 5000, format: 2 })), null, "ADPCM is not taken");
+  assert.equal(audio.sniffAudio(wav({ ms: 5000, bits: 12 })), null);
+  const broken = wav({ ms: 5000 });
+  broken.set(str("WAVX"), 8);
+  assert.equal(audio.sniffAudio(broken), null);
+  assert.equal(audio.maxBytesFor("audio/wav"), 64 * 1024 * 1024);
+  assert.equal(audio.maxBytesFor("audio/mpeg"), 20 * 1024 * 1024);
 });
 await test("sniff: other files are refused whatever they are called", () => {
   const png = new Uint8Array(20000);
@@ -482,6 +515,24 @@ await test("dist/_routes.json (when built) runs the worker for /radio/*", async 
   assert.ok(r.include.includes("/radio/*"));
 });
 
+await test("radio upload: a wav is refused with a pointer to the mp3 download", async () => {
+  const h = harness();
+  const res = await h.send(wav({ ms: 61000 }), { ms: 61000, type: "audio/wav" });
+  assert.equal(res.status, 415);
+  assert.match((await res.json()).error, /choose the MP3 Audio download/);
+  assert.equal(h.bucket.objects.size, 0);
+});
+await test("upload: a declared length is read into one buffer, and a body longer than it is refused", async () => {
+  const f = mp3({ frames: 2297 });
+  const q = `/radio/upload?song=${MY_SONG}&duration_ms=59000&rights=1`;
+  let h = harness();
+  let res = await h.run(q, { method: "POST", headers: { authorization: `Bearer ${TOKEN}`, "content-length": String(f.length) }, body: f });
+  assert.equal(res.status, 201, await res.clone().text());
+  h = harness();
+  res = await h.run(q, { method: "POST", headers: { authorization: `Bearer ${TOKEN}`, "content-length": String(f.length - 100) }, body: f });
+  assert.notEqual(res.status, 201);
+  assert.equal(h.bucket.objects.size, 0);
+});
 console.log(`radio worker checks: ${passed} passed, ${failures.length} failed`);
 if (failures.length) {
   for (const f of failures) console.error(`\nFAIL ${f}`);

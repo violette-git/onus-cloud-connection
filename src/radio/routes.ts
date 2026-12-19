@@ -51,7 +51,7 @@ interface EdgeCache {
   put(req: Request | string, res: Response): Promise<void>;
 }
 
-const AUDIO_PATH = /^\/radio\/audio\/([0-9a-f]{32})\.(mp3|m4a)$/;
+const AUDIO_PATH = /^\/radio\/audio\/([0-9a-f]{32})\.(mp3|m4a|wav)$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const AUDIO_CACHE = "public, max-age=31536000, immutable";
 /** How long the worker remembers that a track may be played (hidden ones stop within this time). */
@@ -163,7 +163,7 @@ async function audio(request: Request, bucket: R2BucketLike, key: string, ext: s
   const range = parseRange(request.headers.get("range"));
   const base = (obj: R2ObjectLike): Headers =>
     new Headers({
-      "content-type": obj.httpMetadata?.contentType ?? (ext === "mp3" ? "audio/mpeg" : "audio/mp4"),
+      "content-type": obj.httpMetadata?.contentType ?? (ext === "mp3" ? "audio/mpeg" : ext === "wav" ? "audio/wav" : "audio/mp4"),
       "accept-ranges": "bytes",
       "cache-control": AUDIO_CACHE,
       etag: obj.httpEtag,
@@ -278,6 +278,23 @@ function dbMessage(data: unknown, fallback: string): string {
 async function readCapped(request: Request, cap: number): Promise<Uint8Array | null> {
   if (!request.body) return new Uint8Array(0);
   const reader = request.body.getReader();
+  // With a declared length, fill one buffer as the bytes arrive, so the file is held in memory once.
+  const declared = Number(request.headers.get("content-length") ?? "");
+  if (Number.isInteger(declared) && declared > 0 && declared <= cap) {
+    const buf = new Uint8Array(declared);
+    let filled = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (filled + value.byteLength > declared) {
+        await reader.cancel().catch(() => undefined);
+        return null;
+      }
+      buf.set(value, filled);
+      filled += value.byteLength;
+    }
+    return filled === declared ? buf : buf.subarray(0, filled);
+  }
   const parts: Uint8Array[] = [];
   let total = 0;
   for (;;) {
@@ -349,6 +366,7 @@ async function upload(request: Request, bucket: R2BucketLike, secret: string, cf
   if (bytes.byteLength < RADIO_MIN_BYTES) return fail(400, "That file is too small to be a song.");
   const info = sniffAudio(bytes);
   if (!info) return fail(415, "That file is not an mp3 or m4a song. Download the audio from your song on Suno and send that file.");
+  if (info.type === "audio/wav") return fail(415, "Send an mp3 or m4a here. A wav file is too large for this upload; choose the MP3 Audio download.");
   const ms = settleDuration(info, clientMs);
   if (ms === null) return fail(422, "ONUS could not tell how long this song is. Try the mp3 download from Suno.");
   if (ms < RADIO_MIN_MS) return fail(422, "Radio songs need to be at least 30 seconds long.");
@@ -403,6 +421,6 @@ async function remove(request: Request, bucket: R2BucketLike, cfg: RadioConfig):
     return fail(502, "ONUS could not reach the radio just now. Try again in a minute.");
   }
   if (!res.ok) return fail(res.status >= 500 ? 502 : 403, dbMessage(res.data, "Only the person who sent a song can take it off the radio."));
-  if (typeof res.data === "string" && /^radio\/[0-9a-f]{32}\.(mp3|m4a)$/.test(res.data)) await bucket.delete(res.data).catch(() => undefined);
+  if (typeof res.data === "string" && /^radio\/[0-9a-f]{32}\.(mp3|m4a|wav)$/.test(res.data)) await bucket.delete(res.data).catch(() => undefined);
   return json(200, { removed: true });
 }
