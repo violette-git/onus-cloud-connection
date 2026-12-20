@@ -1,9 +1,12 @@
 /**
- * Plays the ONUS server stream (HLS). Safari and iOS play HLS natively; other browsers use hls.js,
- * loaded only when needed. While `playing` is false nothing is fetched. Any fatal error calls
- * onFail, and the radio player (src/components/radio-player) falls back to the shared clock.
+ * Plays the ONUS server stream (HLS). hls.js plays it wherever the browser has Media Source Extensions
+ * (Chrome, Edge, Firefox, Android, desktop Safari); the browser's own HLS player is used only where hls.js
+ * cannot run (iPhone Safari). Newer Chrome also claims native HLS support, but its own player failed to
+ * parse our master playlist on the owner's PC (Dec 20, 2026), so canPlayType alone no longer decides.
+ * Any fatal error calls onFail, and the radio player (src/components/radio-player) falls back to the
+ * shared clock.
  *
- * Kept close to the live edge (about two 2 s segments behind), with a gentle speed-up when it lags
+ * Kept close to the live edge (about two segments behind), with a gentle speed-up when it lags
  * and a jump forward when it falls far behind, after a stall, or when the tab comes back.
  * Every 500 ms it reports the program time (PROGRAM-DATE-TIME, UTC epoch ms) of the sample being
  * heard, so the page can show the song that is actually playing.
@@ -161,15 +164,11 @@ export function StreamPlayer({
       pdtRef.current?.(v);
     }, PDT_TICK_MS);
 
-    if (audio.canPlayType("application/vnd.apple.mpegurl")) {
-      native = true;
-      audio.src = STREAM_HLS_URL;
-      play();
-    } else {
+    const startHls = (onUnsupported: () => void) => {
       void import("hls.js")
         .then(({ default: Hls }) => {
           if (cancelled) return;
-          if (!Hls.isSupported()) return fail();
+          if (!Hls.isSupported()) return onUnsupported();
           const h = new Hls(HLS_LIVE_CONFIG) as unknown as HlsLike;
           hls = h;
           h.on(Hls.Events.ERROR, (_ev, data) => {
@@ -183,9 +182,16 @@ export function StreamPlayer({
           h.attachMedia(audio);
           play();
         })
-        .catch(fail);
-    }
-
+        .catch(onUnsupported);
+    };
+    const canNative = audio.canPlayType("application/vnd.apple.mpegurl") !== "";
+    const startNative = () => {
+      native = true;
+      audio.src = STREAM_HLS_URL;
+      play();
+    };
+    // hls.js first; the browser's own player only where hls.js cannot run (iPhone Safari).
+    startHls(() => (canNative ? startNative() : fail()));
     return () => {
       cancelled = true;
       window.cancelAnimationFrame(fadeTimer);
