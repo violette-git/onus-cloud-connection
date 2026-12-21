@@ -254,6 +254,16 @@ const DB = {
   collab_posts: [{ id: ID, title: "Demo collab", description: "", looking_for: ["vocals"], genres: [], status: "open", author: { handle: "demo_you", display_name: null } }],
 };
 
+await test("song cards name the tool the song was made with, and ignore unknown tools", () => {
+  const o = "https://onus.example";
+  const card = (over) => meta.itemMeta(meta.toItem({ kind: "song", key: ID }, songRow({ description: "", genres: [], ...over })), o);
+  assert.match(card({ made_with: "treblo" }).description, /^A Treblo song by @demo_creator on ONUS, a home for AI musicians\.$/);
+  assert.match(card({ made_with: "eleven_music" }).description, /^An Eleven Music song by/);
+  assert.match(card({ made_with: "suno" }).description, /^A Suno song by/);
+  assert.match(card({ made_with: "<script>" }).description, /^A song by/);
+  assert.match(card({}).description, /^A song by/);
+  assert.doesNotMatch(card({ made_with: "udio" }).description, /Suno/);
+});
 await test("worker: song page gets item tags, publishable key only", async () => {
   const h = harness(DB);
   const res = await h.run(`/songs/${ID}`);

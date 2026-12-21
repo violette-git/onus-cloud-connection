@@ -85,7 +85,40 @@ const songs = [
   { id: uuid(704), owner_id: P3.id, n: 914, title: "Demo song with a deliberately long title to test how rows truncate on phones", description: null, genres: ["Pop", "R&B"], mins: 25 },
   // The delivered song from the backed request (same Suno id as delivery 301), for the Made with credits.
   { id: uuid(705), owner_id: P2.id, n: 902, title: "Demo song: backed birthday song", description: null, genres: ["Lo-fi"], mins: 60 * 24 * 12 },
-].map((s) => ({ id: s.id, owner_id: s.owner_id, suno_url: `https://suno.com/song/${uuid(s.n)}`, suno_song_id: uuid(s.n), title: s.title, description: s.description, genres: s.genres, created_at: iso(s.mins) }));
+  // Songs from other tools (multi-tool uploads): no Suno link, the tool's own page link, plan, model and AI label.
+  {
+    id: uuid(706), owner_id: ME.id, title: "Demo song: Treblo Tidewater", description: "Demo description. Made with Treblo.", genres: ["Ambient"], mins: 60 * 24 * 20,
+    tool: { made_with: "treblo", source_url: "https://treblo.com/song/demo-tidewater", made_plan: "pro", model_version: "v2", ai_level: "ai_core", provenance_status: null },
+  },
+  {
+    id: uuid(707), owner_id: P2.id, title: "Demo song: Udio Glass Harbor", description: null, genres: ["Indie"], mins: 60 * 24 * 21,
+    tool: { made_with: "udio", source_url: "https://www.udio.com/songs/demoGlassHarbor", made_plan: "standard", model_version: null, ai_level: "ai_generated", radio_ok: false },
+  },
+  {
+    id: uuid(708), owner_id: P3.id, title: "Demo song: Eleven Orchard", description: null, genres: ["Pop"], mins: 60 * 24 * 22,
+    tool: { made_with: "eleven_music", source_url: null, made_plan: "creator", model_version: "music_v1", ai_level: "ai_generated", radio_ok: false, provenance_status: "verified", provenance_source: "eleven_watermark", provenance_checked_at: iso(60 * 24 * 21) },
+  },
+].map((s) => ({
+  id: s.id,
+  owner_id: s.owner_id,
+  suno_url: s.n ? `https://suno.com/song/${uuid(s.n)}` : null,
+  suno_song_id: s.n ? uuid(s.n) : null,
+  title: s.title,
+  description: s.description,
+  genres: s.genres,
+  created_at: iso(s.mins),
+  made_with: "suno",
+  made_plan: null,
+  model_version: null,
+  ai_level: null,
+  source_url: null,
+  eleven_enterprise_license: false,
+  radio_ok: true,
+  provenance_status: null,
+  provenance_source: null,
+  provenance_checked_at: null,
+  ...(s.tool ?? {}),
+}));
 const songWithOwner = (s) => (s ? { ...s, owner: mini(byId(s.owner_id)) } : null);
 
 const posts = [
@@ -556,7 +589,12 @@ export const MOCK_ROUTES = [
   ["explore-musicians", "/explore?tab=musicians", "Demo Newcomer"],
   ["explore-genres", "/explore?tab=genres", "Lo-fi"],
   ["explore-genre-soul", "/explore?tab=genres&genre=Soul", "Demo song: Porch Light"],
-  ["song-new", "/songs/new", "Add a Suno song"],
+  ["song-new", "/songs/new", "Which tool did you make it with?"],
+  ["song-detail-treblo", `/songs/${uuid(706)}`, "Made with Treblo"],
+  ["song-detail-udio", `/songs/${uuid(707)}`, "open on udio.com"],
+  ["song-detail-eleven", `/songs/${uuid(708)}`, "checked by its watermark"],
+  ["explore-new-treblo", "/explore?tab=new&made_with=treblo", "Demo song: Treblo Tidewater"],
+  ["settings-ai-label", "/settings", "Add an AI label to"],
   ["song-detail-own", `/songs/${uuid(701)}`, "Demo comment: love the chord change"],
   ["song-detail-other", `/songs/${uuid(702)}`, "More from @demo_creator"],
   ["post-detail", `/posts/${uuid(801)}`, "Demo comment on a post."],

@@ -9,6 +9,8 @@
  * - Only columns the anon key may already read are asked for, and RLS decides the rest.
  */
 
+import { TOOLS, toolInfo, type ToolId } from "../lib/tools";
+
 export type Kind = "song" | "profile" | "request" | "collab";
 
 export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -59,7 +61,7 @@ export function restPath(t: Target): string {
   const k = encodeURIComponent(t.key);
   switch (t.kind) {
     case "song":
-      return `songs?select=id,title,description,genres,owner:profiles!songs_owner_id_fkey(${P})&id=eq.${k}&limit=1`;
+      return `songs?select=id,title,description,genres,made_with,owner:profiles!songs_owner_id_fkey(${P})&id=eq.${k}&limit=1`;
     case "profile":
       return `profiles?select=id,handle,display_name,bio,genres&handle=eq.${k}&limit=1`;
     case "request":
@@ -80,6 +82,8 @@ export interface Item {
   handle: string | null;
   name: string | null;
   tags: string[];
+  /** Songs: the tool it was made with (a known tool id only; anything else counts as unknown). */
+  tool?: ToolId | null;
 }
 
 const str = (v: unknown): string => (typeof v === "string" ? v : "");
@@ -101,7 +105,9 @@ export function toItem(t: Target, rows: unknown): Item | null {
       const title = str(r.title).trim();
       if (!title || id.toLowerCase() !== t.key) return null;
       const p = person(r.owner);
-      return { kind: "song", key: t.key, id, title, body: str(r.description), handle: p.handle, name: p.name, tags: strs(r.genres) };
+      const madeWith = str(r.made_with);
+      const tool = (TOOLS.some((x) => x.id === madeWith) ? madeWith : null) as ToolId | null;
+      return { kind: "song", key: t.key, id, title, body: str(r.description), handle: p.handle, name: p.name, tags: strs(r.genres), tool };
     }
     case "profile": {
       const handle = str(r.handle);
@@ -169,6 +175,13 @@ export function defaultMeta(origin: string): Meta {
   return { title: DEFAULT_TITLE, description: DEFAULT_DESCRIPTION, url: null, image: `${origin}${DEFAULT_IMAGE_PATH}`, imageAlt: DEFAULT_IMAGE_ALT, type: "website" };
 }
 
+/** "A Suno song", "A Treblo song", "An Eleven Music song", or "A song" when the tool is unknown or another tool. */
+export function songNoun(tool: ToolId | null | undefined): string {
+  if (!tool || tool === "other") return "A song";
+  const label = toolInfo(tool).label;
+  return `${/^[AEIOU]/.test(label) ? "An" : "A"} ${label} song`;
+}
+
 export function itemMeta(item: Item, origin: string): Meta {
   const by = item.handle ? ` by @${item.handle}` : "";
   const title = truncate(item.title, 80);
@@ -181,7 +194,7 @@ export function itemMeta(item: Item, origin: string): Meta {
     case "song":
       return {
         title: `${title}${by} | ONUS`,
-        description: body || (tags ? `A song${by} on ONUS. ${tags}.` : `A song${by} on ONUS, a home for Suno musicians.`),
+        description: body || (tags ? `${songNoun(item.tool)}${by} on ONUS. ${tags}.` : `${songNoun(item.tool)}${by} on ONUS, a home for AI musicians.`),
         url,
         image,
         imageAlt: `Cover plate for the song ${title}${by}.`,

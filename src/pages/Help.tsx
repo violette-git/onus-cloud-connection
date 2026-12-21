@@ -206,11 +206,11 @@ export default function HelpPage() {
 
           <Section id="songs" title="Sharing your songs">
             <p>
-              Your songs live on Suno. To share one here, copy its link on Suno (it starts with https://suno.com/) and paste it on the{" "}
+              On the{" "}
               <Link to="/songs/new" className="link">
                 Add a song
               </Link>{" "}
-              page, then give it a title. It plays on ONUS with Suno's own player.
+              page, first pick the tool you made the song with. For a Suno song, paste its link (it starts with https://suno.com/) and it plays on ONUS with Suno's own player. Songs from Treblo, Google Flow Music, Eleven Music or another tool play from the audio file you add. Udio songs are links: they open on udio.com and don't play on ONUS Radio. You can also give each song an AI label, so listeners know how much of it AI made.
             </p>
           </Section>
 

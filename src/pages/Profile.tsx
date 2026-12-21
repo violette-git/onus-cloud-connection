@@ -112,7 +112,7 @@ function ProfileSongs({ profileId, isMe }: { profileId: string; isMe: boolean })
         <EmptyState
           icon={<Music2 className="h-5 w-5" aria-hidden />}
           title="No songs yet"
-          body={isMe ? "Add a song you made on Suno so people can listen, like and comment." : undefined}
+          body={isMe ? "Add a song you made with Suno or another AI music tool so people can listen, like and comment." : undefined}
           variant="flyer"
           kicker="Dead air"
           tabs={isMe ? [{ label: "Post your first song", to: "/songs/new" }] : undefined}

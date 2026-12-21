@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Gift, Music2, Pencil, Trash2 } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
@@ -35,6 +35,9 @@ import { SongRecipes } from "../components/Recipes";
 import { HappyAccidents } from "../components/ideasC/HappyAccidents";
 import { SongMadeWith } from "../components/ChipIn";
 import { ExplicitBadge, SongFileNote, SongFilePanel, useSongFile } from "../components/SongFile";
+import { SongRadioLine, SongToolBadges } from "../components/SongToolFields";
+import { updateSongTool } from "../lib/features/songTools";
+import { toolInfo } from "../lib/tools";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -101,6 +104,13 @@ export default function SongDetail() {
   useTitle(song?.title);
   const stats = useSongStats(song ? [song.id] : []);
   const songFile = useSongFile(song?.id);
+  const { hash } = useLocation();
+  // Right after posting a song from another tool, /songs/<id>#song-file lands on the file box.
+  useEffect(() => {
+    if (hash !== "#song-file" || !song) return;
+    const t = window.setTimeout(() => document.getElementById("song-file")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+    return () => window.clearTimeout(t);
+  }, [hash, song]);
 
   if (!valid) return <Missing />;
   if (q.isLoading) return <PageLoading />;
@@ -117,6 +127,8 @@ export default function SongDetail() {
   const s = stats.data?.get(song.id);
   const file = songFile.data;
   const explicit = Boolean(file && file.status === "active" && file.explicit);
+  const tool = toolInfo(song.made_with);
+  const isSuno = tool.id === "suno";
 
   const remove = async () => {
     setBusy(true);
@@ -159,6 +171,8 @@ export default function SongDetail() {
                   </span>
                 )}
               </div>
+              <SongToolBadges song={song} className="mt-4" />
+              <SongRadioLine song={song} file={file} className="mt-3" />
               {!isOwner && <SongFileNote file={file} />}
               {(song.genres?.length ?? 0) > 0 && (
                 <div className="mt-4 flex flex-wrap gap-1.5">
@@ -199,7 +213,16 @@ export default function SongDetail() {
             {!isOwner && <ReportButton targetType="song" targetId={song.id} className="ml-auto" />}
           </div>
 
-          {isOwner && <SongFilePanel songId={song.id} songTitle={song.title} />}
+          {isOwner && (
+            <SongFilePanel
+              songId={song.id}
+              songTitle={song.title}
+              tool={tool.id}
+              madePlan={song.made_plan ?? null}
+              sourceUrl={song.source_url ?? null}
+              radioOk={song.radio_ok !== false}
+            />
+          )}
 
           {song.description && (
             <section className="card p-5 sm:p-6">
@@ -209,7 +232,7 @@ export default function SongDetail() {
           )}
 
           <SongLyrics song={song} isOwner={isOwner} />
-          <SongMadeWith sunoSongId={song.suno_song_id} />
+          {isSuno ? <SongMadeWith sunoSongId={song.suno_song_id} /> : null}
           <FamilySection song={song} />
           <HappyAccidents songId={song.id} ownerId={song.owner_id} />
 
@@ -233,13 +256,35 @@ export default function SongDetail() {
       <Modal open={editing} onClose={() => setEditing(false)} title="Edit song">
         <SongEditForm
           initial={{ title: song.title, description: song.description ?? "", genres: song.genres ?? [] }}
+          tool={{
+            initial: {
+              tool: tool.id,
+              sunoUrl: song.suno_url ?? "",
+              sourceUrl: song.source_url ?? "",
+              madePlan: song.made_plan ?? null,
+              modelVersion: song.model_version ?? "",
+              aiLevel: song.ai_level ?? null,
+              elevenEnterpriseLicense: Boolean(song.eleven_enterprise_license),
+            },
+            hasCheck: Boolean(song.provenance_status),
+            hasFile: Boolean(file && file.status !== "removed"),
+          }}
           onCancel={() => setEditing(false)}
-          onSave={async (v) => {
+          onSave={async (v, tf) => {
             const { error } = await supabase
               .from("songs")
               .update({ title: v.title.trim(), description: v.description.trim() || null, genres: v.genres })
               .eq("id", song.id);
             if (error) return friendlyError(error);
+            if (tf) {
+              try {
+                await updateSongTool(song.id, tf);
+              } catch (err) {
+                await qc.invalidateQueries({ queryKey: ["song", song.id] });
+                if ((err as { code?: string })?.code === "23505") return "That Suno link is already on ONUS.";
+                return friendlyError(err);
+              }
+            }
             setEditing(false);
             toast.success("Song updated.");
             await qc.invalidateQueries({ queryKey: ["song", song.id] });
@@ -255,7 +300,7 @@ export default function SongDetail() {
         }}
         onConfirm={() => void remove()}
         title="Remove this song from ONUS?"
-        description="This removes the song from ONUS. The song itself stays on Suno."
+        description={`This removes the song from ONUS.${tool.id === "other" ? "" : ` The song itself stays on ${tool.label}.`}`}
         confirmLabel="Remove song"
         danger
         loading={busy}

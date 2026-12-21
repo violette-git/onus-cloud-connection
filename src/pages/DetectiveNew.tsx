@@ -134,7 +134,7 @@ export default function DetectiveNew() {
                     return (
                       <option key={s.id} value={s.id} disabled={!ok}>
                         {s.title}
-                        {ok ? "" : " (needs a full song link)"}
+                        {ok ? "" : s.suno_url ? " (needs a full song link)" : " (only Suno songs can be cases)"}
                       </option>
                     );
                   })}

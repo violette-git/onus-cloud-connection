@@ -14,10 +14,10 @@ export function StyleField({
   onChange: (next: string) => void;
   hint?: string;
 }) {
-  const status = "The style words you used on Suno, separated by commas.";
+  const status = "The style words or prompt you used in your tool, separated by commas.";
   return (
     <TextArea
-      label="Style (from Suno)"
+      label="Style"
       optional
       rows={3}
       maxLength={STYLE_MAX}

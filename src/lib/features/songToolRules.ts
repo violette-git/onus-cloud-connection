@@ -92,3 +92,73 @@ export function radioPreview(v: SongToolFields): { ok: boolean; text: string } {
   if (plan && !plan.streamOk) return { ok: false, text: `Songs made on ${info.label}'s ${plan.label} plan can't be shared on a streaming site. ${info.rightsNote}` };
   return { ok: true, text: info.rightsNote };
 }
+
+/* ------------------------------------------------------------------ song files, per tool */
+
+/** Plans a song file may be confirmed on (mirrors song_file_confirm): plans whose songs may be streamed. Empty: no plan asked. */
+export function filePlanOptions(tool: string | null | undefined): { value: string; label: string }[] {
+  const info = toolInfo(tool);
+  if (info.linkOnly) return [];
+  return info.plans.filter((p) => p.streamOk).map((p) => ({ value: p.id, label: p.label }));
+}
+
+/** The plan picker's question for a song file. */
+export function filePlanLegend(tool: string | null | undefined, plural = false): string {
+  const info = toolInfo(tool);
+  const it = plural ? "them" : "it";
+  if (info.id === "suno") return `Which paid Suno plan did you download ${it} on?`;
+  if (info.id === "eleven_music") return `Which ElevenLabs plan did you make ${it} on? (Creator or higher)`;
+  return `Which ${info.label} plan did you make ${it} on?`;
+}
+
+/** The error when a song file's plan is missing. */
+export function filePlanMissing(tool: string | null | undefined): string {
+  const info = toolInfo(tool);
+  if (info.id === "suno") return "Pick the paid Suno plan you downloaded this file on.";
+  if (info.id === "eleven_music") return "Pick your ElevenLabs plan. Songs need the Creator plan or higher to be shared on a streaming site.";
+  return `Pick the ${info.label} plan you made this song on.`;
+}
+
+/** The rights box wording for a song file. Suno keeps its paid plan sentence. */
+export function fileRightsText(tool: string | null | undefined, plural = false): { label: string; hint: string } {
+  const info = toolInfo(tool);
+  if (info.id === "suno")
+    return plural
+      ? {
+          label:
+            "I made these songs, and I downloaded these files from Suno with a paid plan download (Pro, Premier or Platinum). They aren't trial downloads, recordings, or remixes or extensions of someone else's songs.",
+          hint: "Songs made or downloaded on Suno's free plan are for personal use only, so they can't play on ONUS Radio.",
+        }
+      : {
+          label:
+            "I made this song, and I downloaded this file from Suno with a paid plan download (Pro, Premier or Platinum). It isn't a trial download, a recording, or a remix or extension of someone else's song.",
+          hint: "Songs made or downloaded on Suno's free plan are for personal use only, so they can't play on ONUS Radio.",
+        };
+  const made = info.id === "other" ? "I made this song" : `I made this song with ${info.label}`;
+  return plural
+    ? {
+        label: `${made.replace("this song", "these songs")}, and these are the files I made or downloaded. They aren't recordings, or remixes or extensions of someone else's songs.`,
+        hint: info.rightsNote,
+      }
+    : {
+        label: `${made}, and this is the file I made or downloaded. It isn't a recording, or a remix or extension of someone else's song.`,
+        hint: info.rightsNote,
+      };
+}
+
+/** Where to get the file, for the file box's hint. */
+export function fileDownloadHelp(tool: string | null | undefined): string {
+  const base = "An mp3 or m4a, up to 20 MB, 30 seconds to 10 minutes long.";
+  switch (toolInfo(tool).id) {
+    case "suno":
+      return `${base} On Suno, open your song's menu, choose Download, then MP3 Audio.`;
+    case "treblo":
+      return `${base} Use the file you downloaded from Treblo.`;
+    case "flow_music":
+      return `${base} Use the file you downloaded from Flow Music.`;
+    case "eleven_music":
+      return `${base} Use the file you downloaded from ElevenLabs.`;
+    default:
+      return base;
+  }
+}

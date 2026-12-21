@@ -72,6 +72,22 @@ test("radio preview follows tool_radio_ok and the plan's streaming rule", () => 
   }
 });
 
+test("song file wording and plans follow each tool, and Suno keeps its paid plan wording", () => {
+  assert.deepEqual(R.filePlanOptions("suno").map((p) => p.value), ["pro", "premier", "platinum"]);
+  assert.deepEqual(R.filePlanOptions("eleven_music").map((p) => p.value), ["creator", "pro", "scale", "business", "enterprise"]);
+  assert.deepEqual(R.filePlanOptions("treblo").map((p) => p.value), ["free", "pro", "api"]);
+  assert.deepEqual(R.filePlanOptions("other"), []);
+  assert.deepEqual(R.filePlanOptions("udio"), []);
+  assert.match(R.fileRightsText("suno").label, /paid plan download/);
+  assert.match(R.fileRightsText("treblo").label, /with Treblo/);
+  assert.doesNotMatch(R.fileRightsText("flow_music").label + R.fileDownloadHelp("flow_music"), /Suno/);
+  assert.match(R.fileRightsText("treblo", true).label, /these songs/);
+  assert.match(R.fileDownloadHelp("suno"), /On Suno/);
+  assert.equal(R.fileDownloadHelp("other"), "An mp3 or m4a, up to 20 MB, 30 seconds to 10 minutes long.");
+  assert.match(R.filePlanMissing("eleven_music"), /Creator/);
+  for (const t of ["suno", "treblo", "flow_music", "eleven_music", "udio", "other"])
+    for (const text of [R.fileRightsText(t).label, R.fileRightsText(t).hint, R.filePlanLegend(t), R.filePlanMissing(t), R.fileDownloadHelp(t)]) assert.doesNotMatch(text, /[\u2013\u2014]/);
+});
 console.log(`song tool rules: ${passed} passed, ${failures.length} failed`);
 if (failures.length) {
   for (const f of failures) console.error(`\nFAIL ${f}`);

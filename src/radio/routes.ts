@@ -51,6 +51,11 @@ export interface RadioEnv extends HostsEnv {
   RADIO_UPLOAD_SECRET?: string;
   /** ElevenLabs API key with the watermark permission, for the Eleven Music content credential check. Optional. */
   ELEVENLABS_PROVENANCE_KEY?: string;
+  /**
+   * "1" switches on Suno's content credential check for Suno song files. Off by default: the check sends
+   * Suno the public ONUS link of each Suno song file, and the owner has not decided on that yet.
+   */
+  SUNO_C2PA_CHECK?: string;
 }
 export interface RadioConfig {
   supabaseUrl: string;
@@ -578,7 +583,7 @@ async function songFile(request: Request, bucket: R2BucketLike, secret: string, 
     const status = added.status >= 500 ? 502 : 409;
     return fail(status, dbMessage(added.data, "ONUS could not add the file just now. Try again in a minute."));
   }
-  const checker = toolInfo(tool).provenance;
+  const checker = provenanceChecker(toolInfo(tool).provenance, env);
   if (checker) {
     const origin = new URL(request.url).origin;
     ctx.waitUntil(
@@ -602,8 +607,21 @@ async function songFile(request: Request, bucket: R2BucketLike, secret: string, 
     car_copy: Boolean(carKey),
     tool,
     rights_note: toolInfo(tool).rightsNote,
-    checking: Boolean(checker && (checker !== "eleven_watermark" || env.ELEVENLABS_PROVENANCE_KEY)),
+    checking: Boolean(checker),
   });
+}
+
+/**
+ * Which content credential check runs for a new file, or null for none. Suno's runs only when the Pages
+ * variable SUNO_C2PA_CHECK is "1"; ElevenLabs' only when ELEVENLABS_PROVENANCE_KEY is set.
+ */
+export function provenanceChecker(
+  checker: "suno_c2pa" | "eleven_watermark" | null,
+  env: Pick<RadioEnv, "SUNO_C2PA_CHECK" | "ELEVENLABS_PROVENANCE_KEY">,
+): "suno_c2pa" | "eleven_watermark" | null {
+  if (checker === "suno_c2pa") return env.SUNO_C2PA_CHECK === "1" ? checker : null;
+  if (checker === "eleven_watermark") return env.ELEVENLABS_PROVENANCE_KEY ? checker : null;
+  return null;
 }
 
 /** What to tell someone whose file was not a song file, in their tool's words. */

@@ -1,7 +1,10 @@
 import { useState, type FormEvent } from "react";
 import { GENRE_PRESETS, LIMITS } from "../lib/constants";
 import { ChipInput } from "./ChipInput";
-import { FormError, TextArea, TextField } from "./Field";
+import { FormError, TextArea, TextField, focusFirstInvalid } from "./Field";
+import { SongToolDetails, ToolPicker } from "./SongToolFields";
+import { validateSongTool, type SongToolErrors, type SongToolFields } from "../lib/features/songToolRules";
+import { toolInfo } from "../lib/tools";
 import { Button } from "./ui";
 
 export interface SongFields {
@@ -61,32 +64,72 @@ export function validateSongFields(v: SongFields): { title?: string } {
   return {};
 }
 
-/** Edit form used in a modal on the song page. */
+/** Edit form used in a modal on the song page. With `tool`, it also edits the "made with" fields. */
 export function SongEditForm({
   initial,
   onSave,
   onCancel,
+  tool,
 }: {
   initial: SongFields;
-  onSave: (v: SongFields) => Promise<string | null>;
+  onSave: (v: SongFields, tool: SongToolFields | null) => Promise<string | null>;
   onCancel: () => void;
+  tool?: {
+    initial: SongToolFields;
+    /** The song has a content credential result, which a new tool clears. */
+    hasCheck: boolean;
+    /** The song has an audio file (a link-only tool can't keep one). */
+    hasFile: boolean;
+  };
 }) {
   const [value, setValue] = useState(initial);
+  const [tf, setTf] = useState<SongToolFields | null>(tool?.initial ?? null);
   const [errors, setErrors] = useState<{ title?: string }>({});
+  const [toolErrors, setToolErrors] = useState<SongToolErrors>({});
   const [serverError, setServerError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const submit = async (e: FormEvent) => {
+  const from = tool?.initial.tool;
+  const changedTool = Boolean(tf && from && tf.tool !== from);
+  const linkOnlyWithFile = Boolean(tf && tool?.hasFile && toolInfo(tf.tool).linkOnly);
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const formEl = e.currentTarget;
     const errs = validateSongFields(value);
+    const tErr = tf ? validateSongTool(tf) : {};
+    if (linkOnlyWithFile) tErr.tool = `${toolInfo(tf!.tool).label} songs are links only. Remove the song's audio file first, then switch the tool.`;
     setErrors(errs);
-    if (errs.title) return;
+    setToolErrors(tErr);
+    if (errs.title || Object.keys(tErr).length) {
+      requestAnimationFrame(() => focusFirstInvalid(formEl));
+      return;
+    }
     setBusy(true);
-    setServerError(await onSave(value));
+    setServerError(await onSave(value, tf));
     setBusy(false);
   };
   return (
     <form onSubmit={submit} noValidate className="space-y-6">
       <SongDetailsFields value={value} onChange={setValue} errors={errors} />
+      {tf ? (
+        <div className="space-y-6 border-t border-ink-600 pt-6">
+          <ToolPicker
+            value={tf.tool}
+            onChange={(t) => {
+              setTf({ ...tf, tool: t, madePlan: t === tf.tool ? tf.madePlan : null });
+              setToolErrors({});
+            }}
+            error={toolErrors.tool}
+          />
+          {changedTool ? (
+            <p className="rounded-lg border border-warn/40 px-4 py-3 text-sm text-fg-soft" role="note">
+              {from === "suno" ? "The Suno link comes off this song. " : ""}
+              {tool?.hasCheck ? "A new tool clears the song's content credential result. " : ""}
+              {tf.tool === "suno" ? "Paste the song's Suno link below." : toolInfo(tf.tool).linkOnly ? `Paste the song's ${toolInfo(tf.tool).label} link below.` : ""}
+            </p>
+          ) : null}
+          <SongToolDetails value={tf} onChange={setTf} errors={toolErrors} showPreview={false} />
+        </div>
+      ) : null}
       <FormError message={serverError} />
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
         <Button variant="ghost" onClick={onCancel}>

@@ -32,11 +32,17 @@ export const SONG_TOOL_SELECT =
 export async function insertSongForTool(input: NewSongInput): Promise<string> {
   const errors = validateSongTool(input);
   if (Object.keys(errors).length) throw new SongToolError(errors);
+  const cols = songToolColumns(input);
+  // Suno links are unique in the database; other tools' links are checked here (per artist).
+  if (cols.source_url) {
+    const dup = await supabase.from("songs").select("id").eq("owner_id", input.ownerId).eq("source_url", cols.source_url).limit(1);
+    if (!dup.error && (dup.data ?? []).length) throw new SongToolError({ sourceUrl: "You already added this song to ONUS." });
+  }
   const { data, error } = await supabase
     .from("songs")
     .insert({
       owner_id: input.ownerId,
-      ...songToolColumns(input),
+      ...cols,
       title: input.title.trim(),
       description: input.description?.trim() || null,
       genres: input.genres,

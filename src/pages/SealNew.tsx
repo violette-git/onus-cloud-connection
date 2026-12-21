@@ -41,6 +41,13 @@ async function loadSource(userId: string, requestId: string | null, songId: stri
     const { data, error } = await supabase.from("songs").select("id, owner_id, title, suno_url, suno_song_id").eq("id", songId).maybeSingle();
     if (error) throw error;
     const s = data as Pick<Song, "id" | "owner_id" | "title" | "suno_url" | "suno_song_id"> | null;
+    if (s && s.owner_id === userId && !s.suno_url) {
+      return {
+        initial: { ...EMPTY_SEAL, title: s.title },
+        requestId: null,
+        note: `Seals open a Suno song on its unlock day, so they need a Suno song link. ${s.title} was made with another tool, so paste a Suno link below if you have one.`,
+      };
+    }
     if (s && s.owner_id === userId) {
       return {
         initial: { ...EMPTY_SEAL, title: s.title, sunoUrl: fullSongUrl(s.suno_url, s.suno_song_id) ?? "" },

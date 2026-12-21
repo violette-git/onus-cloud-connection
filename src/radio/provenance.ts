@@ -10,6 +10,8 @@
  *                     answer JSON {verdict: verified_suno | no_suno_provenance | inconclusive, ...}. No key.
  *                     We send the file's own public ONUS link (/radio/audio/<key>), never the bytes: the upload
  *                     form's field name is not legible on Suno's page, and the link form is fully documented.
+ *                     Off by default: runs only when the Pages variable SUNO_C2PA_CHECK is "1" (the owner
+ *                     has not decided yet whether ONUS sends Suno these links). See provenanceChecker() in routes.ts.
  *   eleven_watermark  ElevenLabs' Content Provenance API (Beta), documented at
  *                     elevenlabs.io/docs/eleven-api/concepts/content-provenance:
  *                     POST https://api.elevenlabs.io/v1/content-provenance/watermark, multipart field "file",

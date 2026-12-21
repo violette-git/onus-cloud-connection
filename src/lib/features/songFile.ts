@@ -96,10 +96,11 @@ export async function updateSongFile(trackId: string, change: { explicit?: boole
 }
 
 /**
- * The owner confirms one file is their own song, downloaded from Suno with a paid plan download, and
+ * The owner confirms one file is their own song (for Suno: downloaded with a paid plan download; other
+ * tools: made on that tool's plan, or no plan for Another tool; song_file_confirm checks it), and
  * (with `license`) gives the streaming permission and their rights group in the same step.
  */
-export async function confirmSongFile(trackId: string, plan: SunoPlan, license = false, pro: ProGroup | null = null): Promise<SongFile> {
+export async function confirmSongFile(trackId: string, plan: string | null, license = false, pro: ProGroup | null = null): Promise<SongFile> {
   const res = await supabase.rpc("song_file_confirm", { p_track: trackId, p_plan: plan, p_license: license, p_pro: pro });
   if (res.error) throw res.error;
   return res.data as SongFile;
@@ -163,7 +164,9 @@ export interface SongFileUpload {
 }
 
 /** Sends the original and the car copy in one request (original bytes, then car bytes; `split` says where). */
-export async function uploadSongFile(u: SongFileUpload): Promise<{ durationMs: number; carCopy: boolean; trackId: string | null }> {
+export async function uploadSongFile(
+  u: SongFileUpload,
+): Promise<{ durationMs: number; carCopy: boolean; trackId: string | null; rightsNote: string | null; checking: boolean }> {
   const token = await accessToken();
   const params = new URLSearchParams({
     song: u.songId,
@@ -185,7 +188,7 @@ export async function uploadSongFile(u: SongFileUpload): Promise<{ durationMs: n
     };
     xhr.onerror = () => reject(new Error("The upload stopped. Check your connection and try again."));
     xhr.onload = () => {
-      let res: { error?: string; duration_ms?: number; car_copy?: boolean; track?: { id?: unknown } | null } = {};
+      let res: { error?: string; duration_ms?: number; car_copy?: boolean; track?: { id?: unknown } | null; rights_note?: unknown; checking?: unknown } = {};
       try {
         res = JSON.parse(xhr.responseText) as typeof res;
       } catch {
@@ -196,6 +199,8 @@ export async function uploadSongFile(u: SongFileUpload): Promise<{ durationMs: n
           durationMs: Number(res.duration_ms ?? u.durationMs ?? 0),
           carCopy: Boolean(res.car_copy),
           trackId: typeof res.track?.id === "string" ? res.track.id : null,
+          rightsNote: typeof res.rights_note === "string" ? res.rights_note : null,
+          checking: res.checking === true,
         });
       else reject(new Error(res.error ?? (xhr.status === 404 ? "Song files are not switched on yet." : "ONUS could not add the file just now. Try again in a minute.")));
     };

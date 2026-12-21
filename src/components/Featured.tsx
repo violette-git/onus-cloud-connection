@@ -11,6 +11,7 @@ import { SongCoverPlate } from "./CoverPlate";
 import { FormError } from "./Field";
 import { SongRow } from "./Songs";
 import { SunoMedia } from "./SunoEmbed";
+import { SongMedia } from "./SongMedia";
 import { YouTubeEmbed } from "./YouTubeEmbed";
 import { Button, ButtonLink } from "./ui";
 
@@ -31,12 +32,34 @@ export function useFeatured(profileId: string | undefined) {
   });
 }
 
-function asSong(item: FeaturedItem, owner: ProfileMini): Song {
+type ToolBits = Pick<Song, "id" | "made_with" | "source_url">;
+
+/**
+ * The profile_featured view has no tool columns yet, so featured songs without a Suno link (made with
+ * another tool) read theirs from songs. Suno songs need nothing more.
+ */
+function useFeaturedTools(items: FeaturedItem[]) {
+  const ids = items.filter((i) => i.kind === "song" && i.song_id && !i.suno_url).map((i) => i.song_id!);
+  return useQuery({
+    queryKey: ["featured-tools", ids],
+    enabled: ids.length > 0,
+    staleTime: 60_000,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("songs").select("id, made_with, source_url").in("id", ids);
+      if (error) throw error;
+      return new Map(((data ?? []) as ToolBits[]).map((r) => [r.id, r]));
+    },
+  });
+}
+
+function asSong(item: FeaturedItem, owner: ProfileMini, tool?: ToolBits): Song {
   return {
     id: item.song_id!,
     owner_id: item.profile_id,
-    suno_url: item.suno_url ?? "",
+    suno_url: item.suno_url ?? null,
     suno_song_id: item.suno_song_id,
+    made_with: tool?.made_with ?? (item.suno_url ? "suno" : undefined),
+    source_url: tool?.source_url ?? null,
     title: item.title,
     description: item.description,
     genres: item.genres,
@@ -45,9 +68,11 @@ function asSong(item: FeaturedItem, owner: ProfileMini): Song {
   };
 }
 
-function LeadItem({ item }: { item: FeaturedItem }) {
+function LeadItem({ item, tool }: { item: FeaturedItem; tool?: ToolBits }) {
   if (item.kind === "video" && item.youtube_id) return <YouTubeEmbed id={item.youtube_id} title={item.title} />;
-  if (item.kind !== "song" || !item.song_id || !item.suno_url) return null;
+  if (item.kind !== "song" || !item.song_id) return null;
+  // A song from another tool waits for its tool details, then plays through SongMedia (its own file or link).
+  if (!item.suno_url && !tool) return null;
   const href = `/songs/${item.song_id}`;
   return (
     <div>
@@ -61,7 +86,14 @@ function LeadItem({ item }: { item: FeaturedItem }) {
           <SongCoverPlate song={{ id: item.song_id, suno_song_id: item.suno_song_id ?? null }} title={item.title} cut="lg" className="w-full" />
         </Link>
         <div className="min-w-0">
-          <SunoMedia url={item.suno_url} songId={item.suno_song_id} title={item.title} onAir={{ id: item.song_id, title: item.title, href }} />
+          {item.suno_url ? (
+            <SunoMedia url={item.suno_url} songId={item.suno_song_id} title={item.title} onAir={{ id: item.song_id, title: item.title, href }} />
+          ) : (
+            <SongMedia
+              song={{ id: item.song_id, title: item.title, suno_url: null, suno_song_id: null, made_with: tool?.made_with, source_url: tool?.source_url ?? null }}
+              onAir={{ id: item.song_id, title: item.title, href }}
+            />
+          )}
         </div>
       </div>
     </div>
@@ -77,6 +109,7 @@ export function FeaturedSection({ items, owner, isMe }: { items: FeaturedItem[];
   const songIds = rest.filter((i) => i.kind === "song").map((i) => i.song_id);
   const stats = useSongStats(songIds);
   const liked = useLikedSet("song", songIds);
+  const tools = useFeaturedTools(items);
   if (!lead) return null;
   return (
     <section aria-labelledby="featured-h">
@@ -90,13 +123,13 @@ export function FeaturedSection({ items, owner, isMe }: { items: FeaturedItem[];
           </Link>
         )}
       </div>
-      <LeadItem item={lead} />
+      <LeadItem item={lead} tool={lead.song_id ? tools.data?.get(lead.song_id) : undefined} />
       {rest.length > 0 && (
         <ol className="mt-5 grid gap-4 lg:grid-cols-2 lg:items-start" aria-label="More featured items">
           {rest.map((item) => (
             <li key={item.feature_id} className="min-w-0">
               {item.kind === "song" && item.song_id ? (
-                <SongRow song={asSong(item, owner)} showOwner={false} stats={stats.data?.get(item.song_id)} liked={liked.data?.has(item.song_id)} />
+                <SongRow song={asSong(item, owner, tools.data?.get(item.song_id))} showOwner={false} stats={stats.data?.get(item.song_id)} liked={liked.data?.has(item.song_id)} />
               ) : item.youtube_id ? (
                 <YouTubeEmbed id={item.youtube_id} title={item.title} />
               ) : null}
@@ -260,7 +293,7 @@ export function FeaturedEditor({ profileId }: { profileId: string }) {
           <FormError message={`Your featured items could not be loaded. ${friendlyError(loadError)}`} />
         ) : nothingToFeature ? (
           <p className="text-sm text-fg-soft">
-            You have no songs or videos yet. <Link to="/songs/new" className="link">Add a Suno song</Link> first, then come back to feature it.
+            You have no songs or videos yet. <Link to="/songs/new" className="link">Add a song</Link> first, then come back to feature it.
           </p>
         ) : (
           <>

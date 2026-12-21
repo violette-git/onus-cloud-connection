@@ -224,7 +224,7 @@ const THEIR_SONG = "00000000-0000-4000-8000-000000000702";
 const TOKEN = "demo.jwt.token-for-local-checks-only";
 
 /** Fake Supabase: auth, songs, the radio RPCs (checking the ticket like the database does) and track status. */
-function harness({ bucket = new FakeBucket(), secret = SECRET, allowance = 5, addFails = null, status = {}, supabaseDown = false, noSongFiles = false, tools = {}, oldSongs = false, suno = { verdict: "verified_suno" }, eleven = { is_detected: true } } = {}) {
+function harness({ bucket = new FakeBucket(), secret = SECRET, allowance = 5, addFails = null, status = {}, supabaseDown = false, noSongFiles = false, tools = {}, oldSongs = false, suno = { verdict: "verified_suno" }, eleven = { is_detected: true }, sunoCheck = true } = {}) {
   const calls = [];
   const checks = [];
   const provenance = [];
@@ -318,6 +318,7 @@ function harness({ bucket = new FakeBucket(), secret = SECRET, allowance = 5, ad
   const env = {
     RADIO: bucket,
     RADIO_UPLOAD_SECRET: secret,
+    ...(sunoCheck ? { SUNO_C2PA_CHECK: "1" } : {}),
     ASSETS: {
       fetch: async (input) => {
         const u = new URL(typeof input === "string" ? input : input.url);
@@ -691,6 +692,16 @@ await test("upload: a declared length is read into one buffer, and a body longer
 
 /* ------------------------------------------------------------------ tools and content credentials */
 
+await test("song file: Suno's check is off until SUNO_C2PA_CHECK is 1, and nothing is sent to Suno", async () => {
+  const h = harness({ sunoCheck: false });
+  const res = await h.sendFile(mp3({ frames: 2297 }), null);
+  assert.equal(res.status, 201, await res.clone().text());
+  const body = await res.json();
+  assert.equal(body.tool, "suno");
+  assert.equal(body.checking, false);
+  assert.equal(h.checks.length, 0);
+  assert.equal(h.provenance.length, 0);
+});
 await test("song file: a Suno song's file is checked by Suno's public detector by its link, and the answer is signed", async () => {
   const h = harness();
   const res = await h.sendFile(mp3({ frames: 2297 }), null);

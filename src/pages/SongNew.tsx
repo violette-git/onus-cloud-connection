@@ -1,43 +1,83 @@
-import { useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import { useQueryClient } from "@tanstack/react-query";
-import { Info } from "lucide-react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../auth/AuthProvider";
 import { useDraft } from "../hooks/useDraft";
-import { supabase } from "../lib/supabase";
 import { friendlyError } from "../lib/errors";
-import { parseSunoUrl } from "../lib/suno";
 import { PageHeader } from "../components/Cards";
-import { DraftNote, FormError, RequiredNote, TextField, Toggle, focusFirstInvalid } from "../components/Field";
+import { DraftNote, FormError, RequiredNote, Toggle, focusFirstInvalid } from "../components/Field";
 import { HostsLyricsCheck, LyricsField } from "../components/LyricsField";
 import { StyleField } from "../components/StyleField";
 import { pickGenres } from "../lib/genres";
 import { GENRE_PRESETS } from "../lib/constants";
 import { saveSongLyrics } from "../lib/features/lyrics";
 import { SongDetailsFields, validateSongFields, type SongFields } from "../components/SongForm";
-import { SunoEmbed } from "../components/SunoEmbed";
+import { EMPTY_TOOL_FIELDS, SongToolDetails, ToolPicker } from "../components/SongToolFields";
+import {
+  CheckRow,
+  FileField,
+  LICENSE_MISSING,
+  PRO_MISSING,
+  RIGHTS_MISSING,
+  RightsCheck,
+  SendProgress,
+  StreamPermission,
+  uploadNotes,
+  useSongFileSender,
+} from "../components/SongFile";
+import { useToast } from "../components/Toast";
 import { Button } from "../components/ui";
 import { Breadcrumbs } from "../components/Breadcrumbs";
+import { checkRadioFile, fetchRadioStatus, radioKeys } from "../lib/features/radio";
+import { songFileKeys, type ProGroup } from "../lib/features/songFile";
+import {
+  SongToolError,
+  filePlanMissing,
+  filePlanOptions,
+  insertSongForTool,
+  radioPreview,
+  validateSongTool,
+  type SongToolErrors,
+  type SongToolFields,
+} from "../lib/features/songTools";
+import { toolInfo } from "../lib/tools";
 
-/** Only full song links carry the song id that the database and the player need. */
-function songIdFromUrl(value: string): string | null {
-  const parsed = parseSunoUrl(value);
-  return parsed?.kind === "song" ? parsed.id : null;
-}
+type Draft = {
+  /** Suno link from drafts saved before the tool picker; read once into toolFields.sunoUrl. */
+  url?: string;
+  toolFields?: SongToolFields;
+  fields: SongFields;
+  lyrics?: string;
+  shareLyrics?: boolean;
+  hostsMayUse?: boolean;
+  style?: string;
+};
+
+type FileErrors = { rights?: string; license?: string; pro?: string };
 
 export default function SongNew() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const qc = useQueryClient();
-  const [form, setForm, draft] = useDraft<{ url: string; fields: SongFields; lyrics?: string; shareLyrics?: boolean; hostsMayUse?: boolean; style?: string }>("song", {
-    url: "",
+  const toast = useToast();
+  const progressId = useId();
+  const [form, setForm, draft] = useDraft<Draft>("song", {
+    toolFields: EMPTY_TOOL_FIELDS,
     fields: { title: "", description: "", genres: [] },
     lyrics: "",
     shareLyrics: true,
     hostsMayUse: false,
     style: "",
   });
-  const { url, fields } = form;
+  const { fields } = form;
+  const tf: SongToolFields = form.toolFields ?? { ...EMPTY_TOOL_FIELDS, sunoUrl: form.url ?? "" };
+  const setTf = (next: SongToolFields) => setForm((f) => ({ ...f, toolFields: next }));
+  const pickTool = (tool: SongToolFields["tool"]) => {
+    // Plans differ per tool; the link boxes keep what was typed in case the person switches back.
+    setTf({ ...tf, tool, madePlan: tf.tool === tool ? tf.madePlan : null });
+    setToolErrors({});
+  };
+  const info = toolInfo(tf.tool);
   const lyrics = form.lyrics ?? "";
   const shareLyrics = form.shareLyrics ?? true;
   const setLyrics = (l: string) => setForm((f) => ({ ...f, lyrics: l }));
@@ -48,72 +88,107 @@ export default function SongNew() {
   const suggestedGenres = pickGenres(style, GENRE_PRESETS);
   const showGenreSuggestion = suggestedGenres.length > 0 && fields.genres.length === 0;
   const setShareLyrics = (v: boolean) => setForm((f) => ({ ...f, shareLyrics: v }));
-  const setUrl = (u: string) => setForm((f) => ({ ...f, url: u }));
   const setFields = (next: SongFields) => setForm((f) => ({ ...f, fields: next }));
-  const [errors, setErrors] = useState<{ url?: string; title?: string }>({});
+  const [errors, setErrors] = useState<{ title?: string }>({});
+  const [toolErrors, setToolErrors] = useState<SongToolErrors>({});
   const [serverError, setServerError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const songId = songIdFromUrl(url);
-  const short = parseSunoUrl(url)?.kind === "short";
+  // The song file, for tools whose songs play from the artist's own file (not Suno, which uses its player, and not Udio).
+  const takesFileHere = tf.tool !== "suno" && !info.linkOnly;
+  const status = useQuery({ queryKey: radioKeys.status, queryFn: fetchRadioStatus, staleTime: 60_000, enabled: takesFileHere });
+  const sender = useSongFileSender();
+  const [rights, setRights] = useState(false);
+  const [license, setLicense] = useState(false);
+  const [pro, setPro] = useState<ProGroup | null>(null);
+  const [explicit, setExplicit] = useState(false);
+  const [onRadioPick, setOnRadio] = useState(true);
+  const [fileErrors, setFileErrors] = useState<FileErrors>({});
+  const radioOk = radioPreview(tf).ok;
+  const withFile = takesFileHere && Boolean(status.data?.uploads) && Boolean(sender.file);
 
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formEl = e.currentTarget;
-    const next: typeof errors = { ...validateSongFields(fields) };
-    if (!url.trim()) next.url = "Paste the link to your song on Suno.";
-    else if (!songId)
-      next.url = short
-        ? "Short links do not include the song id. Open the link, then copy the full song link from the address bar."
-        : "Use a song link like https://suno.com/song/... from Share > Copy link.";
+    const next = validateSongFields(fields);
+    const tErr = validateSongTool(tf);
+    const fErr: FileErrors = {};
+    let badFile = false;
+    if (withFile) {
+      const problem = sender.file ? checkRadioFile(sender.file, sender.seconds) : null;
+      if (problem) {
+        sender.setFileError(problem);
+        badFile = true;
+      }
+      if (!rights) fErr.rights = RIGHTS_MISSING;
+      if (!license) fErr.license = LICENSE_MISSING;
+      if (!pro) fErr.pro = PRO_MISSING;
+      // The plan asked above is the one the file is confirmed on, so it must be one the tool lets you share.
+      if (!tErr.madePlan && filePlanOptions(tf.tool).length && !filePlanOptions(tf.tool).some((p) => p.value === tf.madePlan))
+        tErr.madePlan = filePlanMissing(tf.tool);
+    }
     setErrors(next);
-    if (Object.keys(next).length) {
-      focusFirstInvalid(formEl);
+    setToolErrors(tErr);
+    setFileErrors(fErr);
+    if (Object.keys(next).length || Object.keys(tErr).length || Object.keys(fErr).length || badFile) {
+      requestAnimationFrame(() => focusFirstInvalid(formEl));
       return;
     }
     setBusy(true);
     setServerError(null);
-    const { data, error } = await supabase
-      .from("songs")
-      .insert({
-        owner_id: user!.id,
-        // Canonical form: the database reads the song id from this URL.
-        suno_url: `https://suno.com/song/${songId}`,
-        title: fields.title.trim(),
-        description: fields.description.trim() || null,
-        genres: fields.genres,
-        style: style.trim() || null,
-      })
-      .select("id")
-      .single();
-    setBusy(false);
-    if (error || !data) {
-      if (error?.code === "23505") setErrors({ url: "You already added this song to ONUS." });
-      else setServerError(friendlyError(error));
+    let newId: string;
+    try {
+      newId = await insertSongForTool({ ownerId: user!.id, title: fields.title, description: fields.description, genres: fields.genres, style, ...tf });
+    } catch (err) {
+      setBusy(false);
+      if (err instanceof SongToolError) setToolErrors(err.errors);
+      else if ((err as { code?: string })?.code === "23505") setToolErrors({ sunoUrl: "You already added this song to ONUS." });
+      else setServerError(friendlyError(err));
+      requestAnimationFrame(() => focusFirstInvalid(formEl));
       return;
     }
-    const newId = (data as { id: string }).id;
     // Lyrics are saved after the song row exists. A failure here does not undo the song.
     try {
       if (lyrics.trim() || !shareLyrics) await saveSongLyrics(newId, lyrics, shareLyrics, hostsMayUse && Boolean(lyrics.trim()));
     } catch {
       /* the song is posted; lyrics can be added from the song page later */
     }
+    let fileSent = false;
+    if (withFile && pro) {
+      try {
+        const plan = filePlanOptions(tf.tool).length ? (tf.madePlan ?? null) : null;
+        const sent = await sender.send(newId, explicit, radioOk && onRadioPick, plan, pro);
+        fileSent = true;
+        if (sent.note) toast.show(sent.note, "info");
+        const notes = uploadNotes(sent);
+        if (notes) toast.show(notes, "info");
+      } catch (err) {
+        toast.error(`The song is posted, but the file didn't go through: ${friendlyError(err)} Add it on the song page.`);
+      }
+    }
+    setBusy(false);
     draft.clear();
     await Promise.all([
       qc.invalidateQueries({ queryKey: ["my-songs"] }),
       qc.invalidateQueries({ queryKey: ["profile-songs"] }),
       qc.invalidateQueries({ queryKey: ["explore"] }),
+      qc.invalidateQueries({ queryKey: songFileKeys.forSong(newId) }),
     ]);
-    navigate(`/songs/${(data as { id: string }).id}`);
+    // Without a file yet, land on the song page's file box.
+    navigate(`/songs/${newId}${takesFileHere && !fileSent ? "#song-file" : ""}`);
   };
 
+  const fileLocked = busy || sender.busy;
   return (
     <div className="container-onus py-12 sm:py-16">
       <div className="mx-auto max-w-2xl">
         <Breadcrumbs trail={[{ to: "/explore", label: "Explore" }]} current="Add a song" />
         <div className="mt-6">
-          <PageHeader eyebrow="Songs" title="Add a Suno song" description="Share a song you made on Suno. It plays on ONUS with the official Suno player." />
+          <PageHeader
+            eyebrow="Songs"
+            title="Add a song"
+            description="Share a song you made with Suno, Treblo, Google Flow Music, Eleven Music, Udio or another tool. Pick the tool first."
+          />
         </div>
         <form onSubmit={submit} noValidate className="mt-10 space-y-8">
           <div className="space-y-3">
@@ -121,31 +196,14 @@ export default function SongNew() {
             <DraftNote draft={draft} />
           </div>
           <section className="card space-y-6 p-6 sm:p-8">
-            <TextField
-              label="Suno song link"
-              type="url"
-              inputMode="url"
-              autoComplete="off"
-              value={url}
-              onChange={(e) => setUrl(e.target.value)}
-              placeholder="https://suno.com/song/..."
-              error={errors.url}
-              hint="Only links to a song page work, the kind with a long id after /song/."
-            />
-            <div className="flex gap-3 rounded-lg border border-ink-600 bg-ink-900 px-4 py-3 text-sm text-fg-muted">
-              <Info className="mt-0.5 h-4 w-4 shrink-0 text-accent-text" aria-hidden />
-              <p>
-                Where to find it: in Suno, open your song, choose <span className="font-medium text-fg-soft">Share</span>, then{" "}
-                <span className="font-medium text-fg-soft">Copy link</span>. If you get a short suno.com/s/ link, open it in your browser and copy the full address
-                instead.
-              </p>
+            <ToolPicker value={tf.tool} onChange={pickTool} error={toolErrors.tool} />
+          </section>
+          <section className="card space-y-6 p-6 sm:p-8">
+            <div>
+              <h2 className="text-lg font-[750]">Made with {info.label}</h2>
+              <p className="mt-1 text-sm text-fg-muted">{info.rightsNote}</p>
             </div>
-            {songId && (
-              <div>
-                <p className="field-label">Preview</p>
-                <SunoEmbed id={songId} url={`https://suno.com/song/${songId}`} title={fields.title || "Your song"} />
-              </div>
-            )}
+            <SongToolDetails value={tf} onChange={setTf} errors={toolErrors} />
           </section>
           <section className="card p-6 sm:p-8">
             <h2 className="mb-6 text-lg font-[750]">About the song</h2>
@@ -165,6 +223,67 @@ export default function SongNew() {
               <SongDetailsFields value={fields} onChange={setFields} errors={errors} />
             </div>
           </section>
+          {takesFileHere ? (
+            <section className="card space-y-6 p-6 sm:p-8" aria-labelledby="new-file-h">
+              <div>
+                <h2 id="new-file-h" className="text-lg font-[750]">
+                  The song's audio file
+                </h2>
+                <p className="mt-1 text-sm text-fg-muted">
+                  {info.label} songs play on ONUS from your own file. Add it now, or later on the song page.
+                </p>
+              </div>
+              {status.isLoading ? (
+                <p className="text-sm text-fg-muted">Checking the file storage...</p>
+              ) : !status.data?.uploads ? (
+                <p className="text-sm text-fg-muted">Adding audio files opens when ONUS file storage is switched on. You can add the file on the song page then.</p>
+              ) : (
+                <>
+                  <FileField sender={sender} tool={tf.tool} optional />
+                  {sender.file ? (
+                    <>
+                      <RightsCheck
+                        tool={tf.tool}
+                        checked={rights}
+                        onChange={(v) => {
+                          setRights(v);
+                          if (v) setFileErrors((x) => ({ ...x, rights: undefined }));
+                        }}
+                        error={fileErrors.rights}
+                      />
+                      {filePlanOptions(tf.tool).length ? (
+                        <p className="text-sm text-fg-muted">The file is confirmed on the plan you picked above.</p>
+                      ) : null}
+                      <StreamPermission
+                        checked={license}
+                        onChecked={(v) => {
+                          setLicense(v);
+                          if (v) setFileErrors((x) => ({ ...x, license: undefined }));
+                        }}
+                        checkError={fileErrors.license}
+                        pro={pro}
+                        onPro={(v) => {
+                          setPro(v);
+                          setFileErrors((x) => ({ ...x, pro: undefined }));
+                        }}
+                        proError={fileErrors.pro}
+                      />
+                      <CheckRow checked={explicit} onChange={setExplicit} label="Explicit lyrics" hint="Shows an E next to the song, so listeners know before they press play." />
+                      {radioOk ? (
+                        <CheckRow
+                          checked={onRadioPick}
+                          onChange={setOnRadio}
+                          label="Also play it on ONUS Radio"
+                          hint="The station plays it for everyone who tunes in. You can turn this off later."
+                        />
+                      ) : null}
+                    </>
+                  ) : null}
+                  <SendProgress phase={sender.phase} id={progressId} />
+                </>
+              )}
+            </section>
+          ) : null}
           <section className="card space-y-6 p-6 sm:p-8">
             <h2 className="text-lg font-[750]">Lyrics and sharing</h2>
             <LyricsField value={lyrics} onChange={setLyrics} />
@@ -178,10 +297,10 @@ export default function SongNew() {
           </section>
           <FormError message={serverError} />
           <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-            <Button variant="ghost" size="lg" onClick={() => navigate(-1)}>
+            <Button variant="ghost" size="lg" onClick={() => navigate(-1)} disabled={fileLocked}>
               Cancel
             </Button>
-            <Button type="submit" size="lg" loading={busy}>
+            <Button type="submit" size="lg" loading={fileLocked} disabled={sender.measuring}>
               Add song
             </Button>
           </div>

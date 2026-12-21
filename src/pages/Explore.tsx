@@ -6,6 +6,7 @@ import { useAuth } from "../auth/AuthProvider";
 import { supabase } from "../lib/supabase";
 import { PROFILE_CARD, SONG_SELECT } from "../lib/selects";
 import type { Song } from "../lib/types";
+import { TOOLS, toolInfo, type ToolId } from "../lib/tools";
 import { GENRE_PRESETS } from "../lib/constants";
 import { friendlyError } from "../lib/errors";
 import { useDebounced } from "../hooks/useDebounced";
@@ -46,7 +47,7 @@ function NoSongs() {
     <EmptyState
       icon={<Music2 className="h-5 w-5" aria-hidden />}
       title="No songs on ONUS yet"
-      body="Musicians add their Suno songs here so people can listen, like and comment. Be the first."
+      body="Musicians add songs they made with AI tools here so people can listen, like and comment. Be the first."
       variant="flyer"
       kicker="Dead air"
       tabs={[{ label: "Post the first song", to: "/songs/new", icon: <Plus className="h-4 w-4" aria-hidden /> }]}
@@ -79,29 +80,73 @@ function TrendingTab() {
 
 function NewSongsTab() {
   const [limit, setLimit] = useState(PAGE);
+  const [params, setParams] = useSearchParams();
+  const raw = params.get("made_with");
+  const madeWith: ToolId | null = raw && TOOLS.some((t) => t.id === raw) ? (raw as ToolId) : null;
+  const setMadeWith = (v: ToolId | null) => {
+    const next = new URLSearchParams(params);
+    if (v) next.set("made_with", v);
+    else next.delete("made_with");
+    setParams(next, { replace: true });
+    setLimit(PAGE);
+  };
   const q = useQuery({
-    queryKey: ["explore", "new", limit],
+    queryKey: ["explore", "new", limit, madeWith],
     placeholderData: keepPreviousData,
     queryFn: async () => {
-      const { data, error } = await supabase.from("songs").select(SONG_SELECT).order("created_at", { ascending: false }).limit(limit + 1);
+      let query = supabase.from("songs").select(SONG_SELECT);
+      if (madeWith) query = query.eq("made_with", madeWith);
+      const { data, error } = await query.order("created_at", { ascending: false }).limit(limit + 1);
       if (error) throw error;
       return (data ?? []) as Song[];
     },
   });
-  if (q.isLoading) return <ListSkeleton />;
-  if (q.isError) return <ErrorState error={q.error} onRetry={() => q.refetch()} />;
   const songs = q.data?.slice(0, limit) ?? [];
-  if (!songs.length) return <NoSongs />;
   return (
     <div>
-      <SongList songs={songs} />
-      {(q.data?.length ?? 0) > limit && (
-        <div className="mt-8 flex justify-center">
-          <Button variant="secondary" onClick={() => setLimit((l) => l + PAGE)} loading={q.isFetching}>
-            Load more
-          </Button>
-        </div>
-      )}
+      <ChipRow label="Filter new songs by the tool they were made with">
+        <Chip selected={!madeWith} onClick={() => setMadeWith(null)}>
+          Any tool
+        </Chip>
+        {TOOLS.map((t) => (
+          <Chip key={t.id} selected={madeWith === t.id} onClick={() => setMadeWith(madeWith === t.id ? null : t.id)}>
+            {t.label}
+          </Chip>
+        ))}
+      </ChipRow>
+      <div className="mt-6">
+        {q.isLoading ? (
+          <ListSkeleton />
+        ) : q.isError ? (
+          <ErrorState error={q.error} onRetry={() => q.refetch()} />
+        ) : !songs.length ? (
+          madeWith ? (
+            <EmptyState
+              icon={<Music2 className="h-5 w-5" aria-hidden />}
+              title={`No ${toolInfo(madeWith).label} songs yet`}
+              body="Try another tool, or see every new song."
+              action={
+                <Button variant="secondary" onClick={() => setMadeWith(null)}>
+                  Show every tool
+                </Button>
+              }
+            />
+          ) : (
+            <NoSongs />
+          )
+        ) : (
+          <>
+            <SongList songs={songs} />
+            {(q.data?.length ?? 0) > limit && (
+              <div className="mt-8 flex justify-center">
+                <Button variant="secondary" onClick={() => setLimit((l) => l + PAGE)} loading={q.isFetching}>
+                  Load more
+                </Button>
+              </div>
+            )}
+          </>
+        )}
+      </div>
     </div>
   );
 }

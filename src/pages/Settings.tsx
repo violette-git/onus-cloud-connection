@@ -21,6 +21,7 @@ import { ErrorState, PageLoading } from "../components/States";
 import { Button, ButtonLink, Chip, cx } from "../components/ui";
 import { fetchIsRadioAdmin, streamKeys } from "../lib/features/radioStream";
 import { SunoTermsCard } from "../components/SunoTerms";
+import { AiLabelPrompt } from "../components/AiLabelPrompt";
 
 type Errors = Partial<Record<"handle" | "display_name" | "bio" | "avatar_url" | "suno_handle" | "banner_url" | "location" | "links" | "accent_custom", string>>;
 
@@ -587,6 +588,7 @@ export default function SettingsPage() {
                 <GenreFollowsManager />
               </div>
               <SunoTermsCard uid={profile.id} />
+              <AiLabelPrompt uid={profile.id} />
             </>
           ) : (
             <ErrorState error={new Error("Your profile is still being set up. Try again in a moment.")} onRetry={() => void refreshProfile()} />

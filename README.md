@@ -203,3 +203,13 @@ public/         brand/ (the ONUS mark, white and black), favicon.png, apple-touc
 
 - `GET /radio/host-break?ch=<channel>&item=<track id>&at=<starts_ms>` (src/radio/hosts.ts): a two-host intro voiced by ElevenLabs text-to-dialogue for the current or next song of a shared clock channel, cached in R2 at `hosts/<channel>/<track>-<day>.mp3`. Off (204) until these Pages settings exist: `ELEVENLABS_API_KEY` (secret), `HOST_VOICE_A`, `HOST_VOICE_B`, `HOSTS_ENABLED=1`; optional `HOST_NAME_A`/`HOST_NAME_B` (Vesper, Rook), `HOSTS_MAX_CHARS_PER_DAY` (20000), `HOSTS_MODEL` (eleven_v3). `/radio/status` adds `hosts: { enabled, chars_today, max_chars_per_day }`; `/admin/radio` shows it. The player plays the break over the song's first seconds with the song turned down 12 dB; listeners can switch Hosts off on /radio.
 - `discord-bot/`: one Cloudflare Worker for `/onus lookingfor|find|radio|song` (HTTP interactions, Ed25519 check). Setup steps: `onus-roadmap/DISCORD-BOT-GUIDE.md` in the project files. `npm run test:discord`.
+
+## Songs from any AI music tool (branch rm-uploads)
+
+- Tools: Suno, Treblo, Google Flow Music, Eleven Music, Udio and Another tool (`src/lib/tools.ts`, database twin `tool_plans()`, `tool_link_ok()`, `tool_radio_ok()`). `/songs/new` asks for the tool first. Suno songs keep the link and Suno player; other tools take an optional link to the song on the tool's own site, and the audio file is added on the song page right after posting. Udio songs are links only: they open on udio.com and never play on ONUS Radio or in the app.
+- Every song can carry an AI label (4 levels: Fully AI, AI-assisted core, AI-assisted production, Human-made) and a model version. The song page shows badges for tool, plan, model, AI label and the content credential result. Owners see a small card on Settings (Songs) for songs with no AI label yet; it can be hidden.
+- Content credential checks after a file is added (`src/radio/provenance.ts`), recorded through `song_provenance_set`:
+  - Suno: off by default. Set the Pages variable `SUNO_C2PA_CHECK=1` to switch it on. When on, ONUS sends Suno's public detector the public ONUS link of each new Suno song file (no key, no bytes).
+  - Eleven Music: runs only when the Pages secret `ELEVENLABS_PROVENANCE_KEY` is set (an ElevenLabs key with the watermark permission, 25 checks a day).
+  - Google Flow Music: no public audio check exists yet.
+- Explore's New songs list has an optional "Made with" filter (`/explore?made_with=treblo`).
