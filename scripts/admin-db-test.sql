@@ -1,5 +1,8 @@
 -- Rolled-back test for supabase/migrations/20261221200000_onus_admin_console.sql.
--- Run as ONE query: `begin;` + the migration file + this file. The final raise rolls everything back.
+-- Run as ONE query: `begin;` + the migration file + this file. The final raise rolls everything back:
+--   (echo 'begin;'; cat supabase/migrations/20261221200000_onus_admin_console.sql scripts/admin-db-test.sql) > /tmp/admin-test.sql
+-- Expected: ERROR P0001 RESULT:{"bad": [], "ok_count": 40+, ...}. The query updates auth.users and deletes
+-- auth.sessions rows for a throwaway member inside the transaction, so the Supabase tool may ask to confirm.
 -- Owner below is the first radio_admins row (funkfuture). A throwaway member is created and rolled back.
 
 create or replace function pg_temp.trim_json(j jsonb, n int default 3) returns jsonb language sql as $$
@@ -54,14 +57,14 @@ begin
       jsonb_build_object('kind', 'bogus', 'anon_id', 'testanon_123'),
       jsonb_build_object('kind', 'page_view', 'anon_id', 'bad id!'),
       '"not an object"'::jsonb));
-    if v_n = 5 then ok := ok || 'track_events kept 5 of 10'; else bad := bad || format('track_events kept %s, wanted 5', v_n); end if;
+    if v_n = 5 then ok := ok || text 'track_events kept 5 of 10'; else bad := bad || format('track_events kept %s, wanted 5', v_n); end if;
     perform public.log_client_error(jsonb_build_object('source', 'web', 'anon_id', 'testanon_123', 'message', 'Cannot read x of undefined (id 1234) mail me a@b.co',
       'stack', E'TypeError: x\n    at Foo (https://onus.social/assets/index-abc12345.js?v=1:10:20)', 'path', '/songs/:id?x=1', 'release', '0.1.2'));
     perform public.log_client_error(jsonb_build_object('source', 'web', 'anon_id', 'testanon_123', 'message', 'Cannot read x of undefined (id 99) mail me z@q.io',
       'stack', E'TypeError: x\n    at Foo (https://onus.social/assets/index-def67890.js:11:2)', 'path', '/songs/:id'));
     v_fp := public.admin_errors('open')::jsonb -> 0 ->> 'fingerprint';
     v_j := public.admin_errors('open');
-    if exists (select 1 from json_array_elements(v_j) e where (e->>'count')::int = 2 and e->>'message' like '%[email]%') then ok := ok || 'errors grouped (count 2, email stripped)';
+    if exists (select 1 from json_array_elements(v_j) e where (e->>'count')::int = 2 and e->>'message' like '%[email]%') then ok := ok || text 'errors grouped (count 2, email stripped)';
     else bad := bad || ('errors not grouped: ' || left(v_j::text, 300)); end if;
     s := s || jsonb_build_object('admin_errors', v_j);
     s := s || jsonb_build_object('admin_error_events', public.admin_error_events(v_fp));
@@ -69,39 +72,39 @@ begin
 
   begin
     s := s || jsonb_build_object('admin_whoami', public.admin_whoami());
-    if (s->'admin_whoami'->>'role') = 'owner' then ok := ok || 'whoami owner'; else bad := bad || 'whoami not owner'; end if;
+    if (s->'admin_whoami'->>'role') = 'owner' then ok := ok || text 'whoami owner'; else bad := bad || text 'whoami not owner'; end if;
     s := s || jsonb_build_object('admin_overview', public.admin_overview());
     if jsonb_array_length(s->'admin_overview'->'series') = 30 and (s->'admin_overview'->'kpis'->>'listeners_now')::int >= 1
-       and (s->'admin_overview'->'kpis'->>'open_reports')::int >= 3 then ok := ok || 'overview shape';
+       and (s->'admin_overview'->'kpis'->>'open_reports')::int >= 3 then ok := ok || text 'overview shape';
     else bad := bad || ('overview: ' || left((s->'admin_overview'->'kpis')::text, 300)); end if;
     s := s || jsonb_build_object('admin_analytics', public.admin_analytics(30));
     if jsonb_array_length(s->'admin_analytics'->'series') = 30 and jsonb_array_length(s->'admin_analytics'->'funnel') = 4
-       and (s->'admin_analytics'->'sources'->0->>'ref') = 'tiktok.com' then ok := ok || 'analytics shape';
+       and (s->'admin_analytics'->'sources'->0->>'ref') = 'tiktok.com' then ok := ok || text 'analytics shape';
     else bad := bad || ('analytics: ' || left((s->'admin_analytics' - 'series')::text, 400)); end if;
     s := s || jsonb_build_object('admin_listeners', public.admin_listeners());
-    if (s->'admin_listeners'->>'total_now')::int >= 1 and jsonb_array_length(s->'admin_listeners'->'hourly') = 24 then ok := ok || 'listeners shape';
+    if (s->'admin_listeners'->>'total_now')::int >= 1 and jsonb_array_length(s->'admin_listeners'->'hourly') = 24 then ok := ok || text 'listeners shape';
     else bad := bad || ('listeners: ' || left((s->'admin_listeners' - 'hourly')::text, 300)); end if;
     s := s || jsonb_build_object('admin_users', public.admin_users(null, 50, 0));
     s := s || jsonb_build_object('admin_users_search', public.admin_users(v_t_handle, 5, 0));
-    if (s->'admin_users_search'->>'total')::int = 1 and (s->'admin_users_search'->'rows'->0->>'email') like 'admtest-%' then ok := ok || 'users search + owner email';
+    if (s->'admin_users_search'->>'total')::int = 1 and (s->'admin_users_search'->'rows'->0->>'email') like 'admtest-%' then ok := ok || text 'users search + owner email';
     else bad := bad || ('users search: ' || left((s->'admin_users_search')::text, 300)); end if;
     s := s || jsonb_build_object('admin_user_detail', public.admin_user_detail(v_t));
     s := s || jsonb_build_object('admin_songs', public.admin_songs(null, 'all', 50, 0));
     s := s || jsonb_build_object('admin_provenance_queue', public.admin_provenance_queue());
     s := s || jsonb_build_object('admin_mod_queue', public.admin_mod_queue('open'));
-    if jsonb_array_length(s->'admin_mod_queue') >= 3 then ok := ok || 'mod queue has the test reports'; else bad := bad || 'mod queue short'; end if;
+    if jsonb_array_length(s->'admin_mod_queue') >= 3 then ok := ok || text 'mod queue has the test reports'; else bad := bad || text 'mod queue short'; end if;
     s := s || jsonb_build_object('admin_health', public.admin_health());
     s := s || jsonb_build_object('admin_roles_list', public.admin_roles_list());
-    if jsonb_array_length(s->'admin_roles_list') = 2 then ok := ok || 'roles list 2 owners'; else bad := bad || ('roles list: ' || (s->'admin_roles_list')::text); end if;
+    if jsonb_array_length(s->'admin_roles_list') = 2 then ok := ok || text 'roles list 2 owners'; else bad := bad || ('roles list: ' || (s->'admin_roles_list')::text); end if;
   exception when others then bad := bad || ('reads: ' || sqlerrm); end;
 
   -- flags
   begin
     perform public.admin_flag_set('hosts', false);
-    if not (select enabled from public.feature_flags where key = 'hosts') then ok := ok || 'flag off'; else bad := bad || 'flag still on'; end if;
+    if not (select enabled from public.feature_flags where key = 'hosts') then ok := ok || text 'flag off'; else bad := bad || text 'flag still on'; end if;
     perform public.admin_flag_set('hosts', true);
-    begin perform public.admin_flag_set('nope', true); bad := bad || 'unknown flag accepted';
-    exception when others then ok := ok || 'unknown flag refused'; end;
+    begin perform public.admin_flag_set('nope', true); bad := bad || text 'unknown flag accepted';
+    exception when others then ok := ok || text 'unknown flag refused'; end;
   exception when others then bad := bad || ('flags: ' || sqlerrm); end;
 
   -- moderation: hide the song and the comment, dismiss the fake and radio reports
@@ -110,15 +113,15 @@ begin
     perform public.admin_mod_resolve('comment', v_comment, 'hide', null);
     perform public.admin_mod_resolve('other', v_fake, 'dismiss', 'not real');
     if v_track is not null then perform public.admin_mod_resolve('radio_track', v_track, 'dismiss', null); end if;
-    begin perform public.admin_mod_resolve('profile', v_t, 'hide', null); bad := bad || 'profile hide accepted';
-    exception when others then ok := ok || 'profile hide refused'; end;
-    if jsonb_array_length(public.admin_mod_queue('open')::jsonb) = 0 then ok := ok || 'queue empty after resolve';
+    begin perform public.admin_mod_resolve('profile', v_t, 'hide', null); bad := bad || text 'profile hide accepted';
+    exception when others then ok := ok || text 'profile hide refused'; end;
+    if jsonb_array_length(public.admin_mod_queue('open')::jsonb) = 0 then ok := ok || text 'queue empty after resolve';
     else bad := bad || ('queue after resolve: ' || left(public.admin_mod_queue('open')::text, 300)); end if;
     s := s || jsonb_build_object('admin_mod_queue_actioned', public.admin_mod_queue('actioned'));
     v_j := public.admin_songs('admin test', 'hidden', 10, 0);
-    if (v_j->>'total')::int = 1 then ok := ok || 'songs hidden filter'; else bad := bad || ('songs hidden filter: ' || left(v_j::text, 200)); end if;
+    if (v_j->>'total')::int = 1 then ok := ok || text 'songs hidden filter'; else bad := bad || ('songs hidden filter: ' || left(v_j::text, 200)); end if;
     -- moderators still see hidden rows through RLS
-    if exists (select 1 from public.songs where id = v_song) then ok := ok || 'owner sees hidden song'; else bad := bad || 'owner cannot see hidden song'; end if;
+    if exists (select 1 from public.songs where id = v_song) then ok := ok || text 'owner sees hidden song'; else bad := bad || text 'owner cannot see hidden song'; end if;
   exception when others then bad := bad || ('moderation: ' || sqlerrm); end;
 
   -- provenance reject then approve
@@ -128,13 +131,13 @@ begin
       reset role;
       select on_radio into v_b from public.radio_tracks where id = v_prov_track;
       select provenance_status into v_txt from public.songs where id = v_prov_song;
-      if not v_b and v_txt = 'no_record' then ok := ok || 'provenance reject took file off radio'; else bad := bad || format('reject: on_radio %s status %s', v_b, v_txt); end if;
+      if not v_b and v_txt = 'no_record' then ok := ok || text 'provenance reject took file off radio'; else bad := bad || format('reject: on_radio %s status %s', v_b, v_txt); end if;
       set local role authenticated; perform set_config('request.jwt.claims', v_owner_claims, true);
       perform public.admin_provenance_set(v_prov_song, 'approve', null);
       reset role;
       select on_radio into v_b from public.radio_tracks where id = v_prov_track;
       select provenance_status || '/' || provenance_source into v_txt from public.songs where id = v_prov_song;
-      if v_b and v_txt = 'verified/admin_review' then ok := ok || 'provenance approve restored radio'; else bad := bad || format('approve: on_radio %s status %s', v_b, v_txt); end if;
+      if v_b and v_txt = 'verified/admin_review' then ok := ok || text 'provenance approve restored radio'; else bad := bad || format('approve: on_radio %s status %s', v_b, v_txt); end if;
       set local role authenticated; perform set_config('request.jwt.claims', v_owner_claims, true);
       perform public.admin_provenance_set(v_prov_song, 'reset', null);
     exception when others then bad := bad || ('provenance: ' || sqlerrm); end;
@@ -143,7 +146,7 @@ begin
   -- errors status
   begin
     perform public.admin_error_set(v_fp, 'resolved');
-    if jsonb_array_length(public.admin_errors('resolved')::jsonb) >= 1 then ok := ok || 'error resolved'; else bad := bad || 'error not resolved'; end if;
+    if jsonb_array_length(public.admin_errors('resolved')::jsonb) >= 1 then ok := ok || text 'error resolved'; else bad := bad || text 'error not resolved'; end if;
   exception when others then bad := bad || ('error_set: ' || sqlerrm); end;
 
   -- roles: make the test user a moderator, check caps, remove; last owner guard
@@ -151,67 +154,67 @@ begin
     perform public.admin_role_set('@' || v_t_handle, 'moderator');
     perform set_config('request.jwt.claims', v_t_claims, true);
     v_j := public.admin_whoami();
-    if v_j->>'role' = 'moderator' and not public.admin_can('analytics') and public.admin_can('ban') then ok := ok || 'moderator caps';
+    if v_j->>'role' = 'moderator' and not public.admin_can('analytics') and public.admin_can('ban') then ok := ok || text 'moderator caps';
     else bad := bad || ('moderator whoami: ' || v_j::text); end if;
     perform public.admin_overview();
-    begin perform public.admin_analytics(7); bad := bad || 'moderator got analytics';
-    exception when others then if sqlerrm like 'Only ONUS admins%' then ok := ok || 'moderator refused analytics'; else bad := bad || sqlerrm; end if; end;
+    begin perform public.admin_analytics(7); bad := bad || text 'moderator got analytics';
+    exception when others then if sqlerrm like 'Only ONUS admins%' then ok := ok || text 'moderator refused analytics'; else bad := bad || sqlerrm; end if; end;
     perform set_config('request.jwt.claims', v_owner_claims, true);
     perform public.admin_role_set(v_t_handle, null);
     perform public.admin_role_set('xperimentalist', 'curator');
-    begin perform public.admin_role_set('funkfuture', null); bad := bad || 'last owner removed';
-    exception when others then if sqlerrm like '%at least one owner%' then ok := ok || 'last owner kept'; else bad := bad || ('last owner: ' || sqlerrm); end if; end;
+    begin perform public.admin_role_set('funkfuture', null); bad := bad || text 'last owner removed';
+    exception when others then if sqlerrm like '%at least one owner%' then ok := ok || text 'last owner kept'; else bad := bad || ('last owner: ' || sqlerrm); end if; end;
     s := s || jsonb_build_object('admin_roles_list_after', public.admin_roles_list());
   exception when others then bad := bad || ('roles: ' || sqlerrm); end;
 
   -- bans
   begin
-    begin perform public.admin_user_ban((select id from public.profiles where handle::text = 'xperimentalist'), 7, 'x'); bad := bad || 'admin banned';
-    exception when others then ok := ok || 'admin ban refused'; end;
+    begin perform public.admin_user_ban((select id from public.profiles where handle::text = 'xperimentalist'), 7, 'x'); bad := bad || text 'admin banned';
+    exception when others then ok := ok || text 'admin ban refused'; end;
     perform public.admin_user_ban(v_t, 7, 'test ban');
     reset role;
     select banned_until into v_ts from auth.users where id = v_t;
-    if v_ts > now() + interval '6 days' then ok := ok || 'auth.users banned_until set'; else bad := bad || format('banned_until %s', v_ts); end if;
+    if v_ts > now() + interval '6 days' then ok := ok || text 'auth.users banned_until set'; else bad := bad || format('banned_until %s', v_ts); end if;
     set local role authenticated; perform set_config('request.jwt.claims', v_owner_claims, true);
     s := s || jsonb_build_object('admin_user_detail_banned', public.admin_user_detail(v_t));
     perform public.admin_user_unban(v_t);
     reset role;
     select banned_until into v_ts from auth.users where id = v_t;
-    if v_ts is null then ok := ok || 'unban cleared'; else bad := bad || 'unban left banned_until'; end if;
+    if v_ts is null then ok := ok || text 'unban cleared'; else bad := bad || text 'unban left banned_until'; end if;
     set local role authenticated; perform set_config('request.jwt.claims', v_owner_claims, true);
   exception when others then bad := bad || ('bans: ' || sqlerrm); end;
 
   begin
     s := s || jsonb_build_object('admin_audit_list', (select jsonb_agg(x) from public.admin_audit_list(20, null) x));
-    if jsonb_array_length(s->'admin_audit_list') >= 8 then ok := ok || 'audit rows written'; else bad := bad || 'few audit rows'; end if;
+    if jsonb_array_length(s->'admin_audit_list') >= 8 then ok := ok || text 'audit rows written'; else bad := bad || text 'few audit rows'; end if;
   exception when others then bad := bad || ('audit: ' || sqlerrm); end;
 
   -- ---------- as the plain member ----------
   perform set_config('request.jwt.claims', v_t_claims, true);
   begin
-    perform public.admin_overview(); bad := bad || 'member got overview';
-  exception when others then if sqlerrm like 'Only ONUS admins can see this%' then ok := ok || 'member refused'; else bad := bad || ('member: ' || sqlerrm); end if; end;
+    perform public.admin_overview(); bad := bad || text 'member got overview';
+  exception when others then if sqlerrm like 'Only ONUS admins can see this%' then ok := ok || text 'member refused'; else bad := bad || ('member: ' || sqlerrm); end if; end;
   begin
-    if (public.admin_whoami()->>'role') is null then ok := ok || 'member whoami null'; else bad := bad || 'member has a role'; end if;
-    if exists (select 1 from public.songs where id = v_song) then ok := ok || 'author sees own hidden song'; else bad := bad || 'author cannot see own hidden song'; end if;
+    if (public.admin_whoami()->>'role') is null then ok := ok || text 'member whoami null'; else bad := bad || text 'member has a role'; end if;
+    if exists (select 1 from public.songs where id = v_song) then ok := ok || text 'author sees own hidden song'; else bad := bad || text 'author cannot see own hidden song'; end if;
     update public.songs set title = 'Admin test song 2', hidden_at = null where id = v_song;
     reset role;
-    if (select hidden_at is not null and title = 'Admin test song 2' from public.songs where id = v_song) then ok := ok || 'author cannot unhide'; else bad := bad || 'author unhid'; end if;
+    if (select hidden_at is not null and title = 'Admin test song 2' from public.songs where id = v_song) then ok := ok || text 'author cannot unhide'; else bad := bad || text 'author unhid'; end if;
     set local role authenticated; perform set_config('request.jwt.claims', v_t_claims, true);
-    begin perform 1 from public.analytics_events limit 1; bad := bad || 'member read analytics';
-    exception when others then ok := ok || 'analytics table closed'; end;
+    begin perform 1 from public.analytics_events limit 1; bad := bad || text 'member read analytics';
+    exception when others then ok := ok || text 'analytics table closed'; end;
   exception when others then bad := bad || ('member checks: ' || sqlerrm); end;
 
   -- ---------- signed out ----------
   set local role anon;
   perform set_config('request.jwt.claims', '{"role":"anon"}', true);
   begin
-    if not exists (select 1 from public.songs where id = v_song) then ok := ok || 'anon cannot see hidden song'; else bad := bad || 'anon sees hidden song'; end if;
-    if (select count(*) from public.feature_flags) = 4 then ok := ok || 'anon reads flags'; else bad := bad || 'anon flags'; end if;
+    if not exists (select 1 from public.songs where id = v_song) then ok := ok || text 'anon cannot see hidden song'; else bad := bad || text 'anon sees hidden song'; end if;
+    if (select count(*) from public.feature_flags) = 4 then ok := ok || text 'anon reads flags'; else bad := bad || text 'anon flags'; end if;
     v_n := public.track_events(jsonb_build_array(jsonb_build_object('kind', 'page_view', 'anon_id', 'testanon_anon', 'path', '/')));
-    if v_n = 1 then ok := ok || 'anon tracks'; else bad := bad || 'anon track failed'; end if;
-    begin perform public.admin_whoami(); bad := bad || 'anon ran admin_whoami';
-    exception when others then ok := ok || 'anon has no admin rpc'; end;
+    if v_n = 1 then ok := ok || text 'anon tracks'; else bad := bad || text 'anon track failed'; end if;
+    begin perform public.admin_whoami(); bad := bad || text 'anon ran admin_whoami';
+    exception when others then ok := ok || text 'anon has no admin rpc'; end;
   exception when others then bad := bad || ('anon: ' || sqlerrm); end;
   reset role;
 
@@ -221,9 +224,9 @@ begin
     begin
       insert into public.radio_tracks (song_id, uploader_id, r2_key, content_type, byte_size, duration_ms, rights_confirmed_at)
       values (v_song, v_t, 'radio/' || md5(random()::text) || '.mp3', 'audio/mpeg', 1000, 60000, now());
-      bad := bad || 'song file added while paused';
+      bad := bad || text 'song file added while paused';
     exception when others then
-      if sqlerrm like '%paused%' then ok := ok || 'song_files flag blocks'; else bad := bad || ('flag insert: ' || sqlerrm); end if;
+      if sqlerrm like '%paused%' then ok := ok || text 'song_files flag blocks'; else bad := bad || ('flag insert: ' || sqlerrm); end if;
     end;
   exception when others then bad := bad || ('flag guard: ' || sqlerrm); end;
 
@@ -232,7 +235,7 @@ begin
     insert into public.analytics_events (kind, anon_id) select 'page_view', 'ratelimit_1' from generate_series(1, 239);
     v_n := public.track_events(jsonb_build_array(
       jsonb_build_object('kind', 'page_view', 'anon_id', 'ratelimit_1'), jsonb_build_object('kind', 'page_view', 'anon_id', 'ratelimit_1')));
-    if v_n = 1 then ok := ok || 'rate limit 240'; else bad := bad || format('rate limit kept %s', v_n); end if;
+    if v_n = 1 then ok := ok || text 'rate limit 240'; else bad := bad || format('rate limit kept %s', v_n); end if;
   exception when others then bad := bad || ('rate: ' || sqlerrm); end;
 
   raise exception 'RESULT:%', jsonb_build_object('bad', to_jsonb(bad), 'ok_count', cardinality(ok), 'ok', to_jsonb(ok),
