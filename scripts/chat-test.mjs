@@ -127,6 +127,18 @@ await test("webhook posts never ping anyone", () => {
   assert.equal(q.avatar_url, undefined);
 });
 
+await test("ONUS replies show a Replying to line on Discord", () => {
+  const base = { id: "x", body: "thanks!", display_name: "Demo You", handle: "demo_you", avatar_url: null };
+  const where = { guildId: "112233445566778899", channelId: "223344556677889900" };
+  const linked = B.webhookPost({ ...base, reply: { discord_message_id: "334455667788990011", author_name: "Sam", body: "love this" } }, where);
+  assert.equal(linked.content, "-# ↪ [Replying to Sam](<https://discord.com/channels/112233445566778899/223344556677889900/334455667788990011>): love this\nthanks!");
+  const plain = B.webhookPost({ ...base, reply: { discord_message_id: null, author_name: "a_b", body: "hi <@123>\nthere" } }, where);
+  assert.equal(plain.content, "-# ↪ Replying to a\\_b: hi \\<\\@123\\> there\nthanks!");
+  assert.equal(B.webhookPost({ ...base, reply: null }, where).content, "thanks!");
+  assert.equal(B.webhookPost(base).content, "thanks!");
+  assert.ok(B.webhookPost({ ...base, body: "y".repeat(2000), reply: { discord_message_id: null, author_name: "S", body: "z" } }, where).content.length <= 2000);
+});
+
 await test("retry wait and the switch", () => {
   assert.equal(B.retryAfterSeconds({ retry_after: 1.5 }, null), 1.5);
   assert.equal(B.retryAfterSeconds(null, "3"), 3);
