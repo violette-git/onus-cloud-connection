@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { baseName, matchFiles, matchOne, normalizeTitle, withoutSuffix } from "../src/lib/fileMatch.ts";
+import { baseName, matchFiles, matchOne, newSongTitle, normalizeTitle, sunoIdInName, withoutSuffix } from "../src/lib/fileMatch.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const fixtures = JSON.parse(readFileSync(join(root, "scripts/fixtures/song-titles.json"), "utf8"));
@@ -147,6 +147,20 @@ t("every real title finds itself from a plain Suno style download name", () => {
     checked++;
   }
   assert.ok(checked >= 60, `checked ${checked}`);
+});
+
+t("new song titles come from the file name, without ids, counters or underscores", () => {
+  assert.equal(newSongTitle("Brand New Thing.mp3"), "Brand New Thing");
+  assert.equal(newSongTitle("C:\\Music\\brand_new_thing (1).wav"), "brand new thing");
+  assert.equal(newSongTitle("Night Drive 1a2b3c4d-1111-4222-8333-123456789abc.mp3"), "Night Drive");
+  assert.equal(newSongTitle("1a2b3c4d-1111-4222-8333-123456789abc.mp3"), "");
+  assert.equal(newSongTitle(`${"x".repeat(200)}.mp3`).length, 120);
+  assert.equal(newSongTitle("Harbor Lights (Remastered).mp3"), "Harbor Lights (Remastered)");
+});
+
+t("a Suno id in a file name is found for the new song's link", () => {
+  assert.equal(sunoIdInName("Night Drive 1A2B3C4D-1111-4222-8333-123456789ABC.mp3"), "1a2b3c4d-1111-4222-8333-123456789abc");
+  assert.equal(sunoIdInName("Night Drive.mp3"), null);
 });
 
 console.log(`\n${n} checks passed`);

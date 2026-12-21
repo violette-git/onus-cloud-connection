@@ -25,6 +25,10 @@ if (BULK) {
     tables.songs.push({ id: uuid(3100 + i), owner_id: fakeSession().user.id, suno_url: `https://suno.com/song/${uuid(3200 + i)}`, suno_song_id: uuid(3200 + i), title, description: null, genres: ["Demo"], created_at: new Date(Date.now() - i * 3600000).toISOString() });
   });
 }
+// ?standing=1: the person has turned on "Rights for all songs I add" (the per-batch boxes hide).
+if (q.get("standing") === "1") {
+  tables.standing_rights = [{ id: uuid(3300), user_id: fakeSession().user.id, plan: "pro", pro_group: "none", made_and_paid: true, stream_license: true, declared_at: new Date(Date.now() - 86400000).toISOString(), revoked_at: null }];
+}
 function silentWav(seconds) {
   const rate = 8000, n = rate * seconds, buf = new ArrayBuffer(44 + n), v = new DataView(buf);
   const w = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };

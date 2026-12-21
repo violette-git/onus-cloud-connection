@@ -5,17 +5,31 @@
  * the title), and any match can be changed with the dropdown. Songs that already have a file are
  * never offered, and the server refuses a second file anyway. Uploads use the same steps as the song
  * page (smaller car copy on this device, then POST /radio/song-file), two at a time with one copy
- * being made at a time, and stop cleanly at the daily allowance (20 in any 24 hours).
+ * being made at a time, and stop cleanly at the daily allowance (20 in any 24 hours; none for ONUS admins).
+ *
+ * A file that matches none of the person's songs can become a new Suno song (title from the file
+ * name, Suno link typed or read from a Suno id in the name); the song is made the way /songs/new makes
+ * it (insertSongForTool) and the file is attached with radio on.
+ *
+ * With the person's standing rights declaration on (Settings, "Rights for all songs I add"), the
+ * per-batch boxes are hidden and each file is confirmed from that declaration by the database
+ * (song_file_confirm_standing), which checks it is on; the client's word is not enough.
+ *
+ * Built for big drops (150+ files): rows are memoized and shown a page at a time, progress updates are
+ * throttled, files are measured a few at a time, and the car copies are still made one at a time.
  */
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type DragEvent, type ReactNode } from "react";
+import { memo, useCallback, useEffect, useId, useMemo, useRef, useState, type DragEvent, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertCircle, AudioLines, Check, Clock, FileAudio, FolderOpen, RotateCcw, Upload, X } from "lucide-react";
+import { AlertCircle, AudioLines, Check, Clock, FileAudio, FolderOpen, Plus, RotateCcw, Upload, X } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { checkRadioFile, clockText, fetchRadioStatus, measureDuration, radioKeys } from "../lib/features/radio";
 import {
   SONG_FILE_DAILY,
   bulkFileKeys,
+  isNoDailyLimit,
+  planLabel,
+  proLabel,
   fetchSongFileAllowance,
   isAlreadyHasFileError,
   isDailyLimitError,
@@ -23,12 +37,15 @@ import {
   songFileKeys,
   type MySongForFiles,
 } from "../lib/features/songFile";
-import { matchFiles, type MatchResult } from "../lib/fileMatch";
+import { TITLE_MAX, matchFiles, newSongTitle, sunoIdInName, type MatchResult } from "../lib/fileMatch";
+import { SongToolError, canonicalSunoUrl, insertSongForTool } from "../lib/features/songTools";
+import { formatDate } from "../lib/format";
 import { friendlyError } from "../lib/errors";
 import { Breadcrumbs } from "../components/Breadcrumbs";
 import { PageHeader } from "../components/Cards";
 import { SongCoverPlate } from "../components/CoverPlate";
 import { Toggle } from "../components/Field";
+import { STANDING_RIGHTS_ANCHOR, useStandingRights } from "../components/StandingRights";
 import { ErrorState, SkeletonCards } from "../components/States";
 import { PRO_MISSING, PlanPicker, RightsCheck, StreamPermission, sendSongFileNow, type SendPhase } from "../components/SongFile";
 import type { ProGroup, SunoPlan } from "../lib/features/songFile";
@@ -37,6 +54,10 @@ import { Badge, Button, cx } from "../components/ui";
 
 const ACCEPT = ".mp3,.m4a,.wav,audio/mpeg,audio/mp4,audio/x-m4a,audio/wav,audio/x-wav,audio/wave";
 const AT_ONCE = 2;
+/** Files measured at once when a big batch is dropped (each needs an audio element). */
+const MEASURE_AT_ONCE = 4;
+/** Rows shown before "Show more". */
+const PAGE = 40;
 
 type ItemState = "checking" | "ready" | "queued" | "working" | "done" | "failed" | "limit" | "skipped";
 
@@ -52,6 +73,29 @@ interface Item {
   state: ItemState;
   phase: SendPhase;
   message: string | null;
+  /** Make a new song for this file (it matched none of the person's songs). */
+  newSong: boolean;
+  /** The new song's title (from the file name, editable). */
+  newTitle: string;
+  /** The new song's Suno link (a Suno song needs one). */
+  sunoUrl: string;
+  /** Set once the new song exists, so a retry attaches the file to it instead of making another. */
+  createdSongId: string | null;
+}
+
+type Patch = (key: string, change: Partial<Item>) => void;
+
+/** Can this new-song row be sent? Null when yes, or what is missing. */
+function newSongProblem(i: Pick<Item, "newTitle" | "sunoUrl">): string | null {
+  if (!i.newTitle.trim()) return "Type a title for the new song.";
+  if (!i.sunoUrl.trim()) return "Paste the song's Suno link to add it as a new song.";
+  if (!canonicalSunoUrl(i.sunoUrl)) return "Use a song link like https://suno.com/song/... from Share > Copy link on Suno.";
+  return null;
+}
+
+/** True for a row that will make a new song when sent (it has no song yet). */
+function makesNewSong(i: Item): boolean {
+  return i.newSong && !i.songId;
 }
 
 let keySeq = 0;
@@ -75,7 +119,9 @@ function matchHint(item: Item, songs: Map<string, MySongForFiles>): { text: stri
   const m = item.match;
   const chosen = item.songId;
   const auto = m.kind === "matched" ? m.songId : "";
+  if (chosen && chosen === item.createdSongId) return { text: "New song made from this file.", tone: "ok" };
   if (chosen && chosen !== auto) return { text: "You chose this song.", tone: "ok" };
+  if (!chosen && item.newSong && m.kind === "none") return { text: "No song matched, so this file becomes a new song.", tone: "ok" };
   switch (m.kind) {
     case "matched":
       if (m.how === "suno-id") return { text: "Matched by the Suno song id in the file name.", tone: "ok" };
@@ -88,7 +134,7 @@ function matchHint(item: Item, songs: Map<string, MySongForFiles>): { text: stri
     case "has-file":
       return { text: `"${songName(songs.get(m.songId))}" already has a file, so this one is not added there. Choose another song, or leave it out.`, tone: "warn" };
     default:
-      return { text: "No song matched this file name. Choose the song, or leave it out.", tone: "warn" };
+      return { text: "No song matched this file name. Choose the song, add it as a new song, or leave it out.", tone: "warn" };
   }
 }
 
@@ -145,6 +191,10 @@ export default function SongFilesPage() {
   const songsQ = useQuery({ queryKey: bulkFileKeys.songs(uid), queryFn: () => listMySongsForFiles(uid), enabled: Boolean(uid) });
   const allowQ = useQuery({ queryKey: bulkFileKeys.allowance(uid), queryFn: fetchSongFileAllowance, enabled: Boolean(uid), staleTime: 15_000 });
   const statusQ = useQuery({ queryKey: radioKeys.status, queryFn: fetchRadioStatus, staleTime: 60_000 });
+  const standingQ = useStandingRights(uid);
+  const standing = standingQ.data ?? null;
+  const standingRef = useRef(standing);
+  standingRef.current = standing;
 
   const [items, setItems] = useState<Item[]>([]);
   const itemsRef = useRef<Item[]>([]);
@@ -163,6 +213,8 @@ export default function SongFilesPage() {
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
   const rightsRef = useRef<HTMLDivElement>(null);
+  const [shown, setShown] = useState(PAGE);
+  const [onlyNeeds, setOnlyNeeds] = useState(false);
 
   // seeded from the server, and set again only when the server is asked again (after each run)
   useEffect(() => {
@@ -191,8 +243,19 @@ export default function SongFilesPage() {
     for (const i of items) if (i.songId && i.state !== "skipped") m.set(i.songId, i);
     return m;
   }, [items]);
+  // which row holds each song: rebuilt only when a choice changes, not on every progress tick
+  const claimSig = items.map((i) => (i.songId && i.state !== "skipped" ? `${i.songId}:${i.key}` : "")).join("|");
+  const takenBy = useMemo(() => {
+    const m = new Map<string, string>();
+    for (const part of claimSig.split("|")) {
+      if (!part) continue;
+      const [songId, key] = part.split(":");
+      if (songId && key) m.set(songId, key);
+    }
+    return m;
+  }, [claimSig]);
 
-  const patch = useCallback((key: string, change: Partial<Item>) => {
+  const patch = useCallback<Patch>((key, change) => {
     setItems((list) => {
       const next = list.map((i) => (i.key === key ? { ...i, ...change } : i));
       itemsRef.current = next;
@@ -210,8 +273,11 @@ export default function SongFilesPage() {
         matchSongs,
         claimed,
       );
+      const covered = Boolean(standingRef.current);
       const fresh: Item[] = files.map((file, n) => {
         const match = results[n]!;
+        const asNew = match.kind === "none" && covered;
+        const sunoId = sunoIdInName(file.name);
         return {
           key: `f${++keySeq}`,
           file,
@@ -220,10 +286,14 @@ export default function SongFilesPage() {
           match,
           songId: match.kind === "matched" ? match.songId : "",
           explicit: false,
-          onRadio: false,
+          onRadio: asNew,
           state: "checking",
           phase: { kind: "idle" },
           message: null,
+          newSong: asNew,
+          newTitle: newSongTitle(file.name),
+          sunoUrl: sunoId ? `https://suno.com/song/${sunoId}` : "",
+          createdSongId: null,
         };
       });
       setItems((list) => {
@@ -231,12 +301,16 @@ export default function SongFilesPage() {
         itemsRef.current = next;
         return next;
       });
-      // measure one at a time: each needs an audio element
-      for (const it of fresh) {
-        const seconds = await measureDuration(it.file);
-        const problem = checkRadioFile(it.file, seconds);
-        patch(it.key, { seconds, problem, state: "ready" });
-      }
+      // measure a few at a time: each needs an audio element, and a big drop should not wait in line
+      const left = [...fresh];
+      const measure = async () => {
+        for (let it = left.shift(); it; it = left.shift()) {
+          const seconds = await measureDuration(it.file);
+          const problem = checkRadioFile(it.file, seconds);
+          patch(it.key, { seconds, problem, state: "ready" });
+        }
+      };
+      await Promise.all(Array.from({ length: Math.min(MEASURE_AT_ONCE, fresh.length) }, measure));
     },
     [allSongs, patch],
   );
@@ -254,55 +328,77 @@ export default function SongFilesPage() {
     void addFiles(Array.from(e.dataTransfer.files ?? []));
   };
 
-  const removeItem = (key: string) => {
+  const removeItem = useCallback((key: string) => {
     setItems((list) => {
       const next = list.filter((i) => i.key !== key);
       itemsRef.current = next;
       return next;
     });
-  };
+  }, []);
 
-  const chooseSong = (key: string, songId: string) => {
-    patch(key, { songId, state: "ready", message: null });
-  };
-
-  /** Ready to send: checked, a song chosen, no problem, not added yet. */
-  const sendable = (i: Item) => (i.state === "ready" || i.state === "failed" || i.state === "limit") && Boolean(i.songId) && !i.problem;
+  /** Ready to send: checked, no problem, not added yet, and a song chosen or a complete new song. */
+  const sendable = (i: Item) =>
+    (i.state === "ready" || i.state === "failed" || i.state === "limit") && !i.problem && (Boolean(i.songId) || (i.newSong && !newSongProblem(i)));
   const toSend = items.filter(sendable);
-  const unmatched = items.filter((i) => i.state !== "done" && !i.songId);
+  const unmatched = items.filter((i) => i.state !== "done" && !i.songId && !i.newSong);
+  const newIncomplete = items.filter((i) => i.state !== "done" && makesNewSong(i) && newSongProblem(i));
+  const canBeNew = items.filter((i) => i.state !== "done" && !i.songId && !i.newSong && i.match.kind === "none");
   const checking = items.some((i) => i.state === "checking");
   const leftNow = left ?? allowQ.data ?? null;
+  const needsYou = (i: Item) => i.state === "failed" || Boolean(i.problem) || (!i.songId && !i.newSong && i.state !== "done") || (makesNewSong(i) && Boolean(newSongProblem(i)));
+  const listed = onlyNeeds ? items.filter(needsYou) : items;
 
   const start = async () => {
-    if (!rights) {
+    const dec = standingRef.current;
+    if (dec) {
+      setRightsError(undefined);
+      setPlanError(undefined);
+      setLicenseError(undefined);
+      setProError(undefined);
+    } else if (!rights) {
       setRightsError("Tick the box to confirm these songs are yours to share.");
       requestAnimationFrame(() => rightsRef.current?.querySelector("input")?.focus());
       return;
     }
-    setRightsError(undefined);
-    if (!plan) {
-      setPlanError("Pick the paid Suno plan you downloaded these files on.");
-      return;
-    }
-    setPlanError(undefined);
-    if (!license) {
-      setLicenseError("Tick the box to give ONUS permission to stream these songs.");
-      return;
-    }
-    setLicenseError(undefined);
-    if (!pro) {
-      setProError(PRO_MISSING);
-      return;
-    }
-    setProError(undefined);
-    // a song chosen twice would only fail on the server, so catch it here
-    const seen = new Set<string>();
-    for (const i of itemsRef.current.filter(sendable)) {
-      if (seen.has(i.songId)) {
-        patch(i.key, { state: "failed", message: `Two files in this list are set to "${songName(songById.get(i.songId))}". Choose another song for one of them.` });
+    if (!dec) {
+      setRightsError(undefined);
+      if (!plan) {
+        setPlanError("Pick the paid Suno plan you downloaded these files on.");
         return;
       }
-      seen.add(i.songId);
+      setPlanError(undefined);
+      if (!license) {
+        setLicenseError("Tick the box to give ONUS permission to stream these songs.");
+        return;
+      }
+      setLicenseError(undefined);
+      if (!pro) {
+        setProError(PRO_MISSING);
+        return;
+      }
+      setProError(undefined);
+    }
+    const usePlan: SunoPlan | null = dec ? dec.plan : plan;
+    const usePro: ProGroup | null = dec ? dec.pro_group : pro;
+    if (!usePlan || !usePro) return;
+    // a song chosen twice, or one Suno link on two new songs, would only fail on the server, so catch it here
+    const seen = new Set<string>();
+    const links = new Set<string>();
+    for (const i of itemsRef.current.filter(sendable)) {
+      if (i.songId) {
+        if (seen.has(i.songId)) {
+          patch(i.key, { state: "failed", message: `Two files in this list are set to "${songName(songById.get(i.songId))}". Choose another song for one of them.` });
+          return;
+        }
+        seen.add(i.songId);
+      } else {
+        const link = canonicalSunoUrl(i.sunoUrl) ?? "";
+        if (links.has(link)) {
+          patch(i.key, { state: "failed", message: "Two new songs in this list have the same Suno link. Fix one of them." });
+          return;
+        }
+        links.add(link);
+      }
     }
     setRunning(true);
     let remaining: number;
@@ -317,6 +413,7 @@ export default function SongFilesPage() {
     const queue = itemsRef.current.filter(sendable).map((i) => i.key);
     for (const k of queue) patch(k, { state: "queued", message: null });
     let added = 0;
+    let made = 0;
     let failed = 0;
     let stopped = false;
 
@@ -333,16 +430,45 @@ export default function SongFilesPage() {
         if (!it) continue;
         remaining -= 1;
         patch(key, { state: "working", phase: { kind: "reading" } });
+        let songId = it.songId;
+        if (!songId) {
+          // a new song, made the way /songs/new makes one (Suno, the AI label left for the artist)
+          try {
+            songId = await insertSongForTool({ ownerId: uid, title: it.newTitle.trim(), genres: [], tool: "suno", sunoUrl: it.sunoUrl.trim() });
+            made += 1;
+            patch(key, { songId, createdSongId: songId });
+          } catch (err) {
+            remaining += 1;
+            failed += 1;
+            const message =
+              err instanceof SongToolError
+                ? err.message
+                : (err as { code?: string })?.code === "23505"
+                  ? "That Suno link is already one of your ONUS songs. Choose that song instead."
+                  : friendlyError(err, "ONUS could not make the new song just now. Try it again.");
+            patch(key, { state: "failed", phase: { kind: "idle" }, message });
+            continue;
+          }
+        }
+        // progress: one update per whole percent, so a big list stays smooth
+        let lastTick = "";
+        const onPhase = (phase: SendPhase) => {
+          const tick = `${phase.kind}:${"fraction" in phase ? Math.floor(phase.fraction * 100) : ""}`;
+          if (tick === lastTick) return;
+          lastTick = tick;
+          patch(key, { phase });
+        };
         try {
           const { note } = await sendSongFileNow({
-            songId: it.songId,
+            songId,
             file: it.file,
             seconds: it.seconds,
             explicit: it.explicit,
             onRadio: it.onRadio,
-            plan,
-            pro,
-            onPhase: (phase) => patch(key, { phase }),
+            plan: usePlan,
+            pro: usePro,
+            standing: Boolean(dec),
+            onPhase,
             copyLock: lock.current,
           });
           added += 1;
@@ -370,14 +496,19 @@ export default function SongFilesPage() {
     await Promise.all(Array.from({ length: Math.min(AT_ONCE, queue.length) }, worker));
     setRunning(false);
     const waiting = itemsRef.current.filter((i) => i.state === "limit").length;
-    if (added) toast.success(`${added} ${added === 1 ? "file" : "files"} added. ${added === 1 ? "The song" : "Those songs"} can play in the ONUS app now.`);
+    if (added) toast.success(`${added} ${added === 1 ? "file" : "files"} added${made ? `, ${made} as new ${made === 1 ? "song" : "songs"}` : ""}. ${added === 1 ? "The song" : "Those songs"} can play in the ONUS app now.`);
     if (waiting) toast.show(`You reached today's ${SONG_FILE_DAILY} files. ${waiting} ${waiting === 1 ? "file waits" : "files wait"} here for tomorrow.`, "info");
     if (failed) toast.error(`${failed} ${failed === 1 ? "file was" : "files were"} not added. See the list for why.`);
     await Promise.all([
       // every "song-file" query: each song page's file, this page's song list and today's allowance
       qc.invalidateQueries({ queryKey: songFileKeys.all }),
       qc.invalidateQueries({ queryKey: radioKeys.all }),
+      ...(made ? [qc.invalidateQueries({ queryKey: ["my-songs"] }), qc.invalidateQueries({ queryKey: ["profile-songs"] }), qc.invalidateQueries({ queryKey: ["explore"] })] : []),
     ]);
+  };
+
+  const allNew = () => {
+    for (const i of canBeNew) patch(i.key, { newSong: true, onRadio: true });
   };
 
   const trail = profile?.handle ? [{ to: `/u/${profile.handle}?tab=songs`, label: "Your songs" }] : [];
@@ -432,62 +563,99 @@ export default function SongFilesPage() {
             </div>
 
             {items.length > 0 && (
-              <ul className="mt-5 flex flex-col gap-3" aria-label="Files to add">
-                {items.map((it) => (
-                  <FileRow
-                    key={it.key}
-                    item={it}
-                    songs={songById}
-                    targets={targets}
-                    takenBy={itemForSong}
-                    locked={running}
-                    onSong={(id) => chooseSong(it.key, id)}
-                    onExplicit={(v) => patch(it.key, { explicit: v })}
-                    onRadio={(v) => patch(it.key, { onRadio: v })}
-                    onRemove={() => removeItem(it.key)}
-                  />
-                ))}
-              </ul>
+              <div className="mt-5 flex flex-col gap-3">
+                <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-fg-muted">
+                  <p aria-live="polite">
+                    {items.length} {items.length === 1 ? "file" : "files"}: {items.filter((i) => i.state === "done").length} added, {toSend.length} ready
+                    {unmatched.length ? `, ${unmatched.length} without a song` : ""}
+                    {checking ? `, ${items.filter((i) => i.state === "checking").length} being checked` : ""}
+                  </p>
+                  <div className="flex flex-wrap items-center gap-3">
+                    {canBeNew.length > 0 && !running && (
+                      <Button type="button" variant="secondary" size="sm" onClick={allNew}>
+                        <Plus className="h-4 w-4" aria-hidden /> Add {canBeNew.length} unmatched as new songs
+                      </Button>
+                    )}
+                    <label className="inline-flex cursor-pointer items-center gap-2">
+                      <input type="checkbox" checked={onlyNeeds} onChange={(e) => setOnlyNeeds(e.target.checked)} className="h-4 w-4 accent-[#D7FF3F]" />
+                      Only files that need you
+                    </label>
+                  </div>
+                </div>
+                <ul className="flex flex-col gap-3" aria-label="Files to add">
+                  {listed.slice(0, shown).map((it) => (
+                    <FileRow key={it.key} item={it} songs={songById} targets={targets} takenBy={takenBy} locked={running} onPatch={patch} onRemove={removeItem} />
+                  ))}
+                </ul>
+                {listed.length > shown && (
+                  <div>
+                    <Button type="button" variant="secondary" size="sm" onClick={() => setShown((n) => n + PAGE * 2)}>
+                      Show {Math.min(PAGE * 2, listed.length - shown)} more of {listed.length - shown}
+                    </Button>
+                  </div>
+                )}
+                {onlyNeeds && listed.length === 0 && <p className="text-sm text-fg-muted">No file needs you right now.</p>}
+              </div>
             )}
 
             {items.length > 0 && (
               <div className="mt-6 flex flex-col gap-4 border-t border-ink-700 pt-5">
-                <div ref={rightsRef}>
-                  <RightsCheck
-                    checked={rights}
-                    onChange={(v) => {
-                      setRights(v);
-                      if (v) setRightsError(undefined);
-                    }}
-                    error={rightsError}
+                {standing ? (
+                  <p className="flex items-start gap-2 text-sm text-fg-soft">
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden />
+                    <span>
+                      These files are covered by your rights setting from {formatDate(standing.declared_at)} ({planLabel(standing.plan)}, rights group {proLabel(standing.pro_group)}).{" "}
+                      <Link to={`/settings#${STANDING_RIGHTS_ANCHOR}`} className="link font-semibold">
+                        Change it
+                      </Link>
+                    </span>
+                  </p>
+                ) : (
+                  <>
+                  <div ref={rightsRef}>
+                    <RightsCheck
+                      checked={rights}
+                      onChange={(v) => {
+                        setRights(v);
+                        if (v) setRightsError(undefined);
+                      }}
+                      error={rightsError}
+                      plural
+                    />
+                  </div>
+                  <PlanPicker
                     plural
+                    value={plan}
+                    onChange={(v) => {
+                      setPlan(v as SunoPlan);
+                      setPlanError(undefined);
+                    }}
+                    error={planError}
                   />
-                </div>
-                <PlanPicker
-                  plural
-                  value={plan}
-                  onChange={(v) => {
-                    setPlan(v as SunoPlan);
-                    setPlanError(undefined);
-                  }}
-                  error={planError}
-                />
-                <StreamPermission
-                  plural
-                  checked={license}
-                  onChecked={(v) => {
-                    setLicense(v);
-                    if (v) setLicenseError(undefined);
-                  }}
-                  checkError={licenseError}
-                  pro={pro}
-                  onPro={(v) => {
-                    setPro(v);
-                    setProError(undefined);
-                  }}
-                  proError={proError}
-                />
-                <BatchNote toSend={toSend.length} left={leftNow} unmatched={unmatched.length} />
+                  <StreamPermission
+                    plural
+                    checked={license}
+                    onChecked={(v) => {
+                      setLicense(v);
+                      if (v) setLicenseError(undefined);
+                    }}
+                    checkError={licenseError}
+                    pro={pro}
+                    onPro={(v) => {
+                      setPro(v);
+                      setProError(undefined);
+                    }}
+                    proError={proError}
+                  />
+                  <p className="text-sm text-fg-muted">
+                    Tired of ticking these for every batch?{" "}
+                    <Link to={`/settings#${STANDING_RIGHTS_ANCHOR}`} className="link font-semibold">
+                      Set your rights for all songs you add
+                    </Link>
+                  </p>
+                  </>
+                )}
+                <BatchNote toSend={toSend.length} left={leftNow} unmatched={unmatched.length} newIncomplete={newIncomplete.length} />
                 <div className="flex flex-wrap items-center gap-3">
                   <Button onClick={() => void start()} loading={running} disabled={running || checking || toSend.length === 0}>
                     <Upload className="h-4 w-4" aria-hidden /> {toSend.length ? `Add ${toSend.length} ${toSend.length === 1 ? "file" : "files"}` : "Add files"}
@@ -507,16 +675,7 @@ export default function SongFilesPage() {
             ) : (
               <ul className="mt-3 grid gap-2 sm:grid-cols-2">
                 {openSongs.map((s) => (
-                  <li key={s.id} className="card flex items-center gap-3 p-3">
-                    <SongCoverPlate song={s} title={s.title} className="h-12 w-12 shrink-0" cut="sm" />
-                    <div className="min-w-0 flex-1">
-                      <Link to={`/songs/${s.id}`} className="block truncate font-semibold text-fg hover:underline">
-                        {songName(s)}
-                      </Link>
-                      <p className="truncate text-xs text-fg-muted">{itemForSong.get(s.id)?.file.name ?? "Pick or drop its file above"}</p>
-                    </div>
-                    <StateBadge item={itemForSong.get(s.id)} />
-                  </li>
+                  <SongCard key={s.id} song={s} item={itemForSong.get(s.id)} />
                 ))}
               </ul>
             )}
@@ -529,8 +688,24 @@ export default function SongFilesPage() {
 
 /* ------------------------------------------------------------------ parts */
 
+const SongCard = memo(function SongCard({ song: s, item }: { song: MySongForFiles; item: Item | undefined }) {
+  return (
+    <li className="card flex items-center gap-3 p-3">
+      <SongCoverPlate song={s} title={s.title} className="h-12 w-12 shrink-0" cut="sm" />
+      <div className="min-w-0 flex-1">
+        <Link to={`/songs/${s.id}`} className="block truncate font-semibold text-fg hover:underline">
+          {songName(s)}
+        </Link>
+        <p className="truncate text-xs text-fg-muted">{item?.file.name ?? "Pick or drop its file above"}</p>
+      </div>
+      <StateBadge item={item} />
+    </li>
+  );
+});
+
 function AllowanceLine({ left, loading }: { left: number | null; loading: boolean }) {
   if (loading || left === null) return <p className="text-sm text-fg-muted">Checking today's files...</p>;
+  if (isNoDailyLimit(left)) return <p className="text-sm font-semibold text-fg-soft">No daily limit on your account</p>;
   return (
     <p className={cx("text-sm font-semibold", left === 0 ? "text-warn" : "text-fg-soft")} aria-live="polite">
       {left} of {SONG_FILE_DAILY} left today
@@ -538,14 +713,16 @@ function AllowanceLine({ left, loading }: { left: number | null; loading: boolea
   );
 }
 
-function BatchNote({ toSend, left, unmatched }: { toSend: number; left: number | null; unmatched: number }) {
+function BatchNote({ toSend, left, unmatched, newIncomplete }: { toSend: number; left: number | null; unmatched: number; newIncomplete: number }) {
   const lines: ReactNode[] = [];
+  if (isNoDailyLimit(left)) left = null;
   if (left !== null && left === 0) lines.push(`You have added ${SONG_FILE_DAILY} files in the last 24 hours. The list stays here: press Add again tomorrow, or pick the files again then.`);
   else if (left !== null && toSend > left)
     lines.push(
       `Only ${left} can go today. The other ${toSend - left === 1 ? "file stays" : `${toSend - left} stay`} in the list marked "Waits for tomorrow". Press Add again after 24 hours, or pick them again then.`,
     );
-  if (unmatched > 0) lines.push(`${unmatched} ${unmatched === 1 ? "file has" : "files have"} no song yet and will be left out unless you choose one.`);
+  if (unmatched > 0) lines.push(`${unmatched} ${unmatched === 1 ? "file has" : "files have"} no song yet and will be left out unless you choose one or add it as a new song.`);
+  if (newIncomplete > 0) lines.push(`${newIncomplete} new ${newIncomplete === 1 ? "song needs" : "songs need"} a title or a Suno link before ${newIncomplete === 1 ? "it goes" : "they go"}.`);
   if (!lines.length) return null;
   return (
     <div className="flex flex-col gap-1.5 text-sm text-fg-muted">
@@ -559,33 +736,38 @@ function BatchNote({ toSend, left, unmatched }: { toSend: number; left: number |
   );
 }
 
-function FileRow({
+const FileRow = memo(function FileRow({
   item,
   songs,
   targets,
   takenBy,
   locked,
-  onSong,
-  onExplicit,
-  onRadio,
-  onRemove,
+  onPatch,
+  onRemove: removeKey,
 }: {
   item: Item;
   songs: Map<string, MySongForFiles>;
   targets: MySongForFiles[];
-  takenBy: Map<string, Item>;
+  /** Which row (by key) holds each song. */
+  takenBy: Map<string, string>;
   locked: boolean;
-  onSong: (id: string) => void;
-  onExplicit: (v: boolean) => void;
-  onRadio: (v: boolean) => void;
-  onRemove: () => void;
+  onPatch: Patch;
+  onRemove: (key: string) => void;
 }) {
   const selId = useId();
   const expId = useId();
+  const titleId = useId();
+  const linkId = useId();
+  const onSong = (songId: string) => onPatch(item.key, { songId, state: "ready", message: null });
+  const onExplicit = (explicit: boolean) => onPatch(item.key, { explicit });
+  const onRadio = (onRadio: boolean) => onPatch(item.key, { onRadio });
+  const onRemove = () => removeKey(item.key);
+  const offerNew = item.match.kind === "none" && !item.songId;
+  const newProblem = offerNew && item.newSong ? newSongProblem(item) : null;
   const busy = item.state === "working" || item.state === "queued";
   const fixed = item.state === "done" || busy || locked;
   const hint = matchHint(item, songs);
-  const doneSong = item.state === "done" ? songs.get(item.songId) : undefined;
+  const doneSong = item.state === "done" ? (songs.get(item.songId) ?? (item.createdSongId ? { title: item.newTitle } : undefined)) : undefined;
   return (
     <li className={cx("rounded-md border p-4", item.state === "done" ? "border-success/40" : item.state === "failed" ? "border-danger/50" : "border-ink-600")}>
       <div className="flex items-start gap-3">
@@ -612,7 +794,8 @@ function FileRow({
         </p>
       ) : item.state === "done" ? (
         <p className="mt-3 text-sm text-fg-soft">
-          Added to <Link to={`/songs/${item.songId}`} className="link font-semibold">{songName(doneSong)}</Link>
+          Added to {item.createdSongId === item.songId ? "the new song " : ""}
+          <Link to={`/songs/${item.songId}`} className="link font-semibold">{songName(doneSong)}</Link>
           {item.onRadio ? ", and it joins Late Night Radio." : ". It plays in the ONUS app, not on the radio."}
           {item.message ? ` ${item.message}` : ""}
         </p>
@@ -624,9 +807,10 @@ function FileRow({
             </label>
             <select id={selId} className="input" value={item.songId} disabled={fixed} onChange={(e) => onSong(e.target.value)} aria-describedby={`${selId}-hint`}>
               <option value="">Choose a song (or leave this file out)</option>
+              {item.createdSongId && <option value={item.createdSongId}>{item.newTitle.trim() || "New song"} (new)</option>}
               {targets.map((s) => {
                 const other = takenBy.get(s.id);
-                const takenElsewhere = Boolean(other && other.key !== item.key);
+                const takenElsewhere = Boolean(other && other !== item.key);
                 return (
                   <option key={s.id} value={s.id} disabled={takenElsewhere}>
                     {songName(s)}
@@ -639,6 +823,56 @@ function FileRow({
               {hint.text}
             </p>
           </div>
+          {offerNew && (
+            <div className="flex flex-col gap-3 sm:col-span-2">
+              <Toggle
+                checked={item.newSong}
+                onChange={(v) => onPatch(item.key, { newSong: v, onRadio: v ? true : item.onRadio })}
+                disabled={fixed}
+                label="Add as a new song"
+                description={item.newSong ? "ONUS makes a new Suno song with this title and adds the file to it." : "Off: this file is left out unless you choose a song."}
+              />
+              {item.newSong && (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor={titleId} className="field-label">
+                      New song title
+                    </label>
+                    <input
+                      id={titleId}
+                      className="input"
+                      value={item.newTitle}
+                      maxLength={TITLE_MAX}
+                      disabled={fixed}
+                      onChange={(e) => onPatch(item.key, { newTitle: e.target.value })}
+                      aria-invalid={!item.newTitle.trim() ? true : undefined}
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor={linkId} className="field-label">
+                      Suno link
+                    </label>
+                    <input
+                      id={linkId}
+                      className="input"
+                      type="url"
+                      inputMode="url"
+                      placeholder="https://suno.com/song/..."
+                      value={item.sunoUrl}
+                      disabled={fixed}
+                      onChange={(e) => onPatch(item.key, { sunoUrl: e.target.value })}
+                      aria-describedby={`${linkId}-hint`}
+                      aria-invalid={item.sunoUrl.trim() && !canonicalSunoUrl(item.sunoUrl) ? true : undefined}
+                    />
+                    <p id={`${linkId}-hint`} className="field-hint">
+                      {item.sunoUrl.trim() && canonicalSunoUrl(item.sunoUrl) ? "Suno link ready." : "On Suno: Share, then Copy link."}
+                    </p>
+                  </div>
+                  {newProblem && <p className="text-sm text-warn sm:col-span-2">{newProblem}</p>}
+                </div>
+              )}
+            </div>
+          )}
           <label htmlFor={expId} className="flex min-h-[28px] cursor-pointer items-center gap-2 text-sm text-fg-soft sm:pb-6">
             <input id={expId} type="checkbox" checked={item.explicit} disabled={fixed} onChange={(e) => onExplicit(e.target.checked)} className="h-5 w-5 accent-[#D7FF3F]" />
             Explicit lyrics
@@ -671,4 +905,4 @@ function FileRow({
       {item.state === "limit" && <p className="mt-3 text-sm text-warn">Today's {SONG_FILE_DAILY} files are used up. This one goes when you press Add after 24 hours.</p>}
     </li>
   );
-}
+});

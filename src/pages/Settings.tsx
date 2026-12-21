@@ -22,6 +22,7 @@ import { ErrorState, PageLoading } from "../components/States";
 import { Button, ButtonLink, Chip, cx } from "../components/ui";
 import { fetchIsRadioAdmin, streamKeys } from "../lib/features/radioStream";
 import { SunoTermsCard } from "../components/SunoTerms";
+import { StandingRightsCard } from "../components/StandingRights";
 import { AiLabelPrompt } from "../components/AiLabelPrompt";
 import { CollabSettings } from "../components/CollabFinding";
 
@@ -593,6 +594,7 @@ export default function SettingsPage() {
                 <GenreFollowsManager />
               </div>
               <SunoTermsCard uid={profile.id} />
+              <StandingRightsCard uid={profile.id} />
               <AiLabelPrompt uid={profile.id} />
             </>
           ) : (

@@ -15,7 +15,10 @@ import {
   PRO_GROUPS,
   SONG_FILE_DAILY,
   confirmSongFile,
+  confirmSongFileStanding,
   fetchSongFile,
+  fetchSongFileAllowance,
+  isNoDailyLimit,
   licenseSongFile,
   songFileKeys,
   updateSongFile,
@@ -273,6 +276,12 @@ export const LICENSE_MISSING = "Tick the box to give ONUS permission to stream t
 export const LICENSE_MISSING_PLURAL = "Tick the box to give ONUS permission to stream these songs.";
 export const PRO_MISSING = "Pick your songwriters' rights group, or None.";
 
+/** "Up to 20 files a day", or "No daily limit" for ONUS admins (the database decides). */
+export function DailyFilesLine({ what = "files" }: { what?: string }) {
+  const left = useQuery({ queryKey: ["song-file", "allowance-line"], queryFn: fetchSongFileAllowance, staleTime: 60_000, retry: false });
+  return <p className="text-sm text-fg-muted">{isNoDailyLimit(left.data) ? `No daily limit on ${what} for your account.` : `Up to ${SONG_FILE_DAILY} ${what} a day.`}</p>;
+}
+
 /* ------------------------------------------------------------------ sending a file */
 
 type Phase = { kind: "idle" } | { kind: "reading" } | { kind: "copying"; fraction: number } | { kind: "sending"; fraction: number };
@@ -295,6 +304,8 @@ export async function sendSongFileNow(args: {
   plan: string | null;
   /** The songwriters' rights group the owner picked with the streaming permission. */
   pro: ProGroup;
+  /** True when the owner's standing rights declaration covers this file: the database confirms it from that. */
+  standing?: boolean;
   copyLock?: <T>(work: () => Promise<T>) => Promise<T>;
 }): Promise<{ note: string | null; rightsNote: string | null; checking: boolean }> {
   const { songId, file, seconds, explicit, onRadio, onPhase } = args;
@@ -319,7 +330,8 @@ export async function sendSongFileNow(args: {
   try {
     const trackId = sent.trackId ?? (await fetchSongFile(songId))?.id ?? null;
     if (!trackId) throw new Error("no track");
-    await confirmSongFile(trackId, args.plan, true, args.pro);
+    if (args.standing) await confirmSongFileStanding(trackId);
+    else await confirmSongFile(trackId, args.plan, true, args.pro);
   } catch {
     notes.push("The file was added, but ONUS could not save your paid plan confirmation and streaming permission. Give them on the song's page so it can play on the radio.");
   }
@@ -640,7 +652,7 @@ function AddFileForm({ songId, tool, madePlan, radioOk }: { songId: string; tool
         <Button type="submit" loading={sender.busy} disabled={sender.measuring}>
           <Upload className="h-4 w-4" aria-hidden /> Add the audio file
         </Button>
-        <p className="text-sm text-fg-muted">Up to {SONG_FILE_DAILY} files a day.</p>
+        <DailyFilesLine />
       </div>
       <p className="text-sm text-fg-muted">
         Adding files to many songs?{" "}

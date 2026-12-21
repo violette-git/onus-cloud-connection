@@ -135,3 +135,27 @@ export function matchFiles(fileNames: string[], songs: MatchSong[], alreadyClaim
     return r;
   });
 }
+
+/* ------------------------------------------------------------------ files that become new songs */
+
+/** Most characters a song title may have (songs_title_check). */
+export const TITLE_MAX = 120;
+
+/**
+ * A title for a new song made from a file that matched none of the person's songs: the file name
+ * without its extension, any Suno id, a browser copy counter such as " (1)", and underscores. May be
+ * empty (a file named only by its id); the person types the title then.
+ */
+export function newSongTitle(fileName: string): string {
+  let t = baseName(fileName).replace(UUID_RE, " ");
+  t = t.replace(/_+/g, " ").replace(/\s+/g, " ").trim();
+  t = t.replace(/^[\s.-]+|[\s-]+$/g, "");
+  if (COUNTER.test(t)) t = t.replace(COUNTER, "").trim();
+  return t.slice(0, TITLE_MAX).trim();
+}
+
+/** The first Suno song id (a UUID) in the file name, lower case, or null. */
+export function sunoIdInName(fileName: string): string | null {
+  const ids = uuidsIn(baseName(fileName));
+  return ids[0] ?? null;
+}
