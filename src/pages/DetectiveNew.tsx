@@ -130,7 +130,7 @@ export default function DetectiveNew() {
                 >
                   <option value="">{songs.isLoading ? "Loading your songs..." : "Pick a song"}</option>
                   {mySongs.map((s) => {
-                    const ok = SUNO_SONG_URL.test(s.suno_url);
+                    const ok = !!s.suno_url && SUNO_SONG_URL.test(s.suno_url);
                     return (
                       <option key={s.id} value={s.id} disabled={!ok}>
                         {s.title}

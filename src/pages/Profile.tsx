@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { SongMedia } from "../components/SongMedia";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ExternalLink, FileText, Link2, ListMusic, Mail, MapPin, MessageSquare, Music2, Pencil, Pin, Plus, Trash2, UserX, Users, Video as VideoIcon } from "lucide-react";
@@ -306,7 +307,7 @@ function PinnedSong({ songId }: { songId: string }) {
           <SongCoverPlate song={q.data} title={q.data.title} cut="lg" className="w-full" />
         </Link>
         <div className="min-w-0">
-          <SunoMedia url={q.data.suno_url} songId={q.data.suno_song_id} title={q.data.title} onAir={{ id: q.data.id, title: q.data.title, href: `/songs/${q.data.id}` }} />
+          <SongMedia song={q.data} onAir={{ id: q.data.id, title: q.data.title, href: `/songs/${q.data.id}` }} />
         </div>
       </div>
     </section>

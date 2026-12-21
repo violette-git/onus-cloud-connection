@@ -151,12 +151,31 @@ export interface Message {
 export interface Song {
   id: string;
   owner_id: string;
-  suno_url: string;
+  /** Suno songs only (made_with = suno); null for every other tool. */
+  suno_url: string | null;
   suno_song_id: string | null;
   title: string;
   description: string | null;
   genres: string[] | null;
   created_at: string;
+  /** Tool the song was made with (src/lib/tools.ts). Older rows and old databases: treat missing as suno. */
+  made_with?: import("./tools").ToolId;
+  /** Plan the artist was on when they made it (ids per tool in src/lib/tools.ts). */
+  made_plan?: string | null;
+  /** Model version, like v6. */
+  model_version?: string | null;
+  /** 4-level AI label; null means the artist hasn't said yet. */
+  ai_level?: import("./tools").AiLevel | null;
+  /** Song page on the tool's own site (non-Suno tools; required for Udio, which is link only). */
+  source_url?: string | null;
+  /** Eleven Music only: the artist has an Enterprise music license, so the song may play on the radio. */
+  eleven_enterprise_license?: boolean;
+  /** Set by the database from the tool rules: may the song's file play on ONUS Radio at all. */
+  radio_ok?: boolean;
+  /** Content credential check on the uploaded file, set only by the site worker. */
+  provenance_status?: import("./tools").ProvenanceStatus | null;
+  provenance_source?: string | null;
+  provenance_checked_at?: string | null;
   /** Cover image (Suno image host only); null: the generated plate. Read from Suno before Dec 21 2026; that lookup is off now. */
   cover_url?: string | null;
   /** When ONUS last looked for the Suno cover (the lookup is off since Dec 21 2026). */

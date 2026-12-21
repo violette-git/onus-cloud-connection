@@ -1,4 +1,5 @@
 import { useId, useState, type ReactNode } from "react";
+import { SongMedia } from "./SongMedia";
 import { Link } from "react-router-dom";
 import { ChevronDown, Play } from "lucide-react";
 import type { Song, SongStats } from "../lib/types";
@@ -9,7 +10,6 @@ import { SongCoverPlate } from "./CoverPlate";
 import { ListeningTape, SignalBars } from "./OnAir";
 import { useIsOnAir } from "../lib/onAir";
 import { CommentCount, LikeButton } from "./Social";
-import { SunoMedia } from "./SunoEmbed";
 import { Tag, cx } from "./ui";
 
 /**
@@ -107,7 +107,7 @@ export function SongRow({
       {actions && <div className="flex justify-end border-t border-ink-600 px-3 py-2 sm:hidden">{actions}</div>}
       {open && (
         <div id={panelId} className="border-t border-ink-600 p-3 sm:p-4">
-          <SunoMedia url={song.suno_url} songId={song.suno_song_id} title={song.title} onAir={{ id: song.id, title: song.title, href: `/songs/${song.id}` }} />
+          <SongMedia song={song} onAir={{ id: song.id, title: song.title, href: `/songs/${song.id}` }} />
         </div>
       )}
     </div>

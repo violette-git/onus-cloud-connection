@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { SongMedia } from "../components/SongMedia";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { MessageCircle, MessagesSquare, Pencil, Trash2 } from "lucide-react";
@@ -17,7 +18,6 @@ import { ConfirmDialog, Modal } from "../components/Dialog";
 import { FormError, TextArea, TextField } from "../components/Field";
 import { ReportButton } from "../components/ReportButton";
 import { EmptyState, ErrorState, PageLoading } from "../components/States";
-import { SunoMedia } from "../components/SunoEmbed";
 import { SongCaption } from "../components/Songs";
 import { useToast } from "../components/Toast";
 import { Badge, Button, ButtonLink } from "../components/ui";
@@ -216,7 +216,7 @@ export default function ForumTopicPage() {
             <p className="mt-4 whitespace-pre-line break-words text-base leading-relaxed text-fg-soft">{topic.body}</p>
             {topic.song && (
               <div className="mt-5">
-                <SunoMedia url={topic.song.suno_url} songId={topic.song.suno_song_id} title={topic.song.title} onAir={{ id: topic.song.id, title: topic.song.title, href: `/songs/${topic.song.id}` }} />
+                <SongMedia song={topic.song} onAir={{ id: topic.song.id, title: topic.song.title, href: `/songs/${topic.song.id}` }} />
                 <SongCaption song={topic.song} />
               </div>
             )}
