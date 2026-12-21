@@ -460,7 +460,7 @@ export function CollabSettings({ profile }: { profile: WithExtras }) {
 function BlockedPeople({ userId }: { userId: string }) {
   const qc = useQueryClient();
   const q = useQuery({
-    queryKey: collabFindKeys.blocks(userId),
+    queryKey: [...collabFindKeys.blocks(userId), "people"],
     queryFn: async () => {
       const list = await listBlocks(userId);
       if (list.length === 0) return [];
