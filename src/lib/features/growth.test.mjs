@@ -3,7 +3,7 @@
 //   npm run test:growth
 import assert from "node:assert/strict";
 import { isTikTokShortLink, parseTikTokId, parseVimeo, parseVimeoId, tikTokEmbedUrl, vimeoEmbedUrl } from "../videoLinks.ts";
-import { canEnterNow, canPickWinners, challengePhase, placeLabel, timeLeftText, winnersError } from "./challengePhase.ts";
+import { canEnterNow, canPickWinners, centralParts, centralRangeText, centralTimeText, centralToIso, challengePhase, nextCentralWeek, placeLabel, timeLeftText, winnersError, winnersFromSlots } from "./challengePhase.ts";
 
 let passed = 0;
 const failures = [];
@@ -78,6 +78,39 @@ test("winners rule", () => {
   assert.equal(winnersError(["a", "a"], ids), "Each winner must be a different entry.");
   assert.equal(winnersError(["z"], ids), "Winners must be entries in this challenge.");
   assert.equal(winnersError(["b", "a"], ids), null);
+});
+
+test("central time", () => {
+  // Winter (CST, UTC-6) and summer (CDT, UTC-5).
+  assert.equal(centralToIso("2026-12-28", "00:00"), "2026-12-28T06:00:00.000Z");
+  assert.equal(centralToIso("2026-07-06", "00:00"), "2026-07-06T05:00:00.000Z");
+  assert.equal(centralToIso("2026-02-30", "00:00"), null);
+  assert.equal(centralToIso("2026-12-28", "25:00"), null);
+  assert.equal(centralToIso("soon", "00:00"), null);
+  assert.equal(centralTimeText("2026-12-28T06:00:00.000Z"), "Mon, Dec 28, 12:00 AM Central");
+  assert.equal(centralRangeText("2026-12-28T06:00:00.000Z", "2027-01-04T06:00:00.000Z"), "Mon, Dec 28, 12:00 AM to Mon, Jan 4, 12:00 AM Central");
+  assert.equal(centralTimeText("nope"), "");
+  assert.ok(!/[\u2013\u2014]/.test(centralRangeText("2026-12-28T06:00:00.000Z", "2027-01-04T06:00:00.000Z")));
+  // Monday Dec 21 2026, 3 PM Central: next week starts Monday Dec 28.
+  const wk = nextCentralWeek(Date.parse("2026-12-21T21:00:00Z"));
+  assert.equal(wk.startsAt, "2026-12-28T06:00:00.000Z");
+  assert.equal(wk.endsAt, "2027-01-04T06:00:00.000Z");
+  // Sunday night Central (Monday UTC): still the next day's Monday.
+  assert.equal(nextCentralWeek(Date.parse("2026-12-28T03:00:00Z")).startsAt, "2026-12-28T06:00:00.000Z");
+});
+
+test("central parts round trip", () => {
+  assert.deepEqual(centralParts("2026-12-28T06:00:00.000Z"), { date: "2026-12-28", time: "00:00" });
+  assert.deepEqual(centralParts("2026-07-06T22:30:00.000Z"), { date: "2026-07-06", time: "17:30" });
+  const p = centralParts("2027-03-14T15:45:00.000Z");
+  assert.equal(centralToIso(p.date, p.time), "2027-03-14T15:45:00.000Z");
+  assert.deepEqual(centralParts("bad"), { date: "", time: "" });
+});
+
+test("winner slots", () => {
+  assert.deepEqual(winnersFromSlots(["a", "", null]), ["a"]);
+  assert.deepEqual(winnersFromSlots(["a", "b", "c"]), ["a", "b", "c"]);
+  assert.deepEqual(winnersFromSlots([]), []);
 });
 
 if (failures.length) {

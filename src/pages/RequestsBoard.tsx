@@ -12,6 +12,7 @@ import { ChipRow, SearchInput, Segmented } from "../components/Filters";
 import { EmptyState, ErrorState, SkeletonCards } from "../components/States";
 import { Button, ButtonLink, Chip } from "../components/ui";
 import { useChipInIds } from "../components/ChipIn";
+import { ThisWeeksChallenge } from "../components/growth/ChallengeCards";
 
 type StatusFilter = RequestStatus | "all";
 const STATUS_OPTIONS: Array<{ key: StatusFilter; label: string }> = [
@@ -76,6 +77,8 @@ export default function RequestsBoard() {
           </ButtonLink>
         }
       />
+
+      <ThisWeeksChallenge className="mt-8" />
 
       <div className="mt-10 flex flex-col gap-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

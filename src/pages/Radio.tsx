@@ -45,6 +45,7 @@ import {
   type RadioItem,
 } from "../lib/features/radio";
 import { FLAGSHIP_CHANNEL } from "../lib/features/radioChannels";
+import { CURATOR_CHANNEL_ID } from "../lib/features/curators";
 import { isFeatureMissing } from "../lib/features/weatherTakes";
 
 export default function RadioPage() {
@@ -201,6 +202,18 @@ export default function RadioPage() {
         </div>
       ) : showError ? (
         <ErrorState className="mt-10" error={now.error} onRetry={() => void now.refetch()} />
+      ) : offAir && transmitterOn && !featureMissing && channelId === CURATOR_CHANNEL_ID ? (
+        <EmptyState
+          variant="flyer"
+          className="mt-8"
+          kicker="Coming soon"
+          title="First picks coming soon"
+          body="Curators listen to songs artists send them. Their picks, and weekly challenge winners, play here for everyone."
+          tabs={[
+            { label: "See the curators", to: "/curators" },
+            { label: "This week's challenge", to: "/challenges" },
+          ]}
+        />
       ) : offAir ? (
         <EmptyState
           variant="flyer"

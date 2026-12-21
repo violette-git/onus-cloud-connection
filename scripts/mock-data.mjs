@@ -8,6 +8,7 @@ import { ideasB } from "./mock-ideas-b.mjs";
 import { ideasGifts } from "./mock-ideas-gifts.mjs";
 import { mock_convo } from "./mock-convo.mjs";
 import { mock_trending } from "./mock-trending.mjs";
+import { mock_growth } from "./mock-growth.mjs";
 
 export const SUPABASE = "https://lskrhgtxospgnjucjtdp.supabase.co";
 export const STORAGE_KEY = "sb-lskrhgtxospgnjucjtdp-auth-token";
@@ -172,6 +173,8 @@ const GIFTS = ideasGifts({ uuid, iso, mini, byId, ME, P2, P3 });
 // Song conversations fixtures (scripts/mock-convo.mjs, scripts/mock-trending.mjs).
 const CONVO = mock_convo({ uuid, iso, mini, byId, songs, ME, P2, P3, P4, comments, songLikes });
 const TREND = mock_trending({ uuid, iso, mini, byId, songs, ME, P2, P3 });
+// Getting heard fixtures: challenges, curators, badges, TikTok and Vimeo videos (scripts/mock-growth.mjs).
+const GROWTH = mock_growth({ uuid, iso, mini, byId, songs, videos, ME, P2, P3, P4 });
 /* ---------------- ideas-c: Take Lineup, Happy Accident Vault, Prompt Detective ---------------- */
 const songUrl = (n) => `https://suno.com/song/${uuid(n)}`;
 const lineupRows = [
@@ -306,6 +309,7 @@ const RADIO_CHANNELS = [
   { id: "heavy", name: "ONUS Heavy", tagline: "Demo tagline: metal, rock and punk.", genres: ["Metal", "Rock", "Punk", "Hardcore", "Cinematic"], live: false, sort: 2, track_count: 2, blocks: [], block_now: null, block_next: null },
   { id: "beats", name: "ONUS Beats", tagline: "Demo tagline: hip hop, R&B and soul.", genres: ["Hip hop", "Rap", "R&B", "Soul", "Funk", "Trap"], live: false, sort: 3, track_count: 3, blocks: [], block_now: null, block_next: null },
   { id: "drift", name: "ONUS Drift", tagline: "Demo tagline: electronic, lo-fi and ambient.", genres: ["Electronic", "House", "Lo-fi", "Ambient"], live: false, sort: 4, track_count: 0, blocks: [], block_now: null, block_next: null },
+  GROWTH.radioChannel,
 ];
 function radioLineup() {
   return { version: 1, station: "ONUS Radio", tz: "America/Chicago", host: { name: "Vesper" }, channels: RADIO_CHANNELS };
@@ -415,6 +419,7 @@ export const tables = {
   ...GIFTS.tables,
   ...CONVO.tables,
   ...TREND.tables,
+  ...GROWTH.tables,
 };
 
 const rpcs = {
@@ -426,6 +431,7 @@ const rpcs = {
   ...GIFTS.rpcs,
   ...CONVO.rpcs,
   ...TREND.rpcs,
+  ...GROWTH.rpcs,
   radio_now: () => radioNow(),
   // streaming permission (stream license migration): saved on the demo rows so the page shows the saved state
   song_file_license: (args) => {
@@ -652,6 +658,7 @@ export const MOCK_ROUTES = [
   ...GIFTS.mockRoutes,
   ...CONVO.mockRoutes,
   ...TREND.mockRoutes,
+  ...GROWTH.mockRoutes,
 ];
 
 /** Routes for the real-network run (Supabase unreachable here, so error and empty states). */
@@ -703,4 +710,5 @@ export const LIVE_ROUTES = [
   ...GIFTS.liveRoutes,
   ...CONVO.liveRoutes,
   ...TREND.liveRoutes,
+  ...GROWTH.liveRoutes,
 ];

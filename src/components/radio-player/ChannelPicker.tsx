@@ -53,7 +53,7 @@ export function ChannelPicker() {
         role="group"
         aria-labelledby="channels-h"
         onKeyDown={onKeyDown}
-        className="radio-channels -mx-4 mt-3 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 pt-1 sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-4 lg:overflow-visible lg:px-0"
+        className="radio-channels -mx-4 mt-3 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 pt-1 sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-[repeat(auto-fit,minmax(13rem,1fr))] lg:overflow-visible lg:px-0"
       >
         {p.channels.map((c) => (
           <ChannelCard key={c.id} channel={c} selected={c.id === p.channelId} />
@@ -98,7 +98,7 @@ function ChannelCard({ channel, selected }: { channel: RadioChannel; selected: b
           <span className={cx("mr-1.5 inline-block h-1.5 w-1.5 -translate-y-px rounded-full", selected && p.tunedIn ? "bg-flare moving:animate-pulse" : "bg-ink-500")} aria-hidden />
           {onNow ? <OnNow text={onNow} /> : !selected && !channel.live ? <OtherChannelNow channel={channel} fallback={fallback} /> : fallback}
         </span>
-        <span className="mt-0.5 block text-fg-subtle">{songCountText(channel.track_count)}</span>
+        <span className="mt-0.5 block text-fg-subtle">{channel.id === "picks" && channel.track_count === 0 ? "First picks coming soon" : songCountText(channel.track_count)}</span>
       </span>
     </button>
   );

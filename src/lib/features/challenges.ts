@@ -13,7 +13,8 @@
 import { supabase } from "../supabase";
 import type { Challenge, ChallengeEntry, HomeFeature, ProfileBadge } from "../types";
 import { check, one, rows } from "./shared";
-export { CHALLENGE_MAX_WINNERS, PHASE_LABEL, canEnterNow, canPickWinners, challengePhase, placeLabel, timeLeftText, winnersError } from "./challengePhase";
+export { CHALLENGE_MAX_WINNERS, CHALLENGE_TZ, PHASE_LABEL, canEnterNow, canPickWinners, centralParts, centralRangeText, centralTimeText, centralToIso, challengePhase, nextCentralWeek, placeLabel, timeLeftText, winnersError, winnersFromSlots } from "./challengePhase";
+export type { ChallengePhase } from "./challengePhase";
 
 const P = "id,handle,display_name,avatar_url";
 export const CHALLENGE_SELECT = `*, request:song_requests!challenges_from_request_id_fkey(id,title,requester_id)`;
@@ -130,3 +131,16 @@ export async function fetchHomeFeatures(limit = 6): Promise<HomeFeature[]> {
   const byId = new Map(songs.map((s) => [s.id, s]));
   return list.map((f) => ({ ...f, song: byId.get(f.song_id) ?? null, profile: byId.get(f.song_id)?.owner ?? null }));
 }
+
+/** How many entries each challenge has (for the list cards). */
+export async function fetchEntryCounts(challengeIds: string[]): Promise<Map<string, number>> {
+  const out = new Map<string, number>();
+  if (!challengeIds.length) return out;
+  const list = rows<{ challenge_id: string }>(await supabase.from("challenge_entries").select("challenge_id").in("challenge_id", challengeIds).limit(5000));
+  for (const r of list) out.set(r.challenge_id, (out.get(r.challenge_id) ?? 0) + 1);
+  return out;
+}
+
+/** The plain line about prizes, used wherever challenges are offered. */
+export const CHALLENGE_PRIZE_LINE =
+  "Free to enter. The prize is exposure: a winner badge on your profile, a spot on the home page and plays on Curator Picks radio. No money or credits change hands.";

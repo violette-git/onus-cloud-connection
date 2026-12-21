@@ -3,7 +3,8 @@ import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowDown, ArrowUp, CheckCircle2, Music2, Pencil, Plus, Star, Video as VideoIcon, X } from "lucide-react";
 import { supabase } from "../lib/supabase";
-import type { FeatureKind, FeaturedItem, ProfileMini, Song, Video } from "../lib/types";
+import type { FeatureKind, FeaturedItem, ProfileMini, Song, VideoRow } from "../lib/types";
+import { fetchProfileVideos, fetchVideosByIds, videoKeys } from "../lib/features/videos";
 import { friendlyError } from "../lib/errors";
 import { useAuth } from "../auth/AuthProvider";
 import { useMySongs, useSongStats, useLikedSet } from "../hooks/useSocial";
@@ -12,6 +13,7 @@ import { FormError } from "./Field";
 import { SongRow } from "./Songs";
 import { SunoMedia } from "./SunoEmbed";
 import { YouTubeEmbed } from "./YouTubeEmbed";
+import { VideoEmbed } from "./VideoEmbed";
 import { Button, ButtonLink } from "./ui";
 
 /** How many items a profile can feature. The database enforces the same number. */
@@ -45,8 +47,26 @@ function asSong(item: FeaturedItem, owner: ProfileMini): Song {
   };
 }
 
-function LeadItem({ item }: { item: FeaturedItem }) {
-  if (item.kind === "video" && item.youtube_id) return <YouTubeEmbed id={item.youtube_id} title={item.title} />;
+/** The full rows behind featured videos, so TikTok and Vimeo videos play with their own players. */
+function useFeaturedVideos(items: FeaturedItem[]) {
+  const ids = items.filter((i) => i.kind === "video" && i.video_id).map((i) => i.video_id as string).sort();
+  return useQuery({
+    queryKey: [...videoKeys.all, "featured", ids.join(",")],
+    enabled: ids.length > 0,
+    retry: false,
+    queryFn: () => fetchVideosByIds(ids),
+  });
+}
+
+function FeaturedVideo({ item, rows }: { item: FeaturedItem; rows: VideoRow[] | undefined }) {
+  const row = rows?.find((v) => v.id === item.video_id);
+  if (row) return <VideoEmbed video={row} />;
+  // The full row has not arrived (or could not load): YouTube videos can still play from the featured row.
+  return item.youtube_id ? <YouTubeEmbed id={item.youtube_id} title={item.title} /> : null;
+}
+
+function LeadItem({ item, videos }: { item: FeaturedItem; videos: VideoRow[] | undefined }) {
+  if (item.kind === "video") return <FeaturedVideo item={item} rows={videos} />;
   if (item.kind !== "song" || !item.song_id || !item.suno_url) return null;
   const href = `/songs/${item.song_id}`;
   return (
@@ -77,6 +97,7 @@ export function FeaturedSection({ items, owner, isMe }: { items: FeaturedItem[];
   const songIds = rest.filter((i) => i.kind === "song").map((i) => i.song_id);
   const stats = useSongStats(songIds);
   const liked = useLikedSet("song", songIds);
+  const videos = useFeaturedVideos(items);
   if (!lead) return null;
   return (
     <section aria-labelledby="featured-h">
@@ -90,15 +111,15 @@ export function FeaturedSection({ items, owner, isMe }: { items: FeaturedItem[];
           </Link>
         )}
       </div>
-      <LeadItem item={lead} />
+      <LeadItem item={lead} videos={videos.data} />
       {rest.length > 0 && (
         <ol className="mt-5 grid gap-4 lg:grid-cols-2 lg:items-start" aria-label="More featured items">
           {rest.map((item) => (
             <li key={item.feature_id} className="min-w-0">
               {item.kind === "song" && item.song_id ? (
                 <SongRow song={asSong(item, owner)} showOwner={false} stats={stats.data?.get(item.song_id)} liked={liked.data?.has(item.song_id)} />
-              ) : item.youtube_id ? (
-                <YouTubeEmbed id={item.youtube_id} title={item.title} />
+              ) : item.kind === "video" ? (
+                <FeaturedVideo item={item} rows={videos.data} />
               ) : null}
             </li>
           ))}
@@ -123,11 +144,7 @@ function useMyVideos() {
   return useQuery({
     queryKey: ["my-videos", user?.id],
     enabled: Boolean(user),
-    queryFn: async () => {
-      const { data, error } = await supabase.from("videos").select("*").eq("owner_id", user!.id).limit(200);
-      if (error) throw error;
-      return (data ?? []) as Video[];
-    },
+    queryFn: () => fetchProfileVideos(user!.id, 200),
   });
 }
 

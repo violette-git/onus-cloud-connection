@@ -35,6 +35,8 @@ import { SongRecipes } from "../components/Recipes";
 import { HappyAccidents } from "../components/ideasC/HappyAccidents";
 import { SongMadeWith } from "../components/ChipIn";
 import { ExplicitBadge, SongFileNote, SongFilePanel, useSongFile } from "../components/SongFile";
+import { CuratorSendPanel, SongPicks } from "../components/growth/CuratorSend";
+import { SongVideos } from "../components/Videos";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -170,6 +172,7 @@ export default function SongDetail() {
                 </div>
               )}
               <SongStyle song={song} isOwner={isOwner} />
+              <SongPicks songId={song.id} className="mt-4" />
             </div>
           </header>
 
@@ -200,6 +203,7 @@ export default function SongDetail() {
           </div>
 
           {isOwner && <SongFilePanel songId={song.id} songTitle={song.title} />}
+          {isOwner && <CuratorSendPanel songId={song.id} />}
 
           {song.description && (
             <section className="card p-5 sm:p-6">
@@ -207,6 +211,8 @@ export default function SongDetail() {
               <p className="whitespace-pre-line break-words text-base leading-relaxed text-fg-soft">{song.description}</p>
             </section>
           )}
+
+          <SongVideos songId={song.id} isOwner={isOwner} />
 
           <SongLyrics song={song} isOwner={isOwner} />
           <SongMadeWith sunoSongId={song.suno_song_id} />
