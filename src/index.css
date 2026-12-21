@@ -229,6 +229,14 @@
   .btn-quiet-danger {
     @apply hover:bg-danger/10 hover:text-danger;
   }
+  /* Chat bubbles pick their own colors (chat themes): the quiet buttons follow the bubble's text. */
+  .chat-actions .btn-quiet,
+  .chat-actions .btn-quiet:hover {
+    color: inherit;
+  }
+  .chat-actions .btn-quiet:hover {
+    background: color-mix(in srgb, currentColor 14%, transparent);
+  }
 
   /*
    * Visible text for icon-only buttons, on hover and on keyboard focus. The tip is part of
