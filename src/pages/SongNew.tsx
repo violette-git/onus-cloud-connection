@@ -1,5 +1,5 @@
 import { useId, useState, type FormEvent } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../auth/AuthProvider";
 import { useDraft } from "../hooks/useDraft";
@@ -40,7 +40,7 @@ import {
   type SongToolErrors,
   type SongToolFields,
 } from "../lib/features/songTools";
-import { toolInfo } from "../lib/tools";
+import { TOOLS, toolInfo, type ToolId } from "../lib/tools";
 
 type Draft = {
   /** Suno link from drafts saved before the tool picker; read once into toolFields.sunoUrl. */
@@ -61,8 +61,12 @@ export default function SongNew() {
   const qc = useQueryClient();
   const toast = useToast();
   const progressId = useId();
+  // /songs/new?tool=treblo starts on that tool (a saved draft still wins).
+  const [params] = useSearchParams();
+  const asked = params.get("tool");
+  const startTool: ToolId = TOOLS.some((t) => t.id === asked) ? (asked as ToolId) : "suno";
   const [form, setForm, draft] = useDraft<Draft>("song", {
-    toolFields: EMPTY_TOOL_FIELDS,
+    toolFields: { ...EMPTY_TOOL_FIELDS, tool: startTool },
     fields: { title: "", description: "", genres: [] },
     lyrics: "",
     shareLyrics: true,
