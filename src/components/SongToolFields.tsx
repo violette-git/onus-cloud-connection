@@ -3,7 +3,10 @@
  * on the tool's own site), the plan, the model version and the 4-level AI label. Used by /songs/new, the
  * song edit form and the AI label prompt. The rules are in src/lib/features/songToolRules.ts.
  */
-import { useId, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { setSongAiLevel } from "../lib/features/songTools";
+import { friendlyError } from "../lib/errors";
 import { AlertCircle, BadgeCheck, CircleAlert, CircleCheck, ExternalLink, Info, Radio } from "lucide-react";
 import { AI_LEVELS, PROVENANCE_LABEL, TOOLS, aiLevelInfo, planLabel, toolInfo, type AiLevel, type ProvenanceStatus, type ToolId } from "../lib/tools";
 import { formatDate } from "../lib/format";
@@ -371,7 +374,7 @@ export function provenanceText(song: Pick<ToolSong, "made_with" | "provenance_st
 }
 
 /** The small row of "made with" badges under a song's title: tool, plan, model, AI label, content credential. */
-export function SongToolBadges({ song, className }: { song: ToolSong; className?: string }) {
+export function SongToolBadges({ song, className, ownerSongId }: { song: ToolSong; className?: string; ownerSongId?: string }) {
   const tool = toolInfo(song.made_with);
   const plan = planLabel(tool.id, song.made_plan);
   const ai = aiLevelInfo(song.ai_level);
@@ -397,10 +400,12 @@ export function SongToolBadges({ song, className }: { song: ToolSong; className?
       {song.model_version ? <Badge title="Model version">Model {song.model_version}</Badge> : null}
       {ai ? (
         <Badge title={`${ai.label}: ${ai.help}`}>
-          {ai.label}
-          <span className="sr-only">: {ai.help}</span>
+          AI label: {ai.label}
+          <span className="sr-only">. {ai.help}</span>
         </Badge>
-      ) : null}
+      ) : ownerSongId ? null : (
+        <Badge title="The artist hasn't said how much of this song AI made">No AI label yet</Badge>
+      )}
       {check ? (
         <Badge tone={verified ? "good" : "warn"} title={song.provenance_checked_at ? `Checked ${formatDate(song.provenance_checked_at)}` : undefined}>
           {verified ? <BadgeCheck className="h-3.5 w-3.5" aria-hidden /> : null}
@@ -413,6 +418,46 @@ export function SongToolBadges({ song, className }: { song: ToolSong; className?
           Check it yourself <ExternalLink className="h-3 w-3" aria-hidden />
         </a>
       ) : null}
+    </div>
+  );
+}
+
+/** Owner only: a one-tap AI label picker on the song page when the song has no label yet. */
+export function AiLabelQuickPick({ songId, className }: { songId: string; className?: string }) {
+  const qc = useQueryClient();
+  const [saving, setSaving] = useState<AiLevel | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const id = useId();
+  const pick = async (level: AiLevel) => {
+    setSaving(level);
+    setError(null);
+    try {
+      await setSongAiLevel(songId, level);
+      await qc.invalidateQueries({ queryKey: ["song", songId] });
+    } catch (err) {
+      setError(friendlyError(err, "ONUS could not save the label just now. Try again."));
+    } finally {
+      setSaving(null);
+    }
+  };
+  return (
+    <div className={cx("rounded-md border border-dashed border-ink-600 p-3", className)} role="group" aria-labelledby={`${id}-h`}>
+      <p id={`${id}-h`} className="text-sm font-medium text-fg-soft">Add an AI label so listeners know how this song was made</p>
+      <div className="mt-2 flex flex-wrap gap-2">
+        {AI_LEVELS.map((l) => (
+          <button
+            key={l.id}
+            type="button"
+            disabled={saving !== null}
+            onClick={() => void pick(l.id)}
+            title={l.help}
+            className="inline-flex min-h-[36px] items-center rounded-md border border-ink-600 px-3 text-xs font-medium text-fg-soft hover:border-fg-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring disabled:opacity-60"
+          >
+            {saving === l.id ? "Saving..." : l.label}
+          </button>
+        ))}
+      </div>
+      {error ? <p className="field-error mt-2" role="alert">{error}</p> : null}
     </div>
   );
 }

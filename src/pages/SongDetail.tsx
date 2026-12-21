@@ -36,7 +36,7 @@ import { SongRecipes } from "../components/Recipes";
 import { HappyAccidents } from "../components/ideasC/HappyAccidents";
 import { SongMadeWith } from "../components/ChipIn";
 import { ExplicitBadge, SongFileNote, SongFilePanel, useSongFile } from "../components/SongFile";
-import { SongRadioLine, SongToolBadges } from "../components/SongToolFields";
+import { AiLabelQuickPick, SongRadioLine, SongToolBadges } from "../components/SongToolFields";
 import { updateSongTool } from "../lib/features/songTools";
 import { toolInfo } from "../lib/tools";
 import { CuratorSendPanel, SongPicks } from "../components/growth/CuratorSend";
@@ -174,7 +174,8 @@ export default function SongDetail() {
                   </span>
                 )}
               </div>
-              <SongToolBadges song={song} className="mt-4" />
+              <SongToolBadges song={song} className="mt-4" ownerSongId={isOwner ? song.id : undefined} />
+              {isOwner && !song.ai_level ? <AiLabelQuickPick songId={song.id} className="mt-3" /> : null}
               <SongRadioLine song={song} file={file} className="mt-3" />
               {!isOwner && <SongFileNote file={file} />}
               {(song.genres?.length ?? 0) > 0 && (
