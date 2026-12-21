@@ -40,6 +40,7 @@ ONUS is independent and isn't affiliated with Suno.
 | `/u/:handle`, `/u/:handle/followers`, `/u/:handle/following` | Profiles and follow lists (`?tab=` picks a profile tab) |
 | `/inbox`, `/inbox/:handle` | Messages (signed in) |
 | `/settings` | Profile, accent, links, pinned song, followed genres, account |
+| `/chat`, `/chat/:slug` | Chat rooms; rooms linked to the ONUS Discord server also show on Discord |
 | `/radio` | ONUS Radio (24/7): channels of creator-sent songs with a host, Vesper, and time blocks like Late Night; `?ch=<id>` opens a channel |
 | `/auth`, `/reset`, `/terms`, `/privacy` | Sign in, password reset, legal |
 
@@ -143,6 +144,15 @@ Migration `20261217220000_onus_profile_extras.sql` (additive only):
 - Profile color: `profiles.accent_custom` (`#rrggbb`, lowercase, or null). It wins over the `accent` preset. `src/lib/contrast.ts` works out a text shade with 4.5:1 or better on every ONUS surface, so text stays readable whatever color is stored; Settings shows the contrast and offers the nearest readable shade.
 - Collaborators: `profile_collaborators(p_profile uuid)` (security invoker, anon and signed in) lists people someone finished something with: delivered or completed requests, revealed relays, confirmed song links between two people's songs. Shown as the Collaborators tab on a profile. Explore's Musicians tab filters `?open=collabs`.
 - `npm run test:contrast` checks the color math; `npm run test:profile-db` runs the migration and its checks on a throwaway local Postgres 16.
+
+### Chat and the Discord bridge
+
+Migration `20261221090000_onus_chat_bridge.sql` (additive only): `chat_rooms` (General, Collabs, Feedback on songs), `chat_messages` (source `onus` or `discord`, soft delete, 10 messages a minute each), `chat_reports` (3 reports hide a message) and the secret `chat_private.room_webhooks` (no client role can read it). Admins link a room to a Discord channel id on `/chat` (`chat_room_link`, the `radio_is_admin()` check).
+
+- Worker route `POST /api/chat/sync?room=<slug>` (src/chat/): copies new, edited and deleted Discord messages in, and posts waiting ONUS messages to Discord through a webhook named ONUS (as "<name> (ONUS)", pings off). The chat screen calls it on open, every 10 s while visible and after sending. At most one round per room every 5 s. `GET /api/chat/status` says whether the bridge is on.
+- The bridge RPCs (`chat_bridge_begin`, `_ingest`, `_pending`, `_mark_relayed`, `_set_webhook`) check an HMAC ticket signed with the radio upload secret.
+- Needs at deploy: Pages secret `DISCORD_BOT_TOKEN`, Pages variable `CHAT_BRIDGE=1`, and the existing `RADIO_UPLOAD_SECRET`. Without them the routes answer `{relay:"off"}` and the chat works inside ONUS. Owner steps: `onus-roadmap/CHAT-BRIDGE-SETUP.md` in the project files.
+- `npm run test:chat` tests the bridge (fake Discord and Supabase) and the screen logic; `scripts/chat-rollback-test.sql` is the rolled-back database test.
 
 ## Supabase schema summary
 

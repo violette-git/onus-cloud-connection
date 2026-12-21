@@ -403,6 +403,25 @@ const COLLABORATORS = {
 };
 /* end profile extras fixtures */
 
+
+/* chat (Discord bridge) fixtures: every name and text is labeled Demo */
+const chatRooms = [
+  { id: uuid(5101), slug: "general", name: "General", about: "Demo room: say hi, talk about music.", sort: 1, enabled: true, discord_channel_id: "112233445566778899", linked_at: iso(600), created_at: iso(900) },
+  { id: uuid(5102), slug: "collabs", name: "Collabs", about: "Demo room: find people to make songs with.", sort: 2, enabled: true, discord_channel_id: null, linked_at: null, created_at: iso(900) },
+  { id: uuid(5103), slug: "feedback", name: "Feedback on songs", about: "Demo room: honest, kind feedback.", sort: 3, enabled: true, discord_channel_id: null, linked_at: null, created_at: iso(900) },
+];
+const chatMsg = (n, room, extra) => ({
+  id: uuid(5200 + n), room_id: room, source: "onus", author_id: null, discord_author_name: null, discord_author_avatar_url: null,
+  reply_to: null, created_at: iso(60 - n), edited_at: null, author: null, ...extra,
+});
+const chatMessages = [
+  chatMsg(1, uuid(5101), { author_id: P2.id, author: mini(P2), body: "Demo hello from the General room." }),
+  chatMsg(2, uuid(5101), { source: "discord", discord_author_name: "Demo Discord Friend", discord_author_avatar_url: "https://cdn.discordapp.com/embed/avatars/2.png", body: "Demo message from Discord: who is working on a chorus tonight?" }),
+  chatMsg(3, uuid(5101), { author_id: ME.id, author: mini(ME), body: "Demo reply: me, a slow one.", reply_to: uuid(5202) }),
+  chatMsg(4, uuid(5102), { author_id: P3.id, author: mini(P3), body: "Demo: looking for a singer for a lo-fi track." }),
+];
+/* end chat fixtures */
+
 export const tables = {
   profiles,
   song_requests: requests.map((r) => ({ ...r, requester: mini(byId(r.requester_id)), creator: mini(byId(r.creator_id)) })),
@@ -456,6 +475,8 @@ export const tables = {
   ...TREND.tables,
   ...COLLAB.tables,
   ...GROWTH.tables,
+  chat_rooms: chatRooms,
+  chat_messages: chatMessages,
 };
 
 const rpcs = {
@@ -705,6 +726,14 @@ export const MOCK_ROUTES = [
   ...TREND.mockRoutes,
   ...COLLAB.mockRoutes,
   ...GROWTH.mockRoutes,
+  /* chat (Discord bridge) */
+  ["chat", "/chat", "Feedback on songs"],
+  ["chat-last", "/chat", "Demo You: Demo reply: me, a slow one."],
+  ["chat-room", "/chat/general", "Demo message from Discord"],
+  ["chat-room-discord-note", "/chat/general", "This room is linked to the ONUS Discord server"],
+  ["chat-room-reply", "/chat/general", "Replying to Demo Discord Friend"],
+  ["chat-room-unlinked", "/chat/collabs", "Demo: looking for a singer"],
+  ["chat-missing", "/chat/nope", "That chat room was not found"],
 ];
 
 /** Routes for the real-network run (Supabase unreachable here, so error and empty states). */
@@ -758,4 +787,6 @@ export const LIVE_ROUTES = [
   ...TREND.liveRoutes,
   ...COLLAB.liveRoutes,
   ...GROWTH.liveRoutes,
+  ["chat", "/chat"],
+  ["chat-room", "/chat/general"],
 ];

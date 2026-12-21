@@ -68,6 +68,9 @@ const RadioAdminPage = lazy(() => import("./pages/RadioAdmin"));
 const ChallengesPage = lazy(() => import("./pages/Challenges"));
 const ChallengeDetailPage = lazy(() => import("./pages/ChallengeDetail"));
 const CuratorsPage = lazy(() => import("./pages/Curators"));
+/* chat (Discord bridge) */
+const ChatPage = lazy(() => import("./pages/Chat"));
+const ChatRoomPage = lazy(() => import("./pages/ChatRoom"));
 
 /** Signed out: the landing page. Signed in: the home feed. */
 function IndexRoute() {
@@ -134,6 +137,8 @@ export function App() {
             }
           />
           <Route path="forum/:id" element={<ForumTopic />} />
+          <Route path="chat" element={<ChatPage />} />
+          <Route path="chat/:slug" element={<ChatRoomPage />} />
           <Route
             path="notifications"
             element={

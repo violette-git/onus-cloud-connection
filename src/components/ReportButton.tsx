@@ -10,7 +10,23 @@ import { Modal } from "./Dialog";
 import { TextArea } from "./Field";
 import { Button, cx } from "./ui";
 
-export function ReportButton({ targetType, targetId, label = "Report", className }: { targetType: ReportTarget; targetId: string; label?: string; className?: string }) {
+/**
+ * `onSend` sends the report somewhere else than the site-wide reports table (chat messages use chat_report);
+ * targetType and targetId are then not needed.
+ */
+export function ReportButton({
+  targetType,
+  targetId,
+  label = "Report",
+  className,
+  onSend,
+}: {
+  targetType?: ReportTarget;
+  targetId?: string;
+  label?: string;
+  className?: string;
+  onSend?: (reason: string) => Promise<void>;
+}) {
   const { user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -45,7 +61,16 @@ export function ReportButton({ targetType, targetId, label = "Report", className
     }
     setBusy(true);
     setError(null);
-    const { error: err } = await supabase.from("reports").insert({ reporter_id: user!.id, target_type: targetType, target_id: targetId, reason: r });
+    let err: unknown = null;
+    if (onSend) {
+      try {
+        await onSend(r);
+      } catch (e) {
+        err = e;
+      }
+    } else if (targetType && targetId) {
+      err = (await supabase.from("reports").insert({ reporter_id: user!.id, target_type: targetType, target_id: targetId, reason: r })).error;
+    }
     setBusy(false);
     if (err) setError(friendlyError(err));
     else setSent(true);

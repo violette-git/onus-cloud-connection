@@ -45,6 +45,7 @@ export default function TermsPage() {
         <ul>
           <li>No harassment, hate, spam, scams or stolen work.</li>
           <li>Use the Report button when something is wrong. We may remove content or accounts that break these terms.</li>
+          <li>Chat rooms follow the same community rules, including rooms linked to the ONUS Discord server.</li>
         </ul>
       </section>
       <section>

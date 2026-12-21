@@ -19,6 +19,8 @@ const TITLES: Array<[RegExp, string]> = [
   [/^\/forum\/new$/, "New topic · ONUS"],
   [/^\/forum\/[^/]+$/, "Forum topic · ONUS"],
   [/^\/forum$/, "Forum · ONUS"],
+  [/^\/chat\/[^/]+$/, "Chat room · ONUS"],
+  [/^\/chat$/, "Chat · ONUS"],
   [/^\/notifications$/, "Notifications · ONUS"],
   [/^\/u\/[^/]+\/followers$/, "Followers · ONUS"],
   [/^\/u\/[^/]+\/following$/, "Following · ONUS"],

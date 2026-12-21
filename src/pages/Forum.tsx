@@ -69,9 +69,14 @@ export default function Forum() {
         title="Talk shop with AI musicians"
         description="Ask for feedback, swap prompt ideas, show off a song or get help."
         actions={
-          <ButtonLink to={newLink}>
-            <Plus className="h-4 w-4" aria-hidden /> New topic
-          </ButtonLink>
+          <>
+            <ButtonLink to="/chat" variant="secondary">
+              Live chat
+            </ButtonLink>
+            <ButtonLink to={newLink}>
+              <Plus className="h-4 w-4" aria-hidden /> New topic
+            </ButtonLink>
+          </>
         }
       />
       <div className="mt-10">
