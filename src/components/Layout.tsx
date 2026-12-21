@@ -37,6 +37,8 @@ const NAV_SIGNED_OUT: NavItem[] = [
   { to: "/find", label: "Find people", drawerOnly: true },
   { to: "/make", label: "Make" },
   { to: "/forum", label: "Forum" },
+  /* Chat (rooms linked to the ONUS Discord server): in the Menu drawer (the wide row is full); on wide screens it is reached from the footer and the Forum. */
+  { to: "/chat", label: "Chat", drawerOnly: true },
   /* ideas-c nav: one entry for Take Lineups, Prompt Detective and the Happy Accident Vault */
   { to: "/play", label: "Play" },
   /* end ideas-c nav */
@@ -410,6 +412,7 @@ function Footer() {
               <span className="label mb-2">Community</span>
               <Link to="/explore" className={FOOTER_LINK}>Explore</Link>
               <Link to="/forum" className={FOOTER_LINK}>Forum</Link>
+              <Link to="/chat" className={FOOTER_LINK}>Chat</Link>
               <Link to="/play" className={FOOTER_LINK}>Play: listen, vote and guess</Link>
               <Link to="/radio" className={FOOTER_LINK}>ONUS Radio</Link>
               <Link to="/songs/new" className={FOOTER_LINK}>Add a song</Link>

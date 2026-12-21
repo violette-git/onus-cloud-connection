@@ -61,6 +61,15 @@ export default function PrivacyPage() {
         </p>
       </section>
       <section>
+        <h2>Chat</h2>
+        <p>
+          Chat messages are stored on ONUS with your account, and anyone can read the chat rooms. Some rooms are linked to the ONUS Discord server: messages you
+          write there are also posted to that Discord channel with your ONUS name and avatar, and messages people write in that Discord channel (their Discord name,
+          avatar and words) are copied into ONUS so they show here. Deleting your message removes it from Discord too. ONUS uses Discord messages only to show the
+          conversation, never for anything else, and never asks for your Discord login. Reports on chat messages are private.
+        </p>
+      </section>
+      <section>
         <h2>Your choices</h2>
         <p>You can edit your profile at any time in Settings. To delete your account and its data, message the ONUS team from your account.</p>
       </section>

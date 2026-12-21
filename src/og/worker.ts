@@ -11,6 +11,7 @@
  *   They need the R2 binding RADIO; without it they answer 503 and nothing else changes.
  * - /collab/take, /collab/take-remove, /collab/audio/<key>: collab room take files (src/radio/collab.ts), same R2 binding.
  * - POST /api/song-cover/<song id>: finds the song's cover on its public Suno page (src/cover/route.ts).
+ * - POST /api/chat/sync?room=<slug>, GET /api/chat/status: the ONUS chat <-> Discord bridge (src/chat/routes.ts).
  */
 import { renderCard } from "./card";
 import type { Item, Target } from "./meta";
@@ -19,11 +20,12 @@ import { deflateWithStream } from "./raster";
 import { handleRadio, isRadioApi, type RadioEnv } from "../radio/routes";
 import { handleCollab, isCollabApi } from "../radio/collab";
 import { handleCover, isCoverApi } from "../cover/route";
+import { handleChat, isChatApi, type ChatEnv } from "../chat/routes";
 
 declare const __SUPABASE_URL__: string;
 declare const __SUPABASE_KEY__: string;
 
-interface Env extends RadioEnv {
+interface Env extends RadioEnv, ChatEnv {
   ASSETS: { fetch(input: Request | string, init?: RequestInit): Promise<Response> };
 }
 interface ExecutionContext {
@@ -171,6 +173,16 @@ export default {
         return await handleCover(request, env, ctx, { supabaseUrl: __SUPABASE_URL__, supabaseKey: __SUPABASE_KEY__ });
       } catch {
         return new Response(JSON.stringify({ cover_url: null, checked: false }), {
+          status: 200,
+          headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+        });
+      }
+    }
+    if (isChatApi(pathname)) {
+      try {
+        return await handleChat(request, env, { supabaseUrl: __SUPABASE_URL__, supabaseKey: __SUPABASE_KEY__ });
+      } catch {
+        return new Response(JSON.stringify({ relay: "on", error: "sync" }), {
           status: 200,
           headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
         });
