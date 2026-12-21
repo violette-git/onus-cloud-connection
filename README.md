@@ -203,3 +203,27 @@ public/         brand/ (the ONUS mark, white and black), favicon.png, apple-touc
 
 - `GET /radio/host-break?ch=<channel>&item=<track id>&at=<starts_ms>` (src/radio/hosts.ts): a two-host intro voiced by ElevenLabs text-to-dialogue for the current or next song of a shared clock channel, cached in R2 at `hosts/<channel>/<track>-<day>.mp3`. Off (204) until these Pages settings exist: `ELEVENLABS_API_KEY` (secret), `HOST_VOICE_A`, `HOST_VOICE_B`, `HOSTS_ENABLED=1`; optional `HOST_NAME_A`/`HOST_NAME_B` (Vesper, Rook), `HOSTS_MAX_CHARS_PER_DAY` (20000), `HOSTS_MODEL` (eleven_v3). `/radio/status` adds `hosts: { enabled, chars_today, max_chars_per_day }`; `/admin/radio` shows it. The player plays the break over the song's first seconds with the song turned down 12 dB; listeners can switch Hosts off on /radio.
 - `discord-bot/`: one Cloudflare Worker for `/onus lookingfor|find|radio|song` (HTTP interactions, Ed25519 check). Setup steps: `onus-roadmap/DISCORD-BOT-GUIDE.md` in the project files. `npm run test:discord`.
+
+## Finding collaborators (branch rm-collab)
+
+Migration `supabase/migrations/20261221062000_onus_collab_finding.sql`. Data layer `src/lib/features/collabFinding.ts`
+and `collabRooms.ts` (pure rules in `collabLogic.ts`, `npm run test:collab`). Shared UI `src/components/CollabFinding.tsx`.
+
+- `/collabs` is the looking-for board: posts name the roles they need, remote or a city, size (one song, EP, band),
+  how people are thanked (credit, skill swap, co-writer credit; never cash), tools and an optional own song. Filters by role,
+  genre, tool, size, thanks, city and remote only. Signed in, "Save this search" stores the filters with alerts.
+  `/collabs/new` and `/collabs/:id/edit`. The author's "Ask all matches" sends one message to each available match (up to 20),
+  once per post, 3 posts a day. The request board links here.
+- `/find`: artist search (`artist_search`) by role, genre, AI tool, city, Available now and Has songs, sorted by last active,
+  newest or most songs; saved searches (up to 10) with alerts. In the Menu drawer as "Find people"; linked from Collabs and Explore.
+- Settings, "Collaborating": Available now, roles, instruments, influences, recording software, AI tools, human/AI/hybrid label,
+  voice type and range; blocked people. Profiles show these under the bio, a Credits tab, and a Block button for visitors.
+  The app shell stamps `touch_last_active()` at most once an hour.
+- `/rooms`, `/rooms/new` (also `?post=` and `?fork=`), `/rooms/:id`: a song in progress. Takes come as an https link (opened on
+  their own site, never embedded) or an uploaded file. The owner accepts or archives (archiving is final); accepted takes are
+  public and credit the author on the room's song (`song_credits`, shown on song pages). No money, no payouts.
+- Worker routes (`src/radio/collab.ts`, same R2 binding `RADIO`, keys under `collab/`, signed with `RADIO_UPLOAD_SECRET`):
+  `POST /collab/take?room=&role=[&duration_ms=]` (mp3 or m4a up to 20 MB, wav up to 64 MB, 1 second to 15 minutes, note in
+  the `X-Take-Note` header), `POST /collab/take-remove?take=`, `GET|HEAD /collab/audio/<32 hex>.<ext>` (accepted takes for
+  everyone; waiting and archived ones only with the owner's or author's sign-in). `/collab/*` is in `_routes.json`.
+  Tests: `node scripts/collab-take-test.mjs` (part of `npm run test:radio`).
