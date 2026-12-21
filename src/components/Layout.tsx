@@ -391,6 +391,9 @@ function Navbar() {
 
 const FOOTER_LINK = "flex min-h-[44px] items-center text-fg-soft underline-offset-4 hover:text-fg hover:underline sm:min-h-[32px]";
 
+/** The ONUS Discord server: an invite that never expires. */
+const DISCORD_INVITE = "https://discord.gg/CVFN7fKTy3";
+
 function Footer() {
   return (
     <footer className="mt-24 overflow-hidden">
@@ -413,6 +416,7 @@ function Footer() {
               <Link to="/explore" className={FOOTER_LINK}>Explore</Link>
               <Link to="/forum" className={FOOTER_LINK}>Forum</Link>
               <Link to="/chat" className={FOOTER_LINK}>Chat</Link>
+              <a href={DISCORD_INVITE} target="_blank" rel="noopener noreferrer" className={FOOTER_LINK}>ONUS Discord</a>
               <Link to="/play" className={FOOTER_LINK}>Play: listen, vote and guess</Link>
               <Link to="/radio" className={FOOTER_LINK}>ONUS Radio</Link>
               <Link to="/songs/new" className={FOOTER_LINK}>Add a song</Link>
