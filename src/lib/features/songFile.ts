@@ -10,6 +10,12 @@
  * once its owner confirms it is their own song, downloaded with a paid plan download (song_file_confirm,
  * migration 20261221030000_onus_terms_fixes.sql). Files added before Dec 21 2026 keep playing until
  * radio_grace_until so the owner has time to confirm them.
+ *
+ * Every file also needs the artist's direct streaming permission: they own the recording and the song,
+ * and give ONUS a free, non-exclusive permission to stream it on ONUS Radio, onus.social and the ONUS
+ * apps, taken back by removing the file. They also say whether they belong to a songwriters' rights
+ * group (migration 20261221050000_onus_stream_license.sql). Files added before Dec 21 2026 keep playing
+ * until stream_license_grace_until.
  */
 import { supabase } from "../supabase";
 import { rows } from "./shared";
@@ -21,6 +27,17 @@ export const SUNO_PLANS: ReadonlyArray<{ value: SunoPlan; label: string }> = [
   { value: "pro", label: "Pro" },
   { value: "premier", label: "Premier" },
   { value: "platinum", label: "Platinum" },
+];
+
+/** The songwriters' rights group (performing rights organization) the artist belongs to, or none. */
+export type ProGroup = "none" | "bmi" | "ascap" | "sesac" | "gmr" | "other";
+export const PRO_GROUPS: ReadonlyArray<{ value: ProGroup; label: string }> = [
+  { value: "none", label: "None" },
+  { value: "bmi", label: "BMI" },
+  { value: "ascap", label: "ASCAP" },
+  { value: "sesac", label: "SESAC" },
+  { value: "gmr", label: "GMR" },
+  { value: "other", label: "Other" },
 ];
 
 export interface SongFile {
@@ -41,6 +58,12 @@ export interface SongFile {
   paid_download_confirmed_at: string | null;
   /** Older files keep playing until this time while they wait for the owner's confirmation. */
   radio_grace_until: string | null;
+  /** When the owner gave ONUS the streaming permission for this file; null: not given yet. */
+  stream_license_at: string | null;
+  /** The songwriters' rights group the owner said they belong to. */
+  pro_group: ProGroup | null;
+  /** Older files keep playing until this time while they wait for the streaming permission. */
+  stream_license_grace_until: string | null;
   created_at: string;
 }
 
@@ -48,10 +71,11 @@ export const songFileKeys = {
   all: ["song-file"] as const,
   forSong: (songId: string) => ["song-file", songId] as const,
   unconfirmed: ["song-file", "unconfirmed"] as const,
+  unlicensed: ["song-file", "unlicensed"] as const,
 };
 
 const SONG_FILE_SELECT =
-  "id, song_id, uploader_id, status, on_radio, explicit, duration_ms, content_type, byte_size, car_r2_key, car_byte_size, suno_plan, paid_download_confirmed_at, radio_grace_until, created_at";
+  "id, song_id, uploader_id, status, on_radio, explicit, duration_ms, content_type, byte_size, car_r2_key, car_byte_size, suno_plan, paid_download_confirmed_at, radio_grace_until, stream_license_at, pro_group, stream_license_grace_until, created_at";
 
 /** The song's file: active for everyone, hidden too for its uploader (the table's rules decide). */
 export async function fetchSongFile(songId: string): Promise<SongFile | null> {
@@ -71,9 +95,12 @@ export async function updateSongFile(trackId: string, change: { explicit?: boole
   return res.data as SongFile;
 }
 
-/** The owner confirms one file is their own song, downloaded from Suno with a paid plan download. */
-export async function confirmSongFile(trackId: string, plan: SunoPlan): Promise<SongFile> {
-  const res = await supabase.rpc("song_file_confirm", { p_track: trackId, p_plan: plan });
+/**
+ * The owner confirms one file is their own song, downloaded from Suno with a paid plan download, and
+ * (with `license`) gives the streaming permission and their rights group in the same step.
+ */
+export async function confirmSongFile(trackId: string, plan: SunoPlan, license = false, pro: ProGroup | null = null): Promise<SongFile> {
+  const res = await supabase.rpc("song_file_confirm", { p_track: trackId, p_plan: plan, p_license: license, p_pro: pro });
   if (res.error) throw res.error;
   return res.data as SongFile;
 }
@@ -91,6 +118,29 @@ export async function countUnconfirmedSongFiles(uid: string): Promise<{ count: n
     await supabase.from("radio_tracks").select("id, radio_grace_until").eq("uploader_id", uid).neq("status", "removed").is("paid_download_confirmed_at", null).limit(500),
   );
   const graces = list.map((r) => r.radio_grace_until).filter((g): g is string => Boolean(g)).sort();
+  return { count: list.length, graceUntil: graces[0] ?? null };
+}
+
+/** The owner gives the streaming permission for one file, with their rights group. */
+export async function licenseSongFile(trackId: string, pro: ProGroup): Promise<SongFile> {
+  const res = await supabase.rpc("song_file_license", { p_track: trackId, p_pro: pro });
+  if (res.error) throw res.error;
+  return res.data as SongFile;
+}
+
+/** The owner gives the streaming permission for every file of theirs that lacks it. Returns how many. */
+export async function licenseAllSongFiles(pro: ProGroup): Promise<number> {
+  const res = await supabase.rpc("song_file_license_all", { p_pro: pro });
+  if (res.error) throw res.error;
+  return Number(res.data ?? 0);
+}
+
+/** How many of this person's song files still need the streaming permission, and the earliest grace end. */
+export async function countUnlicensedSongFiles(uid: string): Promise<{ count: number; graceUntil: string | null }> {
+  const list = rows<Pick<SongFile, "id" | "stream_license_grace_until">>(
+    await supabase.from("radio_tracks").select("id, stream_license_grace_until").eq("uploader_id", uid).neq("status", "removed").is("stream_license_at", null).limit(500),
+  );
+  const graces = list.map((r) => r.stream_license_grace_until).filter((g): g is string => Boolean(g)).sort();
   return { count: list.length, graceUntil: graces[0] ?? null };
 }
 

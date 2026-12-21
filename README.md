@@ -19,6 +19,7 @@ ONUS plays songs with the official `suno.com/embed/<id>` player and links to sun
 
 - **Links** to your songs on suno.com.
 - **Song files you upload yourself**, for the ONUS app, the car app and ONUS Radio. Each file needs your confirmation that it is your own song, downloaded from Suno with a paid plan download (Pro, Premier or Platinum). Files only play on the radio and in the car app once confirmed. Files added before Dec 21 2026 keep playing until Jan 4 2027 so you have time to confirm them.
+- **Your streaming permission for each song file**: a free, non-exclusive permission for ONUS to stream it on ONUS Radio, onus.social and the ONUS apps, which you take back by removing the file, and whether you belong to a songwriters' rights group (BMI, ASCAP, SESAC, GMR, other or none). Files play on the radio and in the car app only with it. Files added before Dec 21 2026 keep playing until Jan 4 2027 so you have time to give it in Settings.
 - **Lyrics, style words and covers saved on songs**, which the artist can edit. The ONUS Radio hosts (AI voices) only read a song's lyrics when you say you wrote them and opt in.
 
 ONUS is independent and isn't affiliated with Suno.

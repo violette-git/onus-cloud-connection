@@ -275,14 +275,16 @@ function radioNow() {
   });
   return { server_now_ms: t, on_air: true, track_count: RADIO_TRACKS.length, host: { name: "Vesper" }, items: items.filter((x) => x.ends_ms > t) };
 }
-/* radio_tracks rows double as song files (song files migration): ME's Porch Light, and Demo Creator's explicit Night Bus Home */
+/* radio_tracks rows double as song files (song files migration): ME's Porch Light (still waits for the streaming permission), and Demo Creator's explicit Night Bus Home */
 const songFileRow = (n, songId, uploader, title, ms, extra = {}) => ({
   id: uuid(2200 + n), song_id: songId, uploader_id: uploader, status: "active", on_radio: true, explicit: false, duration_ms: ms,
   content_type: "audio/mpeg", byte_size: 4_800_000, car_r2_key: null, car_byte_size: null, created_at: iso(90),
+  suno_plan: "pro", paid_download_confirmed_at: iso(90), radio_grace_until: null,
+  stream_license_at: iso(1), pro_group: "none", stream_license_grace_until: null,
   song: { id: songId, title }, ...extra,
 });
 const radioTracksMine = [
-  songFileRow(2, uuid(701), ME.id, "Demo song: Porch Light", 151000, { content_type: "audio/mp4", car_r2_key: `radio/${"2".repeat(32)}.mp3`, car_byte_size: 2_400_000 }),
+  songFileRow(2, uuid(701), ME.id, "Demo song: Porch Light", 151000, { content_type: "audio/mp4", car_r2_key: `radio/${"2".repeat(32)}.mp3`, car_byte_size: 2_400_000, stream_license_at: null, pro_group: null, stream_license_grace_until: "2027-01-04T06:00:00Z" }),
   songFileRow(1, uuid(702), P2.id, "Demo song: Night Bus Home", 184000, { explicit: true }),
 ];
 /* ONUS Radio channels (format v1): the flagship has time blocks, the genre channels play their own demo clocks.
@@ -425,6 +427,17 @@ const rpcs = {
   ...CONVO.rpcs,
   ...TREND.rpcs,
   radio_now: () => radioNow(),
+  // streaming permission (stream license migration): saved on the demo rows so the page shows the saved state
+  song_file_license: (args) => {
+    const row = radioTracksMine.find((r) => r.id === args.p_track);
+    if (row) Object.assign(row, { stream_license_at: new Date().toISOString(), stream_license_grace_until: null, pro_group: args.p_pro });
+    return row ?? null;
+  },
+  song_file_license_all: (args) => {
+    const waiting = radioTracksMine.filter((r) => r.uploader_id === ME.id && !r.stream_license_at);
+    waiting.forEach((r) => Object.assign(r, { stream_license_at: new Date().toISOString(), stream_license_grace_until: null, pro_group: args.p_pro }));
+    return waiting.length;
+  },
   ...(NO_LINEUP ? {} : { radio_lineup: () => radioLineup(), radio_channel_now: (args) => radioChannelNow(args.p_channel) }),
   profile_collaborators: (args) => COLLABORATORS[args.p_profile] ?? [],
   set_profile_features: (args) => (Array.isArray(args.p_items) ? args.p_items.length : 0),

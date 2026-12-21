@@ -1,7 +1,7 @@
 /**
  * ONUS Radio: a creator sends one of their ONUS songs to the station as the audio file they
  * downloaded from their own Suno account, and sees the songs they already sent (and can take them off
- * the radio). Every file needs the creator's paid plan confirmation. Sending goes through song files: the file also lands on the song's page for the ONUS
+ * the radio). Every file needs the creator's paid plan confirmation and streaming permission. Sending goes through song files: the file also lands on the song's page for the ONUS
  * app, with a smaller copy for phones and cars made on this device.
  */
 import { useId, useRef, useState, type FormEvent } from "react";
@@ -9,11 +9,22 @@ import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { RadioTower, Upload } from "lucide-react";
 import { RADIO_DAILY_UPLOADS, checkRadioFile, clockText, listMyRadioTracks, radioKeys, trackSong, type MyRadioTrack } from "../lib/features/radio";
-import { songFileKeys, updateSongFile, type SunoPlan } from "../lib/features/songFile";
+import { songFileKeys, updateSongFile, type ProGroup, type SunoPlan } from "../lib/features/songFile";
 import { friendlyError } from "../lib/errors";
 import { ConfirmDialog } from "./Dialog";
 import { FormError, focusFirstInvalid } from "./Field";
-import { FileField, PLAN_MISSING, PlanPicker, RIGHTS_MISSING, RightsCheck, SendProgress, useSongFileSender } from "./SongFile";
+import {
+  FileField,
+  LICENSE_MISSING,
+  PLAN_MISSING,
+  PRO_MISSING,
+  PlanPicker,
+  RIGHTS_MISSING,
+  RightsCheck,
+  SendProgress,
+  StreamPermission,
+  useSongFileSender,
+} from "./SongFile";
 import { SongPicker } from "./SongPicker";
 import { HostsLyricsCheck, LyricsField } from "./LyricsField";
 import { StyleField } from "./StyleField";
@@ -35,9 +46,11 @@ export function RadioSendForm({ uid }: { uid: string }) {
   const [songId, setSongId] = useState("");
   const [rights, setRights] = useState(false);
   const [plan, setPlan] = useState<SunoPlan | null>(null);
+  const [license, setLicense] = useState(false);
+  const [pro, setPro] = useState<ProGroup | null>(null);
   const [explicit, setExplicit] = useState(false);
   const [hostsMayUse, setHostsMayUse] = useState(false);
-  const [errors, setErrors] = useState<{ song?: string; rights?: string; plan?: string }>({});
+  const [errors, setErrors] = useState<{ song?: string; rights?: string; plan?: string; license?: string; pro?: string }>({});
   const [serverError, setServerError] = useState<string | null>(null);
   const [lyrics, setLyrics] = useState("");
   const [style, setStyle] = useState("");
@@ -79,9 +92,11 @@ export function RadioSendForm({ uid }: { uid: string }) {
     }
     if (!rights) next.rights = RIGHTS_MISSING;
     if (!plan) next.plan = PLAN_MISSING;
+    if (!license) next.license = LICENSE_MISSING;
+    if (!pro) next.pro = PRO_MISSING;
     setErrors(next);
     setServerError(null);
-    if (bad || Object.keys(next).length || !plan) {
+    if (bad || Object.keys(next).length || !plan || !pro) {
       requestAnimationFrame(() => focusFirstInvalid(formRef.current));
       return;
     }
@@ -100,7 +115,7 @@ export function RadioSendForm({ uid }: { uid: string }) {
           () => undefined,
         );
       }
-      const { note } = await sender.send(songId, explicit, true, plan);
+      const { note } = await sender.send(songId, explicit, true, plan, pro);
       toast.success("Sent. Your song is on the station now, and it will come round in the shuffle.");
       if (note) toast.show(note, "info");
       const sent = songId;
@@ -109,6 +124,8 @@ export function RadioSendForm({ uid }: { uid: string }) {
       setStyle("");
       setRights(false);
       setPlan(null);
+      setLicense(false);
+      setPro(null);
       setExplicit(false);
       setHostsMayUse(false);
       sender.reset();
@@ -117,6 +134,7 @@ export function RadioSendForm({ uid }: { uid: string }) {
         qc.invalidateQueries({ queryKey: radioKeys.now }),
         qc.invalidateQueries({ queryKey: songFileKeys.forSong(sent) }),
         qc.invalidateQueries({ queryKey: songFileKeys.unconfirmed }),
+        qc.invalidateQueries({ queryKey: songFileKeys.unlicensed }),
         qc.invalidateQueries({ queryKey: ["my-songs"] }),
         qc.invalidateQueries({ queryKey: ["song", sent] }),
       ]);
@@ -158,6 +176,20 @@ export function RadioSendForm({ uid }: { uid: string }) {
           setErrors((x) => ({ ...x, plan: undefined }));
         }}
         error={errors.plan}
+      />
+      <StreamPermission
+        checked={license}
+        onChecked={(v) => {
+          setLicense(v);
+          if (v) setErrors((x) => ({ ...x, license: undefined }));
+        }}
+        checkError={errors.license}
+        pro={pro}
+        onPro={(v) => {
+          setPro(v);
+          setErrors((x) => ({ ...x, pro: undefined }));
+        }}
+        proError={errors.pro}
       />
       <label htmlFor={explicitId} className="flex min-h-[28px] cursor-pointer items-start gap-3 text-sm text-fg-soft">
         <input id={explicitId} type="checkbox" checked={explicit} onChange={(e) => setExplicit(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[#D7FF3F]" />
