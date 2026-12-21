@@ -14,7 +14,7 @@
 --    numbers), pots count backers, and artists earn ONUS reputation points for filling requests.
 --    Points are not money and not Suno credits.
 --
--- Rollback: 20261221030000_onus_terms_fixes_rollback.sql (beside this file in the repo's notes).
+-- Rollback: radio and request parts in /mnt/project-files/onus-terms-fixes/ROLLBACK.sql (Suno lookups stay off).
 
 -- ---------------------------------------------------------------- 1. cover lookup off
 create or replace function public.song_cover_claim(p_song uuid, p_expires bigint, p_ticket text)
