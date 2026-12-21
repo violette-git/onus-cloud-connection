@@ -413,7 +413,7 @@
   }
 }
 
-/* ---------- Late Night Radio (src/pages/Radio.tsx) ---------- */
+/* ---------- ONUS Radio (src/pages/Radio.tsx) ---------- */
 @layer components {
   /* The host's line, pasted up like a caption on the wall: ink on paper (16.78:1). */
   .radio-caption {
@@ -451,6 +451,20 @@
   }
   .radio-progress {
     accent-color: #d7ff3f;
+  }
+  /* Channel row: swipes sideways on phones without a scrollbar in the way. */
+  .radio-channels {
+    scrollbar-width: none;
+  }
+  .radio-channels::-webkit-scrollbar {
+    display: none;
+  }
+  html:not([data-simple]) .radio-channel[aria-pressed="true"] {
+    box-shadow: 4px 4px 0 0 #ff5aa8;
+  }
+  /* Today's schedule: the block on air gets a faint acid wash and a bar on its left. */
+  .radio-block-row.is-on {
+    @apply -mx-3 border-l-2 border-accent bg-accent-soft px-3;
   }
 }
 

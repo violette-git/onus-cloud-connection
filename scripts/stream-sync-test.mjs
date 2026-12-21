@@ -113,6 +113,16 @@ test("showing: no program time yet uses the top-level fields", () => {
   assert.equal(s.handle, "demo_maker");
 });
 
+test("now: channel and block from the deck (channels format v1)", () => {
+  const n = parseStreamNow({ fresh: true, channel: "ONUS", block: { id: "late_night", name: "Late Night", ends_ms: T0 } });
+  assert.equal(n.channel, "onus");
+  assert.deepEqual(n.block, { id: "late_night", name: "Late Night", ends_ms: T0 });
+  const old = parseStreamNow({ fresh: true });
+  assert.equal(old.channel, null);
+  assert.equal(old.block, null);
+  assert.equal(parseStreamNow({ block: { id: "x" } }).block, null);
+});
+
 if (failures.length) {
   console.error(failures.join("\n\n"));
   console.error(`\n${failures.length} failed, ${passed} passed`);

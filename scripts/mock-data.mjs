@@ -285,6 +285,50 @@ const radioTracksMine = [
   songFileRow(2, uuid(701), ME.id, "Demo song: Porch Light", 151000, { content_type: "audio/mp4", car_r2_key: `radio/${"2".repeat(32)}.mp3`, car_byte_size: 2_400_000 }),
   songFileRow(1, uuid(702), P2.id, "Demo song: Night Bus Home", 184000, { explicit: true }),
 ];
+/* ONUS Radio channels (format v1): the flagship has time blocks, the genre channels play their own demo clocks.
+   MOCK_NO_LINEUP=1 (node only) leaves radio_lineup out, to check the one-station fallback. */
+const NO_LINEUP = typeof process !== "undefined" && process.env?.MOCK_NO_LINEUP === "1";
+const demoBlock = (id, name, tagline, start, end) => ({ id, name, tagline, start_min: start, end_min: end, days: null, genres: [], lean: 0.7 });
+const RADIO_CHANNELS = [
+  {
+    id: "onus", name: "ONUS Radio", tagline: "Demo tagline: everything on ONUS, all day and all night.", genres: [], live: true, sort: 1, track_count: 3,
+    blocks: [
+      demoBlock("late_night", "Late Night", "Demo tagline: low lights and slow songs.", 0, 360),
+      demoBlock("first_light", "First Light", "Demo tagline: easing into the day.", 360, 600),
+      { ...demoBlock("daytime", "Daytime", "Demo tagline: a bit of everything.", 600, 900), lean: 0 },
+      demoBlock("drive", "Drive Time", "Demo tagline: windows down.", 900, 1140),
+      demoBlock("prime", "Prime Time", "Demo tagline: the loud hours.", 1140, 1440),
+    ],
+    block_now: null, block_next: null,
+  },
+  { id: "heavy", name: "ONUS Heavy", tagline: "Demo tagline: metal, rock and punk.", genres: ["Metal", "Rock", "Punk", "Hardcore", "Cinematic"], live: false, sort: 2, track_count: 2, blocks: [], block_now: null, block_next: null },
+  { id: "beats", name: "ONUS Beats", tagline: "Demo tagline: hip hop, R&B and soul.", genres: ["Hip hop", "Rap", "R&B", "Soul", "Funk", "Trap"], live: false, sort: 3, track_count: 3, blocks: [], block_now: null, block_next: null },
+  { id: "drift", name: "ONUS Drift", tagline: "Demo tagline: electronic, lo-fi and ambient.", genres: ["Electronic", "House", "Lo-fi", "Ambient"], live: false, sort: 4, track_count: 0, blocks: [], block_now: null, block_next: null },
+];
+function radioLineup() {
+  return { version: 1, station: "ONUS Radio", tz: "America/Chicago", host: { name: "Vesper" }, channels: RADIO_CHANNELS };
+}
+function radioChannelNow(id) {
+  const ch = RADIO_CHANNELS.find((c) => c.id === id) ?? RADIO_CHANNELS[0];
+  const base = radioNow();
+  const channel = { id: ch.id, name: ch.name, live: ch.live };
+  if (ch.id === "onus") return { ...base, channel, block: null, next_block: null };
+  if (ch.track_count === 0) return { ...base, on_air: false, track_count: 0, items: [], channel, block: null, next_block: null };
+  // The genre channels play the same demo songs in another order, so each shows something different.
+  const order = ch.id === "heavy" ? [2, 0] : [1, 2, 0];
+  const t = base.server_now_ms;
+  const items = [];
+  let at = t - 40000;
+  let n = 2400 + ch.sort * 50;
+  for (const i of order) {
+    const tr = RADIO_TRACKS[i];
+    const line = `Demo line: this is ${tr.title} on ${ch.name}.`;
+    items.push({ id: n++, kind: "host", starts_ms: at - 7000, ends_ms: at, line, track: tr });
+    items.push({ id: n++, kind: "song", starts_ms: at, ends_ms: at + tr.duration_ms, line, track: tr });
+    at += tr.duration_ms + 7000;
+  }
+  return { ...base, track_count: order.length, items: items.filter((x) => x.ends_ms > t), channel, block: null, next_block: null };
+}
 /* end Late Night Radio fixtures */
 
 /* Profile extras fixtures: featured items (the view's shape) and collaborators from the demo request, relay and link */
@@ -381,6 +425,7 @@ const rpcs = {
   ...CONVO.rpcs,
   ...TREND.rpcs,
   radio_now: () => radioNow(),
+  ...(NO_LINEUP ? {} : { radio_lineup: () => radioLineup(), radio_channel_now: (args) => radioChannelNow(args.p_channel) }),
   profile_collaborators: (args) => COLLABORATORS[args.p_profile] ?? [],
   set_profile_features: (args) => (Array.isArray(args.p_items) ? args.p_items.length : 0),
   /* ideas-c: the demo ballot is always lineup 1601's takes, lettered A and B */
@@ -571,8 +616,13 @@ export const MOCK_ROUTES = [
   ["radio-my-tracks", "/radio", "Your songs on the radio"],
   ["song-file-owner", `/songs/${uuid(701)}`, "Audio file attached"],
   ["song-file-other", `/songs/${uuid(702)}`, "This song can play in the ONUS app"],
-  ["play-radio", "/play", "Late Night Radio"],
+  ["play-radio", "/play", "ONUS Radio"],
   ["help-radio", "/help", "Host voice"],
+  ["radio-channels", "/radio", NO_LINEUP ? "One station for everyone" : "ONUS Heavy"],
+  ["radio-schedule", "/radio", NO_LINEUP ? "Demo song: Night Bus Home" : "Today on ONUS Radio"],
+  ["radio-channel-heavy", "/radio?ch=heavy", NO_LINEUP ? "Demo song: Night Bus Home" : "Coming up on ONUS Heavy"],
+  ["radio-channel-empty", "/radio?ch=drift", NO_LINEUP ? "Demo song: Night Bus Home" : "No songs on ONUS Drift yet"],
+  ["radio-channel-unknown", "/radio?ch=nope", "Demo song: Night Bus Home"],
   /* end Late Night Radio routes */
   /* profile extras routes */
   ["profile-featured-own", `/u/${ME.handle}`, "Edit featured"],

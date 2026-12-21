@@ -30,12 +30,17 @@ async function installMocks(context) {
       contentType: "text/html",
       body: `<body style="margin:0;height:${height};display:flex;align-items:center;justify-content:center;background:#16141d;color:#8d8a97;font:14px system-ui">${label} (mocked in screenshots)</body>`,
     });
+  // The transmitter is on in mock mode (the Pages worker is not running here), and the live stream is off.
+  await context.route("**/radio/status", (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ on: true, uploads: true }) }));
+  await context.route("https://radio.onus.social/**", (route) => route.fulfill({ status: 503, contentType: "application/json", body: "{}" }));
   await context.route("https://suno.com/embed/**", stub("Suno player loads here", "240px"));
   await context.route("https://www.youtube-nocookie.com/embed/**", stub("YouTube player loads here", "100vh"));
 }
 
 /* ---------------- routes ---------------- */
-const ROUTES = (MOCK ? MOCK_ROUTES : LIVE_ROUTES).map(([slug, path]) => [slug, path]);
+// ONLY=radio,radio-channel-heavy keeps just those slugs (duplicates by path are dropped).
+const ONLY = process.env.ONLY ? process.env.ONLY.split(",") : null;
+const ROUTES = (MOCK ? MOCK_ROUTES : LIVE_ROUTES).map(([slug, path]) => [slug, path]).filter(([slug]) => !ONLY || ONLY.includes(slug));
 
 const SIZES = [
   { name: "desktop", viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, isMobile: false },
@@ -61,12 +66,14 @@ async function main() {
   }
 
   const proxy = process.env.HTTPS_PROXY || process.env.https_proxy;
-  const browser = await chromium.launch(proxy ? { proxy: { server: proxy, bypass: "localhost,127.0.0.1" } } : {});
+  // CHROMIUM_PATH: a Chromium already on this machine, when Playwright's own download is not available.
+  const exe = process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH, args: ["--no-sandbox", "--no-zygote", "--headless=new"] } : {};
+  const browser = await chromium.launch({ ...exe, ...(proxy ? { proxy: { server: proxy, bypass: "localhost,127.0.0.1" } } : {}) });
   const report = [];
   try {
     for (const size of SIZES) {
       const { name, ...ctxOpts } = size;
-      const context = await browser.newContext({ ...ctxOpts, colorScheme: "dark" });
+      const context = await browser.newContext({ ...ctxOpts, colorScheme: "dark", ...(process.env.TZ_ID ? { timezoneId: process.env.TZ_ID } : {}) });
       if (MOCK) await installMocks(context);
       for (const [slug, path] of ROUTES) {
         const page = await context.newPage();
@@ -92,7 +99,7 @@ async function main() {
         console.log(`${problems.length ? "!!" : "ok"} ${name.padEnd(7)} ${path}${problems.length ? `  ${problems.join(" | ")}` : ""}`);
         await page.close();
       }
-      if (name === "mobile") {
+      if (name === "mobile" && !ONLY) {
         const page = await context.newPage();
         await page.goto(BASE + "/", { waitUntil: "domcontentloaded" });
         await page.getByRole("button", { name: /^Menu/ }).click();

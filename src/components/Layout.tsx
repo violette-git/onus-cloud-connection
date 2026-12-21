@@ -29,7 +29,7 @@ const NAV_SIGNED_OUT: NavItem[] = [
   /* ideas-c nav: one entry for Take Lineups, Prompt Detective and the Happy Accident Vault */
   { to: "/play", label: "Play" },
   /* end ideas-c nav */
-  /* Late Night Radio: in the Menu drawer; on wide screens it is reached from Play and the footer. */
+  /* ONUS Radio: in the Menu drawer; on wide screens it is reached from Play and the footer. */
   { to: "/radio", label: "Radio", drawerOnly: true },
 ];
 const NAV_SIGNED_IN: NavItem[] = [{ to: "/", label: "Home", end: true }, ...NAV_SIGNED_OUT];
@@ -400,7 +400,7 @@ function Footer() {
               <Link to="/explore" className={FOOTER_LINK}>Explore</Link>
               <Link to="/forum" className={FOOTER_LINK}>Forum</Link>
               <Link to="/play" className={FOOTER_LINK}>Play: listen, vote and guess</Link>
-              <Link to="/radio" className={FOOTER_LINK}>Late Night Radio</Link>
+              <Link to="/radio" className={FOOTER_LINK}>ONUS Radio</Link>
               <Link to="/songs/new" className={FOOTER_LINK}>Add a song</Link>
             </div>
             <div className="flex flex-col">
@@ -479,7 +479,7 @@ export function Layout() {
     find();
     return () => cancelAnimationFrame(frame);
   }, [location.pathname, location.hash]);
-  // The radio player sits above the routes, so Late Night Radio keeps playing from page to page.
+  // The radio player sits above the routes, so ONUS Radio keeps playing from page to page.
   return (
     <RadioPlayerProvider>
       <div className="flex min-h-screen flex-col">

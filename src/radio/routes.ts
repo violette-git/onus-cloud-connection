@@ -1,5 +1,5 @@
 /**
- * Late Night Radio routes in the ONUS Pages worker (all under /radio/, see _routes.json).
+ * ONUS Radio routes in the ONUS Pages worker (all under /radio/, see _routes.json).
  *
  *   GET  /radio/status          is the transmitter on? {on, uploads} (503 when storage is not connected)
  *   POST /radio/upload          a creator sends one of their ONUS songs as an audio file

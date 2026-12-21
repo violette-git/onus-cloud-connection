@@ -1,6 +1,6 @@
 /**
  * Song files on the song page: the owner adds the song's audio file (with a smaller copy for phones and
- * cars made on their device), marks explicit lyrics and chooses whether it also plays on Late Night
+ * cars made on their device), marks explicit lyrics and chooses whether it also plays on ONUS
  * Radio. Everyone else sees an E badge for explicit songs and a short note that the song can play in
  * the ONUS app.
  */
@@ -326,7 +326,7 @@ function AddFileForm({ songId }: { songId: string }) {
     }
     try {
       const { note } = await sender.send(songId, explicit, onRadio);
-      toast.success(onRadio ? "Added. The song can play in the ONUS app and it joins Late Night Radio." : "Added. The song can play in the ONUS app.");
+      toast.success(onRadio ? "Added. The song can play in the ONUS app and it joins ONUS Radio." : "Added. The song can play in the ONUS app.");
       if (note) toast.show(note, "info");
       sender.reset();
       setRights(false);
@@ -349,7 +349,7 @@ function AddFileForm({ songId }: { songId: string }) {
         error={rightsError}
       />
       <CheckRow checked={explicit} onChange={setExplicit} label="Explicit lyrics" hint="Shows an E next to the song, so listeners know before they press play." />
-      <CheckRow checked={onRadio} onChange={setOnRadio} label="Also play it on Late Night Radio" hint="The station plays it for everyone who tunes in. You can turn this off later." />
+      <CheckRow checked={onRadio} onChange={setOnRadio} label="Also play it on ONUS Radio" hint="The station plays it for everyone who tunes in. You can turn this off later." />
       <FormError message={serverError} />
       <SendProgress phase={sender.phase} id={progressId} />
       <div className="flex flex-wrap items-center gap-3">
@@ -387,7 +387,7 @@ function AttachedFile({ file, songTitle }: { file: SongFile; songTitle: string }
       const next = await updateSongFile(file.id, what === "explicit" ? { explicit: value } : { onRadio: value });
       qc.setQueryData(key, next);
       if (what === "radio") {
-        toast.success(value ? "It joins Late Night Radio now." : "Taken off Late Night Radio. The file stays here for the app.");
+        toast.success(value ? "It joins ONUS Radio now." : "Taken off ONUS Radio. The file stays here for the app.");
         await qc.invalidateQueries({ queryKey: radioKeys.all });
       }
     } catch (err) {
@@ -433,7 +433,7 @@ function AttachedFile({ file, songTitle }: { file: SongFile; songTitle: string }
         <Toggle
           checked={file.on_radio}
           onChange={(v) => void change("radio", v)}
-          label="Play it on Late Night Radio"
+          label="Play it on ONUS Radio"
           description={file.on_radio ? "On the station for everyone who tunes in." : "Only in the ONUS app for now."}
           disabled={saving !== null || hidden}
         />
@@ -459,7 +459,7 @@ function AttachedFile({ file, songTitle }: { file: SongFile; songTitle: string }
         loading={removing}
         error={removeError}
         title="Remove this song's audio file?"
-        description="It stops playing in the ONUS app and on Late Night Radio at once, and the file is deleted. The song itself stays on ONUS and on Suno. You can add a file again later."
+        description="It stops playing in the ONUS app and on ONUS Radio at once, and the file is deleted. The song itself stays on ONUS and on Suno. You can add a file again later."
         confirmLabel="Remove the file"
       />
     </div>

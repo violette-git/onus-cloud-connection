@@ -59,11 +59,19 @@ const WORDS: Array<[string, ReactNode]> = [
     "Other takes of one song, each tied to a moment like morning, late night, rain or the first cold day. The song page cues the take that fits your clock. Press Match my weather to fit your weather too; your place stays on your device. The creator sets them up on their own song page.",
   ],
   [
-    "Late Night Radio",
+    "ONUS Radio",
     <>
-      One ONUS station that everyone hears at the same moment, wherever they are. Creators send in their own songs as the audio file they downloaded from Suno, and the host,
-      Vesper, says a line between songs. Press Tune in to listen. <Link to="/radio" className="link">Open the radio</Link>
+      The ONUS station, on all day and all night, that everyone hears at the same moment, wherever they are. Creators send in their own songs as the audio file they
+      downloaded from Suno, and the host, Vesper, says a line between songs. Press Tune in to listen. <Link to="/radio" className="link">Open the radio</Link>
     </>,
+  ],
+  [
+    "Channels",
+    "ONUS Radio has a few channels: the main ONUS Radio channel plays everything, and the others each stick to a few genres. Pick one on the radio page. Your choice stays on your device, and everyone on the same channel hears the same second.",
+  ],
+  [
+    "Time blocks",
+    "Parts of the day on a channel, like Late Night from 12 AM to 6 AM or Drive Time in the afternoon. Each block leans toward a different sound. The radio page shows them in your own time; the station keeps Central Time.",
   ],
   ["Host voice", "On the radio, your device reads the host's lines out loud in its own built-in voice. Turn it off to just read them on screen."],
   ["Me too", "A button on a happy accident. Press it if you heard the same surprise. The vault shows the ones with the most me too votes first."],

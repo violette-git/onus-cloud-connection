@@ -1,7 +1,8 @@
 /**
- * Late Night Radio: one station for everyone on ONUS. The database keeps one shared schedule
- * (radio_now() in 20261217210000_onus_radio.sql); every listener plays the same item at the same
- * second by working out how far into it the station is right now:
+ * ONUS Radio, 24/7: a few channels for everyone on ONUS (radioChannels.ts). The database keeps one
+ * shared schedule per channel (radio_channel_now(); radio_now() is the flagship, in
+ * 20261217210000_onus_radio.sql); every listener plays the same item at the same second by working
+ * out how far into it the channel is right now:
  *
  *   offset = (client clock + skew) - item start      where skew = server clock - client clock
  *
@@ -10,6 +11,7 @@
  */
 import { supabase } from "../supabase";
 import { rows } from "./shared";
+import { FLAGSHIP_CHANNEL, normalizeChannelId, parseChannelExtras, parseLineup, type RadioBlockRef, type RadioLineup } from "./radioChannels";
 
 export const HOST_NAME = "Vesper";
 export const RADIO_MAX_BYTES = 20 * 1024 * 1024;
@@ -54,6 +56,11 @@ export interface RadioNow {
   track_count: number;
   host: { name: string };
   items: RadioItem[];
+  /** The channel this schedule is for (channels migration; missing before it). */
+  channel?: { id: string; name: string; live: boolean } | null;
+  /** The time block on air and the next one (channels migration). */
+  block?: RadioBlockRef | null;
+  next_block?: RadioBlockRef | null;
 }
 
 /** radio_now() plus how far this device's clock is behind the server's (ms; negative when ahead). */
@@ -65,7 +72,10 @@ export interface RadioSync {
 
 export const radioKeys = {
   all: ["radio"] as const,
+  /** The flagship's schedule from radio_now() (also the prefix of every channel's schedule key). */
   now: ["radio", "now"] as const,
+  channelNow: (id: string) => ["radio", "now", id] as const,
+  lineup: ["radio", "lineup"] as const,
   status: ["radio", "status"] as const,
   mine: (uid: string) => ["radio", "mine", uid] as const,
   myReports: (uid: string) => ["radio", "reports", uid] as const,
@@ -122,14 +132,42 @@ export function isWavFile(file: File): boolean {
 
 /* ------------------------------------------------------------------ data */
 
+function readSync(data: unknown, sentAt: number, receivedAt: number): RadioSync {
+  const now = data as RadioNow | null;
+  if (!now || !Array.isArray(now.items)) throw new Error("The radio sent an answer ONUS did not understand.");
+  const extras = parseChannelExtras(now);
+  return { now: { ...now, ...extras }, skewMs: estimateSkew(Number(now.server_now_ms), sentAt, receivedAt), syncedAt: receivedAt };
+}
+
+/** The flagship's shared clock (the one station before channels). */
 export async function fetchRadioNow(): Promise<RadioSync> {
   const sentAt = Date.now();
   const res = await supabase.rpc("radio_now");
   const receivedAt = Date.now();
   if (res.error) throw res.error;
-  const now = res.data as RadioNow | null;
-  if (!now || !Array.isArray(now.items)) throw new Error("The radio sent an answer ONUS did not understand.");
-  return { now, skewMs: estimateSkew(Number(now.server_now_ms), sentAt, receivedAt), syncedAt: receivedAt };
+  return readSync(res.data, sentAt, receivedAt);
+}
+
+/** The station's channels and their time blocks. Throws when the lineup is missing or unreadable. */
+export async function fetchLineup(): Promise<RadioLineup> {
+  const res = await supabase.rpc("radio_lineup");
+  if (res.error) throw res.error;
+  const lineup = parseLineup(res.data);
+  if (!lineup) throw new Error("The radio lineup is empty.");
+  return lineup;
+}
+
+/** One channel's shared clock. The flagship falls back to radio_now() if the channel call fails. */
+export async function fetchChannelNow(channelId: string): Promise<RadioSync> {
+  const id = normalizeChannelId(channelId) ?? FLAGSHIP_CHANNEL;
+  const sentAt = Date.now();
+  const res = await supabase.rpc("radio_channel_now", { p_channel: id });
+  const receivedAt = Date.now();
+  if (res.error) {
+    if (id === FLAGSHIP_CHANNEL) return fetchRadioNow();
+    throw res.error;
+  }
+  return readSync(res.data, sentAt, receivedAt);
 }
 
 export interface RadioStatus {
@@ -300,6 +338,23 @@ export function checkRadioFile(file: File, seconds: number | null): string | nul
 
 const VOICE_KEY = "onus:radio:voice";
 const VOLUME_KEY = "onus:radio:volume";
+const CHANNEL_KEY = "onus:radio:channel";
+
+/** The channel this device last chose, or null. */
+export function readChannelPref(): string | null {
+  try {
+    return typeof window === "undefined" ? null : normalizeChannelId(window.localStorage.getItem(CHANNEL_KEY));
+  } catch {
+    return null;
+  }
+}
+export function saveChannelPref(id: string) {
+  try {
+    window.localStorage.setItem(CHANNEL_KEY, id);
+  } catch {
+    /* private mode: the choice lasts until the page closes */
+  }
+}
 
 export function readVoicePref(): boolean {
   try {

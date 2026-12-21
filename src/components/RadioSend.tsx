@@ -1,5 +1,5 @@
 /**
- * Late Night Radio: a creator sends one of their ONUS songs to the station as the audio file they
+ * ONUS Radio: a creator sends one of their ONUS songs to the station as the audio file they
  * downloaded from their own Suno account, and sees the songs they already sent (and can take them off
  * the radio). Sending goes through song files: the file also lands on the song's page for the ONUS
  * app, with a smaller copy for phones and cars made on this device.

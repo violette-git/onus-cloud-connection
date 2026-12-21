@@ -1,5 +1,5 @@
 /**
- * Late Night Radio: what kind of audio file an upload really is (by its first bytes, never by its
+ * ONUS Radio: what kind of audio file an upload really is (by its first bytes, never by its
  * name or the browser's word), and how long it plays. Pure functions, used by the Pages worker and
  * by scripts/radio-test.mjs.
  *

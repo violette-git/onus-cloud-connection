@@ -36,11 +36,11 @@ export default function PrivacyPage() {
         </p>
       </section>
       <section>
-        <h2>Late Night Radio</h2>
+        <h2>ONUS Radio</h2>
         <p>
           When you send a song to the radio, ONUS stores the audio file you upload, with your account and the song it belongs to, on Cloudflare R2, and plays it to
-          anyone who tunes in. Reports on radio songs are private and record who sent them. Taking your song off the radio deletes the file. Your volume and Host voice
-          choices stay on your device, and the host's voice is made by your own browser, so its words are not sent anywhere.
+          anyone who tunes in. Reports on radio songs are private and record who sent them. Taking your song off the radio deletes the file. Your volume, Host voice and
+          channel choices stay on your device, and the host's voice is made by your own browser, so its words are not sent anywhere.
         </p>
       </section>
       <section>

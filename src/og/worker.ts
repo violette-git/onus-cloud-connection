@@ -7,7 +7,7 @@
  * - Page routes: serve index.html with the item's og: and twitter: tags in the head.
  * - /og/<kind>/<key>.png: a 1200 x 630 card drawn from the item's public row, cached at the edge.
  * - Anything unknown, private, missing or failing falls back to the default card, never an error page.
- * - /radio/status, /radio/upload, /radio/audio/<key>, /radio/remove: Late Night Radio (src/radio/routes.ts).
+ * - /radio/status, /radio/upload, /radio/audio/<key>, /radio/remove: ONUS Radio (src/radio/routes.ts).
  *   They need the R2 binding RADIO; without it they answer 503 and nothing else changes.
  * - POST /api/song-cover/<song id>: finds the song's cover on its public Suno page (src/cover/route.ts).
  */
