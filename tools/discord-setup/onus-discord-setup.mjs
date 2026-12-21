@@ -21,7 +21,7 @@
  */
 
 import { spawn } from "node:child_process";
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import readline from "node:readline";
@@ -195,6 +195,42 @@ async function api(method, path, body, attempt = 0) {
     throw err;
   }
   return data;
+}
+
+/** A message with one image file (multipart), with the same retries as api(). */
+async function postImage(channelId, bytes, filename, attempt = 0) {
+  const form = new FormData();
+  form.append("payload_json", JSON.stringify({ content: "", allowed_mentions: { parse: [] }, attachments: [{ id: 0, filename }] }));
+  form.append("files[0]", new Blob([bytes], { type: "image/png" }), filename);
+  const res = await fetch(`${API}/channels/${channelId}/messages`, {
+    method: "POST",
+    headers: { authorization: `Bot ${TOKEN}`, "user-agent": "DiscordBot (https://onus.social, 1.0) onus-discord-setup" },
+    body: form,
+  });
+  if (res.status === 429 && attempt < 6) {
+    let wait = 2;
+    try { wait = (await res.json()).retry_after ?? wait; } catch {}
+    await sleep(Math.ceil(wait * 1000) + 250);
+    return postImage(channelId, bytes, filename, attempt + 1);
+  }
+  const data = await res.json().catch(() => null);
+  if (!res.ok) throw new Error(`Discord said ${res.status} ${data?.message || ""}`.trim());
+  return data;
+}
+
+const BANNER_FILE = "onus-discord-banner.png";
+const BANNER_URL = "https://raw.githubusercontent.com/violette-git/onus-cloud-connection/onus-v2/tools/discord-setup/onus-discord-banner.png";
+
+/** The ONUS banner: next to this script if it is there, else from the ONUS repository. */
+async function loadBanner() {
+  try { return new Uint8Array(readFileSync(join(HERE, BANNER_FILE))); } catch {}
+  if (process.env.ONUS_NO_BANNER_DOWNLOAD === "1") return null;
+  try {
+    const res = await fetch(BANNER_URL);
+    if (!res.ok) return null;
+    const bytes = new Uint8Array(await res.arrayBuffer());
+    return bytes[0] === 0x89 && bytes[1] === 0x50 ? bytes : null;
+  } catch { return null; }
 }
 
 function ask(question) {
@@ -545,7 +581,43 @@ async function main() {
     } catch (e) { failed(`post in #${channelKey}`, e); }
   }
   await upsertPost("rules", MARK.rules, rulesText(ch), true);
-  await upsertPost("welcome", MARK.welcome, welcomeText(ch, inviteLink), true);
+  const banner = await loadBanner();
+  if (!banner) {
+    skipped("banner image not found, so #welcome has no banner on top");
+    await upsertPost("welcome", MARK.welcome, welcomeText(ch, inviteLink), true);
+  } else if (PLAN_ONLY) did("would put the ONUS banner at the top of #welcome");
+  else {
+    // The banner goes right above the welcome post. Discord can't insert a message above another,
+    // so when the banner isn't already there, the bot's own welcome post is posted again under it.
+    try {
+      const id = ch.welcome;
+      const recent = await api("GET", `/channels/${id}/messages?limit=50`);
+      const mine = recent.filter((m) => m.author?.id === me.id);
+      const oldBanner = mine.find((m) => (m.attachments || []).some((a) => a.filename === BANNER_FILE));
+      const oldWelcome = mine.find((m) => (m.content || "").startsWith(MARK.welcome));
+      if (oldBanner && oldWelcome && BigInt(oldBanner.id) < BigInt(oldWelcome.id)) {
+        kept("banner at the top of #welcome");
+        await upsertPost("welcome", MARK.welcome, welcomeText(ch, inviteLink), true);
+      } else {
+        for (const m of [oldBanner, oldWelcome]) if (m) await api("DELETE", `/channels/${id}/messages/${m.id}`);
+        await postImage(id, banner, BANNER_FILE);
+        did("posted the ONUS banner at the top of #welcome");
+        await upsertPost("welcome", MARK.welcome, welcomeText(ch, inviteLink), true);
+      }
+    } catch (e) { failed("banner at the top of #welcome", e); }
+  }
+
+  // The server banner (Boost level 2) and the invite background (Boost level 1) use the same image.
+  if (banner) {
+    const uri = "data:image/png;base64," + Buffer.from(banner).toString("base64");
+    const feats = guild.features || [];
+    for (const [feature, field, label, level] of [["BANNER", "banner", "server banner", 2], ["INVITE_SPLASH", "splash", "invite background", 1]]) {
+      if (!feats.includes(feature)) { skipped(`${label}: Discord allows it from Boost level ${level}; run this again once the server has it`); continue; }
+      if (PLAN_ONLY) { did(`would set the ${label}`); continue; }
+      try { await api("PATCH", `/guilds/${guildId}`, { [field]: uri }); did(`${label} set to the ONUS banner`); }
+      catch (e) { failed(label, e); }
+    }
+  }
   await upsertPost("now_playing", MARK.radio, radioText(ch), true);
 
   /* 9. welcome screen and onboarding (Community only) */
@@ -662,6 +734,7 @@ async function main() {
     `chat link: ${chatLink}`,
     `done: ${report.done.length}, kept: ${report.kept.length}, problems: ${report.failed.length}`,
     ...report.failed.map((f) => "problem: " + f),
+    ...report.skipped.map((f) => "note: " + f),
   ].join("\n").replaceAll(TOKEN, "[token]");
   TOKEN = "";
 
