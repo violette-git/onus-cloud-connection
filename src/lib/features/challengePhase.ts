@@ -73,3 +73,89 @@ export function winnersError(picked: string[], entryIds: string[]): string | nul
   if (picked.some((id) => !known.has(id))) return "Winners must be entries in this challenge.";
   return null;
 }
+
+/* ------------------------------------------------------------------ Central time (the station's clock) */
+
+export const CHALLENGE_TZ = "America/Chicago";
+
+const centralFmt = new Intl.DateTimeFormat("en-US", {
+  timeZone: CHALLENGE_TZ,
+  weekday: "short",
+  month: "short",
+  day: "numeric",
+  hour: "numeric",
+  minute: "2-digit",
+});
+
+/** "Mon, Dec 28, 12:00 AM Central". Challenges run on Central time, like ONUS Radio. */
+export function centralTimeText(iso: string): string {
+  const ms = Date.parse(iso);
+  if (!Number.isFinite(ms)) return "";
+  return `${centralFmt.format(ms).replace(/\u202f/g, " ")} Central`;
+}
+
+/** "Mon, Dec 28, 12:00 AM to Mon, Jan 4, 12:00 AM Central". */
+export function centralRangeText(startsAt: string, endsAt: string): string {
+  const a = centralTimeText(startsAt).replace(/ Central$/, "");
+  const b = centralTimeText(endsAt);
+  return a && b ? `${a} to ${b}` : "";
+}
+
+function centralOffsetMs(ms: number): number {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: CHALLENGE_TZ,
+    hourCycle: "h23",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  }).formatToParts(ms);
+  const get = (t: string) => Number(parts.find((p) => p.type === t)?.value ?? 0);
+  const asUtc = Date.UTC(get("year"), get("month") - 1, get("day"), get("hour") % 24, get("minute"), get("second"));
+  return asUtc - (ms - (ms % 1000));
+}
+
+/**
+ * A date and time typed as Central time ("2026-12-28", "00:00") as an ISO instant, for the admin form.
+ * Null when either part is not a real date or time.
+ */
+export function centralToIso(date: string, time: string): string | null {
+  const d = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
+  const t = /^(\d{2}):(\d{2})$/.exec(time);
+  if (!d || !t) return null;
+  const [y, m, day] = [Number(d[1]), Number(d[2]), Number(d[3])];
+  const [hh, mm] = [Number(t[1]), Number(t[2])];
+  if (m < 1 || m > 12 || day < 1 || day > 31 || hh > 23 || mm > 59) return null;
+  const guess = Date.UTC(y, m - 1, day, hh, mm);
+  let ms = guess - centralOffsetMs(guess);
+  ms = guess - centralOffsetMs(ms);
+  const check = new Date(ms + centralOffsetMs(ms));
+  if (check.getUTCFullYear() !== y || check.getUTCMonth() !== m - 1 || check.getUTCDate() !== day) return null;
+  return new Date(ms).toISOString();
+}
+
+/** The next Monday at 12 AM Central after now, and a week later: the usual challenge week. */
+export function nextCentralWeek(now: number = Date.now()): { startsAt: string; endsAt: string } {
+  const local = new Date(now + centralOffsetMs(now));
+  const dow = local.getUTCDay();
+  const add = ((8 - dow) % 7) || 7;
+  const start = new Date(Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate() + add));
+  const ymd = (x: Date) => x.toISOString().slice(0, 10);
+  const end = new Date(start.getTime() + 7 * 86_400_000);
+  return { startsAt: centralToIso(ymd(start), "00:00")!, endsAt: centralToIso(ymd(end), "00:00")! };
+}
+
+/** The winners chosen in the three place slots (1st, 2nd, 3rd), in order, empties dropped. */
+export function winnersFromSlots(slots: ReadonlyArray<string | null | undefined>): string[] {
+  return slots.filter((x): x is string => typeof x === "string" && x.length > 0);
+}
+
+/** An instant as Central date and time strings ("2026-12-28", "00:00"), for filling the admin form. */
+export function centralParts(iso: string): { date: string; time: string } {
+  const ms = Date.parse(iso);
+  if (!Number.isFinite(ms)) return { date: "", time: "" };
+  const local = new Date(ms + centralOffsetMs(ms));
+  return { date: local.toISOString().slice(0, 10), time: local.toISOString().slice(11, 16) };
+}

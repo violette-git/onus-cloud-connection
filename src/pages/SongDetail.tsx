@@ -39,6 +39,8 @@ import { ExplicitBadge, SongFileNote, SongFilePanel, useSongFile } from "../comp
 import { SongRadioLine, SongToolBadges } from "../components/SongToolFields";
 import { updateSongTool } from "../lib/features/songTools";
 import { toolInfo } from "../lib/tools";
+import { CuratorSendPanel, SongPicks } from "../components/growth/CuratorSend";
+import { SongVideos } from "../components/Videos";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -185,6 +187,7 @@ export default function SongDetail() {
                 </div>
               )}
               <SongStyle song={song} isOwner={isOwner} />
+              <SongPicks songId={song.id} className="mt-4" />
             </div>
           </header>
 
@@ -224,6 +227,7 @@ export default function SongDetail() {
               radioOk={song.radio_ok !== false}
             />
           )}
+          {isOwner && <CuratorSendPanel songId={song.id} />}
 
           {song.description && (
             <section className="card p-5 sm:p-6">
@@ -231,6 +235,8 @@ export default function SongDetail() {
               <p className="whitespace-pre-line break-words text-base leading-relaxed text-fg-soft">{song.description}</p>
             </section>
           )}
+
+          <SongVideos songId={song.id} isOwner={isOwner} />
 
           <SongLyrics song={song} isOwner={isOwner} />
           {isSuno ? <SongMadeWith sunoSongId={song.suno_song_id} /> : null}

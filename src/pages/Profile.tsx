@@ -6,7 +6,7 @@ import { ExternalLink, FileText, Link2, ListMusic, Mail, MapPin, MessageSquare, 
 import { useAuth } from "../auth/AuthProvider";
 import { supabase } from "../lib/supabase";
 import { COLLAB_SELECT, DELIVERY_WITH_REQUEST_SELECT, POST_SELECT, REQUEST_LIST_SELECT, SONG_SELECT } from "../lib/selects";
-import type { CollabPost, Delivery, Playlist, Post, Profile, Song, SongRequest, Video } from "../lib/types";
+import type { CollabPost, Delivery, Playlist, Post, Profile, Song, SongRequest, VideoRow } from "../lib/types";
 import { displayName, formatDate } from "../lib/format";
 import { friendlyError } from "../lib/errors";
 import { sunoProfileUrl } from "../lib/suno";
@@ -28,7 +28,9 @@ import { CoverPlate, SongCoverPlate } from "../components/CoverPlate";
 import { Tabs } from "../components/Tabs";
 import { useToast } from "../components/Toast";
 import { AddVideoButton } from "../components/Videos";
-import { YouTubeEmbed } from "../components/YouTubeEmbed";
+import { VideoEmbed } from "../components/VideoEmbed";
+import { fetchProfileVideos } from "../lib/features/videos";
+import { ProfileBadges } from "../components/growth/Badges";
 import { ButtonLink, Tag, buttonClass } from "../components/ui";
 import { ProfileSealReactions } from "../components/Seals";
 import { FeaturedPrompt, FeaturedSection, useFeatured } from "../components/Featured";
@@ -209,17 +211,12 @@ function ProfilePlaylists({ profileId, isMe }: { profileId: string; isMe: boolea
 function ProfileVideos({ profileId, isMe }: { profileId: string; isMe: boolean }) {
   const qc = useQueryClient();
   const toast = useToast();
-  const [removing, setRemoving] = useState<Video | null>(null);
+  const [removing, setRemoving] = useState<VideoRow | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const q = useQuery({
     queryKey: ["profile-videos", profileId],
-    queryFn: async () => {
-      const { data, error: err } = await supabase.from("videos").select("*").eq("owner_id", profileId).limit(60);
-      if (err) throw err;
-      const list = (data ?? []) as Video[];
-      return list.every((v) => v.created_at) ? [...list].sort((a, b) => b.created_at!.localeCompare(a.created_at!)) : list;
-    },
+    queryFn: () => fetchProfileVideos(profileId),
   });
   const remove = async () => {
     if (!removing) return;
@@ -247,12 +244,12 @@ function ProfileVideos({ profileId, isMe }: { profileId: string; isMe: boolean }
       ) : q.isError ? (
         <ErrorState error={q.error} onRetry={() => q.refetch()} />
       ) : !q.data?.length ? (
-        <EmptyState icon={<VideoIcon className="h-5 w-5" aria-hidden />} title="No videos yet" body={isMe ? "Add music videos or visualizers from YouTube." : undefined} />
+        <EmptyState icon={<VideoIcon className="h-5 w-5" aria-hidden />} title="No videos yet" body={isMe ? "Add music videos or visualizers from YouTube, TikTok or Vimeo." : undefined} />
       ) : (
         <ul className="grid gap-6 lg:grid-cols-2">
           {q.data.map((v) => (
             <li key={v.id} className="min-w-0">
-              <YouTubeEmbed id={v.youtube_id} title={v.title} />
+              <VideoEmbed video={v} />
               {isMe && (
                 <button
                   type="button"
@@ -274,7 +271,7 @@ function ProfileVideos({ profileId, isMe }: { profileId: string; isMe: boolean }
         }}
         onConfirm={() => void remove()}
         title="Remove this video?"
-        description="It comes off your profile. The video stays on YouTube."
+        description="It comes off your profile and its song page. The video stays where you posted it."
         confirmLabel="Remove video"
         danger
         loading={busy}
@@ -582,6 +579,8 @@ export default function ProfilePage() {
           </div>
 
           <ProfilePointsLine userId={profile.id} className="mt-3" />
+
+          <ProfileBadges profileId={profile.id} className="mt-4" />
 
           {(profile.open_to_requests || profile.open_to_collabs) && (
             <div className="mt-4 flex flex-wrap gap-2">

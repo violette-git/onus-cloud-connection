@@ -126,3 +126,9 @@ export async function updateVideo(id: string, change: Partial<Pick<VideoRow, "ti
   const res = await supabase.from("videos").update(change).eq("id", id).select(VIDEO_COLUMNS).single();
   return one<VideoRow>(res as { data: VideoRow | null; error: unknown }, "video");
 }
+
+/** Several videos by id (featured items on a profile carry only the video id and its YouTube id). */
+export async function fetchVideosByIds(ids: string[]): Promise<VideoRow[]> {
+  if (!ids.length) return [];
+  return rows<VideoRow>(await supabase.from("videos").select(VIDEO_COLUMNS).in("id", ids).limit(ids.length));
+}

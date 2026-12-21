@@ -14,6 +14,7 @@ import { PostCard, PostComposer } from "../components/Posts";
 import { TrendingMiniList, TrendingStrip } from "../components/Trending";
 import { EmptyState, ErrorState } from "../components/States";
 import { Button, ButtonLink } from "../components/ui";
+import { HomeWinners } from "../components/growth/Badges";
 
 const PAGE = 20;
 
@@ -240,6 +241,7 @@ export default function Home() {
             </ButtonLink>
           </div>
           <TrendingNowStrip className="mt-6 lg:hidden" />
+          <HomeWinners className="mt-6" />
           <div className="mt-6">
             <PostComposer />
           </div>

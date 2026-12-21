@@ -24,6 +24,7 @@ import { StatusBadgeTone, StatusStepper } from "../components/StatusStepper";
 import { SunoMedia } from "../components/SunoEmbed";
 import { Badge, Button, ButtonLink, cx } from "../components/ui";
 import { Breadcrumbs } from "../components/Breadcrumbs";
+import { RequestChallengeBanner } from "../components/growth/ChallengeCards";
 import { ChipInSection, RequestMadeWith, RequestPointsNote } from "../components/ChipIn";
 import { REQUEST_RIGHTS_NOTE } from "../lib/features/chipIn";
 
@@ -550,6 +551,8 @@ export default function RequestDetail() {
           </div>
         </div>
       </header>
+
+      <RequestChallengeBanner requestId={request.id} requesterId={request.requester_id} className="mt-6" />
 
       {notice && (
         <div role="status" className="mt-6 flex items-start gap-2.5 rounded-card border border-success/30 bg-success/10 px-4 py-3 text-sm text-success">

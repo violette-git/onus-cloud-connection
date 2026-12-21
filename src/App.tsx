@@ -64,6 +64,10 @@ const SealedPage = lazy(() => import("./pages/Sealed"));
 /* ONUS Radio */
 const RadioPage = lazy(() => import("./pages/Radio"));
 const RadioAdminPage = lazy(() => import("./pages/RadioAdmin"));
+/* Getting heard: weekly challenges and the curator queue */
+const ChallengesPage = lazy(() => import("./pages/Challenges"));
+const ChallengeDetailPage = lazy(() => import("./pages/ChallengeDetail"));
+const CuratorsPage = lazy(() => import("./pages/Curators"));
 
 /** Signed out: the landing page. Signed in: the home feed. */
 function IndexRoute() {
@@ -290,6 +294,9 @@ export function App() {
           <Route path="terms" element={<TermsPage />} />
           <Route path="privacy" element={<PrivacyPage />} />
           <Route path="help" element={<HelpPage />} />
+          <Route path="challenges" element={<ChallengesPage />} />
+          <Route path="challenges/:id" element={<ChallengeDetailPage />} />
+          <Route path="curators" element={<CuratorsPage />} />
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>
