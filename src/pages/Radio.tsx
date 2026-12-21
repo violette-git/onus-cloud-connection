@@ -11,6 +11,7 @@
  * This page is a view: the sound, the station clock and the stream live in the site-wide player
  * (src/components/radio-player/RadioPlayerProvider.tsx), so the radio keeps playing on other pages.
  */
+import { HOSTS_CREDIT } from "../components/radio-player/hostBreak";
 import { useEffect, useState } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -68,6 +69,10 @@ export default function RadioPage() {
     failedId,
     volume,
     voice,
+    hosts,
+    hostsAvailable,
+    hostsVoicing,
+    changeHosts,
     tuneIn,
     tuneInStream,
     pause,
@@ -281,8 +286,18 @@ export default function RadioPage() {
                 </p>
               )}
               {!tunedIn && !blocked && <p className="mt-3 text-sm text-fg-muted">Tune in to hear the station live. Pausing and tuning in again jumps back to the live moment.</p>}
+              {hostsVoicing && (
+                <p role="status" className="mt-3 text-sm text-fg-muted">
+                  {HOSTS_CREDIT}
+                </p>
+              )}
               <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
-                {canSpeakSafe() && (
+                {hostsAvailable && (
+                  <div className="w-full max-w-xs">
+                    <Toggle checked={hosts} onChange={changeHosts} label="Hosts" description="Two AI hosts introduce each song over its first few seconds, with the song turned down under them." />
+                  </div>
+                )}
+                {canSpeakSafe() && !(hostsAvailable && hosts) && (
                   <div className="w-full max-w-xs">
                     <Toggle checked={voice} onChange={changeVoice} label="Host voice" description={`${HOST_NAME} reads the lines out loud, in your device's own voice.`} />
                   </div>

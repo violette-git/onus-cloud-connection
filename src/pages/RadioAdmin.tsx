@@ -7,6 +7,7 @@ import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../auth/AuthProvider";
 import { PageHeader } from "../components/Cards";
+import { HostsAdminCard } from "../components/radio-player/HostsAdminCard";
 import { Toggle } from "../components/Field";
 import { ErrorState, PageLoading } from "../components/States";
 import { friendlyError } from "../lib/errors";
@@ -118,6 +119,8 @@ export default function RadioAdminPage() {
           </dl>
         )}
       </section>
+
+      <HostsAdminCard />
     </div>
   );
 }
