@@ -1,13 +1,19 @@
-# ONUS Tape Deck for Windows, test build 0.1.15
+# ONUS Tape Deck for Windows, test build 0.1.16
 
-This branch holds only the Windows build. GitHub does not take files over 100 MB, so the zip is split into 3 parts.
+This branch holds only the Windows build. GitHub does not take files over 100 MB, so files are split into parts.
 
-Put them back together on Windows (PowerShell, in the folder with the parts):
+New in 0.1.16: a real installer, ONUS-Tape-Deck-Setup-0.1.16.exe (3 parts). Put it back together on Windows (PowerShell, in the folder with the parts):
 
-    cmd /c copy /b ONUS-Tape-Deck-0.1.15-win-x64.zip.part00+ONUS-Tape-Deck-0.1.15-win-x64.zip.part01+ONUS-Tape-Deck-0.1.15-win-x64.zip.part02 ONUS-Tape-Deck-0.1.15-win-x64.zip
-    Get-FileHash ONUS-Tape-Deck-0.1.15-win-x64.zip   # should match SHA256.txt
+    cmd /c copy /b ONUS-Tape-Deck-Setup-0.1.16.exe.part00+ONUS-Tape-Deck-Setup-0.1.16.exe.part01+ONUS-Tape-Deck-Setup-0.1.16.exe.part02 ONUS-Tape-Deck-Setup-0.1.16.exe
+    Get-FileHash ONUS-Tape-Deck-Setup-0.1.16.exe   # should match SHA256.txt
 
-Then unzip and run "ONUS Tape Deck.exe". It is unsigned, so Windows SmartScreen may warn: More info, then Run anyway.
+Close the deck first, then run the setup. It installs for your Windows user only (no admin prompt) into %LOCALAPPDATA%\Programs\ONUS Tape Deck, adds an "ONUS Tape Deck" icon on the desktop and in the Start menu, lists it in Settings > Apps, and starts the deck. Later setups install over it and keep the icons. Settings, keys, library and base.txt are not touched. It is unsigned, so SmartScreen may warn: More info, then Run anyway. Silent: ONUS-Tape-Deck-Setup-0.1.16.exe /S (add /NOLAUNCH to not start it).
+
+The zip is still here too (3 parts, same files): join ONUS-Tape-Deck-0.1.16-win-x64.zip.part00..02 the same way.
+
+0.1.16
+- Real per-user installer with desktop and Start menu icons and an uninstaller.
+- The deck keeps a desktop shortcut and a Start menu entry named ONUS Tape Deck pointed at the copy that is running, like its start-with-Windows entry. It makes each one once; if you delete one, it stays deleted.
 
 0.1.15
 - Each time the stream encoder starts, its audio pieces get a new tag in their names (seg_<tag>-00000.ts). Before this, a restart reused names like seg_00156.ts, and Cloudflare and browsers, which keep those pieces for a year, could play an old copy while now playing showed the right song.
