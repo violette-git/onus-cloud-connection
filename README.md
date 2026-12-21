@@ -198,3 +198,8 @@ scripts/        mock-data.mjs (labeled demo data), screenshots.mjs (Playwright),
                 ssr-check.mjs and ssr-entry.tsx (server-render check)
 public/         brand/ (the ONUS mark, white and black), favicon.png, apple-touch-icon.png, _redirects
 ```
+
+## Cloud hosts and the Discord bot (branch rm-hosts)
+
+- `GET /radio/host-break?ch=<channel>&item=<track id>&at=<starts_ms>` (src/radio/hosts.ts): a two-host intro voiced by ElevenLabs text-to-dialogue for the current or next song of a shared clock channel, cached in R2 at `hosts/<channel>/<track>-<day>.mp3`. Off (204) until these Pages settings exist: `ELEVENLABS_API_KEY` (secret), `HOST_VOICE_A`, `HOST_VOICE_B`, `HOSTS_ENABLED=1`; optional `HOST_NAME_A`/`HOST_NAME_B` (Vesper, Rook), `HOSTS_MAX_CHARS_PER_DAY` (20000), `HOSTS_MODEL` (eleven_v3). `/radio/status` adds `hosts: { enabled, chars_today, max_chars_per_day }`; `/admin/radio` shows it. The player plays the break over the song's first seconds with the song turned down 12 dB; listeners can switch Hosts off on /radio.
+- `discord-bot/`: one Cloudflare Worker for `/onus lookingfor|find|radio|song` (HTTP interactions, Ed25519 check). Setup steps: `onus-roadmap/DISCORD-BOT-GUIDE.md` in the project files. `npm run test:discord`.

@@ -1,0 +1,11 @@
+{
+  "name": "onus-discord-bot",
+  "private": true,
+  "type": "module",
+  "description": "ONUS slash commands for Discord: one Cloudflare Worker, no dependencies.",
+  "scripts": {
+    "test": "node --test test/bot.test.mjs",
+    "register": "node scripts/register-commands.mjs",
+    "deploy": "npx wrangler deploy"
+  }
+}

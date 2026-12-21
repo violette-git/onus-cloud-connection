@@ -166,6 +166,8 @@ export async function fetchChannelNow(channelId: string): Promise<RadioSync> {
 export interface RadioStatus {
   on: boolean;
   uploads: boolean;
+  /** Cloud host voices (ElevenLabs) for the shared clock channels: off until the owner adds the key. */
+  hosts?: { enabled: boolean; chars_today: number; max_chars_per_day?: number };
 }
 
 /** Is the transmitter (the worker's R2 storage) connected? Anything but a clear yes counts as off the air. */
@@ -175,7 +177,11 @@ export async function fetchRadioStatus(): Promise<RadioStatus> {
     const type = res.headers.get("content-type") ?? "";
     if (!type.includes("application/json")) return { on: false, uploads: false };
     const body = (await res.json()) as Partial<RadioStatus>;
-    return { on: res.ok && body.on === true, uploads: res.ok && body.uploads === true };
+    const h = body.hosts;
+    const hosts = h && typeof h === "object"
+      ? { enabled: h.enabled === true, chars_today: Number(h.chars_today) || 0, max_chars_per_day: Number(h.max_chars_per_day) || undefined }
+      : { enabled: false, chars_today: 0 };
+    return { on: res.ok && body.on === true, uploads: res.ok && body.uploads === true, hosts };
   } catch {
     return { on: false, uploads: false };
   }
