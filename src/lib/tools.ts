@@ -27,8 +27,10 @@ export interface ToolInfo {
   /** Link only: no song files, never on the radio (Udio while downloads are off). */
   linkOnly: boolean;
   plans: ToolPlan[];
-  /** Which content credential check reads this tool's files at upload, if any. */
-  provenance: "suno_c2pa" | null;
+  /** Which content credential check reads this tool's files at upload, if any (src/radio/provenance.ts). */
+  provenance: "suno_c2pa" | "eleven_watermark" | null;
+  /** The tool's own page where anyone can check a file by hand, if it has one. */
+  checkPage: string | null;
   /** Plain words on where the song may go, shown on the form and the song page. */
   rightsNote: string;
 }
@@ -49,6 +51,7 @@ export const TOOLS: ToolInfo[] = [
       { id: "platinum", label: "Platinum", streamOk: true },
     ],
     provenance: "suno_c2pa",
+    checkPage: "https://suno.com/suno-credentials",
     rightsNote: "Song files for the radio and the app need a paid Suno plan download (Pro, Premier or Platinum).",
   },
   {
@@ -65,6 +68,7 @@ export const TOOLS: ToolInfo[] = [
       { id: "api", label: "API plan", streamOk: true },
     ],
     provenance: null,
+    checkPage: null,
     rightsNote: "Treblo's terms say you own your songs, so they can go on the radio once you confirm the file.",
   },
   {
@@ -82,6 +86,7 @@ export const TOOLS: ToolInfo[] = [
       { id: "ai_ultra", label: "Google AI Ultra", streamOk: true },
     ],
     provenance: null,
+    checkPage: null,
     rightsNote: "Google claims no ownership of Flow Music songs. Google's files carry a hidden SynthID mark.",
   },
   {
@@ -101,7 +106,8 @@ export const TOOLS: ToolInfo[] = [
       { id: "business", label: "Business", streamOk: true },
       { id: "enterprise", label: "Enterprise", streamOk: true },
     ],
-    provenance: null,
+    provenance: "eleven_watermark",
+    checkPage: null,
     rightsNote:
       "ElevenLabs' plans leave out radio, so Eleven Music songs stay off ONUS Radio unless you have an Enterprise music license. They can still play on the site and in the app from the Creator plan up.",
   },
@@ -119,6 +125,7 @@ export const TOOLS: ToolInfo[] = [
       { id: "pro", label: "Pro", streamOk: false },
     ],
     provenance: null,
+    checkPage: null,
     rightsNote: "Udio songs are links on ONUS. They open on udio.com and don't play on ONUS Radio.",
   },
   {
@@ -131,6 +138,7 @@ export const TOOLS: ToolInfo[] = [
     linkOnly: false,
     plans: [],
     provenance: null,
+    checkPage: null,
     rightsNote: "You confirm the song is yours to share before its file can play on the radio.",
   },
 ];

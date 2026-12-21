@@ -5,8 +5,9 @@
  *   POST /radio/upload          a creator sends one of their ONUS songs as an audio file
  *   GET  /radio/audio/<key>     stream a track from R2, with HTTP Range support (HEAD too)
  *   POST /radio/remove          the uploader removes their song file (and its car copy); the files are deleted
- *   POST /radio/song-file       a creator adds the audio file to one of their ONUS songs, with an optional
- *                               smaller car copy, in one request (see songFile below)
+ *   POST /radio/song-file       a creator adds the audio file to one of their ONUS songs (any tool but Udio),
+ *                               with an optional smaller car copy, in one request (see songFile below); then a
+ *                               best-effort content credential check runs in the background (provenance.ts)
  *   GET  /radio/lyrics?suno=id  the lyrics on a public Suno song page, to fill the lyrics box (see lyrics.ts)
  *
  * Storage is the R2 binding RADIO (bucket onus-radio). Without it every route answers 503 with a
@@ -18,6 +19,8 @@
  */
 import { handleLyrics } from "./lyrics";
 import { RADIO_MAX_BYTES, RADIO_MAX_MS, RADIO_MIN_BYTES, RADIO_MIN_MS, settleDuration, sniffAudio } from "./audio";
+import { runProvenance } from "./provenance";
+import { toolInfo, type ToolId } from "../lib/tools";
 
 export interface R2ObjectLike {
   key: string;
@@ -42,6 +45,8 @@ export interface R2BucketLike {
 export interface RadioEnv {
   RADIO?: R2BucketLike;
   RADIO_UPLOAD_SECRET?: string;
+  /** ElevenLabs API key with the watermark permission, for the Eleven Music content credential check. Optional. */
+  ELEVENLABS_PROVENANCE_KEY?: string;
 }
 export interface RadioConfig {
   supabaseUrl: string;
@@ -120,7 +125,7 @@ export async function handleRadio(request: Request, env: RadioEnv, ctx: Ctx, cfg
     if (method !== "POST") return fail(405, "Use POST.");
     if (!env.RADIO) return fail(503, OFF_AIR);
     if (!env.RADIO_UPLOAD_SECRET || env.RADIO_UPLOAD_SECRET.length < 32) return fail(503, "Song files are not switched on yet.");
-    return songFile(request, env.RADIO, env.RADIO_UPLOAD_SECRET, cfg);
+    return songFile(request, env.RADIO, env.RADIO_UPLOAD_SECRET, cfg, ctx, env);
   }
   if (path === "/radio/remove") {
     if (method !== "POST") return fail(405, "Use POST.");
@@ -463,7 +468,7 @@ async function remove(request: Request, bucket: R2BucketLike, cfg: RadioConfig):
  * Both are checked by their own bytes; the car copy must be an MP3 about as long as the original.
  * The ticket the database checks covers every key, size and switch, so nothing can be changed after the check.
  */
-async function songFile(request: Request, bucket: R2BucketLike, secret: string, cfg: RadioConfig): Promise<Response> {
+async function songFile(request: Request, bucket: R2BucketLike, secret: string, cfg: RadioConfig, ctx: Ctx, env: RadioEnv): Promise<Response> {
   const url = new URL(request.url);
   const q = url.searchParams;
   const song = (q.get("song") ?? "").toLowerCase();
@@ -485,17 +490,11 @@ async function songFile(request: Request, bucket: R2BucketLike, secret: string, 
   const who = await whoIs(request, cfg);
   if (who instanceof Response) return who;
 
-  try {
-    const res = await fetch(`${cfg.supabaseUrl}/rest/v1/songs?id=eq.${song}&select=id,owner_id`, {
-      headers: asUser(cfg, who),
-      signal: AbortSignal.timeout(5000),
-    });
-    if (!res.ok) return fail(502, "ONUS could not check that song just now. Try again in a minute.");
-    const rows = (await res.json()) as Array<{ owner_id?: string }>;
-    if (!Array.isArray(rows) || rows.length === 0) return fail(404, "That song was not found on ONUS.");
-    if (rows[0]?.owner_id !== who.id) return fail(403, "You can only add files to your own ONUS songs.");
-  } catch {
-    return fail(502, "ONUS could not check that song just now. Try again in a minute.");
+  const owned = await ownSongTool(cfg, who, song);
+  if (owned instanceof Response) return owned;
+  const tool = owned;
+  if (toolInfo(tool).linkOnly) {
+    return fail(409, `${toolInfo(tool).label} songs are links on ONUS, so they can't have a song file. People open them on the tool's own site.`);
   }
 
   try {
@@ -513,10 +512,10 @@ async function songFile(request: Request, bucket: R2BucketLike, secret: string, 
   const car = split < body.byteLength ? body.subarray(split) : null;
   if (bytes.byteLength < RADIO_MIN_BYTES) return fail(400, "That file is too small to be a song.");
   const info = sniffAudio(bytes);
-  if (!info) return fail(415, "That file is not an mp3 or m4a song. Download the audio from your song on Suno and choose that file.");
+  if (!info) return fail(415, `That file is not an mp3 or m4a song. ${downloadHint(tool)}`);
   if (info.type === "audio/wav") return fail(415, "Send an mp3 or m4a here. A wav file is too large for this upload; choose the MP3 Audio download.");
   const ms = settleDuration(info, clientMs);
-  if (ms === null) return fail(422, "ONUS could not tell how long this song is. Try the mp3 download from Suno.");
+  if (ms === null) return fail(422, `ONUS could not tell how long this song is. Try the mp3 download${tool === "other" ? "" : ` from ${toolInfo(tool).label}`}.`);
   if (ms < RADIO_MIN_MS) return fail(422, "Song files need to be at least 30 seconds long.");
   if (ms > RADIO_MAX_MS) return fail(422, "Song files can be up to 10 minutes long.");
 
@@ -572,7 +571,59 @@ async function songFile(request: Request, bucket: R2BucketLike, secret: string, 
     const status = added.status >= 500 ? 502 : 409;
     return fail(status, dbMessage(added.data, "ONUS could not add the file just now. Try again in a minute."));
   }
-  return json(201, { track: added.data, duration_ms: ms, car_copy: Boolean(carKey) });
+  const checker = toolInfo(tool).provenance;
+  if (checker) {
+    const origin = new URL(request.url).origin;
+    ctx.waitUntil(
+      runProvenance(
+        { source: checker, uid: who.id, song, fileUrl: `${origin}/${key.replace(/^radio\//, "radio/audio/")}`, bytes, type: info.type, ms },
+        secret,
+        { eleven: env.ELEVENLABS_PROVENANCE_KEY },
+        async (args) => {
+          try {
+            return (await rpc(cfg, who, "song_provenance_set", args)).ok;
+          } catch {
+            return false;
+          }
+        },
+      ),
+    );
+  }
+  return json(201, {
+    track: added.data,
+    duration_ms: ms,
+    car_copy: Boolean(carKey),
+    tool,
+    rights_note: toolInfo(tool).rightsNote,
+    checking: Boolean(checker && (checker !== "eleven_watermark" || env.ELEVENLABS_PROVENANCE_KEY)),
+  });
+}
+
+/** What to tell someone whose file was not a song file, in their tool's words. */
+export function downloadHint(tool: ToolId): string {
+  if (tool === "suno") return "Download the audio from your song on Suno and choose that file.";
+  if (tool === "other") return "Choose the song's mp3 or m4a file.";
+  return `Choose the mp3 or m4a you downloaded from ${toolInfo(tool).label}.`;
+}
+
+/**
+ * The song must be one of theirs (checked with their own token, so the songs table's rules apply).
+ * Returns its tool. Before the multi-tool migration there is no made_with column: every song is Suno.
+ */
+async function ownSongTool(cfg: RadioConfig, who: Who, song: string): Promise<ToolId | Response> {
+  const look = (cols: string) =>
+    fetch(`${cfg.supabaseUrl}/rest/v1/songs?id=eq.${song}&select=${cols}`, { headers: asUser(cfg, who), signal: AbortSignal.timeout(5000) });
+  try {
+    let res = await look("id,owner_id,made_with");
+    if (res.status === 400) res = await look("id,owner_id");
+    if (!res.ok) return fail(502, "ONUS could not check that song just now. Try again in a minute.");
+    const rows = (await res.json()) as Array<{ owner_id?: string; made_with?: string | null }>;
+    if (!Array.isArray(rows) || rows.length === 0) return fail(404, "That song was not found on ONUS.");
+    if (rows[0]?.owner_id !== who.id) return fail(403, "You can only add files to your own ONUS songs.");
+    return toolInfo(rows[0]?.made_with ?? "suno").id;
+  } catch {
+    return fail(502, "ONUS could not check that song just now. Try again in a minute.");
+  }
 }
 
 export interface SongFileTicket {
