@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { CalendarDays, Ticket, Users, ArrowUpRight } from "lucide-react";
+import { CalendarDays, Users, ArrowUpRight } from "lucide-react";
 import type { CollabPost, ProfileMini, SongRequest } from "../lib/types";
-import { displayName, formatDate, formatTokens, timeAgo } from "../lib/format";
+import { displayName, formatDate, timeAgo } from "../lib/format";
 import { STATUS_LABEL } from "../lib/constants";
 import { Avatar } from "./Avatar";
 import { StatusBadgeTone } from "./StatusStepper";
-import { Badge, Tag, cx } from "./ui";
+import { Badge, Tag } from "./ui";
 
 export function PersonLine({ profile, suffix, size = "xs" }: { profile: ProfileMini | null | undefined; suffix?: string; size?: "xs" | "sm" }) {
   return (
@@ -50,9 +50,9 @@ export function RequestCard({ request, showStatus = false, chipIn = false }: { r
       {chipIn && (
         <p className="mt-2">
           <Badge tone="accent">
-            <Users className="h-3 w-3" aria-hidden /> Chip-In
+            <Users className="h-3 w-3" aria-hidden /> Backing open
           </Badge>
-          <span className="sr-only"> A group song: people can pledge song tokens and a memory.</span>
+          <span className="sr-only"> People can back this request by promising to stream or share it.</span>
         </p>
       )}
       {request.occasion && <p className="mt-1 truncate text-sm text-fg-muted">For: {request.occasion}</p>}
@@ -61,14 +61,15 @@ export function RequestCard({ request, showStatus = false, chipIn = false }: { r
       </div>
       <div className="mt-auto pt-5">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm">
-          <span className={cx("inline-flex items-center gap-1.5", request.budget_tokens === null ? "text-fg-muted" : "font-medium text-fg")}>
-            <Ticket className="h-3.5 w-3.5 text-fg-subtle" aria-hidden />
-            {formatTokens(request.budget_tokens, "Open token budget")}
-          </span>
-          {request.deadline && (
+          {request.deadline ? (
             <span className="inline-flex items-center gap-1.5 text-fg-muted">
               <CalendarDays className="h-3.5 w-3.5 text-fg-subtle" aria-hidden />
               Due {formatDate(request.deadline)}
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-1.5 text-fg-muted">
+              <CalendarDays className="h-3.5 w-3.5 text-fg-subtle" aria-hidden />
+              No rush
             </span>
           )}
         </div>

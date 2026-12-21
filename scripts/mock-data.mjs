@@ -52,15 +52,15 @@ const card = (p) => (p ? { ...mini(p), bio: p.bio, genres: p.genres, open_to_req
 
 /* ---------------- requests, collabs, messages (v2) ---------------- */
 const requests = [
-  { id: uuid(101), requester_id: ME.id, title: "Demo request: a birthday song for my sister", brief: "Demo brief. She loves 90s R&B and road trips.\nPlease mention her dog.", occasion: "Birthday", genres: ["R&B", "Pop"], mood: "Warm, playful", budget_tokens: 40, deadline: day(9), status: "open", creator_id: null },
+  { id: uuid(101), requester_id: ME.id, title: "Demo request: a birthday song for my sister", brief: "Demo brief. She loves 90s R&B and road trips.\nPlease mention her dog.", occasion: "Birthday", genres: ["R&B", "Pop"], mood: "Warm, playful", budget_tokens: null, deadline: day(9), status: "open", creator_id: null },
   { id: uuid(102), requester_id: P3.id, title: "Demo request: first dance song", brief: "Demo brief for a slow first dance.", occasion: "Wedding", genres: ["Soul", "Indie"], mood: "Tender", budget_tokens: null, deadline: null, status: "open", creator_id: null },
-  { id: uuid(103), requester_id: P3.id, title: "Demo request: team launch anthem with a very long title to test wrapping", brief: "Demo brief.", occasion: "Product launch", genres: ["Electronic", "House", "Pop", "Cinematic", "Rock"], mood: "Big", budget_tokens: 125, deadline: day(3), status: "open", creator_id: null },
-  { id: uuid(104), requester_id: ME.id, title: "Demo request: delivered example", brief: "Demo brief for a delivered request.", occasion: null, genres: ["Lo-fi"], mood: null, budget_tokens: 25, deadline: null, status: "delivered", creator_id: P2.id },
+  { id: uuid(103), requester_id: P3.id, title: "Demo request: team launch anthem with a very long title to test wrapping", brief: "Demo brief.", occasion: "Product launch", genres: ["Electronic", "House", "Pop", "Cinematic", "Rock"], mood: "Big", budget_tokens: null, deadline: day(3), status: "open", creator_id: null },
+  { id: uuid(104), requester_id: ME.id, title: "Demo request: delivered example", brief: "Demo brief for a delivered request.", occasion: null, genres: ["Lo-fi"], mood: null, budget_tokens: null, deadline: null, status: "delivered", creator_id: P2.id },
 ].map((r, i) => ({ ...r, created_at: iso(30 + i * 180), updated_at: iso(10) }));
 
 const pitches = [
-  { id: uuid(201), request_id: uuid(101), creator_id: P2.id, message: "Demo pitch. I would build it around a road trip chorus.", price_tokens: 35, sample_url: "https://suno.com/song/" + uuid(901), status: "pending", created_at: iso(20) },
-  { id: uuid(202), request_id: uuid(101), creator_id: P3.id, message: "Demo pitch with no price or sample.", price_tokens: null, sample_url: null, status: "pending", created_at: iso(15) },
+  { id: uuid(201), request_id: uuid(101), creator_id: P2.id, message: "Demo claim. I would build it around a road trip chorus.", price_tokens: null, sample_url: "https://suno.com/song/" + uuid(901), status: "pending", created_at: iso(20) },
+  { id: uuid(202), request_id: uuid(101), creator_id: P3.id, message: "Demo claim with no sample.", price_tokens: null, sample_url: null, status: "pending", created_at: iso(15) },
 ];
 const deliveries = [
   { id: uuid(301), request_id: uuid(104), creator_id: P2.id, suno_url: "https://suno.com/song/" + uuid(902), suno_song_id: uuid(902), note: "Demo delivery note.", created_at: iso(12) },
@@ -72,7 +72,7 @@ const collabs = [
 ].map((c, i) => ({ ...c, created_at: iso(45 + i * 200) }));
 const collabReplies = [{ id: uuid(501), post_id: uuid(401), author_id: ME.id, message: "Demo reply. I can try a hook.", suno_url: "https://suno.com/s/demoReply", created_at: iso(5) }];
 const messages = [
-  { id: uuid(601), sender_id: P2.id, recipient_id: ME.id, body: "Demo message: thanks for picking my pitch!", created_at: iso(90), read_at: iso(80) },
+  { id: uuid(601), sender_id: P2.id, recipient_id: ME.id, body: "Demo message: thanks for picking my claim!", created_at: iso(90), read_at: iso(80) },
   { id: uuid(602), sender_id: ME.id, recipient_id: P2.id, body: "Demo reply: can you make the chorus a bit longer?", created_at: iso(60), read_at: null },
   { id: uuid(603), sender_id: P3.id, recipient_id: ME.id, body: "Demo unread message.", created_at: iso(4), read_at: null },
 ];
@@ -83,8 +83,8 @@ const songs = [
   { id: uuid(702), owner_id: P2.id, n: 912, title: "Demo song: Night Bus Home", description: null, genres: ["House", "Electronic"], mins: 60 * 30 },
   { id: uuid(703), owner_id: P2.id, n: 913, title: "Demo song: Paper Boats", description: "Demo description for a gentle folk tune.", genres: ["Folk"], mins: 60 * 5 },
   { id: uuid(704), owner_id: P3.id, n: 914, title: "Demo song with a deliberately long title to test how rows truncate on phones", description: null, genres: ["Pop", "R&B"], mins: 25 },
-  // The delivered song from the Chip-In request (same Suno id as delivery 301), for the Made with credits.
-  { id: uuid(705), owner_id: P2.id, n: 902, title: "Demo song: Chip-In birthday song", description: null, genres: ["Lo-fi"], mins: 60 * 24 * 12 },
+  // The delivered song from the backed request (same Suno id as delivery 301), for the Made with credits.
+  { id: uuid(705), owner_id: P2.id, n: 902, title: "Demo song: backed birthday song", description: null, genres: ["Lo-fi"], mins: 60 * 24 * 12 },
 ].map((s) => ({ id: s.id, owner_id: s.owner_id, suno_url: `https://suno.com/song/${uuid(s.n)}`, suno_song_id: uuid(s.n), title: s.title, description: s.description, genres: s.genres, created_at: iso(s.mins) }));
 const songWithOwner = (s) => (s ? { ...s, owner: mini(byId(s.owner_id)) } : null);
 
@@ -167,7 +167,7 @@ const profileStats = profiles.map((p) => ({
 
 // Family Tree, Prompt Recipes and Prompt Relay fixtures (scripts/mock-ideas-b.mjs).
 const IDEAS_B = ideasB({ uuid, iso, mini, byId, songs, ME, P2, P3 });
-// Sealed Song and Chip-In fixtures (scripts/mock-ideas-gifts.mjs). Song tokens only, no money.
+// Sealed Song and request backing fixtures (scripts/mock-ideas-gifts.mjs). No tokens, no money.
 const GIFTS = ideasGifts({ uuid, iso, mini, byId, ME, P2, P3 });
 // Song conversations fixtures (scripts/mock-convo.mjs, scripts/mock-trending.mjs).
 const CONVO = mock_convo({ uuid, iso, mini, byId, songs, ME, P2, P3, P4, comments, songLikes });
@@ -565,7 +565,7 @@ export const MOCK_ROUTES = [
   ["settings", "/settings", "Followed genres"],
   ["requests", "/requests", "Demo request: first dance song"],
   ["requests-new", "/requests/new", "Request a song"],
-  ["request-detail-requester-open", `/requests/${uuid(101)}`, "Demo pitch. I would build it"],
+  ["request-detail-requester-open", `/requests/${uuid(101)}`, "Demo claim. I would build it"],
   ["request-detail-requester-delivered", `/requests/${uuid(104)}`, "Demo delivery note."],
   ["request-detail-creator-pitch", `/requests/${uuid(102)}`, "Demo request: first dance song"],
   ["collabs", "/collabs", "Demo collab: need a soulful hook"],
@@ -626,7 +626,7 @@ export const MOCK_ROUTES = [
   /* end Late Night Radio routes */
   /* profile extras routes */
   ["profile-featured-own", `/u/${ME.handle}`, "Edit featured"],
-  ["profile-featured-other", `/u/${P2.handle}`, "Demo song: Chip-In birthday song"],
+  ["profile-featured-other", `/u/${P2.handle}`, "Demo song: backed birthday song"],
   ["profile-collaborators", `/u/${ME.handle}?tab=collaborators`, "1 song request"],
   ["profile-collaborators-other", `/u/${P2.handle}?tab=collaborators`, "1 prompt relay"],
   ["profile-collaborators-empty", `/u/demo_newcomer?tab=collaborators`, "No collaborators yet"],

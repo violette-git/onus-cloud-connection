@@ -6,7 +6,7 @@ import { useAuth } from "../auth/AuthProvider";
 import { supabase } from "../lib/supabase";
 import { POST_SELECT, REQUEST_LIST_SELECT } from "../lib/selects";
 import type { Post, SongRequest } from "../lib/types";
-import { displayName, formatTokens } from "../lib/format";
+import { displayName, formatDate } from "../lib/format";
 import { useLikedSet, usePostStats } from "../hooks/useSocial";
 import { useTrendingSongs, useWhoToFollow } from "../hooks/useDiscovery";
 import { PersonRow } from "../components/People";
@@ -156,7 +156,7 @@ function OpenRequestsRail() {
             <Link key={r.id} to={`/requests/${r.id}`} className="rounded-lg px-2 py-2 transition-colors hover:bg-ink-800">
               <span className="block truncate text-sm font-medium text-fg">{r.title}</span>
               <span className="block truncate text-xs text-fg-subtle">
-                {formatTokens(r.budget_tokens, "Open token budget")} · {displayName(r.requester)}
+                {r.deadline ? `Due ${formatDate(r.deadline)}` : "No rush"} · {displayName(r.requester)}
               </span>
             </Link>
           ))}

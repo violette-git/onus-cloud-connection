@@ -45,15 +45,15 @@ const COMMUNITY = [
 const STEPS = [
   {
     title: "Describe the song",
-    body: "Tell creators who it is for, the story, the genres and the mood. Add a token budget and a date if you have them.",
+    body: "Tell artists who it is for, the story, the genres and the mood. Add a date if you have one.",
   },
   {
-    title: "Pick a creator",
-    body: "Suno creators send you a short pitch with how many song tokens they ask for and a sample of their work. You choose the one that fits.",
+    title: "Pick an artist",
+    body: "Suno artists claim your request with a short note and a sample of their work. You choose the one that fits.",
   },
   {
     title: "Get your song",
-    body: "Your creator delivers a Suno link you can play right on the request. Approve it when it feels right.",
+    body: "Your artist delivers a Suno link you can play right on the request. Approve it when it feels right.",
   },
 ];
 
@@ -153,7 +153,7 @@ export default function Landing() {
             { label: "Prompt recipes", to: "/recipes" },
             { label: "Prompt relays", to: "/relays" },
             { label: "Sealed songs", to: "/seals" },
-            { label: "Chip-In group songs", to: "/requests" },
+            { label: "Request board", to: "/requests" },
             { label: "The forum", to: "/forum" },
           ]}
         />
@@ -229,7 +229,7 @@ export default function Landing() {
               variant="flyer"
               headingLevel={3}
               title="No open requests yet"
-              body="Be the first. Describe the song you want and creators will pitch to make it."
+              body="Be the first. Describe the song you want and artists can claim it."
               tabs={[{ label: "Request a song", to: user ? "/requests/new" : "/auth?mode=signup&next=%2Frequests%2Fnew" }]}
             />
           )}
@@ -294,7 +294,7 @@ export default function Landing() {
             <p className="label mb-4">Creators</p>
             <h2 className="display mx-auto max-w-3xl text-display-l">Make songs people actually asked for.</h2>
             <p className="mx-auto mt-5 max-w-xl text-fg-soft">
-              Creators: set up a profile, link your Suno page and switch on requests. Pitch on the songs you want to make.
+              Creators: set up a profile, link your Suno page and switch on requests. Claim the requests you want to make.
             </p>
             <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
               <ButtonLink to={user ? "/settings" : "/auth?mode=signup"} size="lg">
