@@ -9,6 +9,7 @@ const TITLES: Array<[RegExp, string]> = [
   [/^\/admin\/moderation$/, "Moderation · Admin · ONUS"],
   [/^\/admin\/provenance$/, "Provenance · Admin · ONUS"],
   [/^\/admin\/songs$/, "Songs · Admin · ONUS"],
+  [/^\/admin\/songs\/[^/]+$/, "Song · Admin · ONUS"],
   [/^\/admin\/users$/, "Users · Admin · ONUS"],
   [/^\/admin\/users\/[^/]+$/, "User · Admin · ONUS"],
   [/^\/admin\/errors$/, "Errors · Admin · ONUS"],

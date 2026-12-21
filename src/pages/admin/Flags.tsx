@@ -4,7 +4,7 @@ import { Toggle } from "../../components/Field";
 import { friendlyError } from "../../lib/errors";
 import { adminKeys, fetchFlags, useFlagSet, type FeatureFlag } from "../../lib/features/admin";
 import { StreamSwitch } from "./StreamSwitch";
-import { AdminHeader, CapGate, EmptyLine, Loadable, Panel, Pill, ago } from "./kit";
+import { AdminHeader, CapGate, EmptyLine, Loadable, MoreLink, Panel, Pill, ago, useCan } from "./kit";
 
 export default function AdminFlags() {
   return (
@@ -43,11 +43,21 @@ function FlagsBody() {
   );
 }
 
+/** Pages where a flag's effect shows, so the switch is never a dead end. */
+const FLAG_SEE: Record<string, { to: string; label: string }> = {
+  hosts: { to: "/admin/radio", label: "Hosts on the Radio page" },
+  discord_link: { to: "/chat", label: "Chat rooms" },
+  signups: { to: "/admin/users?since=7d", label: "Newest members" },
+  song_files: { to: "/admin/songs?filter=has_file", label: "Songs with a file" },
+};
+
 function FlagRow({ flag }: { flag: FeatureFlag }) {
   const set = useFlagSet();
+  const canAudit = useCan("audit");
+  const see = FLAG_SEE[flag.key];
   const [error, setError] = useState<string | null>(null);
   return (
-    <li className="border-b border-ink-700 px-4 py-4 last:border-b-0 sm:px-5">
+    <li id={`flag-${flag.key}`} className="scroll-mt-6 border-b border-ink-700 px-4 py-4 last:border-b-0 sm:px-5">
       <Toggle
         checked={flag.enabled}
         disabled={set.isPending}
@@ -62,6 +72,8 @@ function FlagRow({ flag }: { flag: FeatureFlag }) {
         <span className="font-mono">{flag.key}</span>
         {flag.enabled ? <Pill tone="success">On</Pill> : <Pill tone="warn">Off</Pill>}
         <span>Last changed {flag.updated_at ? ago(flag.updated_at) : "never"}</span>
+        {canAudit && <MoreLink to={`/admin/audit?target=${encodeURIComponent(flag.key)}`}>History</MoreLink>}
+        {see && <MoreLink to={see.to}>{see.label}</MoreLink>}
       </p>
       {error && (
         <p role="alert" className="mt-2 text-sm text-warn">

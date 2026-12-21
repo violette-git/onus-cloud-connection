@@ -4,8 +4,8 @@
  * sidebar becomes a top strip that scrolls sideways. Pages render in the Outlet with the admin's
  * whoami as outlet context (see kit.tsx useWhoami).
  */
-import { Suspense, type ComponentType } from "react";
-import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
+import { Suspense, useEffect, type ComponentType } from "react";
+import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
   Activity,
@@ -89,7 +89,33 @@ export default function AdminLayout() {
   return <Shell me={who.data} />;
 }
 
+/**
+ * Links in the console point at panels on a page ("#an-top-songs", "#an-day"). Data loads after the
+ * route changes, so look for the panel a few times before giving up.
+ */
+function useHashScroll() {
+  const { pathname, search, hash } = useLocation();
+  useEffect(() => {
+    if (!hash || hash.length < 2) return;
+    const id = decodeURIComponent(hash.slice(1));
+    let tries = 0;
+    let timer = 0;
+    const look = () => {
+      const el = document.getElementById(id);
+      if (el) {
+        const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+        el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+        return;
+      }
+      if (++tries < 20) timer = window.setTimeout(look, 100);
+    };
+    timer = window.setTimeout(look, 30);
+    return () => window.clearTimeout(timer);
+  }, [pathname, search, hash]);
+}
+
 function Shell({ me }: { me: AdminWhoami }) {
+  useHashScroll();
   const { signOut } = useAuth();
   const navigate = useNavigate();
   const can = (c: AdminCap) => me.caps.includes(c);

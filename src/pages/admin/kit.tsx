@@ -3,12 +3,14 @@
  * pill tabs and the one-line empty state. Structure follows the Spott ops console; the look is ONUS
  * "Pirate Signal" (ink, cream, acid).
  */
-import type { ReactNode } from "react";
-import { useOutletContext, useSearchParams } from "react-router-dom";
+import type { MouseEvent, ReactNode } from "react";
+import { Link, useLocation, useNavigate, useOutletContext, useSearchParams } from "react-router-dom";
+import { ArrowUpRight, ExternalLink, X } from "lucide-react";
 import { cx } from "../../components/ui";
 import { ErrorState } from "../../components/States";
 import type { AdminCap, AdminWhoami } from "../../lib/features/admin";
-import { ROLE_LABEL } from "../../lib/features/admin";
+import { ROLE_LABEL, type FunnelStepKey, type WindowFilter } from "../../lib/features/admin";
+import { shortDay } from "./charts";
 
 export const fmt = (n: number | null | undefined) => (n == null ? "0" : n.toLocaleString("en-US"));
 export const fmt1 = (n: number | null | undefined) => (n == null ? "0" : n.toLocaleString("en-US", { maximumFractionDigits: 1 }));
@@ -58,17 +60,147 @@ export function KpiGrid({ children, className }: { children: ReactNode; classNam
   return <div className={cx("grid grid-cols-2 gap-px overflow-hidden rounded-card border border-ink-600 bg-ink-600 sm:grid-cols-3 xl:grid-cols-4", className)}>{children}</div>;
 }
 
-export function Kpi({ label, value, note, tone = "accent", live }: { label: string; value: ReactNode; note?: ReactNode; tone?: "accent" | "flare" | "warn" | "danger" | "fg"; live?: boolean }) {
+/**
+ * A KPI tile. With `to` the whole tile opens the page that explains the number (a stretched link on the
+ * label, so the tile has one tab stop and a real link). `noteTo` makes the small note its own link
+ * (for example "+46 this week" to the newest members), sitting above the stretched link.
+ */
+export function Kpi({
+  label,
+  value,
+  note,
+  tone = "accent",
+  live,
+  to,
+  noteTo,
+  title,
+}: {
+  label: string;
+  value: ReactNode;
+  note?: ReactNode;
+  tone?: "accent" | "flare" | "warn" | "danger" | "fg";
+  live?: boolean;
+  to?: string;
+  noteTo?: string;
+  title?: string;
+}) {
   const color = { accent: "text-accent-text", flare: "text-flare-text", warn: "text-warn", danger: "text-danger", fg: "text-fg" }[tone];
   return (
-    <div className="min-w-0 bg-ink-850 px-4 py-4 sm:px-5 sm:py-5">
-      <p className="label flex items-center gap-2 truncate">
+    <div className={cx("relative min-w-0 bg-ink-850 px-4 py-4 sm:px-5 sm:py-5", to && "group transition-colors hover:bg-ink-800 focus-within:bg-ink-800")}>
+      <p className="label flex items-center gap-2">
         {live && <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-flare moving:animate-pulse" aria-hidden />}
-        {label}
+        {to ? (
+          <AnyLink
+            to={to}
+            title={title ?? `Open: ${label}`}
+            className="min-w-0 truncate after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-accent-ring"
+          >
+            {label}
+          </AnyLink>
+        ) : (
+          <span className="min-w-0 truncate">{label}</span>
+        )}
+        {to && <ArrowUpRight className="ml-auto h-3.5 w-3.5 shrink-0 text-fg-subtle transition-colors group-hover:text-accent-text" aria-hidden />}
       </p>
       <p className={cx("mt-2 font-display text-[2.5rem] font-extrabold leading-none tabular-nums stretch-75 sm:text-5xl", color)}>{value}</p>
-      {note && <p className="mt-2 truncate text-xs text-fg-muted">{note}</p>}
+      {note &&
+        (noteTo ? (
+          <AnyLink to={noteTo} className="relative z-10 mt-2 block truncate text-xs text-fg-muted underline decoration-line underline-offset-4 hover:text-fg">
+            {note}
+          </AnyLink>
+        ) : (
+          <p className="mt-2 truncate text-xs text-fg-muted">{note}</p>
+        ))}
     </div>
+  );
+}
+
+/* ---------------- links ---------------- */
+
+const isExternal = (to: string) => /^https?:\/\//.test(to);
+
+/**
+ * One link for every kind of target: "#panel" scrolls on this page, "https://" opens a new tab with
+ * rel noopener noreferrer, anything else is an app route.
+ */
+export function AnyLink({ to, children, className, title, state, ariaLabel }: { to: string; children: ReactNode; className?: string; title?: string; state?: unknown; ariaLabel?: string }) {
+  if (to.startsWith("#"))
+    return (
+      <a href={to} className={className} title={title} aria-label={ariaLabel}>
+        {children}
+      </a>
+    );
+  if (isExternal(to))
+    return (
+      <a href={to} target="_blank" rel="noopener noreferrer" className={className} title={title} aria-label={ariaLabel}>
+        {children}
+      </a>
+    );
+  return (
+    <Link to={to} state={state} className={className} title={title} aria-label={ariaLabel}>
+      {children}
+    </Link>
+  );
+}
+
+/** "@handle" linking to the member's admin page (by id when known, else by handle). */
+export function UserLink({ id, handle, className, children }: { id?: string | null; handle?: string | null; className?: string; children?: ReactNode }) {
+  const to = userHref(id, handle);
+  const text = children ?? (handle ? `@${handle}` : "Unknown member");
+  if (!to) return <span className={className}>{text}</span>;
+  return (
+    <Link to={to} className={cx("hover:text-fg hover:underline hover:decoration-line hover:underline-offset-4", className)}>
+      {text}
+    </Link>
+  );
+}
+export function userHref(id?: string | null, handle?: string | null): string | null {
+  if (id) return `/admin/users/${id}`;
+  if (handle) return `/admin/users/@${encodeURIComponent(handle.replace(/^@/, ""))}`;
+  return null;
+}
+
+/** A song title linking to its admin page. `row` is passed along so the page can show it at once. */
+export function SongLink({ id, title, className, row }: { id: string; title: string; className?: string; row?: unknown }) {
+  return (
+    <Link to={`/admin/songs/${id}`} state={row ? { song: row } : undefined} className={cx("font-medium text-fg hover:text-accent-text", className)}>
+      {title}
+    </Link>
+  );
+}
+
+/** A small "Open" link with an arrow, for panel headers and card footers. */
+export function MoreLink({ to, children, className }: { to: string; children: ReactNode; className?: string }) {
+  const ext = isExternal(to);
+  const Icon = ext ? ExternalLink : ArrowUpRight;
+  return (
+    <AnyLink to={to} className={cx("inline-flex items-center gap-1 whitespace-nowrap font-mono text-[0.6875rem] font-semibold uppercase tracking-[0.06em] text-fg-muted hover:text-accent-text", className)}>
+      {children}
+      <Icon className="h-3 w-3" aria-hidden />
+    </AnyLink>
+  );
+}
+
+/**
+ * A table row that opens `to` when clicked anywhere that is not a button, link or field. Keyboard users
+ * get the real link in the row's first cell, so put one there. Ctrl or Cmd click opens a new tab.
+ */
+export function LinkRow({ to, state, children, className, selected }: { to: string; state?: unknown; children: ReactNode; className?: string; selected?: boolean }) {
+  const navigate = useNavigate();
+  const onClick = (e: MouseEvent<HTMLTableRowElement>) => {
+    const t = e.target as HTMLElement;
+    if (e.defaultPrevented || t.closest("a,button,input,select,textarea,label,summary,[role=button]")) return;
+    if (typeof window !== "undefined" && window.getSelection()?.toString()) return;
+    if (e.metaKey || e.ctrlKey) {
+      window.open(to, "_blank", "noopener");
+      return;
+    }
+    navigate(to, { state });
+  };
+  return (
+    <tr onClick={onClick} aria-selected={selected || undefined} className={cx("cursor-pointer transition-colors hover:bg-ink-800/60", selected && "bg-accent/10", className)}>
+      {children}
+    </tr>
   );
 }
 
@@ -215,7 +347,7 @@ export function SkeletonRows({ rows = 3 }: { rows?: number }) {
 }
 
 /** A green, amber or red check with a label, a value and a short why. */
-export function HealthCheck({ state, label, value, why }: { state: "ok" | "warn" | "bad"; label: string; value: ReactNode; why?: ReactNode }) {
+export function HealthCheck({ state, label, value, why, to, toLabel }: { state: "ok" | "warn" | "bad"; label: string; value: ReactNode; why?: ReactNode; to?: string; toLabel?: string }) {
   const ring = { ok: "border-success text-success", warn: "border-warn text-warn", bad: "border-danger text-danger" }[state];
   const word = { ok: "Good", warn: "Look", bad: "Fix" }[state];
   return (
@@ -227,6 +359,11 @@ export function HealthCheck({ state, label, value, why }: { state: "ok" | "warn"
           <p className="font-mono text-sm tabular-nums text-fg-soft">{value}</p>
         </div>
         {why && <p className="mt-0.5 text-sm text-fg-muted">{why}</p>}
+        {to && (
+          <MoreLink to={to} className="mt-1.5">
+            {toLabel ?? "Open"}
+          </MoreLink>
+        )}
       </div>
     </div>
   );
@@ -280,6 +417,46 @@ export function Pager({ offset, pageSize, total, onChange }: { offset: number; p
           Next
         </RowButton>
       </div>
+    </div>
+  );
+}
+
+/* ---------------- drill-down filters from the address ---------------- */
+
+const STEP_WORDS: Record<FunnelStepKey, string> = {
+  signed_up: "Signed up",
+  added_song: "Added a song",
+  added_file: "Added a song file",
+  came_back: "Came back after a week",
+};
+
+/** Plain words for a date window: "Joined on Dec 3", "Added in the last 7 days". */
+export function windowLabel(w: WindowFilter, verb: "Joined" | "Added"): string {
+  if (w.kind === "day") return `${verb} on ${shortDay(w.day!)}`;
+  if (w.kind === "cohort") return `${verb} the week of ${shortDay(w.day!)}`;
+  if (w.kind === "since") return `${verb} in the last ${w.days} days`;
+  return `${STEP_WORDS[w.step!]} (joined in the last ${w.days} days)`;
+}
+
+/** The address params a drill-down filter uses, cleared together by its chip. */
+export const WINDOW_PARAMS = ["since", "day", "cohort", "step", "days", "page"];
+
+/** A chip saying which drill-down filter is on, with a link that clears it (keeping the rest). */
+export function ActiveFilter({ label, clear, note }: { label: ReactNode; clear: string[]; note?: ReactNode }) {
+  const [params] = useSearchParams();
+  const { pathname } = useLocation();
+  const next = new URLSearchParams(params);
+  for (const k of clear) next.delete(k);
+  const qs = next.toString();
+  return (
+    <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2">
+      <span className="inline-flex items-center gap-2 rounded-full border border-accent bg-accent/10 py-1 pl-3 pr-1 text-sm text-fg">
+        {label}
+        <Link to={qs ? `${pathname}?${qs}` : pathname} replace className="inline-flex h-6 w-6 items-center justify-center rounded-full text-fg-muted hover:bg-ink-800 hover:text-fg" aria-label="Clear this filter">
+          <X className="h-3.5 w-3.5" aria-hidden />
+        </Link>
+      </span>
+      {note && <span className="text-xs text-fg-subtle">{note}</span>}
     </div>
   );
 }

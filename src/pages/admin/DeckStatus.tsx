@@ -7,7 +7,7 @@ import { agoText, type StreamNow } from "../../lib/features/radioStream";
 import { DECK_POLL_MS, adminKeys, fetchDeckNow, heartbeatState } from "../../lib/features/admin";
 
 export { heartbeatState };
-import { Panel, Pill } from "./kit";
+import { AnyLink, MoreLink, Panel, Pill, UserLink, useCan } from "./kit";
 
 export function useDeckNow() {
   return useQuery({ queryKey: adminKeys.deckNow, queryFn: ({ signal }) => fetchDeckNow(signal), refetchInterval: DECK_POLL_MS, retry: 0 });
@@ -32,6 +32,11 @@ export function DeckCard({ className }: { className?: string }) {
   const onAir = !q.isError && now?.fresh === true;
   const age = heartbeatAge(now);
   const state = q.isError ? "bad" : heartbeatState(age);
+  const canSongs = useCan("songs");
+  const canRadio = useCan("radio");
+  const canHealth = useCan("health");
+  const canLis = useCan("listeners");
+  const songHref = now?.kind === "song" && now.song_id ? (canSongs ? `/admin/songs/${now.song_id}` : `/songs/${now.song_id}`) : null;
   return (
     <Panel
       title="Tape Deck"
@@ -54,8 +59,40 @@ export function DeckCard({ className }: { className?: string }) {
         <div className="space-y-4">
           <div>
             <p className="label">Now playing</p>
-            <p className="mt-1 text-lg font-semibold leading-snug text-fg">{nowPlayingText(now)}</p>
-            {now?.block?.name && <p className="mt-0.5 text-sm text-fg-muted">Show: {now.block.name}{now.channel ? ` on ${now.channel}` : ""}</p>}
+            <p className="mt-1 text-lg font-semibold leading-snug text-fg">
+              {songHref && now?.title ? (
+                <>
+                  <AnyLink to={songHref} className="hover:text-accent-text">
+                    {now.title}
+                  </AnyLink>
+                  {now.handle && (
+                    <>
+                      {" by "}
+                      <UserLink handle={now.handle} className="text-fg-soft" />
+                    </>
+                  )}
+                </>
+              ) : (
+                nowPlayingText(now)
+              )}
+            </p>
+            {now?.block?.name && (
+              <p className="mt-0.5 text-sm text-fg-muted">
+                Show: {now.block.name}
+                {now.channel ? (
+                  <>
+                    {" on "}
+                    {canLis ? (
+                      <AnyLink to={`/admin/listeners?ch=${encodeURIComponent(now.channel)}#ls-channel`} className="underline decoration-line underline-offset-4 hover:text-fg">
+                        {now.channel}
+                      </AnyLink>
+                    ) : (
+                      now.channel
+                    )}
+                  </>
+                ) : null}
+              </p>
+            )}
           </div>
           <dl className="grid grid-cols-2 gap-3 text-sm">
             <div>
@@ -67,6 +104,11 @@ export function DeckCard({ className }: { className?: string }) {
               <dd className="mt-1 text-fg-soft">{onAir ? "The live stream" : "The shared clock"}</dd>
             </div>
           </dl>
+          <p className="flex flex-wrap gap-x-4 gap-y-1">
+            {canRadio && <MoreLink to="/admin/radio">Stream switch</MoreLink>}
+            {canHealth && <MoreLink to="/admin/health#health-deck">Health checks</MoreLink>}
+            <MoreLink to={now?.channel ? `/radio?ch=${encodeURIComponent(now.channel)}` : "/radio"}>Hear it</MoreLink>
+          </p>
         </div>
       )}
     </Panel>

@@ -5,7 +5,7 @@ import { Button } from "../../components/ui";
 import { friendlyError } from "../../lib/errors";
 import { ROLE_LABEL, ROLE_WORDS, adminKeys, fetchTeam, useRoleSet, type AdminRole, type TeamRow } from "../../lib/features/admin";
 import { ActionDialog } from "./ActionDialog";
-import { AdminHeader, CapGate, EmptyLine, Loadable, Panel, Pill, Table, Td, Th, shortDate, useWhoami } from "./kit";
+import { AdminHeader, AnyLink, CapGate, EmptyLine, LinkRow, Loadable, MoreLink, Panel, Pill, Table, Td, Th, UserLink, shortDate, useCan, useWhoami } from "./kit";
 
 const ROLES: AdminRole[] = ["owner", "moderator", "curator"];
 
@@ -30,6 +30,7 @@ function TeamBody() {
   const roleId = useId();
 
   const owners = q.data?.filter((t) => t.role === "owner").length ?? 0;
+  const canAudit = useCan("audit");
 
   const add = (e: FormEvent) => {
     e.preventDefault();
@@ -53,7 +54,7 @@ function TeamBody() {
     <>
       <AdminHeader kicker="Admin" title="Team" line="Who can open the admin console and what each role may do. Changes take effect on their next page load." />
       <div className="grid gap-6 xl:grid-cols-[1.5fr_1fr]">
-        <Panel title="People with a role" meta={q.data ? `${q.data.length}` : null} id="team-list" bodyClass="p-0">
+        <Panel title="People with a role" meta={canAudit ? <MoreLink to="/admin/audit?action=role.set">Role changes</MoreLink> : q.data ? `${q.data.length}` : null} id="team-list" bodyClass="p-0">
           <Loadable q={q} rows={3}>
             {(rows) =>
               rows.length === 0 ? (
@@ -72,7 +73,7 @@ function TeamBody() {
                     {rows.map((t) => {
                       const lastOwner = t.role === "owner" && owners <= 1;
                       return (
-                        <tr key={t.user_id}>
+                        <LinkRow key={t.user_id} to={`/admin/users/${t.user_id}`}>
                           <Td>
                             <Link to={`/admin/users/${t.user_id}`} className="font-medium text-fg hover:text-accent-text">
                               {t.display_name || t.handle}
@@ -87,7 +88,17 @@ function TeamBody() {
                           </Td>
                           <Td className="whitespace-nowrap text-xs text-fg-muted">
                             {shortDate(t.added_at)}
-                            {t.added_by_handle ? ` by @${t.added_by_handle}` : ""}
+                            {t.added_by_handle ? (
+                              <>
+                                {" by "}
+                                <UserLink handle={t.added_by_handle} />
+                              </>
+                            ) : null}
+                            {canAudit && (
+                              <AnyLink to={`/admin/audit?target=${t.user_id}`} className="ml-1.5 font-mono text-[0.625rem] uppercase text-fg-subtle hover:text-accent-text">
+                                history
+                              </AnyLink>
+                            )}
                           </Td>
                           <Td right>
                             <span className="inline-flex items-center gap-2">
@@ -118,7 +129,7 @@ function TeamBody() {
                               </button>
                             </span>
                           </Td>
-                        </tr>
+                        </LinkRow>
                       );
                     })}
                   </tbody>

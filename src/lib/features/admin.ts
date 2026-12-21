@@ -12,6 +12,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "../supabase";
 import { fetchRadioSettings, fetchStreamNow, setRadioStream, type RadioSettings, type StreamNow } from "./radioStream";
+import { inWindow, memberMatches, type WindowFilter } from "./adminLogic";
 
 export const ADMIN_DEMO: boolean = import.meta.env.VITE_ADMIN_DEMO === "1";
 
@@ -67,6 +68,9 @@ export interface RecentItem {
   kind: "signup" | "song" | "file";
   label: string;
   handle: string | null;
+  /** Not in admin_overview yet: when present the item links straight to the song or member. */
+  song_id?: string | null;
+  user_id?: string | null;
 }
 export interface AdminOverview {
   kpis: OverviewKpis;
@@ -177,6 +181,40 @@ export interface AdminSongRow {
 export interface AdminSongs {
   total: number;
   rows: AdminSongRow[];
+}
+
+/** One song's admin page (admin_song_detail, migration 20261221210000_onus_admin_song_detail.sql). */
+export interface AdminSongFacts extends AdminSongRow {
+  model_version: string | null;
+  provenance_source: string | null;
+  provenance_checked_at: string | null;
+  suno_url: string | null;
+  source_url: string | null;
+  hidden_reason: string | null;
+  on_radio_now: boolean | null;
+  comments: number | null;
+}
+export interface AdminSongFile {
+  id: string;
+  status: string;
+  on_radio: boolean | null;
+  rights_confirmed_at: string | null;
+  stream_license_at: string | null;
+  has_car: boolean | null;
+  duration_ms: number | null;
+  report_count: number | null;
+  created_at: string | null;
+}
+export interface AdminSongDetail {
+  song: AdminSongFacts;
+  file: AdminSongFile | null;
+  blockers: string[];
+  reports: { open: number; total: number; reasons: string[] } | null;
+  plays_daily: Array<{ day: string; plays: number }>;
+  audit: AuditRow[];
+  /** "rpc" when admin_song_detail answered; "partial" when it is not in the database yet and the page
+   * was put together from the songs list and the provenance queue. */
+  source: "rpc" | "partial";
 }
 
 export interface AdminUserRow {
@@ -290,7 +328,27 @@ export const MOD_KIND_LABEL: Record<ModKind, string> = {
   other: "Other",
 };
 
-export { actionWords, detailText, funnelKept, funnelPct, heartbeatState, isBanned, modItemLink } from "./adminLogic";
+export {
+  FUNNEL_STEP_KEYS,
+  actionWords,
+  auditTargetLink,
+  dayStart,
+  detailText,
+  funnelKept,
+  funnelPct,
+  heartbeatState,
+  inWindow,
+  isBanned,
+  memberMatches,
+  modItemLink,
+  parseWindow,
+  rangeForDay,
+  realPath,
+  sourceHost,
+  utcDay,
+  type FunnelStepKey,
+  type WindowFilter,
+} from "./adminLogic";
 
 /* ---------------- calls ---------------- */
 
@@ -356,7 +414,7 @@ export async function fetchListeners(): Promise<AdminListeners> {
   return { channels: arr(d?.channels), total_now: num(d?.total_now), hourly: arr(d?.hourly) };
 }
 
-export async function fetchModQueue(status: ModStatus): Promise<ModItem[]> {
+export async function fetchModQueue(status: ModStatus | "all"): Promise<ModItem[]> {
   return arr<ModItem>(await rpc("admin_mod_queue", { p_status: status }));
 }
 
@@ -382,6 +440,134 @@ export async function fetchSongs(p: { query: string; filter: SongFilter; offset:
     p_offset: p.offset,
   });
   return { total: num(d?.total), rows: arr(d?.rows) };
+}
+
+/** Did the call fail only because the database does not have this function yet? */
+export function isMissingRpc(err: unknown): boolean {
+  const e = err as { code?: string; message?: string } | null;
+  if (!e) return false;
+  return e.code === "PGRST202" || e.code === "42883" || /could not find the function|does not exist|has no answer for/i.test(e.message ?? "");
+}
+
+const SONG_FACT_DEFAULTS = {
+  model_version: null,
+  provenance_source: null,
+  provenance_checked_at: null,
+  suno_url: null,
+  source_url: null,
+  hidden_reason: null,
+  on_radio_now: null,
+  comments: null,
+} satisfies Partial<AdminSongFacts>;
+
+/**
+ * One song for its admin page. Uses admin_song_detail; when that function is not in the database yet,
+ * builds what it can from a songs list row (passed from the page that linked here, or found by title)
+ * and the provenance queue, and says so (source "partial").
+ */
+export async function fetchSongDetail(id: string, hint?: AdminSongRow | null): Promise<AdminSongDetail | null> {
+  try {
+    const d = await rpc<Partial<AdminSongDetail> | null>("admin_song_detail", { p_song: id });
+    if (!d || !d.song) return null;
+    return {
+      song: { ...SONG_FACT_DEFAULTS, ...(d.song as AdminSongFacts) },
+      file: (d.file as AdminSongFile | null) ?? null,
+      blockers: arr<string>(d.blockers),
+      reports: d.reports ? { open: num(d.reports.open), total: num(d.reports.total), reasons: arr<string>(d.reports.reasons) } : null,
+      plays_daily: arr(d.plays_daily),
+      audit: arr(d.audit),
+      source: "rpc",
+    };
+  } catch (err) {
+    if (!isMissingRpc(err)) throw err;
+  }
+  const prov = await fetchProvenanceQueue().catch(() => [] as ProvenanceItem[]);
+  const p = prov.find((x) => x.song_id === id) ?? null;
+  let row = hint && hint.id === id ? hint : null;
+  const title = row?.title ?? p?.title ?? null;
+  if (title) {
+    const found = await fetchSongs({ query: title, filter: "all", offset: 0 }).catch(() => null);
+    row = found?.rows.find((r) => r.id === id) ?? row;
+  }
+  if (!row && !p) return null;
+  const base: AdminSongRow = row ?? {
+    id,
+    title: p!.title,
+    handle: p!.handle,
+    owner_id: "",
+    created_at: p!.created_at,
+    made_with: p!.made_with,
+    made_plan: p!.made_plan,
+    ai_level: p!.ai_level,
+    radio_ok: p!.radio_ok,
+    provenance_status: p!.provenance_status,
+    has_file: Boolean(p!.file_id),
+    file_status: p!.file_status,
+    plays_30d: 0,
+    likes: 0,
+    hidden_at: null,
+  };
+  return {
+    song: { ...base, ...SONG_FACT_DEFAULTS, model_version: p?.model_version ?? null, provenance_source: p?.provenance_source ?? null },
+    file: p?.file_id
+      ? { id: p.file_id, status: p.file_status ?? "active", on_radio: null, rights_confirmed_at: p.rights_confirmed_at, stream_license_at: p.stream_license_at, has_car: null, duration_ms: null, report_count: null, created_at: null }
+      : null,
+    blockers: p?.blockers ?? [],
+    reports: null,
+    plays_daily: [],
+    audit: [],
+    source: "partial",
+  };
+}
+
+/** Rows scanned for a date window, newest first, and whether the scan reached the window's start. */
+export interface WindowResult<T> {
+  rows: T[];
+  scanned: number;
+  complete: boolean;
+}
+const WINDOW_PAGE = 200;
+const WINDOW_MAX_PAGES = 10;
+
+/**
+ * Members who joined inside a window (and passed its funnel step). admin_users has no date filter, but it
+ * lists newest first, so this pages until it passes the window's start, then filters here in the browser.
+ */
+export async function fetchUsersWindow(p: { query: string; window: WindowFilter }): Promise<WindowResult<AdminUserRow>> {
+  const out: AdminUserRow[] = [];
+  let scanned = 0;
+  for (let i = 0; i < WINDOW_MAX_PAGES; i++) {
+    const d = await rpc<Partial<AdminUsers> | null>("admin_users", { p_query: p.query.trim() || null, p_limit: WINDOW_PAGE, p_offset: i * WINDOW_PAGE });
+    const rows = arr<AdminUserRow>(d?.rows);
+    scanned += rows.length;
+    out.push(...rows.filter((r) => memberMatches(r, p.window)));
+    const last = rows[rows.length - 1];
+    if (!last || rows.length < WINDOW_PAGE || new Date(last.created_at).getTime() < p.window.from || scanned >= num(d?.total)) return { rows: out, scanned, complete: true };
+  }
+  return { rows: out, scanned, complete: false };
+}
+
+/** Songs added inside a window, the same way (admin_songs lists newest first). */
+export async function fetchSongsWindow(p: { query: string; filter: SongFilter; window: WindowFilter }): Promise<WindowResult<AdminSongRow>> {
+  const out: AdminSongRow[] = [];
+  let scanned = 0;
+  for (let i = 0; i < WINDOW_MAX_PAGES; i++) {
+    const d = await rpc<Partial<AdminSongs> | null>("admin_songs", { p_query: p.query.trim() || null, p_filter: p.filter, p_limit: WINDOW_PAGE, p_offset: i * WINDOW_PAGE });
+    const rows = arr<AdminSongRow>(d?.rows);
+    scanned += rows.length;
+    out.push(...rows.filter((r) => inWindow(r.created_at, p.window)));
+    const last = rows[rows.length - 1];
+    if (!last || rows.length < WINDOW_PAGE || new Date(last.created_at).getTime() < p.window.from || scanned >= num(d?.total)) return { rows: out, scanned, complete: true };
+  }
+  return { rows: out, scanned, complete: false };
+}
+
+/** A member by handle (for links that only know a handle), or null. */
+export async function fetchUserIdByHandle(handle: string): Promise<string | null> {
+  const h = handle.trim().replace(/^@/, "").toLowerCase();
+  if (!h) return null;
+  const d = await rpc<Partial<AdminUsers> | null>("admin_users", { p_query: h, p_limit: 50, p_offset: 0 });
+  return arr<AdminUserRow>(d?.rows).find((r) => r.handle.toLowerCase() === h)?.id ?? null;
 }
 
 export async function fetchUsers(p: { query: string; offset: number }): Promise<AdminUsers> {
@@ -419,7 +605,7 @@ export async function userUnban(user: string): Promise<void> {
   await rpc("admin_user_unban", { p_user: user });
 }
 
-export async function fetchErrors(status: ErrorStatus): Promise<ErrorGroup[]> {
+export async function fetchErrors(status: ErrorStatus | "all"): Promise<ErrorGroup[]> {
   return arr<ErrorGroup>(await rpc("admin_errors", { p_status: status }));
 }
 export async function fetchErrorEvents(fingerprint: string): Promise<ErrorEvent[]> {
@@ -489,12 +675,16 @@ export const adminKeys = {
   overview: ["admin", "overview"] as const,
   analytics: (days: number) => ["admin", "analytics", days] as const,
   listeners: ["admin", "listeners"] as const,
-  mod: (status: ModStatus) => ["admin", "mod", status] as const,
+  mod: (status: ModStatus | "all") => ["admin", "mod", status] as const,
   provenance: ["admin", "provenance"] as const,
   songs: (query: string, filter: SongFilter, offset: number) => ["admin", "songs", query, filter, offset] as const,
   users: (query: string, offset: number) => ["admin", "users", query, offset] as const,
   user: (id: string) => ["admin", "user", id] as const,
-  errors: (status: ErrorStatus) => ["admin", "errors", status] as const,
+  userByHandle: (handle: string) => ["admin", "user-handle", handle] as const,
+  usersWindow: (query: string, w: WindowFilter | null) => ["admin", "users-window", query, w?.kind ?? "", w?.day ?? w?.days ?? "", w?.step ?? ""] as const,
+  song: (id: string) => ["admin", "song", id] as const,
+  songsWindow: (query: string, filter: SongFilter, w: WindowFilter | null) => ["admin", "songs-window", query, filter, w?.kind ?? "", w?.day ?? w?.days ?? ""] as const,
+  errors: (status: ErrorStatus | "all") => ["admin", "errors", status] as const,
   errorEvents: (fp: string) => ["admin", "error-events", fp] as const,
   health: ["admin", "health"] as const,
   team: ["admin", "team"] as const,

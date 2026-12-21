@@ -60,3 +60,135 @@ export function funnelKept(funnel: ReadonlyArray<{ n: number }>): Array<number |
 export function retentionAlpha(pct: number): number {
   return 0.08 + (Math.min(100, Math.max(0, pct)) / 100) * 0.82;
 }
+
+/* ---------------- drill-down links ---------------- */
+
+const DAY_MS = 86_400_000;
+
+/** A real site path to open, or null when it is a route pattern (has ":id") or not a path. */
+export function realPath(path: string | null | undefined): string | null {
+  if (!path || !path.startsWith("/") || path.startsWith("//")) return null;
+  if (/[:*\s]/.test(path)) return null;
+  return path;
+}
+
+/** A plain host name from a visit source ("discord.com"), or null for "direct", app ids and junk. */
+export function sourceHost(ref: string | null | undefined): string | null {
+  if (!ref) return null;
+  const h = ref.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+  return /^(?=.{3,253}$)[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(h) ? h : null;
+}
+
+/** "2026-12-03" for a time, by its UTC calendar day (how the database counts days). */
+export function utcDay(value: string | number | null | undefined): string | null {
+  if (value == null) return null;
+  const t = typeof value === "number" ? value : new Date(value).getTime();
+  return Number.isFinite(t) ? new Date(t).toISOString().slice(0, 10) : null;
+}
+
+/** Start of a "YYYY-MM-DD" UTC day in ms, or null. */
+export function dayStart(day: string | null | undefined): number | null {
+  const m = day ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(day) : null;
+  if (!m) return null;
+  const t = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  return Number.isFinite(t) ? t : null;
+}
+
+/** The smallest analytics range (7, 30, 90 days) that still holds a day. */
+export function rangeForDay(day: string, now: number = Date.now()): 7 | 30 | 90 {
+  const start = dayStart(day);
+  if (start == null) return 30;
+  const back = Math.floor((dayStart(utcDay(now))! - start) / DAY_MS);
+  return back < 7 ? 7 : back < 30 ? 30 : 90;
+}
+
+/** The sign-up funnel steps, in the order admin_analytics returns them. */
+export const FUNNEL_STEP_KEYS = ["signed_up", "added_song", "added_file", "came_back"] as const;
+export type FunnelStepKey = (typeof FUNNEL_STEP_KEYS)[number];
+
+/**
+ * A members or songs view narrowed by when they joined (or were added), read from the address:
+ * ?since=7d, ?day=YYYY-MM-DD, ?cohort=YYYY-MM-DD (the week from that day) or ?step=<funnel step>&days=30.
+ * `from` and `to` are ms; rows with created_at in [from, to) match.
+ */
+export interface WindowFilter {
+  kind: "since" | "day" | "cohort" | "step";
+  from: number;
+  to: number;
+  days?: number;
+  day?: string;
+  step?: FunnelStepKey;
+}
+
+export function parseWindow(get: (key: string) => string | null, now: number = Date.now()): WindowFilter | null {
+  const step = get("step") as FunnelStepKey | null;
+  if (step && (FUNNEL_STEP_KEYS as readonly string[]).includes(step)) {
+    const days = Math.min(365, Math.max(1, Number(get("days")) || 30));
+    return { kind: "step", step, days, from: now - days * DAY_MS, to: now + DAY_MS };
+  }
+  const day = get("day");
+  const dStart = dayStart(day);
+  if (day && dStart != null) return { kind: "day", day, from: dStart, to: dStart + DAY_MS };
+  const cohort = get("cohort");
+  const cStart = dayStart(cohort);
+  if (cohort && cStart != null) return { kind: "cohort", day: cohort, from: cStart, to: cStart + 7 * DAY_MS };
+  const since = /^(\d{1,3})d$/.exec(get("since") ?? "");
+  if (since) {
+    const days = Math.min(365, Math.max(1, Number(since[1])));
+    return { kind: "since", days, from: now - days * DAY_MS, to: now + DAY_MS };
+  }
+  return null;
+}
+
+/** Does a member row pass the window (and its funnel step)? */
+export function memberMatches(
+  row: { created_at: string; songs: number; files: number; last_active_at: string | null },
+  f: WindowFilter,
+): boolean {
+  const t = new Date(row.created_at).getTime();
+  if (!Number.isFinite(t) || t < f.from || t >= f.to) return false;
+  if (f.step === "added_song") return row.songs > 0;
+  if (f.step === "added_file") return row.files > 0;
+  if (f.step === "came_back") {
+    const a = row.last_active_at ? new Date(row.last_active_at).getTime() : NaN;
+    return Number.isFinite(a) && a - t >= 7 * DAY_MS;
+  }
+  return true;
+}
+
+/** Is a time inside a window? */
+export function inWindow(value: string, f: WindowFilter): boolean {
+  const t = new Date(value).getTime();
+  return Number.isFinite(t) && t >= f.from && t < f.to;
+}
+
+/** Where an audit row's target lives in the console (or on the site). */
+export function auditTargetLink(r: { target_type: string | null; target_id: string | null }): string | null {
+  const id = r.target_id;
+  if (!id) return null;
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+  switch (r.target_type) {
+    case "user":
+    case "profile":
+      return uuid ? `/admin/users/${id}` : `/admin/users/@${encodeURIComponent(id.replace(/^@/, ""))}`;
+    case "song":
+      return uuid ? `/admin/songs/${id}` : null;
+    case "post":
+      return uuid ? `/posts/${id}` : null;
+    case "flag":
+      return `/admin/flags#flag-${encodeURIComponent(id)}`;
+    case "error":
+      return `/admin/errors?status=all&fp=${encodeURIComponent(id)}`;
+    case "radio":
+    case "stream":
+      return "/admin/radio";
+    case "role":
+      return "/admin/team";
+    case "radio_track":
+    case "comment":
+    case "chat":
+      return "/admin/moderation?status=all";
+    default:
+      return null;
+  }
+}

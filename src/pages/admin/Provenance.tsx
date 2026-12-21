@@ -1,11 +1,18 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { AlertTriangle } from "lucide-react";
 import { adminKeys, fetchProvenanceQueue, useProvenanceSet, type ProvenanceDecision, type ProvenanceItem } from "../../lib/features/admin";
 import { aiLevelInfo, planLabel, toolInfo } from "../../lib/tools";
 import { ActionDialog } from "./ActionDialog";
-import { AdminHeader, CapGate, EmptyLine, Kpi, KpiGrid, Loadable, Panel, Pill, RowButton, ago, shortDate } from "./kit";
+import { ActiveFilter, AdminHeader, AnyLink, CapGate, EmptyLine, Kpi, KpiGrid, Loadable, MoreLink, Panel, Pill, RowButton, SongLink, UserLink, ago, shortDate, useCan } from "./kit";
+
+/** ?show= narrows the queue to songs missing one thing (the KPI tiles link here). */
+const SHOWS = {
+  rights: { label: "Rights not confirmed", test: (i: ProvenanceItem) => !i.rights_confirmed_at },
+  license: { label: "No streaming permission", test: (i: ProvenanceItem) => !i.stream_license_at },
+} as const;
+type Show = keyof typeof SHOWS;
 
 const STATUS_WORD: Record<string, string> = { verified: "Verified", no_record: "No record", unclear: "Unclear", error: "Check failed" };
 
@@ -28,6 +35,9 @@ function ProvenanceBody() {
   const set = useProvenanceSet();
   const [pending, setPending] = useState<{ item: ProvenanceItem; decision: ProvenanceDecision } | null>(null);
   const words = pending ? DECISION[pending.decision] : null;
+  const [params] = useSearchParams();
+  const showRaw = params.get("show");
+  const show: Show | null = showRaw === "rights" || showRaw === "license" ? showRaw : null;
   return (
     <>
       <AdminHeader
@@ -39,20 +49,26 @@ function ProvenanceBody() {
         {(items) => {
           const noRights = items.filter((i) => !i.rights_confirmed_at).length;
           const noLicense = items.filter((i) => !i.stream_license_at).length;
+          const shown = show ? items.filter(SHOWS[show].test) : items;
           return (
             <div className="space-y-6">
               <KpiGrid className="xl:grid-cols-3">
-                <Kpi label="Waiting" value={items.length} note="Songs with a file, not cleared for radio" tone={items.length ? "warn" : "fg"} />
-                <Kpi label="Rights not confirmed" value={noRights} note="The artist has not confirmed rights" tone="fg" />
-                <Kpi label="No streaming permission" value={noLicense} note="The artist has not allowed streaming" tone="fg" />
+                <Kpi label="Waiting" value={items.length} note="Songs with a file, not cleared for radio" tone={items.length ? "warn" : "fg"} to="/admin/provenance#prov-list" />
+                <Kpi label="Rights not confirmed" value={noRights} note="The artist has not confirmed rights" tone="fg" to="/admin/provenance?show=rights#prov-list" />
+                <Kpi label="No streaming permission" value={noLicense} note="The artist has not allowed streaming" tone="fg" to="/admin/provenance?show=license#prov-list" />
               </KpiGrid>
-              {items.length === 0 ? (
+              {show && <ActiveFilter label={SHOWS[show].label} clear={["show"]} />}
+              {shown.length === 0 && show ? (
+                <Panel title="Queue" id="prov-list">
+                  <EmptyLine>No waiting songs are missing that.</EmptyLine>
+                </Panel>
+              ) : items.length === 0 ? (
                 <Panel title="Queue" id="prov-empty">
                   <EmptyLine>All clear. Every song with a file is cleared for the radio.</EmptyLine>
                 </Panel>
               ) : (
-                <ul className="space-y-3" aria-label="Songs waiting for review">
-                  {items.map((item) => (
+                <ul className="space-y-3" aria-label="Songs waiting for review" id="prov-list">
+                  {shown.map((item) => (
                     <ProvRow key={item.song_id} item={item} onDecide={(decision) => setPending({ item, decision })} />
                   ))}
                 </ul>
@@ -84,6 +100,8 @@ function ProvenanceBody() {
 }
 
 function ProvRow({ item, onDecide }: { item: ProvenanceItem; onDecide: (d: ProvenanceDecision) => void }) {
+  const canSongs = useCan("songs");
+  const canUsers = useCan("users");
   const tool = item.made_with ? toolInfo(item.made_with) : null;
   const plan = item.made_with && item.made_plan ? planLabel(item.made_with, item.made_plan) : null;
   const level = item.ai_level ? aiLevelInfo(item.ai_level) : null;
@@ -93,10 +111,14 @@ function ProvRow({ item, onDecide }: { item: ProvenanceItem; onDecide: (d: Prove
       <div className="flex flex-col gap-4 p-4 sm:p-5 lg:flex-row lg:items-start">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <Link to={`/songs/${item.song_id}`} className="text-lg font-semibold text-fg hover:text-accent-text">
-              {item.title}
-            </Link>
-            {item.handle && <span className="text-sm text-fg-muted">@{item.handle}</span>}
+            {canSongs ? (
+              <SongLink id={item.song_id} title={item.title} className="text-lg font-semibold" />
+            ) : (
+              <AnyLink to={`/songs/${item.song_id}`} className="text-lg font-semibold text-fg hover:text-accent-text">
+                {item.title}
+              </AnyLink>
+            )}
+            {item.handle && (canUsers ? <UserLink handle={item.handle} className="text-sm text-fg-muted" /> : <span className="text-sm text-fg-muted">@{item.handle}</span>)}
           </div>
           <div className="mt-2 flex flex-wrap gap-1.5">
             <Pill tone={item.provenance_status === "verified" ? "success" : item.provenance_status === "no_record" || item.provenance_status === "error" ? "danger" : "warn"}>{statusWord}</Pill>
@@ -125,11 +147,27 @@ function ProvRow({ item, onDecide }: { item: ProvenanceItem; onDecide: (d: Prove
             </div>
             <div>
               <dt className="inline">Rights </dt>
-              <dd className="inline text-fg-soft">{item.rights_confirmed_at ? ago(item.rights_confirmed_at) : "not confirmed"}</dd>
+              <dd className="inline text-fg-soft">
+                {item.rights_confirmed_at ? (
+                  ago(item.rights_confirmed_at)
+                ) : (
+                  <AnyLink to="/admin/provenance?show=rights" className="underline decoration-line underline-offset-4 hover:text-fg">
+                    not confirmed
+                  </AnyLink>
+                )}
+              </dd>
             </div>
             <div>
               <dt className="inline">Streaming </dt>
-              <dd className="inline text-fg-soft">{item.stream_license_at ? "allowed" : "not allowed yet"}</dd>
+              <dd className="inline text-fg-soft">
+                {item.stream_license_at ? (
+                  "allowed"
+                ) : (
+                  <AnyLink to="/admin/provenance?show=license" className="underline decoration-line underline-offset-4 hover:text-fg">
+                    not allowed yet
+                  </AnyLink>
+                )}
+              </dd>
             </div>
             <div>
               <dt className="inline">Checked by </dt>
@@ -145,6 +183,11 @@ function ProvRow({ item, onDecide }: { item: ProvenanceItem; onDecide: (d: Prove
             Reject
           </RowButton>
           <RowButton onClick={() => onDecide("reset")}>Reset check</RowButton>
+          {canSongs && (
+            <MoreLink to={`/admin/songs/${item.song_id}`} className="justify-center pt-1">
+              Song details
+            </MoreLink>
+          )}
         </div>
       </div>
     </li>

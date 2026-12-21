@@ -28,7 +28,8 @@ const users = Array.from({ length: 84 }, (_, i) => {
     handle,
     display_name: `Demo ${handle.replace(/^demo_/, "").replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())}`,
     avatar_url: null,
-    created_at: iso(60 * 24 * (2 + i * 1.3)),
+    // Newest first: about three a day for the last two weeks, then one every day or two.
+    created_at: iso(60 * 24 * (i < 42 ? 0.15 + i * 0.33 : 14 + (i - 42) * 1.4)),
     last_active_at: i % 7 === 5 ? null : iso(30 + i * 97),
     songs: wave(i, 6, 5, 1.3),
     files: wave(i, 3, 3, 0.9),
@@ -114,14 +115,15 @@ const team = [
 ];
 
 const AUDIT_ACTIONS = [
-  ["mod_hide", "song", () => uuid(9014), { note: "Demo note: reported 4 times as not their song" }],
-  ["mod_dismiss", "post", () => uuid(6104), {}],
-  ["provenance_approve", "song", () => uuid(9003), { note: "Demo note: Pro plan receipt checked" }],
-  ["flag_set", "flag", () => "song_files", { enabled: true }],
-  ["user_ban", "user", () => uuid(23), { days: 7, reason: "Demo reason: spam in chat" }],
-  ["role_set", "user", () => uuid(5), { role: "curator" }],
-  ["error_set", "error", () => "demo-fp-4", { status: "resolved" }],
-  ["stream_set", "radio", () => "stream", { on: true }],
+  ["mod.hide", "song", () => uuid(9014), { note: "Demo note: reported 4 times as not their song" }],
+  ["mod.dismiss", "post", () => uuid(6104), {}],
+  ["provenance.approve", "song", () => uuid(9003), { note: "Demo note: Pro plan receipt checked" }],
+  ["flag.set", "flag", () => "song_files", { from: false, to: true }],
+  ["user.ban", "user", () => uuid(23), { days: 7, reason: "Demo reason: spam in chat" }],
+  ["role.set", "user", () => uuid(5), { handle: "demo_tidewater", to: "curator" }],
+  ["error.set", "error", () => "demo-fp-4", { from: "open", to: "resolved" }],
+  ["provenance.reset", "song", () => uuid(9001), { note: "Demo note: new file uploaded, check again" }],
+  ["stream.set", "radio", () => "stream", { on: true }],
 ];
 let auditRows = Array.from({ length: 236 }, (_, i) => {
   const [action, target_type, target, detail] = AUDIT_ACTIONS[i % AUDIT_ACTIONS.length];
@@ -207,17 +209,23 @@ function overview() {
     },
     series,
     recent: [
-      { at: iso(4), kind: "file", label: "Demo song: Kitchen Radio", handle: "demo_porchlight" },
-      { at: iso(11), kind: "signup", label: "Demo Fieldnotes joined", handle: "demo_fieldnotes" },
-      { at: iso(26), kind: "song", label: "Demo song: Moon Errand", handle: "demo_mira" },
-      { at: iso(40), kind: "song", label: "Demo song: Dry Season", handle: "demo_lowtide" },
-      { at: iso(63), kind: "file", label: "Demo song: Seventh Floor", handle: "demo_nightbus" },
-      { at: iso(90), kind: "signup", label: "Demo Kestrel joined", handle: "demo_kestrel" },
-      { at: iso(130), kind: "song", label: "Demo song: Second Ferry", handle: "demo_creator" },
-      { at: iso(190), kind: "file", label: "Demo song: Tidewater", handle: "demo_tidewater" },
-      { at: iso(260), kind: "signup", label: "Demo Low Tide joined", handle: "demo_lowtide" },
-      { at: iso(320), kind: "song", label: "Demo song: Laundromat Hymn", handle: "demo_you" },
-    ],
+      ["file", 4, 9003],
+      ["signup", 11, null, 12],
+      ["song", 26, 9008],
+      ["song", 40, 9011],
+      ["file", 63, 9004],
+      ["signup", 90, null, 10],
+      ["song", 130, 9012],
+      ["file", 190, 9009],
+      ["signup", 260, null, 11],
+      ["song", 320, 9013],
+    ].map(([kind, mins, songN, userN]) => {
+      const song = songN ? songs[songN - 9000] : null;
+      const user = userN ? users[userN - 1] : null;
+      return song
+        ? { at: iso(mins), kind, label: song.title, handle: song.handle, song_id: song.id, user_id: song.owner_id }
+        : { at: iso(mins), kind, label: `${user.display_name} joined`, handle: user.handle, user_id: user.id };
+    }),
   };
 }
 
@@ -292,6 +300,34 @@ function listeners() {
   };
 }
 
+function songDetail(args) {
+  const s = songs.find((x) => x.id === args.p_song);
+  if (!s) return null;
+  const n = Number(s.id.slice(-4)) - 9000;
+  const p = provenance.find((x) => x.song_id === s.id);
+  const reports = modItems.filter((m) => m.kind === "song" && m.target_id === s.id);
+  return {
+    song: {
+      ...s,
+      model_version: s.made_with === "suno" ? "v5" : null,
+      provenance_source: p?.provenance_source ?? (s.provenance_status ? "c2pa" : null),
+      provenance_checked_at: s.provenance_status ? iso(60 * (2 + n)) : null,
+      suno_url: s.made_with === "suno" ? `https://suno.com/song/${s.id}` : null,
+      source_url: s.made_with === "udio" ? "https://www.udio.com/songs/demo" : null,
+      hidden_reason: s.hidden_at ? "Demo reason: reported as not their song" : null,
+      on_radio_now: s.radio_ok && s.file_status === "active" && !s.hidden_at,
+      comments: wave(n, 6, 5, 0.9),
+    },
+    file: s.has_file
+      ? { id: uuid(7100 + n), status: s.file_status, on_radio: s.radio_ok, rights_confirmed_at: iso(60 * (3 + n * 9)), stream_license_at: s.radio_ok ? iso(60 * (3 + n * 9)) : null, has_car: n % 6 !== 1, duration_ms: 150_000 + n * 1700, report_count: 0, created_at: iso(60 * (2 + n * 9)) }
+      : null,
+    blockers: p ? p.blockers : s.has_file && !s.radio_ok ? ["The artist has not given ONUS the streaming permission yet"] : [],
+    reports: { open: reports.filter((r) => r.status === "open").reduce((a, r) => a + r.report_count, 0), total: reports.reduce((a, r) => a + r.report_count, 0), reasons: [...new Set(reports.flatMap((r) => r.reasons))] },
+    plays_daily: Array.from({ length: 14 }, (_, i) => ({ day: dayStr(13 - i), plays: wave(i + n, 3, 3, 0.6) })),
+    audit: auditRows.filter((r) => r.target_type === "song" && r.target_id === s.id).slice(0, 20),
+  };
+}
+
 function userDetail(args) {
   const u = userById(args.p_user);
   if (!u) return null;
@@ -311,7 +347,7 @@ export const ADMIN_RPCS = {
   admin_overview: overview,
   admin_analytics: analytics,
   admin_listeners: listeners,
-  admin_mod_queue: (args) => modItems.filter((m) => m.status === (args.p_status ?? "open")).sort((a, b) => b.last_at.localeCompare(a.last_at)),
+  admin_mod_queue: (args) => modItems.filter((m) => args.p_status === "all" || m.status === (args.p_status ?? "open")).sort((a, b) => b.last_at.localeCompare(a.last_at)),
   admin_mod_resolve: (args) => {
     const m = modItems.find((x) => x.target_id === args.p_target);
     if (m) {
@@ -319,14 +355,17 @@ export const ADMIN_RPCS = {
       if (args.p_action === "unhide") m.hidden = false;
       m.status = args.p_action === "dismiss" ? "dismissed" : "actioned";
     }
-    audit(`mod_${args.p_action}`, args.p_kind, args.p_target, args.p_note ? { note: args.p_note } : {});
+    const song = args.p_kind === "song" ? songs.find((x) => x.id === args.p_target) : null;
+    if (song && args.p_action === "hide") song.hidden_at = new Date().toISOString();
+    if (song && args.p_action === "unhide") song.hidden_at = null;
+    audit(`mod.${args.p_action}`, args.p_kind, args.p_target, args.p_note ? { note: args.p_note } : {});
     return null;
   },
   admin_provenance_queue: () => provenance,
   admin_provenance_set: (args) => {
     const i = provenance.findIndex((p) => p.song_id === args.p_song);
     if (i >= 0 && args.p_decision !== "reset") provenance.splice(i, 1);
-    audit(`provenance_${args.p_decision}`, "song", args.p_song, args.p_note ? { note: args.p_note } : {});
+    audit(`provenance.${args.p_decision}`, "song", args.p_song, args.p_note ? { note: args.p_note } : {});
     return null;
   },
   admin_songs: (args) => {
@@ -340,24 +379,25 @@ export const ADMIN_RPCS = {
   },
   admin_users: (args) => page(search(users, args.p_query, ["handle", "display_name", "email"]), args),
   admin_user_detail: userDetail,
+  admin_song_detail: songDetail,
   admin_user_ban: (args) => {
     const u = userById(args.p_user);
     if (u) u.banned_until = args.p_days ? new Date(Date.now() + Number(args.p_days) * DAY).toISOString() : "infinity";
-    audit("user_ban", "user", args.p_user, { days: args.p_days ?? null, reason: args.p_reason ?? null });
+    audit("user.ban", "user", args.p_user, { days: args.p_days ?? null, reason: args.p_reason ?? null });
     return null;
   },
   admin_user_unban: (args) => {
     const u = userById(args.p_user);
     if (u) u.banned_until = null;
-    audit("user_unban", "user", args.p_user);
+    audit("user.unban", "user", args.p_user);
     return null;
   },
-  admin_errors: (args) => errorGroups.filter((g) => g.status === (args.p_status ?? "open")),
+  admin_errors: (args) => errorGroups.filter((g) => args.p_status === "all" || g.status === (args.p_status ?? "open")),
   admin_error_events: (args) => errorEvents(args.p_fingerprint),
   admin_error_set: (args) => {
     const g = errorGroups.find((x) => x.fingerprint === args.p_fingerprint);
     if (g) g.status = args.p_status;
-    audit("error_set", "error", args.p_fingerprint, { status: args.p_status });
+    audit("error.set", "error", args.p_fingerprint, { status: args.p_status });
     return null;
   },
   admin_health: () => ({
@@ -384,7 +424,7 @@ export const ADMIN_RPCS = {
       if (!u) throw new Error("No ONUS member has that handle.");
       team.push({ user_id: u.id, handle: u.handle, display_name: u.display_name, role: args.p_role, added_at: new Date().toISOString(), added_by_handle: "demo_you" });
     }
-    audit("role_set", "user", handle, { role: args.p_role ?? null });
+    audit("role.set", "user", handle, { role: args.p_role ?? null });
     return null;
   },
   admin_audit_list: (args) => {
@@ -397,7 +437,7 @@ export const ADMIN_RPCS = {
     f.enabled = args.p_enabled === true || args.p_enabled === "true";
     f.updated_at = new Date().toISOString();
     f.updated_by = uuid(1);
-    audit("flag_set", "flag", f.key, { enabled: f.enabled });
+    audit("flag.set", "flag", f.key, { enabled: f.enabled });
     return f;
   },
   /* demo-build stand-ins for the stream and radio_settings reads (not real RPCs) */
@@ -406,7 +446,7 @@ export const ADMIN_RPCS = {
   __radio_set_stream: (args) => {
     radioSettings.stream_enabled = args.p_on === true;
     radioSettings.updated_at = new Date().toISOString();
-    audit("stream_set", "radio", "stream", { on: radioSettings.stream_enabled });
+    audit("stream.set", "radio", "stream", { on: radioSettings.stream_enabled });
     return radioSettings;
   },
 };
@@ -431,7 +471,21 @@ export const ADMIN_MOCK_ROUTES = [
   ["admin-radio", "/admin/radio", "Stream switch"],
   ["admin-flags", "/admin/flags", "Song file uploads"],
   ["admin-team", "/admin/team", "demo_tidewater"],
-  ["admin-audit", "/admin/audit", "provenance_approve"],
+  ["admin-audit", "/admin/audit", "provenance.approve"],
+  ["admin-audit-target", `/admin/audit?target=${uuid(9003)}`, "Target 00000000..."],
+  ["admin-song-detail", `/admin/songs/${uuid(9001)}`, "Demo song: Night Bus Home"],
+  ["admin-song-detail-radio", `/admin/songs/${uuid(9000)}`, "Made on Suno's free plan"],
+  ["admin-songs-day", `/admin/songs?day=${dayStr(2)}`, "Added on"],
+  ["admin-users-day", `/admin/users?day=${dayStr(1)}`, "Joined on"],
+  ["admin-users-since", "/admin/users?since=7d", "Joined in the last 7 days"],
+  ["admin-users-step", "/admin/users?step=came_back&days=90", "Came back after a week"],
+  ["admin-users-cohort", `/admin/users?cohort=${dayStr(21)}`, "Joined the week of"],
+  ["admin-user-by-handle", "/admin/users/@demo_kestrel", "Demo Kestrel"],
+  ["admin-listeners-channel", "/admin/listeners?ch=heavy", "Hear ONUS Heavy"],
+  ["admin-analytics-day", `/admin/analytics?day=${dayStr(3)}`, "vs the 7 day average"],
+  ["admin-moderation-author", "/admin/moderation?status=all&author=demo_kestrel", "Pretending to be someone"],
+  ["admin-provenance-rights", "/admin/provenance?show=rights", "Rights not confirmed"],
+  ["admin-errors-release", "/admin/errors?status=all&release=tapedeck%200.1.12", "Demo error: R2 upload timed out"],
 ];
 export const ADMIN_LIVE_ROUTES = [
   ["admin-overview", "/admin"],
