@@ -376,7 +376,7 @@ language sql stable security definer set search_path = '' as $$
 $$;
 
 insert into public.radio_channels (id, name, tagline, genres, live, enabled, sort, pool)
-values ('picks', 'Curator Picks', 'Songs ONUS curators picked, plus challenge winners', '{}', false, true, 40, 'curator_picks')
+values ('picks', 'Curator Picks', 'Songs ONUS curators picked, plus challenge winners', '{}', false, false, 40, 'curator_picks')
 on conflict (id) do nothing;
 
 -- 4. Badges and the home feature ----------------------------------------------------------------------------
