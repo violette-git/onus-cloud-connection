@@ -9,6 +9,7 @@
  * - Anything unknown, private, missing or failing falls back to the default card, never an error page.
  * - /radio/status, /radio/upload, /radio/audio/<key>, /radio/remove: ONUS Radio (src/radio/routes.ts).
  *   They need the R2 binding RADIO; without it they answer 503 and nothing else changes.
+ * - /collab/take, /collab/take-remove, /collab/audio/<key>: collab room take files (src/radio/collab.ts), same R2 binding.
  * - POST /api/song-cover/<song id>: finds the song's cover on its public Suno page (src/cover/route.ts).
  */
 import { renderCard } from "./card";
@@ -16,6 +17,7 @@ import type { Item, Target } from "./meta";
 import { DEFAULT_IMAGE_PATH, KIND_LABEL, defaultMeta, injectMeta, itemMeta, matchImage, matchPage, restPath, toItem } from "./meta";
 import { deflateWithStream } from "./raster";
 import { handleRadio, isRadioApi, type RadioEnv } from "../radio/routes";
+import { handleCollab, isCollabApi } from "../radio/collab";
 import { handleCover, isCoverApi } from "../cover/route";
 
 declare const __SUPABASE_URL__: string;
@@ -170,6 +172,16 @@ export default {
       } catch {
         return new Response(JSON.stringify({ cover_url: null, checked: false }), {
           status: 200,
+          headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+        });
+      }
+    }
+    if (isCollabApi(pathname)) {
+      try {
+        return await handleCollab(request, env, ctx, { supabaseUrl: __SUPABASE_URL__, supabaseKey: __SUPABASE_KEY__ });
+      } catch {
+        return new Response(JSON.stringify({ error: "The collab room hit a snag. Try again in a minute." }), {
+          status: 500,
           headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
         });
       }

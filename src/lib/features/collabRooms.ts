@@ -150,3 +150,89 @@ export function takeAudioUrl(take: Pick<CollabTake, "link_url" | "r2_key">): str
   if (take.r2_key) return `/collab/audio/${take.r2_key.replace(/^collab\//, "")}`;
   return null;
 }
+
+async function accessToken(): Promise<string> {
+  const { data } = await supabase.auth.getSession();
+  const token = data.session?.access_token;
+  if (!token) throw new Error("Sign in to add a take.");
+  return token;
+}
+
+export interface FileTakeUpload {
+  roomId: string;
+  role: string;
+  note?: string;
+  file: File;
+  durationMs: number | null;
+  onProgress?: (fraction: number) => void;
+}
+
+/** Sends an audio file as a take through the worker (POST /collab/take). The take starts as waiting. */
+export async function uploadFileTake(u: FileTakeUpload): Promise<CollabTake> {
+  if (!isCollabRole(u.role)) throw new Error("Pick what your take is, like Vocalist or Producer.");
+  const note = (u.note ?? "").trim();
+  if (note.length > COLLAB_LIMITS.takeNote) throw new Error("Keep the note under 600 characters.");
+  const token = await accessToken();
+  const params = new URLSearchParams({ room: u.roomId, role: u.role });
+  if (u.durationMs) params.set("duration_ms", String(Math.round(u.durationMs)));
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", `/collab/take?${params.toString()}`);
+    xhr.setRequestHeader("authorization", `Bearer ${token}`);
+    xhr.setRequestHeader("content-type", "application/octet-stream");
+    xhr.setRequestHeader("accept", "application/json");
+    if (note) xhr.setRequestHeader("x-take-note", encodeURIComponent(note));
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable) u.onProgress?.(e.loaded / e.total);
+    };
+    xhr.onerror = () => reject(new Error("The upload stopped. Check your connection and try again."));
+    xhr.onload = () => {
+      let res: { error?: string; take?: CollabTake } = {};
+      try {
+        res = JSON.parse(xhr.responseText) as typeof res;
+      } catch {
+        res = {};
+      }
+      if (xhr.status >= 200 && xhr.status < 300 && res.take) resolve(res.take);
+      else reject(new Error(res.error ?? (xhr.status === 404 ? "File takes are not switched on yet. Add your take as a link." : "ONUS could not add your take just now. Try again in a minute.")));
+    };
+    xhr.send(u.file);
+  });
+}
+
+/** The author removes a waiting take that has a file (the worker deletes the file too). */
+export async function removeFileTake(takeId: string): Promise<void> {
+  const token = await accessToken();
+  const res = await fetch(`/collab/take-remove?take=${encodeURIComponent(takeId)}`, {
+    method: "POST",
+    headers: { authorization: `Bearer ${token}`, accept: "application/json" },
+  });
+  if (!res.ok) {
+    let msg = "ONUS could not remove your take just now. Try again in a minute.";
+    try {
+      msg = ((await res.json()) as { error?: string }).error ?? msg;
+    } catch {
+      /* keep the plain message */
+    }
+    throw new Error(msg);
+  }
+}
+
+/** Remove a waiting take of yours, link or file. */
+export async function withdrawTake(take: Pick<CollabTake, "id" | "r2_key">): Promise<void> {
+  if (take.r2_key) await removeFileTake(take.id);
+  else await withdrawLinkTake(take.id);
+}
+
+/**
+ * A waiting or archived take file plays only for its author and the room owner, so the browser fetches it
+ * with the sign-in and plays a local copy. Returns an object URL; revoke it when done.
+ */
+export async function loadPrivateTakeAudio(take: Pick<CollabTake, "r2_key">): Promise<string> {
+  const url = takeAudioUrl({ link_url: null, r2_key: take.r2_key });
+  if (!url) throw new Error("This take has no file.");
+  const token = await accessToken();
+  const res = await fetch(url, { headers: { authorization: `Bearer ${token}` } });
+  if (!res.ok) throw new Error("This take could not be loaded just now.");
+  return URL.createObjectURL(await res.blob());
+}

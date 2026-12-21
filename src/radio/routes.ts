@@ -61,7 +61,7 @@ export interface RadioConfig {
   supabaseUrl: string;
   supabaseKey: string;
 }
-interface Ctx {
+export interface Ctx {
   waitUntil(p: Promise<unknown>): void;
 }
 interface EdgeCache {
@@ -70,8 +70,8 @@ interface EdgeCache {
 }
 
 const AUDIO_PATH = /^\/radio\/audio\/([0-9a-f]{32})\.(mp3|m4a|wav)$/;
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const AUDIO_CACHE = "public, max-age=31536000, immutable";
+export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export const AUDIO_CACHE = "public, max-age=31536000, immutable";
 /** The smaller copy for phones and cars (about 128 kbps MP3): 10 minutes at 160 kbps is 12 MB. */
 export const CAR_MAX_BYTES = 12 * 1024 * 1024;
 /** How far the car copy's length may be from the original's (ms), beyond 3 percent. */
@@ -81,13 +81,13 @@ const STATUS_TTL = 60;
 
 export const OFF_AIR = "The radio is off the air right now. Its storage is not connected yet.";
 
-function json(status: number, body: unknown, extra: Record<string, string> = {}): Response {
+export function json(status: number, body: unknown, extra: Record<string, string> = {}): Response {
   return new Response(JSON.stringify(body), {
     status,
     headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff", ...extra },
   });
 }
-const fail = (status: number, error: string) => json(status, { error });
+export const fail = (status: number, error: string) => json(status, { error });
 
 function edgeCache(): EdgeCache | null {
   const c = (globalThis as unknown as { caches?: { default?: EdgeCache } }).caches;
@@ -202,12 +202,17 @@ async function playable(key: string, origin: string, ctx: Ctx, cfg: RadioConfig)
 async function audio(request: Request, bucket: R2BucketLike, key: string, ext: string, ctx: Ctx, cfg: RadioConfig): Promise<Response> {
   const origin = new URL(request.url).origin;
   if (!(await playable(key, origin, ctx, cfg))) return fail(404, "This song file is not available.");
+  return streamObject(request, bucket, key, ext);
+}
+
+/** Send one stored audio file, with Range, HEAD and If-None-Match support. Also used by the collab take audio route. */
+export async function streamObject(request: Request, bucket: R2BucketLike, key: string, ext: string, cacheControl = AUDIO_CACHE): Promise<Response> {
   const range = parseRange(request.headers.get("range"));
   const base = (obj: R2ObjectLike): Headers =>
     new Headers({
       "content-type": obj.httpMetadata?.contentType ?? (ext === "mp3" ? "audio/mpeg" : ext === "wav" ? "audio/wav" : "audio/mp4"),
       "accept-ranges": "bytes",
-      "cache-control": AUDIO_CACHE,
+      "cache-control": cacheControl,
       etag: obj.httpEtag,
       "x-content-type-options": "nosniff",
     });
@@ -267,15 +272,15 @@ async function audio(request: Request, bucket: R2BucketLike, key: string, ext: s
 
 /* ------------------------------------------------------------------ upload */
 
-interface Who {
+export interface Who {
   id: string;
   token: string;
 }
 
-async function whoIs(request: Request, cfg: RadioConfig): Promise<Who | Response> {
+export async function whoIs(request: Request, cfg: RadioConfig, signIn = "Sign in to send a song to the radio."): Promise<Who | Response> {
   const auth = request.headers.get("authorization") ?? "";
   const m = auth.match(/^Bearer ([A-Za-z0-9._-]{20,4096})$/);
-  if (!m || !m[1]) return fail(401, "Sign in to send a song to the radio.");
+  if (!m || !m[1]) return fail(401, signIn);
   try {
     const res = await fetch(`${cfg.supabaseUrl}/auth/v1/user`, {
       headers: { apikey: cfg.supabaseKey, authorization: `Bearer ${m[1]}`, accept: "application/json" },
@@ -284,18 +289,18 @@ async function whoIs(request: Request, cfg: RadioConfig): Promise<Who | Response
     if (res.status === 401 || res.status === 403) return fail(401, "Your sign-in has expired. Sign in again and try once more.");
     if (!res.ok) return fail(502, "ONUS could not check your sign-in just now. Try again in a minute.");
     const user = (await res.json()) as { id?: string };
-    if (!user.id || !UUID.test(user.id)) return fail(401, "Sign in to send a song to the radio.");
+    if (!user.id || !UUID.test(user.id)) return fail(401, signIn);
     return { id: user.id, token: m[1] };
   } catch {
     return fail(502, "ONUS could not check your sign-in just now. Try again in a minute.");
   }
 }
 
-function asUser(cfg: RadioConfig, who: Who, extra: Record<string, string> = {}): Record<string, string> {
+export function asUser(cfg: RadioConfig, who: Who, extra: Record<string, string> = {}): Record<string, string> {
   return { apikey: cfg.supabaseKey, authorization: `Bearer ${who.token}`, accept: "application/json", ...extra };
 }
 
-async function rpc(cfg: RadioConfig, who: Who, name: string, args: unknown): Promise<{ ok: boolean; status: number; data: unknown }> {
+export async function rpc(cfg: RadioConfig, who: Who, name: string, args: unknown): Promise<{ ok: boolean; status: number; data: unknown }> {
   const res = await fetch(`${cfg.supabaseUrl}/rest/v1/rpc/${name}`, {
     method: "POST",
     headers: asUser(cfg, who, { "content-type": "application/json" }),
@@ -312,12 +317,12 @@ async function rpc(cfg: RadioConfig, who: Who, name: string, args: unknown): Pro
 }
 
 /** The database's own words for a refused call, when it raised one of its plain messages. */
-function dbMessage(data: unknown, fallback: string): string {
+export function dbMessage(data: unknown, fallback: string): string {
   const msg = (data as { message?: unknown } | null)?.message;
   return typeof msg === "string" && msg.length > 0 && msg.length < 200 && !/[<>]/.test(msg) ? msg.replace(/\.?$/, ".") : fallback;
 }
 
-async function readCapped(request: Request, cap: number): Promise<Uint8Array | null> {
+export async function readCapped(request: Request, cap: number): Promise<Uint8Array | null> {
   if (!request.body) return new Uint8Array(0);
   const reader = request.body.getReader();
   // With a declared length, fill one buffer as the bytes arrive, so the file is held in memory once.
@@ -358,7 +363,7 @@ async function readCapped(request: Request, cap: number): Promise<Uint8Array | n
   return out;
 }
 
-function hex(buf: ArrayBuffer | Uint8Array): string {
+export function hex(buf: ArrayBuffer | Uint8Array): string {
   return [...new Uint8Array(buf)].map((x) => x.toString(16).padStart(2, "0")).join("");
 }
 

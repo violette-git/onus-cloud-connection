@@ -46,7 +46,7 @@ export const collabFindKeys = {
 
 /** Collab posts for the board, filtered by the new columns. Old posts (no roles) show only with no role filter. */
 export async function listLookingForPosts(
-  f: CleanFilters & { status?: "open" | "closed"; limit?: number; before?: string } = {},
+  f: CleanFilters & { status?: "open" | "closed"; limit?: number; before?: string; remoteOnly?: boolean } = {},
 ): Promise<LookingForPost[]> {
   const c = cleanFilters(f as Record<string, unknown>);
   let q = supabase
@@ -61,6 +61,7 @@ export async function listLookingForPosts(
   if (c.tool) q = q.contains("tools", [c.tool]);
   if (c.scope) q = q.eq("scope", c.scope);
   if (c.credit) q = q.eq("credit", c.credit);
+  if (f.remoteOnly) q = q.eq("remote_ok", true);
   if (c.city) {
     const like = c.city.replace(/[\\%_,()]/g, " ").trim();
     if (like) q = q.or(`remote_ok.eq.true,city.ilike.*${like}*`);

@@ -30,6 +30,7 @@ import { Button, ButtonLink, cx } from "../components/ui";
 import { Breadcrumbs } from "../components/Breadcrumbs";
 import { FamilySection } from "../components/FamilyTree";
 import { SongLyrics } from "../components/SongLyrics";
+import { SongCredits } from "../components/CollabFinding";
 import { SongStyle } from "../components/SongStyle";
 import { SongRecipes } from "../components/Recipes";
 import { HappyAccidents } from "../components/ideasC/HappyAccidents";
@@ -240,6 +241,7 @@ export default function SongDetail() {
         </div>
 
         <aside className="min-w-0 space-y-4 lg:sticky lg:top-24 lg:self-start">
+          <SongCredits songId={song.id} viewerId={user?.id} />
           <MoreFrom song={song} />
           <SongRecipes song={song} />
           {!isOwner && (

@@ -71,9 +71,15 @@ export default function RequestsBoard() {
         title="Songs people want made"
         description="Fans post the songs they would love to hear. Artists claim a request with a short note and a sample, and the requester picks one. Requests marked Backing open let anyone back them by promising to stream or share the song. Nobody pays, and no Suno credits change hands."
         actions={
-          <ButtonLink to="/requests/new">
-            <Plus className="h-4 w-4" aria-hidden /> Request a song
-          </ButtonLink>
+          <>
+            {/* Finding collaborators: looking-for posts live on the collab board */}
+            <ButtonLink to="/collabs" variant="secondary">
+              Looking for collaborators?
+            </ButtonLink>
+            <ButtonLink to="/requests/new">
+              <Plus className="h-4 w-4" aria-hidden /> Request a song
+            </ButtonLink>
+          </>
         }
       />
 

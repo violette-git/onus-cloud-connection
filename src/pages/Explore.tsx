@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { Check, Hash, Music2, Plus, Sparkles, Users } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { supabase } from "../lib/supabase";
@@ -200,7 +200,13 @@ function MusiciansTab() {
             }}
             placeholder="Search by name or handle"
           />
-          <p className="text-sm text-fg-subtle">Newest members first</p>
+          <p className="text-sm text-fg-subtle">
+            Newest members first.{" "}
+            {/* Finding collaborators */}
+            <Link to="/find" className="link">
+              Find collaborators by role, tool and city
+            </Link>
+          </p>
         </div>
         <ChipRow label="Filter musicians by availability">
           <Chip selected={openCollabs} onClick={() => setParam("open", openCollabs ? null : "collabs")}>
