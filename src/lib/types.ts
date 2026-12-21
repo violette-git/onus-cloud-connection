@@ -918,6 +918,7 @@ export interface SongCredit {
   created_at: string;
   person?: ProfileMini | null;
   song?: { id: string; title: string } | null;
+}
 
 /* Getting heard: weekly challenges, curators, music videos (migration 20261221063000_onus_challenges_curators_videos.sql) */
 
