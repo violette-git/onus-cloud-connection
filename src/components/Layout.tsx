@@ -13,6 +13,7 @@ import { PageLoading } from "./States";
 import { RadioPlayerProvider } from "./radio-player/RadioPlayerProvider";
 import { MiniPlayer } from "./radio-player/MiniPlayer";
 import { touchLastActive } from "../lib/features/collabFinding";
+import { useFlag } from "../lib/flags";
 
 /** Finding collaborators: stamp "last active" while signed in (at most once an hour; it limits itself). */
 function useTouchLastActive(pathname: string) {
@@ -395,6 +396,7 @@ const FOOTER_LINK = "flex min-h-[44px] items-center text-fg-soft underline-offse
 const DISCORD_INVITE = "https://discord.gg/CVFN7fKTy3";
 
 function Footer() {
+  const discordOn = useFlag("discord_link");
   return (
     <footer className="mt-24 overflow-hidden">
       {/* Broadcast strip */}
@@ -416,7 +418,7 @@ function Footer() {
               <Link to="/explore" className={FOOTER_LINK}>Explore</Link>
               <Link to="/forum" className={FOOTER_LINK}>Forum</Link>
               <Link to="/chat" className={FOOTER_LINK}>Chat</Link>
-              <a href={DISCORD_INVITE} target="_blank" rel="noopener noreferrer" className={FOOTER_LINK}>ONUS Discord</a>
+              {discordOn && <a href={DISCORD_INVITE} target="_blank" rel="noopener noreferrer" className={FOOTER_LINK}>ONUS Discord</a>}
               <Link to="/play" className={FOOTER_LINK}>Play: listen, vote and guess</Link>
               <Link to="/radio" className={FOOTER_LINK}>ONUS Radio</Link>
               <Link to="/songs/new" className={FOOTER_LINK}>Add a song</Link>
