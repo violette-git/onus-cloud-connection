@@ -120,6 +120,8 @@ begin
     s := s || jsonb_build_object('admin_mod_queue_actioned', public.admin_mod_queue('actioned'));
     v_j := public.admin_songs('admin test', 'hidden', 10, 0);
     if (v_j->>'total')::int = 1 then ok := ok || text 'songs hidden filter'; else bad := bad || ('songs hidden filter: ' || left(v_j::text, 200)); end if;
+    begin v_j := public.admin_song_detail(v_song)::jsonb; if v_j is not null then ok := ok || text 'song detail'; s := s || jsonb_build_object('admin_song_detail', v_j); else bad := bad || text 'song detail null'; end if;
+    exception when others then bad := bad || ('song detail: ' || sqlerrm); end;
     -- moderators still see hidden rows through RLS
     if exists (select 1 from public.songs where id = v_song) then ok := ok || text 'owner sees hidden song'; else bad := bad || text 'owner cannot see hidden song'; end if;
   exception when others then bad := bad || ('moderation: ' || sqlerrm); end;
