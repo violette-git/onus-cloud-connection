@@ -321,7 +321,7 @@ function EntryCard({ entry, judge, canShortlist, challengeId }: { entry: Challen
             <Badge tone="accent">
               <Trophy className="h-3.5 w-3.5" aria-hidden /> {placeLabel(entry.winner_rank)}
             </Badge>
-          ) : entry.shortlisted_at ? (
+          ) : entry.shortlisted_at && !(judge && canShortlist) ? (
             <Badge tone="success">
               <Star className="h-3.5 w-3.5" aria-hidden /> Shortlist
             </Badge>
