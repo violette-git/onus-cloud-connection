@@ -384,7 +384,7 @@ function Footer() {
       {/* Broadcast strip */}
       <div className="border-y border-ink-600 bg-ink-900">
         <div className="container-onus flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between">
-          <p className="label text-fg-soft">Song tokens only. No money, ever.</p>
+          <p className="label text-fg-soft">No money and no Suno credits, ever.</p>
           <p className="label">Made by Suno musicians, for Suno musicians</p>
         </div>
       </div>
