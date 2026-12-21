@@ -97,7 +97,7 @@ function Shell({ me }: { me: AdminWhoami }) {
   const k = counts.data?.kpis;
 
   return (
-    <div className="min-h-screen bg-ink-950 text-fg min-[860px]:flex">
+    <div className="min-h-screen text-fg min-[860px]:flex">
       <a href="#admin-main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:bg-accent focus:px-3 focus:py-2 focus:text-accent-fg">
         Skip to content
       </a>
