@@ -17,9 +17,9 @@ export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{1
 export const HANDLE = /^[A-Za-z0-9_]{3,24}$/;
 
 export const SITE_NAME = "ONUS";
-export const DEFAULT_TITLE = "ONUS: custom songs and collabs from Suno creators";
+export const DEFAULT_TITLE = "ONUS: custom songs and collabs from AI music creators";
 export const DEFAULT_DESCRIPTION =
-  "ONUS: a home for Suno musicians. Share songs, follow creators, talk in the forum, request custom songs and find collaborators.";
+  "ONUS: a home for AI musicians on any tool. Share songs, follow creators, talk in the forum, request custom songs and find collaborators.";
 export const DEFAULT_IMAGE_PATH = "/og-default.png";
 export const DEFAULT_IMAGE_ALT = "The ONUS mark on a two-ink riso print in acid and black.";
 

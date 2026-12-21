@@ -6,7 +6,7 @@ export default function TermsPage() {
       <section>
         <h2>What ONUS is</h2>
         <p>
-          ONUS is a community where people request custom songs from Suno creators and where creators find collaborators. ONUS is independent and is not
+          ONUS is a community where people request custom songs from AI music creators and where creators find collaborators. ONUS is independent and is not
           affiliated with Suno.
         </p>
       </section>
@@ -23,7 +23,7 @@ export default function TermsPage() {
           <li>Requests, claims and backing on ONUS involve no payment, no song tokens and no Suno credits. Nobody pays or is paid to fill a request.</li>
           <li>Songs made from a request are for listening and sharing. They belong to the artist who made them. The requester can't use a song to make money unless the artist is on a paid Suno plan and agrees in writing.</li>
           <li>Points for filling requests are an ONUS-only score. They are not money and not Suno credits, and they can't be bought, sold or traded.</li>
-          <li>Songs are created and hosted on Suno. Suno's own terms apply to anything made there, including who may use a song and how.</li>
+          <li>Songs are made with AI music tools such as Suno, Treblo, Google Flow Music, Eleven Music and Udio. Each tool's own terms apply to anything made there, including who may use a song and how.</li>
           <li>Only deliver or share songs you have the right to share.</li>
         </ul>
       </section>

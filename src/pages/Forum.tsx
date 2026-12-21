@@ -66,7 +66,7 @@ export default function Forum() {
     <div className="container-onus py-12 sm:py-16">
       <PageHeader
         eyebrow="Forum"
-        title="Talk shop with Suno musicians"
+        title="Talk shop with AI musicians"
         description="Ask for feedback, swap prompt ideas, show off a song or get help."
         actions={
           <ButtonLink to={newLink}>

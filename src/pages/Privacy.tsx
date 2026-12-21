@@ -25,9 +25,13 @@ export default function PrivacyPage() {
         <p>
           When you play a song, the player is loaded from Suno, so Suno receives that request under its own privacy policy. ONUS isn't affiliated with Suno.
         </p>
-        <p>Here is what ONUS stores about your Suno songs:</p>
+        <p>Here is what ONUS stores about your songs, whichever tool you made them with:</p>
         <ul>
-          <li>Links to your songs on suno.com.</li>
+          <li>Links to your songs on suno.com or on the site of the tool you used.</li>
+          <li>
+            For songs made with Suno, ONUS asks Suno's free public content check whether your song file came from Suno, by sending Suno the file's public ONUS
+            link. The answer shows on the song page.
+          </li>
           <li>
             Song files you upload yourself, with your confirmation that each one is your own song, downloaded from Suno with a paid plan download, and which plan it
             was.

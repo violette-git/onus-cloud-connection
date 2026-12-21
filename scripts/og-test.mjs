@@ -298,7 +298,7 @@ await test("worker: missing, hidden (RLS) or failing rows fall back to the defau
     const res = await h.run(`/songs/${ID2}`);
     assert.equal(res.headers.get("x-onus-preview"), "default");
     const html = await res.text();
-    assert.ok(html.includes("<title>ONUS: custom songs and collabs from Suno creators</title>"));
+    assert.ok(html.includes("<title>ONUS: custom songs and collabs from AI music creators</title>"));
     assert.ok(html.includes('content="https://onus.example/og-default.png"'));
     const img = await h.run(`/og/song/${ID2}.png`);
     assert.equal(img.headers.get("content-type"), "image/png");
