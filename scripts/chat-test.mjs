@@ -28,6 +28,7 @@ async function bundle(input, name) {
 const B = await bundle("src/chat/bridge.ts", "bridge");
 const R = await bundle("src/chat/routes.ts", "routes");
 const L = await bundle("src/lib/features/chatLogic.ts", "chat-logic");
+const T = await bundle("src/lib/features/chatThemes.ts", "chat-themes");
 
 let passed = 0;
 const failures = [];
@@ -317,6 +318,23 @@ await test("composer, Enter and channel ids", () => {
   assert.equal(L.parseChannelInput("general").ok, false);
   assert.equal(L.snippet("a  b\n c"), "a b c");
   assert.equal(L.snippet("x".repeat(100), 10).length, 10);
+});
+
+await test("chat themes: every text color reads on every bubble (WCAG AA)", () => {
+  const lum = (h) => {
+    const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  };
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  for (const t of T.CHAT_THEMES) {
+    const bubbles = new Set([t.bg, t.bubble, t.mineBubble, ...t.names.map((n) => T.bubbleColor(t, false, n))]);
+    for (const b of bubbles) for (const c of [t.text, t.muted, t.discord, ...t.names]) {
+      assert.ok(ratio(c, b) >= 4.5, `${t.id}: ${c} on ${b} is ${ratio(c, b).toFixed(2)}:1`);
+    }
+  }
+  const night = T.chatTheme("night");
+  assert.equal(T.nameColor(night, "sam"), T.nameColor(night, "sam"));
+  assert.equal(T.chatTheme("nope").id, "night");
 });
 
 console.log(`${passed} passed, ${failures.length} failed`);
