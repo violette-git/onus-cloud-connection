@@ -20,6 +20,7 @@
 import { Writable } from "node:stream";
 import { createServer } from "vite";
 import { LIVE_ROUTES, MOCK_ROUTES, ME, fullMe, mockRest } from "./mock-data.mjs";
+import { adminStreamNowRaw } from "./mock-admin.mjs";
 
 const realFetch = globalThis.fetch;
 let mode = "mock";
@@ -29,6 +30,12 @@ globalThis.fetch = async (input, init = {}) => {
   if (url.startsWith("/radio/")) {
     if (mode !== "mock") throw new TypeError("fetch failed");
     return new Response(JSON.stringify({ on: true, uploads: true }), { headers: { "content-type": "application/json" } });
+  }
+  // The ONUS server stream's /now (Tape Deck status on the admin pages): demo answer in mock mode.
+  // Other routes keep their old behavior.
+  if (url.startsWith("https://radio.onus.social/") && / \/admin(\/|$|\?)/.test(current)) {
+    if (mode !== "mock") throw new TypeError("fetch failed");
+    return new Response(JSON.stringify(adminStreamNowRaw()), { headers: { "content-type": "application/json" } });
   }
   if (!url.includes("supabase.co")) return realFetch(input, init);
   if (mode !== "mock") throw new TypeError("fetch failed");

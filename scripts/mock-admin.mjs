@@ -104,7 +104,7 @@ export const ADMIN_FLAGS = [
   { key: "discord_link", enabled: true, label: "Discord link", description: "Off hides the Discord link and bridge mentions on the site.", updated_at: iso(60 * 24 * 3), updated_by: uuid(1) },
   { key: "hosts", enabled: true, label: "AI radio hosts", description: "Off skips host breaks on the radio even when the keys are set.", updated_at: iso(60 * 5), updated_by: uuid(1) },
   { key: "signups", enabled: true, label: "New sign-ups", description: "Off hides the sign-up form (sign-in still works).", updated_at: null, updated_by: null },
-  { key: "song_files", enabled: false, label: "Song file uploads", description: "Off pauses Add song files for everyone except owners.", updated_at: iso(45), updated_by: uuid(1) },
+  { key: "song_files", enabled: true, label: "Song file uploads", description: "Off pauses Add song files for everyone except owners.", updated_at: iso(45), updated_by: uuid(1) },
 ];
 
 const team = [
@@ -117,7 +117,7 @@ const AUDIT_ACTIONS = [
   ["mod_hide", "song", () => uuid(9014), { note: "Demo note: reported 4 times as not their song" }],
   ["mod_dismiss", "post", () => uuid(6104), {}],
   ["provenance_approve", "song", () => uuid(9003), { note: "Demo note: Pro plan receipt checked" }],
-  ["flag_set", "flag", () => "song_files", { enabled: false }],
+  ["flag_set", "flag", () => "song_files", { enabled: true }],
   ["user_ban", "user", () => uuid(23), { days: 7, reason: "Demo reason: spam in chat" }],
   ["role_set", "user", () => uuid(5), { role: "curator" }],
   ["error_set", "error", () => "demo-fp-4", { status: "resolved" }],

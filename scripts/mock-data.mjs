@@ -10,6 +10,7 @@ import { mock_convo } from "./mock-convo.mjs";
 import { mock_trending } from "./mock-trending.mjs";
 import { mock_collab } from "./mock-collab.mjs";
 import { mock_growth } from "./mock-growth.mjs";
+import { ADMIN_LIVE_ROUTES, ADMIN_MOCK_ROUTES, ADMIN_RPCS, ADMIN_TABLES } from "./mock-admin.mjs";
 
 export const SUPABASE = "https://lskrhgtxospgnjucjtdp.supabase.co";
 export const STORAGE_KEY = "sb-lskrhgtxospgnjucjtdp-auth-token";
@@ -477,6 +478,8 @@ export const tables = {
   ...GROWTH.tables,
   chat_rooms: chatRooms,
   chat_messages: chatMessages,
+  /* admin console: feature flags and roles (Demo You is an owner) */
+  ...ADMIN_TABLES,
 };
 
 const rpcs = {
@@ -490,6 +493,8 @@ const rpcs = {
   ...TREND.rpcs,
   ...COLLAB.rpcs,
   ...GROWTH.rpcs,
+  /* admin console RPCs (scripts/mock-admin.mjs) */
+  ...ADMIN_RPCS,
   radio_now: () => radioNow(),
   // streaming permission (stream license migration): saved on the demo rows so the page shows the saved state
   song_file_license: (args) => {
@@ -734,6 +739,8 @@ export const MOCK_ROUTES = [
   ["chat-room-reply", "/chat/general", "Replying to Demo Discord Friend"],
   ["chat-room-unlinked", "/chat/collabs", "Demo: looking for a singer"],
   ["chat-missing", "/chat/nope", "That chat room was not found"],
+  /* admin console */
+  ...ADMIN_MOCK_ROUTES,
 ];
 
 /** Routes for the real-network run (Supabase unreachable here, so error and empty states). */
@@ -789,4 +796,5 @@ export const LIVE_ROUTES = [
   ...GROWTH.liveRoutes,
   ["chat", "/chat"],
   ["chat-room", "/chat/general"],
+  ...ADMIN_LIVE_ROUTES,
 ];

@@ -10,6 +10,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { chromium } from "playwright";
 import { LIVE_ROUTES, MOCK_ROUTES, STORAGE_KEY, SUPABASE, fakeSession, mockRest } from "./mock-data.mjs";
+import { adminStreamNowRaw } from "./mock-admin.mjs";
 
 const MOCK = process.argv.includes("--mock");
 const PORT = Number(process.env.PORT ?? 4173);
@@ -32,7 +33,12 @@ async function installMocks(context) {
     });
   // The transmitter is on in mock mode (the Pages worker is not running here), and the live stream is off.
   await context.route("**/radio/status", (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ on: true, uploads: true }) }));
-  await context.route("https://radio.onus.social/**", (route) => route.fulfill({ status: 503, contentType: "application/json", body: "{}" }));
+  // The admin pages (/admin/*, routes from scripts/mock-admin.mjs via MOCK_ROUTES) get a demo Tape Deck /now instead.
+  await context.route("https://radio.onus.social/**", (route) => {
+    const onAdmin = /\/admin(\/|$|\?)/.test(new URL(route.request().frame().url()).pathname);
+    if (onAdmin && route.request().url().endsWith("/now")) return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(adminStreamNowRaw()) });
+    return route.fulfill({ status: 503, contentType: "application/json", body: "{}" });
+  });
   await context.route("https://suno.com/embed/**", stub("Suno player loads here", "240px"));
   await context.route("https://www.youtube-nocookie.com/embed/**", stub("YouTube player loads here", "100vh"));
   await context.route("https://www.tiktok.com/player/**", stub("TikTok player loads here", "100vh"));
@@ -41,6 +47,8 @@ async function installMocks(context) {
 
 /* ---------------- routes ---------------- */
 // ONLY=radio,radio-channel-heavy keeps just those slugs (duplicates by path are dropped).
+// The admin console routes (admin-overview ... admin-audit) come in through MOCK_ROUTES and LIVE_ROUTES
+// (scripts/mock-admin.mjs); ONLY=admin-overview,admin-analytics shoots just those.
 const ONLY = process.env.ONLY ? process.env.ONLY.split(",") : null;
 const ROUTES = (MOCK ? MOCK_ROUTES : LIVE_ROUTES).map(([slug, path]) => [slug, path]).filter(([slug]) => !ONLY || ONLY.includes(slug));
 
