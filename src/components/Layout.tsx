@@ -396,14 +396,14 @@ function Footer() {
       <div className="border-y border-ink-600 bg-ink-900">
         <div className="container-onus flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="label text-fg-soft">No money and no Suno credits, ever.</p>
-          <p className="label">Made by Suno musicians, for Suno musicians</p>
+          <p className="label">Made by AI musicians, for AI musicians</p>
         </div>
       </div>
       <div className="container-onus relative pb-0 pt-12">
         <div className="flex flex-col gap-10 md:flex-row md:items-start md:justify-between">
           <div className="flex flex-col items-start gap-4">
             <LogoLockup size="md" />
-            <p className="max-w-xs text-sm text-fg-muted">A home for Suno musicians: songs, people, the forum, collabs, custom song requests and listening games.</p>
+            <p className="max-w-xs text-sm text-fg-muted">A home for AI musicians on any tool: songs, people, the forum, collabs, custom song requests and listening games.</p>
           </div>
           <div className="grid grid-cols-2 gap-x-14 gap-y-1 text-sm sm:grid-cols-3">
             <div className="flex flex-col">
@@ -433,7 +433,7 @@ function Footer() {
           </div>
         </div>
         <div className="mt-10 flex flex-col gap-2 border-t border-ink-600 pt-6 text-xs text-fg-muted sm:flex-row sm:items-center sm:justify-between">
-          <p>ONUS is an independent community for Suno creators and is not affiliated with Suno.</p>
+          <p>ONUS is an independent community for AI music creators and is not affiliated with Suno, Treblo, Google, ElevenLabs, Udio or any other music tool.</p>
           <p className="font-mono">© {new Date().getFullYear()} ONUS</p>
         </div>
         {/* Giant outlined wordmark, cut cleanly through the middle by the bottom edge (the top half shows). Decoration only. */}

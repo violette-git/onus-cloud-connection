@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 
 const TITLES: Array<[RegExp, string]> = [
-  [/^\/$/, "ONUS: a home for Suno musicians"],
+  [/^\/$/, "ONUS: a home for AI musicians"],
   [/^\/explore$/, "Explore · ONUS"],
   [/^\/songs\/new$/, "Add a song · ONUS"],
   [/^\/songs\/[^/]+$/, "Song · ONUS"],

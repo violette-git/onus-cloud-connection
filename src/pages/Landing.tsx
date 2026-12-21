@@ -49,7 +49,7 @@ const STEPS = [
   },
   {
     title: "Pick an artist",
-    body: "Suno artists claim your request with a short note and a sample of their work. You choose the one that fits.",
+    body: "Artists claim your request with a short note and a sample of their work. You choose the one that fits.",
   },
   {
     title: "Get your song",
@@ -115,7 +115,7 @@ export default function Landing() {
       {/* Hero: a flyer headline, then the pitch beside a wall of abstract plates. */}
       <section className="relative overflow-hidden">
         <div className="container-onus pb-14 pt-12 sm:pb-20 sm:pt-20">
-          <p className="label mb-6">For Suno musicians / Est. 2026</p>
+          <p className="label mb-6">For AI musicians / Est. 2026</p>
           <h1 className="display misreg text-display-xl">
             A custom song,
             <br />
@@ -127,7 +127,7 @@ export default function Landing() {
           <div className="mt-8 grid items-start gap-10 lg:mt-10 lg:grid-cols-[1fr_1fr] lg:gap-12">
             <div>
               <p className="max-w-[52ch] text-lg leading-relaxed text-fg-soft">
-                Ask Suno creators for a song for a birthday, a wedding, a team or just yourself. Or team up with other creators for vocals, lyrics and cover
+                Ask AI music creators for a song for a birthday, a wedding, a team or just yourself. Or team up with other creators for vocals, lyrics and cover
                 art.
               </p>
               <div className="mt-8 flex flex-col gap-4 sm:flex-row">
@@ -162,7 +162,7 @@ export default function Landing() {
       {/* Community */}
       <section className="container-onus pb-20 pt-20">
         <div className="max-w-2xl">
-          <SectionHead label="Community / 01" title="A home for Suno musicians." />
+          <SectionHead label="Community / 01" title="A home for AI musicians." />
           <p className="mt-5 text-fg-soft">Share what you make, follow the people whose songs you love and talk shop in the forum.</p>
         </div>
         {/* Four flyers on paper stock: taped up, a stamp for the icon, and a perforated tear-off tab that is the link. */}
