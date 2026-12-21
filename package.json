@@ -16,6 +16,7 @@
     "build:pages": "npm run build && npm run build:worker",
     "og:default": "node scripts/og-test.mjs --default-only",
     "test:og": "node scripts/og-test.mjs",
+    "test:discord": "node --test discord-bot/test/bot.test.mjs",
     "test:radio": "node scripts/radio-test.mjs && node scripts/hosts-test.mjs",
     "test:radio-db": "bash scripts/radio-db-test.sh",
     "test:lyrics-db": "bash scripts/lyrics-db-test.sh",
