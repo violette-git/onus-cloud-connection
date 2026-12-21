@@ -1,0 +1,440 @@
+// Labeled demo data for the ONUS admin console (/admin/*). Local checks (ssr-check, screenshots --mock)
+// and the private demo build (VITE_ADMIN_DEMO=1) only. Every name and title starts with "Demo".
+// Shapes follow /mnt/project-files/onus-admin/CONTRACT.md. The demo user (Demo You, uuid 1) is an owner.
+//
+// Plain JavaScript with no imports, so node (mock-data.mjs) and Vite (src/lib/features/adminDemo.ts) both load it.
+
+const NOW = Date.now();
+const MIN = 60_000;
+const DAY = 86_400_000;
+const iso = (minsAgo) => new Date(NOW - minsAgo * MIN).toISOString();
+const dayStr = (daysAgo) => new Date(NOW - daysAgo * DAY).toISOString().slice(0, 10);
+const uuid = (n) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+/** Smooth made-up numbers, the same on every run. */
+const wave = (i, base, amp, k = 0.7, trend = 0) => Math.max(0, Math.round(base + amp * Math.sin(i * k + 1) + amp * 0.4 * Math.cos(i * k * 2.3) + i * trend));
+
+export const ADMIN_ALL_CAPS = ["overview", "moderate", "users", "ban", "songs", "audit", "errors", "health", "provenance", "analytics", "listeners", "radio", "flags", "roles", "emails"];
+
+const HANDLES = ["demo_you", "demo_creator", "demo_listener", "demo_newcomer", "demo_tidewater", "demo_static_bloom", "demo_porchlight", "demo_nightbus", "demo_mira", "demo_kestrel", "demo_lowtide", "demo_fieldnotes"];
+const TITLES = ["Porch Light", "Night Bus Home", "Paper Boats", "Kitchen Radio", "Seventh Floor", "Harbor Lights", "Slow Motor", "Paper Lanterns", "Moon Errand", "Tidewater", "Glass Orchard", "Dry Season", "Second Ferry", "Laundromat Hymn", "Orange Room", "Last Bus Out"];
+const TOOLS = ["suno", "suno", "suno", "treblo", "eleven_music", "flow_music", "udio", "suno"];
+const PLANS = ["pro", "premier", "free", "pro", null];
+
+/* ---------------- people ---------------- */
+const users = Array.from({ length: 84 }, (_, i) => {
+  const handle = i < HANDLES.length ? HANDLES[i] : `demo_member_${i + 1}`;
+  return {
+    id: uuid(i + 1),
+    handle,
+    display_name: `Demo ${handle.replace(/^demo_/, "").replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())}`,
+    avatar_url: null,
+    created_at: iso(60 * 24 * (2 + i * 1.3)),
+    last_active_at: i % 7 === 5 ? null : iso(30 + i * 97),
+    songs: wave(i, 6, 5, 1.3),
+    files: wave(i, 3, 3, 0.9),
+    reports_against: i === 9 ? 3 : i === 22 ? 1 : 0,
+    role: i === 0 ? "owner" : i === 1 ? "moderator" : i === 4 ? "curator" : null,
+    banned_until: i === 22 ? iso(-60 * 24 * 6) : null,
+    email: `demo${i + 1}@example.com`,
+  };
+});
+const userById = (id) => users.find((u) => u.id === id);
+
+/* ---------------- songs ---------------- */
+const songs = Array.from({ length: 132 }, (_, i) => {
+  const tool = TOOLS[i % TOOLS.length];
+  const hasFile = tool !== "udio" && i % 3 !== 2;
+  const owner = users[i % 30];
+  return {
+    id: uuid(9000 + i),
+    title: `Demo song: ${TITLES[i % TITLES.length]}${i >= TITLES.length ? ` ${Math.floor(i / TITLES.length) + 1}` : ""}`,
+    handle: owner.handle,
+    owner_id: owner.id,
+    created_at: iso(60 * (3 + i * 9)),
+    made_with: tool,
+    made_plan: tool === "suno" ? PLANS[i % PLANS.length] : null,
+    ai_level: ["ai_generated", "ai_core", "ai_production", null][i % 4],
+    radio_ok: hasFile && i % 5 !== 0,
+    provenance_status: hasFile ? (i % 5 === 0 ? "unclear" : "verified") : null,
+    has_file: hasFile,
+    file_status: hasFile ? (i % 11 === 4 ? "hidden" : "active") : null,
+    plays_30d: wave(i, 40, 35, 0.37),
+    likes: wave(i, 9, 8, 0.53),
+    hidden_at: i === 13 ? iso(60 * 5) : null,
+  };
+});
+
+/* ---------------- moderation ---------------- */
+const modItems = [
+  { kind: "song", target_id: uuid(9013), report_count: 3, reasons: ["Not their song", "Copied lyrics"], first_at: iso(60 * 20), last_at: iso(12), preview: "Demo song: Orange Room", author_id: uuid(14), author_handle: users[13].handle, hidden: false, status: "open" },
+  { kind: "comment", target_id: uuid(6101), report_count: 2, reasons: ["Rude or hateful"], first_at: iso(60 * 3), last_at: iso(48), preview: "Demo comment: this is the worst chorus I have heard all year and you should stop making music.", author_id: uuid(10), author_handle: users[9].handle, hidden: false, status: "open" },
+  { kind: "chat", target_id: uuid(6102), report_count: 1, reasons: ["Spam"], first_at: iso(140), last_at: iso(140), preview: "Demo chat message: buy followers at demo dot example", author_id: uuid(23), author_handle: users[22].handle, hidden: false, status: "open" },
+  { kind: "radio_track", target_id: uuid(6103), report_count: 2, reasons: ["Wrong song file", "Bad audio"], first_at: iso(60 * 30), last_at: iso(60 * 2), preview: "Demo song: Glass Orchard (song file)", author_id: uuid(6), author_handle: users[5].handle, hidden: false, status: "open" },
+  { kind: "profile", target_id: uuid(10), report_count: 1, reasons: ["Pretending to be someone"], first_at: iso(60 * 50), last_at: iso(60 * 50), preview: "Demo Kestrel", author_id: uuid(10), author_handle: users[9].handle, hidden: false, status: "open" },
+  { kind: "post", target_id: uuid(6104), report_count: 1, reasons: ["Other"], first_at: iso(60 * 80), last_at: iso(60 * 79), preview: "Demo post: dropping a new one tonight, link in bio", author_id: uuid(8), author_handle: users[7].handle, hidden: false, status: "dismissed" },
+  { kind: "song", target_id: uuid(9014), report_count: 4, reasons: ["Not their song"], first_at: iso(60 * 200), last_at: iso(60 * 150), preview: "Demo song: Last Bus Out", author_id: uuid(15), author_handle: users[14].handle, hidden: true, status: "actioned" },
+];
+
+/* ---------------- provenance ---------------- */
+const provenance = [
+  { song_id: uuid(9000), title: "Demo song: Porch Light", handle: "demo_you", made_with: "suno", made_plan: "free", model_version: "v4.5", ai_level: "ai_generated", radio_ok: false, provenance_status: "unclear", provenance_source: "c2pa", file_id: uuid(7000), file_status: "active", rights_confirmed_at: iso(60 * 30), stream_license_at: iso(60 * 30), created_at: iso(60 * 40), blockers: ["Made on Suno's free plan, which does not allow commercial use", "The file's Suno watermark could not be read"] },
+  { song_id: uuid(9005), title: "Demo song: Harbor Lights", handle: "demo_static_bloom", made_with: "suno", made_plan: "pro", model_version: "v5", ai_level: "ai_core", radio_ok: false, provenance_status: "no_record", provenance_source: "c2pa", file_id: uuid(7001), file_status: "active", rights_confirmed_at: iso(60 * 8), stream_license_at: null, created_at: iso(60 * 9), blockers: ["No streaming permission yet", "Suno has no record of this file"] },
+  { song_id: uuid(9010), title: "Demo song: Glass Orchard", handle: "demo_kestrel", made_with: "eleven_music", made_plan: null, model_version: null, ai_level: "ai_production", radio_ok: false, provenance_status: null, provenance_source: null, file_id: uuid(7002), file_status: "active", rights_confirmed_at: iso(60 * 3), stream_license_at: iso(60 * 3), created_at: iso(60 * 3), blockers: ["Not checked yet"] },
+  { song_id: uuid(9020), title: "Demo song: Seventh Floor 2", handle: "demo_mira", made_with: "treblo", made_plan: null, model_version: null, ai_level: "ai_generated", radio_ok: false, provenance_status: "error", provenance_source: "c2pa", file_id: uuid(7003), file_status: "active", rights_confirmed_at: null, stream_license_at: null, created_at: iso(60 * 26), blockers: ["Rights not confirmed by the artist", "The check failed, try again later"] },
+];
+
+/* ---------------- errors ---------------- */
+const errorGroups = [
+  { fingerprint: "demo-fp-1", source: "web", message: "Demo error: Cannot read properties of undefined (reading 'title')", count: 41, first_seen: iso(60 * 24 * 5), last_seen: iso(9), last_path: "/songs/:id", last_release: "onus-v2 6cd6719", status: "open", spark: [2, 4, 3, 8, 6, 9, 9] },
+  { fingerprint: "demo-fp-2", source: "tapedeck", message: "Demo error: R2 upload timed out after 30 s", count: 12, first_seen: iso(60 * 24 * 2), last_seen: iso(60 * 3), last_path: null, last_release: "tapedeck 0.1.12", status: "open", spark: [0, 0, 0, 0, 5, 4, 3] },
+  { fingerprint: "demo-fp-3", source: "android", message: "Demo error: MediaSession lost focus during a host break", count: 5, first_seen: iso(60 * 24 * 6), last_seen: iso(60 * 20), last_path: "/radio", last_release: "android build 36", status: "open", spark: [1, 0, 1, 2, 0, 1, 0] },
+  { fingerprint: "demo-fp-4", source: "worker", message: "Demo error: host break cache miss for channel heavy", count: 3, first_seen: iso(60 * 24 * 4), last_seen: iso(60 * 24), last_path: "/radio/host-break", last_release: "worker 36fd29e", status: "resolved", spark: [0, 1, 1, 1, 0, 0, 0] },
+  { fingerprint: "demo-fp-5", source: "web", message: "Demo error: ResizeObserver loop completed with undelivered notifications", count: 220, first_seen: iso(60 * 24 * 7), last_seen: iso(30), last_path: "/explore", last_release: "onus-v2 6cd6719", status: "ignored", spark: [30, 28, 35, 31, 33, 29, 34] },
+];
+const errorEvents = (fp) =>
+  Array.from({ length: fp === "demo-fp-1" ? 6 : 3 }, (_, i) => ({
+    at: iso(9 + i * 130),
+    path: errorGroups.find((g) => g.fingerprint === fp)?.last_path ?? null,
+    release: errorGroups.find((g) => g.fingerprint === fp)?.last_release ?? null,
+    stack: `Demo stack\n    at SongHeader (assets/SongDetail-demo.js:12:${40 + i})\n    at renderWithHooks (assets/react-dom-demo.js:1:2210)\n    at beginWork (assets/react-dom-demo.js:1:5531)`,
+  }));
+
+/* ---------------- flags, team, audit ---------------- */
+export const ADMIN_FLAGS = [
+  { key: "discord_link", enabled: true, label: "Discord link", description: "Off hides the Discord link and bridge mentions on the site.", updated_at: iso(60 * 24 * 3), updated_by: uuid(1) },
+  { key: "hosts", enabled: true, label: "AI radio hosts", description: "Off skips host breaks on the radio even when the keys are set.", updated_at: iso(60 * 5), updated_by: uuid(1) },
+  { key: "signups", enabled: true, label: "New sign-ups", description: "Off hides the sign-up form (sign-in still works).", updated_at: null, updated_by: null },
+  { key: "song_files", enabled: true, label: "Song file uploads", description: "Off pauses Add song files for everyone except owners.", updated_at: iso(45), updated_by: uuid(1) },
+];
+
+const team = [
+  { user_id: uuid(1), handle: "demo_you", display_name: "Demo You", role: "owner", added_at: iso(60 * 24 * 40), added_by_handle: null },
+  { user_id: uuid(2), handle: "demo_creator", display_name: "Demo Creator", role: "moderator", added_at: iso(60 * 24 * 6), added_by_handle: "demo_you" },
+  { user_id: uuid(5), handle: "demo_tidewater", display_name: "Demo Tidewater", role: "curator", added_at: iso(60 * 24 * 2), added_by_handle: "demo_you" },
+];
+
+const AUDIT_ACTIONS = [
+  ["mod_hide", "song", () => uuid(9014), { note: "Demo note: reported 4 times as not their song" }],
+  ["mod_dismiss", "post", () => uuid(6104), {}],
+  ["provenance_approve", "song", () => uuid(9003), { note: "Demo note: Pro plan receipt checked" }],
+  ["flag_set", "flag", () => "song_files", { enabled: true }],
+  ["user_ban", "user", () => uuid(23), { days: 7, reason: "Demo reason: spam in chat" }],
+  ["role_set", "user", () => uuid(5), { role: "curator" }],
+  ["error_set", "error", () => "demo-fp-4", { status: "resolved" }],
+  ["stream_set", "radio", () => "stream", { on: true }],
+];
+let auditRows = Array.from({ length: 236 }, (_, i) => {
+  const [action, target_type, target, detail] = AUDIT_ACTIONS[i % AUDIT_ACTIONS.length];
+  return { id: 236 - i, at: iso(20 + i * 47), actor_handle: i % 4 === 1 ? "demo_creator" : "demo_you", action, target_type, target_id: target(), detail };
+});
+let auditNext = 237;
+const audit = (action, target_type, target_id, detail = {}) => {
+  auditRows = [{ id: auditNext++, at: new Date().toISOString(), actor_handle: "demo_you", action, target_type, target_id, detail }, ...auditRows];
+};
+
+/* ---------------- radio ---------------- */
+const CHANNELS = [
+  { channel_id: "onus", name: "ONUS Radio" },
+  { channel_id: "heavy", name: "ONUS Heavy" },
+  { channel_id: "beats", name: "ONUS Beats" },
+  { channel_id: "drift", name: "ONUS Drift" },
+  { channel_id: "picks", name: "Curator Picks" },
+];
+const radioSettings = { id: 1, stream_enabled: true, updated_at: iso(60 * 6), updated_by: uuid(1) };
+
+/** Raw /now answer from the stream Worker, the way the Tape Deck reports it. */
+export function adminStreamNowRaw() {
+  const t = Date.now();
+  return {
+    kind: "song",
+    song_id: uuid(9001),
+    title: "Demo song: Night Bus Home",
+    handle: "demo_creator",
+    artist: null,
+    starts_ms: t - 72_000,
+    ends_ms: t + 128_000,
+    lead_ms: 6000,
+    updated_ms: t - 4000,
+    heartbeat_ms: t - 6000,
+    heartbeat_age_ms: 6000,
+    fresh: true,
+    server_now_ms: t,
+    segment_seconds: 6,
+    channel: "onus",
+    block: { id: "late", name: "Late Night", ends_ms: t + 3 * 3600_000 },
+    history: [
+      { kind: "song", song_id: uuid(9002), title: "Demo song: Paper Boats", handle: "demo_listener", started_at: t - 300_000 },
+      { kind: "voice", title: "Demo host break", artist: "Hosts, voiced by elevenlabs.io", started_at: t - 90_000 },
+      { kind: "song", song_id: uuid(9001), title: "Demo song: Night Bus Home", handle: "demo_creator", started_at: t - 72_000 },
+    ],
+  };
+}
+
+/* ---------------- read helpers ---------------- */
+const search = (rows, q, keys) => {
+  const s = String(q ?? "").trim().toLowerCase().replace(/^@/, "");
+  return s ? rows.filter((r) => keys.some((k) => String(r[k] ?? "").toLowerCase().includes(s))) : rows;
+};
+const page = (rows, args) => {
+  const offset = Number(args.p_offset ?? 0);
+  const limit = Number(args.p_limit ?? 50);
+  return { total: rows.length, rows: rows.slice(offset, offset + limit) };
+};
+
+function overview() {
+  const series = Array.from({ length: 30 }, (_, i) => ({
+    day: dayStr(29 - i),
+    signups: wave(i, 6, 4, 0.8, 0.25),
+    songs: wave(i, 18, 10, 0.55, 0.6),
+    plays: wave(i, 220, 90, 0.45, 6),
+    listen_minutes: wave(i, 900, 380, 0.4, 22),
+  }));
+  const last = series[series.length - 1];
+  return {
+    kpis: {
+      members: users.length + 1180,
+      members_7d: 46,
+      songs: 4210,
+      songs_7d: 188,
+      files: 1312,
+      files_7d: 97,
+      listeners_now: 23,
+      plays_24h: last.plays,
+      listen_minutes_24h: last.listen_minutes,
+      open_reports: modItems.filter((m) => m.status === "open").length,
+      open_errors: errorGroups.filter((g) => g.status === "open").length,
+      provenance_waiting: provenance.length,
+    },
+    series,
+    recent: [
+      { at: iso(4), kind: "file", label: "Demo song: Kitchen Radio", handle: "demo_porchlight" },
+      { at: iso(11), kind: "signup", label: "Demo Fieldnotes joined", handle: "demo_fieldnotes" },
+      { at: iso(26), kind: "song", label: "Demo song: Moon Errand", handle: "demo_mira" },
+      { at: iso(40), kind: "song", label: "Demo song: Dry Season", handle: "demo_lowtide" },
+      { at: iso(63), kind: "file", label: "Demo song: Seventh Floor", handle: "demo_nightbus" },
+      { at: iso(90), kind: "signup", label: "Demo Kestrel joined", handle: "demo_kestrel" },
+      { at: iso(130), kind: "song", label: "Demo song: Second Ferry", handle: "demo_creator" },
+      { at: iso(190), kind: "file", label: "Demo song: Tidewater", handle: "demo_tidewater" },
+      { at: iso(260), kind: "signup", label: "Demo Low Tide joined", handle: "demo_lowtide" },
+      { at: iso(320), kind: "song", label: "Demo song: Laundromat Hymn", handle: "demo_you" },
+    ],
+  };
+}
+
+function analytics(args) {
+  const days = [7, 30, 90].includes(Number(args.p_days)) ? Number(args.p_days) : 30;
+  const series = Array.from({ length: days }, (_, i) => ({
+    day: dayStr(days - 1 - i),
+    page_views: wave(i, 1400, 520, 0.45, 9),
+    visitors: wave(i, 380, 140, 0.45, 2.4),
+    song_plays: wave(i, 230, 90, 0.5, 2),
+    radio_minutes: wave(i, 920, 400, 0.38, 8),
+    signups: wave(i, 6, 4, 0.8, 0.1),
+    songs: wave(i, 18, 9, 0.6, 0.2),
+    likes: wave(i, 75, 30, 0.5, 0.8),
+  }));
+  const signed = days === 7 ? 44 : days === 30 ? 182 : 506;
+  return {
+    days,
+    series,
+    funnel: [
+      { step: "Signed up", n: signed },
+      { step: "Added a song", n: Math.round(signed * 0.61) },
+      { step: "Added a song file", n: Math.round(signed * 0.34) },
+      { step: "Came back after a week", n: Math.round(signed * 0.27) },
+    ],
+    retention: Array.from({ length: 8 }, (_, c) => ({
+      cohort_week: dayStr(7 * (8 - c)),
+      size: wave(c, 42, 14, 1.1),
+      weeks: Array.from({ length: 8 }, (_, w) => (w > 7 - c ? null : w === 0 ? 100 : Math.max(4, Math.round(58 * Math.pow(0.8, w - 1) + Math.sin(c + w) * 5)))),
+    })),
+    top_songs: songs.slice(0, 10).map((s, i) => ({ song_id: s.id, title: s.title, handle: s.handle, plays: 420 - i * 31 })),
+    top_pages: [
+      ["/radio", 9120],
+      ["/", 7610],
+      ["/explore", 4402],
+      ["/songs/:id", 3988],
+      ["/u/:handle", 2210],
+      ["/chat/:slug", 1180],
+      ["/me/song-files", 860],
+      ["/challenges", 702],
+      ["/forum", 515],
+      ["/help", 233],
+    ].map(([path, views]) => ({ path, views: Math.round((views * days) / 30) })),
+    sources: [
+      ["discord.com", 1210],
+      ["suno.com", 880],
+      ["tiktok.com", 640],
+      ["google.com", 420],
+      ["android-app", 390],
+      ["instagram.com", 210],
+      ["reddit.com", 160],
+      [null, 2400],
+    ].map(([ref, visits]) => ({ ref, visits: Math.round((visits * days) / 30) })),
+  };
+}
+
+function listeners() {
+  const now = [11, 5, 4, 2, 1];
+  const channels = CHANNELS.map((c, i) => ({
+    ...c,
+    listeners_now: now[i],
+    minutes_today: [1840, 610, 520, 230, 60][i],
+    sessions_7d: [912, 260, 240, 118, 22][i],
+    avg_session_min_7d: [24.6, 18.2, 31.5, 41.0, 9.4][i],
+    peak_7d: [38, 12, 9, 6, 3][i],
+  }));
+  const hourStart = Math.floor(NOW / 3600_000) * 3600_000;
+  return {
+    channels,
+    total_now: now.reduce((a, b) => a + b, 0),
+    hourly: Array.from({ length: 24 }, (_, i) => ({ hour: new Date(hourStart - (23 - i) * 3600_000).toISOString(), listeners: wave(i, 14, 10, 0.27) })),
+  };
+}
+
+function userDetail(args) {
+  const u = userById(args.p_user);
+  if (!u) return null;
+  return {
+    profile: u,
+    counts: { songs: u.songs, files: u.files, comments: 14, posts: 6, likes_given: 92, follows: 31, followers: 48 },
+    bans: u.banned_until ? [{ id: 1, reason: "Demo reason: spam in chat", banned_at: iso(60 * 24), until: u.banned_until, lifted_at: null, banned_by_handle: "demo_you" }] : [],
+    audit: auditRows.filter((r) => r.target_id === u.id).slice(0, 20),
+  };
+}
+
+/** Admin RPCs by name. Writes change the demo state so the page shows what happened. */
+export const ADMIN_RPCS = {
+  admin_whoami: () => ({ role: "owner", caps: ADMIN_ALL_CAPS, handle: "demo_you" }),
+  admin_role: () => "owner",
+  admin_can: () => true,
+  admin_overview: overview,
+  admin_analytics: analytics,
+  admin_listeners: listeners,
+  admin_mod_queue: (args) => modItems.filter((m) => m.status === (args.p_status ?? "open")).sort((a, b) => b.last_at.localeCompare(a.last_at)),
+  admin_mod_resolve: (args) => {
+    const m = modItems.find((x) => x.target_id === args.p_target);
+    if (m) {
+      if (args.p_action === "hide" || args.p_action === "remove_file") m.hidden = true;
+      if (args.p_action === "unhide") m.hidden = false;
+      m.status = args.p_action === "dismiss" ? "dismissed" : "actioned";
+    }
+    audit(`mod_${args.p_action}`, args.p_kind, args.p_target, args.p_note ? { note: args.p_note } : {});
+    return null;
+  },
+  admin_provenance_queue: () => provenance,
+  admin_provenance_set: (args) => {
+    const i = provenance.findIndex((p) => p.song_id === args.p_song);
+    if (i >= 0 && args.p_decision !== "reset") provenance.splice(i, 1);
+    audit(`provenance_${args.p_decision}`, "song", args.p_song, args.p_note ? { note: args.p_note } : {});
+    return null;
+  },
+  admin_songs: (args) => {
+    const f = args.p_filter ?? "all";
+    let rows = search(songs, args.p_query, ["title", "handle"]);
+    if (f === "hidden") rows = rows.filter((s) => s.hidden_at);
+    if (f === "on_radio") rows = rows.filter((s) => s.radio_ok);
+    if (f === "has_file") rows = rows.filter((s) => s.has_file);
+    if (f === "no_file") rows = rows.filter((s) => !s.has_file);
+    return page(rows, args);
+  },
+  admin_users: (args) => page(search(users, args.p_query, ["handle", "display_name", "email"]), args),
+  admin_user_detail: userDetail,
+  admin_user_ban: (args) => {
+    const u = userById(args.p_user);
+    if (u) u.banned_until = args.p_days ? new Date(Date.now() + Number(args.p_days) * DAY).toISOString() : "infinity";
+    audit("user_ban", "user", args.p_user, { days: args.p_days ?? null, reason: args.p_reason ?? null });
+    return null;
+  },
+  admin_user_unban: (args) => {
+    const u = userById(args.p_user);
+    if (u) u.banned_until = null;
+    audit("user_unban", "user", args.p_user);
+    return null;
+  },
+  admin_errors: (args) => errorGroups.filter((g) => g.status === (args.p_status ?? "open")),
+  admin_error_events: (args) => errorEvents(args.p_fingerprint),
+  admin_error_set: (args) => {
+    const g = errorGroups.find((x) => x.fingerprint === args.p_fingerprint);
+    if (g) g.status = args.p_status;
+    audit("error_set", "error", args.p_fingerprint, { status: args.p_status });
+    return null;
+  },
+  admin_health: () => ({
+    db_now: new Date().toISOString(),
+    last_event_at: iso(1),
+    events_24h: 18420,
+    errors_24h: 27,
+    schedule_ahead_min: 214,
+    tracks: { active: 1240, hidden: 38, removed: 34 },
+    files_without_car: 17,
+    upload_secret_set: true,
+    stream_enabled: radioSettings.stream_enabled,
+    flags: ADMIN_FLAGS.map((f) => ({ key: f.key, enabled: f.enabled })),
+  }),
+  admin_roles_list: () => team,
+  admin_role_set: (args) => {
+    const handle = String(args.p_handle ?? "").replace(/^@/, "");
+    const i = team.findIndex((t) => t.handle === handle);
+    if (!args.p_role) {
+      if (i >= 0) team.splice(i, 1);
+    } else if (i >= 0) team[i].role = args.p_role;
+    else {
+      const u = users.find((x) => x.handle === handle);
+      if (!u) throw new Error("No ONUS member has that handle.");
+      team.push({ user_id: u.id, handle: u.handle, display_name: u.display_name, role: args.p_role, added_at: new Date().toISOString(), added_by_handle: "demo_you" });
+    }
+    audit("role_set", "user", handle, { role: args.p_role ?? null });
+    return null;
+  },
+  admin_audit_list: (args) => {
+    const before = args.p_before == null ? Infinity : Number(args.p_before);
+    return auditRows.filter((r) => r.id < before).slice(0, Number(args.p_limit ?? 100));
+  },
+  admin_flag_set: (args) => {
+    const f = ADMIN_FLAGS.find((x) => x.key === args.p_key);
+    if (!f) return null;
+    f.enabled = args.p_enabled === true || args.p_enabled === "true";
+    f.updated_at = new Date().toISOString();
+    f.updated_by = uuid(1);
+    audit("flag_set", "flag", f.key, { enabled: f.enabled });
+    return f;
+  },
+  /* demo-build stand-ins for the stream and radio_settings reads (not real RPCs) */
+  __feature_flags: () => ADMIN_FLAGS,
+  __radio_settings: () => radioSettings,
+  __radio_set_stream: (args) => {
+    radioSettings.stream_enabled = args.p_on === true;
+    radioSettings.updated_at = new Date().toISOString();
+    audit("stream_set", "radio", "stream", { on: radioSettings.stream_enabled });
+    return radioSettings;
+  },
+};
+
+export const ADMIN_TABLES = { feature_flags: ADMIN_FLAGS, admin_roles: team.map((t) => ({ user_id: t.user_id, role: t.role, added_by: null, added_at: t.added_at })) };
+
+/** Routes for ssr-check (mock pass) and screenshots --mock, with text that must render. */
+export const ADMIN_MOCK_ROUTES = [
+  ["admin-overview", "/admin", "Listeners now"],
+  ["admin-overview-recent", "/admin", "Demo song: Kitchen Radio"],
+  ["admin-overview-deck", "/admin", "Demo song: Night Bus Home"],
+  ["admin-analytics", "/admin/analytics", "Came back after a week"],
+  ["admin-analytics-top", "/admin/analytics", "Demo song: Porch Light"],
+  ["admin-listeners", "/admin/listeners", "ONUS Heavy"],
+  ["admin-moderation", "/admin/moderation", "Demo song: Orange Room"],
+  ["admin-provenance", "/admin/provenance", "Made on Suno's free plan"],
+  ["admin-songs", "/admin/songs", "Demo song: Night Bus Home"],
+  ["admin-users", "/admin/users", "demo_creator"],
+  ["admin-user-detail", `/admin/users/${uuid(2)}`, "Demo Creator"],
+  ["admin-errors", "/admin/errors", "Demo error: R2 upload timed out"],
+  ["admin-health", "/admin/health", "Tape Deck heartbeat"],
+  ["admin-radio", "/admin/radio", "Stream switch"],
+  ["admin-flags", "/admin/flags", "Song file uploads"],
+  ["admin-team", "/admin/team", "demo_tidewater"],
+  ["admin-audit", "/admin/audit", "provenance_approve"],
+];
+export const ADMIN_LIVE_ROUTES = [
+  ["admin-overview", "/admin"],
+  ["admin-moderation", "/admin/moderation"],
+  ["admin-radio", "/admin/radio"],
+];

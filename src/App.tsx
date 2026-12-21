@@ -65,7 +65,6 @@ const SealedPage = lazy(() => import("./pages/Sealed"));
 /* ONUS Radio */
 const RadioPage = lazy(() => import("./pages/Radio"));
 const SongFilesPage = lazy(() => import("./pages/SongFiles"));
-const RadioAdminPage = lazy(() => import("./pages/RadioAdmin"));
 /* Getting heard: weekly challenges and the curator queue */
 const ChallengesPage = lazy(() => import("./pages/Challenges"));
 const ChallengeDetailPage = lazy(() => import("./pages/ChallengeDetail"));
@@ -73,6 +72,24 @@ const CuratorsPage = lazy(() => import("./pages/Curators"));
 /* chat (Discord bridge) */
 const ChatPage = lazy(() => import("./pages/Chat"));
 const ChatRoomPage = lazy(() => import("./pages/ChatRoom"));
+
+/* Owner admin console: its own shell outside the site Layout (src/pages/admin). The demo build skips sign-in. */
+const ADMIN_DEMO = import.meta.env.VITE_ADMIN_DEMO === "1";
+const AdminLayout = lazy(() => import("./pages/admin/AdminLayout"));
+const AdminOverview = lazy(() => import("./pages/admin/Overview"));
+const AdminAnalytics = lazy(() => import("./pages/admin/Analytics"));
+const AdminListeners = lazy(() => import("./pages/admin/Listeners"));
+const AdminModeration = lazy(() => import("./pages/admin/Moderation"));
+const AdminProvenance = lazy(() => import("./pages/admin/Provenance"));
+const AdminSongs = lazy(() => import("./pages/admin/Songs"));
+const AdminUsers = lazy(() => import("./pages/admin/Users"));
+const AdminUserDetail = lazy(() => import("./pages/admin/UserDetail"));
+const AdminErrors = lazy(() => import("./pages/admin/Errors"));
+const AdminHealth = lazy(() => import("./pages/admin/Health"));
+const AdminRadio = lazy(() => import("./pages/admin/Radio"));
+const AdminFlags = lazy(() => import("./pages/admin/Flags"));
+const AdminTeam = lazy(() => import("./pages/admin/Team"));
+const AdminAudit = lazy(() => import("./pages/admin/Audit"));
 
 /** Signed out: the landing page. Signed in: the home feed. */
 function IndexRoute() {
@@ -104,6 +121,16 @@ function useWarmMainPages() {
   }, []);
 }
 
+function AdminNotFound() {
+  return (
+    <div className="py-10">
+      <p className="label">Admin</p>
+      <h1 className="display mt-3 text-5xl">No such page</h1>
+      <p className="mt-4 text-fg-soft">That admin page does not exist. Pick one from the menu.</p>
+    </div>
+  );
+}
+
 function Fallback() {
   return <PageLoading />;
 }
@@ -115,6 +142,34 @@ export function App() {
   return (
     <Suspense fallback={<Fallback />}>
       <Routes>
+        <Route
+          path="admin"
+          element={
+            ADMIN_DEMO ? (
+              <AdminLayout />
+            ) : (
+              <RequireAuth>
+                <AdminLayout />
+              </RequireAuth>
+            )
+          }
+        >
+          <Route index element={<AdminOverview />} />
+          <Route path="analytics" element={<AdminAnalytics />} />
+          <Route path="listeners" element={<AdminListeners />} />
+          <Route path="moderation" element={<AdminModeration />} />
+          <Route path="provenance" element={<AdminProvenance />} />
+          <Route path="songs" element={<AdminSongs />} />
+          <Route path="users" element={<AdminUsers />} />
+          <Route path="users/:id" element={<AdminUserDetail />} />
+          <Route path="errors" element={<AdminErrors />} />
+          <Route path="health" element={<AdminHealth />} />
+          <Route path="radio" element={<AdminRadio />} />
+          <Route path="flags" element={<AdminFlags />} />
+          <Route path="team" element={<AdminTeam />} />
+          <Route path="audit" element={<AdminAudit />} />
+          <Route path="*" element={<AdminNotFound />} />
+        </Route>
         <Route element={<Layout />}>
           <Route index element={<IndexRoute />} />
           <Route path="explore" element={<Explore />} />
@@ -219,14 +274,6 @@ export function App() {
             element={
               <RequireAuth>
                 <SongFilesPage />
-              </RequireAuth>
-            }
-          />
-          <Route
-            path="admin/radio"
-            element={
-              <RequireAuth>
-                <RadioAdminPage />
               </RequireAuth>
             }
           />

@@ -2,6 +2,22 @@ import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 
 const TITLES: Array<[RegExp, string]> = [
+  /* owner admin console */
+  [/^\/admin\/?$/, "Admin · ONUS"],
+  [/^\/admin\/analytics$/, "Analytics · Admin · ONUS"],
+  [/^\/admin\/listeners$/, "Listeners · Admin · ONUS"],
+  [/^\/admin\/moderation$/, "Moderation · Admin · ONUS"],
+  [/^\/admin\/provenance$/, "Provenance · Admin · ONUS"],
+  [/^\/admin\/songs$/, "Songs · Admin · ONUS"],
+  [/^\/admin\/users$/, "Users · Admin · ONUS"],
+  [/^\/admin\/users\/[^/]+$/, "User · Admin · ONUS"],
+  [/^\/admin\/errors$/, "Errors · Admin · ONUS"],
+  [/^\/admin\/health$/, "Health · Admin · ONUS"],
+  [/^\/admin\/radio$/, "Radio · Admin · ONUS"],
+  [/^\/admin\/flags$/, "Flags · Admin · ONUS"],
+  [/^\/admin\/team$/, "Team · Admin · ONUS"],
+  [/^\/admin\/audit$/, "Audit log · Admin · ONUS"],
+  [/^\/admin\/.+$/, "Admin · ONUS"],
   [/^\/$/, "ONUS: a home for AI musicians"],
   [/^\/explore$/, "Explore · ONUS"],
   [/^\/songs\/new$/, "Add a song · ONUS"],
@@ -50,7 +66,6 @@ const TITLES: Array<[RegExp, string]> = [
   [/^\/play$/, "Play · ONUS"],
   [/^\/radio$/, "ONUS Radio"],
   [/^\/me\/song-files$/, "Add song files · ONUS"],
-  [/^\/admin\/radio$/, "Radio admin · ONUS"],
   [/^\/lineups\/new$/, "Start a lineup · ONUS"],
   [/^\/lineups\/[^/]+$/, "Take Lineup · ONUS"],
   [/^\/lineups$/, "Take Lineups · ONUS"],
