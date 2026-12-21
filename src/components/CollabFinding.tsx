@@ -5,7 +5,7 @@
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bookmark, CheckCircle2, Clock, Globe2, Handshake, MapPin, Mic2, Music2, Send, Sparkles, UserX } from "lucide-react";
+import { Bookmark, CheckCircle2, Clock, Globe2, Handshake, Mail, MapPin, Mic2, Music2, Send, Sparkles, UserX } from "lucide-react";
 import type { ArtistCard as ArtistRow, CollabPostLookingFor, MakerLabel, Profile, ProfileCollabExtras } from "../lib/types";
 import { TOOLS, toolInfo } from "../lib/tools";
 import { displayName } from "../lib/format";
@@ -271,7 +271,12 @@ export function ArtistCardView({ artist, now = Date.now() }: { artist: ArtistRow
           ))}
         </div>
       )}
-      <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-ink-600 pt-3 text-xs text-fg-subtle">
+      <div className="mt-auto pt-4">
+        <Link to={`/inbox/${artist.handle}`} className="btn-quiet">
+          <Mail className="h-3.5 w-3.5" aria-hidden /> Message
+        </Link>
+      </div>
+      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-ink-600 pt-3 text-xs text-fg-subtle">
         <span className="inline-flex items-center gap-1">
           <Music2 className="h-3.5 w-3.5" aria-hidden /> {artist.song_count} {artist.song_count === 1 ? "song" : "songs"}
         </span>
