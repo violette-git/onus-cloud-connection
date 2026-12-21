@@ -30,8 +30,8 @@ import { PageHeader } from "../components/Cards";
 import { SongCoverPlate } from "../components/CoverPlate";
 import { Toggle } from "../components/Field";
 import { ErrorState, SkeletonCards } from "../components/States";
-import { PlanPicker, RightsCheck, sendSongFileNow, type SendPhase } from "../components/SongFile";
-import type { SunoPlan } from "../lib/features/songFile";
+import { PRO_MISSING, PlanPicker, RightsCheck, StreamPermission, sendSongFileNow, type SendPhase } from "../components/SongFile";
+import type { ProGroup, SunoPlan } from "../lib/features/songFile";
 import { useToast } from "../components/Toast";
 import { Badge, Button, cx } from "../components/ui";
 
@@ -153,6 +153,10 @@ export default function SongFilesPage() {
   const [rightsError, setRightsError] = useState<string | undefined>();
   const [plan, setPlan] = useState<SunoPlan | null>(null);
   const [planError, setPlanError] = useState<string | undefined>();
+  const [license, setLicense] = useState(false);
+  const [licenseError, setLicenseError] = useState<string | undefined>();
+  const [pro, setPro] = useState<ProGroup | null>(null);
+  const [proError, setProError] = useState<string | undefined>();
   const [running, setRunning] = useState(false);
   const [left, setLeft] = useState<number | null>(null);
   const lock = useRef(makeLock());
@@ -281,6 +285,16 @@ export default function SongFilesPage() {
       return;
     }
     setPlanError(undefined);
+    if (!license) {
+      setLicenseError("Tick the box to give ONUS permission to stream these songs.");
+      return;
+    }
+    setLicenseError(undefined);
+    if (!pro) {
+      setProError(PRO_MISSING);
+      return;
+    }
+    setProError(undefined);
     // a song chosen twice would only fail on the server, so catch it here
     const seen = new Set<string>();
     for (const i of itemsRef.current.filter(sendable)) {
@@ -327,6 +341,7 @@ export default function SongFilesPage() {
             explicit: it.explicit,
             onRadio: it.onRadio,
             plan,
+            pro,
             onPhase: (phase) => patch(key, { phase }),
             copyLock: lock.current,
           });
@@ -456,6 +471,21 @@ export default function SongFilesPage() {
                     setPlanError(undefined);
                   }}
                   error={planError}
+                />
+                <StreamPermission
+                  plural
+                  checked={license}
+                  onChecked={(v) => {
+                    setLicense(v);
+                    if (v) setLicenseError(undefined);
+                  }}
+                  checkError={licenseError}
+                  pro={pro}
+                  onPro={(v) => {
+                    setPro(v);
+                    setProError(undefined);
+                  }}
+                  proError={proError}
                 />
                 <BatchNote toSend={toSend.length} left={leftNow} unmatched={unmatched.length} />
                 <div className="flex flex-wrap items-center gap-3">

@@ -2,7 +2,7 @@ import { Prose } from "../components/Prose";
 
 export default function TermsPage() {
   return (
-    <Prose title="Terms" updated="December 17, 2026">
+    <Prose title="Terms" updated="December 21, 2026">
       <section>
         <h2>What ONUS is</h2>
         <p>
@@ -31,6 +31,11 @@ export default function TermsPage() {
         <h2>ONUS Radio</h2>
         <ul>
           <li>Send only songs you made and have the right to share: for example, made on a paid Suno plan, or otherwise yours to share. Never send someone else's work.</li>
+          <li>
+            When you add a song file, you confirm you own the recording and the song, and you give ONUS a free, non-exclusive permission to stream it on ONUS Radio,
+            onus.social and the ONUS apps. You can take it back any time by removing the file. You also tell us whether you belong to a songwriters' rights group
+            (like BMI, ASCAP, SESAC or GMR). ONUS never pays or charges for streams.
+          </li>
           <li>By sending a song, you let ONUS store the file and play it to anyone listening to the radio until you take it off. You can take it off at any time, and the file is then deleted.</li>
           <li>Songs that listeners report three times go off the air until they are reviewed. We may remove songs that break these terms.</li>
         </ul>
