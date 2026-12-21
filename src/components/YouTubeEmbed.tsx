@@ -1,14 +1,24 @@
+import { useRef } from "react";
 import { ExternalLink } from "lucide-react";
-import { youTubeEmbedUrl, youTubeWatchUrl } from "../lib/youtube";
+import { youTubePlayerUrl, youTubeWatchUrl } from "../lib/youtube";
+import { useEmbedLock } from "../lib/usePlayLock";
 import { cx } from "./ui";
 
-/** Privacy-enhanced YouTube player (youtube-nocookie.com), 16:9. */
+/**
+ * Privacy-enhanced YouTube player (youtube-nocookie.com), 16:9. Its player API is on, so when the video
+ * plays everything else on ONUS stops, and it pauses when something else starts.
+ */
 export function YouTubeEmbed({ id, title, className }: { id: string; title: string; className?: string }) {
+  const frame = useRef<HTMLIFrameElement>(null);
+  const src = youTubePlayerUrl(id, typeof window === "undefined" ? null : window.location.origin);
+  const { onLoad } = useEmbedLock(frame, "youtube", src);
   return (
     <div className={cx("overflow-hidden rounded-card border border-ink-600 bg-ink-900", className)}>
       <div className="relative aspect-video w-full">
         <iframe
-          src={youTubeEmbedUrl(id)}
+          ref={frame}
+          src={src}
+          onLoad={onLoad}
           title={`YouTube video: ${title}`}
           loading="lazy"
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"

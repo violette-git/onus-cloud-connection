@@ -28,6 +28,16 @@ export function youTubeEmbedUrl(id: string): string {
   return `https://www.youtube-nocookie.com/embed/${id}`;
 }
 
+/**
+ * The embed with YouTube's player API on (enablejsapi=1), so ONUS can hear when it plays and pause it
+ * when another player starts. origin is this site's own origin, which the player checks.
+ */
+export function youTubePlayerUrl(id: string, origin?: string | null): string {
+  const q = new URLSearchParams({ enablejsapi: "1" });
+  if (origin && /^https?:\/\/[^/]+$/.test(origin)) q.set("origin", origin);
+  return `${youTubeEmbedUrl(id)}?${q.toString()}`;
+}
+
 export function youTubeWatchUrl(id: string): string {
   return `https://www.youtube.com/watch?v=${id}`;
 }

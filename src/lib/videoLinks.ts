@@ -88,6 +88,11 @@ export function tikTokEmbedUrl(id: string): string {
   return `https://www.tiktok.com/player/v1/${id}?music_info=1&description=1&rel=0`;
 }
 
+/** TikTok's player for a post the listener just chose to play (click-to-load), starting on its own. */
+export function tikTokAutoplayUrl(id: string): string {
+  return `${tikTokEmbedUrl(id)}&autoplay=1`;
+}
+
 /** Vimeo's official player, with Vimeo's do-not-track setting on. */
 export function vimeoEmbedUrl(id: string): string {
   return `https://player.vimeo.com/video/${id}?dnt=1`;

@@ -61,11 +61,15 @@ import {
 } from "../../lib/features/radioChannels";
 import { STREAM_POLL_MS, fetchStreamNow, streamAllowed, streamKeys, streamShowing, type StreamNow, type StreamShowing } from "../../lib/features/radioStream";
 import { useSongCover } from "../../lib/cover";
+import { installMediaLock, playLock } from "../../lib/playLock";
 import { StreamPlayer } from "../StreamPlayer";
 import { useResolvedShowing } from "./resolveStreamSong";
 import { hasNativePlayer, nativePlayer, type NativePlayerState } from "../../native/onusPlayer";
 import { HostDucker, hostBreakUrl, readHostsPref, saveHostsPref, shouldAsk, shouldPlay } from "./hostBreak";
 import { NOTHING_ON, clockNowInfo, isRadioPath, sameNow, streamFallbackTitle, streamNowInfo, type RadioNowInfo } from "./radioNow";
+
+/** The radio's id in the play lock. */
+const RADIO_LOCK_ID = "radio";
 
 /** After the stream fails, stay on the shared clock this long before trying the stream again (ms). */
 const STREAM_RETRY_MS = 60_000;
@@ -199,6 +203,8 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
   // Android app: the channel the phone's player last reported on air, and whether this app build
   // knows channels at all (null until asked; builds before channels reject getRadioChannel).
   const nativeChannelSeen = useRef<string | null>(null);
+  // Android app: whether the phone's player last said the radio was playing (for the play lock).
+  const nativeRadioPlaying = useRef(false);
   const [nativeChannels, setNativeChannels] = useState<boolean | null>(null);
   useEffect(() => {
     if (!native) return;
@@ -232,6 +238,11 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
       if (gone || !st) return;
       setNativeState(st);
       if (st.radio) {
+        // The phone's radio started (here, in the car or on the lock screen): it takes the play lock,
+        // so songs and videos on the page stop. Only the change counts, so late events do not re-claim.
+        if (st.playing && !nativeRadioPlaying.current) playLock.claim(RADIO_LOCK_ID);
+        else if (!st.playing && nativeRadioPlaying.current) playLock.release(RADIO_LOCK_ID);
+        nativeRadioPlaying.current = st.playing;
         setTunedIn(st.playing);
         if (st.playing) setEngaged(true);
         // The car, the lock screen or a voice ask moved the phone to another channel: show it here.
@@ -522,6 +533,7 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
     resync();
   };
   const tuneIn = () => {
+    playLock.claim(RADIO_LOCK_ID);
     if (native) return tuneInNative();
     setBlocked(false);
     setFailedId(null);
@@ -558,6 +570,7 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
     resync();
   };
   const tuneInStream = () => {
+    playLock.claim(RADIO_LOCK_ID);
     if (native) return tuneInNative();
     setBlocked(false);
     setTunedIn(true);
@@ -565,6 +578,7 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
   };
   const resume = () => (useStream ? tuneInStream() : tuneIn());
   const pause = () => {
+    playLock.release(RADIO_LOCK_ID);
     setTunedIn(false);
     if (native) void nativePlayer.stopRadio();
     audioRef.current?.pause();
@@ -675,21 +689,23 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
   const coverSong = useStream ? (showing?.song_id ? { id: showing.song_id, cover_url: null } : null) : song?.track.song_id ? { id: song.track.song_id, cover_url: song.track.cover_url ?? null } : null;
   const cover = useSongCover(active ? coverSong : null);
 
-  /* ---------------- other players on the page ---------------- */
-  // When the listener starts another song on the site (a song file player), the radio steps aside.
+  /* ---------------- one sound at a time (playLock.ts) ---------------- */
+  // Every <audio> and <video> on the site joins the play lock. The radio is one more player in it:
+  // when anything else starts (a song, a video, a Suno or TikTok player), the radio pauses, which also
+  // stops the stream, the shared clock's song, the host voice and any cloud host break. In the Android
+  // app pause() also stops the phone's own player through its bridge (nativePlayer.stopRadio).
   const tunedRef = useRef(tunedIn);
   tunedRef.current = tunedIn;
   const pauseRef = useRef(pause);
   pauseRef.current = pause;
-  useEffect(() => {
-    const onPlay = (e: Event) => {
-      const el = e.target;
-      if (!(el instanceof HTMLMediaElement) || el === audioRef.current || el.hasAttribute("data-onus-radio")) return;
-      if (tunedRef.current) pauseRef.current();
-    };
-    document.addEventListener("play", onPlay, true);
-    return () => document.removeEventListener("play", onPlay, true);
-  }, []);
+  useEffect(() => installMediaLock(document), []);
+  useEffect(
+    () =>
+      playLock.register(RADIO_LOCK_ID, () => {
+        if (tunedRef.current) pauseRef.current();
+      }),
+    [],
+  );
 
   /* ---------------- lock screen and car display (Media Session) ---------------- */
   const resumeRef = useRef(resume);

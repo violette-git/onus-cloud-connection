@@ -1,7 +1,11 @@
+import { useEffect, useRef } from "react";
 import { ExternalLink } from "lucide-react";
 import type { VideoRow } from "../lib/types";
 import { aiLevelInfo } from "../lib/tools";
 import { videoAspect, videoEmbedUrl, videoToolLabel, videoWatchUrl } from "../lib/features/videos";
+import { tikTokAutoplayUrl } from "../lib/videoLinks";
+import { useClickToLoad, useEmbedLock } from "../lib/usePlayLock";
+import { PlayCard } from "./PlayCard";
 import { YouTubeEmbed } from "./YouTubeEmbed";
 import { cx } from "./ui";
 
@@ -19,6 +23,8 @@ export function VideoCredits({ video, className }: { video: Pick<VideoRow, "made
 /**
  * Any ONUS video with its official player: YouTube (privacy-enhanced), TikTok's embed player (tall)
  * or Vimeo's player. Rows with no usable id render nothing rather than a broken frame.
+ * One sound at a time: YouTube and Vimeo pause when something else starts; TikTok's player cannot be
+ * paused from the page, so it loads when the listener presses Play and closes when something else starts.
  */
 export function VideoEmbed({ video, className, credits = true }: { video: VideoRow; className?: string; credits?: boolean }) {
   const provider = video.provider ?? "youtube";
@@ -40,15 +46,11 @@ export function VideoEmbed({ video, className, credits = true }: { video: VideoR
     <div className={className}>
       <div className={cx("overflow-hidden rounded-card border border-ink-600 bg-ink-900", tall && "mx-auto max-w-[340px]")}>
         <div className={cx("relative w-full", tall ? "aspect-[9/16]" : "aspect-video")}>
-          <iframe
-            src={src}
-            title={`${label} video: ${video.title}`}
-            loading="lazy"
-            allow={provider === "tiktok" ? "fullscreen" : "autoplay; fullscreen; picture-in-picture; clipboard-write"}
-            referrerPolicy="strict-origin-when-cross-origin"
-            allowFullScreen
-            className="absolute inset-0 h-full w-full border-0"
-          />
+          {provider === "tiktok" ? (
+            <TikTokPlayer id={video.external_id as string} title={video.title} />
+          ) : (
+            <VimeoPlayer src={src} title={`${label} video: ${video.title}`} />
+          )}
         </div>
         <div className="flex items-center justify-between gap-3 border-t border-ink-600 px-4 py-2.5">
           <span className="min-w-0 truncate text-sm font-medium text-fg-soft">{video.title}</span>
@@ -61,5 +63,46 @@ export function VideoEmbed({ video, className, credits = true }: { video: VideoR
       </div>
       {credits && <VideoCredits video={video} className={cx("mt-1.5 px-1", tall && "mx-auto max-w-[340px]")} />}
     </div>
+  );
+}
+
+/** Vimeo's player, joined to the play lock through its postMessage API. */
+function VimeoPlayer({ src, title }: { src: string; title: string }) {
+  const frame = useRef<HTMLIFrameElement>(null);
+  const { onLoad } = useEmbedLock(frame, "vimeo", src);
+  return (
+    <iframe
+      ref={frame}
+      src={src}
+      onLoad={onLoad}
+      title={title}
+      loading="lazy"
+      allow="autoplay; fullscreen; picture-in-picture; clipboard-write"
+      referrerPolicy="strict-origin-when-cross-origin"
+      allowFullScreen
+      className="absolute inset-0 h-full w-full border-0"
+    />
+  );
+}
+
+/** TikTok's player behind a Play card: it loads (and starts) on the press, and closes when another player starts. */
+function TikTokPlayer({ id, title }: { id: string; title: string }) {
+  const { loaded, load } = useClickToLoad("tiktok");
+  const frame = useRef<HTMLIFrameElement>(null);
+  // Keyboard users keep their place: focus moves from the Play card into the player that replaced it.
+  useEffect(() => {
+    if (loaded) frame.current?.focus();
+  }, [loaded]);
+  if (!loaded) return <PlayCard title={title} source="TikTok" onPlay={load} tall className="absolute inset-0" />;
+  return (
+    <iframe
+      ref={frame}
+      src={tikTokAutoplayUrl(id)}
+      title={`TikTok video: ${title}`}
+      allow="autoplay; fullscreen"
+      referrerPolicy="strict-origin-when-cross-origin"
+      allowFullScreen
+      className="absolute inset-0 h-full w-full border-0"
+    />
   );
 }
