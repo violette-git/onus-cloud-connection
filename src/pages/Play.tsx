@@ -10,8 +10,8 @@ export default function Play() {
         <HubCard
           to="/radio"
           icon={<Radio className="h-5 w-5" aria-hidden />}
-          title="Late Night Radio"
-          body="One station for everyone, with a host between songs. Tune in and hear the same song, at the same second, as everyone else on ONUS."
+          title="ONUS Radio"
+          body="One station for everyone, on all day and all night, with a host between songs and a few channels to pick from. Tune in and hear the same song, at the same second, as everyone else on your channel."
           cta="Tune in"
         />
         <HubCard

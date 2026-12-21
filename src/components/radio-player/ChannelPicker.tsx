@@ -1,0 +1,209 @@
+/**
+ * ONUS Radio channels on the Radio page: the channel row (one card per channel, with what is on it
+ * now), the block on air for the chosen channel, and today's schedule of its time blocks.
+ *
+ * Times show in the listener's own zone and clock (12 or 24 hour, from their language). When their
+ * clock reads differently from the station's (Central Time), a short note says so.
+ */
+import { useMemo, useRef, type KeyboardEvent } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { Clock3, Radio as RadioIcon } from "lucide-react";
+import { fetchChannelNow, itemAt, radioKeys } from "../../lib/features/radio";
+import {
+  blocksForDay,
+  currentBlock,
+  genreListText,
+  listenerTimeZone,
+  rangeText,
+  songCountText,
+  timeText,
+  untilText,
+  zoneDiffers,
+  zoneName,
+  type RadioChannel,
+} from "../../lib/features/radioChannels";
+import { cx } from "../ui";
+import { useRadioPlayer } from "./RadioPlayerProvider";
+
+/** The row of channels. Arrow keys move between them; Enter or Space (or a tap) switches. */
+export function ChannelPicker() {
+  const p = useRadioPlayer();
+  const row = useRef<HTMLDivElement>(null);
+  if (p.channels.length < 2) return null;
+
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    const keys = ["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp", "Home", "End"];
+    if (!keys.includes(e.key)) return;
+    const buttons = Array.from(row.current?.querySelectorAll<HTMLButtonElement>("button[data-channel]") ?? []);
+    const at = buttons.findIndex((b) => b === document.activeElement);
+    if (at < 0) return;
+    e.preventDefault();
+    const next = e.key === "Home" ? 0 : e.key === "End" ? buttons.length - 1 : (at + (e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : -1) + buttons.length) % buttons.length;
+    buttons[next]?.focus();
+    buttons[next]?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  };
+
+  return (
+    <section aria-labelledby="channels-h" className="mt-8">
+      <h2 id="channels-h" className="label">
+        Channels
+      </h2>
+      <div
+        ref={row}
+        role="group"
+        aria-labelledby="channels-h"
+        onKeyDown={onKeyDown}
+        className="radio-channels -mx-4 mt-3 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 pt-1 sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-4 lg:overflow-visible lg:px-0"
+      >
+        {p.channels.map((c) => (
+          <ChannelCard key={c.id} channel={c} selected={c.id === p.channelId} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function ChannelCard({ channel, selected }: { channel: RadioChannel; selected: boolean }) {
+  const p = useRadioPlayer();
+  // What is on this channel now. The chosen channel comes from the player (stream or clock); the other
+  // clock channels from their own shared clock. The live channel's clock is only the stream's backup,
+  // so while it is not chosen it shows its block instead.
+  const onNow = selected && p.info.title ? `${p.info.title}${p.info.artist ? `, ${p.info.artist}` : ""}` : null;
+  const block = selected ? p.block : currentBlock(channel, p.t, p.tz);
+  const fallback = block ? untilText(block) : genreListText(channel.genres, 3);
+
+  return (
+    <button
+      type="button"
+      data-channel={channel.id}
+      aria-pressed={selected}
+      onClick={() => p.selectChannel(channel.id)}
+      className={cx(
+        "radio-channel group relative flex w-[15.5rem] shrink-0 snap-start flex-col gap-1.5 rounded-cut-sm border-[1.5px] p-4 text-left transition-colors lg:w-auto",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950",
+        selected ? "border-accent bg-ink-850" : "border-ink-600 bg-ink-900 hover:border-line hover:bg-ink-850",
+      )}
+    >
+      <span className="flex items-center gap-2">
+        <span className={cx("font-display text-lg font-[800] leading-tight", selected ? "text-accent-text" : "text-fg")}>{channel.name}</span>
+        {channel.live && (
+          <span className="ml-auto inline-flex items-center gap-1 rounded-sm border border-flare px-1.5 py-px font-mono text-[0.65rem] font-semibold uppercase tracking-wide text-flare-text">
+            <RadioIcon className="h-3 w-3" aria-hidden /> Live
+          </span>
+        )}
+      </span>
+      {channel.tagline && <span className="line-clamp-2 text-sm leading-snug text-fg-soft">{channel.tagline}</span>}
+      <span className="mt-auto pt-2 font-mono text-xs text-fg-muted">
+        <span className="block truncate">
+          <span className={cx("mr-1.5 inline-block h-1.5 w-1.5 -translate-y-px rounded-full", selected && p.tunedIn ? "bg-flare moving:animate-pulse" : "bg-ink-500")} aria-hidden />
+          {onNow ? <OnNow text={onNow} /> : !selected && !channel.live ? <OtherChannelNow channel={channel} fallback={fallback} /> : fallback}
+        </span>
+        <span className="mt-0.5 block text-fg-subtle">{songCountText(channel.track_count)}</span>
+      </span>
+    </button>
+  );
+}
+
+function OnNow({ text }: { text: string }) {
+  return (
+    <>
+      <span className="sr-only">On now: </span>
+      {text}
+    </>
+  );
+}
+
+/** The song on air on a clock channel that is not the chosen one, from its own schedule (refreshed every 2 minutes). */
+function OtherChannelNow({ channel, fallback }: { channel: RadioChannel; fallback: string }) {
+  const { onRadioRoute, t } = useRadioPlayer();
+  const q = useQuery({
+    queryKey: radioKeys.channelNow(channel.id),
+    queryFn: () => fetchChannelNow(channel.id),
+    staleTime: 120_000,
+    refetchInterval: 120_000,
+    refetchOnWindowFocus: false,
+    retry: 0,
+    enabled: onRadioRoute,
+  });
+  const sync = q.data;
+  // t is the chosen channel's station time; every channel shares the server clock, so it holds here too.
+  const hit = sync ? itemAt(sync.now.items, t) : null;
+  if (!hit) return <>{fallback}</>;
+  return <OnNow text={`${hit.item.track.title}${hit.item.track.handle ? `, @${hit.item.track.handle}` : ""}`} />;
+}
+
+/** "On now: Late Night, until 6 AM" for the chosen channel, the next block, and the zone note. */
+export function BlockNow() {
+  const p = useRadioPlayer();
+  const listenerTz = useMemo(() => listenerTimeZone(), []);
+  if (!p.channels.length) return null;
+  const c = p.channel;
+  const differs = zoneDiffers(listenerTz, p.tz, p.t);
+  return (
+    <div className="mt-5 flex flex-col gap-1.5 border-l-2 border-accent pl-4" data-testid="radio-block">
+      {p.block ? (
+        <p className="text-fg">
+          <span className="label mr-2 text-accent-text">On now</span>
+          <span className="font-semibold">{untilText(p.block)}</span>
+          {p.block.tagline && <span className="text-fg-muted">. {p.block.tagline}</span>}
+        </p>
+      ) : (
+        <p className="text-fg">
+          <span className="label mr-2 text-accent-text">All day</span>
+          <span className="font-semibold">{c ? genreListText(c.genres) : "Every genre"}</span>
+        </p>
+      )}
+      {p.nextBlock && p.nextBlock.id !== p.block?.id && (
+        <p className="font-mono text-xs text-fg-muted">
+          Next: {p.nextBlock.name} at {timeText(p.nextBlock.starts_ms)}
+        </p>
+      )}
+      {differs && (p.block || p.nextBlock) && (
+        <p className="flex items-start gap-1.5 font-mono text-xs text-fg-subtle">
+          <Clock3 className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden />
+          <span>
+            Times are in your time zone. The station keeps {zoneName(p.tz)}, where it is {timeText(p.t, { timeZone: p.tz })}.
+          </span>
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** Today's time blocks on the chosen channel, with the one on air marked. Nothing for a channel without blocks. */
+export function BlockSchedule() {
+  const p = useRadioPlayer();
+  const c = p.channel;
+  if (!c || !c.blocks.length) return null;
+  const day = blocksForDay(c.blocks, p.t, p.tz);
+  if (!day.length) return null;
+  return (
+    <section aria-labelledby="schedule-h" className="mt-12">
+      <p className="label">Schedule</p>
+      <h2 id="schedule-h" className="mt-1 text-2xl font-[750]">
+        Today on {c.name}
+      </h2>
+      <span className="tape-rule" aria-hidden />
+      <ol className="mt-4 divide-y divide-ink-600 border-y border-ink-600">
+        {day.map((b) => {
+          const on = p.block?.id === b.id && b.starts_ms <= p.t && p.t < b.ends_ms;
+          const past = b.ends_ms <= p.t;
+          return (
+            <li
+              key={b.id}
+              aria-current={on ? "time" : undefined}
+              className={cx("radio-block-row grid grid-cols-[7.5rem_minmax(0,1fr)] items-baseline gap-x-4 gap-y-0.5 py-3 sm:grid-cols-[10rem_minmax(0,1fr)_auto]", on && "is-on", past && "text-fg-subtle")}
+            >
+              <span className={cx("font-mono text-sm tabular-nums", on ? "text-accent-text" : past ? "text-fg-subtle" : "text-fg-muted")}>{rangeText(b)}</span>
+              <span className="min-w-0">
+                <span className={cx("font-semibold", on ? "text-fg" : past ? "text-fg-subtle" : "text-fg-soft")}>{b.name}</span>
+                {b.tagline && <span className={cx("block text-sm", past ? "text-fg-subtle" : "text-fg-muted")}>{b.tagline}</span>}
+              </span>
+              {on && <span className="tape col-start-2 justify-self-start sm:col-start-3 sm:self-center">On now</span>}
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
+}

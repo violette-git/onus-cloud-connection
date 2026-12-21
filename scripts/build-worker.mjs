@@ -40,7 +40,7 @@ if (!existsSync(join(dist, "og-default.png"))) throw new Error("dist/og-default.
 
 export const ROUTES = {
   version: 1,
-  description: "ONUS link previews, Late Night Radio and song covers: only these paths run _worker.js",
+  description: "ONUS link previews, ONUS Radio and song covers: only these paths run _worker.js",
   include: ["/songs/*", "/u/*", "/requests/*", "/collabs/*", "/og/*", "/radio/*", "/api/*"],
   exclude: [],
 };

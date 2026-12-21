@@ -1,9 +1,15 @@
 /**
- * The Late Night Radio player for the whole site. Mounted once in Layout, above the routes, so the
+ * The ONUS Radio player for the whole site. Mounted once in Layout, above the routes, so the
  * station keeps playing when the listener leaves /radio. The Radio page and the mini player are
  * only views onto it.
  *
- * Two ways to hear the station, the same as before:
+ * Channels (radioChannels.ts): radio_lineup() lists the station's channels. The listener's choice is
+ * kept on this device and can come from /radio?ch=<id>. Only the live channel (the flagship) can play
+ * the Tape Deck stream; every other channel always plays its own shared clock (radio_channel_now()).
+ * Switching channel while playing stops the old audio and tunes the new channel at its live moment.
+ * If the lineup is missing or fails, the site is one station on radio_now(), exactly as before.
+ *
+ * Two ways to hear a channel:
  * - The shared clock: the database keeps one schedule and every listener seeks to the same second of
  *   it. Between songs the host, Vesper, says a line (spoken by the browser's own voice when Host voice
  *   is on). Re-synced at every song, when the plan runs short, every minute while tuned in, and when
@@ -19,14 +25,18 @@ import { useLocation } from "react-router-dom";
 import { useQuery, useQueryClient, type UseQueryResult } from "@tanstack/react-query";
 import {
   audioUrl,
+  fetchChannelNow,
+  fetchLineup,
   fetchRadioNow,
   hushHost,
   itemAt,
   offsetSeconds,
   playKey,
   radioKeys,
+  readChannelPref,
   readVoicePref,
   readVolume,
+  saveChannelPref,
   saveVoicePref,
   saveVolume,
   speakHost,
@@ -34,6 +44,18 @@ import {
   type RadioItem,
   type RadioSync,
 } from "../../lib/features/radio";
+import {
+  FLAGSHIP_CHANNEL,
+  STATION_NAME,
+  STATION_TZ,
+  currentBlock,
+  nextBlockAfter,
+  normalizeChannelId,
+  resolveChannelId,
+  type RadioBlockRef,
+  type RadioChannel,
+  type RadioLineup,
+} from "../../lib/features/radioChannels";
 import { STREAM_POLL_MS, fetchStreamNow, streamAllowed, streamKeys, streamShowing, type StreamNow, type StreamShowing } from "../../lib/features/radioStream";
 import { useSongCover } from "../../lib/cover";
 import { StreamPlayer } from "../StreamPlayer";
@@ -61,6 +83,25 @@ function useStationClock(skewMs: number, running: boolean) {
 export interface RadioPlayer {
   /** True on /radio itself. */
   onRadioRoute: boolean;
+
+  /* channels */
+  lineupQuery: UseQueryResult<RadioLineup>;
+  /** The station's channels; empty when there is no lineup (then the site is one station). */
+  channels: RadioChannel[];
+  /** The channel playing (or to play): always a known id, `onus` without a lineup. */
+  channelId: string;
+  channel: RadioChannel | null;
+  channelName: string;
+  /** This channel is the one the Tape Deck streams, so it may use the stream. */
+  liveChannel: boolean;
+  /** Station time zone (America/Chicago). */
+  tz: string;
+  /** The time block on air on this channel, and the next one. */
+  block: RadioBlockRef | null;
+  nextBlock: RadioBlockRef | null;
+  /** Switch channel. While tuned in, the old audio stops and the new channel tunes in at its live moment. */
+  selectChannel: (id: string) => void;
+
   /** The listener tuned in during this visit and has not closed the mini player. */
   engaged: boolean;
   tunedIn: boolean;
@@ -126,7 +167,7 @@ export function useRadioNow(): { songId: string | null; title: string | null; ar
 
 export function RadioPlayerProvider({ children }: { children: ReactNode }) {
   const qc = useQueryClient();
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const onRadioRoute = isRadioPath(pathname);
 
   const [tunedIn, setTunedIn] = useState(false);
@@ -134,7 +175,42 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
   // Fetch and tick only while someone is looking at the radio or listening to it.
   const active = onRadioRoute || tunedIn || engaged;
 
-  const now = useQuery({ queryKey: radioKeys.now, queryFn: fetchRadioNow, staleTime: 10_000, refetchOnWindowFocus: false, retry: 1, enabled: active });
+  /* ---------------- channels ---------------- */
+  // The wanted channel: /radio?ch=<id> first, then this device's last choice. Checked against the lineup below.
+  const [channelPref, setChannelPref] = useState<string | null>(() => (onRadioRoute ? normalizeChannelId(new URLSearchParams(search).get("ch")) : null) ?? readChannelPref());
+  useEffect(() => {
+    if (!onRadioRoute) return;
+    const fromUrl = normalizeChannelId(new URLSearchParams(search).get("ch"));
+    if (fromUrl) setChannelPref(fromUrl);
+  }, [onRadioRoute, search]);
+  const lineup = useQuery({
+    queryKey: radioKeys.lineup,
+    queryFn: fetchLineup,
+    staleTime: 5 * 60_000,
+    refetchInterval: active ? 10 * 60_000 : false,
+    refetchOnWindowFocus: false,
+    retry: 0,
+    enabled: active,
+  });
+  const channels = useMemo(() => lineup.data?.channels ?? [], [lineup.data]);
+  const channelsOn = channels.length > 0;
+  const lineupSettled = lineup.isSuccess || lineup.isError;
+  const channelId = channelsOn ? resolveChannelId(channelPref, channels) : FLAGSHIP_CHANNEL;
+  const channel = channels.find((c) => c.id === channelId) ?? null;
+  // Without a lineup the one station is the flagship, which is the live one.
+  const liveChannel = channelsOn ? channel?.live === true : true;
+  const tz = lineup.data?.tz ?? STATION_TZ;
+
+  // Without a lineup: radio_now(), the one station, exactly as before channels.
+  const nowKey = channelsOn ? radioKeys.channelNow(channelId) : radioKeys.now;
+  const now = useQuery({
+    queryKey: nowKey,
+    queryFn: () => (channelsOn ? fetchChannelNow(channelId) : fetchRadioNow()),
+    staleTime: 10_000,
+    refetchOnWindowFocus: false,
+    retry: 1,
+    enabled: active && lineupSettled,
+  });
 
   const sync = now.data;
   const skew = sync?.skewMs ?? 0;
@@ -155,11 +231,11 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
     refetchOnWindowFocus: true,
     retry: 0,
     staleTime: 0,
-    enabled: active,
+    enabled: active && liveChannel,
   });
   const [streamFailedAt, setStreamFailedAt] = useState<number | null>(null);
   const streamCoolingDown = streamFailedAt !== null && Date.now() - streamFailedAt < STREAM_RETRY_MS;
-  const useStream = streamAllowed(streamNow.data, streamNow.isError) && !streamCoolingDown;
+  const useStream = liveChannel && streamAllowed(streamNow.data, streamNow.isError) && !streamCoolingDown;
   // Program time of what the stream player is playing, so the title follows the audio, not /now.
   const [streamPdt, setStreamPdt] = useState<number | null>(null);
   const rawShowing = streamNow.data ? streamShowing(streamNow.data, streamPdt) : null;
@@ -181,7 +257,9 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
     if (audioRef.current) audioRef.current.volume = volume / 100;
   }, [volume]);
 
-  const resync = useCallback(() => void qc.invalidateQueries({ queryKey: radioKeys.now }), [qc]);
+  const nowKeyRef = useRef<readonly string[]>(nowKey);
+  nowKeyRef.current = nowKey;
+  const resync = useCallback(() => void qc.invalidateQueries({ queryKey: nowKeyRef.current, exact: true }), [qc]);
 
   /** Loads a song and seeks to the live moment. Safe to call inside the Tune in tap. */
   const startSong = useCallback((it: RadioItem) => {
@@ -216,17 +294,32 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  // A new channel: forget what the old one loaded and said, so the new one tunes in at its live moment.
+  const lastChannel = useRef(channelId);
+  useEffect(() => {
+    if (lastChannel.current === channelId) return;
+    lastChannel.current = channelId;
+    const audio = audioRef.current;
+    if (audio && loadedFor.current !== null) audio.pause();
+    loadedFor.current = null;
+    spokenFor.current = null;
+    setFailedId(null);
+    hushHost();
+  }, [channelId]);
+
   // What the speaker does: play the song on air, or stay quiet through a host break.
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
-    if (useStream || !tunedIn || !cur || !at?.started || cur.kind !== "song" || failedId === cur.id) {
+    // On the live channel, wait for the stream's first answer so the clock backup does not blip in first.
+    const streamDeciding = liveChannel && streamNow.isPending;
+    if (useStream || streamDeciding || !tunedIn || !cur || !at?.started || cur.kind !== "song" || failedId === cur.id) {
       if (!audio.paused) audio.pause();
       if (useStream) loadedFor.current = null;
       return;
     }
     startSong(cur);
-  }, [useStream, tunedIn, cur, at?.started, failedId, startSong]);
+  }, [useStream, liveChannel, streamNow.isPending, tunedIn, cur, at?.started, failedId, startSong]);
   // The clock's host voice never talks over the stream.
   useEffect(() => {
     if (useStream) hushHost();
@@ -339,11 +432,59 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
     setVolume(v);
     saveVolume(v);
   };
+  const selectChannel = (id: string) => {
+    const next = channelsOn ? resolveChannelId(id, channels) : FLAGSHIP_CHANNEL;
+    saveChannelPref(next);
+    setChannelPref(next);
+    if (next === channelId) return;
+    setBlocked(false);
+    const audio = audioRef.current;
+    if (audio && loadedFor.current !== null) audio.pause();
+    loadedFor.current = null;
+    spokenFor.current = null;
+    hushHost();
+    // Coming off the stream onto a clock channel: start (and stop) the clock's player inside this tap,
+    // so the browser lets the new channel's song play when it arrives.
+    const target = channels.find((c) => c.id === next);
+    if (tunedIn && audio && useStream && target && !target.live) {
+      const cached = qc.getQueryData<RadioSync>(radioKeys.channelNow(next));
+      const first = cached?.now.items.find((x) => x.kind === "song");
+      if (first) {
+        audio.src = audioUrl(playKey(first.track));
+        audio.muted = true;
+        audio
+          .play()
+          .then(() => {
+            if (loadedFor.current === null) audio.pause();
+          })
+          .catch(() => {})
+          .finally(() => {
+            audio.muted = false;
+          });
+      }
+    }
+    if (tunedIn) unlockSpeech();
+  };
 
   /* ---------------- what is on ---------------- */
   const song = cur ? (cur.kind === "song" ? cur : (items.slice(at!.index + 1).find((x) => x.kind === "song" && x.track.id === cur.track.id) ?? null)) : null;
   const songPlaying = tunedIn && cur?.kind === "song" && Boolean(at?.started) && failedId !== cur?.id;
   const clockOnAir = Boolean(sync?.now.on_air && cur);
+  const channelName = channel?.name ?? sync?.now.channel?.name ?? STATION_NAME;
+
+  // The block on air: the deck's own word while the stream plays, else the lineup's clock.
+  const clockBlock = currentBlock(channel, t, tz, sync?.now.block ?? null);
+  const deckBlock = useStream ? (streamNow.data?.block ?? null) : null;
+  const block: RadioBlockRef | null = deckBlock
+    ? {
+        id: deckBlock.id,
+        name: deckBlock.name,
+        tagline: clockBlock?.id === deckBlock.id ? clockBlock.tagline : null,
+        starts_ms: clockBlock?.starts_ms ?? t,
+        ends_ms: deckBlock.ends_ms && deckBlock.ends_ms > t ? deckBlock.ends_ms : (clockBlock?.ends_ms ?? t),
+      }
+    : clockBlock;
+  const nextBlock = channel?.blocks.length ? nextBlockAfter(channel.blocks, t, tz) : (sync?.now.next_block ?? channel?.block_next ?? null);
   const rawInfo: RadioNowInfo = !active ? NOTHING_ON : useStream ? streamNowInfo(showing, tunedIn) : clockNowInfo(song, tunedIn, clockOnAir);
   // Keep the same object while the four fields stay the same, so useRadioNow readers do not redraw every tick.
   const infoRef = useRef<RadioNowInfo>(NOTHING_ON);
@@ -372,8 +513,8 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
   /* ---------------- lock screen and car display (Media Session) ---------------- */
   const resumeRef = useRef(resume);
   resumeRef.current = resume;
-  const msTitle = engaged ? (info.title ?? (useStream ? (showing ? streamFallbackTitle(showing.kind) : "The ONUS stream") : "ONUS Late Night Radio")) : null;
-  const msArtist = info.artist ?? "ONUS Radio";
+  const msTitle = engaged ? (info.title ?? (useStream ? (showing ? streamFallbackTitle(showing.kind) : "The ONUS stream") : channelName)) : null;
+  const msArtist = info.artist ? `${info.artist} on ${channelName}` : channelName;
   useEffect(() => {
     if (typeof navigator === "undefined" || !("mediaSession" in navigator) || typeof MediaMetadata === "undefined") return;
     if (!msTitle) {
@@ -384,10 +525,10 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
     navigator.mediaSession.metadata = new MediaMetadata({
       title: msTitle,
       artist: msArtist,
-      album: "ONUS Radio",
+      album: channelName,
       artwork: [{ src: art, sizes: cover ? "512x512" : "180x180" }],
     });
-  }, [msTitle, msArtist, cover]);
+  }, [msTitle, msArtist, cover, channelName]);
   useEffect(() => {
     if (typeof navigator === "undefined" || !("mediaSession" in navigator)) return;
     const ms = navigator.mediaSession;
@@ -422,6 +563,16 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
 
   const value: RadioPlayer = {
     onRadioRoute,
+    lineupQuery: lineup,
+    channels,
+    channelId,
+    channel,
+    channelName,
+    liveChannel,
+    tz,
+    block,
+    nextBlock,
+    selectChannel,
     engaged,
     tunedIn,
     blocked,

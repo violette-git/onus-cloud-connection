@@ -26,7 +26,7 @@ export default function TermsPage() {
         </ul>
       </section>
       <section>
-        <h2>Late Night Radio</h2>
+        <h2>ONUS Radio</h2>
         <ul>
           <li>Send only songs you made and have the right to share: for example, made on a paid Suno plan, or otherwise yours to share. Never send someone else's work.</li>
           <li>By sending a song, you let ONUS store the file and play it to anyone listening to the radio until you take it off. You can take it off at any time, and the file is then deleted.</li>

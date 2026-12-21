@@ -1,6 +1,8 @@
 /**
- * ONUS Late Night Radio. One station, the same for everyone: the database keeps a shared schedule and
- * every listener seeks to the same second of it. Between songs the host, Vesper, says a line (shown as
+ * ONUS Radio, 24/7. One station with a few channels, the same for everyone: the database keeps a
+ * shared schedule per channel and every listener seeks to the same second of it. The flagship channel
+ * can also come live from the Tape Deck stream. Channels and their time blocks (Late Night, First
+ * Light and so on) come from radio_lineup(); /radio?ch=<id> opens a channel. Between songs the host, Vesper, says a line (shown as
  * a big caption, and spoken by the browser's own voice when Host voice is on).
  *
  * Browsers only start sound after a tap, so nothing plays until Tune in. Pausing and tuning in again
@@ -9,8 +11,8 @@
  * This page is a view: the sound, the station clock and the stream live in the site-wide player
  * (src/components/radio-player/RadioPlayerProvider.tsx), so the radio keeps playing on other pages.
  */
-import { useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Flag, Mic, Pause, Play, Radio as RadioIcon, Send } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
@@ -24,6 +26,7 @@ import { EmptyState, ErrorState, PageLoading } from "../components/States";
 import { Button, ButtonLink, cx } from "../components/ui";
 import { useRadioNow, useRadioPlayer } from "../components/radio-player/RadioPlayerProvider";
 import { VolumeControl } from "../components/radio-player/VolumeControl";
+import { BlockNow, BlockSchedule, ChannelPicker } from "../components/radio-player/ChannelPicker";
 import { NowPlayingRoom } from "../components/conversation/NowPlayingRoom";
 import { SongVoteBar } from "../components/conversation/SongVoteBar";
 import { friendlyError } from "../lib/errors";
@@ -40,6 +43,7 @@ import {
   startsIn,
   type RadioItem,
 } from "../lib/features/radio";
+import { FLAGSHIP_CHANNEL } from "../lib/features/radioChannels";
 import { isFeatureMissing } from "../lib/features/weatherTakes";
 
 export default function RadioPage() {
@@ -69,7 +73,22 @@ export default function RadioPage() {
     pause,
     changeVoice,
     changeVolume,
+    channels,
+    channelId,
+    channelName,
   } = useRadioPlayer();
+  const multi = channels.length > 1;
+  // Keep the address in step with the channel, so it can be shared: /radio?ch=heavy (none for the flagship).
+  const [params, setParams] = useSearchParams();
+  useEffect(() => {
+    if (!channels.length) return;
+    const want = channelId === FLAGSHIP_CHANNEL ? null : channelId;
+    if ((params.get("ch") ?? null) === want) return;
+    const next = new URLSearchParams(params);
+    if (want) next.set("ch", want);
+    else next.delete("ch");
+    setParams(next, { replace: true, preventScrollReset: true });
+  }, [channels.length, channelId, params, setParams]);
   const { songId: nowSongId } = useRadioNow();
   const transmitterOn = status.data?.on === true;
 
@@ -81,7 +100,7 @@ export default function RadioPage() {
     .filter((x) => x.kind === "song" && x.id !== song?.id)
     .slice(0, 4);
   const caption = cur?.line ?? null;
-  const announce = tunedIn && cur?.kind === "song" ? `Now playing: ${cur.track.title}${cur.track.handle ? ` by @${cur.track.handle}` : ""}` : "";
+  const announce = tunedIn && cur?.kind === "song" ? `Now playing on ${channelName}: ${cur.track.title}${cur.track.handle ? ` by @${cur.track.handle}` : ""}` : "";
   const showError = !loading && transmitterOn && now.isError && !featureMissing;
   const offAir = !loading && !showError && (!transmitterOn || featureMissing || !sync || !sync.now.on_air);
   // The shared clock's now playing block is showing (same order as the branches below).
@@ -102,8 +121,8 @@ export default function RadioPage() {
       <header className="flex flex-col gap-4">
         <p className="eyebrow flex items-center gap-2">
           <span className={cx("inline-block h-2 w-2 rounded-full", offAir ? "bg-ink-500" : "bg-flare")} aria-hidden />
-          Late Night Radio
-          <span className="text-fg-muted">/ {useStream ? "On air" : offAir ? "Off air" : "On air"}</span>
+          ONUS Radio
+          <span className="text-fg-muted">/ {useStream ? "On air" : offAir ? "Off air" : "On air"} / 24/7</span>
           <span
             data-testid="radio-mode"
             className={cx(
@@ -114,13 +133,19 @@ export default function RadioPage() {
             {useStream ? "LIVE STREAM" : "SHARED CLOCK"}
           </span>
         </p>
-        <h1 className="text-[2.5rem] font-extrabold leading-[0.95] sm:text-5xl">ONUS Late Night Radio</h1>
+        <h1 className="text-[2.5rem] font-extrabold leading-[0.95] sm:text-5xl">ONUS Radio</h1>
         <span className="tape-rule" aria-hidden />
         <p className="max-w-2xl text-fg-soft">
-          One station for everyone. Songs are sent in by the people who made them, and {HOST_NAME}, the station's host, talks between them. Wherever you are, you hear the
-          same second as everyone else.
+          {multi
+            ? `One station for everyone, on all day and all night, with ${channels.length} channels to choose from. `
+            : "One station for everyone, on all day and all night. "}
+          Songs are sent in by the people who made them, and {HOST_NAME}, the station's host, talks between them. Wherever you are, you hear the same second as everyone else
+          {multi ? " on your channel." : "."}
         </p>
       </header>
+
+      <ChannelPicker />
+      <BlockNow />
 
       {useStream && showing ? (
         <section aria-labelledby="now-h" className="mt-10">
@@ -176,11 +201,13 @@ export default function RadioPage() {
           variant="flyer"
           className="mt-8"
           kicker="Dead air"
-          title="The station's off the air"
+          title={multi && transmitterOn && !featureMissing ? `${channelName} is quiet` : "The station's off the air"}
           body={
             !transmitterOn || featureMissing
               ? "The transmitter is switched off for now. Check back soon."
-              : "No songs on the station yet. Send one of yours and it goes on the air for everyone."
+              : multi
+                ? `No songs on ${channelName} yet. Try another channel, or send one of yours and it goes on the air for everyone.`
+                : "No songs on the station yet. Send one of yours and it goes on the air for everyone."
           }
           tabs={
             !transmitterOn || featureMissing
@@ -286,7 +313,7 @@ export default function RadioPage() {
             <section aria-labelledby="next-h" className="mt-12">
               <p className="label">Up next</p>
               <h2 id="next-h" className="mt-1 text-2xl font-[750]">
-                Coming up on the station
+                Coming up on {multi ? channelName : "the station"}
               </h2>
               <span className="tape-rule" aria-hidden />
               <ol className="mt-4 divide-y divide-ink-600 border-y border-ink-600">
@@ -316,6 +343,8 @@ export default function RadioPage() {
           )}
         </>
       )}
+
+      <BlockSchedule />
 
       <section aria-labelledby="send-h" className="mt-14 border-t border-ink-600 pt-10">
         <p className="label">For creators</p>

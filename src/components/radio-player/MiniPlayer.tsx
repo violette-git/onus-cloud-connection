@@ -1,5 +1,5 @@
 /**
- * A slim bar at the bottom of the screen that keeps Late Night Radio in reach on every page but
+ * A slim bar at the bottom of the screen that keeps ONUS Radio in reach on every page but
  * /radio itself. It shows once the listener has tuned in, stays while paused (so they can play again),
  * and goes away when they close it. A spacer the same height sits at the end of the page, so the bar
  * never covers the footer or the last thing on a page.
@@ -36,7 +36,7 @@ export function MiniPlayer() {
     title = p.song.track.title;
     handle = p.song.track.handle ?? null;
   } else {
-    title = "ONUS Late Night Radio";
+    title = p.channelName;
   }
   const offAir = !p.useStream && !(p.sync?.now.on_air && p.cur);
   const hostBreak = !p.useStream && p.cur?.kind === "host";
@@ -53,9 +53,9 @@ export function MiniPlayer() {
             ? "On the mic, then this song"
             : p.useStream
               ? "Live stream"
-              : "Live radio";
+              : "Live";
   const live = p.tunedIn && !offAir;
-  const announce = p.tunedIn && songId ? `Now playing on the radio: ${title}${handle ? ` by @${handle}` : ""}` : "";
+  const announce = p.tunedIn && songId ? `Now playing on ${p.channelName}: ${title}${handle ? ` by @${handle}` : ""}` : "";
 
   return (
     <>
@@ -80,7 +80,10 @@ export function MiniPlayer() {
           <div className="min-w-0 flex-1">
             <p className={cx("flex items-center gap-1.5 font-mono text-[0.7rem] font-semibold uppercase tracking-wide", p.blocked || failed ? "text-warn" : live ? "text-flare-text" : "text-fg-muted")}>
               <span className={cx("inline-block h-2 w-2 shrink-0 rounded-full", live ? "bg-flare moving:animate-pulse" : "bg-ink-500")} aria-hidden />
-              <span className="truncate">{state}</span>
+              <span className="truncate">
+                {state}
+                <span className="text-fg-muted"> · {p.channelName}</span>
+              </span>
             </p>
             <p className="truncate text-sm font-semibold leading-snug">
               {songId ? (

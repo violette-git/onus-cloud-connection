@@ -45,6 +45,10 @@ export interface StreamNow {
   segment_seconds: number | null;
   /** Oldest first, newest last, at most 8. Empty for older answers. */
   history: StreamHistoryEntry[];
+  /** The channel the deck streams (channels format v1), or null in older answers. */
+  channel: string | null;
+  /** The deck's own time block, or null (the site then uses the clock's block). */
+  block: { id: string; name: string; ends_ms: number | null } | null;
 }
 
 /** What the Radio page shows as now playing. */
@@ -110,7 +114,17 @@ export function parseStreamNow(body: unknown): StreamNow {
     server_now_ms: num(b.server_now_ms),
     segment_seconds: seg != null && seg > 0 && seg <= 60 ? seg : null,
     history: parseHistory(b.history),
+    channel: str(b.channel)?.toLowerCase() ?? null,
+    block: parseBlock(b.block),
   };
+}
+
+function parseBlock(v: unknown): StreamNow["block"] {
+  if (!v || typeof v !== "object") return null;
+  const b = v as Record<string, unknown>;
+  const name = str(b.name);
+  if (!name) return null;
+  return { id: str(b.id) ?? name, name: name.slice(0, 60), ends_ms: num(b.ends_ms) };
 }
 
 /**

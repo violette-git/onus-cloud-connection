@@ -57,7 +57,7 @@ const SealsPage = lazy(() => import("./pages/Seals"));
 const SealNew = lazy(() => import("./pages/SealNew"));
 const SealEdit = lazy(() => import("./pages/SealEdit"));
 const SealedPage = lazy(() => import("./pages/Sealed"));
-/* Late Night Radio */
+/* ONUS Radio */
 const RadioPage = lazy(() => import("./pages/Radio"));
 const RadioAdminPage = lazy(() => import("./pages/RadioAdmin"));
 

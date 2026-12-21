@@ -33,7 +33,7 @@ ONUS uses only official Suno surfaces: links to suno.com pages and the official 
 | `/u/:handle`, `/u/:handle/followers`, `/u/:handle/following` | Profiles and follow lists (`?tab=` picks a profile tab) |
 | `/inbox`, `/inbox/:handle` | Messages (signed in) |
 | `/settings` | Profile, accent, links, pinned song, followed genres, account |
-| `/radio` | Late Night Radio: one shared stream of creator-sent songs with a host, Vesper |
+| `/radio` | ONUS Radio (24/7): channels of creator-sent songs with a host, Vesper, and time blocks like Late Night; `?ch=<id>` opens a channel |
 | `/auth`, `/reset`, `/terms`, `/privacy` | Sign in, password reset, legal |
 
 ## Brand
@@ -105,7 +105,9 @@ Shared links to songs, profiles, requests and collabs show their own card (title
 - `_worker.js` and `_routes.json` are not static assets: a direct upload sends them as their own form parts. See DEPLOY-NOTES in `design/link-previews.md` in the project files.
 - `npm run test:og` tests the head rewriting, escaping and the worker end to end, and writes sample cards. `npm run og:default` redraws the site card. `python3 -I scripts/og-fonts.py` regenerates the glyph outlines in `src/og/fonts.gen.ts` (needs `fonttools` and `brotli`).
 
-### Late Night Radio
+### ONUS Radio
+
+Channels and time blocks (format: `onus-radio-channels/FORMAT.md` in the project files): `radio_lineup()` lists the channels and their blocks, `radio_channel_now(p_channel)` is one channel's shared clock. Only the `live` channel (the flagship `onus`) may play the Tape Deck stream; the others always play their clock. The site keeps the listener's channel in localStorage (`onus:radio:channel`) and in `/radio?ch=<id>`; an unknown id falls back to `onus`. If `radio_lineup()` fails or is missing, the site is one station on `radio_now()` as before. `npm run test:channels` tests the block and time math.
 
 Creators send an audio file (mp3 or m4a, up to 20 MB, 30 s to 10 min) for one of their own ONUS songs. Everyone who tunes in hears the same second of the same song: the schedule lives in Postgres (`radio_now()`, migration `20261217210000_onus_radio.sql`) and the page corrects for its clock.
 
