@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { adminKeys, fetchAnalytics, type AnalyticsDay } from "../../lib/features/admin";
+import { adminKeys, fetchAnalytics, funnelPct, type AnalyticsDay } from "../../lib/features/admin";
 import { Bars, FunnelBars, RetentionGrid, shortDay } from "./charts";
 import { AdminHeader, CapGate, EmptyLine, Kpi, KpiGrid, Loadable, Panel, PillTabs, Table, Td, Th, fmt, useTab } from "./kit";
 
@@ -113,12 +113,6 @@ function AnalyticsBody() {
       </Loadable>
     </>
   );
-}
-
-function funnelPct(funnel: Array<{ n: number }>): number {
-  const first = funnel[0]?.n ?? 0;
-  const last = funnel[funnel.length - 1]?.n ?? 0;
-  return first ? Math.round((last / first) * 100) : 0;
 }
 
 /** Name, a thin share bar and the count. */

@@ -290,14 +290,7 @@ export const MOD_KIND_LABEL: Record<ModKind, string> = {
   other: "Other",
 };
 
-/** Where an item lives on the site, when it has its own page. */
-export function modItemLink(item: Pick<ModItem, "kind" | "target_id" | "author_handle">): string | null {
-  if (item.kind === "song") return `/songs/${item.target_id}`;
-  if (item.kind === "post") return `/posts/${item.target_id}`;
-  if (item.kind === "profile" && item.author_handle) return `/u/${item.author_handle}`;
-  if (item.kind === "chat") return "/chat";
-  return null;
-}
+export { actionWords, detailText, funnelKept, funnelPct, heartbeatState, isBanned, modItemLink } from "./adminLogic";
 
 /* ---------------- calls ---------------- */
 

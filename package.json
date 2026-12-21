@@ -35,7 +35,8 @@
     "test:collab": "node --experimental-strip-types --no-warnings src/lib/features/collabLogic.test.mjs",
     "test:growth": "node --experimental-strip-types --no-warnings src/lib/features/growth.test.mjs",
     "test:play-lock": "node --experimental-strip-types --no-warnings --test src/lib/playLock.test.mjs",
-    "test:chat": "node scripts/chat-test.mjs"
+    "test:chat": "node scripts/chat-test.mjs",
+    "test:admin": "node --experimental-strip-types --no-warnings src/lib/features/adminLogic.test.mjs"
   },
   "dependencies": {
     "@breezystack/lamejs": "^1.2.7",

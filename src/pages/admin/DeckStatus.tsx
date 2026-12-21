@@ -4,7 +4,9 @@
  */
 import { useQuery } from "@tanstack/react-query";
 import { agoText, type StreamNow } from "../../lib/features/radioStream";
-import { DECK_POLL_MS, adminKeys, fetchDeckNow } from "../../lib/features/admin";
+import { DECK_POLL_MS, adminKeys, fetchDeckNow, heartbeatState } from "../../lib/features/admin";
+
+export { heartbeatState };
 import { Panel, Pill } from "./kit";
 
 export function useDeckNow() {
@@ -14,14 +16,6 @@ export function useDeckNow() {
 export function heartbeatAge(now: StreamNow | undefined): number | null {
   if (!now) return null;
   return now.heartbeat_age_ms ?? (now.heartbeat_ms != null && now.server_now_ms != null ? now.server_now_ms - now.heartbeat_ms : null);
-}
-
-/** ok under 60 s, warn under 5 min, bad after that or when unknown. */
-export function heartbeatState(ms: number | null): "ok" | "warn" | "bad" {
-  if (ms == null) return "bad";
-  if (ms < 60_000) return "ok";
-  if (ms < 300_000) return "warn";
-  return "bad";
 }
 
 export function nowPlayingText(now: StreamNow | undefined): string {

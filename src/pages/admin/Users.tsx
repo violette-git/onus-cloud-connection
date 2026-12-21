@@ -1,17 +1,9 @@
 import { Link, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Avatar } from "../../components/Avatar";
-import { PAGE_SIZE, ROLE_LABEL, adminKeys, fetchUsers } from "../../lib/features/admin";
+import { PAGE_SIZE, ROLE_LABEL, adminKeys, fetchUsers, isBanned } from "../../lib/features/admin";
 import { SearchBox, useOffset } from "./SearchBox";
 import { AdminHeader, CapGate, EmptyLine, Loadable, Pager, Panel, Pill, Table, Td, Th, ago, fmt, shortDate } from "./kit";
-
-/** Is a ban in force right now? ("infinity" means no end.) */
-export function isBanned(until: string | null | undefined): boolean {
-  if (!until) return false;
-  if (until === "infinity") return true;
-  const t = new Date(until).getTime();
-  return Number.isFinite(t) ? t > Date.now() : true;
-}
 
 export default function AdminUsers() {
   return (

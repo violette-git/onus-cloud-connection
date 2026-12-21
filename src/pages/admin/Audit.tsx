@@ -1,26 +1,10 @@
 import { Link } from "react-router-dom";
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { adminKeys, fetchAudit, type AuditRow } from "../../lib/features/admin";
+import { actionWords, adminKeys, detailText, fetchAudit, type AuditRow } from "../../lib/features/admin";
 import { Button } from "../../components/ui";
 import { AdminHeader, CapGate, EmptyLine, Loadable, Panel, Table, Td, Th, dateTime, fmt } from "./kit";
 
 const PAGE = 100;
-
-/** "mod_hide" to "Mod hide". */
-export function actionWords(action: string): string {
-  const s = action.replace(/_/g, " ").trim();
-  return s.charAt(0).toUpperCase() + s.slice(1);
-}
-
-/** A short line from the detail json: "days: 7, reason: spam". */
-export function detailText(detail: Record<string, unknown> | null | undefined): string {
-  if (!detail || typeof detail !== "object") return "";
-  return Object.entries(detail)
-    .filter(([, v]) => v !== null && v !== undefined && v !== "")
-    .map(([k, v]) => `${k.replace(/_/g, " ")}: ${typeof v === "object" ? JSON.stringify(v) : String(v)}`)
-    .join(", ")
-    .slice(0, 240);
-}
 
 function targetLink(r: AuditRow): string | null {
   if (!r.target_id) return null;

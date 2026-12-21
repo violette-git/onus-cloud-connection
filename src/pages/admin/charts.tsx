@@ -3,6 +3,7 @@
  * that says what it shows in words, and every bar has a title tooltip with its exact value.
  */
 import { cx } from "../../components/ui";
+import { funnelKept, retentionAlpha } from "../../lib/features/adminLogic";
 
 const fmt = (n: number) => n.toLocaleString("en-US");
 
@@ -96,11 +97,11 @@ export function Sparkline({ values, label, width = 84, height = 24, className }:
 export function FunnelBars({ steps, title }: { steps: Array<{ step: string; n: number }>; title: string }) {
   const top = Math.max(1, steps[0]?.n ?? 1);
   const summary = `${title}: ${steps.map((s) => `${s.step} ${fmt(s.n)}`).join(", ")}.`;
+  const keptAll = funnelKept(steps);
   return (
     <ol className="space-y-3" aria-label={summary}>
       {steps.map((s, i) => {
-        const prev = i > 0 ? steps[i - 1]!.n : null;
-        const kept = prev ? Math.round((s.n / Math.max(prev, 1)) * 100) : null;
+        const kept = keptAll[i] ?? null;
         const pct = Math.max(0.5, (s.n / top) * 100);
         return (
           <li key={s.step}>
@@ -162,8 +163,13 @@ export function RetentionGrid({ cohorts, title }: { cohorts: Array<{ cohort_week
               <td className="px-2 py-1.5 text-right text-fg-muted">{fmt(c.size)}</td>
               {Array.from({ length: weeks }, (_, w) => {
                 const v = c.weeks[w];
-                if (v == null) return <td key={w} className="bg-ink-900/60" aria-label="Not yet" />;
-                const a = 0.08 + (Math.min(100, Math.max(0, v)) / 100) * 0.82;
+                if (v == null)
+                  return (
+                    <td key={w} className="bg-ink-900/60">
+                      <span className="sr-only">Not yet</span>
+                    </td>
+                  );
+                const a = retentionAlpha(v);
                 return (
                   <td
                     key={w}

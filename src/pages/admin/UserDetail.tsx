@@ -4,10 +4,9 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import { Avatar } from "../../components/Avatar";
 import { Button } from "../../components/ui";
-import { ROLE_LABEL, adminKeys, fetchUserDetail, useUserBan, useUserUnban } from "../../lib/features/admin";
+import { ROLE_LABEL, adminKeys, fetchUserDetail, isBanned, useUserBan, useUserUnban } from "../../lib/features/admin";
 import { ActionDialog } from "./ActionDialog";
 import { AuditTable } from "./Audit";
-import { isBanned } from "./Users";
 import { CapGate, EmptyLine, Kpi, KpiGrid, Loadable, Panel, Pill, Table, Td, Th, ago, dateTime, fmt, shortDate, useCan } from "./kit";
 
 const BAN_LENGTHS: Array<{ value: string; label: string }> = [

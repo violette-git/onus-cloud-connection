@@ -7,7 +7,7 @@ import { DeckCard } from "./DeckStatus";
 import { AdminHeader, CapGate, EmptyLine, Kpi, KpiGrid, Loadable, Panel, ago, fmt, useCan } from "./kit";
 
 const RECENT_ICON = { signup: UserPlus, song: Music, file: FileAudio } as const;
-const RECENT_WORD = { signup: "Joined", song: "New song", file: "Song file" } as const;
+const RECENT_WORD = { signup: "New member", song: "New song", file: "New song file" } as const;
 
 export default function AdminOverview() {
   return (
@@ -108,7 +108,7 @@ function RecentList({ items }: { items: RecentItem[] }) {
                 {RECENT_WORD[r.kind] ?? "Activity"}
                 {r.handle ? (
                   <>
-                    {" by "}
+                    {" · "}
                     <Link to={`/u/${r.handle}`} className="hover:text-fg">
                       @{r.handle}
                     </Link>
