@@ -11,6 +11,7 @@ import { ListeningTape, SignalBars } from "./OnAir";
 import { useIsOnAir } from "../lib/onAir";
 import { CommentCount, LikeButton } from "./Social";
 import { Tag, cx } from "./ui";
+import { aiLevelInfo } from "../lib/tools";
 
 /**
  * A song as a compact row. The Suno player stays collapsed until opened, so long
@@ -38,6 +39,7 @@ export function SongRow({
   const [open, setOpen] = useState(defaultOpen);
   const panelId = useId();
   const onAir = useIsOnAir(song.id);
+  const ai = aiLevelInfo(song.ai_level);
   return (
     <div className="card card-hover">
       <div className="flex items-center gap-3 p-3 sm:gap-4 sm:p-4">
@@ -89,6 +91,11 @@ export function SongRow({
             )}
             {onAir && <ListeningTape className="shrink-0 sm:hidden" />}
             {meta ?? <span className="shrink-0">{timeAgo(song.created_at)}</span>}
+            {ai ? (
+              <span className="shrink-0 rounded-sm border border-ink-600 px-1.5 py-px font-sans text-[0.7rem] font-medium text-fg-soft" title={`AI label: ${ai.label}. ${ai.help}`}>
+                {ai.label}
+              </span>
+            ) : null}
           </div>
         </div>
         <div className="hidden shrink-0 flex-wrap gap-1.5 md:flex">
