@@ -65,6 +65,8 @@ import { installMediaLock, playLock } from "../../lib/playLock";
 import { StreamPlayer } from "../StreamPlayer";
 import { useResolvedShowing } from "./resolveStreamSong";
 import { HostDucker, hostBreakUrl, readHostsPref, saveHostsPref, shouldAsk, shouldPlay } from "./hostBreak";
+import { useFlag } from "../../lib/flags";
+import { track } from "../../lib/track";
 import { NOTHING_ON, clockNowInfo, isRadioPath, sameNow, streamFallbackTitle, streamNowInfo, type RadioNowInfo } from "./radioNow";
 
 /** The radio's id in the play lock. */
@@ -275,7 +277,9 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
   }, []);
   // Does the station have cloud hosts switched on? (GET /radio/status; off when anything is unclear.)
   const status = useQuery({ queryKey: radioKeys.status, queryFn: fetchRadioStatus, staleTime: 60_000, refetchOnWindowFocus: false, enabled: active });
-  const hostsAvailable = status.data?.hosts?.enabled === true;
+  // The owner's "AI radio hosts" switch (feature_flags.hosts, /admin/flags): off skips host breaks even when the keys are set.
+  const hostsFlag = useFlag("hosts");
+  const hostsAvailable = status.data?.hosts?.enabled === true && hostsFlag;
   const cloudHosts = hostsAvailable && hosts;
   useEffect(() => {
     if (audioRef.current) audioRef.current.volume = volume / 100;
@@ -567,6 +571,26 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
 
   const coverSong = useStream ? (showing?.song_id ? { id: showing.song_id, cover_url: null } : null) : song?.track.song_id ? { id: song.track.song_id, cover_url: song.track.cover_url ?? null } : null;
   const cover = useSongCover(active ? coverSong : null);
+
+  /* ---------------- listening time for the owner console (src/lib/track.ts) ---------------- */
+  // One radio_listen ping a minute while radio audio is actually sounding (a clock host break counts:
+  // the listener is tuned in and the song comes right after). Pausing stops the pings.
+  const listenRef = useRef({ channelId, songId: null as string | null, hostBreak: false });
+  listenRef.current = {
+    channelId,
+    songId: (useStream ? showing?.song_id : song?.track.song_id) ?? null,
+    hostBreak: !useStream && cur?.kind === "host",
+  };
+  useEffect(() => {
+    if (!tunedIn) return;
+    const id = window.setInterval(() => {
+      const sounding = Array.from(document.querySelectorAll<HTMLAudioElement>("audio[data-onus-radio]")).some((a) => !a.paused);
+      const l = listenRef.current;
+      if (!sounding && !l.hostBreak) return;
+      track("radio_listen", { channel_id: l.channelId, song_id: l.songId ?? undefined });
+    }, 60_000);
+    return () => window.clearInterval(id);
+  }, [tunedIn]);
 
   /* ---------------- one sound at a time (playLock.ts) ---------------- */
   // Every <audio> and <video> on the site joins the play lock. The radio is one more player in it:
