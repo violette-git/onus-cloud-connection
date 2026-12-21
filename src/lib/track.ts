@@ -8,6 +8,7 @@
  * (localStorage 'onus.noTrack' = '1'). Failures are dropped quietly: counting must never get in the way.
  *
  * Safe to import on the server: nothing touches window until track() runs in the browser.
+ * The dev server (npm run dev) sends nothing, so local testing never lands in the counts.
  */
 import { supabase } from "./supabase";
 import {
@@ -169,7 +170,7 @@ function getQueue(): TrackQueue {
 /** Count one thing that happened. Never throws, never waits. */
 export function track(kind: TrackKind, fields?: TrackFields): void {
   try {
-    if (!inBrowser() || import.meta.env.SSR || trackingOff()) return;
+    if (!inBrowser() || import.meta.env.SSR || import.meta.env.DEV || trackingOff()) return;
     const f = cleanFields(fields);
     if (!f.path) f.path = normalizePath(window.location.pathname);
     getQueue().push({ kind, anon_id: anonId(), ...f });

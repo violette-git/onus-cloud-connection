@@ -41,7 +41,7 @@ function describe(reason: unknown): { message: string; stack?: string } {
 /** Send one error. Never throws. */
 export function reportError(reason: unknown, extra?: { filename?: string; componentStack?: string }): void {
   try {
-    if (typeof window === "undefined" || import.meta.env.SSR || trackingOff()) return;
+    if (typeof window === "undefined" || import.meta.env.SSR || import.meta.env.DEV || trackingOff()) return;
     const { message, stack } = describe(reason);
     const msg = (message || "Unknown error").trim().slice(0, 300);
     if (ignorableError(msg, stack, extra?.filename)) return;
