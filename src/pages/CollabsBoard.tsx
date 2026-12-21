@@ -52,7 +52,7 @@ export default function CollabsBoard() {
       <PageHeader
         eyebrow="Collabs"
         title="Find collaborators"
-        description="Looking-for posts: people say which roles their song needs. Filter by role, genre or tool, or post your own. Prefer to browse people? Try Find people."
+        description="Looking-for posts: people say which roles their song needs. Filter by role, genre or tool, or post your own. Prefer to browse people? Find people open to collabs by role, tool and city."
         actions={
           <>
             <ButtonLink to="/find" variant="secondary">

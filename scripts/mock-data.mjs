@@ -8,6 +8,7 @@ import { ideasB } from "./mock-ideas-b.mjs";
 import { ideasGifts } from "./mock-ideas-gifts.mjs";
 import { mock_convo } from "./mock-convo.mjs";
 import { mock_trending } from "./mock-trending.mjs";
+import { mock_collab } from "./mock-collab.mjs";
 
 export const SUPABASE = "https://lskrhgtxospgnjucjtdp.supabase.co";
 export const STORAGE_KEY = "sb-lskrhgtxospgnjucjtdp-auth-token";
@@ -172,6 +173,7 @@ const GIFTS = ideasGifts({ uuid, iso, mini, byId, ME, P2, P3 });
 // Song conversations fixtures (scripts/mock-convo.mjs, scripts/mock-trending.mjs).
 const CONVO = mock_convo({ uuid, iso, mini, byId, songs, ME, P2, P3, P4, comments, songLikes });
 const TREND = mock_trending({ uuid, iso, mini, byId, songs, ME, P2, P3 });
+const COLLAB = mock_collab({ uuid, iso, mini, byId, songs, profiles, collabs, ME, P2, P3 });
 /* ---------------- ideas-c: Take Lineup, Happy Accident Vault, Prompt Detective ---------------- */
 const songUrl = (n) => `https://suno.com/song/${uuid(n)}`;
 const lineupRows = [
@@ -387,7 +389,7 @@ export const tables = {
   videos,
   forum_topics: topics.map((t) => ({ ...t, author: mini(byId(t.author_id)), song: songWithOwner(songs.find((s) => s.id === t.song_id)) })),
   forum_replies: forumReplies.map((r) => ({ ...r, author: mini(byId(r.author_id)) })),
-  notifications: [...notifications.map((n) => ({ ...n, actor: mini(byId(n.actor_id)) })), ...IDEAS_B.notifications, ...GIFTS.notifications].sort((a, b) => b.created_at.localeCompare(a.created_at)),
+  notifications: [...notifications.map((n) => ({ ...n, actor: mini(byId(n.actor_id)) })), ...IDEAS_B.notifications, ...GIFTS.notifications, ...COLLAB.notifications].sort((a, b) => b.created_at.localeCompare(a.created_at)),
   song_stats: songStats,
   post_stats: postStats,
   profile_stats: profileStats,
@@ -415,6 +417,7 @@ export const tables = {
   ...GIFTS.tables,
   ...CONVO.tables,
   ...TREND.tables,
+  ...COLLAB.tables,
 };
 
 const rpcs = {
@@ -426,6 +429,7 @@ const rpcs = {
   ...GIFTS.rpcs,
   ...CONVO.rpcs,
   ...TREND.rpcs,
+  ...COLLAB.rpcs,
   radio_now: () => radioNow(),
   // streaming permission (stream license migration): saved on the demo rows so the page shows the saved state
   song_file_license: (args) => {
@@ -652,6 +656,7 @@ export const MOCK_ROUTES = [
   ...GIFTS.mockRoutes,
   ...CONVO.mockRoutes,
   ...TREND.mockRoutes,
+  ...COLLAB.mockRoutes,
 ];
 
 /** Routes for the real-network run (Supabase unreachable here, so error and empty states). */
@@ -703,4 +708,5 @@ export const LIVE_ROUTES = [
   ...GIFTS.liveRoutes,
   ...CONVO.liveRoutes,
   ...TREND.liveRoutes,
+  ...COLLAB.liveRoutes,
 ];
