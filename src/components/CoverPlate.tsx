@@ -17,7 +17,7 @@ function toReact(node: SvgNode, key?: number): ReactNode {
 }
 
 /**
- * Cover art: the song's own cover from its Suno page when ONUS has one (coverUrl, see src/lib/cover.ts),
+ * Cover art: the cover stored on the song when ONUS has one (coverUrl, see src/lib/cover.ts),
  * drawn over the generative two-ink plate, which shows whenever there is no cover or it fails to load.
  * Decorative: aria-hidden, so the song title must be real text nearby. Fixed square box, so
  * no layout shift. Simpler look swaps the pattern for one flat shape (index.css, .cp-flat).
@@ -70,7 +70,7 @@ export function CoverPlate({
   );
 }
 
-/** CoverPlate for an ONUS song: shows its Suno cover when there is one, and asks for it lazily. */
+/** CoverPlate for an ONUS song: shows its stored cover when there is one (no lookup). */
 export function SongCoverPlate({
   song,
   title,

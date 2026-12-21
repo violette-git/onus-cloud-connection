@@ -9,7 +9,7 @@ import { friendlyError } from "../lib/errors";
 import { parseSunoUrl } from "../lib/suno";
 import { PageHeader } from "../components/Cards";
 import { DraftNote, FormError, RequiredNote, TextField, Toggle, focusFirstInvalid } from "../components/Field";
-import { LyricsField } from "../components/LyricsField";
+import { HostsLyricsCheck, LyricsField } from "../components/LyricsField";
 import { StyleField } from "../components/StyleField";
 import { pickGenres } from "../lib/genres";
 import { GENRE_PRESETS } from "../lib/constants";
@@ -18,7 +18,6 @@ import { SongDetailsFields, validateSongFields, type SongFields } from "../compo
 import { SunoEmbed } from "../components/SunoEmbed";
 import { Button } from "../components/ui";
 import { Breadcrumbs } from "../components/Breadcrumbs";
-import { requestSongCover } from "../lib/cover";
 
 /** Only full song links carry the song id that the database and the player need. */
 function songIdFromUrl(value: string): string | null {
@@ -30,11 +29,12 @@ export default function SongNew() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const qc = useQueryClient();
-  const [form, setForm, draft] = useDraft<{ url: string; fields: SongFields; lyrics?: string; shareLyrics?: boolean; style?: string }>("song", {
+  const [form, setForm, draft] = useDraft<{ url: string; fields: SongFields; lyrics?: string; shareLyrics?: boolean; hostsMayUse?: boolean; style?: string }>("song", {
     url: "",
     fields: { title: "", description: "", genres: [] },
     lyrics: "",
     shareLyrics: true,
+    hostsMayUse: false,
     style: "",
   });
   const { url, fields } = form;
@@ -43,9 +43,10 @@ export default function SongNew() {
   const setLyrics = (l: string) => setForm((f) => ({ ...f, lyrics: l }));
   const style = form.style ?? "";
   const setStyle = (v: string) => setForm((f) => ({ ...f, style: v }));
-  // Style filled from Suno: pre-select genres, only when the artist has not picked any yet.
-  const onStyleFilled = (s: string) =>
-    setForm((f) => (f.fields.genres.length ? f : { ...f, fields: { ...f.fields, genres: pickGenres(s, GENRE_PRESETS) } }));
+  const hostsMayUse = form.hostsMayUse ?? false;
+  const setHostsMayUse = (v: boolean) => setForm((f) => ({ ...f, hostsMayUse: v }));
+  const suggestedGenres = pickGenres(style, GENRE_PRESETS);
+  const showGenreSuggestion = suggestedGenres.length > 0 && fields.genres.length === 0;
   const setShareLyrics = (v: boolean) => setForm((f) => ({ ...f, shareLyrics: v }));
   const setUrl = (u: string) => setForm((f) => ({ ...f, url: u }));
   const setFields = (next: SongFields) => setForm((f) => ({ ...f, fields: next }));
@@ -94,13 +95,11 @@ export default function SongNew() {
     const newId = (data as { id: string }).id;
     // Lyrics are saved after the song row exists. A failure here does not undo the song.
     try {
-      if (lyrics.trim() || !shareLyrics) await saveSongLyrics(newId, lyrics, shareLyrics);
+      if (lyrics.trim() || !shareLyrics) await saveSongLyrics(newId, lyrics, shareLyrics, hostsMayUse && Boolean(lyrics.trim()));
     } catch {
       /* the song is posted; lyrics can be added from the song page later */
     }
     draft.clear();
-    // Look up the song's cover on its Suno page in the background (src/lib/cover.ts).
-    requestSongCover((data as { id: string }).id);
     await Promise.all([
       qc.invalidateQueries({ queryKey: ["my-songs"] }),
       qc.invalidateQueries({ queryKey: ["profile-songs"] }),
@@ -151,19 +150,31 @@ export default function SongNew() {
           <section className="card p-6 sm:p-8">
             <h2 className="mb-6 text-lg font-[750]">About the song</h2>
             <div className="space-y-6">
-              <StyleField clipId={songId} value={style} onChange={setStyle} onFilled={onStyleFilled} />
+              <div>
+                <StyleField value={style} onChange={setStyle} />
+                {showGenreSuggestion ? (
+                  <button
+                    type="button"
+                    onClick={() => setFields({ ...fields, genres: suggestedGenres })}
+                    className="mt-2 inline-flex min-h-[32px] items-center gap-1.5 text-sm text-accent-text hover:underline"
+                  >
+                    Use genres from the style: {suggestedGenres.join(", ")}
+                  </button>
+                ) : null}
+              </div>
               <SongDetailsFields value={fields} onChange={setFields} errors={errors} />
             </div>
           </section>
           <section className="card space-y-6 p-6 sm:p-8">
             <h2 className="text-lg font-[750]">Lyrics and sharing</h2>
-            <LyricsField clipId={songId} value={lyrics} onChange={setLyrics} />
+            <LyricsField value={lyrics} onChange={setLyrics} />
             <Toggle
               checked={shareLyrics}
               onChange={setShareLyrics}
               label="Share my lyrics"
               description={shareLyrics ? "Anyone can read the lyrics on the song page." : "Only you can see the lyrics. You can turn this back on later."}
             />
+            <HostsLyricsCheck checked={hostsMayUse} onChange={setHostsMayUse} />
           </section>
           <FormError message={serverError} />
           <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">

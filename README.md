@@ -15,7 +15,13 @@ ONUS is a home for Suno musicians: profiles, songs, a feed, a forum, collabs and
 
 Likes and follows update right away and roll back with a toast if the server refuses. Every count comes from the database views; the app never shows invented numbers or demo data.
 
-ONUS uses only official Suno surfaces: links to suno.com pages and the official `suno.com/embed/<id>` player. It never calls an unofficial API, never scrapes, and never stores or links Suno audio files. ONUS is independent and is not affiliated with Suno.
+ONUS plays songs with the official `suno.com/embed/<id>` player and links to suno.com song pages. Here is what ONUS stores about your Suno songs:
+
+- **Links** to your songs on suno.com.
+- **Song files you upload yourself**, for the ONUS app, the car app and ONUS Radio. Each file needs your confirmation that it is your own song, downloaded from Suno with a paid plan download (Pro, Premier or Platinum). Files only play on the radio and in the car app once confirmed. Files added before Dec 21 2026 keep playing until Jan 4 2027 so you have time to confirm them.
+- **Lyrics, style words and covers you add yourself.** The ONUS Radio hosts (AI voices) only read a song's lyrics when you say you wrote them and opt in.
+
+Before Dec 21 2026, ONUS read lyrics, styles and covers for existing songs from their public Suno pages. It doesn't do that anymore: artists type or paste these in themselves. ONUS is independent and isn't affiliated with Suno.
 
 ## Routes
 

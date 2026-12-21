@@ -157,13 +157,17 @@ export interface Song {
   description: string | null;
   genres: string[] | null;
   created_at: string;
-  /** Cover image from the song's public Suno page (Suno image host only); null: the generated plate. */
+  /** Cover image (Suno image host only); null: the generated plate. Read from Suno before Dec 21 2026; that lookup is off now. */
   cover_url?: string | null;
-  /** When ONUS last looked for the Suno cover (at most once a day). */
+  /** When ONUS last looked for the Suno cover (the lookup is off since Dec 21 2026). */
   cover_checked_at?: string | null;
+  /** True when cover_url was read from the song's Suno page before Dec 21 2026. */
+  cover_from_suno?: boolean;
   /** When true (the default) the song's lyrics in song_lyrics are readable by everyone. */
   share_lyrics?: boolean;
-  /** The Suno style prompt (comma separated style words), filled from the song's Suno page; owner can edit. */
+  /** The owner wrote the lyrics and lets the ONUS Radio AI hosts read them. Off by default. */
+  hosts_may_use_lyrics?: boolean;
+  /** The Suno style prompt (comma separated style words), typed or pasted by the owner. */
   style?: string | null;
   owner?: ProfileMini | null;
 }

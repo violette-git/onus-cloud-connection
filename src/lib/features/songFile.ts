@@ -5,11 +5,23 @@
  * A song file is a radio_tracks row (migration 20261218120000_onus_song_files.sql). The Pages worker
  * checks and stores the file (POST /radio/song-file, src/radio/routes.ts) with a smaller car copy
  * made in the browser (src/lib/carCopy).
+ *
+ * Suno's free plan is for personal use only, so a file plays on ONUS Radio and in the car app only
+ * once its owner confirms it is their own song, downloaded with a paid plan download (song_file_confirm,
+ * migration 20261221030000_onus_terms_fixes.sql). Files added before Dec 21 2026 keep playing until
+ * radio_grace_until so the owner has time to confirm them.
  */
 import { supabase } from "../supabase";
 import { rows } from "./shared";
 
 export const SONG_FILE_DAILY = 20;
+
+export type SunoPlan = "pro" | "premier" | "platinum";
+export const SUNO_PLANS: ReadonlyArray<{ value: SunoPlan; label: string }> = [
+  { value: "pro", label: "Pro" },
+  { value: "premier", label: "Premier" },
+  { value: "platinum", label: "Platinum" },
+];
 
 export interface SongFile {
   id: string;
@@ -23,15 +35,23 @@ export interface SongFile {
   byte_size: number;
   car_r2_key: string | null;
   car_byte_size: number | null;
+  /** The paid Suno plan the owner says this file was downloaded on. */
+  suno_plan: SunoPlan | null;
+  /** When the owner confirmed a paid plan download of their own song; null: not confirmed yet. */
+  paid_download_confirmed_at: string | null;
+  /** Older files keep playing until this time while they wait for the owner's confirmation. */
+  radio_grace_until: string | null;
   created_at: string;
 }
 
 export const songFileKeys = {
   all: ["song-file"] as const,
   forSong: (songId: string) => ["song-file", songId] as const,
+  unconfirmed: ["song-file", "unconfirmed"] as const,
 };
 
-const SONG_FILE_SELECT = "id, song_id, uploader_id, status, on_radio, explicit, duration_ms, content_type, byte_size, car_r2_key, car_byte_size, created_at";
+const SONG_FILE_SELECT =
+  "id, song_id, uploader_id, status, on_radio, explicit, duration_ms, content_type, byte_size, car_r2_key, car_byte_size, suno_plan, paid_download_confirmed_at, radio_grace_until, created_at";
 
 /** The song's file: active for everyone, hidden too for its uploader (the table's rules decide). */
 export async function fetchSongFile(songId: string): Promise<SongFile | null> {
@@ -49,6 +69,29 @@ export async function updateSongFile(trackId: string, change: { explicit?: boole
   });
   if (res.error) throw res.error;
   return res.data as SongFile;
+}
+
+/** The owner confirms one file is their own song, downloaded from Suno with a paid plan download. */
+export async function confirmSongFile(trackId: string, plan: SunoPlan): Promise<SongFile> {
+  const res = await supabase.rpc("song_file_confirm", { p_track: trackId, p_plan: plan });
+  if (res.error) throw res.error;
+  return res.data as SongFile;
+}
+
+/** The owner confirms every file of theirs that waits for it. Returns how many were confirmed. */
+export async function confirmAllSongFiles(plan: SunoPlan): Promise<number> {
+  const res = await supabase.rpc("song_file_confirm_all", { p_plan: plan });
+  if (res.error) throw res.error;
+  return Number(res.data ?? 0);
+}
+
+/** How many of this person's song files still need the paid plan confirmation, and the earliest grace end. */
+export async function countUnconfirmedSongFiles(uid: string): Promise<{ count: number; graceUntil: string | null }> {
+  const list = rows<Pick<SongFile, "id" | "radio_grace_until">>(
+    await supabase.from("radio_tracks").select("id, radio_grace_until").eq("uploader_id", uid).neq("status", "removed").is("paid_download_confirmed_at", null).limit(500),
+  );
+  const graces = list.map((r) => r.radio_grace_until).filter((g): g is string => Boolean(g)).sort();
+  return { count: list.length, graceUntil: graces[0] ?? null };
 }
 
 async function accessToken(): Promise<string> {
@@ -70,7 +113,7 @@ export interface SongFileUpload {
 }
 
 /** Sends the original and the car copy in one request (original bytes, then car bytes; `split` says where). */
-export async function uploadSongFile(u: SongFileUpload): Promise<{ durationMs: number; carCopy: boolean }> {
+export async function uploadSongFile(u: SongFileUpload): Promise<{ durationMs: number; carCopy: boolean; trackId: string | null }> {
   const token = await accessToken();
   const params = new URLSearchParams({
     song: u.songId,
@@ -92,13 +135,18 @@ export async function uploadSongFile(u: SongFileUpload): Promise<{ durationMs: n
     };
     xhr.onerror = () => reject(new Error("The upload stopped. Check your connection and try again."));
     xhr.onload = () => {
-      let res: { error?: string; duration_ms?: number; car_copy?: boolean } = {};
+      let res: { error?: string; duration_ms?: number; car_copy?: boolean; track?: { id?: unknown } | null } = {};
       try {
         res = JSON.parse(xhr.responseText) as typeof res;
       } catch {
         res = {};
       }
-      if (xhr.status >= 200 && xhr.status < 300) resolve({ durationMs: Number(res.duration_ms ?? u.durationMs ?? 0), carCopy: Boolean(res.car_copy) });
+      if (xhr.status >= 200 && xhr.status < 300)
+        resolve({
+          durationMs: Number(res.duration_ms ?? u.durationMs ?? 0),
+          carCopy: Boolean(res.car_copy),
+          trackId: typeof res.track?.id === "string" ? res.track.id : null,
+        });
       else reject(new Error(res.error ?? (xhr.status === 404 ? "Song files are not switched on yet." : "ONUS could not add the file just now. Try again in a minute.")));
     };
     xhr.send(body);
