@@ -2,7 +2,7 @@ import { Prose } from "../components/Prose";
 
 export default function PrivacyPage() {
   return (
-    <Prose title="Privacy" updated="December 17, 2026">
+    <Prose title="Privacy" updated="December 21, 2026">
       <section>
         <h2>What we store</h2>
         <ul>
@@ -31,6 +31,10 @@ export default function PrivacyPage() {
           <li>
             Song files you upload yourself, with your confirmation that each one is your own song, downloaded from Suno with a paid plan download, and which plan it
             was.
+          </li>
+          <li>
+            Your permission for each song file you add: a free, non-exclusive permission for ONUS to stream it on ONUS Radio, onus.social and the ONUS apps, which
+            you can take back by removing the file, and whether you belong to a songwriters' rights group (like BMI or ASCAP), and which one.
           </li>
           <li>Lyrics, style words and covers saved on your songs. The ONUS Radio hosts only read your lyrics if you say you wrote them and opt in.</li>
         </ul>

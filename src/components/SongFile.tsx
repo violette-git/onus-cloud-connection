@@ -1,8 +1,9 @@
 /**
  * Song files on the song page: the owner adds the song's audio file (with a smaller copy for phones and
  * cars made on their device), marks explicit lyrics and chooses whether it also plays on ONUS
- * Radio. Every file needs the owner's paid plan confirmation (RightsCheck and PlanPicker) before it
- * plays on the radio or in the car app. Everyone else sees an E badge for explicit songs and a short note that the song can play in
+ * Radio. Every file needs the owner's paid plan confirmation (RightsCheck and PlanPicker) and their
+ * streaming permission with their rights group (StreamPermission) before it plays on the radio or in the
+ * car app. Everyone else sees an E badge for explicit songs and a short note that the song can play in
  * the ONUS app.
  */
 import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
@@ -10,13 +11,16 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertCircle, AudioLines, Smartphone, Trash2, Upload } from "lucide-react";
 import { checkRadioFile, clockText, fetchRadioStatus, measureDuration, radioKeys, removeRadioTrack } from "../lib/features/radio";
 import {
+  PRO_GROUPS,
   SONG_FILE_DAILY,
   SUNO_PLANS,
   confirmSongFile,
   fetchSongFile,
+  licenseSongFile,
   songFileKeys,
   updateSongFile,
   uploadSongFile,
+  type ProGroup,
   type SongFile,
   type SunoPlan,
 } from "../lib/features/songFile";
@@ -133,24 +137,34 @@ export function RightsCheck({ plural, ...props }: { checked: boolean; onChange: 
   );
 }
 
-/** The paid Suno plan the file was downloaded on. Required wherever RightsCheck is. */
-export function PlanPicker({
+/** A row of radio buttons with a legend, used for the Suno plan and the rights group. */
+function ChoicePicker<T extends string>({
+  legend,
+  hint,
+  options,
   value,
   onChange,
   error,
-  plural,
 }: {
-  value: SunoPlan | null;
-  onChange: (v: SunoPlan) => void;
+  legend: string;
+  hint?: string;
+  options: ReadonlyArray<{ value: T; label: string }>;
+  value: T | null;
+  onChange: (v: T) => void;
   error?: string;
-  plural?: boolean;
 }) {
   const id = useId();
+  const described = [hint ? `${id}-hint` : "", error ? `${id}-error` : ""].filter(Boolean).join(" ");
   return (
-    <fieldset aria-describedby={error ? `${id}-error` : undefined}>
-      <legend className="field-label">{plural ? "Which paid Suno plan did you download them on?" : "Which paid Suno plan did you download it on?"}</legend>
+    <fieldset aria-describedby={described || undefined}>
+      <legend className="field-label">{legend}</legend>
+      {hint ? (
+        <p id={`${id}-hint`} className="-mt-1 mb-2 text-xs text-fg-muted">
+          {hint}
+        </p>
+      ) : null}
       <div className="flex flex-wrap gap-2" role="radiogroup">
-        {SUNO_PLANS.map((p) => (
+        {options.map((p) => (
           <label
             key={p.value}
             className={cx(
@@ -182,8 +196,80 @@ export function PlanPicker({
   );
 }
 
+/** The paid Suno plan the file was downloaded on. Required wherever RightsCheck is. */
+export function PlanPicker({ plural, ...props }: { value: SunoPlan | null; onChange: (v: SunoPlan) => void; error?: string; plural?: boolean }) {
+  return (
+    <ChoicePicker
+      {...props}
+      options={SUNO_PLANS}
+      legend={plural ? "Which paid Suno plan did you download them on?" : "Which paid Suno plan did you download it on?"}
+    />
+  );
+}
+
+/** The streaming permission box, worded the same everywhere a song file is added or given permission. */
+export function LicenseCheck({ plural, ...props }: { checked: boolean; onChange: (v: boolean) => void; error?: string; plural?: boolean }) {
+  return (
+    <CheckRow
+      {...props}
+      required
+      label={
+        plural
+          ? "I own these recordings and the songs, and I give ONUS free, non-exclusive permission to stream them on ONUS Radio, onus.social and the ONUS apps."
+          : "I own this recording and the song, and I give ONUS free, non-exclusive permission to stream it on ONUS Radio, onus.social and the ONUS apps."
+      }
+      hint={
+        plural
+          ? "You can take this back any time by removing a file. ONUS never pays or charges for streams."
+          : "You can take this back any time by removing the file. ONUS never pays or charges for streams."
+      }
+    />
+  );
+}
+
+/** The songwriters' rights group the artist belongs to, or None. Required wherever LicenseCheck is. */
+export function ProPicker(props: { value: ProGroup | null; onChange: (v: ProGroup) => void; error?: string }) {
+  return (
+    <ChoicePicker
+      {...props}
+      options={PRO_GROUPS}
+      legend="Do you belong to a songwriters' rights group?"
+      hint="These groups collect songwriting royalties. Pick None if you haven't joined one."
+    />
+  );
+}
+
+/** The streaming permission box and the rights group picker, together. */
+export function StreamPermission({
+  checked,
+  onChecked,
+  checkError,
+  pro,
+  onPro,
+  proError,
+  plural,
+}: {
+  checked: boolean;
+  onChecked: (v: boolean) => void;
+  checkError?: string;
+  pro: ProGroup | null;
+  onPro: (v: ProGroup) => void;
+  proError?: string;
+  plural?: boolean;
+}) {
+  return (
+    <>
+      <LicenseCheck plural={plural} checked={checked} onChange={onChecked} error={checkError} />
+      <ProPicker value={pro} onChange={onPro} error={proError} />
+    </>
+  );
+}
+
 export const PLAN_MISSING = "Pick the paid Suno plan you downloaded this file on.";
 export const RIGHTS_MISSING = "Tick the box to confirm this is your own song and a paid plan download.";
+export const LICENSE_MISSING = "Tick the box to give ONUS permission to stream this song.";
+export const LICENSE_MISSING_PLURAL = "Tick the box to give ONUS permission to stream these songs.";
+export const PRO_MISSING = "Pick your songwriters' rights group, or None.";
 
 /* ------------------------------------------------------------------ sending a file */
 
@@ -217,11 +303,12 @@ export function useSongFileSender() {
   };
 
   /**
-   * Sends the file, then records the owner's paid plan confirmation for it.
-   * Returns a note for the person when no copy could be made (the original was still sent), or when the
-   * confirmation could not be saved (the file was still added, and can be confirmed on its song page).
+   * Sends the file, then records the owner's paid plan confirmation, streaming permission and rights
+   * group for it. Returns a note for the person when no copy could be made (the original was still
+   * sent), or when the confirmation could not be saved (the file was still added, and can be confirmed
+   * on its song page).
    */
-  const send = async (songId: string, explicit: boolean, onRadio: boolean, plan: SunoPlan): Promise<{ note: string | null }> => {
+  const send = async (songId: string, explicit: boolean, onRadio: boolean, plan: SunoPlan, pro: ProGroup): Promise<{ note: string | null }> => {
     if (!file) throw new Error("Choose the audio file first.");
     setPhase({ kind: "reading" });
     try {
@@ -242,9 +329,11 @@ export function useSongFileSender() {
         let trackId = sent.trackId;
         if (!trackId) trackId = (await fetchSongFile(songId))?.id ?? null;
         if (!trackId) throw new Error("no track");
-        await confirmSongFile(trackId, plan);
+        await confirmSongFile(trackId, plan, true, pro);
       } catch {
-        notes.push("The file was added, but ONUS could not save your paid plan confirmation. Confirm it on the song's page so it can play on the radio.");
+        notes.push(
+          "The file was added, but ONUS could not save your paid plan confirmation and streaming permission. Give them on the song's page so it can play on the radio.",
+        );
       }
       return { note: notes.length ? notes.join(" ") : null };
     } finally {
@@ -357,10 +446,14 @@ function AddFileForm({ songId }: { songId: string }) {
   const progressId = useId();
   const [rights, setRights] = useState(false);
   const [plan, setPlan] = useState<SunoPlan | null>(null);
+  const [license, setLicense] = useState(false);
+  const [pro, setPro] = useState<ProGroup | null>(null);
   const [explicit, setExplicit] = useState(false);
   const [onRadio, setOnRadio] = useState(true);
   const [rightsError, setRightsError] = useState<string | undefined>();
   const [planError, setPlanError] = useState<string | undefined>();
+  const [licenseError, setLicenseError] = useState<string | undefined>();
+  const [proError, setProError] = useState<string | undefined>();
   const [serverError, setServerError] = useState<string | null>(null);
 
   const submit = async (e: FormEvent) => {
@@ -385,21 +478,32 @@ function AddFileForm({ songId }: { songId: string }) {
       setPlanError(PLAN_MISSING);
       bad = true;
     }
-    if (bad || !plan) {
+    if (!license) {
+      setLicenseError(LICENSE_MISSING);
+      bad = true;
+    }
+    if (!pro) {
+      setProError(PRO_MISSING);
+      bad = true;
+    }
+    if (bad || !plan || !pro) {
       requestAnimationFrame(() => focusFirstInvalid(formRef.current));
       return;
     }
     try {
-      const { note } = await sender.send(songId, explicit, onRadio, plan);
+      const { note } = await sender.send(songId, explicit, onRadio, plan, pro);
       toast.success(onRadio ? "Added. The song can play in the ONUS app and it joins ONUS Radio." : "Added. The song can play in the ONUS app.");
       if (note) toast.show(note, "info");
       sender.reset();
       setRights(false);
       setPlan(null);
+      setLicense(false);
+      setPro(null);
       await Promise.all([
         qc.invalidateQueries({ queryKey: songFileKeys.forSong(songId) }),
         qc.invalidateQueries({ queryKey: radioKeys.all }),
         qc.invalidateQueries({ queryKey: songFileKeys.unconfirmed }),
+        qc.invalidateQueries({ queryKey: songFileKeys.unlicensed }),
       ]);
     } catch (err) {
       setServerError(friendlyError(err, "ONUS could not add the file just now. Try again in a minute."));
@@ -425,6 +529,20 @@ function AddFileForm({ songId }: { songId: string }) {
           setPlanError(undefined);
         }}
         error={planError}
+      />
+      <StreamPermission
+        checked={license}
+        onChecked={(v) => {
+          setLicense(v);
+          if (v) setLicenseError(undefined);
+        }}
+        checkError={licenseError}
+        pro={pro}
+        onPro={(v) => {
+          setPro(v);
+          setProError(undefined);
+        }}
+        proError={proError}
       />
       <CheckRow checked={explicit} onChange={setExplicit} label="Explicit lyrics" hint="Shows an E next to the song, so listeners know before they press play." />
       <CheckRow checked={onRadio} onChange={setOnRadio} label="Also play it on ONUS Radio" hint="The station plays it for everyone who tunes in. You can turn this off later." />
@@ -494,7 +612,7 @@ function AttachedFile({ file, songTitle }: { file: SongFile; songTitle: string }
           ? "Listeners reported this song, so its file does not play anywhere until someone reviews it."
           : `Plays for ${clockText(file.duration_ms / 1000)}. ${file.car_r2_key ? "A smaller copy for phones and cars is ready." : "Phones and cars play this file as it is."}`}
       </p>
-      {!file.paid_download_confirmed_at && file.status !== "removed" ? <ConfirmFileNotice file={file} /> : null}
+      {(!file.paid_download_confirmed_at || !file.stream_license_at) && file.status !== "removed" ? <ConfirmFileNotice file={file} /> : null}
       <div className="mt-5 flex max-w-md flex-col gap-4">
         <Toggle
           checked={file.explicit}
@@ -539,34 +657,61 @@ function AttachedFile({ file, songTitle }: { file: SongFile; songTitle: string }
   );
 }
 
-/** For the owner: a file added before the paid plan rule waits for their confirmation. */
+/**
+ * For the owner: a file that still waits for their paid plan confirmation, their streaming permission,
+ * or both. Shows only the parts the file needs, and saves them in one step.
+ */
 function ConfirmFileNotice({ file }: { file: SongFile }) {
   const qc = useQueryClient();
   const toast = useToast();
   const formRef = useRef<HTMLFormElement>(null);
+  const needsPlan = !file.paid_download_confirmed_at;
+  const needsLicense = !file.stream_license_at;
   const [rights, setRights] = useState(false);
   const [plan, setPlan] = useState<SunoPlan | null>(null);
-  const [rightsError, setRightsError] = useState<string | undefined>();
-  const [planError, setPlanError] = useState<string | undefined>();
+  const [license, setLicense] = useState(false);
+  const [pro, setPro] = useState<ProGroup | null>(file.pro_group);
+  const [errors, setErrors] = useState<{ rights?: string; plan?: string; license?: string; pro?: string }>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const key = songFileKeys.forSong(file.song_id);
 
+  // The file keeps playing while every part it still needs is in its grace period.
+  const graces = [needsPlan ? file.radio_grace_until : null, needsLicense ? file.stream_license_grace_until : null];
+  const allInGrace = (!needsPlan || Boolean(file.radio_grace_until)) && (!needsLicense || Boolean(file.stream_license_grace_until));
+  const graceUntil = allInGrace ? (graces.filter((g): g is string => Boolean(g)).sort()[0] ?? null) : null;
+
+  const title =
+    needsPlan && needsLicense
+      ? "Confirm this file and give your streaming permission to keep it on the radio"
+      : needsPlan
+        ? "Confirm this file to keep it on the radio"
+        : "Give your streaming permission to keep this file on the radio";
+  const what = needsPlan && needsLicense ? "once you confirm it and give your permission" : needsPlan ? "once you confirm it" : "with your permission";
+
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
-    if (!rights) setRightsError(RIGHTS_MISSING);
-    if (!plan) setPlanError(PLAN_MISSING);
-    if (!rights || !plan) {
+    const next: typeof errors = {};
+    if (needsPlan && !rights) next.rights = RIGHTS_MISSING;
+    if (needsPlan && !plan) next.plan = PLAN_MISSING;
+    if (needsLicense && !license) next.license = LICENSE_MISSING;
+    if (needsLicense && !pro) next.pro = PRO_MISSING;
+    setErrors(next);
+    if (Object.keys(next).length) {
       requestAnimationFrame(() => focusFirstInvalid(formRef.current));
       return;
     }
     setBusy(true);
     try {
-      const next = await confirmSongFile(file.id, plan);
-      qc.setQueryData(key, next);
-      toast.success("Confirmed. This file stays on the radio.");
-      await Promise.all([qc.invalidateQueries({ queryKey: radioKeys.all }), qc.invalidateQueries({ queryKey: songFileKeys.unconfirmed })]);
+      const saved = needsPlan && plan ? await confirmSongFile(file.id, plan, needsLicense, needsLicense ? pro : null) : await licenseSongFile(file.id, pro!);
+      qc.setQueryData(key, saved);
+      toast.success("Saved. This file stays on the radio.");
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: radioKeys.all }),
+        qc.invalidateQueries({ queryKey: songFileKeys.unconfirmed }),
+        qc.invalidateQueries({ queryKey: songFileKeys.unlicensed }),
+      ]);
     } catch (err) {
       setError(friendlyError(err, "ONUS could not save that just now. Try again."));
     } finally {
@@ -577,33 +722,53 @@ function ConfirmFileNotice({ file }: { file: SongFile }) {
   return (
     <form ref={formRef} onSubmit={submit} noValidate className="mt-4 flex max-w-xl flex-col gap-4 rounded-lg border border-warn/40 bg-ink-900 p-4">
       <div>
-        <p className="text-sm font-semibold text-fg">Confirm this file to keep it on the radio</p>
+        <p className="text-sm font-semibold text-fg">{title}</p>
         <p className="mt-1 text-sm text-fg-muted">
-          {file.radio_grace_until
-            ? `Until ${formatDate(file.radio_grace_until)} it keeps playing while it waits. After that it only plays on ONUS Radio and in the car app once you confirm it.`
-            : "It only plays on ONUS Radio and in the car app once you confirm it."}
+          {graceUntil
+            ? `Plays until ${formatDate(graceUntil)} without it. After that it only plays on ONUS Radio and in the car app ${what}.`
+            : `It only plays on ONUS Radio and in the car app ${what}.`}
         </p>
       </div>
-      <RightsCheck
-        checked={rights}
-        onChange={(v) => {
-          setRights(v);
-          if (v) setRightsError(undefined);
-        }}
-        error={rightsError}
-      />
-      <PlanPicker
-        value={plan}
-        onChange={(v) => {
-          setPlan(v);
-          setPlanError(undefined);
-        }}
-        error={planError}
-      />
+      {needsPlan ? (
+        <>
+          <RightsCheck
+            checked={rights}
+            onChange={(v) => {
+              setRights(v);
+              if (v) setErrors((x) => ({ ...x, rights: undefined }));
+            }}
+            error={errors.rights}
+          />
+          <PlanPicker
+            value={plan}
+            onChange={(v) => {
+              setPlan(v);
+              setErrors((x) => ({ ...x, plan: undefined }));
+            }}
+            error={errors.plan}
+          />
+        </>
+      ) : null}
+      {needsLicense ? (
+        <StreamPermission
+          checked={license}
+          onChecked={(v) => {
+            setLicense(v);
+            if (v) setErrors((x) => ({ ...x, license: undefined }));
+          }}
+          checkError={errors.license}
+          pro={pro}
+          onPro={(v) => {
+            setPro(v);
+            setErrors((x) => ({ ...x, pro: undefined }));
+          }}
+          proError={errors.pro}
+        />
+      ) : null}
       <FormError message={error} />
       <div>
         <Button type="submit" size="sm" loading={busy}>
-          Confirm
+          {needsPlan && needsLicense ? "Confirm and give permission" : needsPlan ? "Confirm" : "Give permission"}
         </Button>
       </div>
     </form>
