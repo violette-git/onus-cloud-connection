@@ -10,17 +10,17 @@ const STEPS: Array<{
   {
     key: "open",
     label: "Open",
-    means: "Creators can send pitches (offers to make the song).",
+    means: "Artists can claim it (say they want to make the song).",
   },
   {
     key: "in_progress",
     label: "In progress",
-    means: "The requester picked one creator, who is making the song.",
+    means: "The requester picked one artist, who is making the song.",
   },
   {
     key: "delivered",
     label: "Delivered",
-    means: "The creator shared the song. The requester listens and checks it.",
+    means: "The artist shared the song. The requester listens and checks it.",
   },
   {
     key: "completed",
@@ -36,14 +36,14 @@ function nextStep(status: RequestStatus, role: StepperRole): string {
   switch (status) {
     case "open":
       return role === "requester"
-        ? "Next: read the pitches below and pick the creator you like best."
-        : "Next: creators send pitches. The requester picks one.";
+        ? "Next: read the claims below and pick the artist you like best."
+        : "Next: artists claim it. The requester picks one.";
     case "in_progress":
       return role === "creator"
         ? "Next: make the song, then share its Suno link with the Deliver form."
         : role === "requester"
-          ? "Next: wait for the creator to deliver. You can message them any time."
-          : "Next: the chosen creator delivers the song.";
+          ? "Next: wait for the artist to deliver. You can message them any time."
+          : "Next: the chosen artist delivers the song.";
     case "delivered":
       return role === "requester"
         ? "Next: listen to the song. Approve it to finish, or ask for changes."

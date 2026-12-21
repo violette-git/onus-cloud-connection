@@ -1,14 +1,14 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CalendarDays, CheckCircle2, Clock, Gift, Mail, Music2, Pencil, PartyPopper, Send, Sparkles, Tag as TagIcon, Ticket, XCircle } from "lucide-react";
+import { CalendarDays, CheckCircle2, Clock, Gift, Mail, Music2, Pencil, PartyPopper, Send, ShieldCheck, Sparkles, Tag as TagIcon, XCircle } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { useDraft } from "../hooks/useDraft";
 import { supabase } from "../lib/supabase";
 import { DELIVERY_SELECT, PITCH_SELECT, REQUEST_SELECT } from "../lib/selects";
 import type { Delivery, Pitch, ProfileMini, SongRequest } from "../lib/types";
 import { LIMITS, STATUS_LABEL } from "../lib/constants";
-import { displayName, formatDate, formatTokens, parseTokens, timeAgo } from "../lib/format";
+import { displayName, formatDate, timeAgo } from "../lib/format";
 import { friendlyError } from "../lib/errors";
 import { isSunoSongUrl, isSunoUrl } from "../lib/suno";
 import { useTitle } from "../hooks/useDocumentTitle";
@@ -24,7 +24,8 @@ import { StatusBadgeTone, StatusStepper } from "../components/StatusStepper";
 import { SunoMedia } from "../components/SunoEmbed";
 import { Badge, Button, ButtonLink, cx } from "../components/ui";
 import { Breadcrumbs } from "../components/Breadcrumbs";
-import { ChipInSection, RequestMadeWith } from "../components/ChipIn";
+import { ChipInSection, RequestMadeWith, RequestPointsNote } from "../components/ChipIn";
+import { REQUEST_RIGHTS_NOTE } from "../lib/features/chipIn";
 
 /* ---------- small building blocks ---------- */
 
@@ -84,7 +85,6 @@ function PitchItem({ pitch, actions }: { pitch: Pitch; actions?: ReactNode }) {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-sm font-semibold text-fg">{formatTokens(pitch.price_tokens, "Song tokens open")}</span>
           <Badge tone={PITCH_TONE[pitch.status]}>{PITCH_LABEL[pitch.status]}</Badge>
         </div>
       </div>
@@ -102,13 +102,13 @@ function PitchItem({ pitch, actions }: { pitch: Pitch; actions?: ReactNode }) {
 
 /* ---------- forms ---------- */
 
-function PitchForm({ requestId, userId, onDone }: { requestId: string; userId: string; onDone: () => void }) {
-  const [v, setV, draft] = useDraft(`pitch:${requestId}`, { message: "", price: "", sample: "" });
-  const { message, price, sample } = v;
+/** An artist claims a request: a short note and an optional Suno sample. No price. */
+function ClaimForm({ requestId, userId, onDone }: { requestId: string; userId: string; onDone: () => void }) {
+  const [v, setV, draft] = useDraft(`pitch:${requestId}`, { message: "", sample: "" });
+  const { message, sample } = v;
   const setMessage = (x: string) => setV((p) => ({ ...p, message: x }));
-  const setPrice = (x: string) => setV((p) => ({ ...p, price: x }));
   const setSample = (x: string) => setV((p) => ({ ...p, sample: x }));
-  const [errors, setErrors] = useState<{ message?: string; price?: string; sample?: string }>({});
+  const [errors, setErrors] = useState<{ message?: string; sample?: string }>({});
   const [serverError, setServerError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -117,14 +117,7 @@ function PitchForm({ requestId, userId, onDone }: { requestId: string; userId: s
     const formEl = e.currentTarget;
     const next: typeof errors = {};
     const m = message.trim();
-    if (m.length < LIMITS.pitchMessage.min) next.message = "Write a short pitch, at least 5 characters.";
-    let priceTokens: number | null = null;
-    if (price.trim()) {
-      const t = parseTokens(price);
-      if (t === undefined) next.price = "Enter a whole number of song tokens, like 40.";
-      else if (t > LIMITS.songTokens) next.price = `The most you can ask is ${LIMITS.songTokens.toLocaleString("en-US")} song tokens.`;
-      else priceTokens = t;
-    }
+    if (m.length < LIMITS.pitchMessage.min) next.message = "Write a short note, at least 5 characters.";
     const s = sample.trim();
     if (s && !isSunoUrl(s)) next.sample = "Use a link that starts with https://suno.com/";
     setErrors(next);
@@ -138,11 +131,10 @@ function PitchForm({ requestId, userId, onDone }: { requestId: string; userId: s
       request_id: requestId,
       creator_id: userId,
       message: m,
-      price_tokens: priceTokens,
       sample_url: s || null,
     });
     setBusy(false);
-    if (error) setServerError(error.code === "23505" ? "You have already pitched on this request." : friendlyError(error));
+    if (error) setServerError(error.code === "23505" ? "You have already claimed this request." : friendlyError(error));
     else {
       draft.clear();
       onDone();
@@ -152,28 +144,18 @@ function PitchForm({ requestId, userId, onDone }: { requestId: string; userId: s
   return (
     <form onSubmit={submit} noValidate className="space-y-5">
       <p className="text-sm text-fg-muted">
-        A pitch is your offer to make this song: a short note, the song tokens you ask for and a sample. The requester reads every pitch and picks one creator.
+        Claim this request if you want to make the song: write a short note and add a sample if you have one. The requester reads every claim and picks one artist. Nobody pays for a request.
       </p>
       <DraftNote draft={draft} />
       <TextArea
-        label="Your pitch"
+        label="Your note"
         value={message}
         onChange={(e) => setMessage(e.target.value)}
         maxLength={LIMITS.pitchMessage.max}
         showCount
         rows={5}
-        placeholder="How you would approach this song, and why you are the right creator for it."
+        placeholder="How you would approach this song, and why you are the right artist for it."
         error={errors.message}
-      />
-      <TextField
-        label="Song tokens you ask for"
-        optional
-        inputMode="numeric"
-        value={price}
-        onChange={(e) => setPrice(e.target.value)}
-        placeholder="Leave empty to discuss"
-        hint="How many song tokens you ask for to make the song, as a whole number like 40. ONUS only writes down the number. The tokens stay on Suno."
-        error={errors.price}
       />
       <TextField
         label="Sample of your work"
@@ -187,9 +169,9 @@ function PitchForm({ requestId, userId, onDone }: { requestId: string; userId: s
       />
       <FormError message={serverError} />
       <Button type="submit" className="w-full" loading={busy}>
-        <Send className="h-4 w-4" aria-hidden /> Send pitch
+        <Send className="h-4 w-4" aria-hidden /> Claim request
       </Button>
-      <p className="text-xs text-fg-subtle">Next: you get a notification if the requester picks you. You can withdraw a pitch until then.</p>
+      <p className="text-xs text-fg-subtle">Next: you get a notification if the requester picks you. You can withdraw your claim until then.</p>
     </form>
   );
 }
@@ -326,7 +308,7 @@ export default function RequestDetail() {
       if (c.kind === "withdraw") {
         const { error } = await supabase.rpc("withdraw_pitch", { p_pitch: c.pitch.id });
         if (error) throw error;
-        return "Your pitch was withdrawn.";
+        return "Your claim was withdrawn.";
       }
       if (c.kind === "complete") {
         const { error } = await supabase.rpc("complete_request", { p_request: id });
@@ -385,7 +367,7 @@ export default function RequestDetail() {
       side = (
         <Panel title="Your request">
           <p className="text-sm text-fg-muted">
-            Creators can pitch while it is open. Review pitches below and accept the one you like. Accepting closes the request to new pitches.
+            Artists can claim it while it is open. Review the claims below and accept the one you like. Accepting closes the request to new claims.
           </p>
           <div className="mt-5 flex flex-col gap-2">
             <Button variant="secondary" onClick={() => setEditing(true)} disabled={editing}>
@@ -405,7 +387,7 @@ export default function RequestDetail() {
           </p>
           {request.creator && (
             <div className="mt-5">
-              <MessageButton handle={request.creator.handle} label="Message your creator" />
+              <MessageButton handle={request.creator.handle} label="Message your artist" />
             </div>
           )}
         </Panel>
@@ -414,7 +396,7 @@ export default function RequestDetail() {
       side = (
         <Panel title="Your song is here" className="border-accent/40">
           <p className="text-sm text-fg-muted">
-            Listen to the delivery. If it is right, approve it to complete the request. Want changes? Message your creator, and they can send a new version.
+            Listen to the delivery. If it is right, approve it to complete the request. Want changes? Message your artist, and they can send a new version.
           </p>
           <div className="mt-5 flex flex-col gap-2">
             <Button onClick={() => setConfirm({ kind: "complete" })}>
@@ -465,9 +447,9 @@ export default function RequestDetail() {
     if (!user) {
       side = (
         <Panel title="Want to make this song?">
-          <p className="text-sm text-fg-muted">Sign in to send a pitch with the song tokens you ask for and a sample of your work.</p>
+          <p className="text-sm text-fg-muted">Sign in to claim this request with a short note and a sample of your work.</p>
           <ButtonLink to={`/auth?next=${encodeURIComponent(location.pathname)}`} className="mt-5 w-full">
-            Sign in to pitch
+            Sign in to claim
           </ButtonLink>
         </Panel>
       );
@@ -482,26 +464,26 @@ export default function RequestDetail() {
       side = <ErrorState compact error={pitchesQ.error} onRetry={() => pitchesQ.refetch()} />;
     } else if (myPitch) {
       side = (
-        <Panel title="Your pitch">
+        <Panel title="Your claim">
           <ul>
             <PitchItem
               pitch={myPitch}
               actions={
                 myPitch.status === "pending" ? (
                   <Button variant="ghost" size="sm" onClick={() => setConfirm({ kind: "withdraw", pitch: myPitch })}>
-                    Withdraw pitch
+                    Withdraw claim
                   </Button>
                 ) : undefined
               }
             />
           </ul>
-          {myPitch.status === "pending" && <p className="mt-3 text-xs text-fg-subtle">The requester will see it with the other pitches.</p>}
+          {myPitch.status === "pending" && <p className="mt-3 text-xs text-fg-subtle">The requester will see it with the other claims.</p>}
         </Panel>
       );
     } else {
       side = (
-        <Panel title="Pitch on this request">
-          <PitchForm requestId={request.id} userId={user.id} onDone={() => { setNotice("Pitch sent. You will hear back if you are chosen."); void refresh(); }} />
+        <Panel title="Claim this request">
+          <ClaimForm requestId={request.id} userId={user.id} onDone={() => { setNotice("Claim sent. You will hear back if you are chosen."); void refresh(); }} />
         </Panel>
       );
     }
@@ -511,11 +493,11 @@ export default function RequestDetail() {
         <div className="flex items-start gap-3">
           <Clock className="mt-0.5 h-5 w-5 shrink-0 text-fg-subtle" aria-hidden />
           <p className="text-sm text-fg-muted">
-            This request is no longer taking pitches.
+            This request is no longer taking claims.
             {request.creator && (
               <>
                 {" "}
-                <ProfileLink profile={request.creator} /> is the creator.
+                <ProfileLink profile={request.creator} /> is the artist.
               </>
             )}
           </p>
@@ -530,16 +512,16 @@ export default function RequestDetail() {
       case "accept":
         return {
           title: `Choose ${displayName(confirm.pitch.creator)}?`,
-          description: `They will make your song${confirm.pitch.price_tokens !== null ? ` for ${formatTokens(confirm.pitch.price_tokens)}` : ""}. The other pitches will be closed, and this cannot be undone.`,
-          label: "Accept pitch",
+          description: "They will make your song. The other claims will be closed, and this cannot be undone.",
+          label: "Accept claim",
           danger: false,
         };
       case "withdraw":
-        return { title: "Withdraw your pitch?", description: "The requester will no longer see it, and you cannot pitch on this request again.", label: "Withdraw", danger: true };
+        return { title: "Withdraw your claim?", description: "The requester will no longer see it, and you cannot claim this request again.", label: "Withdraw", danger: true };
       case "complete":
         return { title: "Approve this delivery?", description: "This marks the request as completed. Make sure you have listened to the latest version.", label: "Approve", danger: false };
       case "cancel":
-        return { title: "Cancel this request?", description: "Creators will no longer be able to pitch. This cannot be undone.", label: "Cancel request", danger: true };
+        return { title: "Cancel this request?", description: "Artists will no longer be able to claim it. This cannot be undone.", label: "Cancel request", danger: true };
     }
   })();
 
@@ -592,8 +574,7 @@ export default function RequestDetail() {
             </Panel>
           ) : (
             <Panel>
-              <dl className="grid grid-cols-2 gap-x-4 gap-y-5 border-b border-ink-600 pb-5 sm:grid-cols-4">
-                <Meta icon={<Ticket className="h-3.5 w-3.5" aria-hidden />} label="Token budget" value={formatTokens(request.budget_tokens)} />
+              <dl className="grid grid-cols-2 gap-x-4 gap-y-5 border-b border-ink-600 pb-5 sm:grid-cols-3">
                 <Meta icon={<CalendarDays className="h-3.5 w-3.5" aria-hidden />} label="Deadline" value={request.deadline ? formatDate(request.deadline) : "Flexible"} />
                 <Meta icon={<PartyPopper className="h-3.5 w-3.5" aria-hidden />} label="Occasion" value={request.occasion || "Not set"} />
                 <Meta icon={<Sparkles className="h-3.5 w-3.5" aria-hidden />} label="Mood" value={request.mood || "Not set"} />
@@ -606,6 +587,10 @@ export default function RequestDetail() {
                   <TagList tags={request.genres} max={8} />
                 </div>
               )}
+              <p className="mt-5 flex items-start gap-2 border-t border-ink-600 pt-4 text-sm text-fg-muted">
+                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-fg-subtle" aria-hidden />
+                <span>{REQUEST_RIGHTS_NOTE}</span>
+              </p>
             </Panel>
           )}
 
@@ -644,13 +629,15 @@ export default function RequestDetail() {
             </section>
           ) : null}
 
+          <RequestPointsNote request={request} />
+
           {(request.status === "delivered" || request.status === "completed") && <RequestMadeWith requestId={request.id} />}
 
-          {/* Pitches for the requester */}
+          {/* Claims for the requester */}
           {isRequester && (
             <section>
               <div className="flex items-baseline justify-between gap-3">
-                <h2 className="text-lg font-[750]">Pitches</h2>
+                <h2 className="text-lg font-[750]">Claims</h2>
                 {pitches.length > 0 && <span className="text-sm text-fg-subtle">{pitches.length} received</span>}
               </div>
               <div className="mt-4">
@@ -661,8 +648,8 @@ export default function RequestDetail() {
                 ) : pitches.length === 0 ? (
                   <EmptyState
                     icon={<Send className="h-5 w-5" aria-hidden />}
-                    title={request.status === "open" ? "No pitches yet" : "No pitches"}
-                    body={request.status === "open" ? "Creators who want to make this song will show up here. Share the link to get more eyes on it." : undefined}
+                    title={request.status === "open" ? "No claims yet" : "No claims"}
+                    body={request.status === "open" ? "Artists who want to make this song will show up here. Share the link to get more eyes on it." : undefined}
                   />
                 ) : (
                   <ul className="space-y-3">
@@ -674,7 +661,7 @@ export default function RequestDetail() {
                           request.status === "open" && p.status === "pending" ? (
                             <>
                               <Button size="sm" onClick={() => setConfirm({ kind: "accept", pitch: p })}>
-                                Accept pitch
+                                Accept claim
                               </Button>
                               {p.creator && <MessageButton handle={p.creator.handle} />}
                               <ReportButton targetType="pitch" targetId={p.id} className="ml-auto" />
@@ -707,7 +694,7 @@ export default function RequestDetail() {
           )}
           {request.creator && !isRequester && !isChosen && request.status !== "open" && request.status !== "cancelled" && (
             <Panel>
-              <p className="label">Creator</p>
+              <p className="label">Artist</p>
               <div className="mt-3 flex items-center gap-3">
                 <Avatar profile={request.creator} size="md" />
                 <div className="min-w-0">

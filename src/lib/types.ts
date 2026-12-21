@@ -78,8 +78,8 @@ export interface SongRequest {
   occasion: string | null;
   genres: string[] | null;
   mood: string | null;
-  /** Token budget: song tokens the requester plans to put toward the song. Null means open. */
-  budget_tokens: number | null;
+  /** Retired: the database keeps this column but forces it to null. Never send it. */
+  budget_tokens?: null;
   deadline: string | null;
   status: RequestStatus;
   creator_id: string | null;
@@ -94,8 +94,8 @@ export interface Pitch {
   request_id: string;
   creator_id: string;
   message: string;
-  /** Song tokens the creator asks for. Null means open. */
-  price_tokens: number | null;
+  /** Retired: the database forces this to null. Never send it. A pitch row is now an artist's claim. */
+  price_tokens?: null;
   sample_url: string | null;
   status: PitchStatus;
   created_at: string;
@@ -545,19 +545,23 @@ export interface SealReaction {
   updated_at: string;
 }
 
-/* 7. Chip-In Requests (pledges are promised song tokens; ONUS only records the number) */
+/* 7. Backing a request: fans back a request with a promise to stream or share it. No tokens, no money. */
 export interface RequestPot {
   request_id: string;
-  goal_tokens: number;
+  /** How many backers the requester hopes for, 1 to 10000. Null means no goal. */
+  goal_backers: number | null;
   deadline: string | null;
-  pledged_tokens: number;
-  pledge_count: number;
   closed_at: string | null;
   created_at: string;
 }
 
+/** Row of the request_pot_progress view. */
 export interface PotProgress extends RequestPot {
-  percent_of_goal: number;
+  backer_count: number;
+  stream_count: number;
+  share_count: number;
+  /** Null when there is no goal. */
+  percent_of_goal: number | null;
   is_open: boolean;
 }
 
@@ -565,12 +569,30 @@ export interface Pledge {
   id: string;
   request_id: string;
   user_id: string;
-  /** Song tokens promised. ONUS only records the number; the tokens stay on Suno. */
-  tokens: number;
+  /** "I'll stream it when it's out." */
+  will_stream: boolean;
+  /** "I'll share it." */
+  will_share: boolean;
   memory: string | null;
   created_at: string;
   updated_at: string;
   user?: ProfileMini | null;
+}
+
+/** ONUS-only reputation score. Not money, not Suno credits, and it cannot be bought, sold or traded. */
+export interface ReputationPoint {
+  user_id: string;
+  request_id: string;
+  points: number;
+  reason: "filled_request";
+  created_at: string;
+}
+
+/** Row of the profile_points view. */
+export interface ProfilePoints {
+  user_id: string;
+  points: number;
+  requests_filled: number;
 }
 
 export interface RequestContributor {

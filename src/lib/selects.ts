@@ -34,7 +34,9 @@ export const LINEUP_SELECT = `*, creator:profiles!lineups_creator_id_fkey(${P_SU
 export const LINEUP_VOTE_SELECT = `*, voter:profiles!lineup_votes_voter_id_fkey(${P})`;
 export const ACCIDENT_SELECT = `*, marker:profiles!accidents_marked_by_fkey(${P})`;
 export const CASE_SELECT = `*, creator:profiles!detective_cases_creator_id_fkey(${P})`;
-export const PLEDGE_SELECT = `*, user:profiles!pledges_user_id_fkey(${P})`;
+/** Backer rows. Lists columns by name so the retired tokens column is never read. */
+export const PLEDGE_COLUMNS = "id,request_id,user_id,will_stream,will_share,memory,created_at,updated_at";
+export const PLEDGE_SELECT = `${PLEDGE_COLUMNS}, user:profiles!pledges_user_id_fkey(${P})`;
 export const RELAY_SELECT = `*, creator:profiles!relays_creator_id_fkey(${P})`;
 export const RELAY_PLAYER_SELECT = `*, user:profiles!relay_players_user_id_fkey(${P})`;
 export const RELAY_PIECE_SELECT = `*, user:profiles!relay_pieces_user_id_fkey(${P})`;

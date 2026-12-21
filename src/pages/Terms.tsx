@@ -18,9 +18,11 @@ export default function TermsPage() {
         </ul>
       </section>
       <section>
-        <h2>Songs, pitches and song tokens</h2>
+        <h2>Songs and requests</h2>
         <ul>
-          <li>Token budgets, and the song tokens a creator asks for in a pitch, are counts that the requester and the creator agree on. ONUS only records how many; the tokens themselves stay on Suno.</li>
+          <li>Requests, claims and backing on ONUS involve no payment, no song tokens and no Suno credits. Nobody pays or is paid to fill a request.</li>
+          <li>Songs made from a request are for listening and sharing. They belong to the artist who made them. The requester can't use a song to make money unless the artist is on a paid Suno plan and agrees in writing.</li>
+          <li>Points for filling requests are an ONUS-only score. They are not money and not Suno credits, and they can't be bought, sold or traded.</li>
           <li>Songs are created and hosted on Suno. Suno's own terms apply to anything made there, including who may use a song and how.</li>
           <li>Only deliver or share songs you have the right to share.</li>
         </ul>
