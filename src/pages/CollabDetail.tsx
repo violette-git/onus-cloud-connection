@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Lock, Mail, MessageCircle, Trash2, Unlock, Users } from "lucide-react";
+import { DoorOpen, Lock, Mail, MessageCircle, Music2, Pencil, Trash2, Unlock, Users } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { useDraft } from "../hooks/useDraft";
 import { supabase } from "../lib/supabase";
@@ -21,6 +21,8 @@ import { EmptyState, ErrorState, PageLoading } from "../components/States";
 import { SunoMedia } from "../components/SunoEmbed";
 import { Badge, Button, ButtonLink } from "../components/ui";
 import { Breadcrumbs } from "../components/Breadcrumbs";
+import { AskAllMatches, LookingForFacts } from "../components/CollabFinding";
+import type { CollabPostLookingFor } from "../lib/types";
 
 function ReplyForm({ postId, userId, onDone }: { postId: string; userId: string; onDone: () => void }) {
   const [v, setV, draft] = useDraft(`collab-reply:${postId}`, { message: "", url: "" });
@@ -103,7 +105,7 @@ export default function CollabDetail() {
     queryFn: async () => {
       const { data, error } = await supabase.from("collab_posts").select(COLLAB_SELECT).eq("id", id).maybeSingle();
       if (error) throw error;
-      return data as CollabPost | null;
+      return data as (CollabPost & CollabPostLookingFor) | null;
     },
   });
   const post = postQ.data;
@@ -191,7 +193,17 @@ export default function CollabDetail() {
                 ))}
               </div>
             )}
+            {(post.roles_wanted?.length ?? 0) > 0 && (
+              <div className="mt-5">
+                <LookingForFacts post={post} />
+              </div>
+            )}
             <p className="mt-5 whitespace-pre-line break-words text-base leading-relaxed text-fg-soft">{post.description}</p>
+            {post.song_id && (
+              <Link to={`/songs/${post.song_id}`} className="link mt-4 inline-flex items-center gap-1.5 text-sm">
+                <Music2 className="h-4 w-4" aria-hidden /> Hear the song this is about
+              </Link>
+            )}
             {(post.genres?.length ?? 0) > 0 && (
               <div className="mt-5">
                 <TagList tags={post.genres} max={8} />
@@ -277,6 +289,13 @@ export default function CollabDetail() {
             <div className="mt-5 flex flex-col gap-2">
               {isAuthor ? (
                 <>
+                  <AskAllMatches postId={post.id} />
+                  <ButtonLink to={`/rooms/new?post=${post.id}`} variant="secondary">
+                    <DoorOpen className="h-4 w-4" aria-hidden /> Open a room for this post
+                  </ButtonLink>
+                  <ButtonLink to={`/collabs/${post.id}/edit`} variant="secondary">
+                    <Pencil className="h-4 w-4" aria-hidden /> Edit post
+                  </ButtonLink>
                   {post.status === "open" ? (
                     <Button variant="secondary" onClick={() => setConfirm("close")}>
                       <Lock className="h-4 w-4" aria-hidden /> Close collab

@@ -13,6 +13,10 @@ const RequestDetail = lazy(() => import("./pages/RequestDetail"));
 const CollabsBoard = lazy(() => import("./pages/CollabsBoard"));
 const CollabNew = lazy(() => import("./pages/CollabNew"));
 const CollabDetail = lazy(() => import("./pages/CollabDetail"));
+const FindPage = lazy(() => import("./pages/Find"));
+const RoomsPage = lazy(() => import("./pages/Rooms"));
+const RoomNew = lazy(() => import("./pages/RoomNew"));
+const RoomDetail = lazy(() => import("./pages/RoomDetail"));
 const ProfilePage = lazy(() => import("./pages/Profile"));
 const InboxPage = lazy(() => import("./pages/Inbox"));
 const ThreadPage = lazy(() => import("./pages/Thread"));
@@ -175,6 +179,26 @@ export function App() {
             }
           />
           <Route path="collabs/:id" element={<CollabDetail />} />
+          {/* Finding collaborators: edit a looking-for post, artist search, collab rooms */}
+          <Route
+            path="collabs/:id/edit"
+            element={
+              <RequireAuth>
+                <CollabNew />
+              </RequireAuth>
+            }
+          />
+          <Route path="find" element={<FindPage />} />
+          <Route path="rooms" element={<RoomsPage />} />
+          <Route
+            path="rooms/new"
+            element={
+              <RequireAuth>
+                <RoomNew />
+              </RequireAuth>
+            }
+          />
+          <Route path="rooms/:id" element={<RoomDetail />} />
           {/* ideas-c routes: Take Lineup, Happy Accident Vault, Prompt Detective */}
           <Route path="play" element={<Play />} />
           <Route path="radio" element={<RadioPage />} />

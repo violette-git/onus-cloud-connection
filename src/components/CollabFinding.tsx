@@ -5,7 +5,7 @@
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, Clock, Globe2, Handshake, MapPin, Mic2, Music2, Sparkles, UserX } from "lucide-react";
+import { Bookmark, CheckCircle2, Clock, Globe2, Handshake, MapPin, Mic2, Music2, Send, Sparkles, UserX } from "lucide-react";
 import type { ArtistCard as ArtistRow, CollabPostLookingFor, MakerLabel, Profile, ProfileCollabExtras } from "../lib/types";
 import { TOOLS, toolInfo } from "../lib/tools";
 import { displayName } from "../lib/format";
@@ -14,10 +14,19 @@ import {
   COLLAB_LIMITS,
   COLLAB_ROLES,
   blockPerson,
+  broadcastPreview,
+  broadcastToMatches,
+  getBroadcast,
   COLLAB_TOOL_IDS,
   MAKER_LABELS,
   collabFindKeys,
   creditLabel,
+  filtersCanAlert,
+  filtersName,
+  listSavedSearches,
+  saveSearch,
+  type CleanFilters,
+  type LookingForPost,
   lastActiveText,
   listBlocks,
   makerLabel,
@@ -30,6 +39,7 @@ import { supabase } from "../lib/supabase";
 import { listPersonCredits, listSongCredits, removeMyCredit, roomKeys } from "../lib/features/collabRooms";
 import { Avatar } from "./Avatar";
 import { ChipInput } from "./ChipInput";
+import { Modal } from "./Dialog";
 import { FormError, TextField, Toggle } from "./Field";
 import { Badge, Button, Chip, Tag, cx } from "./ui";
 
@@ -589,5 +599,173 @@ export function SongCredits({ songId, viewerId }: { songId: string; viewerId: st
         ))}
       </ul>
     </section>
+  );
+}
+
+/* ------------------------------------------------------------------ board card, save search */
+
+export function LookingForCard({ post }: { post: LookingForPost }) {
+  return (
+    <Link to={`/collabs/${post.id}`} className="card card-hover group flex h-full flex-col p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring">
+      <div className="flex items-start justify-between gap-3">
+        <h3 className="line-clamp-2 text-lg font-bold leading-snug text-fg">{post.title}</h3>
+        {post.status === "closed" && <Badge className="shrink-0">Closed</Badge>}
+      </div>
+      <p className="mt-2 line-clamp-2 text-sm text-fg-muted">{post.description}</p>
+      <div className="mt-4">
+        {(post.roles_wanted?.length ?? 0) > 0 ? (
+          <LookingForFacts post={post} compact />
+        ) : (
+          (post.looking_for?.length ?? 0) > 0 && (
+            <div className="flex flex-wrap gap-1.5">
+              {post.looking_for!.map((l) => (
+                <Badge key={l} tone="accent">
+                  {l}
+                </Badge>
+              ))}
+            </div>
+          )
+        )}
+      </div>
+      <div className="mt-auto pt-5">
+        {(post.genres?.length ?? 0) > 0 && (
+          <div className="flex flex-wrap gap-1.5">
+            {post.genres!.slice(0, 3).map((g) => (
+              <Tag key={g}>{g}</Tag>
+            ))}
+          </div>
+        )}
+        <div className="mt-4 flex items-center gap-2 border-t border-ink-600 pt-4 text-xs text-fg-subtle">
+          <Avatar profile={post.author} size="xs" />
+          <span className="truncate">{displayName(post.author)}</span>
+        </div>
+      </div>
+    </Link>
+  );
+}
+
+/** "Save this search": stores the filters; with alerts on, new matching collab posts send a notification. */
+export function SaveSearchButton({ userId, filters }: { userId: string; filters: CleanFilters }) {
+  const qc = useQueryClient();
+  const saved = useQuery({ queryKey: collabFindKeys.saved(userId), queryFn: () => listSavedSearches(userId) });
+  const count = saved.data?.length ?? 0;
+  const full = count >= COLLAB_LIMITS.savedSearches;
+  const m = useMutation({
+    mutationFn: () => saveSearch(userId, filtersName(filters), filters, filtersCanAlert(filters)),
+    onSuccess: () => qc.invalidateQueries({ queryKey: collabFindKeys.saved(userId) }),
+  });
+  return (
+    <div className="flex flex-col items-start gap-1">
+      <Button variant="secondary" size="sm" onClick={() => m.mutate()} loading={m.isPending} disabled={full || m.isSuccess}>
+        <Bookmark className="h-3.5 w-3.5" aria-hidden /> {m.isSuccess ? "Saved" : "Save this search"}
+      </Button>
+      <span className="text-xs text-fg-subtle" role="status">
+        {m.isError
+          ? friendlyError(m.error)
+          : full
+            ? `You have ${COLLAB_LIMITS.savedSearches} saved searches, the most you can keep. Remove one on the Find page.`
+            : !filtersCanAlert(filters)
+              ? "Add a role, genre, tool, city, size or thanks to get alerts."
+              : m.isSuccess
+                ? "We will tell you when a new post matches."
+                : null}
+      </span>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ ask all matches */
+
+/**
+ * Author only, on a looking-for post: send one short message to each available person who fits (up to 20).
+ * First shows how many people match and how many asks are left today, then a confirm with an optional note.
+ */
+export function AskAllMatches({ postId }: { postId: string }) {
+  const qc = useQueryClient();
+  const [open, setOpen] = useState(false);
+  const [note, setNote] = useState("");
+  const sent = useQuery({ queryKey: [...collabFindKeys.broadcast(postId), "sent"], queryFn: () => getBroadcast(postId) });
+  const preview = useQuery({ queryKey: collabFindKeys.broadcast(postId), queryFn: () => broadcastPreview(postId), enabled: open });
+  const send = useMutation({
+    mutationFn: () => broadcastToMatches(postId, note),
+    onSuccess: async () => {
+      setOpen(false);
+      await qc.invalidateQueries({ queryKey: collabFindKeys.broadcast(postId) });
+    },
+  });
+
+  if (sent.data)
+    return (
+      <p className="flex items-center gap-2 rounded-md border border-success/40 bg-success/10 px-3 py-2 text-sm text-success" role="status">
+        <Send className="h-4 w-4" aria-hidden /> Sent to {sent.data.recipient_count} {sent.data.recipient_count === 1 ? "person" : "people"}. Replies come to your inbox.
+      </p>
+    );
+
+  const p = preview.data;
+  const reason = !p
+    ? null
+    : !p.open
+      ? "This post is closed. Reopen it to ask people."
+      : p.needs_roles
+        ? "Add the roles you need first (Edit post), so ONUS knows who fits."
+        : p.already_sent
+          ? "You already asked for this post. Each post gets one ask."
+          : p.left_today <= 0
+            ? `You can ask for ${COLLAB_LIMITS.broadcastsPerDay} posts a day. Try again tomorrow.`
+            : p.matches === 0
+              ? "Nobody who is marked available fits yet. Save a search or try again later."
+              : null;
+
+  return (
+    <div>
+      <Button variant="secondary" className="w-full" onClick={() => setOpen(true)}>
+        <Send className="h-4 w-4" aria-hidden /> Ask all matches
+      </Button>
+      <Modal
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Ask everyone who fits?"
+        description="ONUS sends each matching person one short message from you, with a link to this post. Only people who turned on Available now and have a role you need are asked."
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setOpen(false)}>
+              Cancel
+            </Button>
+            <Button onClick={() => send.mutate()} loading={send.isPending} disabled={!p || Boolean(reason)}>
+              {p && !reason ? `Send to ${Math.min(p.matches, COLLAB_LIMITS.broadcastPeople)}` : "Send"}
+            </Button>
+          </>
+        }
+      >
+        {preview.isLoading ? (
+          <p className="text-sm text-fg-muted">Counting who fits...</p>
+        ) : preview.isError ? (
+          <FormError message={friendlyError(preview.error)} />
+        ) : p ? (
+          <div className="space-y-4">
+            <p className="text-sm text-fg-soft">
+              This sends one message to {Math.min(p.matches, COLLAB_LIMITS.broadcastPeople)} available {p.matches === 1 ? "person" : "people"} who fit
+              {p.matches > COLLAB_LIMITS.broadcastPeople ? ` (${p.matches} match; the closest ${COLLAB_LIMITS.broadcastPeople} get it)` : ""}. You can do this
+              once per post, and for {COLLAB_LIMITS.broadcastsPerDay} posts a day. You have {p.left_today} left today.
+            </p>
+            {reason ? (
+              <p className="rounded-md border border-warn/40 bg-warn/10 px-3 py-2 text-sm text-warn">{reason}</p>
+            ) : (
+              <TextField
+                label="A short note"
+                optional
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                maxLength={COLLAB_LIMITS.broadcastNote}
+                showCount
+                placeholder="Hey! I'd love a warm alto on the chorus."
+                hint="It goes at the top of each message. Each person gets one message."
+              />
+            )}
+            <FormError message={send.isError ? friendlyError(send.error) : null} />
+          </div>
+        ) : null}
+      </Modal>
+    </div>
   );
 }
