@@ -1,7 +1,9 @@
 import { useEffect, useRef, type RefObject } from "react";
 import { ExternalLink, Music2 } from "lucide-react";
 import { parseSunoUrl, sunoEmbedUrl } from "../lib/suno";
-import { setOnAir, type OnAirSong } from "../lib/onAir";
+import { clearOnAirIf, setOnAir, type OnAirSong } from "../lib/onAir";
+import { useClickToLoad } from "../lib/usePlayLock";
+import { PlayCard } from "./PlayCard";
 import { cx } from "./ui";
 
 /**
@@ -33,24 +35,43 @@ function useMarkOnAir(ref: RefObject<HTMLIFrameElement | null>, song: OnAirSong 
   }, [ref, id, title, href]);
 }
 
-/** Official Suno embed player, with a plain link below as a fallback. */
+/**
+ * Official Suno embed player, with a plain link below as a fallback. Suno's player cannot be paused from
+ * the page, so it loads only when the listener presses Play (one sound at a time on ONUS), and goes
+ * back to the Play card when another player starts.
+ */
 export function SunoEmbed({ id, url, title, className, onAir }: { id: string; url?: string; title?: string; className?: string; onAir?: OnAirSong }) {
   const href = url ?? `https://suno.com/song/${id}`;
   const frame = useRef<HTMLIFrameElement>(null);
-  useMarkOnAir(frame, onAir);
+  const onAirId = onAir?.id;
+  const { loaded, load } = useClickToLoad("suno", () => {
+    if (onAirId) clearOnAirIf(onAirId);
+  });
+  useMarkOnAir(frame, loaded ? onAir : undefined);
+  // Keyboard users keep their place: focus moves from the Play card into the player that replaced it.
+  useEffect(() => {
+    if (loaded) frame.current?.focus();
+  }, [loaded]);
+  const play = () => {
+    load();
+    if (onAir) setOnAir(onAir);
+  };
   return (
     <div className={cx("overflow-hidden rounded-card border border-ink-600 bg-ink-900", className)}>
       <div className="bg-ink-850">
-        <iframe
-          ref={frame}
-          src={sunoEmbedUrl(id)}
-          width="100%"
-          height="240"
-          loading="lazy"
-          allow="autoplay; encrypted-media; fullscreen"
-          title={title ? `Suno player: ${title}` : "Suno player"}
-          className="block w-full border-0"
-        />
+        {loaded ? (
+          <iframe
+            ref={frame}
+            src={sunoEmbedUrl(id)}
+            width="100%"
+            height="240"
+            allow="autoplay; encrypted-media; fullscreen"
+            title={title ? `Suno player: ${title}` : "Suno player"}
+            className="block w-full border-0"
+          />
+        ) : (
+          <PlayCard title={title ?? "This song"} source="Suno" onPlay={play} />
+        )}
       </div>
       <div className="flex items-center justify-between gap-3 border-t border-ink-600 px-4 py-2.5">
         <span className="flex min-w-0 items-center gap-2 text-xs text-fg-subtle">

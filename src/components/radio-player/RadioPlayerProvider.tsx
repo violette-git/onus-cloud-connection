@@ -61,10 +61,14 @@ import {
 } from "../../lib/features/radioChannels";
 import { STREAM_POLL_MS, fetchStreamNow, streamAllowed, streamKeys, streamShowing, type StreamNow, type StreamShowing } from "../../lib/features/radioStream";
 import { useSongCover } from "../../lib/cover";
+import { installMediaLock, playLock } from "../../lib/playLock";
 import { StreamPlayer } from "../StreamPlayer";
 import { useResolvedShowing } from "./resolveStreamSong";
 import { HostDucker, hostBreakUrl, readHostsPref, saveHostsPref, shouldAsk, shouldPlay } from "./hostBreak";
 import { NOTHING_ON, clockNowInfo, isRadioPath, sameNow, streamFallbackTitle, streamNowInfo, type RadioNowInfo } from "./radioNow";
+
+/** The radio's id in the play lock. */
+const RADIO_LOCK_ID = "radio";
 
 /** After the stream fails, stay on the shared clock this long before trying the stream again (ms). */
 const STREAM_RETRY_MS = 60_000;
@@ -428,6 +432,7 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
   );
 
   const tuneIn = () => {
+    playLock.claim(RADIO_LOCK_ID);
     setBlocked(false);
     setFailedId(null);
     unlockSpeech();
@@ -463,12 +468,14 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
     resync();
   };
   const tuneInStream = () => {
+    playLock.claim(RADIO_LOCK_ID);
     setBlocked(false);
     setTunedIn(true);
     setEngaged(true);
   };
   const resume = () => (useStream ? tuneInStream() : tuneIn());
   const pause = () => {
+    playLock.release(RADIO_LOCK_ID);
     setTunedIn(false);
     audioRef.current?.pause();
     loadedFor.current = null;
@@ -561,21 +568,22 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
   const coverSong = useStream ? (showing?.song_id ? { id: showing.song_id, cover_url: null } : null) : song?.track.song_id ? { id: song.track.song_id, cover_url: song.track.cover_url ?? null } : null;
   const cover = useSongCover(active ? coverSong : null);
 
-  /* ---------------- other players on the page ---------------- */
-  // When the listener starts another song on the site (a song file player), the radio steps aside.
+  /* ---------------- one sound at a time (playLock.ts) ---------------- */
+  // Every <audio> and <video> on the site joins the play lock. The radio is one more player in it:
+  // when anything else starts (a song, a video, a Suno or TikTok player), the radio pauses, which also
+  // stops the stream, the shared clock's song, the host voice and any cloud host break.
   const tunedRef = useRef(tunedIn);
   tunedRef.current = tunedIn;
   const pauseRef = useRef(pause);
   pauseRef.current = pause;
-  useEffect(() => {
-    const onPlay = (e: Event) => {
-      const el = e.target;
-      if (!(el instanceof HTMLMediaElement) || el === audioRef.current || el.hasAttribute("data-onus-radio")) return;
-      if (tunedRef.current) pauseRef.current();
-    };
-    document.addEventListener("play", onPlay, true);
-    return () => document.removeEventListener("play", onPlay, true);
-  }, []);
+  useEffect(() => installMediaLock(document), []);
+  useEffect(
+    () =>
+      playLock.register(RADIO_LOCK_ID, () => {
+        if (tunedRef.current) pauseRef.current();
+      }),
+    [],
+  );
 
   /* ---------------- lock screen and car display (Media Session) ---------------- */
   const resumeRef = useRef(resume);

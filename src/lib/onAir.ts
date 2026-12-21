@@ -35,6 +35,11 @@ export function clearOnAir() {
   emit();
 }
 
+/** Clears the mark only if it is on this song (its player was closed). */
+export function clearOnAirIf(id: string) {
+  if (current?.id === id) clearOnAir();
+}
+
 function subscribe(cb: () => void) {
   listeners.add(cb);
   return () => {
