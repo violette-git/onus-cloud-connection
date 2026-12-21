@@ -1,4 +1,5 @@
-// Checks the Suno cover reader (src/cover/parse.ts) and the cover route (src/cover/route.ts) with
+// Checks the cover allowlist (src/cover/parse.ts) and that the cover route (src/cover/route.ts) stays
+// switched off (Dec 21 2026: it answers the stored cover and never reads Suno). with
 // saved sample pages in scripts/fixtures/cover/. No network: Suno and Supabase are both faked here.
 //
 //   npm run test:cover
@@ -24,7 +25,7 @@ await build({
 });
 const mod = await import(pathToFileURL(out).href);
 rmSync(dir, { recursive: true, force: true });
-const { handleCover, fetchSunoCover, COVER_USER_AGENT } = mod;
+const { handleCover } = mod;
 // parse.ts is bundled into the route; reach it through a second small bundle.
 const dir2 = mkdtempSync(join(tmpdir(), "onus-cover-"));
 const out2 = join(dir2, "parse.mjs");
@@ -94,26 +95,6 @@ function htmlResponse(body, url, type = "text/html; charset=utf-8", status = 200
   return r;
 }
 
-await test("fetchSunoCover: one GET to the song page with the ONUS user agent", async () => {
-  const calls = [];
-  const fake = async (url, init) => {
-    calls.push({ url, init });
-    return htmlResponse(fx("og-cdn2.html"), url);
-  };
-  assert.equal(await fetchSunoCover(ID, fake), `https://cdn2.suno.ai/image_large_${ID}.jpeg`);
-  assert.equal(calls.length, 1);
-  assert.equal(calls[0].url, `https://suno.com/song/${ID}`);
-  assert.equal(calls[0].init.method, "GET");
-  assert.equal(calls[0].init.headers["user-agent"], COVER_USER_AGENT);
-  assert.match(COVER_USER_AGENT, /^ONUS /);
-});
-await test("fetchSunoCover: redirect off Suno, non-HTML, 404 and a thrown fetch all give null", async () => {
-  assert.equal(await fetchSunoCover(ID, async () => htmlResponse(fx("og-cdn2.html"), "https://evil.example/song")), null);
-  assert.equal(await fetchSunoCover(ID, async (u) => htmlResponse(fx("og-cdn2.html"), u, "application/json")), null);
-  assert.equal(await fetchSunoCover(ID, async (u) => htmlResponse("nope", u, "text/html", 404)), null);
-  assert.equal(await fetchSunoCover(ID, async () => { throw new Error("timeout"); }), null);
-  assert.equal(await fetchSunoCover("not-a-uuid", async () => { throw new Error("must not be called"); }), null);
-});
 
 // The whole route with Supabase and Suno faked through globalThis.fetch.
 const SECRET = "x".repeat(40);
@@ -132,31 +113,7 @@ async function withFetch(fake, fn) {
   }
 }
 
-await test("route: claim, read the page, store the cover, with valid tickets", async () => {
-  const seen = [];
-  const res = await withFetch(async (url, init) => {
-    seen.push(String(url));
-    if (String(url).endsWith("/rpc/song_cover_claim")) {
-      const b = JSON.parse(init.body);
-      assert.equal(b.p_song, SONG);
-      assert.equal(b.p_ticket, hmac(`cover-claim|v1|${SONG}|${b.p_expires}`));
-      assert.equal(init.headers.apikey, "sb_publishable_test");
-      return Response.json(ID);
-    }
-    if (String(url) === `https://suno.com/song/${ID}`) return htmlResponse(fx("og-cdn2.html"), String(url));
-    if (String(url).endsWith("/rpc/song_cover_set")) {
-      const b = JSON.parse(init.body);
-      assert.equal(b.p_url, `https://cdn2.suno.ai/image_large_${ID}.jpeg`);
-      assert.equal(b.p_ticket, hmac(`cover-set|v1|${SONG}|${b.p_url}|${b.p_expires}`));
-      return Response.json(true);
-    }
-    throw new Error(`unexpected fetch ${url}`);
-  }, () => handleCover(new Request(`https://onus.test/api/song-cover/${SONG}`, { method: "POST" }), { RADIO_UPLOAD_SECRET: SECRET }, ctx, cfg));
-  assert.equal(res.status, 200);
-  assert.deepEqual(await res.json(), { cover_url: `https://cdn2.suno.ai/image_large_${ID}.jpeg`, checked: true });
-  assert.equal(seen.length, 3);
-});
-await test("route: not due (claim returns null) never touches Suno, answers the stored cover", async () => {
+await test("route: switched off, never touches Suno, answers the stored cover", async () => {
   const res = await withFetch(async (url) => {
     if (String(url).endsWith("/rpc/song_cover_claim")) return Response.json(null);
     if (String(url).includes("/rest/v1/songs?id=eq.")) return Response.json([{ cover_url: "https://cdn2.suno.ai/image_large_kept.jpeg" }]);
@@ -172,19 +129,10 @@ await test("route: a stored cover off Suno's image host is never passed on", asy
   }, () => handleCover(new Request(`https://onus.test/api/song-cover/${SONG}`, { method: "POST" }), { RADIO_UPLOAD_SECRET: SECRET }, ctx, cfg));
   assert.deepEqual(await res.json(), { cover_url: null, checked: false });
 });
-await test("route: a page with no usable image stores nothing", async () => {
-  const res = await withFetch(async (url) => {
-    if (String(url).endsWith("/rpc/song_cover_claim")) return Response.json(ID);
-    if (String(url).startsWith("https://suno.com/")) return htmlResponse(fx("lookalikes.html"), String(url));
-    throw new Error(`unexpected fetch ${url}`);
-  }, () => handleCover(new Request(`https://onus.test/api/song-cover/${SONG}`, { method: "POST" }), { RADIO_UPLOAD_SECRET: SECRET }, ctx, cfg));
-  assert.deepEqual(await res.json(), { cover_url: null, checked: true });
-});
-await test("route: GET, bad ids and a missing secret are refused without any fetch", async () => {
+await test("route: GET and bad ids are refused without any fetch", async () => {
   await withFetch(async (url) => { throw new Error(`unexpected fetch ${url}`); }, async () => {
     assert.equal((await handleCover(new Request(`https://onus.test/api/song-cover/${SONG}`), { RADIO_UPLOAD_SECRET: SECRET }, ctx, cfg)).status, 405);
     assert.equal((await handleCover(new Request("https://onus.test/api/song-cover/nope", { method: "POST" }), { RADIO_UPLOAD_SECRET: SECRET }, ctx, cfg)).status, 404);
-    assert.equal((await handleCover(new Request(`https://onus.test/api/song-cover/${SONG}`, { method: "POST" }), {}, ctx, cfg)).status, 503);
   });
 });
 

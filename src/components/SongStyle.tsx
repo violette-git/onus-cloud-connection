@@ -1,7 +1,7 @@
 /**
  * The Style line on a song page: the song's Suno style prompt, collapsed by default. The owner can
- * edit the style and the genres together ("Edit style and genres"), refill the style from the song's
- * Suno page, and pick genres from the style when the auto-picked ones turned out wrong.
+ * edit the style and the genres together ("Edit style and genres"), pasting the style in themselves
+ * (ONUS doesn't read it from Suno), and pick genres from the style words.
  */
 import { useState, type FormEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -10,7 +10,7 @@ import { supabase } from "../lib/supabase";
 import { friendlyError } from "../lib/errors";
 import { GENRE_PRESETS, LIMITS } from "../lib/constants";
 import { pickGenres } from "../lib/genres";
-import { STYLE_MAX, sunoClipId } from "../lib/features/lyrics";
+import { STYLE_MAX } from "../lib/features/lyrics";
 import type { Song } from "../lib/types";
 import { ChipInput } from "./ChipInput";
 import { Modal } from "./Dialog";
@@ -56,7 +56,6 @@ export function SongStyle({ song, isOwner }: { song: Song; isOwner: boolean }) {
 function StyleGenresForm({ song, onDone }: { song: Song; onDone: () => void }) {
   const qc = useQueryClient();
   const toast = useToast();
-  const clipId = sunoClipId(song);
   const [style, setStyle] = useState(song.style ?? "");
   const [genres, setGenres] = useState<string[]>(song.genres ?? []);
   const [busy, setBusy] = useState(false);
@@ -84,7 +83,7 @@ function StyleGenresForm({ song, onDone }: { song: Song; onDone: () => void }) {
 
   return (
     <form onSubmit={submit} noValidate className="space-y-6">
-      <StyleField clipId={clipId} value={style} onChange={setStyle} autoFill={false} />
+      <StyleField value={style} onChange={setStyle} />
       <div>
         <ChipInput
           label="Genres"

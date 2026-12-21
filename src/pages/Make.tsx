@@ -36,9 +36,9 @@ export default function MakePage() {
         <HubCard
           to="/requests"
           icon={<Music2 className="h-5 w-5" aria-hidden />}
-          title="Song requests"
-          body="Ask a creator to make a custom song for you, or make songs for others. Turn on Chip-In to let friends pledge song tokens and memories toward one song."
-          cta="See song requests"
+          title="Request board"
+          body="Post a song you want to hear, or claim a request and make it. Friends can back a request by promising to stream or share it."
+          cta="See the request board"
         />
         <HubCard
           to="/seals"

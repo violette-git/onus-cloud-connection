@@ -67,9 +67,9 @@ export default function RequestsBoard() {
   return (
     <div className="container-onus py-12 sm:py-16">
       <PageHeader
-        eyebrow="Song requests"
+        eyebrow="Request board"
         title="Songs people want made"
-        description="People ask for custom songs here. To make one, send a pitch: a short offer with the song tokens you ask for and a sample. The requester picks one creator and sets the token budget. Requests marked Chip-In are group songs anyone can pledge song tokens to."
+        description="Fans post the songs they would love to hear. Artists claim a request with a short note and a sample, and the requester picks one. Requests marked Backing open let anyone back them by promising to stream or share the song. Nobody pays, and no Suno credits change hands."
         actions={
           <ButtonLink to="/requests/new">
             <Plus className="h-4 w-4" aria-hidden /> Request a song

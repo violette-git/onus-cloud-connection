@@ -77,9 +77,9 @@ function describe(n: AppNotification, titles: Titles | undefined): { text: strin
     case "forum_reply":
       return { text: "replied to your topic", target: topic, to: n.topic_id ? `/forum/${n.topic_id}` : "/forum" };
     case "pitch":
-      return { text: "pitched on your request", target: request, to: n.request_id ? `/requests/${n.request_id}` : "/requests" };
+      return { text: "claimed your request", target: request, to: n.request_id ? `/requests/${n.request_id}` : "/requests" };
     case "pitch_accepted":
-      return { text: "accepted your pitch for", target: request ?? "a request", to: n.request_id ? `/requests/${n.request_id}` : "/requests" };
+      return { text: "accepted your claim on", target: request ?? "a request", to: n.request_id ? `/requests/${n.request_id}` : "/requests" };
     case "delivery":
       return { text: "delivered a song for", target: request ?? "your request", to: n.request_id ? `/requests/${n.request_id}` : "/requests" };
     case "request_completed":

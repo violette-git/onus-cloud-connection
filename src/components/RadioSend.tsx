@@ -1,7 +1,7 @@
 /**
  * ONUS Radio: a creator sends one of their ONUS songs to the station as the audio file they
  * downloaded from their own Suno account, and sees the songs they already sent (and can take them off
- * the radio). Sending goes through song files: the file also lands on the song's page for the ONUS
+ * the radio). Every file needs the creator's paid plan confirmation. Sending goes through song files: the file also lands on the song's page for the ONUS
  * app, with a smaller copy for phones and cars made on this device.
  */
 import { useId, useRef, useState, type FormEvent } from "react";
@@ -9,19 +9,19 @@ import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { RadioTower, Upload } from "lucide-react";
 import { RADIO_DAILY_UPLOADS, checkRadioFile, clockText, listMyRadioTracks, radioKeys, trackSong, type MyRadioTrack } from "../lib/features/radio";
-import { songFileKeys, updateSongFile } from "../lib/features/songFile";
+import { songFileKeys, updateSongFile, type SunoPlan } from "../lib/features/songFile";
 import { friendlyError } from "../lib/errors";
 import { ConfirmDialog } from "./Dialog";
 import { FormError, focusFirstInvalid } from "./Field";
-import { FileField, RightsCheck, SendProgress, useSongFileSender } from "./SongFile";
+import { FileField, PLAN_MISSING, PlanPicker, RIGHTS_MISSING, RightsCheck, SendProgress, useSongFileSender } from "./SongFile";
 import { SongPicker } from "./SongPicker";
-import { LyricsField } from "./LyricsField";
+import { HostsLyricsCheck, LyricsField } from "./LyricsField";
 import { StyleField } from "./StyleField";
 import { supabase } from "../lib/supabase";
 import { GENRE_PRESETS } from "../lib/constants";
 import { pickGenres } from "../lib/genres";
 import { useMySongs } from "../hooks/useSocial";
-import { getSongLyrics, saveSongLyrics, sunoClipId } from "../lib/features/lyrics";
+import { getSongLyrics, saveSongLyrics } from "../lib/features/lyrics";
 import { useToast } from "./Toast";
 import { Button, cx } from "./ui";
 
@@ -34,28 +34,31 @@ export function RadioSendForm({ uid }: { uid: string }) {
   const sender = useSongFileSender();
   const [songId, setSongId] = useState("");
   const [rights, setRights] = useState(false);
+  const [plan, setPlan] = useState<SunoPlan | null>(null);
   const [explicit, setExplicit] = useState(false);
-  const [errors, setErrors] = useState<{ song?: string; rights?: string }>({});
+  const [hostsMayUse, setHostsMayUse] = useState(false);
+  const [errors, setErrors] = useState<{ song?: string; rights?: string; plan?: string }>({});
   const [serverError, setServerError] = useState<string | null>(null);
   const [lyrics, setLyrics] = useState("");
   const [style, setStyle] = useState("");
   const mySongs = useMySongs();
   const picked = (mySongs.data ?? []).find((s) => s.id === songId) ?? null;
-  const clipId = picked ? sunoClipId(picked) : null;
-  // A song with no style yet gets it from its Suno page here, saved with the song when it is sent.
+  // A song with no style yet can get one here (typed or pasted), saved with the song when it is sent.
   const needsStyle = Boolean(picked && !picked.style?.trim());
 
-  // When a song is picked, start from lyrics already saved on ONUS; the Suno page fills the rest.
+  // When a song is picked, start from the lyrics and host choice already saved on ONUS.
   const pickSong = async (id: string) => {
     setSongId(id);
     setLyrics("");
     setStyle("");
+    const song = (mySongs.data ?? []).find((s) => s.id === id);
+    setHostsMayUse(song?.hosts_may_use_lyrics === true);
     if (!id) return;
     try {
       const saved = await getSongLyrics(id);
       if (saved?.lyrics) setLyrics(saved.lyrics);
     } catch {
-      /* fall back to the Suno page */
+      /* the artist can paste them in */
     }
   };
 
@@ -74,16 +77,17 @@ export function RadioSendForm({ uid }: { uid: string }) {
         bad = true;
       }
     }
-    if (!rights) next.rights = "Tick the box to confirm the song is yours to share.";
+    if (!rights) next.rights = RIGHTS_MISSING;
+    if (!plan) next.plan = PLAN_MISSING;
     setErrors(next);
     setServerError(null);
-    if (bad || Object.keys(next).length) {
+    if (bad || Object.keys(next).length || !plan) {
       requestAnimationFrame(() => focusFirstInvalid(formRef.current));
       return;
     }
     try {
-      // Radio songs always share their lyrics (the hosts may riff on them).
-      await saveSongLyrics(songId, lyrics, true);
+      // Radio songs always share their lyrics. The hosts read them only with the artist's opt-in.
+      await saveSongLyrics(songId, lyrics, true, hostsMayUse && Boolean(lyrics.trim()));
       if (needsStyle && style.trim()) {
         // Best effort: genres are set from the style only when the song has none.
         const patch: { style: string; genres?: string[] } = { style: style.trim() };
@@ -96,7 +100,7 @@ export function RadioSendForm({ uid }: { uid: string }) {
           () => undefined,
         );
       }
-      const { note } = await sender.send(songId, explicit, true);
+      const { note } = await sender.send(songId, explicit, true, plan);
       toast.success("Sent. Your song is on the station now, and it will come round in the shuffle.");
       if (note) toast.show(note, "info");
       const sent = songId;
@@ -104,12 +108,15 @@ export function RadioSendForm({ uid }: { uid: string }) {
       setLyrics("");
       setStyle("");
       setRights(false);
+      setPlan(null);
       setExplicit(false);
+      setHostsMayUse(false);
       sender.reset();
       await Promise.all([
         qc.invalidateQueries({ queryKey: radioKeys.mine(uid) }),
         qc.invalidateQueries({ queryKey: radioKeys.now }),
         qc.invalidateQueries({ queryKey: songFileKeys.forSong(sent) }),
+        qc.invalidateQueries({ queryKey: songFileKeys.unconfirmed }),
         qc.invalidateQueries({ queryKey: ["my-songs"] }),
         qc.invalidateQueries({ queryKey: ["song", sent] }),
       ]);
@@ -123,13 +130,14 @@ export function RadioSendForm({ uid }: { uid: string }) {
       <SongPicker value={songId} onChange={(v) => void pickSong(v)} label="Which of your ONUS songs is it?" required error={errors.song} />
       {songId ? (
         <div>
-          <LyricsField key={songId} clipId={clipId} value={lyrics} onChange={setLyrics} />
-          <p className="mt-2 text-sm text-fg-muted">
-            Songs on the radio always share their lyrics. The radio hosts may riff on them between songs, and they never read more than a few words on air.
-          </p>
+          <LyricsField value={lyrics} onChange={setLyrics} />
+          <p className="mt-2 text-sm text-fg-muted">Songs on the radio always share their lyrics on the song page.</p>
+          <div className="mt-4">
+            <HostsLyricsCheck checked={hostsMayUse} onChange={setHostsMayUse} />
+          </div>
           {needsStyle ? (
             <div className="mt-5">
-              <StyleField key={songId} clipId={clipId} value={style} onChange={setStyle} />
+              <StyleField value={style} onChange={setStyle} />
             </div>
           ) : null}
         </div>
@@ -142,6 +150,14 @@ export function RadioSendForm({ uid }: { uid: string }) {
           if (v) setErrors((x) => ({ ...x, rights: undefined }));
         }}
         error={errors.rights}
+      />
+      <PlanPicker
+        value={plan}
+        onChange={(v) => {
+          setPlan(v);
+          setErrors((x) => ({ ...x, plan: undefined }));
+        }}
+        error={errors.plan}
       />
       <label htmlFor={explicitId} className="flex min-h-[28px] cursor-pointer items-start gap-3 text-sm text-fg-soft">
         <input id={explicitId} type="checkbox" checked={explicit} onChange={(e) => setExplicit(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[#D7FF3F]" />

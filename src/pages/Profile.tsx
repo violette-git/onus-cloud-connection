@@ -32,6 +32,7 @@ import { ButtonLink, Tag, buttonClass } from "../components/ui";
 import { ProfileSealReactions } from "../components/Seals";
 import { FeaturedPrompt, FeaturedSection, useFeatured } from "../components/Featured";
 import { ProfileCollaborators } from "../components/Collaborators";
+import { ProfilePointsLine } from "../components/ChipIn";
 
 type TabKey = "songs" | "posts" | "playlists" | "videos" | "delivered" | "requests" | "collabs" | "collaborators";
 const TAB_LIST: Array<{ key: TabKey; label: string }> = [
@@ -377,7 +378,7 @@ function PostedRequests({ profileId, isMe }: { profileId: string; isMe: boolean 
       <EmptyState
         icon={<FileText className="h-5 w-5" aria-hidden />}
         title="No requests posted"
-        body={isMe ? "A request asks creators to make a custom song for you. Post one and creators can pitch." : "When they ask for a custom song, the request shows up here."}
+        body={isMe ? "A request asks artists to make a song you want to hear. Post one and artists can claim it." : "When they ask for a custom song, the request shows up here."}
         action={
           isMe ? (
             <ButtonLink to="/requests/new" variant="secondary">
@@ -578,6 +579,8 @@ export default function ProfilePage() {
               <Count value={s?.song_count} loading={stats.isLoading} /> {s?.song_count === 1 ? "song" : "songs"}
             </button>
           </div>
+
+          <ProfilePointsLine userId={profile.id} className="mt-3" />
 
           {(profile.open_to_requests || profile.open_to_collabs) && (
             <div className="mt-4 flex flex-wrap gap-2">

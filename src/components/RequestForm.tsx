@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { useDraft } from "../hooks/useDraft";
 import { GENRE_PRESETS, LIMITS } from "../lib/constants";
-import { parseTokens, todayISO, tokensInput } from "../lib/format";
+import { todayISO } from "../lib/format";
+import { REQUEST_RIGHTS_NOTE } from "../lib/features/chipIn";
 import type { SongRequest } from "../lib/types";
 import { ChipInput } from "./ChipInput";
 import { DraftNote, FormError, RequiredNote, TextArea, TextField, focusFirstInvalid } from "./Field";
@@ -13,11 +14,10 @@ export interface RequestValues {
   occasion: string | null;
   genres: string[];
   mood: string | null;
-  budget_tokens: number | null;
   deadline: string | null;
 }
 
-type Errors = Partial<Record<"title" | "brief" | "occasion" | "mood" | "budget" | "deadline", string>>;
+type Errors = Partial<Record<"title" | "brief" | "occasion" | "mood" | "deadline", string>>;
 
 export function RequestForm({
   initial,
@@ -42,10 +42,9 @@ export function RequestForm({
     occasion: initial?.occasion ?? "",
     genres: (initial?.genres ?? []) as string[],
     mood: initial?.mood ?? "",
-    budget: tokensInput(initial?.budget_tokens),
     deadline: initial?.deadline ?? "",
   });
-  const { title, brief, occasion, genres, mood, budget, deadline } = v;
+  const { title, brief, occasion, genres, mood, deadline } = v;
   const set = <K extends keyof typeof v>(k: K) => (value: (typeof v)[K]) => setV((prev) => ({ ...prev, [k]: value }));
   const [errors, setErrors] = useState<Errors>({});
 
@@ -55,15 +54,10 @@ export function RequestForm({
     if (t.length < LIMITS.requestTitle.min) e.title = "Give it a title of at least 3 characters.";
     else if (t.length > LIMITS.requestTitle.max) e.title = `Keep the title under ${LIMITS.requestTitle.max} characters.`;
     const b = brief.trim();
-    if (b.length < LIMITS.requestBrief.min) e.brief = "Tell creators a bit more, at least 10 characters.";
+    if (b.length < LIMITS.requestBrief.min) e.brief = "Tell artists a bit more, at least 10 characters.";
     else if (b.length > LIMITS.requestBrief.max) e.brief = `Keep the brief under ${LIMITS.requestBrief.max} characters.`;
     if (occasion.trim().length > LIMITS.occasion) e.occasion = `Keep it under ${LIMITS.occasion} characters.`;
     if (mood.trim().length > LIMITS.mood) e.mood = `Keep it under ${LIMITS.mood} characters.`;
-    if (budget.trim()) {
-      const tokens = parseTokens(budget);
-      if (tokens === undefined) e.budget = "Enter a whole number of song tokens, like 40.";
-      else if (tokens > LIMITS.songTokens) e.budget = `The most you can set is ${LIMITS.songTokens.toLocaleString("en-US")} song tokens.`;
-    }
     if (deadline && !initial && deadline < todayISO()) e.deadline = "Pick a date from today on.";
     return e;
   };
@@ -82,7 +76,6 @@ export function RequestForm({
       occasion: occasion.trim() || null,
       genres,
       mood: mood.trim() || null,
-      budget_tokens: budget.trim() ? (parseTokens(budget) ?? null) : null,
       deadline: deadline || null,
     };
     void Promise.resolve(onSubmit(values)).then((ok) => {
@@ -114,7 +107,7 @@ export function RequestForm({
         showCount
         rows={7}
         placeholder="Who is it for, what story should it tell, names or inside jokes to include, anything to avoid."
-        hint="The brief is your description of the song. Creators read it first, so specific details make better songs."
+        hint="The brief is your description of the song. Artists read it first, so specific details make better songs."
         error={errors.brief}
         required
       />
@@ -133,26 +126,17 @@ export function RequestForm({
       <ChipInput label="Genres" optional value={genres} onChange={set("genres")} presets={GENRE_PRESETS} max={LIMITS.tags} maxLength={LIMITS.tagLength} />
       <div className="grid gap-6 sm:grid-cols-2">
         <TextField
-          label="Token budget"
-          optional
-          inputMode="numeric"
-          value={budget}
-          onChange={(e) => set("budget")(e.target.value)}
-          placeholder="Leave empty for an open budget"
-          hint="How many song tokens you plan to put toward the song, as a whole number like 40. ONUS only writes down the number. The tokens stay on Suno."
-          error={errors.budget}
-        />
-        <TextField
           label="Deadline"
           optional
           type="date"
           min={initial ? undefined : todayISO()}
           value={deadline}
           onChange={(e) => set("deadline")(e.target.value)}
-          hint="The date you need the song by. Leave empty if there is no rush."
+          hint="The date you would like the song by. Leave empty if there is no rush."
           error={errors.deadline}
         />
       </div>
+      <p className="rounded-card border border-ink-600 bg-ink-900 px-4 py-3 text-sm text-fg-soft">{REQUEST_RIGHTS_NOTE}</p>
       <FormError message={serverError} />
       <div className="flex flex-col-reverse gap-2 border-t border-ink-600 pt-6 sm:flex-row sm:justify-end">
         {onCancel && (
@@ -165,7 +149,7 @@ export function RequestForm({
         </Button>
       </div>
       <p className="text-right text-xs text-fg-subtle">
-        {initial ? "Changes show on the request right away." : "Next: your request goes on the Requests board, and creators can start pitching."}
+        {initial ? "Changes show on the request right away." : "Next: your request goes on the request board, and artists can claim it."}
       </p>
     </form>
   );

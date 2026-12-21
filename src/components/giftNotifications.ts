@@ -1,4 +1,4 @@
-/** Notification sentences for Sealed Song and Chip-In (ideas 6 and 7). */
+/** Notification sentences for Sealed Song and request backing (ideas 6 and 7). */
 import { supabase } from "../lib/supabase";
 import type { AppNotification } from "../lib/types";
 
@@ -31,7 +31,7 @@ export function describeGift(
       };
     case "pledge_added":
       return {
-        text: "pledged song tokens and a memory to your Chip-In request",
+        text: "backed your request",
         target: requestTitle,
         to: n.request_id ? `/requests/${n.request_id}` : "/requests",
       };

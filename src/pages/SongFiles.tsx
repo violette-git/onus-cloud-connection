@@ -30,7 +30,8 @@ import { PageHeader } from "../components/Cards";
 import { SongCoverPlate } from "../components/CoverPlate";
 import { Toggle } from "../components/Field";
 import { ErrorState, SkeletonCards } from "../components/States";
-import { RightsCheck, sendSongFileNow, type SendPhase } from "../components/SongFile";
+import { PlanPicker, RightsCheck, sendSongFileNow, type SendPhase } from "../components/SongFile";
+import type { SunoPlan } from "../lib/features/songFile";
 import { useToast } from "../components/Toast";
 import { Badge, Button, cx } from "../components/ui";
 
@@ -150,6 +151,8 @@ export default function SongFilesPage() {
   itemsRef.current = items;
   const [rights, setRights] = useState(false);
   const [rightsError, setRightsError] = useState<string | undefined>();
+  const [plan, setPlan] = useState<SunoPlan | null>(null);
+  const [planError, setPlanError] = useState<string | undefined>();
   const [running, setRunning] = useState(false);
   const [left, setLeft] = useState<number | null>(null);
   const lock = useRef(makeLock());
@@ -273,6 +276,11 @@ export default function SongFilesPage() {
       return;
     }
     setRightsError(undefined);
+    if (!plan) {
+      setPlanError("Pick the paid Suno plan you downloaded these files on.");
+      return;
+    }
+    setPlanError(undefined);
     // a song chosen twice would only fail on the server, so catch it here
     const seen = new Set<string>();
     for (const i of itemsRef.current.filter(sendable)) {
@@ -318,6 +326,7 @@ export default function SongFilesPage() {
             seconds: it.seconds,
             explicit: it.explicit,
             onRadio: it.onRadio,
+            plan,
             onPhase: (phase) => patch(key, { phase }),
             copyLock: lock.current,
           });
@@ -436,8 +445,18 @@ export default function SongFilesPage() {
                       if (v) setRightsError(undefined);
                     }}
                     error={rightsError}
+                    plural
                   />
                 </div>
+                <PlanPicker
+                  plural
+                  value={plan}
+                  onChange={(v) => {
+                    setPlan(v);
+                    setPlanError(undefined);
+                  }}
+                  error={planError}
+                />
                 <BatchNote toSend={toSend.length} left={leftNow} unmatched={unmatched.length} />
                 <div className="flex flex-wrap items-center gap-3">
                   <Button onClick={() => void start()} loading={running} disabled={running || checking || toSend.length === 0}>

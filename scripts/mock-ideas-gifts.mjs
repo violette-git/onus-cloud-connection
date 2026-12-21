@@ -1,7 +1,7 @@
-// Labeled demo data for Sealed Song and Chip-In Requests (ideas 6 and 7).
+// Labeled demo data for Sealed Song and backing a request (ideas 6 and 7).
 // Local checks only (screenshots --mock and ssr-check). Every name and title starts with "Demo".
 // Called from mock-data.mjs with its helpers, so ids and people stay shared.
-// Chip-In fixtures are song tokens only: ONUS handles no money.
+// Backing fixtures hold no tokens and no money: backers promise to stream or share.
 
 export function ideasGifts({ uuid, iso, mini, byId, ME, P2, P3 }) {
   const ahead = (days) => new Date(Date.now() + days * 86400000).toISOString();
@@ -59,51 +59,63 @@ export function ideasGifts({ uuid, iso, mini, byId, ME, P2, P3 }) {
     ];
   };
 
-  /* ---------- 7. Chip-In Requests (song tokens only) ---------- */
+  /* ---------- 7. Backing a request (no tokens, no money) ---------- */
   const pots = [
-    { request_id: uuid(101), goal_tokens: 200, deadline: null, closed_at: null, status: "open" },
-    { request_id: uuid(102), goal_tokens: 150, deadline: ahead(10), closed_at: null, status: "open" },
-    { request_id: uuid(103), goal_tokens: 300, deadline: null, closed_at: null, status: "open" },
-    { request_id: uuid(104), goal_tokens: 60, deadline: null, closed_at: iso(12), status: "delivered" },
+    { request_id: uuid(101), goal_backers: 5, deadline: null, closed_at: null, status: "open" },
+    { request_id: uuid(102), goal_backers: null, deadline: ahead(10), closed_at: null, status: "open" },
+    { request_id: uuid(103), goal_backers: 20, deadline: null, closed_at: null, status: "open" },
+    { request_id: uuid(104), goal_backers: 2, deadline: null, closed_at: iso(12), status: "delivered" },
   ];
   const pledgeRows = [
-    { n: 2101, request_id: uuid(101), user: P2, tokens: 50, memory: "Demo memory: she sang in the car every summer." },
-    { n: 2102, request_id: uuid(101), user: P3, tokens: 40, memory: "Demo memory: her dog Biscuit howls at the radio." },
-    { n: 2103, request_id: uuid(101), user: ME, tokens: 30, memory: null },
-    { n: 2104, request_id: uuid(102), user: P2, tokens: 30, memory: "Demo memory: they met at a karaoke night." },
-    { n: 2105, request_id: uuid(103), user: ME, tokens: 25, memory: "Demo memory: the launch party ran out of chairs." },
-    { n: 2106, request_id: uuid(104), user: P3, tokens: 20, memory: "Demo memory: lo-fi on rainy Sundays." },
-    { n: 2107, request_id: uuid(104), user: ME, tokens: 10, memory: null },
+    { n: 2101, request_id: uuid(101), user: P2, will_stream: true, will_share: true, memory: "Demo memory: she sang in the car every summer." },
+    { n: 2102, request_id: uuid(101), user: P3, will_stream: true, will_share: false, memory: "Demo memory: her dog Biscuit howls at the radio." },
+    { n: 2103, request_id: uuid(101), user: ME, will_stream: false, will_share: true, memory: null },
+    { n: 2104, request_id: uuid(102), user: P2, will_stream: true, will_share: false, memory: "Demo memory: they met at a karaoke night." },
+    { n: 2105, request_id: uuid(103), user: ME, will_stream: true, will_share: true, memory: "Demo memory: the launch party ran out of chairs." },
+    { n: 2106, request_id: uuid(104), user: P3, will_stream: true, will_share: false, memory: "Demo memory: lo-fi on rainy Sundays." },
+    { n: 2107, request_id: uuid(104), user: ME, will_stream: true, will_share: true, memory: null },
   ];
+  // The tokens column still exists in the database but is always null.
   const pledges = pledgeRows.map((p, i) => ({
     id: uuid(p.n),
     request_id: p.request_id,
     user_id: p.user.id,
-    tokens: p.tokens,
+    tokens: null,
+    will_stream: p.will_stream,
+    will_share: p.will_share,
     memory: p.memory,
     created_at: iso(60 * (10 - i)),
     updated_at: iso(60 * (10 - i)),
     user: mini(byId(p.user.id)),
   }));
-  const sum = (id) => pledges.filter((p) => p.request_id === id).reduce((a, p) => a + p.tokens, 0);
-  const cnt = (id) => pledges.filter((p) => p.request_id === id).length;
+  const of = (id) => pledges.filter((p) => p.request_id === id);
   const requestPots = pots.map((p) => ({
     request_id: p.request_id,
-    goal_tokens: p.goal_tokens,
+    goal_backers: p.goal_backers,
+    goal_tokens: null,
     deadline: p.deadline,
-    pledged_tokens: sum(p.request_id),
-    pledge_count: cnt(p.request_id),
     closed_at: p.closed_at,
     created_at: iso(60 * 24),
   }));
   const potProgress = requestPots.map((p) => {
     const status = pots.find((x) => x.request_id === p.request_id).status;
+    const backers = of(p.request_id);
     return {
-      ...p,
-      percent_of_goal: Math.round((1000 * p.pledged_tokens) / p.goal_tokens) / 10,
+      request_id: p.request_id,
+      goal_backers: p.goal_backers,
+      deadline: p.deadline,
+      backer_count: backers.length,
+      stream_count: backers.filter((b) => b.will_stream).length,
+      share_count: backers.filter((b) => b.will_share).length,
+      percent_of_goal: p.goal_backers ? Math.round((1000 * backers.length) / p.goal_backers) / 10 : null,
       is_open: p.closed_at === null && (p.deadline === null || new Date(p.deadline).getTime() > Date.now()) && ["open", "in_progress"].includes(status),
+      closed_at: p.closed_at,
+      created_at: p.created_at,
     };
   });
+  // Delivered request 104 (artist P2, 2 backers): 10 points plus 2 per backer.
+  const reputationPoints = [{ user_id: P2.id, request_id: uuid(104), points: 10 + 2 * of(uuid(104)).length, reason: "filled_request", created_at: iso(12) }];
+  const profilePoints = [{ user_id: P2.id, points: reputationPoints.reduce((n, r) => n + r.points, 0), requests_filled: reputationPoints.length }];
   const contributors = pledges
     .filter((p) => p.request_id === uuid(104))
     .map((p) => {
@@ -118,6 +130,8 @@ export function ideasGifts({ uuid, iso, mini, byId, ME, P2, P3 }) {
     request_pot_progress: potProgress,
     pledges,
     request_contributors: contributors,
+    reputation_points: reputationPoints,
+    profile_points: profilePoints,
   };
 
   const rpcs = {
@@ -156,15 +170,17 @@ export function ideasGifts({ uuid, iso, mini, byId, ME, P2, P3 }) {
     ["sealed-short", "/sealed/abc", "This link does not work"],
     ["profile-own-reactions", `/u/${ME.handle}`, "From people who got a sealed song"],
     ["song-detail-seal", `/songs/${uuid(701)}`, "Seal this song"],
-    ["requests-chip-in-badge", "/requests", "A group song: people can pledge song tokens and a memory."],
-    ["request-chip-in-requester", `/requests/${uuid(101)}`, "120 of 200 song tokens pledged by 3 people"],
+    ["requests-chip-in-badge", "/requests", "People can back this request by promising to stream or share it."],
+    ["request-chip-in-requester", `/requests/${uuid(101)}`, "3 of 5 backers"],
     ["request-chip-in-memories", `/requests/${uuid(101)}`, "Demo memory: her dog Biscuit howls at the radio."],
-    ["request-chip-in-pledge", `/requests/${uuid(102)}`, "A pledge is a promise of song tokens"],
-    ["request-chip-in-mine", `/requests/${uuid(103)}`, "Your pledge"],
+    ["request-chip-in-pledge", `/requests/${uuid(102)}`, "Backing a request shows the artist people want this song."],
+    ["request-chip-in-mine", `/requests/${uuid(103)}`, "You back this request"],
     ["request-made-with", `/requests/${uuid(104)}`, "Made with"],
-    ["song-made-with", `/songs/${uuid(705)}`, "Everyone who chipped in"],
+    ["request-points", `/requests/${uuid(104)}`, "earned 14 points for filling this request"],
+    ["profile-points", `/u/${P2.handle}`, "14 points · 1 request filled"],
+    ["song-made-with", `/songs/${uuid(705)}`, "Everyone who backed this request"],
     ["notifications-gifts-seal", "/notifications", "you sealed a song for sent a reaction to"],
-    ["notifications-gifts-pledge", "/notifications", "pledged song tokens and a memory to your Chip-In request"],
+    ["notifications-gifts-pledge", "/notifications", "backed your request"],
     ["help-gifts", "/help", "Unwrap"],
     ["make-gifts", "/make", "Sealed songs"],
   ];
