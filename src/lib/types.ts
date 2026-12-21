@@ -759,3 +759,113 @@ export interface SongConversationStats {
   reaction_count: number;
   heat_count: number;
 }
+
+/* Getting heard: weekly challenges, curators, music videos (migration 20261221063000_onus_challenges_curators_videos.sql) */
+
+export type ChallengeStatus = "draft" | "open" | "judging" | "closed";
+
+/** A weekly challenge. Free entry; the prize is exposure (badge, home feature, Curator Picks radio). */
+export interface Challenge {
+  id: string;
+  title: string;
+  brief: string;
+  from_request_id: string | null;
+  starts_at: string;
+  ends_at: string;
+  status: ChallengeStatus;
+  created_by: string;
+  created_at: string;
+  closed_at: string | null;
+  request?: Pick<SongRequest, "id" | "title" | "requester_id"> | null;
+}
+
+export interface ChallengeEntry {
+  id: string;
+  challenge_id: string;
+  entrant_id: string;
+  song_id: string;
+  note: string | null;
+  created_at: string;
+  shortlisted_at: string | null;
+  /** 1, 2 or 3 once the judges pick winners. */
+  winner_rank: number | null;
+  entrant?: ProfileMini | null;
+  song?: Song | null;
+}
+
+export interface Curator {
+  user_id: string;
+  note: string | null;
+  genres: string[];
+  created_at: string;
+  profile?: ProfileMini | null;
+}
+
+export type CuratorVerdict = "pick" | "pass";
+
+/** A song an artist sent to the curators (3 a week, free). */
+export interface CuratorQueueItem {
+  id: string;
+  song_id: string;
+  sender_id: string;
+  note: string | null;
+  created_at: string;
+  withdrawn_at?: string | null;
+  /** From curator_queue_next(): how many curators picked it so far. */
+  pick_count?: number;
+  song?: Song | null;
+  sender?: ProfileMini | null;
+}
+
+export interface CuratorPick {
+  queue_id: string;
+  curator_id: string;
+  song_id: string;
+  verdict: CuratorVerdict;
+  note: string | null;
+  created_at: string;
+  curator?: ProfileMini | null;
+}
+
+export type ProfileBadgeKind = "challenge_winner" | "curator";
+
+export interface ProfileBadge {
+  profile_id: string;
+  kind: ProfileBadgeKind;
+  label: string;
+  challenge_id: string | null;
+  challenge_title: string | null;
+  rank: number | null;
+  song_id: string | null;
+  awarded_at: string | null;
+}
+
+/** home_features: challenge winners from the last 14 days. */
+export interface HomeFeature {
+  kind: "challenge_winner";
+  challenge_id: string;
+  challenge_title: string;
+  rank: number;
+  song_id: string;
+  profile_id: string;
+  featured_at: string;
+  song?: Song | null;
+  profile?: ProfileMini | null;
+}
+
+export type VideoProvider = "youtube" | "tiktok" | "vimeo";
+export type VideoTool = "flow" | "veo" | "runway" | "luma" | "kling" | "pika" | "other" | "none";
+
+/** A videos row with the multi-provider columns. YouTube rows carry youtube_id; TikTok and Vimeo rows carry external_id. */
+export interface VideoRow {
+  id: string;
+  owner_id: string;
+  title: string;
+  provider: VideoProvider;
+  youtube_id: string | null;
+  external_id: string | null;
+  song_id: string | null;
+  made_with: VideoTool | null;
+  ai_level: "ai_generated" | "ai_core" | "ai_production" | "no_ai" | null;
+  created_at?: string;
+}
