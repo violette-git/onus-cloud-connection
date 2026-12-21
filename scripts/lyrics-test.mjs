@@ -29,7 +29,7 @@ await test("route answers 410 and never calls out", async () => {
   assert.equal(res.status, 410);
   const body = await res.json();
   assert.equal(body.lyrics, "");
-  assert.match(body.error, /Paste your lyrics/);
+  assert.match(body.error, /Paste or type your lyrics/);
   assert.deepEqual(calls, []);
 });
 await test("POST is refused", async () => {

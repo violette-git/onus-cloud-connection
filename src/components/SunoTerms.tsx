@@ -189,8 +189,7 @@ function KeepImported({ uid, keptAt }: { uid: string; keptAt: string | null }) {
       <div>
         <h3 className="text-base font-semibold text-fg">Lyrics, styles and covers on your songs</h3>
         <p className="mt-1 text-sm text-fg-muted">
-          Before Dec 21, ONUS read lyrics, styles and covers for your songs from Suno. ONUS doesn't do that anymore. Keep what's there if these are your own songs,
-          or edit any song to change it.
+          Your songs have lyrics, styles and covers saved on ONUS. Keep them if these are your own songs, or edit any song to change it.
         </p>
       </div>
       {keptAt ? (

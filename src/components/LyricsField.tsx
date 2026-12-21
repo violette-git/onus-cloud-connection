@@ -6,7 +6,7 @@ import { LYRICS_MAX } from "../lib/features/lyrics";
 import { TextArea } from "./Field";
 import { CheckRow } from "./SongFile";
 
-export const PASTE_HINT = "Paste your lyrics from Suno yourself. ONUS doesn't read them from Suno.";
+export const PASTE_HINT = "Paste or type your lyrics here.";
 
 export function LyricsField({
   value,
