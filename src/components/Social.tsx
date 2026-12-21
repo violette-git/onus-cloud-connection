@@ -4,6 +4,7 @@ import { Heart, MessageCircle, UserCheck, UserPlus } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { supabase } from "../lib/supabase";
 import { friendlyError } from "../lib/errors";
+import { track } from "../lib/track";
 import { useSignInRedirect, type LikeKind } from "../hooks/useSocial";
 import { useToast } from "./Toast";
 import { buttonClass, cx } from "./ui";
@@ -62,6 +63,8 @@ export function LikeButton({
     if (res.error && res.error.code !== "23505") {
       setState(prev);
       toast.error(`Could not ${prev.liked ? "remove your like" : "like that"}. ${friendlyError(res.error)}`);
+    } else if (!prev.liked && kind === "song" && !res.error) {
+      track("like", { song_id: id });
     }
     await Promise.all([qc.invalidateQueries({ queryKey: ["liked", kind] }), qc.invalidateQueries({ queryKey: ["stats", kind] })]);
     setPending(false);

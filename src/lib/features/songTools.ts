@@ -4,6 +4,7 @@
  * insert is rare; the database still has the last word (songs_link_by_tool and friends).
  */
 import { supabase } from "../supabase";
+import { track } from "../track";
 import type { Song } from "../types";
 import { songToolColumns, validateSongTool, type SongToolErrors, type SongToolFields } from "./songToolRules";
 
@@ -51,7 +52,9 @@ export async function insertSongForTool(input: NewSongInput): Promise<string> {
     .select("id")
     .single();
   if (error) throw error;
-  return (data as { id: string }).id;
+  const id = (data as { id: string }).id;
+  track("song_add", { song_id: id, props: { tool: input.tool } });
+  return id;
 }
 
 /**

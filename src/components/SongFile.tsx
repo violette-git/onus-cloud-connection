@@ -31,6 +31,7 @@ import { toolInfo } from "../lib/tools";
 import { formatDate } from "../lib/format";
 import { canReuse, makeCarCopy } from "../lib/carCopy";
 import { friendlyError } from "../lib/errors";
+import { track } from "../lib/track";
 import { ConfirmDialog } from "./Dialog";
 import { FormError, Toggle, focusFirstInvalid } from "./Field";
 import { useToast } from "./Toast";
@@ -326,6 +327,7 @@ export async function sendSongFileNow(args: {
     onRadio,
     onProgress: (fraction) => onPhase({ kind: "sending", fraction }),
   });
+  track("file_add", { song_id: songId });
   const notes: string[] = car.kind === "failed" ? ["This device could not make the smaller copy, so phones and cars will play the full file."] : [];
   try {
     const trackId = sent.trackId ?? (await fetchSongFile(songId))?.id ?? null;

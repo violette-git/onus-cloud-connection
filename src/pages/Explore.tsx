@@ -1,9 +1,10 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Link, useSearchParams } from "react-router-dom";
 import { Check, Hash, Music2, Plus, Sparkles, Users } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { supabase } from "../lib/supabase";
+import { track } from "../lib/track";
 import { PROFILE_CARD, SONG_SELECT } from "../lib/selects";
 import type { Song } from "../lib/types";
 import { TOOLS, toolInfo, type ToolId } from "../lib/tools";
@@ -163,6 +164,10 @@ function MusiciansTab() {
   const [search, setSearch] = useState(params.get("q") ?? "");
   const term = cleanSearch(useDebounced(search, 300));
   const [limit, setLimit] = useState(24);
+  // Count that a search happened (never what was typed).
+  useEffect(() => {
+    if (term) track("search", { props: { where: "explore" } });
+  }, [term]);
 
   const q = useQuery({
     queryKey: ["explore", "musicians", term, genre, openCollabs, limit],
