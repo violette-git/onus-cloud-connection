@@ -23,8 +23,20 @@ export default function PrivacyPage() {
       <section>
         <h2>Suno</h2>
         <p>
-          When you play a song, the player is loaded from Suno, so Suno receives that request under its own privacy policy. ONUS does not fetch or store
-          your Suno data.
+          When you play a song, the player is loaded from Suno, so Suno receives that request under its own privacy policy. ONUS isn't affiliated with Suno.
+        </p>
+        <p>Here is what ONUS stores about your Suno songs:</p>
+        <ul>
+          <li>Links to your songs on suno.com.</li>
+          <li>
+            Song files you upload yourself, with your confirmation that each one is your own song, downloaded from Suno with a paid plan download, and which plan it
+            was.
+          </li>
+          <li>Lyrics, style words and covers you add yourself. The ONUS Radio hosts only read your lyrics if you say you wrote them and opt in.</li>
+        </ul>
+        <p>
+          Before Dec 21, 2026, ONUS read lyrics, styles and covers for existing songs from their public Suno pages. ONUS doesn't do that anymore. You can keep
+          what's there or change it on any of your songs.
         </p>
       </section>
       <section>

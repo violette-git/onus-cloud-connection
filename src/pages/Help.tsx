@@ -62,7 +62,7 @@ const WORDS: Array<[string, ReactNode]> = [
     "ONUS Radio",
     <>
       The ONUS station, on all day and all night, that everyone hears at the same moment, wherever they are. Creators send in their own songs as the audio file they
-      downloaded from Suno, and the host, Vesper, says a line between songs. Press Tune in to listen. <Link to="/radio" className="link">Open the radio</Link>
+      downloaded from Suno with a paid plan, and the host, Vesper, says a line between songs. Press Tune in to listen. <Link to="/radio" className="link">Open the radio</Link>
     </>,
   ],
   [

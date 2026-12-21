@@ -1,17 +1,17 @@
 /**
  * The Lyrics section on a song page: collapsed by default, shown only when the lyrics are shared
- * (the database hides them otherwise). The owner can edit the lyrics, fill them from the song's
- * Suno page, and flip the Share my lyrics switch.
+ * (the database hides them otherwise). The owner types or pastes the lyrics (ONUS doesn't read them
+ * from Suno), flips the Share my lyrics switch, and chooses whether the ONUS Radio hosts may read them.
  */
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Download, Pencil } from "lucide-react";
-import { getSongLyrics, lyricsKeys, saveSongLyrics, sunoClipId } from "../lib/features/lyrics";
+import { Pencil } from "lucide-react";
+import { getSongLyrics, lyricsKeys, saveSongLyrics, setHostsMayUseLyrics } from "../lib/features/lyrics";
 import { supabase } from "../lib/supabase";
 import { friendlyError } from "../lib/errors";
 import type { Song } from "../lib/types";
 import { Toggle } from "./Field";
-import { LyricsField } from "./LyricsField";
+import { HostsLyricsCheck, LyricsField } from "./LyricsField";
 import { useToast } from "./Toast";
 import { Button } from "./ui";
 
@@ -22,11 +22,11 @@ export function SongLyrics({ song, isOwner }: { song: Song; isOwner: boolean }) 
   const text = q.data?.lyrics?.trim() ?? "";
   const hasRow = Boolean(q.data);
   const shared = song.share_lyrics !== false;
-  const clipId = sunoClipId(song);
-  // null: not editing. "edit": edit what is saved. "fill": start from the Suno page.
-  const [mode, setMode] = useState<null | "edit" | "fill">(null);
+  const hostsMay = song.hosts_may_use_lyrics === true;
+  const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState("");
   const [saving, setSaving] = useState(false);
+  const [savingHosts, setSavingHosts] = useState(false);
 
   if (!isOwner && !text) return null;
   if (isOwner && q.isLoading) return null;
@@ -45,9 +45,22 @@ export function SongLyrics({ song, isOwner }: { song: Song; isOwner: boolean }) 
     await refresh();
   };
 
-  const open = (m: "edit" | "fill") => {
-    setDraft(m === "edit" ? text : "");
-    setMode(m);
+  const setHosts = async (next: boolean) => {
+    setSavingHosts(true);
+    try {
+      await setHostsMayUseLyrics(song.id, next);
+      await refresh();
+      toast.success(next ? "Saved. The radio hosts may read these lyrics." : "Saved. The radio hosts won't read these lyrics.");
+    } catch (e) {
+      toast.error(friendlyError(e));
+    } finally {
+      setSavingHosts(false);
+    }
+  };
+
+  const open = () => {
+    setDraft(text);
+    setEditing(true);
   };
 
   const save = async () => {
@@ -56,7 +69,7 @@ export function SongLyrics({ song, isOwner }: { song: Song; isOwner: boolean }) 
       await saveSongLyrics(song.id, draft, shared);
       await refresh();
       toast.success(draft.trim() ? "Lyrics saved." : "Saved as an instrumental.");
-      setMode(null);
+      setEditing(false);
     } catch (e) {
       toast.error(`Could not save the lyrics. ${friendlyError(e)}`);
     } finally {
@@ -66,17 +79,17 @@ export function SongLyrics({ song, isOwner }: { song: Song; isOwner: boolean }) 
 
   return (
     <section className="card p-5 sm:p-6" aria-labelledby="lyrics-h">
-      {mode ? (
+      {editing ? (
         <>
           <h2 id="lyrics-h" className="label mb-3">
-            {mode === "fill" ? "Lyrics from Suno" : "Edit lyrics"}
+            Edit lyrics
           </h2>
-          <LyricsField key={mode} clipId={clipId} value={draft} onChange={setDraft} autoFill={mode === "fill"} />
+          <LyricsField value={draft} onChange={setDraft} />
           <div className="mt-4 flex flex-wrap gap-3">
             <Button onClick={() => void save()} loading={saving}>
               Save lyrics
             </Button>
-            <Button variant="ghost" onClick={() => setMode(null)} disabled={saving}>
+            <Button variant="ghost" onClick={() => setEditing(false)} disabled={saving}>
               Cancel
             </Button>
           </div>
@@ -98,19 +111,14 @@ export function SongLyrics({ song, isOwner }: { song: Song; isOwner: boolean }) 
             Lyrics
           </h2>
           <p className="mt-2 text-sm text-fg-muted">
-            {hasRow ? "Saved as an instrumental, no lyrics." : clipId ? "No lyrics on this song yet. Pull them from your Suno page or type them in." : "No lyrics on this song yet. Type them in."}
+            {hasRow ? "Saved as an instrumental, no lyrics." : isOwner ? "No lyrics on this song yet. Paste them in from Suno yourself or type them." : "No lyrics on this song yet."}
           </p>
         </>
       )}
-      {isOwner && !mode ? (
+      {isOwner && !editing ? (
         <div className="mt-4 flex flex-wrap gap-3">
-          {!hasRow && clipId && (
-            <Button size="sm" onClick={() => open("fill")}>
-              <Download className="h-4 w-4" aria-hidden /> Fill from Suno
-            </Button>
-          )}
-          <Button size="sm" variant="secondary" onClick={() => open("edit")}>
-            <Pencil className="h-4 w-4" aria-hidden /> {text ? "Edit lyrics" : "Type lyrics"}
+          <Button size="sm" variant="secondary" onClick={open}>
+            <Pencil className="h-4 w-4" aria-hidden /> {text ? "Edit lyrics" : "Add lyrics"}
           </Button>
         </div>
       ) : null}
@@ -122,6 +130,9 @@ export function SongLyrics({ song, isOwner }: { song: Song; isOwner: boolean }) 
             label="Share my lyrics"
             description={shared ? "Anyone can read the lyrics on this page." : "Only you can see the lyrics."}
           />
+          <div className="mt-4">
+            <HostsLyricsCheck checked={hostsMay} onChange={(v) => void setHosts(v)} disabled={savingHosts} />
+          </div>
         </div>
       ) : null}
     </section>
