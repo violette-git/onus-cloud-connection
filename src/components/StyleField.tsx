@@ -14,7 +14,7 @@ export function StyleField({
   onChange: (next: string) => void;
   hint?: string;
 }) {
-  const status = "The style words you used on Suno, separated by commas. Paste them in yourself, ONUS doesn't read them from Suno.";
+  const status = "The style words you used on Suno, separated by commas.";
   return (
     <TextArea
       label="Style (from Suno)"

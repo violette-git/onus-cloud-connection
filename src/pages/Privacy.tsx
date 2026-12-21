@@ -32,12 +32,9 @@ export default function PrivacyPage() {
             Song files you upload yourself, with your confirmation that each one is your own song, downloaded from Suno with a paid plan download, and which plan it
             was.
           </li>
-          <li>Lyrics, style words and covers you add yourself. The ONUS Radio hosts only read your lyrics if you say you wrote them and opt in.</li>
+          <li>Lyrics, style words and covers saved on your songs. The ONUS Radio hosts only read your lyrics if you say you wrote them and opt in.</li>
         </ul>
-        <p>
-          Before Dec 21, 2026, ONUS read lyrics, styles and covers for existing songs from their public Suno pages. ONUS doesn't do that anymore. You can keep
-          what's there or change it on any of your songs.
-        </p>
+        <p>You can change the lyrics, style and cover on any of your songs.</p>
       </section>
       <section>
         <h2>Weather takes</h2>

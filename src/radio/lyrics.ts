@@ -17,7 +17,7 @@ function json(status: number, body: unknown, cache: string): Response {
   });
 }
 
-export const LYRICS_OFF_MESSAGE = "ONUS doesn't read lyrics from Suno anymore. Paste your lyrics and style yourself.";
+export const LYRICS_OFF_MESSAGE = "Paste or type your lyrics and style in the song form.";
 
 export async function handleLyrics(request: Request, _ctx?: Ctx): Promise<Response> {
   if (request.method !== "GET" && request.method !== "HEAD") return json(405, { error: "Use GET." }, "no-store");

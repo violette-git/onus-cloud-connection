@@ -111,7 +111,7 @@ export function SongLyrics({ song, isOwner }: { song: Song; isOwner: boolean }) 
             Lyrics
           </h2>
           <p className="mt-2 text-sm text-fg-muted">
-            {hasRow ? "Saved as an instrumental, no lyrics." : isOwner ? "No lyrics on this song yet. Paste them in from Suno yourself or type them." : "No lyrics on this song yet."}
+            {hasRow ? "Saved as an instrumental, no lyrics." : isOwner ? "No lyrics on this song yet. Paste or type them here." : "No lyrics on this song yet."}
           </p>
         </>
       )}
