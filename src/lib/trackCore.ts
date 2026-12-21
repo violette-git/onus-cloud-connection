@@ -140,7 +140,10 @@ export interface QueueDeps {
 export class TrackQueue {
   private items: TrackEvent[] = [];
   private timer: unknown = null;
-  constructor(private deps: QueueDeps) {}
+  private deps: QueueDeps;
+  constructor(deps: QueueDeps) {
+    this.deps = deps;
+  }
 
   get size(): number {
     return this.items.length;

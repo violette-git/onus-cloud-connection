@@ -10,6 +10,7 @@ import { mock_convo } from "./mock-convo.mjs";
 import { mock_trending } from "./mock-trending.mjs";
 import { mock_collab } from "./mock-collab.mjs";
 import { mock_growth } from "./mock-growth.mjs";
+import { mock_track } from "./mock-track.mjs";
 
 export const SUPABASE = "https://lskrhgtxospgnjucjtdp.supabase.co";
 export const STORAGE_KEY = "sb-lskrhgtxospgnjucjtdp-auth-token";
@@ -210,6 +211,8 @@ const TREND = mock_trending({ uuid, iso, mini, byId, songs, ME, P2, P3 });
 const COLLAB = mock_collab({ uuid, iso, mini, byId, songs, profiles, collabs, ME, P2, P3 });
 // Getting heard fixtures: challenges, curators, badges, TikTok and Vimeo videos (scripts/mock-growth.mjs).
 const GROWTH = mock_growth({ uuid, iso, mini, byId, songs, videos, ME, P2, P3, P4 });
+// Usage counts, site errors and feature flags (scripts/mock-track.mjs).
+const TRACK = mock_track();
 /* ---------------- ideas-c: Take Lineup, Happy Accident Vault, Prompt Detective ---------------- */
 const songUrl = (n) => `https://suno.com/song/${uuid(n)}`;
 const lineupRows = [
@@ -475,6 +478,7 @@ export const tables = {
   ...TREND.tables,
   ...COLLAB.tables,
   ...GROWTH.tables,
+  ...TRACK.tables,
   chat_rooms: chatRooms,
   chat_messages: chatMessages,
 };
@@ -490,6 +494,7 @@ const rpcs = {
   ...TREND.rpcs,
   ...COLLAB.rpcs,
   ...GROWTH.rpcs,
+  ...TRACK.rpcs,
   radio_now: () => radioNow(),
   // streaming permission (stream license migration): saved on the demo rows so the page shows the saved state
   song_file_license: (args) => {
@@ -726,6 +731,7 @@ export const MOCK_ROUTES = [
   ...TREND.mockRoutes,
   ...COLLAB.mockRoutes,
   ...GROWTH.mockRoutes,
+  ...TRACK.mockRoutes,
   /* chat (Discord bridge) */
   ["chat", "/chat", "Feedback on songs"],
   ["chat-last", "/chat", "Demo You: Demo reply: me, a slow one."],
