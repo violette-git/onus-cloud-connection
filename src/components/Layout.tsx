@@ -12,6 +12,15 @@ import { ButtonLink, cx } from "./ui";
 import { PageLoading } from "./States";
 import { RadioPlayerProvider } from "./radio-player/RadioPlayerProvider";
 import { MiniPlayer } from "./radio-player/MiniPlayer";
+import { touchLastActive } from "../lib/features/collabFinding";
+
+/** Finding collaborators: stamp "last active" while signed in (at most once an hour; it limits itself). */
+function useTouchLastActive(pathname: string) {
+  const { user } = useAuth();
+  useEffect(() => {
+    if (user) void touchLastActive();
+  }, [user, pathname]);
+}
 
 interface NavItem {
   to: string;
@@ -24,6 +33,8 @@ const NAV_SIGNED_OUT: NavItem[] = [
   { to: "/explore", label: "Explore" },
   { to: "/requests", label: "Requests" },
   { to: "/collabs", label: "Collabs" },
+  /* Finding collaborators: the artist search, in the Menu drawer (the wide row is full); linked from Collabs and Explore. */
+  { to: "/find", label: "Find people", drawerOnly: true },
   { to: "/make", label: "Make" },
   { to: "/forum", label: "Forum" },
   /* ideas-c nav: one entry for Take Lineups, Prompt Detective and the Happy Accident Vault */
@@ -456,6 +467,7 @@ function useDismissableTips() {
 export function Layout() {
   const location = useLocation();
   useDismissableTips();
+  useTouchLastActive(location.pathname);
   useEffect(() => {
     if (!location.hash) {
       window.scrollTo(0, 0);

@@ -34,8 +34,10 @@ import { ProfileSealReactions } from "../components/Seals";
 import { FeaturedPrompt, FeaturedSection, useFeatured } from "../components/Featured";
 import { ProfileCollaborators } from "../components/Collaborators";
 import { ProfilePointsLine } from "../components/ChipIn";
+import { BlockButton, CollabStrip, ProfileCredits } from "../components/CollabFinding";
+import type { ProfileCollabExtras } from "../lib/types";
 
-type TabKey = "songs" | "posts" | "playlists" | "videos" | "delivered" | "requests" | "collabs" | "collaborators";
+type TabKey = "songs" | "posts" | "playlists" | "videos" | "delivered" | "requests" | "collabs" | "collaborators" | "credits";
 const TAB_LIST: Array<{ key: TabKey; label: string }> = [
   { key: "songs", label: "Songs" },
   { key: "posts", label: "Posts" },
@@ -45,6 +47,7 @@ const TAB_LIST: Array<{ key: TabKey; label: string }> = [
   { key: "requests", label: "Requests" },
   { key: "collabs", label: "Collabs" },
   { key: "collaborators", label: "Collaborators" },
+  { key: "credits", label: "Credits" },
 ];
 
 /** Badge tinted with the profile's accent (reads the --acc variables set on the page). */
@@ -597,6 +600,8 @@ export default function ProfilePage() {
             )
           )}
 
+          <CollabStrip profile={profile as Profile & ProfileCollabExtras} />
+
           {links.length > 0 && (
             <ul className="mt-4 flex flex-wrap gap-2">
               {links.map((l) => (
@@ -640,7 +645,12 @@ export default function ProfilePage() {
           )}
           <div className="mt-5 flex items-center justify-between gap-3 text-xs text-fg-subtle">
             <span>Joined {formatDate(profile.created_at)}</span>
-            {!isMe && <ReportButton targetType="profile" targetId={profile.id} />}
+            {!isMe && (
+              <span className="flex items-center gap-3">
+                {user && <BlockButton userId={user.id} otherId={profile.id} name={displayName(profile)} />}
+                <ReportButton targetType="profile" targetId={profile.id} />
+              </span>
+            )}
           </div>
         </div>
       </section>
@@ -660,6 +670,7 @@ export default function ProfilePage() {
           {tab === "requests" && <PostedRequests profileId={profile.id} isMe={isMe} />}
           {tab === "collabs" && <PostedCollabs profileId={profile.id} isMe={isMe} />}
           {tab === "collaborators" && <ProfileCollaborators profileId={profile.id} handle={profile.handle} isMe={isMe} />}
+          {tab === "credits" && <ProfileCredits personId={profile.id} isMe={isMe} />}
         </div>
       </div>
     </div>
