@@ -1,10 +1,10 @@
 # ONUS Tape Deck for Windows, test build 0.1.13
 
-This branch holds only the Windows build. GitHub does not take files over 100 MB, so the zip is split into 4 parts.
+This branch holds only the Windows build. GitHub does not take files over 100 MB, so the zip is split into 3 parts.
 
 Put them back together on Windows (PowerShell, in the folder with the parts):
 
-    cmd /c copy /b ONUS-Tape-Deck-0.1.13-win-x64.zip.part00+ONUS-Tape-Deck-0.1.13-win-x64.zip.part01+ONUS-Tape-Deck-0.1.13-win-x64.zip.part02+ONUS-Tape-Deck-0.1.13-win-x64.zip.part03 ONUS-Tape-Deck-0.1.13-win-x64.zip
+    cmd /c copy /b ONUS-Tape-Deck-0.1.13-win-x64.zip.part00+ONUS-Tape-Deck-0.1.13-win-x64.zip.part01+ONUS-Tape-Deck-0.1.13-win-x64.zip.part02 ONUS-Tape-Deck-0.1.13-win-x64.zip
     Get-FileHash ONUS-Tape-Deck-0.1.13-win-x64.zip   # should match SHA256.txt
 
 Then unzip and run "ONUS Tape Deck.exe". It is unsigned, so Windows SmartScreen may warn: More info, then Run anyway.
