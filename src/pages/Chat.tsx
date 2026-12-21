@@ -83,6 +83,12 @@ export default function ChatPage() {
           )}
           {!user && rooms.length > 0 && <p className="mt-4 text-sm text-fg-muted">Anyone can read. Sign in to write.</p>}
         </div>
+        <p className="mt-6 text-sm text-fg-muted">
+          General, Collabs and Feedback on songs are linked with the ONUS Discord, so you can talk from either side.{" "}
+          <a href="https://discord.gg/CVFN7fKTy3" target="_blank" rel="noopener noreferrer" className="font-semibold text-fg underline underline-offset-4 hover:text-accent-text">
+            Join the ONUS Discord
+          </a>
+        </p>
         {adminQ.data === true && roomsQ.data && <DiscordLinks rooms={roomsQ.data} />}
       </div>
     </div>
