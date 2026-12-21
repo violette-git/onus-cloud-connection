@@ -21,6 +21,7 @@ import {
 } from "../lib/features/chat";
 import { CHAT_MAX, CHAT_SYNC_MS, composerError, enterSends, messageAuthor, snippet, visibleMessages } from "../lib/features/chatLogic";
 import { fetchIsRadioAdmin } from "../lib/features/radioStream";
+import { useFlag } from "../lib/flags";
 import { listBlocks } from "../lib/features/collabFinding";
 import { Avatar } from "../components/Avatar";
 import { Breadcrumbs } from "../components/Breadcrumbs";
@@ -74,6 +75,8 @@ function useRoomLive(roomId: string | undefined, slug: string, onChange: () => v
 export default function ChatRoomPage() {
   const { slug = "" } = useParams();
   const { user } = useAuth();
+  // The owner's "Discord link" switch (feature_flags.discord_link): off hides the Discord bridge mentions here.
+  const discordOn = useFlag("discord_link");
   const location = useLocation();
   const qc = useQueryClient();
   const validSlug = /^[a-z0-9][a-z0-9-]{1,39}$/.test(slug);
@@ -202,7 +205,7 @@ export default function ChatRoomPage() {
               <Hash className="h-5 w-5 text-fg-subtle" aria-hidden /> {room.name}
             </h1>
             {room.about && <p className="mt-0.5 text-sm text-fg-muted">{room.about}</p>}
-            {room.discord_channel_id && (
+            {discordOn && room.discord_channel_id && (
               <p className="mt-1 text-xs text-fg-subtle">This room is linked to the ONUS Discord server. Messages here also show on Discord.</p>
             )}
           </header>
@@ -261,7 +264,7 @@ export default function ChatRoomPage() {
                             ) : (
                               <span className="font-semibold text-fg">{who.name}</span>
                             )}
-                            {who.fromDiscord && <Badge className="text-[10px]">Discord</Badge>}
+                            {discordOn && who.fromDiscord && <Badge className="text-[10px]">Discord</Badge>}
                             <time dateTime={m.created_at} title={formatDateTime(m.created_at)} className="text-xs text-fg-subtle">
                               {timeAgo(m.created_at)}
                             </time>
@@ -358,7 +361,7 @@ export default function ChatRoomPage() {
         }}
         onConfirm={() => void confirmRemove()}
         title="Delete this message?"
-        description={room.discord_channel_id ? "It goes away here and on Discord." : "It goes away for everyone."}
+        description={discordOn && room.discord_channel_id ? "It goes away here and on Discord." : "It goes away for everyone."}
         confirmLabel="Delete"
         danger
         loading={removeBusy}

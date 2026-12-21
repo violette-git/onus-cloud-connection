@@ -21,6 +21,7 @@ import { handleRadio, isRadioApi, type RadioEnv } from "../radio/routes";
 import { handleCollab, isCollabApi } from "../radio/collab";
 import { handleCover, isCoverApi } from "../cover/route";
 import { handleChat, isChatApi, type ChatEnv } from "../chat/routes";
+import { reportWorkerError } from "./reportError";
 
 declare const __SUPABASE_URL__: string;
 declare const __SUPABASE_KEY__: string;
@@ -165,13 +166,17 @@ async function image(request: Request, env: Env, ctx: ExecutionContext, t: Targe
   return request.method === "HEAD" ? new Response(null, { headers: res.headers }) : res;
 }
 
+/** Where caught worker errors are sent (log_client_error, shown in /admin/errors). */
+const SB = { supabaseUrl: __SUPABASE_URL__, supabaseKey: __SUPABASE_KEY__ };
+
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const { pathname } = new URL(request.url);
     if (isCoverApi(pathname)) {
       try {
         return await handleCover(request, env, ctx, { supabaseUrl: __SUPABASE_URL__, supabaseKey: __SUPABASE_KEY__ });
-      } catch {
+      } catch (err) {
+        reportWorkerError(ctx, SB, "cover", err, pathname);
         return new Response(JSON.stringify({ cover_url: null, checked: false }), {
           status: 200,
           headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
@@ -181,7 +186,8 @@ export default {
     if (isChatApi(pathname)) {
       try {
         return await handleChat(request, env, { supabaseUrl: __SUPABASE_URL__, supabaseKey: __SUPABASE_KEY__ });
-      } catch {
+      } catch (err) {
+        reportWorkerError(ctx, SB, "chat", err, pathname);
         return new Response(JSON.stringify({ relay: "on", error: "sync" }), {
           status: 200,
           headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
@@ -191,7 +197,8 @@ export default {
     if (isCollabApi(pathname)) {
       try {
         return await handleCollab(request, env, ctx, { supabaseUrl: __SUPABASE_URL__, supabaseKey: __SUPABASE_KEY__ });
-      } catch {
+      } catch (err) {
+        reportWorkerError(ctx, SB, "collab", err, pathname);
         return new Response(JSON.stringify({ error: "The collab room hit a snag. Try again in a minute." }), {
           status: 500,
           headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
@@ -201,7 +208,8 @@ export default {
     if (isRadioApi(pathname)) {
       try {
         return await handleRadio(request, env, ctx, { supabaseUrl: __SUPABASE_URL__, supabaseKey: __SUPABASE_KEY__ });
-      } catch {
+      } catch (err) {
+        reportWorkerError(ctx, SB, "radio", err, pathname);
         return new Response(JSON.stringify({ error: "The radio hit a snag. Try again in a minute." }), {
           status: 500,
           headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
@@ -214,7 +222,8 @@ export default {
       if (img) return await image(request, env, ctx, img);
       const pg = matchPage(pathname);
       if (pg) return await page(request, env, ctx, pg);
-    } catch {
+    } catch (err) {
+      reportWorkerError(ctx, SB, "preview", err, pathname);
       /* Fall through to the plain static site. */
     }
     const res = await env.ASSETS.fetch(request);

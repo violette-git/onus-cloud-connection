@@ -1,8 +1,10 @@
+import { useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ExternalLink, Music2 } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import { audioUrl } from "../lib/features/radio";
 import { toolInfo } from "../lib/tools";
+import { track } from "../lib/track";
 import type { Song } from "../lib/types";
 import type { OnAirSong } from "../lib/onAir";
 import { SunoMedia } from "./SunoEmbed";
@@ -52,7 +54,9 @@ export function SongMedia({ song, onAir, className }: { song: MediaSong; onAir?:
     enabled: !isSuno && !tool.linkOnly,
     staleTime: 60_000,
   });
-  if (isSuno) return <SunoMedia url={song.suno_url as string} songId={song.suno_song_id} title={song.title} onAir={onAir} />;
+  // One play counted per player on the page (the first time it starts), not every resume.
+  const counted = useRef(false);
+  if (isSuno) return <SunoMedia url={song.suno_url as string} songId={song.suno_song_id} title={song.title} onAir={onAir} playCountId={song.id} />;
 
   const f = file.data;
   const playable = f && fileCleared(f) ? audioUrl(f.content_type === "audio/wav" && f.car_r2_key ? f.car_r2_key : f.r2_key) : null;
@@ -60,7 +64,18 @@ export function SongMedia({ song, onAir, className }: { song: MediaSong; onAir?:
     <div className={cx("overflow-hidden rounded-card border border-ink-600 bg-ink-900", className)}>
       {playable ? (
         <div className="bg-ink-850 px-4 py-4">
-          <audio controls preload="none" src={playable} className="w-full" aria-label={`Play ${song.title}`} />
+          <audio
+            controls
+            preload="none"
+            src={playable}
+            className="w-full"
+            aria-label={`Play ${song.title}`}
+            onPlay={() => {
+              if (counted.current) return;
+              counted.current = true;
+              track("song_play", { song_id: song.id, props: { player: "file" } });
+            }}
+          />
         </div>
       ) : (
         <div className="flex items-center gap-3 bg-ink-850 px-4 py-4 text-sm text-fg-subtle">

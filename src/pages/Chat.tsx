@@ -8,6 +8,7 @@ import { friendlyError } from "../lib/errors";
 import { chatKeys, lastMessages, linkChatRoom, listChatRooms, type ChatRoom } from "../lib/features/chat";
 import { messageAuthor, parseChannelInput, snippet } from "../lib/features/chatLogic";
 import { fetchIsRadioAdmin } from "../lib/features/radioStream";
+import { useFlag } from "../lib/flags";
 import { PageHeader } from "../components/Cards";
 import { EmptyState, ErrorState } from "../components/States";
 import { Badge, Button } from "../components/ui";
@@ -15,6 +16,8 @@ import { Badge, Button } from "../components/ui";
 /** /chat: the chat rooms, each with its newest message. Admins also link rooms to Discord channels here. */
 export default function ChatPage() {
   const { user } = useAuth();
+  // The owner's "Discord link" switch (feature_flags.discord_link): off hides the "Also on Discord" marks.
+  const discordOn = useFlag("discord_link");
   const roomsQ = useQuery({ queryKey: chatKeys.rooms(), queryFn: listChatRooms });
   const rooms = (roomsQ.data ?? []).filter((r) => r.enabled);
   const lastQ = useQuery({
@@ -65,7 +68,7 @@ export default function ChatPage() {
                         <div className="flex items-baseline justify-between gap-3">
                           <p className="truncate font-semibold text-fg">
                             {r.name}
-                            {r.discord_channel_id && (
+                            {discordOn && r.discord_channel_id && (
                               <Badge className="ml-2 align-middle">Also on Discord</Badge>
                             )}
                           </p>

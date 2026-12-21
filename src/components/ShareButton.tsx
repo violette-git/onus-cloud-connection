@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Check, ImageDown, Link2 } from "lucide-react";
 import type { FlyerInput } from "../lib/flyer";
 import { useDisplayPrefs } from "../lib/displayPrefs";
+import { track } from "../lib/track";
 import { useToast } from "./Toast";
 import { Button } from "./ui";
 
@@ -16,6 +17,7 @@ export function ShareButton({ path, label = "Copy link", flyer }: { path: string
     const url = `${window.location.origin}${path}`;
     try {
       await navigator.clipboard.writeText(url);
+      track("share", { props: { via: "link" } });
       setCopied(true);
       toast.success("Link copied.");
       window.setTimeout(() => setCopied(false), 2500);
@@ -52,6 +54,7 @@ export function FlyerButton({ flyer, path }: { flyer: FlyerContent; path: string
       const url = `${window.location.origin}${path}`;
       const blob = await renderFlyer({ ...flyer, url, simple: prefs.simple });
       const result = await shareOrDownload(blob, flyerFilename(flyer.title), flyer.title, url);
+      if (result !== "cancelled") track("share", { props: { via: "flyer" } });
       if (result === "downloaded") toast.success("Flyer saved. Look in your downloads.");
     } catch {
       toast.error("The flyer could not be made in this browser. Copy link still works.");

@@ -23,6 +23,7 @@ import { fetchIsRadioAdmin, streamKeys } from "../lib/features/radioStream";
 import { SunoTermsCard } from "../components/SunoTerms";
 import { StandingRightsCard } from "../components/StandingRights";
 import { AiLabelPrompt } from "../components/AiLabelPrompt";
+import { setUsageCountsShared, usageCountsShared } from "../lib/track";
 import { CollabSettings } from "../components/CollabFinding";
 
 type Errors = Partial<Record<"handle" | "display_name" | "bio" | "avatar_url" | "suno_handle" | "banner_url" | "location" | "links" | "accent_custom", string>>;
@@ -608,6 +609,7 @@ export default function SettingsPage() {
           <p className="mb-6 mt-1 text-sm text-fg-muted">Make ONUS calmer or easier to read. Changes apply right away.</p>
           <DisplaySettings />
         </section>
+        <UsageCountsCard />
         <section className="card mt-8 flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
           <div>
             <h2 className="text-lg font-[750]">Sign out</h2>
@@ -644,6 +646,40 @@ function RadioAdminLink() {
       <ButtonLink to="/admin/radio" variant="secondary">
         Open the stream switch
       </ButtonLink>
+    </section>
+  );
+}
+
+/** Usage counts switch (src/lib/track.ts): kept on this device, on unless switched off. */
+function UsageCountsCard() {
+  const [on, setOn] = useState(true);
+  const [dnt, setDnt] = useState(false);
+  useEffect(() => {
+    setOn(usageCountsShared());
+    const nav = navigator as Navigator & { doNotTrack?: string | null };
+    setDnt(nav.doNotTrack === "1");
+  }, []);
+  return (
+    <section className="card mt-8 p-6 sm:p-8" aria-labelledby="usage-counts-h">
+      <h2 id="usage-counts-h" className="text-lg font-[750]">
+        Usage counts
+      </h2>
+      <p className="mb-6 mt-1 text-sm text-fg-muted">
+        ONUS counts page views, plays and radio minutes with a random browser id, never with your name.{" "}
+        <Link to="/privacy" className="link">
+          What ONUS counts
+        </Link>
+      </p>
+      <Toggle
+        checked={on && !dnt}
+        disabled={dnt}
+        onChange={(next) => {
+          setOn(next);
+          setUsageCountsShared(next);
+        }}
+        label="Share anonymous usage counts"
+        description={dnt ? "Your browser asks sites not to track you (Do Not Track), so this browser sends nothing." : "Saved on this device. Off means this browser sends nothing."}
+      />
     </section>
   );
 }

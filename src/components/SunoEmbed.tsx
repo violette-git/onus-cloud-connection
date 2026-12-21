@@ -3,6 +3,7 @@ import { ExternalLink, Music2 } from "lucide-react";
 import { parseSunoUrl, sunoEmbedUrl } from "../lib/suno";
 import { clearOnAirIf, setOnAir, type OnAirSong } from "../lib/onAir";
 import { useClickToLoad } from "../lib/usePlayLock";
+import { track } from "../lib/track";
 import { PlayCard } from "./PlayCard";
 import { cx } from "./ui";
 
@@ -40,7 +41,22 @@ function useMarkOnAir(ref: RefObject<HTMLIFrameElement | null>, song: OnAirSong 
  * the page, so it loads only when the listener presses Play (one sound at a time on ONUS), and goes
  * back to the Play card when another player starts.
  */
-export function SunoEmbed({ id, url, title, className, onAir }: { id: string; url?: string; title?: string; className?: string; onAir?: OnAirSong }) {
+export function SunoEmbed({
+  id,
+  url,
+  title,
+  className,
+  onAir,
+  playCountId,
+}: {
+  id: string;
+  url?: string;
+  title?: string;
+  className?: string;
+  onAir?: OnAirSong;
+  /** The ONUS song id to count a play for (defaults to onAir's). Pressing Play here is the play we can see. */
+  playCountId?: string;
+}) {
   const href = url ?? `https://suno.com/song/${id}`;
   const frame = useRef<HTMLIFrameElement>(null);
   const onAirId = onAir?.id;
@@ -55,6 +71,8 @@ export function SunoEmbed({ id, url, title, className, onAir }: { id: string; ur
   const play = () => {
     load();
     if (onAir) setOnAir(onAir);
+    const countId = playCountId ?? onAir?.id;
+    if (countId) track("song_play", { song_id: countId, props: { player: "suno" } });
   };
   return (
     <div className={cx("overflow-hidden rounded-card border border-ink-600 bg-ink-900", className)}>
@@ -111,9 +129,23 @@ export function SunoLinkCard({ url, label, className }: { url: string; label?: s
 }
 
 /** Picks the embed when the song id is known, otherwise a link card. */
-export function SunoMedia({ url, songId, title, label, onAir }: { url: string; songId?: string | null; title?: string; label?: string; onAir?: OnAirSong }) {
+export function SunoMedia({
+  url,
+  songId,
+  title,
+  label,
+  onAir,
+  playCountId,
+}: {
+  url: string;
+  songId?: string | null;
+  title?: string;
+  label?: string;
+  onAir?: OnAirSong;
+  playCountId?: string;
+}) {
   const parsed = parseSunoUrl(url);
   const id = songId ?? (parsed?.kind === "song" ? parsed.id : null);
-  if (id) return <SunoEmbed id={id} url={url} title={title} onAir={onAir} />;
+  if (id) return <SunoEmbed id={id} url={url} title={title} onAir={onAir} playCountId={playCountId} />;
   return <SunoLinkCard url={url} label={label} />;
 }

@@ -5,6 +5,7 @@ import { Flame, Heart, ThumbsDown } from "lucide-react";
 import { useAuth } from "../../auth/AuthProvider";
 import { supabase } from "../../lib/supabase";
 import { friendlyError } from "../../lib/errors";
+import { track } from "../../lib/track";
 import {
   REACTION_EMOJIS,
   applyReactionOverride,
@@ -87,6 +88,7 @@ export function SongVoteBar({ songId, ownerId, compact = false, className }: { s
       error = old.error && old.error.code !== "23505" ? old.error : null;
     }
     if (error) toast.error(`Could not save that. ${friendlyError(error)}`);
+    else if (next === 1) track("like", { song_id: songId });
     await refresh();
     setPendingVote(undefined);
   };

@@ -70,6 +70,23 @@ export default function PrivacyPage() {
         </p>
       </section>
       <section>
+        <h2>What ONUS counts</h2>
+        <p>To see what people use and fix what breaks, ONUS counts a few things:</p>
+        <ul>
+          <li>Pages opened (the kind of page, like a song page, not which one), plays of each song, and how many minutes each radio channel is listened to.</li>
+          <li>Sign-ups, songs added, song files added, likes, shares and that a search happened (never what you searched for).</li>
+          <li>Errors the site runs into, with the kind of page they happened on.</li>
+          <li>The site that sent you here (only its name, like google.com), on your first page of a visit.</li>
+        </ul>
+        <p>
+          These counts use a random id kept in your browser. In the ONUS team's views it is never shown next to your name, and they only show totals, never one
+          person's listening. Counts and error notes are deleted after 90 days.
+        </p>
+        <p>
+          To switch it off, turn off Share anonymous usage counts in Settings, or turn on Do Not Track in your browser. Then this browser sends nothing.
+        </p>
+      </section>
+      <section>
         <h2>Your choices</h2>
         <p>You can edit your profile at any time in Settings. To delete your account and its data, message the ONUS team from your account.</p>
       </section>

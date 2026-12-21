@@ -41,12 +41,14 @@ import { TITLE_MAX, matchFiles, newSongTitle, sunoIdInName, type MatchResult } f
 import { SongToolError, canonicalSunoUrl, insertSongForTool } from "../lib/features/songTools";
 import { formatDate } from "../lib/format";
 import { friendlyError } from "../lib/errors";
+import { useFlag } from "../lib/flags";
+import { fetchIsRadioAdmin } from "../lib/features/radioStream";
 import { Breadcrumbs } from "../components/Breadcrumbs";
 import { PageHeader } from "../components/Cards";
 import { SongCoverPlate } from "../components/CoverPlate";
 import { Toggle } from "../components/Field";
 import { STANDING_RIGHTS_ANCHOR, useStandingRights } from "../components/StandingRights";
-import { ErrorState, SkeletonCards } from "../components/States";
+import { ErrorState, PageLoading, SkeletonCards } from "../components/States";
 import { PRO_MISSING, PlanPicker, RightsCheck, StreamPermission, sendSongFileNow, type SendPhase } from "../components/SongFile";
 import type { ProGroup, SunoPlan } from "../lib/features/songFile";
 import { useToast } from "../components/Toast";
@@ -183,7 +185,27 @@ function StateBadge({ item }: { item: Item | undefined }) {
 
 /* ------------------------------------------------------------------ the page */
 
+/**
+ * The owner's "Song file uploads" switch (feature_flags.song_files, /admin/flags): off pauses this page
+ * for everyone except owners (radio_is_admin).
+ */
 export default function SongFilesPage() {
+  const { user, profile } = useAuth();
+  const filesOn = useFlag("song_files");
+  const ownerQ = useQuery({ queryKey: ["radio-admin", user?.id], enabled: Boolean(user) && !filesOn, queryFn: fetchIsRadioAdmin });
+  if (filesOn || ownerQ.data === true) return <SongFilesBody />;
+  if (ownerQ.isLoading) return <PageLoading />;
+  const trail = profile?.handle ? [{ to: `/u/${profile.handle}?tab=songs`, label: "Your songs" }] : [];
+  return (
+    <div className="flex flex-col gap-8">
+      <Breadcrumbs trail={trail} current="Add song files" />
+      <PageHeader eyebrow="ONUS app" title="Add song files" description="Adding song files is paused for now." />
+      <p className="text-sm text-fg-muted">Your songs and the files you already added are fine. Check back soon.</p>
+    </div>
+  );
+}
+
+function SongFilesBody() {
   const { user, profile } = useAuth();
   const uid = user?.id ?? "";
   const qc = useQueryClient();
