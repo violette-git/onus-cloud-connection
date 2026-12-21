@@ -172,6 +172,30 @@ export interface PendingMessage {
   display_name: string | null;
   handle: string | null;
   avatar_url: string | null;
+  /** The message this one answers, if any (its Discord id is null when it never reached Discord). */
+  reply?: { discord_message_id: string | null; author_name: string | null; body: string | null } | null;
+}
+
+/** Text safe to show inside Discord markdown on one line: no formatting, mentions or line breaks. */
+export function discordPlain(text: string, max: number): string {
+  let t = text.replace(/\s+/g, " ").trim();
+  if (t.length > max) t = `${t.slice(0, max - 1).trimEnd()}…`;
+  return t.replace(/([\\*_`~|>\[\]()#<@])/g, "\\$1");
+}
+
+/**
+ * The small "Replying to" line shown above an ONUS reply on Discord (webhooks cannot make real Discord
+ * replies). Links to the answered message when its Discord id and the server id are known.
+ */
+export function replyLine(reply: PendingMessage["reply"], guildId: string | null, channelId: string): string {
+  if (!reply) return "";
+  const name = discordPlain(reply.author_name || "someone", 40);
+  const snip = reply.body ? `: ${discordPlain(reply.body, 80)}` : "";
+  const id = reply.discord_message_id;
+  if (id && SNOWFLAKE.test(id) && guildId && SNOWFLAKE.test(guildId) && SNOWFLAKE.test(channelId)) {
+    return `-# ↪ [Replying to ${name}](<https://discord.com/channels/${guildId}/${channelId}/${id}>)${snip}\n`;
+  }
+  return `-# ↪ Replying to ${name}${snip}\n`;
 }
 
 /**
@@ -191,9 +215,13 @@ export function webhookUsername(displayName: string | null | undefined, handle: 
 }
 
 /** The JSON body for one webhook post. Never pings anyone. */
-export function webhookPost(m: PendingMessage): { content: string; username: string; avatar_url?: string; allowed_mentions: { parse: never[] } } {
+export function webhookPost(
+  m: PendingMessage,
+  where: { guildId: string | null; channelId: string } | null = null,
+): { content: string; username: string; avatar_url?: string; allowed_mentions: { parse: never[] } } {
+  const line = where ? replyLine(m.reply ?? null, where.guildId, where.channelId) : "";
   const body: { content: string; username: string; avatar_url?: string; allowed_mentions: { parse: never[] } } = {
-    content: m.body.slice(0, CHAT_MAX),
+    content: (line + m.body).slice(0, CHAT_MAX),
     username: webhookUsername(m.display_name, m.handle),
     allowed_mentions: { parse: [] },
   };
