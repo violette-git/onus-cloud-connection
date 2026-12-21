@@ -8,15 +8,19 @@
  *   POST /radio/song-file       a creator adds the audio file to one of their ONUS songs, with an optional
  *                               smaller car copy, in one request (see songFile below)
  *   GET  /radio/lyrics?suno=id  the lyrics on a public Suno song page, to fill the lyrics box (see lyrics.ts)
+ *   GET  /radio/host-break      a two-host intro (ElevenLabs) for the current or next clock song; 204 while
+ *                               hosts are off (see hosts.ts)
  *
  * Storage is the R2 binding RADIO (bucket onus-radio). Without it every route answers 503 with a
  * plain message and the page shows the station as off the air; the rest of the site is untouched.
  * RADIO_UPLOAD_SECRET (a Pages secret, the same value as radio_private.settings.upload_secret in the
  * database) signs each stored file, so only files checked here can become radio tracks.
  *
- * No paid API is called here. The host's lines are picked by the database (radio_extend).
+ * The only paid API is ElevenLabs, in hosts.ts, and only when the owner sets ELEVENLABS_API_KEY,
+ * HOST_VOICE_A, HOST_VOICE_B and HOSTS_ENABLED=1 (capped by HOSTS_MAX_CHARS_PER_DAY).
  */
 import { handleLyrics } from "./lyrics";
+import { handleHostBreak, hostsStatus, type HostsEnv } from "./hosts";
 import { RADIO_MAX_BYTES, RADIO_MAX_MS, RADIO_MIN_BYTES, RADIO_MIN_MS, settleDuration, sniffAudio } from "./audio";
 
 export interface R2ObjectLike {
@@ -39,7 +43,7 @@ export interface R2BucketLike {
   ): Promise<unknown>;
   delete(key: string): Promise<void>;
 }
-export interface RadioEnv {
+export interface RadioEnv extends HostsEnv {
   RADIO?: R2BucketLike;
   RADIO_UPLOAD_SECRET?: string;
 }
@@ -88,6 +92,7 @@ export function isRadioApi(pathname: string): boolean {
     pathname === "/radio/song-file" ||
     pathname === "/radio/remove" ||
     pathname === "/radio/lyrics" ||
+    pathname === "/radio/host-break" ||
     pathname.startsWith("/radio/audio/")
   );
 }
@@ -98,10 +103,12 @@ export async function handleRadio(request: Request, env: RadioEnv, ctx: Ctx, cfg
   const method = request.method;
   // Lyrics need no storage, so they work while the station is off the air.
   if (path === "/radio/lyrics") return handleLyrics(request, ctx);
+  if (path === "/radio/host-break") return handleHostBreak(request, env, ctx, cfg);
   if (path === "/radio/status") {
     if (method !== "GET" && method !== "HEAD") return fail(405, "Use GET.");
-    if (!env.RADIO) return json(503, { on: false, uploads: false, error: OFF_AIR });
-    return json(200, { on: true, uploads: Boolean(env.RADIO_UPLOAD_SECRET && env.RADIO_UPLOAD_SECRET.length >= 32) });
+    const hosts = await hostsStatus(env);
+    if (!env.RADIO) return json(503, { on: false, uploads: false, hosts, error: OFF_AIR });
+    return json(200, { on: true, uploads: Boolean(env.RADIO_UPLOAD_SECRET && env.RADIO_UPLOAD_SECRET.length >= 32), hosts });
   }
   if (path.startsWith("/radio/audio/")) {
     if (method !== "GET" && method !== "HEAD") return fail(405, "Use GET.");
