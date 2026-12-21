@@ -165,7 +165,7 @@ function ConfirmAllFiles({
         plural={count !== 1}
         value={plan}
         onChange={(v) => {
-          setPlan(v);
+          setPlan(v as SunoPlan);
           setPlanError(undefined);
         }}
         error={planError}

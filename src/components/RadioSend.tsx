@@ -9,7 +9,9 @@ import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { RadioTower, Upload } from "lucide-react";
 import { RADIO_DAILY_UPLOADS, checkRadioFile, clockText, listMyRadioTracks, radioKeys, trackSong, type MyRadioTrack } from "../lib/features/radio";
-import { songFileKeys, updateSongFile, type ProGroup, type SunoPlan } from "../lib/features/songFile";
+import { songFileKeys, updateSongFile, type ProGroup } from "../lib/features/songFile";
+import { filePlanMissing } from "../lib/features/songToolRules";
+import { toolInfo } from "../lib/tools";
 import { friendlyError } from "../lib/errors";
 import { ConfirmDialog } from "./Dialog";
 import { FormError, focusFirstInvalid } from "./Field";
@@ -19,6 +21,7 @@ import {
   PLAN_MISSING,
   PRO_MISSING,
   PlanPicker,
+  needsFilePlan,
   RIGHTS_MISSING,
   RightsCheck,
   SendProgress,
@@ -45,7 +48,7 @@ export function RadioSendForm({ uid }: { uid: string }) {
   const sender = useSongFileSender();
   const [songId, setSongId] = useState("");
   const [rights, setRights] = useState(false);
-  const [plan, setPlan] = useState<SunoPlan | null>(null);
+  const [plan, setPlan] = useState<string | null>(null);
   const [license, setLicense] = useState(false);
   const [pro, setPro] = useState<ProGroup | null>(null);
   const [explicit, setExplicit] = useState(false);
@@ -58,10 +61,15 @@ export function RadioSendForm({ uid }: { uid: string }) {
   const picked = (mySongs.data ?? []).find((s) => s.id === songId) ?? null;
   // A song with no style yet can get one here (typed or pasted), saved with the song when it is sent.
   const needsStyle = Boolean(picked && !picked.style?.trim());
+  // The song's tool decides the rights words, the plans and whether it may play on the radio at all.
+  const tool = picked?.made_with ?? "suno";
+  const askPlan = needsFilePlan(tool);
+  const offRadio = picked && (toolInfo(tool).linkOnly || picked.radio_ok === false) ? toolInfo(tool).rightsNote : null;
 
   // When a song is picked, start from the lyrics and host choice already saved on ONUS.
   const pickSong = async (id: string) => {
     setSongId(id);
+    setPlan(null);
     setLyrics("");
     setStyle("");
     const song = (mySongs.data ?? []).find((s) => s.id === id);
@@ -80,8 +88,9 @@ export function RadioSendForm({ uid }: { uid: string }) {
     const next: typeof errors = {};
     let bad = false;
     if (!songId) next.song = "Pick the ONUS song this file is.";
+    else if (offRadio) next.song = `This song can't play on ONUS Radio. ${offRadio}`;
     if (!sender.file) {
-      sender.setFileError("Choose the audio file you downloaded from Suno.");
+      sender.setFileError(tool === "suno" ? "Choose the audio file you downloaded from Suno." : "Choose the song's audio file.");
       bad = true;
     } else {
       const problem = checkRadioFile(sender.file, sender.seconds);
@@ -91,12 +100,12 @@ export function RadioSendForm({ uid }: { uid: string }) {
       }
     }
     if (!rights) next.rights = RIGHTS_MISSING;
-    if (!plan) next.plan = PLAN_MISSING;
+    if (askPlan && !plan) next.plan = tool === "suno" ? PLAN_MISSING : filePlanMissing(tool);
     if (!license) next.license = LICENSE_MISSING;
     if (!pro) next.pro = PRO_MISSING;
     setErrors(next);
     setServerError(null);
-    if (bad || Object.keys(next).length || !plan || !pro) {
+    if (bad || Object.keys(next).length || (askPlan && !plan) || !pro) {
       requestAnimationFrame(() => focusFirstInvalid(formRef.current));
       return;
     }
@@ -115,7 +124,7 @@ export function RadioSendForm({ uid }: { uid: string }) {
           () => undefined,
         );
       }
-      const { note } = await sender.send(songId, explicit, true, plan, pro);
+      const { note } = await sender.send(songId, explicit, true, askPlan ? plan : null, pro);
       toast.success("Sent. Your song is on the station now, and it will come round in the shuffle.");
       if (note) toast.show(note, "info");
       const sent = songId;
@@ -160,8 +169,9 @@ export function RadioSendForm({ uid }: { uid: string }) {
           ) : null}
         </div>
       ) : null}
-      <FileField sender={sender} />
+      <FileField sender={sender} tool={tool} />
       <RightsCheck
+        tool={tool}
         checked={rights}
         onChange={(v) => {
           setRights(v);
@@ -170,6 +180,7 @@ export function RadioSendForm({ uid }: { uid: string }) {
         error={errors.rights}
       />
       <PlanPicker
+        tool={tool}
         value={plan}
         onChange={(v) => {
           setPlan(v);

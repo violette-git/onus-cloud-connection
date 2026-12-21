@@ -9,12 +9,11 @@
 import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import { AlertCircle, AudioLines, Smartphone, Trash2, Upload } from "lucide-react";
+import { AlertCircle, AudioLines, ExternalLink, Smartphone, Trash2, Upload } from "lucide-react";
 import { checkRadioFile, clockText, fetchRadioStatus, isWavFile, measureDuration, radioKeys, removeRadioTrack } from "../lib/features/radio";
 import {
   PRO_GROUPS,
   SONG_FILE_DAILY,
-  SUNO_PLANS,
   confirmSongFile,
   fetchSongFile,
   licenseSongFile,
@@ -23,8 +22,9 @@ import {
   uploadSongFile,
   type ProGroup,
   type SongFile,
-  type SunoPlan,
 } from "../lib/features/songFile";
+import { fileDownloadHelp, filePlanLegend, filePlanMissing, filePlanOptions, fileRightsText } from "../lib/features/songToolRules";
+import { toolInfo } from "../lib/tools";
 import { formatDate } from "../lib/format";
 import { canReuse, makeCarCopy } from "../lib/carCopy";
 import { friendlyError } from "../lib/errors";
@@ -122,20 +122,10 @@ export function CheckRow({
   );
 }
 
-/** The rights box, worded the same everywhere a song file is added or confirmed. */
-export function RightsCheck({ plural, ...props }: { checked: boolean; onChange: (v: boolean) => void; error?: string; plural?: boolean }) {
-  return (
-    <CheckRow
-      {...props}
-      required
-      label={
-        plural
-          ? "I made these songs, and I downloaded these files from Suno with a paid plan download (Pro, Premier or Platinum). They aren't trial downloads, recordings, or remixes or extensions of someone else's songs."
-          : "I made this song, and I downloaded this file from Suno with a paid plan download (Pro, Premier or Platinum). It isn't a trial download, a recording, or a remix or extension of someone else's song."
-      }
-      hint="Songs made or downloaded on Suno's free plan are for personal use only, so they can't play on ONUS Radio."
-    />
-  );
+/** The rights box, worded the same everywhere a song file is added or confirmed, in the song's tool's words. */
+export function RightsCheck({ plural, tool = "suno", ...props }: { checked: boolean; onChange: (v: boolean) => void; error?: string; plural?: boolean; tool?: string | null }) {
+  const text = fileRightsText(tool, plural);
+  return <CheckRow {...props} required label={text.label} hint={text.hint} />;
 }
 
 /** A row of radio buttons with a legend, used for the Suno plan and the rights group. */
@@ -197,15 +187,26 @@ function ChoicePicker<T extends string>({
   );
 }
 
-/** The paid Suno plan the file was downloaded on. Required wherever RightsCheck is. */
-export function PlanPicker({ plural, ...props }: { value: SunoPlan | null; onChange: (v: SunoPlan) => void; error?: string; plural?: boolean }) {
-  return (
-    <ChoicePicker
-      {...props}
-      options={SUNO_PLANS}
-      legend={plural ? "Which paid Suno plan did you download them on?" : "Which paid Suno plan did you download it on?"}
-    />
-  );
+/** The plan the file was made or downloaded on, from the song's tool's plans. Renders nothing for a tool with no plans. */
+export function PlanPicker({
+  plural,
+  tool = "suno",
+  ...props
+}: {
+  value: string | null;
+  onChange: (v: string) => void;
+  error?: string;
+  plural?: boolean;
+  tool?: string | null;
+}) {
+  const options = filePlanOptions(tool);
+  if (!options.length) return null;
+  return <ChoicePicker {...props} options={options} legend={filePlanLegend(tool, plural)} />;
+}
+
+/** Does this tool ask for a plan when a file is confirmed? */
+export function needsFilePlan(tool: string | null | undefined): boolean {
+  return filePlanOptions(tool).length > 0;
 }
 
 /** The streaming permission box, worded the same everywhere a song file is added or given permission. */
@@ -266,7 +267,7 @@ export function StreamPermission({
   );
 }
 
-export const PLAN_MISSING = "Pick the paid Suno plan you downloaded this file on.";
+export const PLAN_MISSING = filePlanMissing("suno");
 export const RIGHTS_MISSING = "Tick the box to confirm this is your own song and a paid plan download.";
 export const LICENSE_MISSING = "Tick the box to give ONUS permission to stream this song.";
 export const LICENSE_MISSING_PLURAL = "Tick the box to give ONUS permission to stream these songs.";
@@ -291,11 +292,11 @@ export async function sendSongFileNow(args: {
   onRadio: boolean;
   onPhase: (p: Phase) => void;
   /** The paid Suno plan the owner confirmed for this file (recorded right after the upload). */
-  plan: SunoPlan;
+  plan: string | null;
   /** The songwriters' rights group the owner picked with the streaming permission. */
   pro: ProGroup;
   copyLock?: <T>(work: () => Promise<T>) => Promise<T>;
-}): Promise<{ note: string | null }> {
+}): Promise<{ note: string | null; rightsNote: string | null; checking: boolean }> {
   const { songId, file, seconds, explicit, onRadio, onPhase } = args;
   onPhase({ kind: "reading" });
   const copy = () => makeCarCopy(file, seconds, (stage, fraction) => onPhase(stage === "reading" ? { kind: "reading" } : { kind: "copying", fraction }));
@@ -305,7 +306,7 @@ export async function sendSongFileNow(args: {
     throw new Error("This device could not make the smaller copy that a wav file needs. Try another browser, or choose the mp3 download.");
   }
   onPhase({ kind: "sending", fraction: 0 });
-  await uploadSongFile({
+  const sent = await uploadSongFile({
     songId,
     file,
     car: car.kind === "copy" ? car.blob : null,
@@ -316,13 +317,13 @@ export async function sendSongFileNow(args: {
   });
   const notes: string[] = car.kind === "failed" ? ["This device could not make the smaller copy, so phones and cars will play the full file."] : [];
   try {
-    const trackId = (await fetchSongFile(songId))?.id ?? null;
+    const trackId = sent.trackId ?? (await fetchSongFile(songId))?.id ?? null;
     if (!trackId) throw new Error("no track");
     await confirmSongFile(trackId, args.plan, true, args.pro);
   } catch {
     notes.push("The file was added, but ONUS could not save your paid plan confirmation and streaming permission. Give them on the song's page so it can play on the radio.");
   }
-  return { note: notes.length ? notes.join(" ") : null };
+  return { note: notes.length ? notes.join(" ") : null, rightsNote: sent.rightsNote, checking: sent.checking };
 }
 
 /** Picks a file, measures it, makes the car copy and sends both. Shared by the song page and the Radio page. */
@@ -358,7 +359,13 @@ export function useSongFileSender() {
    * sent), or when the confirmation could not be saved (the file was still added, and can be confirmed
    * on its song page).
    */
-  const send = async (songId: string, explicit: boolean, onRadio: boolean, plan: SunoPlan, pro: ProGroup): Promise<{ note: string | null }> => {
+  const send = async (
+    songId: string,
+    explicit: boolean,
+    onRadio: boolean,
+    plan: string | null,
+    pro: ProGroup,
+  ): Promise<{ note: string | null; rightsNote: string | null; checking: boolean }> => {
     if (!file) throw new Error("Choose the audio file first.");
     try {
       return await sendSongFileNow({ songId, file, seconds, explicit, onRadio, plan, pro, onPhase: setPhase });
@@ -392,9 +399,13 @@ export function SendProgress({ phase, id }: { phase: Phase; id: string }) {
 export function FileField({
   sender,
   label = "The song's audio file",
+  tool = "suno",
+  optional,
 }: {
   sender: ReturnType<typeof useSongFileSender>;
   label?: string;
+  tool?: string | null;
+  optional?: boolean;
 }) {
   const id = useId();
   const { file, seconds, measuring, fileError } = sender;
@@ -403,6 +414,7 @@ export function FileField({
     <div>
       <label htmlFor={id} className="field-label">
         {label}
+        {optional ? <span className="ml-1.5 font-normal text-fg-subtle">(optional)</span> : null}
       </label>
       <input
         id={id}
@@ -411,12 +423,12 @@ export function FileField({
         onChange={(e) => void sender.pick(e.target.files?.[0] ?? null)}
         aria-describedby={`${id}-hint${fileError ? ` ${id}-error` : ""}`}
         aria-invalid={fileError ? true : undefined}
-        aria-required
+        aria-required={optional ? undefined : true}
         disabled={sender.busy}
         className="input h-auto py-2.5 file:mr-3 file:rounded-sm file:border-0 file:bg-paper file:px-3 file:py-1.5 file:font-mono file:text-xs file:font-semibold file:uppercase file:text-accent-fg"
       />
       <p id={`${id}-hint`} className="field-hint">
-        An mp3 or m4a up to 20 MB, or a wav up to 64 MB, 30 seconds to 10 minutes long. On Suno, open your song's menu, choose Download, then MP3 Audio or WAV Audio.
+        {fileDownloadHelp(tool)} A wav up to 64 MB works too.
         {measuring ? " Checking the length..." : file && seconds ? ` This file plays for ${clockText(seconds)}.` : ""}
         {file && seconds && !fileError ? (small ? " It is already small enough for phones and cars." : " ONUS will make a smaller copy for phones and cars on this device.") : ""}
       </p>
@@ -432,19 +444,58 @@ export function FileField({
 
 /* ------------------------------------------------------------------ the owner's panel */
 
-export function SongFilePanel({ songId, songTitle }: { songId: string; songTitle: string }) {
-  const q = useSongFile(songId);
+/** What a file box says when the song's tool can't have files (Udio: links only). */
+export function LinkOnlyNotice({ tool, sourceUrl }: { tool: string | null | undefined; sourceUrl?: string | null }) {
+  const info = toolInfo(tool);
+  return (
+    <div className="mt-3 text-sm text-fg-muted">
+      <p>{info.rightsNote} They don't play in the ONUS app either, so there is no audio file to add.</p>
+      {sourceUrl ? (
+        <a href={sourceUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1 font-medium text-accent-text hover:underline">
+          Open on {info.label} <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+        </a>
+      ) : null}
+    </div>
+  );
+}
+
+/** After an upload: the tool's rights note, and a line while the content credential check runs. */
+export function uploadNotes(r: { rightsNote: string | null; checking: boolean }): string | null {
+  const parts = [r.rightsNote, r.checking ? "Checking the file's content credential. The result shows on the song page in a minute." : null].filter(Boolean);
+  return parts.length ? parts.join(" ") : null;
+}
+
+export function SongFilePanel({
+  songId,
+  songTitle,
+  tool = "suno",
+  madePlan = null,
+  sourceUrl = null,
+  radioOk = true,
+}: {
+  songId: string;
+  songTitle: string;
+  tool?: string | null;
+  madePlan?: string | null;
+  sourceUrl?: string | null;
+  /** songs.radio_ok: may this song's file play on ONUS Radio at all (the tool's rules). */
+  radioOk?: boolean;
+}) {
+  const info = toolInfo(tool);
+  const q = useSongFile(info.linkOnly ? null : songId);
   const status = useQuery({ queryKey: radioKeys.status, queryFn: fetchRadioStatus, staleTime: 60_000 });
   const file = q.data;
   return (
-    <section aria-labelledby="song-file-h" className="card p-5 sm:p-6">
+    <section id="song-file" aria-labelledby="song-file-h" className="card scroll-mt-24 p-5 sm:p-6">
       <div className="flex items-center gap-2">
         <AudioLines className="h-5 w-5 text-accent-text" aria-hidden />
         <h2 id="song-file-h" className="label">
           Audio file
         </h2>
       </div>
-      {q.isLoading ? (
+      {info.linkOnly ? (
+        <LinkOnlyNotice tool={info.id} sourceUrl={sourceUrl} />
+      ) : q.isLoading ? (
         <div className="mt-4 space-y-2" aria-busy="true">
           <div className="skeleton h-5 w-2/3" />
           <div className="skeleton h-10 w-full" />
@@ -452,9 +503,9 @@ export function SongFilePanel({ songId, songTitle }: { songId: string; songTitle
       ) : q.isError ? (
         <p className="mt-3 text-sm text-fg-muted">ONUS could not check this song's file just now. Reload the page to try again.</p>
       ) : file ? (
-        <AttachedFile file={file} songTitle={songTitle} />
+        <AttachedFile file={file} songTitle={songTitle} tool={info.id} radioOk={radioOk} />
       ) : status.data?.uploads ? (
-        <AddFileForm songId={songId} />
+        <AddFileForm songId={songId} tool={info.id} madePlan={madePlan} radioOk={radioOk} />
       ) : (
         <p className="mt-3 text-sm text-fg-muted">
           {status.isLoading ? "Checking the file storage..." : "Adding audio files opens when ONUS file storage is switched on."}
@@ -464,18 +515,21 @@ export function SongFilePanel({ songId, songTitle }: { songId: string; songTitle
   );
 }
 
-function AddFileForm({ songId }: { songId: string }) {
+function AddFileForm({ songId, tool, madePlan, radioOk }: { songId: string; tool: string; madePlan: string | null; radioOk: boolean }) {
   const qc = useQueryClient();
   const toast = useToast();
   const sender = useSongFileSender();
   const formRef = useRef<HTMLFormElement>(null);
   const progressId = useId();
+  const startPlan = madePlan && filePlanOptions(tool).some((p) => p.value === madePlan) ? madePlan : null;
   const [rights, setRights] = useState(false);
-  const [plan, setPlan] = useState<SunoPlan | null>(null);
+  const [plan, setPlan] = useState<string | null>(startPlan);
   const [license, setLicense] = useState(false);
   const [pro, setPro] = useState<ProGroup | null>(null);
   const [explicit, setExplicit] = useState(false);
-  const [onRadio, setOnRadio] = useState(true);
+  const [onRadioPick, setOnRadio] = useState(true);
+  const onRadio = radioOk && onRadioPick;
+  const askPlan = needsFilePlan(tool);
   const [rightsError, setRightsError] = useState<string | undefined>();
   const [planError, setPlanError] = useState<string | undefined>();
   const [licenseError, setLicenseError] = useState<string | undefined>();
@@ -487,7 +541,7 @@ function AddFileForm({ songId }: { songId: string }) {
     setServerError(null);
     let bad = false;
     if (!sender.file) {
-      sender.setFileError("Choose the audio file you downloaded from Suno.");
+      sender.setFileError(tool === "suno" ? "Choose the audio file you downloaded from Suno." : "Choose the song's audio file.");
       bad = true;
     } else {
       const problem = checkRadioFile(sender.file, sender.seconds);
@@ -500,8 +554,8 @@ function AddFileForm({ songId }: { songId: string }) {
       setRightsError(RIGHTS_MISSING);
       bad = true;
     }
-    if (!plan) {
-      setPlanError(PLAN_MISSING);
+    if (askPlan && !plan) {
+      setPlanError(filePlanMissing(tool));
       bad = true;
     }
     if (!license) {
@@ -512,14 +566,16 @@ function AddFileForm({ songId }: { songId: string }) {
       setProError(PRO_MISSING);
       bad = true;
     }
-    if (bad || !plan || !pro) {
+    if (bad || (askPlan && !plan) || !pro) {
       requestAnimationFrame(() => focusFirstInvalid(formRef.current));
       return;
     }
     try {
-      const { note } = await sender.send(songId, explicit, onRadio, plan, pro);
+      const sent = await sender.send(songId, explicit, onRadio, askPlan ? plan : null, pro);
       toast.success(onRadio ? "Added. The song can play in the ONUS app and it joins ONUS Radio." : "Added. The song can play in the ONUS app.");
-      if (note) toast.show(note, "info");
+      if (sent.note) toast.show(sent.note, "info");
+      const notes = uploadNotes(sent);
+      if (notes) toast.show(notes, "info");
       sender.reset();
       setRights(false);
       setPlan(null);
@@ -539,8 +595,9 @@ function AddFileForm({ songId }: { songId: string }) {
   return (
     <form ref={formRef} onSubmit={submit} noValidate className="mt-3 flex flex-col gap-5">
       <p className="text-sm text-fg-soft">Add the song's audio file so it can play in the ONUS app on phones and in cars.</p>
-      <FileField sender={sender} />
+      <FileField sender={sender} tool={tool} />
       <RightsCheck
+        tool={tool}
         checked={rights}
         onChange={(v) => {
           setRights(v);
@@ -549,6 +606,7 @@ function AddFileForm({ songId }: { songId: string }) {
         error={rightsError}
       />
       <PlanPicker
+        tool={tool}
         value={plan}
         onChange={(v) => {
           setPlan(v);
@@ -571,7 +629,11 @@ function AddFileForm({ songId }: { songId: string }) {
         proError={proError}
       />
       <CheckRow checked={explicit} onChange={setExplicit} label="Explicit lyrics" hint="Shows an E next to the song, so listeners know before they press play." />
-      <CheckRow checked={onRadio} onChange={setOnRadio} label="Also play it on ONUS Radio" hint="The station plays it for everyone who tunes in. You can turn this off later." />
+      {radioOk ? (
+        <CheckRow checked={onRadio} onChange={setOnRadio} label="Also play it on ONUS Radio" hint="The station plays it for everyone who tunes in. You can turn this off later." />
+      ) : (
+        <p className="text-sm text-fg-muted">This song can't play on ONUS Radio. {toolInfo(tool).rightsNote}</p>
+      )}
       <FormError message={serverError} />
       <SendProgress phase={sender.phase} id={progressId} />
       <div className="flex flex-wrap items-center gap-3">
@@ -590,7 +652,7 @@ function AddFileForm({ songId }: { songId: string }) {
   );
 }
 
-function AttachedFile({ file, songTitle }: { file: SongFile; songTitle: string }) {
+function AttachedFile({ file, songTitle, tool, radioOk }: { file: SongFile; songTitle: string; tool: string; radioOk: boolean }) {
   const qc = useQueryClient();
   const toast = useToast();
   const [saving, setSaving] = useState<null | "explicit" | "radio">(null);
@@ -644,7 +706,7 @@ function AttachedFile({ file, songTitle }: { file: SongFile; songTitle: string }
           ? "Listeners reported this song, so its file does not play anywhere until someone reviews it."
           : `Plays for ${clockText(file.duration_ms / 1000)}. ${file.car_r2_key ? "A smaller copy for phones and cars is ready." : "Phones and cars play this file as it is."}`}
       </p>
-      {(!file.paid_download_confirmed_at || !file.stream_license_at) && file.status !== "removed" ? <ConfirmFileNotice file={file} /> : null}
+      {(!file.paid_download_confirmed_at || !file.stream_license_at) && file.status !== "removed" ? <ConfirmFileNotice file={file} tool={tool} /> : null}
       <div className="mt-5 flex max-w-md flex-col gap-4">
         <Toggle
           checked={file.explicit}
@@ -658,8 +720,9 @@ function AttachedFile({ file, songTitle }: { file: SongFile; songTitle: string }
           onChange={(v) => void change("radio", v)}
           label="Play it on ONUS Radio"
           description={file.on_radio ? "On the station for everyone who tunes in." : "Only in the ONUS app for now."}
-          disabled={saving !== null || hidden}
+          disabled={saving !== null || hidden || (!radioOk && !file.on_radio)}
         />
+        {!radioOk ? <p className="-mt-2 text-xs text-fg-muted">This song can't play on ONUS Radio. {toolInfo(tool).rightsNote}</p> : null}
       </div>
       {error ? (
         <p role="alert" className="mt-3 text-sm text-danger">
@@ -682,7 +745,7 @@ function AttachedFile({ file, songTitle }: { file: SongFile; songTitle: string }
         loading={removing}
         error={removeError}
         title="Remove this song's audio file?"
-        description="It stops playing in the ONUS app and on ONUS Radio at once, and the file is deleted. The song itself stays on ONUS and on Suno. You can add a file again later."
+        description={`It stops playing in the ONUS app and on ONUS Radio at once, and the file is deleted. The song itself stays on ONUS${tool === "other" ? "" : ` and on ${toolInfo(tool).label}`}. You can add a file again later.`}
         confirmLabel="Remove the file"
       />
     </div>
@@ -693,16 +756,17 @@ function AttachedFile({ file, songTitle }: { file: SongFile; songTitle: string }
  * For the owner: a file that still waits for their paid plan confirmation, their streaming permission,
  * or both. Shows only the parts the file needs, and saves them in one step.
  */
-function ConfirmFileNotice({ file }: { file: SongFile }) {
+function ConfirmFileNotice({ file, tool }: { file: SongFile; tool: string }) {
   const qc = useQueryClient();
   const toast = useToast();
   const formRef = useRef<HTMLFormElement>(null);
   const needsPlan = !file.paid_download_confirmed_at;
   const needsLicense = !file.stream_license_at;
   const [rights, setRights] = useState(false);
-  const [plan, setPlan] = useState<SunoPlan | null>(null);
+  const [plan, setPlan] = useState<string | null>(null);
   const [license, setLicense] = useState(false);
   const [pro, setPro] = useState<ProGroup | null>(file.pro_group);
+  const askPlan = needsFilePlan(tool);
   const [errors, setErrors] = useState<{ rights?: string; plan?: string; license?: string; pro?: string }>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -726,7 +790,7 @@ function ConfirmFileNotice({ file }: { file: SongFile }) {
     setError(null);
     const next: typeof errors = {};
     if (needsPlan && !rights) next.rights = RIGHTS_MISSING;
-    if (needsPlan && !plan) next.plan = PLAN_MISSING;
+    if (needsPlan && askPlan && !plan) next.plan = filePlanMissing(tool);
     if (needsLicense && !license) next.license = LICENSE_MISSING;
     if (needsLicense && !pro) next.pro = PRO_MISSING;
     setErrors(next);
@@ -736,7 +800,9 @@ function ConfirmFileNotice({ file }: { file: SongFile }) {
     }
     setBusy(true);
     try {
-      const saved = needsPlan && plan ? await confirmSongFile(file.id, plan, needsLicense, needsLicense ? pro : null) : await licenseSongFile(file.id, pro!);
+      const saved = needsPlan
+        ? await confirmSongFile(file.id, askPlan ? plan : null, needsLicense, needsLicense ? pro : null)
+        : await licenseSongFile(file.id, pro!);
       qc.setQueryData(key, saved);
       toast.success("Saved. This file stays on the radio.");
       await Promise.all([
@@ -764,6 +830,7 @@ function ConfirmFileNotice({ file }: { file: SongFile }) {
       {needsPlan ? (
         <>
           <RightsCheck
+            tool={tool}
             checked={rights}
             onChange={(v) => {
               setRights(v);
@@ -772,6 +839,7 @@ function ConfirmFileNotice({ file }: { file: SongFile }) {
             error={errors.rights}
           />
           <PlanPicker
+            tool={tool}
             value={plan}
             onChange={(v) => {
               setPlan(v);

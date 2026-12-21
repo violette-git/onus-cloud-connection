@@ -224,8 +224,10 @@ const THEIR_SONG = "00000000-0000-4000-8000-000000000702";
 const TOKEN = "demo.jwt.token-for-local-checks-only";
 
 /** Fake Supabase: auth, songs, the radio RPCs (checking the ticket like the database does) and track status. */
-function harness({ bucket = new FakeBucket(), secret = SECRET, allowance = 5, addFails = null, status = {}, supabaseDown = false, noSongFiles = false } = {}) {
+function harness({ bucket = new FakeBucket(), secret = SECRET, allowance = 5, addFails = null, status = {}, supabaseDown = false, noSongFiles = false, tools = {}, oldSongs = false, suno = { verdict: "verified_suno" }, eleven = { is_detected: true }, sunoCheck = true } = {}) {
   const calls = [];
+  const checks = [];
+  const provenance = [];
   const added = [];
   const files = [];
   const store = new Map();
@@ -234,14 +236,30 @@ function harness({ bucket = new FakeBucket(), secret = SECRET, allowance = 5, ad
     const u = new URL(String(input));
     const headers = new Headers(init.headers);
     calls.push({ path: u.pathname + u.search, auth: headers.get("authorization"), apikey: headers.get("apikey") });
-    if (supabaseDown) return new Response("down", { status: 503 });
     const ok = (data, s = 200) => new Response(JSON.stringify(data), { status: s, headers: { "content-type": "application/json" } });
+    // the tools' own content credential checkers (demo answers, nothing leaves this machine)
+    if (u.origin === "https://studio-api.prod.suno.com") {
+      assert.equal(u.pathname, "/api/c2pa/detect/url");
+      assert.equal(headers.get("authorization"), null, "no ONUS sign-in goes to Suno");
+      checks.push({ tool: "suno", body: JSON.parse(init.body) });
+      return suno === "down" ? new Response("busy", { status: 503 }) : ok(suno);
+    }
+    if (u.origin === "https://api.elevenlabs.io") {
+      assert.equal(u.pathname, "/v1/content-provenance/watermark");
+      const file = init.body.get("file");
+      checks.push({ tool: "eleven", key: headers.get("xi-api-key"), size: file.size, type: file.type });
+      return ok(eleven);
+    }
+    if (supabaseDown) return new Response("down", { status: 503 });
     assert.equal(headers.get("apikey"), KEY);
     if (u.pathname === "/auth/v1/user") return headers.get("authorization") === `Bearer ${TOKEN}` ? ok({ id: ME }) : ok({ msg: "bad jwt" }, 401);
     if (u.pathname === "/rest/v1/songs") {
       const id = u.searchParams.get("id").replace("eq.", "");
+      const select = u.searchParams.get("select");
+      if (oldSongs && select.includes("made_with")) return ok({ message: "column songs.made_with does not exist" }, 400);
       const rows = { [MY_SONG]: { id: MY_SONG, owner_id: ME }, [THEIR_SONG]: { id: THEIR_SONG, owner_id: OTHER } };
-      return ok(rows[id] ? [rows[id]] : []);
+      const row = rows[id] ? { ...rows[id], ...(select.includes("made_with") ? { made_with: tools[id] ?? "suno" } : {}) } : null;
+      return ok(row ? [row] : []);
     }
     if (u.pathname === "/rest/v1/radio_tracks") {
       // or=(r2_key.eq."K",car_r2_key.eq."K"): the original or its car copy
@@ -277,6 +295,14 @@ function harness({ bucket = new FakeBucket(), secret = SECRET, allowance = 5, ad
       files.push(a);
       return ok({ id: "00000000-0000-4000-8000-000000009101", song_id: a.p_song, r2_key: a.p_key, car_r2_key: a.p_car_key, status: "active" });
     }
+    if (u.pathname === "/rest/v1/rpc/song_provenance_set") {
+      const a = JSON.parse(init.body);
+      const [exp, sig] = String(a.p_ticket).split(".");
+      const expect = createHmac("sha256", secret).update(["p1", ME, a.p_song, a.p_status, a.p_source, exp].join("|")).digest("hex");
+      if (sig !== expect) return ok({ message: "This check could not be verified" }, 400);
+      provenance.push(a);
+      return ok(null);
+    }
     if (u.pathname === "/rest/v1/rpc/song_file_remove") {
       const a = JSON.parse(init.body);
       if (a.p_track === "00000000-0000-4000-8000-000000009101") return ok(["radio/" + "c".repeat(32) + ".m4a", "radio/" + "d".repeat(32) + ".mp3"]);
@@ -292,6 +318,7 @@ function harness({ bucket = new FakeBucket(), secret = SECRET, allowance = 5, ad
   const env = {
     RADIO: bucket,
     RADIO_UPLOAD_SECRET: secret,
+    ...(sunoCheck ? { SUNO_C2PA_CHECK: "1" } : {}),
     ASSETS: {
       fetch: async (input) => {
         const u = new URL(typeof input === "string" ? input : input.url);
@@ -320,7 +347,7 @@ function harness({ bucket = new FakeBucket(), secret = SECRET, allowance = 5, ad
       headers: { authorization: token ? `Bearer ${token}` : "", "content-type": "application/octet-stream" },
       body: car ? concat([file, car]) : file,
     });
-  return { run, send, sendFile, calls, added, files, bucket, env };
+  return { run, send, sendFile, calls, added, files, bucket, env, checks, provenance };
 }
 
 /* ------------------------------------------------------------------ upload */
@@ -676,10 +703,10 @@ await test("no RADIO binding: radio routes answer 503, the rest of the site is u
 await test("status: on with uploads; uploads off without the secret", async () => {
   const h = harness();
   let body = await (await h.run("/radio/status")).json();
-  assert.deepEqual(body, { on: true, uploads: true });
+  assert.deepEqual(body, { on: true, uploads: true, hosts: { enabled: false, chars_today: 0, max_chars_per_day: 20000 } });
   delete h.env.RADIO_UPLOAD_SECRET;
   body = await (await h.run("/radio/status")).json();
-  assert.deepEqual(body, { on: true, uploads: false });
+  assert.deepEqual(body, { on: true, uploads: false, hosts: { enabled: false, chars_today: 0, max_chars_per_day: 20000 } });
   const res = await h.send(mp3({ frames: 2297 }));
   assert.equal(res.status, 503);
   assert.match((await res.json()).error, /not switched on/);
@@ -714,6 +741,81 @@ await test("upload: a declared length is read into one buffer, and a body longer
   res = await h.run(q, { method: "POST", headers: { authorization: `Bearer ${TOKEN}`, "content-length": String(f.length - 100) }, body: f });
   assert.notEqual(res.status, 201);
   assert.equal(h.bucket.objects.size, 0);
+});
+
+/* ------------------------------------------------------------------ tools and content credentials */
+
+await test("song file: Suno's check is off until SUNO_C2PA_CHECK is 1, and nothing is sent to Suno", async () => {
+  const h = harness({ sunoCheck: false });
+  const res = await h.sendFile(mp3({ frames: 2297 }), null);
+  assert.equal(res.status, 201, await res.clone().text());
+  const body = await res.json();
+  assert.equal(body.tool, "suno");
+  assert.equal(body.checking, false);
+  assert.equal(h.checks.length, 0);
+  assert.equal(h.provenance.length, 0);
+});
+await test("song file: a Suno song's file is checked by Suno's public detector by its link, and the answer is signed", async () => {
+  const h = harness();
+  const res = await h.sendFile(mp3({ frames: 2297 }), null);
+  assert.equal(res.status, 201, await res.clone().text());
+  const body = await res.json();
+  assert.equal(body.tool, "suno");
+  assert.equal(body.checking, true);
+  assert.match(body.rights_note, /Suno/);
+  assert.equal(h.checks.length, 1);
+  assert.equal(h.checks[0].body.url, `https://onus.example/radio/audio/${h.files[0].p_key.slice(6)}`);
+  assert.deepEqual(h.provenance.map((p) => [p.p_song, p.p_status, p.p_source]), [[MY_SONG, "verified", "suno_c2pa"]]);
+});
+await test("song file: Suno's other verdicts, and a detector that is down, still keep the upload", async () => {
+  for (const [suno, want] of [[{ verdict: "no_suno_provenance" }, "no_record"], [{ verdict: "inconclusive" }, "unclear"], [{ verdict: "new_word" }, "unclear"], ["down", "error"]]) {
+    const h = harness({ suno });
+    const res = await h.sendFile(mp3({ frames: 2297 }), null);
+    assert.equal(res.status, 201);
+    assert.equal(h.provenance[0]?.p_status, want);
+  }
+});
+await test("song file: a Treblo song takes a file, with Treblo's words and no Suno check", async () => {
+  const h = harness({ tools: { [MY_SONG]: "treblo" } });
+  const res = await h.sendFile(mp3({ frames: 2297 }), null);
+  assert.equal(res.status, 201, await res.clone().text());
+  const body = await res.json();
+  assert.equal(body.tool, "treblo");
+  assert.equal(body.checking, false);
+  assert.doesNotMatch(body.rights_note, /Suno/);
+  assert.equal(h.checks.length, 0);
+  assert.equal(h.provenance.length, 0);
+  const bad = await harness({ tools: { [MY_SONG]: "treblo" } }).sendFile(new Uint8Array(20000).fill(7), null);
+  assert.equal(bad.status, 415);
+  assert.match((await bad.json()).error, /downloaded from Treblo/);
+});
+await test("song file: a Udio song is refused in plain words and nothing is stored", async () => {
+  const h = harness({ tools: { [MY_SONG]: "udio" } });
+  const res = await h.sendFile(mp3({ frames: 2297 }), null);
+  assert.equal(res.status, 409);
+  assert.match((await res.json()).error, /Udio songs are links on ONUS/);
+  assert.equal(h.bucket.objects.size, 0);
+  assert.equal(h.files.length, 0);
+});
+await test("song file: Eleven Music is checked only once the owner adds an ElevenLabs key", async () => {
+  let h = harness({ tools: { [MY_SONG]: "eleven_music" } });
+  let res = await h.sendFile(mp3({ frames: 2297 }), null);
+  assert.equal(res.status, 201);
+  assert.equal((await res.json()).checking, false);
+  assert.equal(h.checks.length, 0);
+  h = harness({ tools: { [MY_SONG]: "eleven_music" } });
+  h.env.ELEVENLABS_PROVENANCE_KEY = "demo-eleven-key";
+  res = await h.sendFile(mp3({ frames: 2297 }), null);
+  assert.equal(res.status, 201);
+  assert.equal(h.checks[0].key, "demo-eleven-key");
+  assert.equal(h.checks[0].type, "audio/mpeg");
+  assert.deepEqual(h.provenance.map((p) => [p.p_status, p.p_source]), [["verified", "eleven_watermark"]]);
+});
+await test("song file: before the multi-tool columns exist, every song is a Suno song", async () => {
+  const h = harness({ oldSongs: true });
+  const res = await h.sendFile(mp3({ frames: 2297 }), null);
+  assert.equal(res.status, 201, await res.clone().text());
+  assert.equal((await res.json()).tool, "suno");
 });
 console.log(`radio worker checks: ${passed} passed, ${failures.length} failed`);
 if (failures.length) {

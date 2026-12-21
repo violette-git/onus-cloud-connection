@@ -1,4 +1,5 @@
 import { useId, useState, type CSSProperties, type ReactNode } from "react";
+import { SongMedia } from "./SongMedia";
 import { Link } from "react-router-dom";
 import { ArrowRight, ChevronDown, Flame, Heart, Info, MessageCircle, Play, TrendingUp } from "lucide-react";
 import type { SongStats } from "../lib/types";
@@ -11,7 +12,6 @@ import { Avatar } from "./Avatar";
 import { SongCoverPlate } from "./CoverPlate";
 import { ListeningTape, SignalBars } from "./OnAir";
 import { formatCount } from "./Social";
-import { SunoMedia } from "./SunoEmbed";
 import { cx } from "./ui";
 
 /** Counts for a row: the rpc's own when it gave them, otherwise the song_stats view. */
@@ -172,7 +172,7 @@ function TrendingRow({ item, rank, top }: { item: TrendingSong; rank: number; to
       )}
       {open && (
         <div id={panelId} className="border-t border-ink-600 p-3 sm:p-4">
-          <SunoMedia url={song.suno_url} songId={song.suno_song_id} title={song.title} onAir={{ id: song.id, title: song.title, href: `/songs/${song.id}` }} />
+          <SongMedia song={song} onAir={{ id: song.id, title: song.title, href: `/songs/${song.id}` }} />
         </div>
       )}
     </div>

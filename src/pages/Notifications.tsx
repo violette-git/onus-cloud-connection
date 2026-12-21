@@ -18,7 +18,7 @@ import { WaitingLinks } from "../components/FamilyTree";
 import { describeIdeasC, loadIdeasCTitles, type IdeasCTitles } from "../components/ideasC/notifications";
 import { describeGift, loadGiftTitles, type GiftTitles } from "../components/giftNotifications";
 
-type Titles = Record<"song" | "post" | "topic" | "request" | "collab" | "recipe" | "relay", Map<string, string>> & { ideasC?: IdeasCTitles; gifts?: GiftTitles };
+type Titles = Record<"song" | "post" | "topic" | "request" | "collab" | "recipe" | "relay" | "room", Map<string, string>> & { ideasC?: IdeasCTitles; gifts?: GiftTitles };
 
 /** Titles for the linked items. Best effort: a sentence still reads well without them. */
 async function loadTitles(list: AppNotification[]): Promise<Titles> {
@@ -29,7 +29,7 @@ async function loadTitles(list: AppNotification[]): Promise<Titles> {
     if (error) return new Map<string, string>();
     return new Map(((data ?? []) as unknown as Array<Record<string, string>>).map((r) => [r.id!, r[col] ?? ""]));
   };
-  const [song, post, topic, request, collab, recipe, relay, ideasC, gifts] = await Promise.all([
+  const [song, post, topic, request, collab, recipe, relay, ideasC, gifts, room] = await Promise.all([
     fetchMap("songs", "title", ids((n) => n.song_id)),
     fetchMap("posts", "body", ids((n) => n.post_id)),
     fetchMap("forum_topics", "title", ids((n) => n.topic_id)),
@@ -39,8 +39,9 @@ async function loadTitles(list: AppNotification[]): Promise<Titles> {
     fetchMap("relays", "title", ids((n) => n.relay_id ?? null)),
     loadIdeasCTitles(list),
     loadGiftTitles(list),
+    fetchMap("collab_rooms", "title", ids((n) => n.room_id ?? null)),
   ]);
-  return { song, post, topic, request, collab, recipe, relay, ideasC, gifts };
+  return { song, post, topic, request, collab, recipe, relay, ideasC, gifts, room };
 }
 
 function clip(text: string | undefined, max = 60): string | null {
@@ -101,6 +102,16 @@ function describe(n: AppNotification, titles: Titles | undefined): { text: strin
     case "relay_revealed": {
       const relay = n.relay_id ? clip(titles?.relay.get(n.relay_id)) : null;
       return { text: "posted the song. See the whole chain for", target: relay, to: n.relay_id ? `/relays/${n.relay_id}` : "/relays" };
+    }
+    case "collab_match":
+      return { text: "posted a collab that matches your saved search:", target: collab, to: n.collab_id ? `/collabs/${n.collab_id}` : "/collabs" };
+    case "take_added": {
+      const room = n.room_id ? clip(titles?.room.get(n.room_id)) : null;
+      return { text: "added a take to your room", target: room, to: n.room_id ? `/rooms/${n.room_id}` : "/rooms" };
+    }
+    case "take_accepted": {
+      const room = n.room_id ? clip(titles?.room.get(n.room_id)) : null;
+      return { text: "accepted your take in", target: room ?? "their room", to: n.room_id ? `/rooms/${n.room_id}` : "/rooms" };
     }
     default:
       return { text: "did something new", target: null, to: actor };

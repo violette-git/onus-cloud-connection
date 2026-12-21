@@ -34,9 +34,10 @@ import {
   type WeatherTake,
 } from "../lib/features/weatherTakes";
 import { FieldShell, FormError, TextField, focusFirstInvalid } from "./Field";
-import { SunoEmbed, SunoMedia } from "./SunoEmbed";
+import { SunoEmbed } from "./SunoEmbed";
 import { useToast } from "./Toast";
 import { Button, cx } from "./ui";
+import { SongMedia } from "./SongMedia";
 
 const WEATHER_STALE_MS = 15 * 60 * 1000;
 
@@ -89,7 +90,7 @@ export function WeatherTakesPlayer({ song, isOwner }: { song: Song; isOwner: boo
   });
 
   const fallbackPlayer = (
-    <SunoMedia url={song.suno_url} songId={song.suno_song_id} title={song.title} onAir={{ id: song.id, title: song.title, href: `/songs/${song.id}` }} />
+    <SongMedia song={song} onAir={{ id: song.id, title: song.title, href: `/songs/${song.id}` }} />
   );
 
   if (takesQ.isLoading) return <PlayerSkeleton text="Loading the player." />;

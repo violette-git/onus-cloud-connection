@@ -37,7 +37,10 @@ export type NotificationKind =
   | "seal_reaction"
   | "pledge_added"
   | "relay_turn"
-  | "relay_revealed";
+  | "relay_revealed"
+  | "collab_match"
+  | "take_added"
+  | "take_accepted";
 
 export interface Profile {
   id: string;
@@ -151,12 +154,31 @@ export interface Message {
 export interface Song {
   id: string;
   owner_id: string;
-  suno_url: string;
+  /** Suno songs only (made_with = suno); null for every other tool. */
+  suno_url: string | null;
   suno_song_id: string | null;
   title: string;
   description: string | null;
   genres: string[] | null;
   created_at: string;
+  /** Tool the song was made with (src/lib/tools.ts). Older rows and old databases: treat missing as suno. */
+  made_with?: import("./tools").ToolId;
+  /** Plan the artist was on when they made it (ids per tool in src/lib/tools.ts). */
+  made_plan?: string | null;
+  /** Model version, like v6. */
+  model_version?: string | null;
+  /** 4-level AI label; null means the artist hasn't said yet. */
+  ai_level?: import("./tools").AiLevel | null;
+  /** Song page on the tool's own site (non-Suno tools; required for Udio, which is link only). */
+  source_url?: string | null;
+  /** Eleven Music only: the artist has an Enterprise music license, so the song may play on the radio. */
+  eleven_enterprise_license?: boolean;
+  /** Set by the database from the tool rules: may the song's file play on ONUS Radio at all. */
+  radio_ok?: boolean;
+  /** Content credential check on the uploaded file, set only by the site worker. */
+  provenance_status?: import("./tools").ProvenanceStatus | null;
+  provenance_source?: string | null;
+  provenance_checked_at?: string | null;
   /** Cover image (Suno image host only); null: the generated plate. Read from Suno before Dec 21 2026; that lookup is off now. */
   cover_url?: string | null;
   /** When ONUS last looked for the Suno cover (the lookup is off since Dec 21 2026). */
@@ -256,6 +278,7 @@ export interface AppNotification {
   case_id?: string | null;
   seal_id?: string | null;
   relay_id?: string | null;
+  room_id?: string | null;
   read_at: string | null;
   created_at: string;
   actor?: ProfileMini | null;
@@ -739,4 +762,270 @@ export interface SongConversationStats {
   comment_count: number;
   reaction_count: number;
   heat_count: number;
+}
+
+/* ------------------------------------------------------------------ finding collaborators (20261221062000) */
+
+export type CollabRole =
+  | "vocalist"
+  | "lyricist"
+  | "producer"
+  | "mixer"
+  | "mastering"
+  | "player"
+  | "band_member"
+  | "cover_artist"
+  | "video_maker"
+  | "human_singer_for_ai_track";
+export type CollabScope = "one_song" | "ep" | "ongoing_band";
+/** How people are thanked. There is no cash option, ever. */
+export type CollabCredit = "credit_only" | "skill_swap" | "co_write_split";
+export type MakerLabel = "human" | "ai" | "hybrid";
+
+/** The "looking for" columns on collab_posts (all optional on older posts). */
+export interface CollabPostLookingFor {
+  roles_wanted?: CollabRole[];
+  remote_ok?: boolean;
+  city?: string | null;
+  scope?: CollabScope | null;
+  credit?: CollabCredit | null;
+  tools?: string[];
+  song_id?: string | null;
+}
+
+/** The collaborator columns on profiles. */
+export interface ProfileCollabExtras {
+  roles?: CollabRole[];
+  instruments?: string[];
+  influences?: string[];
+  available_now?: boolean;
+  daw?: string | null;
+  ai_tools?: string[];
+  maker_label?: MakerLabel | null;
+  voice_type?: string | null;
+  voice_range?: string | null;
+  last_active_at?: string | null;
+}
+
+/** One row of artist_search(). */
+export interface ArtistCard {
+  id: string;
+  handle: string;
+  display_name: string | null;
+  avatar_url: string | null;
+  bio: string | null;
+  genres: string[] | null;
+  roles: CollabRole[];
+  ai_tools: string[];
+  maker_label: MakerLabel | null;
+  available_now: boolean;
+  location: string | null;
+  last_active_at: string | null;
+  song_count: number;
+  has_audio: boolean;
+}
+
+export type ArtistSort = "last_active" | "newest" | "songs";
+
+/** Filters shared by /find (artists) and saved search alerts (collab posts). Empty means any. */
+export interface FindFilters {
+  role?: CollabRole;
+  genre?: string;
+  tool?: string;
+  city?: string;
+  scope?: CollabScope;
+  credit?: CollabCredit;
+  available?: boolean;
+  has_audio?: boolean;
+  sort?: ArtistSort;
+}
+
+export interface SavedSearch {
+  id: string;
+  owner_id: string;
+  name: string;
+  filters: FindFilters;
+  alerts: boolean;
+  created_at: string;
+}
+
+export interface CollabBroadcast {
+  id: string;
+  post_id: string;
+  sender_id: string;
+  recipient_count: number;
+  recipients: string[];
+  created_at: string;
+}
+
+export interface CollabBroadcastPreview {
+  matches: number;
+  already_sent: boolean;
+  left_today: number;
+  needs_roles: boolean;
+  open: boolean;
+}
+
+export interface Block {
+  blocker_id: string;
+  blocked_id: string;
+  created_at: string;
+}
+
+export type CollabRoomStatus = "open" | "closed";
+export type CollabTakeStatus = "pending" | "accepted" | "archived";
+
+export interface CollabRoom {
+  id: string;
+  owner_id: string;
+  title: string;
+  brief: string;
+  song_id: string | null;
+  collab_post_id: string | null;
+  forked_from: string | null;
+  allow_forks: boolean;
+  status: CollabRoomStatus;
+  created_at: string;
+  updated_at: string;
+  owner?: ProfileMini | null;
+  song?: { id: string; title: string } | null;
+}
+
+export interface CollabTake {
+  id: string;
+  room_id: string;
+  author_id: string;
+  role: CollabRole;
+  note: string | null;
+  link_url: string | null;
+  r2_key: string | null;
+  content_type: string | null;
+  byte_size: number | null;
+  duration_ms: number | null;
+  status: CollabTakeStatus;
+  decided_at: string | null;
+  created_at: string;
+  author?: ProfileMini | null;
+}
+
+export interface SongCredit {
+  id: string;
+  song_id: string;
+  person_id: string;
+  role: CollabRole;
+  from_room: string | null;
+  from_take: string | null;
+  created_at: string;
+  person?: ProfileMini | null;
+  song?: { id: string; title: string } | null;
+}
+
+/* Getting heard: weekly challenges, curators, music videos (migration 20261221063000_onus_challenges_curators_videos.sql) */
+
+export type ChallengeStatus = "draft" | "open" | "judging" | "closed";
+
+/** A weekly challenge. Free entry; the prize is exposure (badge, home feature, Curator Picks radio). */
+export interface Challenge {
+  id: string;
+  title: string;
+  brief: string;
+  from_request_id: string | null;
+  starts_at: string;
+  ends_at: string;
+  status: ChallengeStatus;
+  created_by: string;
+  created_at: string;
+  closed_at: string | null;
+  request?: Pick<SongRequest, "id" | "title" | "requester_id"> | null;
+}
+
+export interface ChallengeEntry {
+  id: string;
+  challenge_id: string;
+  entrant_id: string;
+  song_id: string;
+  note: string | null;
+  created_at: string;
+  shortlisted_at: string | null;
+  /** 1, 2 or 3 once the judges pick winners. */
+  winner_rank: number | null;
+  entrant?: ProfileMini | null;
+  song?: Song | null;
+}
+
+export interface Curator {
+  user_id: string;
+  note: string | null;
+  genres: string[];
+  created_at: string;
+  profile?: ProfileMini | null;
+}
+
+export type CuratorVerdict = "pick" | "pass";
+
+/** A song an artist sent to the curators (3 a week, free). */
+export interface CuratorQueueItem {
+  id: string;
+  song_id: string;
+  sender_id: string;
+  note: string | null;
+  created_at: string;
+  withdrawn_at?: string | null;
+  /** From curator_queue_next(): how many curators picked it so far. */
+  pick_count?: number;
+  song?: Song | null;
+  sender?: ProfileMini | null;
+}
+
+export interface CuratorPick {
+  queue_id: string;
+  curator_id: string;
+  song_id: string;
+  verdict: CuratorVerdict;
+  note: string | null;
+  created_at: string;
+  curator?: ProfileMini | null;
+}
+
+export type ProfileBadgeKind = "challenge_winner" | "curator";
+
+export interface ProfileBadge {
+  profile_id: string;
+  kind: ProfileBadgeKind;
+  label: string;
+  challenge_id: string | null;
+  challenge_title: string | null;
+  rank: number | null;
+  song_id: string | null;
+  awarded_at: string | null;
+}
+
+/** home_features: challenge winners from the last 14 days. */
+export interface HomeFeature {
+  kind: "challenge_winner";
+  challenge_id: string;
+  challenge_title: string;
+  rank: number;
+  song_id: string;
+  profile_id: string;
+  featured_at: string;
+  song?: Song | null;
+  profile?: ProfileMini | null;
+}
+
+export type VideoProvider = "youtube" | "tiktok" | "vimeo";
+export type VideoTool = "flow" | "veo" | "runway" | "luma" | "kling" | "pika" | "other" | "none";
+
+/** A videos row with the multi-provider columns. YouTube rows carry youtube_id; TikTok and Vimeo rows carry external_id. */
+export interface VideoRow {
+  id: string;
+  owner_id: string;
+  title: string;
+  provider: VideoProvider;
+  youtube_id: string | null;
+  external_id: string | null;
+  song_id: string | null;
+  made_with: VideoTool | null;
+  ai_level: "ai_generated" | "ai_core" | "ai_production" | "no_ai" | null;
+  created_at?: string;
 }

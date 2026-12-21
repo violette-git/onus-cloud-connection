@@ -22,6 +22,8 @@ import { ErrorState, PageLoading } from "../components/States";
 import { Button, ButtonLink, Chip, cx } from "../components/ui";
 import { fetchIsRadioAdmin, streamKeys } from "../lib/features/radioStream";
 import { SunoTermsCard } from "../components/SunoTerms";
+import { AiLabelPrompt } from "../components/AiLabelPrompt";
+import { CollabSettings } from "../components/CollabFinding";
 
 type Errors = Partial<Record<"handle" | "display_name" | "bio" | "avatar_url" | "suno_handle" | "banner_url" | "location" | "links" | "accent_custom", string>>;
 
@@ -582,12 +584,16 @@ export default function SettingsPage() {
             <>
               <ProfileForm key={profile.id} profile={profile} />
               <div className="mt-8">
+                <CollabSettings key={`collab-${profile.id}`} profile={profile} />
+              </div>
+              <div className="mt-8">
                 <FeaturedEditor profileId={profile.id} />
               </div>
               <div className="mt-8">
                 <GenreFollowsManager />
               </div>
               <SunoTermsCard uid={profile.id} />
+              <AiLabelPrompt uid={profile.id} />
             </>
           ) : (
             <ErrorState error={new Error("Your profile is still being set up. Try again in a moment.")} onRetry={() => void refreshProfile()} />

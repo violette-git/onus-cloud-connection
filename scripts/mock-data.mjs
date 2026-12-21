@@ -8,6 +8,8 @@ import { ideasB } from "./mock-ideas-b.mjs";
 import { ideasGifts } from "./mock-ideas-gifts.mjs";
 import { mock_convo } from "./mock-convo.mjs";
 import { mock_trending } from "./mock-trending.mjs";
+import { mock_collab } from "./mock-collab.mjs";
+import { mock_growth } from "./mock-growth.mjs";
 
 export const SUPABASE = "https://lskrhgtxospgnjucjtdp.supabase.co";
 export const STORAGE_KEY = "sb-lskrhgtxospgnjucjtdp-auth-token";
@@ -85,7 +87,40 @@ const songs = [
   { id: uuid(704), owner_id: P3.id, n: 914, title: "Demo song with a deliberately long title to test how rows truncate on phones", description: null, genres: ["Pop", "R&B"], mins: 25 },
   // The delivered song from the backed request (same Suno id as delivery 301), for the Made with credits.
   { id: uuid(705), owner_id: P2.id, n: 902, title: "Demo song: backed birthday song", description: null, genres: ["Lo-fi"], mins: 60 * 24 * 12 },
-].map((s) => ({ id: s.id, owner_id: s.owner_id, suno_url: `https://suno.com/song/${uuid(s.n)}`, suno_song_id: uuid(s.n), title: s.title, description: s.description, genres: s.genres, created_at: iso(s.mins) }));
+  // Songs from other tools (multi-tool uploads): no Suno link, the tool's own page link, plan, model and AI label.
+  {
+    id: uuid(706), owner_id: ME.id, title: "Demo song: Treblo Tidewater", description: "Demo description. Made with Treblo.", genres: ["Ambient"], mins: 60 * 24 * 20,
+    tool: { made_with: "treblo", source_url: "https://treblo.com/song/demo-tidewater", made_plan: "pro", model_version: "v2", ai_level: "ai_core", provenance_status: null },
+  },
+  {
+    id: uuid(707), owner_id: P2.id, title: "Demo song: Udio Glass Harbor", description: null, genres: ["Indie"], mins: 60 * 24 * 21,
+    tool: { made_with: "udio", source_url: "https://www.udio.com/songs/demoGlassHarbor", made_plan: "standard", model_version: null, ai_level: "ai_generated", radio_ok: false },
+  },
+  {
+    id: uuid(708), owner_id: P3.id, title: "Demo song: Eleven Orchard", description: null, genres: ["Pop"], mins: 60 * 24 * 22,
+    tool: { made_with: "eleven_music", source_url: null, made_plan: "creator", model_version: "music_v1", ai_level: "ai_generated", radio_ok: false, provenance_status: "verified", provenance_source: "eleven_watermark", provenance_checked_at: iso(60 * 24 * 21) },
+  },
+].map((s) => ({
+  id: s.id,
+  owner_id: s.owner_id,
+  suno_url: s.n ? `https://suno.com/song/${uuid(s.n)}` : null,
+  suno_song_id: s.n ? uuid(s.n) : null,
+  title: s.title,
+  description: s.description,
+  genres: s.genres,
+  created_at: iso(s.mins),
+  made_with: "suno",
+  made_plan: null,
+  model_version: null,
+  ai_level: null,
+  source_url: null,
+  eleven_enterprise_license: false,
+  radio_ok: true,
+  provenance_status: null,
+  provenance_source: null,
+  provenance_checked_at: null,
+  ...(s.tool ?? {}),
+}));
 const songWithOwner = (s) => (s ? { ...s, owner: mini(byId(s.owner_id)) } : null);
 
 const posts = [
@@ -172,6 +207,9 @@ const GIFTS = ideasGifts({ uuid, iso, mini, byId, ME, P2, P3 });
 // Song conversations fixtures (scripts/mock-convo.mjs, scripts/mock-trending.mjs).
 const CONVO = mock_convo({ uuid, iso, mini, byId, songs, ME, P2, P3, P4, comments, songLikes });
 const TREND = mock_trending({ uuid, iso, mini, byId, songs, ME, P2, P3 });
+const COLLAB = mock_collab({ uuid, iso, mini, byId, songs, profiles, collabs, ME, P2, P3 });
+// Getting heard fixtures: challenges, curators, badges, TikTok and Vimeo videos (scripts/mock-growth.mjs).
+const GROWTH = mock_growth({ uuid, iso, mini, byId, songs, videos, ME, P2, P3, P4 });
 /* ---------------- ideas-c: Take Lineup, Happy Accident Vault, Prompt Detective ---------------- */
 const songUrl = (n) => `https://suno.com/song/${uuid(n)}`;
 const lineupRows = [
@@ -306,6 +344,7 @@ const RADIO_CHANNELS = [
   { id: "heavy", name: "ONUS Heavy", tagline: "Demo tagline: metal, rock and punk.", genres: ["Metal", "Rock", "Punk", "Hardcore", "Cinematic"], live: false, sort: 2, track_count: 2, blocks: [], block_now: null, block_next: null },
   { id: "beats", name: "ONUS Beats", tagline: "Demo tagline: hip hop, R&B and soul.", genres: ["Hip hop", "Rap", "R&B", "Soul", "Funk", "Trap"], live: false, sort: 3, track_count: 3, blocks: [], block_now: null, block_next: null },
   { id: "drift", name: "ONUS Drift", tagline: "Demo tagline: electronic, lo-fi and ambient.", genres: ["Electronic", "House", "Lo-fi", "Ambient"], live: false, sort: 4, track_count: 0, blocks: [], block_now: null, block_next: null },
+  GROWTH.radioChannel,
 ];
 function radioLineup() {
   return { version: 1, station: "ONUS Radio", tz: "America/Chicago", host: { name: "Vesper" }, channels: RADIO_CHANNELS };
@@ -387,7 +426,7 @@ export const tables = {
   videos,
   forum_topics: topics.map((t) => ({ ...t, author: mini(byId(t.author_id)), song: songWithOwner(songs.find((s) => s.id === t.song_id)) })),
   forum_replies: forumReplies.map((r) => ({ ...r, author: mini(byId(r.author_id)) })),
-  notifications: [...notifications.map((n) => ({ ...n, actor: mini(byId(n.actor_id)) })), ...IDEAS_B.notifications, ...GIFTS.notifications].sort((a, b) => b.created_at.localeCompare(a.created_at)),
+  notifications: [...notifications.map((n) => ({ ...n, actor: mini(byId(n.actor_id)) })), ...IDEAS_B.notifications, ...GIFTS.notifications, ...COLLAB.notifications].sort((a, b) => b.created_at.localeCompare(a.created_at)),
   song_stats: songStats,
   post_stats: postStats,
   profile_stats: profileStats,
@@ -415,6 +454,8 @@ export const tables = {
   ...GIFTS.tables,
   ...CONVO.tables,
   ...TREND.tables,
+  ...COLLAB.tables,
+  ...GROWTH.tables,
 };
 
 const rpcs = {
@@ -426,6 +467,8 @@ const rpcs = {
   ...GIFTS.rpcs,
   ...CONVO.rpcs,
   ...TREND.rpcs,
+  ...COLLAB.rpcs,
+  ...GROWTH.rpcs,
   radio_now: () => radioNow(),
   // streaming permission (stream license migration): saved on the demo rows so the page shows the saved state
   song_file_license: (args) => {
@@ -556,7 +599,15 @@ export const MOCK_ROUTES = [
   ["explore-musicians", "/explore?tab=musicians", "Demo Newcomer"],
   ["explore-genres", "/explore?tab=genres", "Lo-fi"],
   ["explore-genre-soul", "/explore?tab=genres&genre=Soul", "Demo song: Porch Light"],
-  ["song-new", "/songs/new", "Add a Suno song"],
+  ["song-new", "/songs/new", "Which tool did you make it with?"],
+  ["song-new-treblo", "/songs/new?tool=treblo", "Link to the song on Treblo"],
+  ["song-new-udio", "/songs/new?tool=udio", "They open on udio.com"],
+  ["song-new-eleven", "/songs/new?tool=eleven_music", "Enterprise music license"],
+  ["song-detail-treblo", `/songs/${uuid(706)}`, "Made with Treblo"],
+  ["song-detail-udio", `/songs/${uuid(707)}`, "open on udio.com"],
+  ["song-detail-eleven", `/songs/${uuid(708)}`, "checked by its watermark"],
+  ["explore-new-treblo", "/explore?tab=new&made_with=treblo", "Demo song: Treblo Tidewater"],
+  ["settings-ai-label", "/settings", "Add an AI label to"],
   ["song-detail-own", `/songs/${uuid(701)}`, "Demo comment: love the chord change"],
   ["song-detail-other", `/songs/${uuid(702)}`, "More from @demo_creator"],
   ["post-detail", `/posts/${uuid(801)}`, "Demo comment on a post."],
@@ -652,6 +703,8 @@ export const MOCK_ROUTES = [
   ...GIFTS.mockRoutes,
   ...CONVO.mockRoutes,
   ...TREND.mockRoutes,
+  ...COLLAB.mockRoutes,
+  ...GROWTH.mockRoutes,
 ];
 
 /** Routes for the real-network run (Supabase unreachable here, so error and empty states). */
@@ -703,4 +756,6 @@ export const LIVE_ROUTES = [
   ...GIFTS.liveRoutes,
   ...CONVO.liveRoutes,
   ...TREND.liveRoutes,
+  ...COLLAB.liveRoutes,
+  ...GROWTH.liveRoutes,
 ];

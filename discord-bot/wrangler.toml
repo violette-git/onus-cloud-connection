@@ -1,0 +1,17 @@
+# ONUS Discord bot: one Cloudflare Worker that answers Discord slash commands.
+# No secrets in this file. Set them with:
+#   npx wrangler secret put DISCORD_PUBLIC_KEY
+# (DISCORD_APPLICATION_ID and DISCORD_BOT_TOKEN are only needed on your computer
+#  to register the commands; see DISCORD-BOT-GUIDE.md.)
+name = "onus-discord-bot"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+# Public values (the same ones the ONUS website sends to every visitor's browser).
+ONUS_SITE = "https://onus.social"
+SUPABASE_URL = "https://lskrhgtxospgnjucjtdp.supabase.co"
+# The publishable key is public by design (row level security protects the data); it is the
+# same value as VITE_SUPABASE_PUBLISHABLE_KEY in the repo's .env.production.
+SUPABASE_PUBLISHABLE_KEY = "sb_publishable_lmoWel7GD5zgg_wYZwP_1Q_S_cPRvOJ"

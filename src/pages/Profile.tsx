@@ -1,11 +1,12 @@
 import { useState, type ReactNode } from "react";
+import { SongMedia } from "../components/SongMedia";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AudioLines, ExternalLink, FileText, Link2, ListMusic, Mail, MapPin, MessageSquare, Music2, Pencil, Pin, Plus, Trash2, UserX, Users, Video as VideoIcon } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { supabase } from "../lib/supabase";
 import { COLLAB_SELECT, DELIVERY_WITH_REQUEST_SELECT, POST_SELECT, REQUEST_LIST_SELECT, SONG_SELECT } from "../lib/selects";
-import type { CollabPost, Delivery, Playlist, Post, Profile, Song, SongRequest, Video } from "../lib/types";
+import type { CollabPost, Delivery, Playlist, Post, Profile, Song, SongRequest, VideoRow } from "../lib/types";
 import { displayName, formatDate } from "../lib/format";
 import { friendlyError } from "../lib/errors";
 import { sunoProfileUrl } from "../lib/suno";
@@ -27,14 +28,18 @@ import { CoverPlate, SongCoverPlate } from "../components/CoverPlate";
 import { Tabs } from "../components/Tabs";
 import { useToast } from "../components/Toast";
 import { AddVideoButton } from "../components/Videos";
-import { YouTubeEmbed } from "../components/YouTubeEmbed";
+import { VideoEmbed } from "../components/VideoEmbed";
+import { fetchProfileVideos } from "../lib/features/videos";
+import { ProfileBadges } from "../components/growth/Badges";
 import { ButtonLink, Tag, buttonClass } from "../components/ui";
 import { ProfileSealReactions } from "../components/Seals";
 import { FeaturedPrompt, FeaturedSection, useFeatured } from "../components/Featured";
 import { ProfileCollaborators } from "../components/Collaborators";
 import { ProfilePointsLine } from "../components/ChipIn";
+import { BlockButton, CollabStrip, ProfileCredits } from "../components/CollabFinding";
+import type { ProfileCollabExtras } from "../lib/types";
 
-type TabKey = "songs" | "posts" | "playlists" | "videos" | "delivered" | "requests" | "collabs" | "collaborators";
+type TabKey = "songs" | "posts" | "playlists" | "videos" | "delivered" | "requests" | "collabs" | "collaborators" | "credits";
 const TAB_LIST: Array<{ key: TabKey; label: string }> = [
   { key: "songs", label: "Songs" },
   { key: "posts", label: "Posts" },
@@ -44,6 +49,7 @@ const TAB_LIST: Array<{ key: TabKey; label: string }> = [
   { key: "requests", label: "Requests" },
   { key: "collabs", label: "Collabs" },
   { key: "collaborators", label: "Collaborators" },
+  { key: "credits", label: "Credits" },
 ];
 
 /** Badge tinted with the profile's accent (reads the --acc variables set on the page). */
@@ -114,7 +120,7 @@ function ProfileSongs({ profileId, isMe }: { profileId: string; isMe: boolean })
         <EmptyState
           icon={<Music2 className="h-5 w-5" aria-hidden />}
           title="No songs yet"
-          body={isMe ? "Add a song you made on Suno so people can listen, like and comment." : undefined}
+          body={isMe ? "Add a song you made with Suno or another AI music tool so people can listen, like and comment." : undefined}
           variant="flyer"
           kicker="Dead air"
           tabs={isMe ? [{ label: "Post your first song", to: "/songs/new" }] : undefined}
@@ -208,17 +214,12 @@ function ProfilePlaylists({ profileId, isMe }: { profileId: string; isMe: boolea
 function ProfileVideos({ profileId, isMe }: { profileId: string; isMe: boolean }) {
   const qc = useQueryClient();
   const toast = useToast();
-  const [removing, setRemoving] = useState<Video | null>(null);
+  const [removing, setRemoving] = useState<VideoRow | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const q = useQuery({
     queryKey: ["profile-videos", profileId],
-    queryFn: async () => {
-      const { data, error: err } = await supabase.from("videos").select("*").eq("owner_id", profileId).limit(60);
-      if (err) throw err;
-      const list = (data ?? []) as Video[];
-      return list.every((v) => v.created_at) ? [...list].sort((a, b) => b.created_at!.localeCompare(a.created_at!)) : list;
-    },
+    queryFn: () => fetchProfileVideos(profileId),
   });
   const remove = async () => {
     if (!removing) return;
@@ -246,12 +247,12 @@ function ProfileVideos({ profileId, isMe }: { profileId: string; isMe: boolean }
       ) : q.isError ? (
         <ErrorState error={q.error} onRetry={() => q.refetch()} />
       ) : !q.data?.length ? (
-        <EmptyState icon={<VideoIcon className="h-5 w-5" aria-hidden />} title="No videos yet" body={isMe ? "Add music videos or visualizers from YouTube." : undefined} />
+        <EmptyState icon={<VideoIcon className="h-5 w-5" aria-hidden />} title="No videos yet" body={isMe ? "Add music videos or visualizers from YouTube, TikTok or Vimeo." : undefined} />
       ) : (
         <ul className="grid gap-6 lg:grid-cols-2">
           {q.data.map((v) => (
             <li key={v.id} className="min-w-0">
-              <YouTubeEmbed id={v.youtube_id} title={v.title} />
+              <VideoEmbed video={v} />
               {isMe && (
                 <button
                   type="button"
@@ -273,7 +274,7 @@ function ProfileVideos({ profileId, isMe }: { profileId: string; isMe: boolean }
         }}
         onConfirm={() => void remove()}
         title="Remove this video?"
-        description="It comes off your profile. The video stays on YouTube."
+        description="It comes off your profile and its song page. The video stays where you posted it."
         confirmLabel="Remove video"
         danger
         loading={busy}
@@ -309,7 +310,7 @@ function PinnedSong({ songId }: { songId: string }) {
           <SongCoverPlate song={q.data} title={q.data.title} cut="lg" className="w-full" />
         </Link>
         <div className="min-w-0">
-          <SunoMedia url={q.data.suno_url} songId={q.data.suno_song_id} title={q.data.title} onAir={{ id: q.data.id, title: q.data.title, href: `/songs/${q.data.id}` }} />
+          <SongMedia song={q.data} onAir={{ id: q.data.id, title: q.data.title, href: `/songs/${q.data.id}` }} />
         </div>
       </div>
     </section>
@@ -582,6 +583,8 @@ export default function ProfilePage() {
 
           <ProfilePointsLine userId={profile.id} className="mt-3" />
 
+          <ProfileBadges profileId={profile.id} className="mt-4" />
+
           {(profile.open_to_requests || profile.open_to_collabs) && (
             <div className="mt-4 flex flex-wrap gap-2">
               {profile.open_to_requests && <AccentBadge>Taking requests</AccentBadge>}
@@ -598,6 +601,8 @@ export default function ProfilePage() {
               </p>
             )
           )}
+
+          <CollabStrip profile={profile as Profile & ProfileCollabExtras} />
 
           {links.length > 0 && (
             <ul className="mt-4 flex flex-wrap gap-2">
@@ -642,7 +647,12 @@ export default function ProfilePage() {
           )}
           <div className="mt-5 flex items-center justify-between gap-3 text-xs text-fg-subtle">
             <span>Joined {formatDate(profile.created_at)}</span>
-            {!isMe && <ReportButton targetType="profile" targetId={profile.id} />}
+            {!isMe && (
+              <span className="flex items-center gap-3">
+                {user && <BlockButton userId={user.id} otherId={profile.id} name={displayName(profile)} />}
+                <ReportButton targetType="profile" targetId={profile.id} />
+              </span>
+            )}
           </div>
         </div>
       </section>
@@ -662,6 +672,7 @@ export default function ProfilePage() {
           {tab === "requests" && <PostedRequests profileId={profile.id} isMe={isMe} />}
           {tab === "collabs" && <PostedCollabs profileId={profile.id} isMe={isMe} />}
           {tab === "collaborators" && <ProfileCollaborators profileId={profile.id} handle={profile.handle} isMe={isMe} />}
+          {tab === "credits" && <ProfileCredits personId={profile.id} isMe={isMe} />}
         </div>
       </div>
     </div>

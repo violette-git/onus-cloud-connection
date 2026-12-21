@@ -52,7 +52,7 @@ export function SongPicker({
           <>
             You have not added any songs yet.{" "}
             <Link to="/songs/new" className="link">
-              Add a Suno song
+              Add a song
             </Link>
             .
           </>

@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { SongMedia } from "./SongMedia";
 import { Link } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { Send } from "lucide-react";
@@ -14,7 +15,6 @@ import { ReportButton } from "./ReportButton";
 import { CommentCount, LikeButton } from "./Social";
 import { SongPicker } from "./SongPicker";
 import { SongCaption } from "./Songs";
-import { SunoMedia } from "./SunoEmbed";
 import { useToast } from "./Toast";
 import { Button } from "./ui";
 
@@ -140,7 +140,7 @@ export function PostCard({ post, stats, liked, linkToPage = true }: { post: Post
       <p className="mt-3 whitespace-pre-line break-words text-base leading-relaxed text-fg-soft">{post.body}</p>
       {post.song && (
         <div className="mt-4">
-          <SunoMedia url={post.song.suno_url} songId={post.song.suno_song_id} title={post.song.title} onAir={{ id: post.song.id, title: post.song.title, href: `/songs/${post.song.id}` }} />
+          <SongMedia song={post.song} onAir={{ id: post.song.id, title: post.song.title, href: `/songs/${post.song.id}` }} />
           <SongCaption song={post.song} />
         </div>
       )}

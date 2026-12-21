@@ -12,6 +12,7 @@ import { ChipRow, SearchInput, Segmented } from "../components/Filters";
 import { EmptyState, ErrorState, SkeletonCards } from "../components/States";
 import { Button, ButtonLink, Chip } from "../components/ui";
 import { useChipInIds } from "../components/ChipIn";
+import { ThisWeeksChallenge } from "../components/growth/ChallengeCards";
 
 type StatusFilter = RequestStatus | "all";
 const STATUS_OPTIONS: Array<{ key: StatusFilter; label: string }> = [
@@ -71,11 +72,19 @@ export default function RequestsBoard() {
         title="Songs people want made"
         description="Fans post the songs they would love to hear. Artists claim a request with a short note and a sample, and the requester picks one. Requests marked Backing open let anyone back them by promising to stream or share the song. Nobody pays, and no Suno credits change hands."
         actions={
-          <ButtonLink to="/requests/new">
-            <Plus className="h-4 w-4" aria-hidden /> Request a song
-          </ButtonLink>
+          <>
+            {/* Finding collaborators: looking-for posts live on the collab board */}
+            <ButtonLink to="/collabs" variant="secondary">
+              Looking for collaborators?
+            </ButtonLink>
+            <ButtonLink to="/requests/new">
+              <Plus className="h-4 w-4" aria-hidden /> Request a song
+            </ButtonLink>
+          </>
         }
       />
+
+      <ThisWeeksChallenge className="mt-8" />
 
       <div className="mt-10 flex flex-col gap-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

@@ -22,7 +22,7 @@ const COMMUNITY = [
   {
     icon: Music2,
     title: "Songs",
-    body: "Add songs you made on Suno. They play with the official Suno player, and people can like, comment and save them to playlists.",
+    body: "Add songs you made with Suno, Treblo, Google Flow Music, Eleven Music, Udio or another tool. People can like, comment and save them to playlists.",
     to: "/explore",
     cta: "Explore songs",
   },

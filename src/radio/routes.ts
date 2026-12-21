@@ -5,19 +5,26 @@
  *   POST /radio/upload          a creator sends one of their ONUS songs as an audio file
  *   GET  /radio/audio/<key>     stream a track from R2, with HTTP Range support (HEAD too)
  *   POST /radio/remove          the uploader removes their song file (and its car copy); the files are deleted
- *   POST /radio/song-file       a creator adds the audio file to one of their ONUS songs, with an optional
- *                               smaller car copy, in one request (see songFile below)
+ *   POST /radio/song-file       a creator adds the audio file to one of their ONUS songs (any tool but Udio),
+ *                               with an optional smaller car copy, in one request (see songFile below); then a
+ *                               best-effort content credential check runs in the background (provenance.ts)
  *   GET  /radio/lyrics?suno=id  the lyrics on a public Suno song page, to fill the lyrics box (see lyrics.ts)
+ *   GET  /radio/host-break      a two-host intro (ElevenLabs) for the current or next clock song; 204 while
+ *                               hosts are off (see hosts.ts)
  *
  * Storage is the R2 binding RADIO (bucket onus-radio). Without it every route answers 503 with a
  * plain message and the page shows the station as off the air; the rest of the site is untouched.
  * RADIO_UPLOAD_SECRET (a Pages secret, the same value as radio_private.settings.upload_secret in the
  * database) signs each stored file, so only files checked here can become radio tracks.
  *
- * No paid API is called here. The host's lines are picked by the database (radio_extend).
+ * The only paid API is ElevenLabs, in hosts.ts, and only when the owner sets ELEVENLABS_API_KEY,
+ * HOST_VOICE_A, HOST_VOICE_B and HOSTS_ENABLED=1 (capped by HOSTS_MAX_CHARS_PER_DAY).
  */
 import { handleLyrics } from "./lyrics";
+import { handleHostBreak, hostsStatus, type HostsEnv } from "./hosts";
 import { RADIO_MAX_BYTES, RADIO_MAX_MS, RADIO_MIN_BYTES, RADIO_MIN_MS, WAV_MAX_BYTES, maxBytesFor, settleDuration, sniffAudio } from "./audio";
+import { runProvenance } from "./provenance";
+import { toolInfo, type ToolId } from "../lib/tools";
 
 export interface R2ObjectLike {
   key: string;
@@ -39,15 +46,22 @@ export interface R2BucketLike {
   ): Promise<unknown>;
   delete(key: string): Promise<void>;
 }
-export interface RadioEnv {
+export interface RadioEnv extends HostsEnv {
   RADIO?: R2BucketLike;
   RADIO_UPLOAD_SECRET?: string;
+  /** ElevenLabs API key with the watermark permission, for the Eleven Music content credential check. Optional. */
+  ELEVENLABS_PROVENANCE_KEY?: string;
+  /**
+   * "1" switches on Suno's content credential check for Suno song files. Off by default: the check sends
+   * Suno the public ONUS link of each Suno song file, and the owner has not decided on that yet.
+   */
+  SUNO_C2PA_CHECK?: string;
 }
 export interface RadioConfig {
   supabaseUrl: string;
   supabaseKey: string;
 }
-interface Ctx {
+export interface Ctx {
   waitUntil(p: Promise<unknown>): void;
 }
 interface EdgeCache {
@@ -56,8 +70,8 @@ interface EdgeCache {
 }
 
 const AUDIO_PATH = /^\/radio\/audio\/([0-9a-f]{32})\.(mp3|m4a|wav)$/;
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const AUDIO_CACHE = "public, max-age=31536000, immutable";
+export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export const AUDIO_CACHE = "public, max-age=31536000, immutable";
 /** The smaller copy for phones and cars (about 128 kbps MP3): 10 minutes at 160 kbps is 12 MB. */
 export const CAR_MAX_BYTES = 12 * 1024 * 1024;
 /** Song files: mp3 and m4a up to 20 MB, wav up to 64 MB (a wav always comes with its car copy). */
@@ -69,13 +83,13 @@ const STATUS_TTL = 60;
 
 export const OFF_AIR = "The radio is off the air right now. Its storage is not connected yet.";
 
-function json(status: number, body: unknown, extra: Record<string, string> = {}): Response {
+export function json(status: number, body: unknown, extra: Record<string, string> = {}): Response {
   return new Response(JSON.stringify(body), {
     status,
     headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff", ...extra },
   });
 }
-const fail = (status: number, error: string) => json(status, { error });
+export const fail = (status: number, error: string) => json(status, { error });
 
 function edgeCache(): EdgeCache | null {
   const c = (globalThis as unknown as { caches?: { default?: EdgeCache } }).caches;
@@ -90,6 +104,7 @@ export function isRadioApi(pathname: string): boolean {
     pathname === "/radio/song-file" ||
     pathname === "/radio/remove" ||
     pathname === "/radio/lyrics" ||
+    pathname === "/radio/host-break" ||
     pathname.startsWith("/radio/audio/")
   );
 }
@@ -100,10 +115,12 @@ export async function handleRadio(request: Request, env: RadioEnv, ctx: Ctx, cfg
   const method = request.method;
   // Lyrics need no storage, so they work while the station is off the air.
   if (path === "/radio/lyrics") return handleLyrics(request, ctx);
+  if (path === "/radio/host-break") return handleHostBreak(request, env, ctx, cfg);
   if (path === "/radio/status") {
     if (method !== "GET" && method !== "HEAD") return fail(405, "Use GET.");
-    if (!env.RADIO) return json(503, { on: false, uploads: false, error: OFF_AIR });
-    return json(200, { on: true, uploads: Boolean(env.RADIO_UPLOAD_SECRET && env.RADIO_UPLOAD_SECRET.length >= 32) });
+    const hosts = await hostsStatus(env);
+    if (!env.RADIO) return json(503, { on: false, uploads: false, hosts, error: OFF_AIR });
+    return json(200, { on: true, uploads: Boolean(env.RADIO_UPLOAD_SECRET && env.RADIO_UPLOAD_SECRET.length >= 32), hosts });
   }
   if (path.startsWith("/radio/audio/")) {
     if (method !== "GET" && method !== "HEAD") return fail(405, "Use GET.");
@@ -122,7 +139,7 @@ export async function handleRadio(request: Request, env: RadioEnv, ctx: Ctx, cfg
     if (method !== "POST") return fail(405, "Use POST.");
     if (!env.RADIO) return fail(503, OFF_AIR);
     if (!env.RADIO_UPLOAD_SECRET || env.RADIO_UPLOAD_SECRET.length < 32) return fail(503, "Song files are not switched on yet.");
-    return songFile(request, env.RADIO, env.RADIO_UPLOAD_SECRET, cfg);
+    return songFile(request, env.RADIO, env.RADIO_UPLOAD_SECRET, cfg, ctx, env);
   }
   if (path === "/radio/remove") {
     if (method !== "POST") return fail(405, "Use POST.");
@@ -187,12 +204,17 @@ async function playable(key: string, origin: string, ctx: Ctx, cfg: RadioConfig)
 async function audio(request: Request, bucket: R2BucketLike, key: string, ext: string, ctx: Ctx, cfg: RadioConfig): Promise<Response> {
   const origin = new URL(request.url).origin;
   if (!(await playable(key, origin, ctx, cfg))) return fail(404, "This song file is not available.");
+  return streamObject(request, bucket, key, ext);
+}
+
+/** Send one stored audio file, with Range, HEAD and If-None-Match support. Also used by the collab take audio route. */
+export async function streamObject(request: Request, bucket: R2BucketLike, key: string, ext: string, cacheControl = AUDIO_CACHE): Promise<Response> {
   const range = parseRange(request.headers.get("range"));
   const base = (obj: R2ObjectLike): Headers =>
     new Headers({
       "content-type": obj.httpMetadata?.contentType ?? (ext === "mp3" ? "audio/mpeg" : ext === "wav" ? "audio/wav" : "audio/mp4"),
       "accept-ranges": "bytes",
-      "cache-control": AUDIO_CACHE,
+      "cache-control": cacheControl,
       etag: obj.httpEtag,
       "x-content-type-options": "nosniff",
     });
@@ -252,15 +274,15 @@ async function audio(request: Request, bucket: R2BucketLike, key: string, ext: s
 
 /* ------------------------------------------------------------------ upload */
 
-interface Who {
+export interface Who {
   id: string;
   token: string;
 }
 
-async function whoIs(request: Request, cfg: RadioConfig): Promise<Who | Response> {
+export async function whoIs(request: Request, cfg: RadioConfig, signIn = "Sign in to send a song to the radio."): Promise<Who | Response> {
   const auth = request.headers.get("authorization") ?? "";
   const m = auth.match(/^Bearer ([A-Za-z0-9._-]{20,4096})$/);
-  if (!m || !m[1]) return fail(401, "Sign in to send a song to the radio.");
+  if (!m || !m[1]) return fail(401, signIn);
   try {
     const res = await fetch(`${cfg.supabaseUrl}/auth/v1/user`, {
       headers: { apikey: cfg.supabaseKey, authorization: `Bearer ${m[1]}`, accept: "application/json" },
@@ -269,18 +291,18 @@ async function whoIs(request: Request, cfg: RadioConfig): Promise<Who | Response
     if (res.status === 401 || res.status === 403) return fail(401, "Your sign-in has expired. Sign in again and try once more.");
     if (!res.ok) return fail(502, "ONUS could not check your sign-in just now. Try again in a minute.");
     const user = (await res.json()) as { id?: string };
-    if (!user.id || !UUID.test(user.id)) return fail(401, "Sign in to send a song to the radio.");
+    if (!user.id || !UUID.test(user.id)) return fail(401, signIn);
     return { id: user.id, token: m[1] };
   } catch {
     return fail(502, "ONUS could not check your sign-in just now. Try again in a minute.");
   }
 }
 
-function asUser(cfg: RadioConfig, who: Who, extra: Record<string, string> = {}): Record<string, string> {
+export function asUser(cfg: RadioConfig, who: Who, extra: Record<string, string> = {}): Record<string, string> {
   return { apikey: cfg.supabaseKey, authorization: `Bearer ${who.token}`, accept: "application/json", ...extra };
 }
 
-async function rpc(cfg: RadioConfig, who: Who, name: string, args: unknown): Promise<{ ok: boolean; status: number; data: unknown }> {
+export async function rpc(cfg: RadioConfig, who: Who, name: string, args: unknown): Promise<{ ok: boolean; status: number; data: unknown }> {
   const res = await fetch(`${cfg.supabaseUrl}/rest/v1/rpc/${name}`, {
     method: "POST",
     headers: asUser(cfg, who, { "content-type": "application/json" }),
@@ -297,12 +319,12 @@ async function rpc(cfg: RadioConfig, who: Who, name: string, args: unknown): Pro
 }
 
 /** The database's own words for a refused call, when it raised one of its plain messages. */
-function dbMessage(data: unknown, fallback: string): string {
+export function dbMessage(data: unknown, fallback: string): string {
   const msg = (data as { message?: unknown } | null)?.message;
   return typeof msg === "string" && msg.length > 0 && msg.length < 200 && !/[<>]/.test(msg) ? msg.replace(/\.?$/, ".") : fallback;
 }
 
-async function readCapped(request: Request, cap: number): Promise<Uint8Array | null> {
+export async function readCapped(request: Request, cap: number): Promise<Uint8Array | null> {
   if (!request.body) return new Uint8Array(0);
   const reader = request.body.getReader();
   // With a declared length, fill one buffer as the bytes arrive, so a large WAV is held in memory once.
@@ -343,7 +365,7 @@ async function readCapped(request: Request, cap: number): Promise<Uint8Array | n
   return out;
 }
 
-function hex(buf: ArrayBuffer | Uint8Array): string {
+export function hex(buf: ArrayBuffer | Uint8Array): string {
   return [...new Uint8Array(buf)].map((x) => x.toString(16).padStart(2, "0")).join("");
 }
 
@@ -465,7 +487,7 @@ async function remove(request: Request, bucket: R2BucketLike, cfg: RadioConfig):
  * Both are checked by their own bytes; the car copy must be an MP3 about as long as the original.
  * The ticket the database checks covers every key, size and switch, so nothing can be changed after the check.
  */
-async function songFile(request: Request, bucket: R2BucketLike, secret: string, cfg: RadioConfig): Promise<Response> {
+async function songFile(request: Request, bucket: R2BucketLike, secret: string, cfg: RadioConfig, ctx: Ctx, env: RadioEnv): Promise<Response> {
   const url = new URL(request.url);
   const q = url.searchParams;
   const song = (q.get("song") ?? "").toLowerCase();
@@ -487,17 +509,11 @@ async function songFile(request: Request, bucket: R2BucketLike, secret: string, 
   const who = await whoIs(request, cfg);
   if (who instanceof Response) return who;
 
-  try {
-    const res = await fetch(`${cfg.supabaseUrl}/rest/v1/songs?id=eq.${song}&select=id,owner_id`, {
-      headers: asUser(cfg, who),
-      signal: AbortSignal.timeout(5000),
-    });
-    if (!res.ok) return fail(502, "ONUS could not check that song just now. Try again in a minute.");
-    const rows = (await res.json()) as Array<{ owner_id?: string }>;
-    if (!Array.isArray(rows) || rows.length === 0) return fail(404, "That song was not found on ONUS.");
-    if (rows[0]?.owner_id !== who.id) return fail(403, "You can only add files to your own ONUS songs.");
-  } catch {
-    return fail(502, "ONUS could not check that song just now. Try again in a minute.");
+  const owned = await ownSongTool(cfg, who, song);
+  if (owned instanceof Response) return owned;
+  const tool = owned;
+  if (toolInfo(tool).linkOnly) {
+    return fail(409, `${toolInfo(tool).label} songs are links on ONUS, so they can't have a song file. People open them on the tool's own site.`);
   }
 
   try {
@@ -515,13 +531,13 @@ async function songFile(request: Request, bucket: R2BucketLike, secret: string, 
   const car = split < body.byteLength ? body.subarray(split) : null;
   if (bytes.byteLength < RADIO_MIN_BYTES) return fail(400, "That file is too small to be a song.");
   const info = sniffAudio(bytes);
-  if (!info) return fail(415, "That file is not an mp3, m4a or wav song. Download the audio from your song on Suno and choose that file.");
+  if (!info) return fail(415, `That file is not an mp3, m4a or wav song. ${downloadHint(tool)}`);
   if (bytes.byteLength > maxBytesFor(info.type)) return fail(413, TOO_BIG);
   if (info.type === "audio/wav" && !car) {
     return fail(422, "A WAV file needs the smaller copy for phones and cars, and this browser could not make it. Try another browser, or choose the mp3 download.");
   }
   const ms = settleDuration(info, clientMs);
-  if (ms === null) return fail(422, "ONUS could not tell how long this song is. Try the mp3 download from Suno.");
+  if (ms === null) return fail(422, `ONUS could not tell how long this song is. Try the mp3 download${tool === "other" ? "" : ` from ${toolInfo(tool).label}`}.`);
   if (ms < RADIO_MIN_MS) return fail(422, "Song files need to be at least 30 seconds long.");
   if (ms > RADIO_MAX_MS) return fail(422, "Song files can be up to 10 minutes long.");
 
@@ -577,7 +593,72 @@ async function songFile(request: Request, bucket: R2BucketLike, secret: string, 
     const status = added.status >= 500 ? 502 : 409;
     return fail(status, dbMessage(added.data, "ONUS could not add the file just now. Try again in a minute."));
   }
-  return json(201, { track: added.data, duration_ms: ms, car_copy: Boolean(carKey) });
+  const checker = provenanceChecker(toolInfo(tool).provenance, env);
+  if (checker) {
+    const origin = new URL(request.url).origin;
+    ctx.waitUntil(
+      runProvenance(
+        { source: checker, uid: who.id, song, fileUrl: `${origin}/${key.replace(/^radio\//, "radio/audio/")}`, bytes, type: info.type, ms },
+        secret,
+        { eleven: env.ELEVENLABS_PROVENANCE_KEY },
+        async (args) => {
+          try {
+            return (await rpc(cfg, who, "song_provenance_set", args)).ok;
+          } catch {
+            return false;
+          }
+        },
+      ),
+    );
+  }
+  return json(201, {
+    track: added.data,
+    duration_ms: ms,
+    car_copy: Boolean(carKey),
+    tool,
+    rights_note: toolInfo(tool).rightsNote,
+    checking: Boolean(checker),
+  });
+}
+
+/**
+ * Which content credential check runs for a new file, or null for none. Suno's runs only when the Pages
+ * variable SUNO_C2PA_CHECK is "1"; ElevenLabs' only when ELEVENLABS_PROVENANCE_KEY is set.
+ */
+export function provenanceChecker(
+  checker: "suno_c2pa" | "eleven_watermark" | null,
+  env: Pick<RadioEnv, "SUNO_C2PA_CHECK" | "ELEVENLABS_PROVENANCE_KEY">,
+): "suno_c2pa" | "eleven_watermark" | null {
+  if (checker === "suno_c2pa") return env.SUNO_C2PA_CHECK === "1" ? checker : null;
+  if (checker === "eleven_watermark") return env.ELEVENLABS_PROVENANCE_KEY ? checker : null;
+  return null;
+}
+
+/** What to tell someone whose file was not a song file, in their tool's words. */
+export function downloadHint(tool: ToolId): string {
+  if (tool === "suno") return "Download the audio from your song on Suno and choose that file.";
+  if (tool === "other") return "Choose the song's mp3 or m4a file.";
+  return `Choose the mp3 or m4a you downloaded from ${toolInfo(tool).label}.`;
+}
+
+/**
+ * The song must be one of theirs (checked with their own token, so the songs table's rules apply).
+ * Returns its tool. Before the multi-tool migration there is no made_with column: every song is Suno.
+ */
+async function ownSongTool(cfg: RadioConfig, who: Who, song: string): Promise<ToolId | Response> {
+  const look = (cols: string) =>
+    fetch(`${cfg.supabaseUrl}/rest/v1/songs?id=eq.${song}&select=${cols}`, { headers: asUser(cfg, who), signal: AbortSignal.timeout(5000) });
+  try {
+    let res = await look("id,owner_id,made_with");
+    if (res.status === 400) res = await look("id,owner_id");
+    if (!res.ok) return fail(502, "ONUS could not check that song just now. Try again in a minute.");
+    const rows = (await res.json()) as Array<{ owner_id?: string; made_with?: string | null }>;
+    if (!Array.isArray(rows) || rows.length === 0) return fail(404, "That song was not found on ONUS.");
+    if (rows[0]?.owner_id !== who.id) return fail(403, "You can only add files to your own ONUS songs.");
+    return toolInfo(rows[0]?.made_with ?? "suno").id;
+  } catch {
+    return fail(502, "ONUS could not check that song just now. Try again in a minute.");
+  }
 }
 
 export interface SongFileTicket {

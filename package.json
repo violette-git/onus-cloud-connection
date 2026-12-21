@@ -16,7 +16,8 @@
     "build:pages": "npm run build && npm run build:worker",
     "og:default": "node scripts/og-test.mjs --default-only",
     "test:og": "node scripts/og-test.mjs",
-    "test:radio": "node scripts/radio-test.mjs",
+    "test:discord": "node --test discord-bot/test/bot.test.mjs",
+    "test:radio": "node scripts/radio-test.mjs && node scripts/hosts-test.mjs && node scripts/collab-take-test.mjs",
     "test:radio-db": "bash scripts/radio-db-test.sh",
     "test:lyrics-db": "bash scripts/lyrics-db-test.sh",
     "test:lyrics": "node scripts/lyrics-test.mjs",
@@ -25,11 +26,14 @@
     "test:cover": "node scripts/cover-test.mjs",
     "test:stream-sync": "node --experimental-strip-types --no-warnings scripts/stream-sync-test.mjs",
     "test:safe-next": "node --experimental-strip-types --no-warnings scripts/safe-next-test.mjs",
-    "test:channels": "node --experimental-strip-types --no-warnings src/lib/features/radioChannels.test.mjs && node --experimental-strip-types --no-warnings src/components/radio-player/radioNow.test.mjs",
+    "test:channels": "node --experimental-strip-types --no-warnings src/lib/features/radioChannels.test.mjs && node --experimental-strip-types --no-warnings src/components/radio-player/radioNow.test.mjs && node --experimental-strip-types --no-warnings src/components/radio-player/hostBreak.test.mjs",
     "test:conversation": "node --experimental-strip-types --no-warnings scripts/conversation-test.mjs",
     "test:profile-db": "bash scripts/profile-extras-db-test.sh",
     "test:song-files-db": "bash scripts/song-files-db-test.sh",
-    "test:file-match": "node --experimental-strip-types --no-warnings scripts/file-match-test.mjs"
+    "test:file-match": "node --experimental-strip-types --no-warnings scripts/file-match-test.mjs",
+    "test:song-tools": "node scripts/song-tools-test.mjs",
+    "test:collab": "node --experimental-strip-types --no-warnings src/lib/features/collabLogic.test.mjs",
+    "test:growth": "node --experimental-strip-types --no-warnings src/lib/features/growth.test.mjs"
   },
   "dependencies": {
     "@breezystack/lamejs": "^1.2.7",

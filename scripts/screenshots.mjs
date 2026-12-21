@@ -35,6 +35,8 @@ async function installMocks(context) {
   await context.route("https://radio.onus.social/**", (route) => route.fulfill({ status: 503, contentType: "application/json", body: "{}" }));
   await context.route("https://suno.com/embed/**", stub("Suno player loads here", "240px"));
   await context.route("https://www.youtube-nocookie.com/embed/**", stub("YouTube player loads here", "100vh"));
+  await context.route("https://www.tiktok.com/player/**", stub("TikTok player loads here", "100vh"));
+  await context.route("https://player.vimeo.com/video/**", stub("Vimeo player loads here", "100vh"));
 }
 
 /* ---------------- routes ---------------- */

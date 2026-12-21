@@ -13,7 +13,9 @@
  * - The shared clock: the database keeps one schedule and every listener seeks to the same second of
  *   it. Between songs the host, Vesper, says a line (spoken by the browser's own voice when Host voice
  *   is on). Re-synced at every song, when the plan runs short, every minute while tuned in, and when
- *   the tab comes back. Drift over DRIFT_S seconds is corrected.
+ *   the tab comes back. Drift over DRIFT_S seconds is corrected. When the station has cloud hosts on
+ *   (two AI hosts voiced by ElevenLabs, hostBreak.ts) and the listener keeps Hosts on, each song asks
+ *   once for its intro, which plays over the song's first seconds with the song turned down.
  * - The server stream (HLS), when the Tape Deck stream answers fresh. The title follows the program
  *   time of what the listener actually hears.
  *
@@ -28,6 +30,7 @@ import {
   fetchChannelNow,
   fetchLineup,
   fetchRadioNow,
+  fetchRadioStatus,
   hushHost,
   itemAt,
   offsetSeconds,
@@ -61,6 +64,7 @@ import { useSongCover } from "../../lib/cover";
 import { StreamPlayer } from "../StreamPlayer";
 import { useResolvedShowing } from "./resolveStreamSong";
 import { hasNativePlayer, nativePlayer, type NativePlayerState } from "../../native/onusPlayer";
+import { HostDucker, hostBreakUrl, readHostsPref, saveHostsPref, shouldAsk, shouldPlay } from "./hostBreak";
 import { NOTHING_ON, clockNowInfo, isRadioPath, sameNow, streamFallbackTitle, streamNowInfo, type RadioNowInfo } from "./radioNow";
 
 /** After the stream fails, stay on the shared clock this long before trying the stream again (ms). */
@@ -122,6 +126,13 @@ export interface RadioPlayer {
   volume: number;
   /** Host voice on or off, saved on this device. */
   voice: boolean;
+  /** Cloud hosts (two AI hosts voiced by ElevenLabs) on or off for this listener, saved on this device. */
+  hosts: boolean;
+  /** The station has cloud hosts switched on. */
+  hostsAvailable: boolean;
+  /** A cloud host break is playing right now (show the ElevenLabs credit). */
+  hostsVoicing: boolean;
+  changeHosts: (on: boolean) => void;
 
   /* the shared clock */
   nowQuery: UseQueryResult<RadioSync>;
@@ -326,10 +337,19 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
   const [failedId, setFailedId] = useState<number | null>(null);
   const [volume, setVolume] = useState(80);
   const [voice, setVoice] = useState(true);
+  const [hosts, setHosts] = useState(true);
+  const [hostsVoicing, setHostsVoicing] = useState(false);
+  const duckerRef = useRef<HostDucker | null>(null);
+  const breakAskedFor = useRef<number | null>(null);
   useEffect(() => {
     setVolume(readVolume());
     setVoice(readVoicePref());
+    setHosts(readHostsPref());
   }, []);
+  // Does the station have cloud hosts switched on? (GET /radio/status; off when anything is unclear.)
+  const status = useQuery({ queryKey: radioKeys.status, queryFn: fetchRadioStatus, staleTime: 60_000, refetchOnWindowFocus: false, enabled: active });
+  const hostsAvailable = status.data?.hosts?.enabled === true;
+  const cloudHosts = hostsAvailable && hosts;
   useEffect(() => {
     if (audioRef.current) audioRef.current.volume = volume / 100;
   }, [volume]);
@@ -413,12 +433,45 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
 
   // The host speaks each break once, if the listener wants the voice and there is time left to say it.
   useEffect(() => {
-    // In the Android app the phone's player speaks Vesper itself.
-    if (useStream || !webOn || !voice || !cur || cur.kind !== "host" || !at?.started || !cur.line) return;
+    // In the Android app the phone's player speaks Vesper itself (webOn is false there), and cloud hosts
+    // only play through the page's own player.
+    if (useStream || cloudHosts || !webOn || !voice || !cur || cur.kind !== "host" || !at?.started || !cur.line) return;
     if (spokenFor.current === cur.id) return;
     spokenFor.current = cur.id;
     if (cur.ends_ms - t > 2500) speakHost(cur.line, volume);
-  }, [useStream, webOn, voice, cur, at?.started, t, volume]);
+  }, [useStream, cloudHosts, webOn, voice, cur, at?.started, t, volume]);
+
+  // Cloud hosts: when a clock song starts, ask once for its two-host intro and play it over the
+  // song's first seconds with the song turned down. The clock never moves; any failure is silent.
+  useEffect(() => {
+    if (useStream || !cloudHosts || !webOn || !cur || cur.kind !== "song" || !at?.started) return;
+    if (breakAskedFor.current === cur.id) return;
+    const item = cur;
+    const offset = () => offsetSeconds(item, Date.now() + skewRef.current);
+    if (!shouldAsk(offset())) return;
+    breakAskedFor.current = item.id;
+    const ducker = duckerRef.current;
+    const audio = audioRef.current;
+    if (!ducker || !audio) return;
+    void (async () => {
+      try {
+        const res = await fetch(hostBreakUrl(channelId, item.track.id, item.starts_ms));
+        if (res.status !== 200 || !(res.headers.get("content-type") ?? "").includes("audio")) return;
+        const bytes = await res.arrayBuffer();
+        if (breakAskedFor.current !== item.id || loadedFor.current !== item.id || audio.paused) return;
+        const played = await ducker.play(bytes, audio, volume, (s) => shouldPlay(offset(), s, item.track.duration_ms / 1000), () => setHostsVoicing(false));
+        if (played) setHostsVoicing(true);
+      } catch {
+        /* no break this time */
+      }
+    })();
+  }, [useStream, cloudHosts, webOn, cur, at?.started, channelId, volume]);
+  // A new item, a pause, the stream or hosts off: stop any break and bring the song back up.
+  useEffect(() => {
+    if (cur?.kind === "song" && breakAskedFor.current === cur.id && webOn && !useStream && cloudHosts) return;
+    duckerRef.current?.stop();
+    setHostsVoicing(false);
+  }, [cur, webOn, useStream, cloudHosts]);
 
   // Re-sync at every new item that is a song, when the plan runs short, and when the tab comes back.
   const curId = cur?.id ?? null;
@@ -473,6 +526,10 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
     setBlocked(false);
     setFailedId(null);
     unlockSpeech();
+    if (cloudHosts) {
+      duckerRef.current ??= new HostDucker();
+      duckerRef.current.unlock();
+    }
     const audio = audioRef.current;
     if (audio && cur && at?.started && cur.kind === "song") {
       loadedFor.current = null;
@@ -523,6 +580,17 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
     setVoice(on);
     saveVoicePref(on);
     if (!on) hushHost();
+  };
+  const changeHosts = (on: boolean) => {
+    setHosts(on);
+    saveHostsPref(on);
+    if (!on) {
+      duckerRef.current?.stop();
+      setHostsVoicing(false);
+    } else if (hostsAvailable && tunedIn) {
+      duckerRef.current ??= new HostDucker();
+      duckerRef.current.unlock();
+    }
   };
   const changeVolume = (v: number) => {
     setVolume(v);
@@ -694,6 +762,10 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
     failedId,
     volume,
     voice,
+    hosts,
+    hostsAvailable,
+    hostsVoicing,
+    changeHosts,
     nowQuery: now,
     sync,
     t,

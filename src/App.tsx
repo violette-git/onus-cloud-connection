@@ -13,6 +13,10 @@ const RequestDetail = lazy(() => import("./pages/RequestDetail"));
 const CollabsBoard = lazy(() => import("./pages/CollabsBoard"));
 const CollabNew = lazy(() => import("./pages/CollabNew"));
 const CollabDetail = lazy(() => import("./pages/CollabDetail"));
+const FindPage = lazy(() => import("./pages/Find"));
+const RoomsPage = lazy(() => import("./pages/Rooms"));
+const RoomNew = lazy(() => import("./pages/RoomNew"));
+const RoomDetail = lazy(() => import("./pages/RoomDetail"));
 const ProfilePage = lazy(() => import("./pages/Profile"));
 const InboxPage = lazy(() => import("./pages/Inbox"));
 const ThreadPage = lazy(() => import("./pages/Thread"));
@@ -61,6 +65,10 @@ const SealedPage = lazy(() => import("./pages/Sealed"));
 const RadioPage = lazy(() => import("./pages/Radio"));
 const SongFilesPage = lazy(() => import("./pages/SongFiles"));
 const RadioAdminPage = lazy(() => import("./pages/RadioAdmin"));
+/* Getting heard: weekly challenges and the curator queue */
+const ChallengesPage = lazy(() => import("./pages/Challenges"));
+const ChallengeDetailPage = lazy(() => import("./pages/ChallengeDetail"));
+const CuratorsPage = lazy(() => import("./pages/Curators"));
 
 /** Signed out: the landing page. Signed in: the home feed. */
 function IndexRoute() {
@@ -176,6 +184,26 @@ export function App() {
             }
           />
           <Route path="collabs/:id" element={<CollabDetail />} />
+          {/* Finding collaborators: edit a looking-for post, artist search, collab rooms */}
+          <Route
+            path="collabs/:id/edit"
+            element={
+              <RequireAuth>
+                <CollabNew />
+              </RequireAuth>
+            }
+          />
+          <Route path="find" element={<FindPage />} />
+          <Route path="rooms" element={<RoomsPage />} />
+          <Route
+            path="rooms/new"
+            element={
+              <RequireAuth>
+                <RoomNew />
+              </RequireAuth>
+            }
+          />
+          <Route path="rooms/:id" element={<RoomDetail />} />
           {/* ideas-c routes: Take Lineup, Happy Accident Vault, Prompt Detective */}
           <Route path="play" element={<Play />} />
           <Route path="radio" element={<RadioPage />} />
@@ -275,6 +303,9 @@ export function App() {
           <Route path="terms" element={<TermsPage />} />
           <Route path="privacy" element={<PrivacyPage />} />
           <Route path="help" element={<HelpPage />} />
+          <Route path="challenges" element={<ChallengesPage />} />
+          <Route path="challenges/:id" element={<ChallengeDetailPage />} />
+          <Route path="curators" element={<CuratorsPage />} />
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>
