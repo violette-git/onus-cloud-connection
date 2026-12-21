@@ -22,7 +22,7 @@
  */
 import { handleLyrics } from "./lyrics";
 import { handleHostBreak, hostsStatus, type HostsEnv } from "./hosts";
-import { RADIO_MAX_BYTES, RADIO_MAX_MS, RADIO_MIN_BYTES, RADIO_MIN_MS, settleDuration, sniffAudio } from "./audio";
+import { RADIO_MAX_BYTES, RADIO_MAX_MS, RADIO_MIN_BYTES, RADIO_MIN_MS, WAV_MAX_BYTES, maxBytesFor, settleDuration, sniffAudio } from "./audio";
 import { runProvenance } from "./provenance";
 import { toolInfo, type ToolId } from "../lib/tools";
 
@@ -74,6 +74,8 @@ export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{1
 export const AUDIO_CACHE = "public, max-age=31536000, immutable";
 /** The smaller copy for phones and cars (about 128 kbps MP3): 10 minutes at 160 kbps is 12 MB. */
 export const CAR_MAX_BYTES = 12 * 1024 * 1024;
+/** Song files: mp3 and m4a up to 20 MB, wav up to 64 MB (a wav always comes with its car copy). */
+const TOO_BIG = "That file is too big. Song files can be an mp3 or m4a up to 20 MB, or a wav up to 64 MB.";
 /** How far the car copy's length may be from the original's (ms), beyond 3 percent. */
 const CAR_LENGTH_SLACK_MS = 3000;
 /** How long the worker remembers that a track may be played (hidden ones stop within this time). */
@@ -325,7 +327,7 @@ export function dbMessage(data: unknown, fallback: string): string {
 export async function readCapped(request: Request, cap: number): Promise<Uint8Array | null> {
   if (!request.body) return new Uint8Array(0);
   const reader = request.body.getReader();
-  // With a declared length, fill one buffer as the bytes arrive, so the file is held in memory once.
+  // With a declared length, fill one buffer as the bytes arrive, so a large WAV is held in memory once.
   const declared = Number(request.headers.get("content-length") ?? "");
   if (Number.isInteger(declared) && declared > 0 && declared <= cap) {
     const buf = new Uint8Array(declared);
@@ -413,7 +415,7 @@ async function upload(request: Request, bucket: R2BucketLike, secret: string, cf
   if (bytes.byteLength < RADIO_MIN_BYTES) return fail(400, "That file is too small to be a song.");
   const info = sniffAudio(bytes);
   if (!info) return fail(415, "That file is not an mp3 or m4a song. Download the audio from your song on Suno and send that file.");
-  if (info.type === "audio/wav") return fail(415, "Send an mp3 or m4a here. A wav file is too large for this upload; choose the MP3 Audio download.");
+  if (info.type === "audio/wav") return fail(415, "Send an mp3 or m4a here. A wav file is too large for this upload; choose the MP3 Audio download. To add a WAV, use the song file box on your song's page.");
   const ms = settleDuration(info, clientMs);
   if (ms === null) return fail(422, "ONUS could not tell how long this song is. Try the mp3 download from Suno.");
   if (ms < RADIO_MIN_MS) return fail(422, "Radio songs need to be at least 30 seconds long.");
@@ -499,10 +501,10 @@ async function songFile(request: Request, bucket: R2BucketLike, secret: string, 
   const split = Number(splitRaw);
   const claimed = q.get("duration_ms");
   const clientMs = claimed && /^\d{1,7}$/.test(claimed) ? Number(claimed) : null;
-  const cap = RADIO_MAX_BYTES + CAR_MAX_BYTES;
+  const cap = WAV_MAX_BYTES + CAR_MAX_BYTES;
   const length = Number(request.headers.get("content-length") ?? "0");
-  if (split > RADIO_MAX_BYTES) return fail(413, "That file is over 20 MB. Choose a smaller mp3 or m4a.");
-  if (length > cap) return fail(413, "That upload is too big. Choose a file under 20 MB.");
+  if (split > WAV_MAX_BYTES) return fail(413, TOO_BIG);
+  if (length > cap) return fail(413, TOO_BIG);
 
   const who = await whoIs(request, cfg);
   if (who instanceof Response) return who;
@@ -523,14 +525,17 @@ async function songFile(request: Request, bucket: R2BucketLike, secret: string, 
   }
 
   const body = await readCapped(request, cap);
-  if (!body) return fail(413, "That upload is too big. Choose a file under 20 MB.");
+  if (!body) return fail(413, TOO_BIG);
   if (split > body.byteLength) return fail(400, "The upload was cut short. Check your connection and try again.");
   const bytes = body.subarray(0, split);
   const car = split < body.byteLength ? body.subarray(split) : null;
   if (bytes.byteLength < RADIO_MIN_BYTES) return fail(400, "That file is too small to be a song.");
   const info = sniffAudio(bytes);
-  if (!info) return fail(415, `That file is not an mp3 or m4a song. ${downloadHint(tool)}`);
-  if (info.type === "audio/wav") return fail(415, "Send an mp3 or m4a here. A wav file is too large for this upload; choose the MP3 Audio download.");
+  if (!info) return fail(415, `That file is not an mp3, m4a or wav song. ${downloadHint(tool)}`);
+  if (bytes.byteLength > maxBytesFor(info.type)) return fail(413, TOO_BIG);
+  if (info.type === "audio/wav" && !car) {
+    return fail(422, "A WAV file needs the smaller copy for phones and cars, and this browser could not make it. Try another browser, or choose the mp3 download.");
+  }
   const ms = settleDuration(info, clientMs);
   if (ms === null) return fail(422, `ONUS could not tell how long this song is. Try the mp3 download${tool === "other" ? "" : ` from ${toolInfo(tool).label}`}.`);
   if (ms < RADIO_MIN_MS) return fail(422, "Song files need to be at least 30 seconds long.");

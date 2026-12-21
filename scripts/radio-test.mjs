@@ -503,6 +503,59 @@ await test("song file: bad car copies and bad flags are refused and store nothin
   assert.equal(res.status, 429);
   assert.match((await res.json()).error, /20 song files a day/);
 });
+await test("song file: a wav goes with its car copy; stored as .wav, played as audio/wav", async () => {
+  const h = harness();
+  const orig = wav({ ms: 125000 });
+  const car = mp3({ frames: Math.round((125000 * 44100) / 1152 / 1000), xing: false, id3: false });
+  const res = await h.sendFile(orig, car, { radio: "1" });
+  assert.equal(res.status, 201, await res.clone().text());
+  assert.equal((await res.json()).duration_ms, 125000);
+  const a = h.files[0];
+  assert.match(a.p_key, /^radio\/[0-9a-f]{32}\.wav$/);
+  assert.equal(a.p_content_type, "audio/wav");
+  assert.match(a.p_car_key, /^radio\/[0-9a-f]{32}\.mp3$/);
+  assert.equal(h.bucket.objects.get(a.p_key).contentType, "audio/wav");
+  const play = await h.run(`/radio/audio/${a.p_key.slice(6)}`, { headers: { range: "bytes=0-11" } });
+  assert.equal(play.status, 206);
+  assert.equal(play.headers.get("content-type"), "audio/wav");
+});
+await test("song file: a wav without its car copy, and files over their size limit, are refused", async () => {
+  let h = harness();
+  let res = await h.sendFile(wav({ ms: 125000 }), null);
+  assert.equal(res.status, 422);
+  assert.match((await res.json()).error, /wav file needs the smaller copy/i);
+  assert.equal(h.bucket.objects.size, 0);
+  // an mp3 over 20 MB is refused even though a wav may be bigger
+  h = harness();
+  res = await h.sendFile(mp3({ frames: 50300, xing: true }), null);
+  assert.equal(res.status, 413);
+  assert.match((await res.json()).error, /mp3 or m4a up to 20 MB, or a wav up to 64 MB/);
+  assert.equal(h.bucket.objects.size, 0);
+  // a split past 64 MB is refused before anything is read
+  h = harness();
+  res = await h.sendFile(wav({ ms: 40000 }), null, { split: String(64 * 1024 * 1024 + 1) });
+  assert.equal(res.status, 413);
+});
+await test("song file: a declared length is read into one buffer, and a body longer than it is refused", async () => {
+  const orig = wav({ ms: 125000 });
+  const car = mp3({ frames: Math.round((125000 * 44100) / 1152 / 1000), xing: false, id3: false });
+  const body = concat([orig, car]);
+  const q = `/radio/song-file?song=${MY_SONG}&duration_ms=0&rights=1&explicit=0&radio=0&split=${orig.length}`;
+  let h = harness();
+  let res = await h.run(q, { method: "POST", headers: { authorization: `Bearer ${TOKEN}`, "content-length": String(body.length) }, body });
+  assert.equal(res.status, 201, await res.clone().text());
+  h = harness();
+  res = await h.run(q, { method: "POST", headers: { authorization: `Bearer ${TOKEN}`, "content-length": String(body.length - 100) }, body, duplex: "half" });
+  assert.notEqual(res.status, 201, "more bytes than declared must not be stored");
+  assert.equal(h.bucket.objects.size, 0);
+});
+await test("radio upload (older route): a wav is pointed to the song page", async () => {
+  const h = harness();
+  const res = await h.send(wav({ ms: 61000 }), { ms: 61000, type: "audio/wav" });
+  assert.equal(res.status, 415);
+  assert.match((await res.json()).error, /To add a WAV/);
+  assert.equal(h.bucket.objects.size, 0);
+});
 await test("song file: when the database refuses, both stored files are deleted", async () => {
   const h = harness({ addFails: "This song already has a file. Remove it first to add a new one" });
   const car = mp3({ frames: Math.round((125000 * 44100) / 1152 / 1000), xing: false });

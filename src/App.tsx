@@ -63,6 +63,7 @@ const SealEdit = lazy(() => import("./pages/SealEdit"));
 const SealedPage = lazy(() => import("./pages/Sealed"));
 /* ONUS Radio */
 const RadioPage = lazy(() => import("./pages/Radio"));
+const SongFilesPage = lazy(() => import("./pages/SongFiles"));
 const RadioAdminPage = lazy(() => import("./pages/RadioAdmin"));
 /* Getting heard: weekly challenges and the curator queue */
 const ChallengesPage = lazy(() => import("./pages/Challenges"));
@@ -211,6 +212,14 @@ export function App() {
           {/* ideas-c routes: Take Lineup, Happy Accident Vault, Prompt Detective */}
           <Route path="play" element={<Play />} />
           <Route path="radio" element={<RadioPage />} />
+          <Route
+            path="me/song-files"
+            element={
+              <RequireAuth>
+                <SongFilesPage />
+              </RequireAuth>
+            }
+          />
           <Route
             path="admin/radio"
             element={

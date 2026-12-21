@@ -30,6 +30,7 @@
     "test:conversation": "node --experimental-strip-types --no-warnings scripts/conversation-test.mjs",
     "test:profile-db": "bash scripts/profile-extras-db-test.sh",
     "test:song-files-db": "bash scripts/song-files-db-test.sh",
+    "test:file-match": "node --experimental-strip-types --no-warnings scripts/file-match-test.mjs",
     "test:song-tools": "node scripts/song-tools-test.mjs",
     "test:collab": "node --experimental-strip-types --no-warnings src/lib/features/collabLogic.test.mjs",
     "test:growth": "node --experimental-strip-types --no-warnings src/lib/features/growth.test.mjs",

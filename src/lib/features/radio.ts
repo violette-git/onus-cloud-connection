@@ -15,6 +15,8 @@ import { FLAGSHIP_CHANNEL, normalizeChannelId, parseChannelExtras, parseLineup, 
 
 export const HOST_NAME = "Vesper";
 export const RADIO_MAX_BYTES = 20 * 1024 * 1024;
+/** A WAV is uncompressed, so it may be bigger (it always goes with the smaller car copy). */
+export const WAV_MAX_BYTES = 64 * 1024 * 1024;
 export const RADIO_MIN_SECONDS = 30;
 export const RADIO_MAX_SECONDS = 600;
 /** Radio sends now go through song files, which allow 20 a day (the old 5 a day route is kept for older pages). */
@@ -121,6 +123,11 @@ export function audioUrl(key: string): string {
 /** The key a listener's browser plays: a WAV's smaller copy when it has one (the full WAV is very large). */
 export function playKey(track: { audio_key: string; content_type: string; car_audio_key?: string | null }): string {
   return track.content_type === "audio/wav" && track.car_audio_key ? track.car_audio_key : track.audio_key;
+}
+
+/** True when the file looks like a WAV by its name or the browser's word (the worker checks the bytes). */
+export function isWavFile(file: File): boolean {
+  return /\.wav$/i.test(file.name) || ["audio/wav", "audio/x-wav", "audio/wave", "audio/vnd.wave"].includes(file.type);
 }
 
 /* ------------------------------------------------------------------ data */
@@ -323,9 +330,11 @@ export function measureDuration(file: File): Promise<number | null> {
 /** Client-side check before sending (the worker checks again by the file's bytes). */
 export function checkRadioFile(file: File, seconds: number | null): string | null {
   const name = file.name.toLowerCase();
-  const okType = /\.(mp3|m4a)$/.test(name) || ["audio/mpeg", "audio/mp3", "audio/mp4", "audio/x-m4a", "audio/m4a"].includes(file.type);
-  if (!okType) return "Choose an mp3 or m4a file: the audio you downloaded from your song on Suno.";
-  if (file.size > RADIO_MAX_BYTES) return "That file is over 20 MB. Choose a smaller mp3 or m4a.";
+  const wav = isWavFile(file);
+  const okType = wav || /\.(mp3|m4a)$/.test(name) || ["audio/mpeg", "audio/mp3", "audio/mp4", "audio/x-m4a", "audio/m4a"].includes(file.type);
+  if (!okType) return "Choose an mp3, m4a or wav file: the audio you downloaded from your song on Suno.";
+  if (wav && file.size > WAV_MAX_BYTES) return "That wav is over 64 MB. Choose the mp3 download instead.";
+  if (!wav && file.size > RADIO_MAX_BYTES) return "That file is over 20 MB. Choose a smaller mp3 or m4a.";
   if (seconds !== null && seconds < RADIO_MIN_SECONDS) return "Radio songs need to be at least 30 seconds long.";
   if (seconds !== null && seconds > RADIO_MAX_SECONDS) return "Radio songs can be up to 10 minutes long.";
   return null;

@@ -8,7 +8,7 @@ import { useId, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { RadioTower, Upload } from "lucide-react";
-import { RADIO_DAILY_UPLOADS, checkRadioFile, clockText, listMyRadioTracks, radioKeys, trackSong, type MyRadioTrack } from "../lib/features/radio";
+import { checkRadioFile, clockText, listMyRadioTracks, radioKeys, trackSong, type MyRadioTrack } from "../lib/features/radio";
 import { songFileKeys, updateSongFile, type ProGroup } from "../lib/features/songFile";
 import { filePlanMissing } from "../lib/features/songToolRules";
 import { toolInfo } from "../lib/tools";
@@ -27,6 +27,7 @@ import {
   SendProgress,
   StreamPermission,
   useSongFileSender,
+  DailyFilesLine,
 } from "./SongFile";
 import { SongPicker } from "./SongPicker";
 import { HostsLyricsCheck, LyricsField } from "./LyricsField";
@@ -215,7 +216,7 @@ export function RadioSendForm({ uid }: { uid: string }) {
         <Button type="submit" loading={sender.busy} disabled={sender.measuring}>
           <Upload className="h-4 w-4" aria-hidden /> Send to the radio
         </Button>
-        <p className="text-sm text-fg-muted">Up to {RADIO_DAILY_UPLOADS} song files a day.</p>
+        <DailyFilesLine what="song files" />
       </div>
     </form>
   );

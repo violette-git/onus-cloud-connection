@@ -8,13 +8,17 @@
  */
 import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link } from "react-router-dom";
 import { AlertCircle, AudioLines, ExternalLink, Smartphone, Trash2, Upload } from "lucide-react";
-import { checkRadioFile, clockText, fetchRadioStatus, measureDuration, radioKeys, removeRadioTrack } from "../lib/features/radio";
+import { checkRadioFile, clockText, fetchRadioStatus, isWavFile, measureDuration, radioKeys, removeRadioTrack } from "../lib/features/radio";
 import {
   PRO_GROUPS,
   SONG_FILE_DAILY,
   confirmSongFile,
+  confirmSongFileStanding,
   fetchSongFile,
+  fetchSongFileAllowance,
+  isNoDailyLimit,
   licenseSongFile,
   songFileKeys,
   updateSongFile,
@@ -272,9 +276,67 @@ export const LICENSE_MISSING = "Tick the box to give ONUS permission to stream t
 export const LICENSE_MISSING_PLURAL = "Tick the box to give ONUS permission to stream these songs.";
 export const PRO_MISSING = "Pick your songwriters' rights group, or None.";
 
+/** "Up to 20 files a day", or "No daily limit" for ONUS admins (the database decides). */
+export function DailyFilesLine({ what = "files" }: { what?: string }) {
+  const left = useQuery({ queryKey: ["song-file", "allowance-line"], queryFn: fetchSongFileAllowance, staleTime: 60_000, retry: false });
+  return <p className="text-sm text-fg-muted">{isNoDailyLimit(left.data) ? `No daily limit on ${what} for your account.` : `Up to ${SONG_FILE_DAILY} ${what} a day.`}</p>;
+}
+
 /* ------------------------------------------------------------------ sending a file */
 
 type Phase = { kind: "idle" } | { kind: "reading" } | { kind: "copying"; fraction: number } | { kind: "sending"; fraction: number };
+
+export type SendPhase = Phase;
+
+/**
+ * Makes the car copy and sends the file with it. Used by the song page, the Radio page and the
+ * "Add song files" screen. Returns a note when no copy could be made (the original was still sent).
+ * `copyLock` lets a caller run one copy at a time while uploads overlap (decoding is memory heavy).
+ */
+export async function sendSongFileNow(args: {
+  songId: string;
+  file: File;
+  seconds: number | null;
+  explicit: boolean;
+  onRadio: boolean;
+  onPhase: (p: Phase) => void;
+  /** The paid Suno plan the owner confirmed for this file (recorded right after the upload). */
+  plan: string | null;
+  /** The songwriters' rights group the owner picked with the streaming permission. */
+  pro: ProGroup;
+  /** True when the owner's standing rights declaration covers this file: the database confirms it from that. */
+  standing?: boolean;
+  copyLock?: <T>(work: () => Promise<T>) => Promise<T>;
+}): Promise<{ note: string | null; rightsNote: string | null; checking: boolean }> {
+  const { songId, file, seconds, explicit, onRadio, onPhase } = args;
+  onPhase({ kind: "reading" });
+  const copy = () => makeCarCopy(file, seconds, (stage, fraction) => onPhase(stage === "reading" ? { kind: "reading" } : { kind: "copying", fraction }));
+  const car = args.copyLock ? await args.copyLock(copy) : await copy();
+  // a WAV is too big to stream to phones and cars, so it only goes with its smaller copy
+  if (car.kind !== "copy" && isWavFile(file)) {
+    throw new Error("This device could not make the smaller copy that a wav file needs. Try another browser, or choose the mp3 download.");
+  }
+  onPhase({ kind: "sending", fraction: 0 });
+  const sent = await uploadSongFile({
+    songId,
+    file,
+    car: car.kind === "copy" ? car.blob : null,
+    durationMs: seconds ? seconds * 1000 : null,
+    explicit,
+    onRadio,
+    onProgress: (fraction) => onPhase({ kind: "sending", fraction }),
+  });
+  const notes: string[] = car.kind === "failed" ? ["This device could not make the smaller copy, so phones and cars will play the full file."] : [];
+  try {
+    const trackId = sent.trackId ?? (await fetchSongFile(songId))?.id ?? null;
+    if (!trackId) throw new Error("no track");
+    if (args.standing) await confirmSongFileStanding(trackId);
+    else await confirmSongFile(trackId, args.plan, true, args.pro);
+  } catch {
+    notes.push("The file was added, but ONUS could not save your paid plan confirmation and streaming permission. Give them on the song's page so it can play on the radio.");
+  }
+  return { note: notes.length ? notes.join(" ") : null, rightsNote: sent.rightsNote, checking: sent.checking };
+}
 
 /** Picks a file, measures it, makes the car copy and sends both. Shared by the song page and the Radio page. */
 export function useSongFileSender() {
@@ -317,32 +379,8 @@ export function useSongFileSender() {
     pro: ProGroup,
   ): Promise<{ note: string | null; rightsNote: string | null; checking: boolean }> => {
     if (!file) throw new Error("Choose the audio file first.");
-    setPhase({ kind: "reading" });
     try {
-      const car = await makeCarCopy(file, seconds, (stage, fraction) => setPhase(stage === "reading" ? { kind: "reading" } : { kind: "copying", fraction }));
-      setPhase({ kind: "sending", fraction: 0 });
-      const sent = await uploadSongFile({
-        songId,
-        file,
-        car: car.kind === "copy" ? car.blob : null,
-        durationMs: seconds ? seconds * 1000 : null,
-        explicit,
-        onRadio,
-        onProgress: (fraction) => setPhase({ kind: "sending", fraction }),
-      });
-      const notes: string[] = [];
-      if (car.kind === "failed") notes.push("This device could not make the smaller copy, so phones and cars will play the full file.");
-      try {
-        let trackId = sent.trackId;
-        if (!trackId) trackId = (await fetchSongFile(songId))?.id ?? null;
-        if (!trackId) throw new Error("no track");
-        await confirmSongFile(trackId, plan, true, pro);
-      } catch {
-        notes.push(
-          "The file was added, but ONUS could not save your paid plan confirmation and streaming permission. Give them on the song's page so it can play on the radio.",
-        );
-      }
-      return { note: notes.length ? notes.join(" ") : null, rightsNote: sent.rightsNote, checking: sent.checking };
+      return await sendSongFileNow({ songId, file, seconds, explicit, onRadio, plan, pro, onPhase: setPhase });
     } finally {
       setPhase({ kind: "idle" });
     }
@@ -393,7 +431,7 @@ export function FileField({
       <input
         id={id}
         type="file"
-        accept=".mp3,.m4a,audio/mpeg,audio/mp4,audio/x-m4a"
+        accept=".mp3,.m4a,.wav,audio/mpeg,audio/mp4,audio/x-m4a,audio/wav,audio/x-wav,audio/wave"
         onChange={(e) => void sender.pick(e.target.files?.[0] ?? null)}
         aria-describedby={`${id}-hint${fileError ? ` ${id}-error` : ""}`}
         aria-invalid={fileError ? true : undefined}
@@ -402,7 +440,7 @@ export function FileField({
         className="input h-auto py-2.5 file:mr-3 file:rounded-sm file:border-0 file:bg-paper file:px-3 file:py-1.5 file:font-mono file:text-xs file:font-semibold file:uppercase file:text-accent-fg"
       />
       <p id={`${id}-hint`} className="field-hint">
-        {fileDownloadHelp(tool)}
+        {fileDownloadHelp(tool)} A wav up to 64 MB works too.
         {measuring ? " Checking the length..." : file && seconds ? ` This file plays for ${clockText(seconds)}.` : ""}
         {file && seconds && !fileError ? (small ? " It is already small enough for phones and cars." : " ONUS will make a smaller copy for phones and cars on this device.") : ""}
       </p>
@@ -614,8 +652,14 @@ function AddFileForm({ songId, tool, madePlan, radioOk }: { songId: string; tool
         <Button type="submit" loading={sender.busy} disabled={sender.measuring}>
           <Upload className="h-4 w-4" aria-hidden /> Add the audio file
         </Button>
-        <p className="text-sm text-fg-muted">Up to {SONG_FILE_DAILY} files a day.</p>
+        <DailyFilesLine />
       </div>
+      <p className="text-sm text-fg-muted">
+        Adding files to many songs?{" "}
+        <Link to="/me/song-files" className="link font-semibold">
+          Add them all at once
+        </Link>
+      </p>
     </form>
   );
 }

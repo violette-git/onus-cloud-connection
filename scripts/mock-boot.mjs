@@ -15,11 +15,49 @@ if (q.get("nofile") === "1") {
   if (i >= 0) tables.radio_tracks.splice(i, 1);
 }
 
+// ?bulk=1: demo songs with no file for the "Add song files" screen; ?left=N sets today's allowance;
+// ?demofiles=1 drops demo files on the page (short silent wavs named like Suno downloads).
+const BULK = q.get("bulk") === "1";
+const LEFT = Number(q.get("left") ?? 14);
+if (BULK) {
+  const demo = ["Demo: Paper Lanterns", "Demo: Slow Motor", "Demo: Slow Motor?", "Demo: Harbor Lights (Remastered)", "Demo: Kitchen Radio", "Demo: Seventh Floor", "Demo: \u{1F319} Moon Errand"];
+  demo.forEach((title, i) => {
+    tables.songs.push({ id: uuid(3100 + i), owner_id: fakeSession().user.id, suno_url: `https://suno.com/song/${uuid(3200 + i)}`, suno_song_id: uuid(3200 + i), title, description: null, genres: ["Demo"], created_at: new Date(Date.now() - i * 3600000).toISOString() });
+  });
+}
+// ?standing=1: the person has turned on "Rights for all songs I add" (the per-batch boxes hide).
+if (q.get("standing") === "1") {
+  tables.standing_rights = [{ id: uuid(3300), user_id: fakeSession().user.id, plan: "pro", pro_group: "none", made_and_paid: true, stream_license: true, declared_at: new Date(Date.now() - 86400000).toISOString(), revoked_at: null }];
+}
+function silentWav(seconds) {
+  const rate = 8000, n = rate * seconds, buf = new ArrayBuffer(44 + n), v = new DataView(buf);
+  const w = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+  w(0, "RIFF"); v.setUint32(4, 36 + n, true); w(8, "WAVE"); w(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, rate, true); v.setUint32(28, rate, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, "data"); v.setUint32(40, n, true);
+  new Uint8Array(buf, 44).fill(128);
+  return buf;
+}
+if (BULK && q.get("demofiles") === "1") {
+  const names = ["Demo Paper Lanterns.wav", `${uuid(3205)}.mp3`, "Demo Slow Motor.wav", "Demo Harbor Lights.wav", "Demo Kitchen Radio (1).wav", "Demo Kitchen Radio.wav", "track 07.wav"];
+  const drop = () => {
+    const input = document.querySelector('input[type="file"][multiple]');
+    if (!input) return void setTimeout(drop, 300);
+    const dt = new DataTransfer();
+    names.forEach((n, i) => dt.items.add(new File([silentWav(31 + i)], n, { type: n.endsWith(".mp3") ? "audio/mpeg" : "audio/wav" })));
+    input.files = dt.files;
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+  };
+  setTimeout(drop, 1500);
+}
+
 const realFetch = window.fetch.bind(window);
 window.fetch = async (input, init = {}) => {
   const req = input instanceof Request ? input : null;
   const url = req ? req.url : String(input);
   const method = (init.method ?? req?.method ?? "GET").toUpperCase();
+  if (url.startsWith(`${SUPABASE}/rest/v1/rpc/song_file_allowance`)) {
+    return new Response(JSON.stringify(LEFT), { status: 200, headers: { "content-type": "application/json" } });
+  }
   if (url.startsWith(SUPABASE)) {
     const headers = new Headers(init.headers ?? req?.headers ?? {});
     let body = init.body ?? null;
@@ -59,8 +97,8 @@ class FakeXHR {
     note.id = "mock-upload-check";
     note.style.cssText = "position:fixed;left:8px;bottom:8px;z-index:9999;background:#fff;color:#000;padding:6px;font:12px monospace;white-space:pre-wrap;max-width:90vw";
     note.textContent = `MOCK UPLOAD CHECK (demo only)\noriginal: ${split} bytes, duration_ms param ${params.get("duration_ms")}\ncar copy: ${car.length ? `${car.length} bytes, ${info?.type}, ${info ? Math.round(info.durationMs) : "?"} ms, about ${kbps} kbps` : "none (original reused)"}\nflags: rights=${params.get("rights")} explicit=${params.get("explicit")} radio=${params.get("radio")}`;
-    document.body.appendChild(note);
-    for (let i = 1; i <= 5; i++) { await new Promise((r) => setTimeout(r, 120)); this.upload.onprogress?.({ lengthComputable: true, loaded: (bytes.length * i) / 5, total: bytes.length }); }
+    if (!BULK) document.body.appendChild(note);
+    for (let i = 1; i <= 5; i++) { await new Promise((r) => setTimeout(r, q.get("slow") === "1" ? 2500 : 120)); this.upload.onprogress?.({ lengthComputable: true, loaded: (bytes.length * i) / 5, total: bytes.length }); }
     this.status = 201;
     this.responseText = JSON.stringify({ duration_ms: Number(params.get("duration_ms") ?? 0), car_copy: car.length > 0 });
     this.onload?.();

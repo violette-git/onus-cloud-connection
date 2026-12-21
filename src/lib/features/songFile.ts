@@ -21,6 +21,13 @@ import { supabase } from "../supabase";
 import { rows } from "./shared";
 
 export const SONG_FILE_DAILY = 20;
+/** ONUS admins have no daily limit: the allowance functions return 1000000 for them. */
+export const SONG_FILE_NO_LIMIT_FLOOR = 100000;
+
+/** True when the allowance means "no daily limit" (an ONUS admin). */
+export function isNoDailyLimit(left: number | null | undefined): boolean {
+  return typeof left === "number" && left >= SONG_FILE_NO_LIMIT_FLOOR;
+}
 
 export type SunoPlan = "pro" | "premier" | "platinum";
 export const SUNO_PLANS: ReadonlyArray<{ value: SunoPlan; label: string }> = [
@@ -104,6 +111,65 @@ export async function confirmSongFile(trackId: string, plan: string | null, lice
   const res = await supabase.rpc("song_file_confirm", { p_track: trackId, p_plan: plan, p_license: license, p_pro: pro });
   if (res.error) throw res.error;
   return res.data as SongFile;
+}
+
+/**
+ * Confirms one new file from the owner's standing rights declaration (Settings, "Rights for all songs I
+ * add"). The database reads the declaration itself and records it on the file
+ * (song_file_confirm_standing, migration 20261221110000_onus_standing_rights.sql).
+ */
+export async function confirmSongFileStanding(trackId: string): Promise<SongFile> {
+  const res = await supabase.rpc("song_file_confirm_standing", { p_track: trackId });
+  if (res.error) throw res.error;
+  return res.data as SongFile;
+}
+
+/* ------------------------------------------------------------------ standing rights declaration */
+
+/** The owner's open standing rights declaration: one set of boxes for every song file they add while it is on. */
+export interface StandingRights {
+  id: string;
+  user_id: string;
+  plan: SunoPlan;
+  pro_group: ProGroup;
+  made_and_paid: boolean;
+  stream_license: boolean;
+  declared_at: string;
+  revoked_at: string | null;
+}
+
+export const standingKeys = {
+  mine: (uid: string) => ["standing-rights", uid] as const,
+};
+
+/** The caller's open declaration, or null when it is off (the table's rules show only their own rows). */
+export async function fetchStandingRights(uid: string): Promise<StandingRights | null> {
+  const list = rows<StandingRights>(
+    await supabase.from("standing_rights").select("id, user_id, plan, pro_group, made_and_paid, stream_license, declared_at, revoked_at").eq("user_id", uid).is("revoked_at", null).limit(1),
+  );
+  return list[0] ?? null;
+}
+
+/** Turns the declaration on (both boxes must be ticked by the owner; the database checks again). */
+export async function setStandingRights(plan: SunoPlan, pro: ProGroup, madeAndPaid: boolean, license: boolean): Promise<StandingRights> {
+  const res = await supabase.rpc("set_standing_rights", { p_plan: plan, p_pro: pro, p_made_and_paid: madeAndPaid, p_license: license });
+  if (res.error) throw res.error;
+  return res.data as StandingRights;
+}
+
+/** Stops the declaration. Files already added keep their confirmation. */
+export async function revokeStandingRights(): Promise<number> {
+  const res = await supabase.rpc("revoke_standing_rights");
+  if (res.error) throw res.error;
+  return Number(res.data ?? 0);
+}
+
+export function planLabel(plan: string | null | undefined): string {
+  return SUNO_PLANS.find((p) => p.value === plan)?.label ?? String(plan ?? "");
+}
+
+export function proLabel(pro: string | null | undefined): string {
+  return PRO_GROUPS.find((p) => p.value === pro)?.label ?? String(pro ?? "");
 }
 
 /** The owner confirms every file of theirs that waits for it. Returns how many were confirmed. */
@@ -206,4 +272,54 @@ export async function uploadSongFile(
     };
     xhr.send(body);
   });
+}
+
+/* ------------------------------------------------------------------ the "Add song files" screen */
+
+export interface MySongForFiles {
+  id: string;
+  title: string;
+  suno_song_id: string | null;
+  cover_url: string | null;
+  cover_checked_at: string | null;
+  created_at: string;
+  /** "active" or "hidden" when the song already has a file, null when it has none. */
+  file_status: "active" | "hidden" | null;
+}
+
+export const bulkFileKeys = {
+  songs: (uid: string) => ["song-file", "mine", uid] as const,
+  allowance: (uid: string) => ["song-file", "allowance", uid] as const,
+};
+
+/** All of the person's ONUS songs, each marked with whether it already has a file. */
+export async function listMySongsForFiles(uid: string): Promise<MySongForFiles[]> {
+  const [songs, files] = await Promise.all([
+    supabase.from("songs").select("id, title, suno_song_id, cover_url, cover_checked_at, created_at").eq("owner_id", uid).order("created_at", { ascending: false }).limit(500),
+    supabase.from("radio_tracks").select("song_id, status").eq("uploader_id", uid).neq("status", "removed").limit(1000),
+  ]);
+  const songRows = rows<Omit<MySongForFiles, "file_status">>(songs);
+  const fileRows = rows<{ song_id: string | null; status: "active" | "hidden" }>(files);
+  const status = new Map<string, "active" | "hidden">();
+  for (const f of fileRows) if (f.song_id && status.get(f.song_id) !== "hidden") status.set(f.song_id, f.status);
+  return songRows.map((s) => ({ ...s, file_status: status.get(s.id) ?? null }));
+}
+
+/** Files the person can still add today (20 in any 24 hours; ONUS admins get 1000000, see isNoDailyLimit). */
+export async function fetchSongFileAllowance(): Promise<number> {
+  const res = await supabase.rpc("song_file_allowance");
+  if (res.error) throw res.error;
+  return Math.max(0, Number(res.data ?? 0));
+}
+
+/** True for the server's "20 a day" refusal. */
+export function isDailyLimitError(err: unknown): boolean {
+  const msg = err instanceof Error ? err.message : String((err as { message?: string })?.message ?? "");
+  return /song files a day/i.test(msg);
+}
+
+/** True for the server's refusal to add a second file to a song. */
+export function isAlreadyHasFileError(err: unknown): boolean {
+  const msg = err instanceof Error ? err.message : String((err as { message?: string })?.message ?? "");
+  return /already has a file|waiting for review/i.test(msg);
 }
