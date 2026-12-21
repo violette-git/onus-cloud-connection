@@ -174,8 +174,8 @@ class HostVoice private constructor(private val ctx: Context) {
                 .setMediaMetadata(
                     MediaMetadata.Builder()
                         .setTitle("Vesper")
-                        .setArtist("ONUS Late Night Radio")
-                        .setStation("ONUS Radio")
+                        .setArtist(RadioOnAir.label())
+                        .setStation(RadioOnAir.channelName)
                         .setIsPlayable(true)
                         .setIsBrowsable(false)
                         .setMediaType(MediaMetadata.MEDIA_TYPE_RADIO_STATION)

@@ -81,6 +81,13 @@ class PlaybackService : MediaLibraryService() {
         exo = player
         val clock = RadioClock(player)
         radio = clock
+        // The channel the listener picked (page, car or voice) and the lineup, shared with the page.
+        val appCtx = applicationContext
+        clock.channelSource = { RadioChannelStore.selected(appCtx) }
+        clock.lineupSource = {
+            if (RadioChannelStore.cached() == null) RadioChannelStore.lineup(appCtx)
+            else try { work.execute { RadioChannelStore.lineup(appCtx) } } catch (e: java.util.concurrent.RejectedExecutionException) { }
+        }
         // Vesper: the phone's own text to speech, rendered to a file and played in this queue.
         val vesper = HostVoice.get(this)
         clock.voice = vesper
@@ -457,9 +464,22 @@ class PlaybackService : MediaLibraryService() {
     }
 
     /** What a "play <words> on ONUS" query resolved to. items null means the radio. */
-    private class SearchPick(val items: List<MediaItem>?, val info: String?, val chose: String)
+    private class SearchPick(val items: List<MediaItem>?, val info: String?, val chose: String, val channel: String? = null)
 
-    private val radioWords = setOf("", "radio", "onus radio", "the radio", "onus", "the onus radio", "late night radio")
+    /** A channel the words name: "onus heavy", "heavy", "heavy radio", "the beats channel". Worker thread. */
+    private fun channelNamed(q: String): RadioChannel? {
+        if (q.isEmpty()) return null
+        val lineup = RadioChannelStore.lineup(this)
+        if (lineup.channels.size < 2) return null
+        var w = q.removePrefix("the ").trim()
+        for (tail in listOf(" channel", " station", " radio")) if (w.endsWith(tail)) w = w.removeSuffix(tail).trim()
+        return lineup.channels.firstOrNull { c ->
+            val n = c.name.lowercase(java.util.Locale.US).trim()
+            w == n || w == c.id || w == n.removePrefix("onus ").trim() || "onus $w" == n
+        }
+    }
+
+    private val radioWords = setOf("", "radio", "onus radio", "the radio", "onus", "the onus radio", "late night radio", "onus late night radio")
     private val likedWords = setOf("liked", "likes", "my likes", "liked songs", "my liked songs", "my liked", "songs i liked", "my favorites", "favorites")
 
     /** Lowercase, drop "play", "on onus", "playlist" wrappers and end punctuation. */
@@ -504,6 +524,7 @@ class PlaybackService : MediaLibraryService() {
         val signedIn = SessionStore.signedIn(this)
         val signIn = "Sign in on your phone to use your likes and playlists. Here's the radio"
         if (q in radioWords) return SearchPick(null, null, "radio")
+        channelNamed(q)?.let { return SearchPick(null, null, "channel ${it.id}", it.id) }
         if (q in likedWords) {
             if (!signedIn) return SearchPick(null, signIn, "radio (signed out, asked for liked)")
             val liked = try { CarLibrary.songs(this, "liked", null) } catch (e: Exception) { null }
@@ -545,6 +566,7 @@ class PlaybackService : MediaLibraryService() {
         return Futures.transformAsync<SearchPick, MediaSession.MediaItemsWithStartPosition>(picked, { p ->
             Log.i(TAG, "play from search: '${raw.trim()}' -> ${p!!.chose}")
             p.info?.let { showInfo(it) }
+            p.channel?.let { RadioChannelStore.select(this, it) }
             val items = p.items
             if (items == null) r.load()
             else {
@@ -650,6 +672,11 @@ class PlaybackService : MediaLibraryService() {
             if (handledAddTo(mediaItems)) return Futures.immediateFailedFuture(UnsupportedOperationException("add to playlist handled, player unchanged"))
             if (voiceNameFuture(mediaItems) != null) return Futures.immediateFailedFuture(UnsupportedOperationException("voice playlist name handled, player unchanged"))
             if (mediaItems.size == 1 && mediaItems[0].mediaId == BrowseTree.RADIO) return radio.load()
+            // A channel row (the car's Radio tab, or the page): save the pick, then tune in to it.
+            BrowseTree.channelOf(mediaItems.singleOrNull()?.mediaId)?.let { id ->
+                RadioChannelStore.select(ctx, id)
+                return radio.load()
+            }
             searchQueryOf(mediaItems)?.let { return playFromSearch(it) }
             radio.stop()
             return super.onSetMediaItems(mediaSession, controller, mediaItems, startIndex, startPositionMs)
@@ -679,7 +706,10 @@ class PlaybackService : MediaLibraryService() {
             browser: MediaSession.ControllerInfo,
             mediaId: String
         ): ListenableFuture<LibraryResult<MediaItem>> {
-            val item = BrowseTree.find(mediaId)
+            val item = BrowseTree.find(mediaId) ?: BrowseTree.channelOf(mediaId)?.let { id ->
+                val lineup = RadioChannelStore.cached() ?: RadioLineupJson.single()
+                lineup.channel(id)?.let { BrowseTree.channelRow(it, lineup, radio.nowMs(), RadioChannelStore.selected(ctx), radio.active) }
+            }
             return Futures.immediateFuture(
                 if (item != null) LibraryResult.ofItem(item, null)
                 else LibraryResult.ofError(LibraryResult.RESULT_ERROR_BAD_VALUE)
@@ -697,7 +727,14 @@ class PlaybackService : MediaLibraryService() {
             if (parentId == BrowseTree.ROOT) return Futures.immediateFuture(LibraryResult.ofItemList(BrowseTree.children(parentId), params))
             if (parentId == BrowseTree.RADIO_TAB) {
                 val onAir = if (radio.active) currentTitle else null
-                return Futures.immediateFuture(LibraryResult.ofItemList(ImmutableList.copyOf(BrowseTree.radioTab(onAir)), params))
+                val tuned = radio.active
+                val now = radio.nowMs()
+                // One row per channel (radio_lineup, cached 10 min, offline copy, else one station).
+                return work.submit<LibraryResult<ImmutableList<MediaItem>>> {
+                    val lineup = RadioChannelStore.lineup(ctx)
+                    val rows = BrowseTree.radioTab(lineup, now, RadioChannelStore.selected(ctx), tuned, onAir)
+                    LibraryResult.ofItemList(ImmutableList.copyOf(rows), params)
+                }
             }
             return work.submit<LibraryResult<ImmutableList<MediaItem>>> {
                 val signedIn = SessionStore.signedIn(ctx)
@@ -868,7 +905,7 @@ private fun dislikeButton(on: Boolean): CommandButton =
 /**
  * The tree Android Auto sees. Android Auto turns browsable root children into tabs (up to 4),
  * so the root is exactly three folders, in this order: Radio, New, Playlists. The Radio tab
- * opens on one playable row, "ONUS Radio, live", which starts the station.
+ * opens on one playable row per channel ("ONUS Radio, live" first), each starting that channel.
  */
 object BrowseTree {
     const val ROOT = "root"
@@ -898,10 +935,49 @@ object BrowseTree {
     fun children(parentId: String): ImmutableList<MediaItem> =
         if (parentId == ROOT) ImmutableList.copyOf(top) else ImmutableList.of()
 
-    /** The Radio tab: the live station first, then what is on air (info only) when the radio plays. */
-    fun radioTab(nowPlaying: String?): List<MediaItem> {
+    /** Rows that tune in to one channel: "channel:<id>". */
+    const val CHANNEL_PREFIX = ChannelRows.PREFIX
+
+    /** The channel id of a "channel:<id>" row, or null. */
+    fun channelOf(mediaId: String?): String? = ChannelRows.channelOf(mediaId)
+
+    /**
+     * One playable row per channel. The live channel reads "ONUS Radio, live"; the subtitle says
+     * what is on ("Late Night until 6 AM"), else the channel's tagline or genres.
+     */
+    fun channelRow(c: RadioChannel, lineup: RadioLineup, nowMs: Long, selected: String, tunedIn: Boolean): MediaItem {
+        val block = lineup.blockAt(c.id, nowMs)
+        val zone = java.time.ZoneId.systemDefault()
+        val what = block?.let { RadioBlocks.untilLabel(it, zone) }
+            ?: c.tagline
+            ?: c.genres.take(3).joinToString(", ").ifEmpty { "Every song on the radio" }
+        val subtitle = if (tunedIn && c.id == selected) "Tuned in \u00b7 $what" else what
+        val extras = Bundle().apply {
+            putString(RadioClock.EXTRA_CHANNEL_ID, c.id)
+            block?.let { putString(RadioClock.EXTRA_BLOCK_NAME, it.name) }
+        }
+        return MediaItem.Builder()
+            .setMediaId(CHANNEL_PREFIX + c.id)
+            .setMediaMetadata(
+                MediaMetadata.Builder()
+                    .setTitle(if (c.live) "${c.name}, live" else c.name)
+                    .setSubtitle(subtitle)
+                    .setStation(c.name)
+                    .setIsBrowsable(false)
+                    .setIsPlayable(true)
+                    .setArtworkUri(art("tile_radio"))
+                    .setMediaType(MediaMetadata.MEDIA_TYPE_RADIO_STATION)
+                    .setExtras(extras)
+                    .build()
+            )
+            .build()
+    }
+
+    /** The Radio tab: every channel (the live one first by sort), then what is on air (info only) when the radio plays. */
+    fun radioTab(lineup: RadioLineup, nowMs: Long, selected: String, tunedIn: Boolean, nowPlaying: String?): List<MediaItem> {
         val out = ArrayList<MediaItem>()
-        out.add(station())
+        val chans = lineup.channels.sortedWith(compareBy<RadioChannel>({ !it.live }, { it.sort }))
+        if (chans.isEmpty()) out.add(station()) else chans.forEach { out.add(channelRow(it, lineup, nowMs, selected, tunedIn)) }
         if (!nowPlaying.isNullOrEmpty()) {
             out.add(
                 MediaItem.Builder().setMediaId("radio_now")
@@ -938,7 +1014,7 @@ object BrowseTree {
             )
             .build()
 
-    /** The radio is one playable item: selecting it starts the station where everyone else is. */
+    /** Tunes in to the selected channel (the one the listener last picked) where everyone else is. */
     fun station(): MediaItem =
         MediaItem.Builder()
             .setMediaId(RADIO)

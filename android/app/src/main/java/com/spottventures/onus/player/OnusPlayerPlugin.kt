@@ -27,7 +27,8 @@ import com.google.common.util.concurrent.ListenableFuture
  * OnusPlayer: lets the ONUS web pages hand playback to the phone's own media player,
  * so music keeps going with the screen off and shows on the lock screen and in the car.
  * The web side calls play({ queue, index }), pause(), resume(), next(), previous(), stop()
- * and listens for "state" events.
+ * and listens for "state" events. Radio channels: startRadio({ channel? }), setRadioChannel,
+ * getRadioChannel, getRadioLineup (contract: onus-radio-channels/ANDROID-BRIDGE.md).
  */
 @CapacitorPlugin(
     name = "OnusPlayer",
@@ -129,9 +130,17 @@ class OnusPlayerPlugin : Plugin() {
         }
     }
 
-    /** Tunes in to ONUS Radio on the shared clock (the service fetches the schedule). */
+    /**
+     * Tunes in to ONUS Radio (the service picks the stream or the shared clock). With
+     * { channel: "heavy" } it saves that channel first; without, it plays the saved one.
+     */
     @PluginMethod
     fun startRadio(call: PluginCall) {
+        val ch = call.getString("channel")
+        if (ch != null && !RadioChannelStore.select(context, ch)) {
+            call.reject("unknown channel id")
+            return
+        }
         if (Build.VERSION.SDK_INT >= 33 && getPermissionState("notifications") != PermissionState.GRANTED) {
             requestPermissionForAlias("notifications", call, "afterRadioAsk")
             return
@@ -151,6 +160,90 @@ class OnusPlayerPlugin : Plugin() {
             c.play()
             call.resolve()
         }
+    }
+
+    /**
+     * The page's channel picker: saves { channel } as the selected channel. If the phone is playing
+     * the radio now it switches to that channel at once (pass { tune: false } to only save it).
+     * Resolves with the same object as getRadioChannel.
+     */
+    @PluginMethod
+    fun setRadioChannel(call: PluginCall) {
+        val ch = call.getString("channel") ?: call.getString("id")
+        if (ch == null || !RadioChannelStore.select(context, ch)) {
+            call.reject("unknown channel id")
+            return
+        }
+        val tune = call.getBoolean("tune", true) ?: true
+        withController { c ->
+            val id = c.currentMediaItem?.mediaId ?: ""
+            val onRadio = id.startsWith("radio:") || id.startsWith(HostVoice.HOST_PREFIX)
+            if (tune && onRadio && RadioOnAir.requested != ch) {
+                // The session saves nothing new here; it tunes in to the saved channel.
+                c.setMediaItem(MediaItem.Builder().setMediaId(BrowseTree.CHANNEL_PREFIX + ch).build())
+                c.prepare()
+                if (c.playWhenReady) c.play()
+            }
+            call.resolve(channelState(c))
+        }
+    }
+
+    /** The selected channel and what is on air: { channel, name, live, onAir, block, playing }. */
+    @PluginMethod
+    fun getRadioChannel(call: PluginCall) {
+        withController { c -> call.resolve(channelState(c)) }
+    }
+
+    /**
+     * The lineup as the phone sees it (radio_lineup, cached 10 minutes, offline copy, else the one
+     * flagship station): { station, tz, fromServer, selected, channels: [{ id, name, tagline, live,
+     * genres, block: { id, name, startsMs, endsMs } | null }] }. Pass { refresh: true } to skip the cache.
+     */
+    @PluginMethod
+    fun getRadioLineup(call: PluginCall) {
+        val refresh = call.getBoolean("refresh", false) ?: false
+        Thread {
+            val l = RadioChannelStore.lineup(context, if (refresh) 0L else RadioChannelStore.LINEUP_MAX_AGE_MS)
+            val now = System.currentTimeMillis()
+            val out = JSObject()
+            out.put("station", l.station)
+            out.put("tz", l.tz)
+            out.put("fromServer", l.fromServer)
+            out.put("selected", RadioChannelStore.selected(context))
+            val arr = com.getcapacitor.JSArray()
+            for (ch in l.channels) {
+                val o = JSObject()
+                o.put("id", ch.id)
+                o.put("name", ch.name)
+                o.put("tagline", ch.tagline)
+                o.put("live", ch.live)
+                o.put("genres", com.getcapacitor.JSArray(ch.genres))
+                val b = l.blockAt(ch.id, now)
+                if (b != null) {
+                    val bo = JSObject()
+                    bo.put("id", b.id); bo.put("name", b.name); bo.put("startsMs", b.startsMs); bo.put("endsMs", b.endsMs)
+                    o.put("block", bo)
+                } else o.put("block", org.json.JSONObject.NULL)
+                arr.put(o)
+            }
+            out.put("channels", arr)
+            call.resolve(out)
+        }.start()
+    }
+
+    private fun channelState(c: Player): JSObject {
+        val sel = RadioChannelStore.selected(context)
+        val id = c.currentMediaItem?.mediaId ?: ""
+        val onRadio = id.startsWith("radio:") || id.startsWith(HostVoice.HOST_PREFIX)
+        val o = JSObject()
+        o.put("channel", sel)
+        o.put("name", RadioChannelStore.nameOf(sel))
+        o.put("live", sel == RadioChannelStore.liveId())
+        // What the player has on air (can lag the pick by a moment while it tunes).
+        o.put("onAir", (if (onRadio) RadioOnAir.channelId else null) ?: org.json.JSONObject.NULL)
+        o.put("block", (if (onRadio) RadioOnAir.blockName else null) ?: org.json.JSONObject.NULL)
+        o.put("playing", onRadio && c.isPlaying)
+        return o
     }
 
     @PluginMethod
@@ -250,7 +343,7 @@ class OnusPlayerPlugin : Plugin() {
     /** Speaks a sample line with the current settings (music is lowered while it talks). */
     @PluginMethod
     fun previewVoice(call: PluginCall) {
-        val line = call.getString("line") ?: "This is Vesper on ONUS Late Night Radio. Stay up with me."
+        val line = call.getString("line") ?: "This is Vesper on ONUS Radio. Stay up with me."
         val ok = HostVoice.get(context).preview(line)
         val out = JSObject()
         out.put("spoken", ok)
@@ -272,9 +365,16 @@ class OnusPlayerPlugin : Plugin() {
         s.put("currentId", c.currentMediaItem?.mediaId)
         s.put("index", c.currentMediaItemIndex)
         s.put("title", c.mediaMetadata.title?.toString())
-        s.put("artist", c.mediaMetadata.artist?.toString())
+        // Radio items carry "@handle · ONUS Radio, Late Night" as the artist for the car and the
+        // lock screen; the page gets the plain artist and the channel fields on their own.
+        val ex = c.currentMediaItem?.mediaMetadata?.extras
+        s.put("artist", ex?.getString(RadioClock.EXTRA_ARTIST_PLAIN) ?: c.mediaMetadata.artist?.toString())
         val id = c.currentMediaItem?.mediaId ?: ""
-        s.put("radio", id.startsWith("radio:") || id.startsWith(HostVoice.HOST_PREFIX))
+        val onRadio = id.startsWith("radio:") || id.startsWith(HostVoice.HOST_PREFIX)
+        s.put("radio", onRadio)
+        s.put("channel", if (onRadio) RadioOnAir.channelId else null)
+        s.put("channelName", if (onRadio) RadioOnAir.channelName else null)
+        s.put("block", if (onRadio) RadioOnAir.blockName else null)
         return s
     }
 

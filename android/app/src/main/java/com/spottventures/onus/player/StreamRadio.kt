@@ -25,7 +25,12 @@ data class StreamNow(
     /** "song", "voice" (an AI host break) or "live" (the live mic). */
     val kind: String = "song",
     /** Free-text credit for host breaks and the live mic. */
-    val artist: String? = null
+    val artist: String? = null,
+    /** Tape Deck's channel and time block (now.json "channel" and "block"), when it sends them. */
+    val channel: String? = null,
+    val blockId: String? = null,
+    val blockName: String? = null,
+    val blockEndsMs: Long = 0L
 ) {
     /** Changes whenever what is on air changes, also between two host breaks with no song id. */
     val key: String get() = "$kind|${songId ?: ""}|$title|$startsMs"
@@ -67,6 +72,7 @@ object StreamRadio {
             // The Tape Deck may send its own library id; only an ONUS song id counts, like on the website.
             var songId = if (kind == "song") clean(o.optString("song_id"))?.takeIf { SONG_UUID.matches(it) } else null
             if (songId == null && kind == "song" && title != null && handle != null) songId = findOnusSong(title, handle)
+            val block = o.optJSONObject("block")
             return StreamNow(
                 fresh = o.optBoolean("fresh", false),
                 songId = songId,
@@ -76,7 +82,11 @@ object StreamRadio {
                 updatedMs = o.optLong("updated_ms", 0L),
                 coverUrl = CoverArt.sunoCover(o.optString("cover_url")),
                 kind = kind,
-                artist = clean(o.optString("artist"))
+                artist = clean(o.optString("artist")),
+                channel = clean(o.optString("channel"))?.takeIf { RadioLineupJson.validId(it) },
+                blockId = block?.let { clean(it.optString("id")) },
+                blockName = block?.let { clean(it.optString("name"))?.take(60) },
+                blockEndsMs = block?.optLong("ends_ms", 0L) ?: 0L
             )
         } finally {
             conn.disconnect()
@@ -121,12 +131,20 @@ object StreamRadio {
         }
     }
 
-    /** The live stream as one media item, with the song now on air as its title and artist. */
-    fun item(n: StreamNow?): MediaItem {
+    /**
+     * The live stream as one media item, with the song now on air as its title and artist, and
+     * the channel and block as the station line ("@handle · ONUS Radio, Late Night").
+     */
+    fun item(n: StreamNow?, channelName: String = FLAGSHIP_NAME, blockName: String? = null, channelId: String = FLAGSHIP_CHANNEL): MediaItem {
         val uri = Uri.parse(masterUrl())
         val extras = Bundle()
         // The heart and Add to playlist read song_id, same as the clock radio.
         n?.songId?.let { extras.putString("song_id", it) }
+        val label = stationLabel(channelName, blockName)
+        val plain = n?.handle?.takeIf { it.isNotEmpty() }?.let { "@$it" } ?: n?.artist ?: channelName
+        extras.putString(RadioClock.EXTRA_ARTIST_PLAIN, plain)
+        extras.putString(RadioClock.EXTRA_CHANNEL_ID, channelId)
+        blockName?.let { extras.putString(RadioClock.EXTRA_BLOCK_NAME, it) }
         return MediaItem.Builder()
             .setMediaId(STREAM_ID)
             .setUri(uri)
@@ -135,9 +153,11 @@ object StreamRadio {
             .setRequestMetadata(MediaItem.RequestMetadata.Builder().setMediaUri(uri).build())
             .setMediaMetadata(
                 MediaMetadata.Builder()
-                    .setTitle(n?.title ?: "ONUS Radio")
-                    .setArtist(n?.handle?.takeIf { it.isNotEmpty() }?.let { "@$it" } ?: n?.artist ?: "ONUS Radio")
-                    .setStation("ONUS Radio")
+                    .setTitle(n?.title ?: channelName)
+                    .setArtist(if (plain == channelName) label else "$plain \u00b7 $label")
+                    .setAlbumTitle(label)
+                    .setSubtitle(label)
+                    .setStation(channelName)
                     .setArtworkUri(n?.coverUrl?.let { CoverArt.uri(it) } ?: BrowseTree.art("tile_radio"))
                     .setIsPlayable(true)
                     .setIsBrowsable(false)

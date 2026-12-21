@@ -50,6 +50,12 @@ jobs:
             exit 1
           fi
 
+      # Plain JVM tests (radio channel lineup and time blocks). Reported, never blocking the APK.
+      - name: Unit tests
+        continue-on-error: true
+        working-directory: android
+        run: ./gradlew --no-daemon testDebugUnitTest
+
       - name: Name the APK
         id: apk
         run: |

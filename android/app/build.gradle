@@ -65,6 +65,8 @@ dependencies {
     implementation "androidx.security:security-crypto:1.1.0"
     implementation "com.google.guava:guava:${rootProject.ext.guavaVersion}"
     testImplementation "junit:junit:$junitVersion"
+    // The real org.json for plain JVM unit tests (the Android stub throws "not mocked").
+    testImplementation "org.json:json:20240303"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
 }

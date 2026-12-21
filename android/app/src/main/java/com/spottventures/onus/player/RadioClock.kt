@@ -16,8 +16,6 @@ import com.google.common.util.concurrent.ListenableFuture
 import com.google.common.util.concurrent.SettableFuture
 import com.spottventures.onus.BuildConfig
 import org.json.JSONObject
-import java.net.HttpURLConnection
-import java.net.URL
 import java.util.concurrent.Executors
 import kotlin.math.abs
 
@@ -34,12 +32,20 @@ data class RadioSlot(
     /** The ONUS song this slot plays, so the heart and Add to playlist work on the radio. */
     val songId: String? = null,
     /** Cover art of the song on air, when radio_now gives one (else the radio tile). */
-    val artUrl: String? = null
+    val artUrl: String? = null,
+    /** The channel this slot is on, and the time block it starts in (null: no block). */
+    val channelId: String = FLAGSHIP_CHANNEL,
+    val channelName: String = FLAGSHIP_NAME,
+    val block: BlockWindow? = null
 )
 
+/** One read of a channel's schedule: its songs and what channel and block the server says is on. */
+data class ClockFetch(val slots: List<RadioSlot>, val info: ChannelNowInfo)
+
 /**
- * Keeps the phone on the same radio clock as everyone else.
- * Reads radio_now() from Supabase, works out how far the phone's clock is from the server's
+ * Keeps the phone on the same radio clock as everyone else, on the selected channel.
+ * Reads radio_channel_now(p_channel) from Supabase (radio_now() for the flagship when that RPC is
+ * missing or refuses), works out how far the phone's clock is from the server's
  * (using half the round trip), starts the current song at the right spot and moves to each next
  * song at its scheduled start. Checks again on every song change and every 60 seconds.
  */
@@ -53,6 +59,23 @@ class RadioClock(private val player: Player) {
 
     /** Voice settings for fades and ducking (null: no fades). */
     var voice: HostVoice? = null
+
+    /** The channel this clock plays. Read from channelSource at every load (the saved pick). */
+    @Volatile var channelId: String = FLAGSHIP_CHANNEL
+        private set
+
+    /** Where load() reads the selected channel (the service points it at RadioChannelStore). */
+    var channelSource: (() -> String)? = null
+
+    /**
+     * Makes sure a channel lineup is known (the live channel decides stream or clock). Called off
+     * the main thread at every load; the service reads it at once only the first time and
+     * refreshes it in the background after that, so tuning in never waits on it.
+     */
+    var lineupSource: (() -> Unit)? = null
+
+    /** Bumped by every load(): an older load that finishes late is dropped, not applied. */
+    @Volatile private var loadGen = 0
 
     private var songStartedAt = 0L
 
@@ -217,6 +240,7 @@ class RadioClock(private val player: Player) {
                 return
             }
             val slot = slots.firstOrNull { it.playId == mediaItem?.mediaId } ?: return
+            RadioOnAir.set(slot.channelId, slot.channelName, slot.block)
             // A host line that was played before this song leaves the queue.
             main.post {
                 for (i in player.currentMediaItemIndex - 1 downTo 0) {
@@ -245,32 +269,47 @@ class RadioClock(private val player: Player) {
     /** Fetches the schedule and returns the queue with the right start song and position. */
     fun load(): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
         val out = SettableFuture.create<MediaSession.MediaItemsWithStartPosition>()
+        val picked = try { channelSource?.invoke() } catch (e: Exception) { null }
+        if (picked != null && RadioLineupJson.validId(picked)) channelId = picked
+        val gen = ++loadGen
+        val ch = channelId
+        RadioOnAir.requested = ch
+        Log.i(TAG, "radio channel: $ch")
         bg {
-            if (streamAllowed()) {
+            try { lineupSource?.invoke() } catch (e: Exception) { Log.w(TAG, "lineup refresh failed: ${e.message}") }
+            if (streamAllowed(ch)) {
                 val n = try { StreamRadio.now() } catch (e: Exception) {
                     Log.w(TAG, "stream check failed: ${e.message}"); null
                 }
                 if (n != null && n.fresh) {
                     main.post {
+                        if (gen != loadGen || ch != channelId) { out.setException(java.util.concurrent.CancellationException("radio load superseded")); return@post }
                         beginStream(n)
-                        out.set(MediaSession.MediaItemsWithStartPosition(listOf(StreamRadio.item(n)), 0, C.TIME_UNSET))
+                        out.set(MediaSession.MediaItemsWithStartPosition(listOf(streamItem(n)), 0, C.TIME_UNSET))
                     }
                     return@bg
                 }
                 if (n != null) Log.i(TAG, "stream not fresh, using the clock")
             }
             try {
-                var got: List<RadioSlot>? = null
+                var fetched: ClockFetch? = null
                 var last: Exception? = null
                 for (d in LOAD_RETRY_MS) {
                     if (d > 0) Thread.sleep(d)
-                    try { got = fetch(); break } catch (e: Exception) {
+                    if (gen != loadGen) break
+                    try { fetched = fetch(ch); break } catch (e: Exception) {
                         last = e
                         Log.w(TAG, "radio load try failed: ${e.message}")
                     }
                 }
-                if (got == null) throw (last ?: IllegalStateException("radio load failed"))
+                if (fetched == null) throw (last ?: IllegalStateException("radio load failed"))
+                val got = fetched.slots
                 main.post {
+                    if (gen != loadGen || ch != channelId) { out.setException(java.util.concurrent.CancellationException("radio load superseded")); return@post }
+                    // Leaving the stream (a channel switch): its timers stop here.
+                    main.removeCallbacks(streamPoll)
+                    main.removeCallbacks(stallCheck)
+                    main.removeCallbacks(clockRetry)
                     failCount = 0
                     badIds.clear()
                     slots = got
@@ -295,7 +334,9 @@ class RadioClock(private val player: Player) {
                         main.removeCallbacks(startAtSlot)
                         main.postDelayed(startAtSlot, s.startsMs - now)
                     }
+                    RadioOnAir.set(s.channelId, s.channelName, s.block)
                     Log.i(TAG, "radio start: ${s.title} at ${pos} ms, offset ${offsetMs} ms")
+                    Log.i(TAG, "radio on air: ${stationLabel(s.channelName, s.block?.name)}")
                     Log.i(TAG, "host voice ready: ${voice?.available() ?: false}")
                     out.set(MediaSession.MediaItemsWithStartPosition(got.map { toItem(it) }, idx, pos))
                     got.getOrNull(idx + 1)?.hostLine?.let { onUpcomingHost?.invoke(it) }
@@ -366,7 +407,24 @@ class RadioClock(private val player: Player) {
 
     // ---- Server stream mode ----
 
-    private fun streamAllowed(): Boolean = StreamRadio.configured() && forceMode != "clock"
+    /** Only the live channel (today the flagship) has the server stream; every other channel is clock only. */
+    private fun streamAllowed(ch: String = channelId): Boolean =
+        StreamRadio.configured() && forceMode != "clock" && ch == RadioChannelStore.liveId()
+
+    /** The stream as a media item, labelled with the live channel and the block on air. */
+    private fun streamItem(n: StreamNow): MediaItem {
+        val lineup = RadioChannelStore.cached()
+        val live = lineup?.liveChannel()
+        val id = live?.id ?: FLAGSHIP_CHANNEL
+        val name = live?.name ?: FLAGSHIP_NAME
+        val now = nowMs()
+        // Tape Deck's own block wins (it may be ahead of the clock), else the lineup's.
+        val block = n.blockName?.let { BlockWindow(n.blockId ?: it, it, null, 0L, n.blockEndsMs) }
+            ?.takeIf { it.endsMs == 0L || it.endsMs > now }
+            ?: lineup?.blockAt(id, now)
+        RadioOnAir.set(id, name, block)
+        return StreamRadio.item(n, name, block?.name, id)
+    }
 
     /** Stream mode on the main thread: one live item, no clock, no Vesper (the stream carries its own). */
     private fun beginStream(n: StreamNow) {
@@ -422,7 +480,7 @@ class RadioClock(private val player: Player) {
             val i = player.currentMediaItemIndex
             if (i >= 0 && i < player.mediaItemCount && player.getMediaItemAt(i).mediaId == StreamRadio.STREAM_ID) {
                 // Same address, new title: ExoPlayer keeps playing without a rebuffer.
-                player.replaceMediaItem(i, StreamRadio.item(n))
+                player.replaceMediaItem(i, streamItem(n))
                 Log.i(TAG, "stream now playing: ${n.title}")
             }
         }, wait)
@@ -449,14 +507,15 @@ class RadioClock(private val player: Player) {
     }
 
     private fun startClockNow() {
+        val ch = channelId
         bg {
-            val got = try { fetch() } catch (e: Exception) {
+            val got = try { fetch(ch).slots } catch (e: Exception) {
                 Log.w(TAG, "clock start failed: ${e.message}, retry in 15 s")
                 main.post { main.removeCallbacks(clockRetry); main.postDelayed(clockRetry, 15_000) }
                 return@bg
             }
             main.post {
-                if (!active || mode != Mode.CLOCK) return@post
+                if (!active || mode != Mode.CLOCK || ch != channelId) return@post
                 val now = nowMs()
                 val idx = got.indexOfFirst { it.endsMs > now }
                 if (idx < 0) { main.postDelayed(clockRetry, 15_000); return@post }
@@ -465,6 +524,7 @@ class RadioClock(private val player: Player) {
                 badIds.clear()
                 slots = got
                 songStartedAt = System.currentTimeMillis()
+                RadioOnAir.set(s.channelId, s.channelName, s.block)
                 Log.i(TAG, "radio mode: clock")
                 Log.i(TAG, "radio start: ${s.title} at ${(now - s.startsMs).coerceAtLeast(0)} ms, offset ${offsetMs} ms")
                 player.setMediaItems(got.map { toItem(it) }, idx, (now - s.startsMs).coerceAtLeast(0))
@@ -499,7 +559,7 @@ class RadioClock(private val player: Player) {
             main.post {
                 if (!active || mode != Mode.CLOCK || n == null || !n.fresh) return@post
                 beginStream(n)
-                player.setMediaItem(StreamRadio.item(n))
+                player.setMediaItem(streamItem(n))
                 player.prepare()
                 if (UserPlay.wants) player.play()
             }
@@ -508,14 +568,15 @@ class RadioClock(private val player: Player) {
 
     private fun resync() {
         if (mode != Mode.CLOCK) return
+        val ch = channelId
         bg {
-            val got = try { fetch() } catch (e: Exception) {
+            val got = try { fetch(ch).slots } catch (e: Exception) {
                 Log.w(TAG, "resync fetch failed: ${e.message}")
-                main.post { if (active) scheduleRetry() }
+                main.post { if (active && ch == channelId) scheduleRetry() }
                 return@bg
             }
             main.post {
-                if (!active || mode != Mode.CLOCK) return@post
+                if (!active || mode != Mode.CLOCK || ch != channelId) return@post
                 failCount = 0
                 main.removeCallbacks(retry)
                 try { applySchedule(got) } catch (e: Exception) { Log.e(TAG, "resync apply failed", e) }
@@ -573,29 +634,45 @@ class RadioClock(private val player: Player) {
         }
     }
 
-    /** Calls radio_now() and updates the clock offset. Runs off the main thread. */
-    private fun fetch(): List<RadioSlot> {
-        val url = URL(BuildConfig.SUPABASE_URL.trimEnd('/') + "/rest/v1/rpc/radio_now")
-        val key = BuildConfig.SUPABASE_PUBLISHABLE_KEY
-        val conn = url.openConnection() as HttpURLConnection
-        conn.requestMethod = "POST"
-        conn.connectTimeout = 8000
-        conn.readTimeout = 8000
-        conn.doOutput = true
-        conn.setRequestProperty("apikey", key)
-        conn.setRequestProperty("Authorization", "Bearer $key")
-        conn.setRequestProperty("Content-Type", "application/json")
+    /**
+     * One RPC with the clock offset worked out from server_now_ms (half the round trip).
+     * Runs off the main thread.
+     */
+    private fun timedRpc(fn: String, body: String): JSONObject {
         val sent = System.currentTimeMillis()
-        conn.outputStream.use { it.write("{}".toByteArray()) }
-        val code = conn.responseCode
-        val body = (if (code in 200..299) conn.inputStream else conn.errorStream).bufferedReader().use { it.readText() }
+        val text = RadioChannelStore.rpc(fn, body)
         val back = System.currentTimeMillis()
-        conn.disconnect()
-        if (code !in 200..299) throw IllegalStateException("radio_now returned $code")
-        val json = JSONObject(body)
+        val json = JSONObject(text)
         val serverNow = json.optLong("server_now_ms", 0L)
         if (serverNow > 0) offsetMs = serverNow - (sent + (back - sent) / 2)
-        val items = json.optJSONArray("items") ?: return emptyList()
+        return json
+    }
+
+    /**
+     * Reads the channel's schedule: radio_channel_now(p_channel). Falls back to radio_now() (the
+     * flagship) when that RPC is missing or refuses the channel (HTTP 4xx, or no JSON object), and
+     * for the flagship also on a server error. A lost connection is thrown, so the caller retries
+     * with backoff and the queue never jumps to another channel on a blip. Off the main thread.
+     */
+    private fun fetch(ch: String = channelId): ClockFetch {
+        var askedFor = ch
+        val json = try {
+            timedRpc("radio_channel_now", JSONObject().put("p_channel", ch).toString())
+        } catch (e: Exception) {
+            val fallback = when (e) {
+                is RpcError -> e.code in 400..499 || ch == FLAGSHIP_CHANNEL
+                is org.json.JSONException -> true
+                else -> false
+            }
+            if (!fallback) throw e
+            Log.w(TAG, "radio_channel_now($ch) failed (${e.message}), playing radio_now (flagship)")
+            askedFor = FLAGSHIP_CHANNEL
+            timedRpc("radio_now", "{}")
+        }
+        val info = RadioLineupJson.channelNow(json, askedFor)
+        val lineup = RadioChannelStore.cached()
+        val name = info.channelName.ifEmpty { RadioChannelStore.nameOf(info.channelId) }
+        val items = json.optJSONArray("items") ?: return ClockFetch(emptyList(), info)
         val out = ArrayList<RadioSlot>()
         for (i in 0 until items.length()) {
             val o = items.optJSONObject(i) ?: continue
@@ -603,10 +680,11 @@ class RadioClock(private val player: Player) {
             val t = o.optJSONObject("track") ?: continue
             val car = t.optString("car_audio_key").takeIf { it.isNotEmpty() && it != "null" }
             val key2 = car ?: t.optString("audio_key").takeIf { it.isNotEmpty() && it != "null" } ?: continue
+            val starts = o.optLong("starts_ms")
             out.add(
                 RadioSlot(
                     playId = "radio:" + o.optString("id"),
-                    startsMs = o.optLong("starts_ms"),
+                    startsMs = starts,
                     endsMs = o.optLong("ends_ms"),
                     title = t.optString("title").ifEmpty { "Untitled" },
                     handle = t.optString("handle"),
@@ -614,11 +692,14 @@ class RadioClock(private val player: Player) {
                     explicit = t.optBoolean("explicit", false),
                     hostLine = o.optString("line").takeIf { it.isNotEmpty() && it != "null" },
                     songId = t.optString("song_id").takeIf { it.isNotEmpty() && it != "null" },
-                    artUrl = CoverArt.sunoCover(t.optString("cover_url")) ?: CarLibrary.abs(t.optString("art_path"))
+                    artUrl = CoverArt.sunoCover(t.optString("cover_url")) ?: CarLibrary.abs(t.optString("art_path")),
+                    channelId = info.channelId,
+                    channelName = name,
+                    block = info.blockFor(starts) ?: lineup?.blockAt(info.channelId, starts)
                 )
             )
         }
-        return out
+        return ClockFetch(out, info)
     }
 
     private fun toItem(s: RadioSlot): MediaItem {
@@ -626,6 +707,13 @@ class RadioClock(private val player: Player) {
         if (s.explicit) extras.putLong("android.media.IS_EXPLICIT", 1L)
         // Without this the heart on the radio screen had no song to like (build 16).
         s.songId?.let { extras.putString("song_id", it) }
+        val label = stationLabel(s.channelName, s.block?.name)
+        val plain = if (s.handle.isNotEmpty()) "@${s.handle}" else s.channelName
+        // The page reads the plain artist; the notification, lock screen and car show the
+        // channel and block next to it ("@handle · ONUS Radio, Late Night").
+        extras.putString(EXTRA_ARTIST_PLAIN, plain)
+        extras.putString(EXTRA_CHANNEL_ID, s.channelId)
+        s.block?.let { extras.putString(EXTRA_BLOCK_NAME, it.name) }
         val uri = Uri.parse(s.audioUrl)
         return MediaItem.Builder()
             .setMediaId(s.playId)
@@ -634,8 +722,10 @@ class RadioClock(private val player: Player) {
             .setMediaMetadata(
                 MediaMetadata.Builder()
                     .setTitle(s.title)
-                    .setArtist(if (s.handle.isNotEmpty()) "@${s.handle}" else "ONUS Radio")
-                    .setStation("ONUS Radio")
+                    .setArtist(if (s.handle.isNotEmpty()) "@${s.handle} \u00b7 $label" else label)
+                    .setAlbumTitle(label)
+                    .setSubtitle(label)
+                    .setStation(s.channelName)
                     .setArtworkUri(s.artUrl?.let { CoverArt.uri(it) } ?: BrowseTree.art("tile_radio"))
                     .setIsPlayable(true)
                     .setIsBrowsable(false)
@@ -648,6 +738,10 @@ class RadioClock(private val player: Player) {
 
     companion object {
         private const val TAG = "OnusRadio"
+        /** MediaItem extras: the artist without the station line, the channel id and the block name. */
+        const val EXTRA_ARTIST_PLAIN = "artist_plain"
+        const val EXTRA_CHANNEL_ID = "channel_id"
+        const val EXTRA_BLOCK_NAME = "block_name"
         private val BACKOFF_MS = longArrayOf(2_000, 5_000, 15_000, 30_000)
         private val LOAD_RETRY_MS = longArrayOf(0, 2_000, 5_000, 15_000)
         private const val STREAM_POLL_MS = 15_000L

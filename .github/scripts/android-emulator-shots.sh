@@ -292,6 +292,25 @@ if device_ok; then
   timeout 15 adb shell cmd statusbar collapse >/dev/null 2>&1 || true
 fi
 
+# Radio channels: tune a genre channel (clock only), check the log names it, then back to the
+# flagship so the checks below run as before. Noted, never failing the job.
+if device_ok; then
+  timeout 15 adb logcat -c >/dev/null 2>&1 || true
+  timeout 20 adb shell am broadcast -a com.spottventures.onus.DEBUG_RADIO --es channel heavy \
+    -n "$PKG/.player.DebugPlayReceiver" >> "$OUT/run-notes.txt" 2>&1 || note "debug channel broadcast failed"
+  sleep 12
+  timeout 15 adb logcat -d -s OnusRadio:V OnusDebugPlay:V > "$OUT/channel-log.txt" 2>&1 || true
+  note "$(grep -oE 'radio lineup: .*' "$OUT/channel-log.txt" | tail -1)"
+  note "$(grep -oE 'radio channel: [a-z0-9_-]+' "$OUT/channel-log.txt" | tail -1)"
+  CHAIR=$(grep -oE 'radio on air: .*' "$OUT/channel-log.txt" | tail -1)
+  CHFALL=$(grep -oE 'radio_channel_now\(heavy\) failed.*' "$OUT/channel-log.txt" | tail -1)
+  note "${CHAIR:-radio on air: none logged}${CHFALL:+ ($CHFALL)}"
+  case "$CHAIR" in *"ONUS Heavy"*) note "radio channel check: pass" ;; *) note "radio channel check: FAIL or RPC not live yet (not failing the job)" ;; esac
+  timeout 20 adb shell am broadcast -a com.spottventures.onus.DEBUG_RADIO --es channel onus \
+    -n "$PKG/.player.DebugPlayReceiver" >> "$OUT/run-notes.txt" 2>&1 || note "debug channel reset failed"
+  sleep 10
+fi
+
 # State of the ONUS session only (other apps, like the system Bluetooth service, keep their own
 # sessions, some sitting in ERROR at position 0; those are not ONUS).
 onus_state() {
@@ -389,6 +408,8 @@ if device_ok; then
   note "${BRAD:-browse radio first: none}"
   case "$BTABS" in *"true") note "browse tabs check: pass" ;; *) note "browse tabs check: FAIL (not failing the job)" ;; esac
   case "$BRAD" in *"ONUS Radio, live playable=true") note "browse radio tab check: pass" ;; *) note "browse radio tab check: FAIL (not failing the job)" ;; esac
+  BCH=$(grep -oE "browse radio channels: .*" "$OUT/browse-log.txt" | tail -1)
+  note "${BCH:-browse radio channels: none}"
   case "$BPL" in *"Liked songs"*|*"Sign in on your phone"*) note "browse playlists check: pass" ;; *) note "browse playlists check: FAIL (not failing the job)" ;; esac
   # Voice playlist naming stand-in (signed out in CI: expect the sign-in message, no crash).
   timeout 15 adb logcat -c >/dev/null 2>&1 || true

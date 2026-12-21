@@ -40,6 +40,11 @@ class DebugPlayReceiver : BroadcastReceiver() {
                     return
                 }
             }
+            // --es channel heavy: pick that channel first (saved, like the page's picker).
+            intent.getStringExtra("channel")?.let {
+                val ok = RadioChannelStore.select(context, it)
+                Log.i(TAG, if (ok) "debug radio channel: $it" else "debug radio channel refused: $it")
+            }
             // --es mode clock|stream|auto: force the radio mode for CI ("auto" clears it).
             intent.getStringExtra("mode")?.let {
                 RadioClock.forceMode = if (it == "auto") null else it
@@ -89,7 +94,7 @@ class DebugPlayReceiver : BroadcastReceiver() {
         }, ContextCompat.getMainExecutor(app))
     }
 
-    /** adb shell am broadcast -a com.spottventures.onus.DEBUG_RADIO -n com.spottventures.onus/.player.DebugPlayReceiver [--es mode clock|stream|auto] */
+    /** adb shell am broadcast -a com.spottventures.onus.DEBUG_RADIO -n com.spottventures.onus/.player.DebugPlayReceiver [--es mode clock|stream|auto] [--es channel <id>] */
     private fun startRadio(context: Context) {
         val app = context.applicationContext
         val pending = goAsync()

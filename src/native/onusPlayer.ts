@@ -21,6 +21,41 @@ export interface NativePlayerState {
   artist?: string | null;
   /** True while the phone plays ONUS Radio on the shared clock. */
   radio?: boolean;
+  /** While radio is true: the channel on air (id and name) and its time block name, if any. */
+  channel?: string | null;
+  channelName?: string | null;
+  block?: string | null;
+}
+
+/** The radio channel the phone has selected, and what it has on air. */
+export interface NativeRadioChannel {
+  /** Selected channel id ("onus" until the listener picks another). */
+  channel: string;
+  name: string;
+  /** True when the selected channel is the live (streamed) one. */
+  live: boolean;
+  /** Channel id the player has on air right now, null when the radio is not playing. */
+  onAir: string | null;
+  /** Block name on air ("Late Night"), null when none or the radio is not playing. */
+  block: string | null;
+  playing: boolean;
+}
+
+/** The channel lineup as the phone sees it (radio_lineup, cached; one station when offline). */
+export interface NativeRadioLineup {
+  station: string;
+  tz: string;
+  /** False when this is the built-in single station (radio_lineup could not be read). */
+  fromServer: boolean;
+  selected: string;
+  channels: Array<{
+    id: string;
+    name: string;
+    tagline?: string;
+    live: boolean;
+    genres: string[];
+    block: { id: string; name: string; startsMs: number; endsMs: number } | null;
+  }>;
 }
 
 /** Settings for Vesper, the radio host voice (the phone's own text to speech). */
@@ -53,7 +88,10 @@ interface OnusPlayerPlugin {
   next(): Promise<void>;
   previous(): Promise<void>;
   stop(): Promise<void>;
-  startRadio(): Promise<void>;
+  startRadio(options?: { channel?: string }): Promise<void>;
+  setRadioChannel(options: { channel: string; tune?: boolean }): Promise<NativeRadioChannel>;
+  getRadioChannel(): Promise<NativeRadioChannel>;
+  getRadioLineup(options?: { refresh?: boolean }): Promise<NativeRadioLineup>;
   stopRadio(): Promise<void>;
   getState(): Promise<NativePlayerState>;
   getVoiceSettings(): Promise<VoiceInfo>;
@@ -80,8 +118,22 @@ export const nativePlayer = {
   next: () => (hasNativePlayer() ? OnusPlayer.next() : skip()),
   previous: () => (hasNativePlayer() ? OnusPlayer.previous() : skip()),
   stop: () => (hasNativePlayer() ? OnusPlayer.stop() : skip()),
-  /** Tunes in to ONUS Radio in the phone's player, in step with everyone listening. */
-  startRadio: () => (hasNativePlayer() ? OnusPlayer.startRadio() : skip()),
+  /**
+   * Tunes in to ONUS Radio in the phone's player, in step with everyone listening. With a channel
+   * id it saves and plays that channel; without, the saved one.
+   */
+  startRadio: (channel?: string) =>
+    hasNativePlayer() ? OnusPlayer.startRadio(channel ? { channel } : {}) : skip(),
+  /**
+   * Saves the selected channel on the phone (the car and the lock screen follow it). If the phone
+   * is playing the radio it switches at once, unless tune is false. Null outside the app.
+   */
+  setRadioChannel: async (channel: string, tune = true): Promise<NativeRadioChannel | null> =>
+    hasNativePlayer() ? OnusPlayer.setRadioChannel({ channel, tune }) : null,
+  getRadioChannel: async (): Promise<NativeRadioChannel | null> =>
+    hasNativePlayer() ? OnusPlayer.getRadioChannel() : null,
+  getRadioLineup: async (refresh = false): Promise<NativeRadioLineup | null> =>
+    hasNativePlayer() ? OnusPlayer.getRadioLineup({ refresh }) : null,
   stopRadio: () => (hasNativePlayer() ? OnusPlayer.stopRadio() : skip()),
   getState: async (): Promise<NativePlayerState | null> => (hasNativePlayer() ? OnusPlayer.getState() : null),
   getVoiceSettings: async (): Promise<VoiceInfo | null> => (hasNativePlayer() ? OnusPlayer.getVoiceSettings() : null),
