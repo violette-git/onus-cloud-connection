@@ -14,6 +14,8 @@
  * - POST /api/chat/sync?room=<slug>, GET /api/chat/status: the ONUS chat <-> Discord bridge (src/chat/routes.ts).
  * - POST /api/discord/tick, POST /api/discord/interactions, POST /api/admin/discord/setup and
  *   GET /api/admin/discord/status: the live Discord panels, slash commands and role buttons (src/discord/routes.ts).
+ * - GET /api/social/status, POST /api/social/post, POST /api/social/tick: Bluesky auto-posting for the
+ *   launch posts on /admin/posts (src/social/routes.ts). 404 until BSKY_HANDLE and BSKY_APP_PASSWORD are set.
  */
 import { renderCard } from "./card";
 import type { Item, Target } from "./meta";
@@ -24,12 +26,13 @@ import { handleCollab, isCollabApi } from "../radio/collab";
 import { handleCover, isCoverApi } from "../cover/route";
 import { handleChat, isChatApi, type ChatEnv } from "../chat/routes";
 import { handleDiscord, isDiscordApi, type DiscordEnv } from "../discord/routes";
+import { handleSocial, isSocialApi, type SocialEnv } from "../social/routes";
 import { reportWorkerError } from "./reportError";
 
 declare const __SUPABASE_URL__: string;
 declare const __SUPABASE_KEY__: string;
 
-interface Env extends RadioEnv, ChatEnv, DiscordEnv {
+interface Env extends RadioEnv, ChatEnv, DiscordEnv, SocialEnv {
   ASSETS: { fetch(input: Request | string, init?: RequestInit): Promise<Response> };
 }
 interface ExecutionContext {
@@ -203,6 +206,17 @@ export default {
       } catch (err) {
         reportWorkerError(ctx, SB, "discord", err, pathname);
         return new Response(JSON.stringify({ discord: "on", error: "Discord or ONUS did not answer just now." }), {
+          status: 500,
+          headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+        });
+      }
+    }
+    if (isSocialApi(pathname)) {
+      try {
+        return await handleSocial(request, env, ctx, { supabaseUrl: __SUPABASE_URL__, supabaseKey: __SUPABASE_KEY__ });
+      } catch (err) {
+        reportWorkerError(ctx, SB, "social", err, pathname);
+        return new Response(JSON.stringify({ error: "Bluesky or ONUS did not answer just now. Try again in a minute." }), {
           status: 500,
           headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
         });
