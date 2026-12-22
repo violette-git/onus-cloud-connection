@@ -2,7 +2,7 @@
  * /guess: ONUS Guess, a blind listening game (a musical Turing test).
  * Hear a clip of 30 seconds or less that the artist picked, then guess how it was made: AI, AI and human,
  * or human, and how sure you are. Nothing about the song (title, artist, cover, tags) shows until the
- * guess is in; the answer comes from the server (migration 20261222130000_onus_guess_game.sql).
+ * guess is in; the answer comes from the server (migration 20261222140000_onus_guess_game.sql).
  * Five clips a day for everyone, the same five all day; after that, more clips one at a time.
  */
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -166,7 +166,8 @@ function GuessCard({ item, label, onDone }: { item: GuessItem; label: string; on
       <ClipPlayer item={item} />
 
       <fieldset>
-        <legend className="mb-3 text-lg font-[750]">How was it made?</legend>
+        <legend className="mb-1 text-lg font-[750]">How was it made?</legend>
+        <p className="mb-3 text-sm text-fg-muted">The answer is how the artist labels their own song.</p>
         <div className="grid gap-3 sm:grid-cols-3">
           {GUESS_CHOICES.map((c) => (
             <button
@@ -175,7 +176,7 @@ function GuessCard({ item, label, onDone }: { item: GuessItem; label: string; on
               aria-pressed={guess === c.id}
               onClick={() => setGuess(c.id)}
               className={cx(
-                "flex min-h-[88px] flex-col items-start rounded-card border-[1.5px] p-4 text-left transition",
+                "flex min-h-[72px] flex-col items-start justify-center rounded-card border-[1.5px] p-4 text-left transition",
                 guess === c.id ? "border-accent bg-accent-soft" : "border-line hover:border-fg",
               )}
             >
@@ -183,7 +184,6 @@ function GuessCard({ item, label, onDone }: { item: GuessItem; label: string; on
                 {guess === c.id ? <Check className="h-5 w-5 text-accent-text" aria-hidden /> : null}
                 {c.label}
               </span>
-              <span className="mt-1 text-sm text-fg-muted">{c.help}</span>
             </button>
           ))}
         </div>
@@ -222,8 +222,8 @@ function GuessCard({ item, label, onDone }: { item: GuessItem; label: string; on
 /* ------------------------------------------------------------------ the reveal */
 
 const VERDICT: Record<"right" | "close" | "wrong", { word: string; tone: string; line: string }> = {
-  right: { word: "Called it", tone: "text-accent-text", line: "Your ears were right." },
-  close: { word: "So close", tone: "text-warn", line: "Half right: it sits between the two." },
+  right: { word: "Called it", tone: "text-accent-text", line: "You heard it the way the artist did." },
+  close: { word: "So close", tone: "text-warn", line: "One step away from the artist's label." },
   wrong: { word: "Fooled", tone: "text-flare-text", line: "This one got past you." },
 };
 
@@ -241,7 +241,7 @@ function Reveal({ item, onNext, nextLabel }: { item: GuessItem; onNext: () => vo
         {v.word}
       </h2>
       <p className="text-lg text-fg-soft">
-        {v.line} You said <strong className="text-fg">{choiceLabel(item.guess)}</strong>, and it's <strong className="text-fg">{choiceLabel(item.truth)}</strong>.{" "}
+        {v.line} You said <strong className="text-fg">{choiceLabel(item.guess)}</strong>, and the artist calls it <strong className="text-fg">{choiceLabel(item.truth)}</strong>.{" "}
         <span className={cx("font-mono", (item.points ?? 0) < 0 ? "text-danger" : "text-accent-text")}>
           {(item.points ?? 0) > 0 ? "+" : ""}
           {item.points ?? 0} points
@@ -259,10 +259,14 @@ function Reveal({ item, onNext, nextLabel }: { item: GuessItem; onNext: () => vo
             </Link>
           </p>
           <p className="mt-2 text-sm text-fg-soft">
-            {level ? `${level.label}: ${level.help}` : null}
-            {song.made_with ? ` Made with ${toolInfo(song.made_with).label}${song.model_version ? ` ${song.model_version}` : ""}.` : null}
+            {level ? `The artist's label: ${level.label}.` : null}
+            {song.made_with === "other" && song.ai_level === "no_ai"
+              ? " Made by people."
+              : song.made_with
+                ? ` Made with ${toolInfo(song.made_with).label}${song.model_version ? ` ${song.model_version}` : ""}.`
+                : null}
           </p>
-          <p className="mt-2 text-xs text-fg-muted">The answer is the artist's own label for the song.</p>
+          {song.credits ? <p className="mt-1 text-sm text-fg-soft">In the artist's words: {song.credits}</p> : null}
           {fool ? <p className="mt-2 font-mono text-xs text-fg-soft">{fool}</p> : null}
         </div>
       ) : null}
@@ -420,7 +424,7 @@ function HowItWorks({ stacked = false }: { stacked?: boolean }) {
       </li>
       <li className="card p-4">
         <span className="stamp mb-2">2</span>
-        <p>Guess AI, AI and human, or human, and say how sure you are.</p>
+        <p>Guess AI, AI and human, or human, and say how sure you are. The artist's own label is the answer.</p>
       </li>
       <li className="card p-4">
         <span className="stamp mb-2">3</span>
@@ -519,7 +523,7 @@ export default function Guess() {
           <Leaders />
           <section className="card p-5 text-sm text-fg-muted">
             <p>
-              The answer is each artist's own AI label. When many sure listeners disagree with a label, ONUS takes a second look. Human-made songs are welcome in the game
+              The answer is each artist's own label. Only the artist decides what counts, since songs are made in so many ways. Human-made songs are welcome in the game
               too.
             </p>
           </section>

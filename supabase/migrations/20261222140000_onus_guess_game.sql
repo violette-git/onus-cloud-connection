@@ -1,7 +1,7 @@
--- ONUS Guess: a blind listening game (a musical Turing test), plus a Made by People radio channel.
+-- ONUS Guess: a blind listening game (a musical Turing test), plus a Made by People radio show.
 -- Additive only. New: songs.hook_start_ms, songs.hook_len_ms, songs.game_opt_out; schema game_private
--- (items, never readable by any client role); RPCs below; radio pool kind 'human_made' and a disabled
--- channel row 'people' that the owner switches on once it has songs.
+-- (items, never readable by any client role); RPCs below; radio_blocks.human_only and a Made by People
+-- show on the main channel (radio_block_at and radio_extend_channel learn to honor it).
 --
 -- How it stays blind:
 --   * Players get opaque item ids only. game_private.items maps item -> song and is unreadable by clients.
@@ -339,34 +339,68 @@ begin
 end $$;
 
 -- =====================================================================
--- Radio: a Made by People channel (human-made songs only), off until it has songs
+-- Radio: a Made by People show (human-made songs only) on the main ONUS Radio channel,
+-- Sundays 12 PM to 3 PM Central. It only goes on air when the channel has a human-made song;
+-- until then Daytime plays as usual. (The Tape Deck stream, when it is on air, plays its own list.)
 -- =====================================================================
-do $$ declare v_con text; begin
-  select conname into v_con from pg_constraint
-  where conrelid = 'public.radio_channels'::regclass and contype = 'c' and pg_get_constraintdef(oid) like '%curator_picks%';
-  if v_con is not null then execute format('alter table public.radio_channels drop constraint %I', v_con); end if;
-  alter table public.radio_channels add constraint radio_channels_pool_check check (pool = any (array['genres', 'curator_picks', 'human_made']));
-end $$;
+alter table public.radio_blocks add column if not exists human_only boolean not null default false;
 
-create or replace function public.radio_channel_pool(p_channel text)
- returns table(track_id uuid, genres text[])
+insert into public.radio_blocks (id, channel_id, name, tagline, start_min, end_min, days, genres, lean, human_only)
+select 'people', 'onus', 'Made by People', 'Songs made by people, with no AI. Sundays at noon.', 720, 900, array[7], '{}', 0, true
+where not exists (select 1 from public.radio_blocks where id = 'people')
+  and exists (select 1 from public.radio_channels where id = 'onus');
+
+create or replace function public.radio_block_at(p_channel text, p_at timestamp with time zone,
+  out id text, out name text, out tagline text, out genres text[], out lean real, out starts_at timestamp with time zone, out ends_at timestamp with time zone)
+ returns record
  language sql stable security definer set search_path to ''
 as $function$
-  select t.id, s.genres
-  from public.radio_tracks t
-  join public.songs s on s.id = t.song_id
-  join public.radio_channels c on c.id = p_channel
-  where t.status = 'active' and t.on_radio and public.radio_track_cleared(t) and s.radio_ok and s.hidden_at is null
-    and case c.pool
-      when 'curator_picks' then public.curator_pick_song(s.id)
-      when 'human_made' then s.ai_level = 'no_ai'
-      else public.radio_genres_match(s.genres, c.genres) end;
+  with loc as (select (p_at at time zone public.radio_tz()) as t)
+  select b.id, b.name, b.tagline, b.genres, b.lean, s.starts_at, s.ends_at
+  from loc, public.radio_blocks b,
+       lateral public.radio_block_span(loc.t::date, b.start_min, b.end_min) s
+  where b.channel_id = p_channel
+    and b.start_min <= (extract(hour from loc.t) * 60 + extract(minute from loc.t))::int
+    and b.end_min > (extract(hour from loc.t) * 60 + extract(minute from loc.t))::int
+    and (b.days is null or extract(isodow from loc.t)::int = any(b.days))
+    and (not b.human_only or exists (
+      select 1 from public.radio_channel_pool(p_channel) pl
+      join public.radio_tracks t on t.id = pl.track_id
+      join public.songs hs on hs.id = t.song_id
+      where hs.ai_level = 'no_ai'))
+  order by b.start_min desc, b.id
+  limit 1;
 $function$;
 
-insert into public.radio_channels (id, name, tagline, genres, live, sort, pool, enabled)
-select 'people', 'Made by People', 'Songs made without AI, from the ONUS community', '{}', false,
-       coalesce((select max(sort) from public.radio_channels), 0) + 10, 'human_made', false
-where not exists (select 1 from public.radio_channels where id = 'people');
+-- radio_extend_channel: during a human-only show, pick a human-made song first. Patched in place
+-- (one anchor) so the rest of the function stays exactly as it is live.
+do $patch$
+declare v_def text; v_anchor text; v_new text;
+begin
+  v_def := pg_get_functiondef('public.radio_extend_channel(text, timestamp with time zone)'::regprocedure);
+  if position('hb.human_only' in v_def) > 0 then return; end if;
+  v_anchor := E'    v_track := null;\n    if v_lean then';
+  if position(v_anchor in v_def) = 0 then raise exception 'radio_extend_channel changed shape; update this migration'; end if;
+  v_new := E'    v_track := null;\n'
+    || E'    if v_block.id is not null and exists (select 1 from public.radio_blocks hb where hb.id = v_block.id and hb.human_only) then\n'
+    || E'      select t.* into v_track from public.radio_tracks t\n'
+    || E'      join public.radio_channel_pool(p_channel) pl on pl.track_id = t.id\n'
+    || E'      join public.songs hs on hs.id = t.song_id\n'
+    || E'      where hs.ai_level = ''no_ai''\n'
+    || E'        and t.id not in (select r.track_id from (\n'
+    || E'          select p.track_id from public.radio_plays p where p.kind = ''song'' and p.channel_id = p_channel\n'
+    || E'          order by p.starts_at desc limit 3) r)\n'
+    || E'      order by random() limit 1;\n'
+    || E'      if v_track.id is null then\n'
+    || E'        select t.* into v_track from public.radio_tracks t\n'
+    || E'        join public.radio_channel_pool(p_channel) pl on pl.track_id = t.id\n'
+    || E'        join public.songs hs on hs.id = t.song_id\n'
+    || E'        where hs.ai_level = ''no_ai'' order by random() limit 1;\n'
+    || E'      end if;\n'
+    || E'    end if;\n'
+    || E'    if v_track.id is null and v_lean then';
+  execute replace(v_def, v_anchor, v_new);
+end $patch$;
 
 -- =====================================================================
 -- Grants

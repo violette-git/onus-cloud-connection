@@ -1,5 +1,5 @@
 /**
- * ONUS Guess data layer (migration 20261222130000_onus_guess_game.sql). Every call is an RPC:
+ * ONUS Guess data layer (migration 20261222140000_onus_guess_game.sql). Every call is an RPC:
  * the clip-to-song table is private, so the page only ever holds opaque clip ids until a guess is in.
  */
 import { supabase } from "../supabase";
@@ -13,6 +13,8 @@ export interface GuessSong {
   ai_level: string | null;
   handle: string;
   display_name: string | null;
+  /** The artist's own words on who made what (optional), when the song has them. */
+  credits?: string | null;
 }
 export interface GuessItem {
   id: string;

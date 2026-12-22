@@ -1,5 +1,5 @@
 /**
- * ONUS Guess clip audio in the ONUS Pages worker (migration 20261222130000_onus_guess_game.sql).
+ * ONUS Guess clip audio in the ONUS Pages worker (migration 20261222140000_onus_guess_game.sql).
  *
  *   GET|HEAD /api/game/clip/<item id>.mp3
  *

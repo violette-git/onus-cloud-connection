@@ -1,7 +1,7 @@
 /**
- * /admin/game: ONUS Guess at a glance, and songs whose AI label players doubt.
- * A song is flagged after 8 or more guesses when 60 percent or more of them were sure (Fairly sure or
- * Certain) and wrong. That is a hint to look again, never proof: the artist's label stays the answer.
+ * /admin/game: ONUS Guess at a glance, and songs where players disagree with the artist's label.
+ * A song shows after 8 or more guesses when 60 percent or more were sure (Fairly sure or Certain) and
+ * disagreed. The label is the artist's own call and stays the answer; this is only a list to look at.
  */
 import { useQuery } from "@tanstack/react-query";
 import { fetchAdminGame } from "../../lib/features/guessGame";
@@ -23,7 +23,7 @@ function GameBody() {
       <AdminHeader
         kicker="Admin"
         title="ONUS Guess"
-        line="The blind listening game. Songs with many sure, wrong guesses may carry the wrong AI label, so they show here for a second look."
+        line="The blind listening game. The artist's own label is always the answer. Songs where many sure players disagree with it show here, in case you want a look."
       />
       <Loadable q={q} rows={4}>
         {(d) => (
@@ -34,20 +34,20 @@ function GameBody() {
               <Kpi label="Players this week" value={fmt(d.players_7d)} tone="fg" />
               <Kpi label="Guesses this week" value={fmt(d.guesses_7d)} tone="fg" />
             </KpiGrid>
-            <Panel title="Labels players doubt" meta={<Pill tone={d.flags.length ? "warn" : "muted"}>{d.flags.length}</Pill>}>
+            <Panel title="Players disagree with the artist's label" meta={<Pill tone={d.flags.length ? "warn" : "muted"}>{d.flags.length}</Pill>}>
               {d.flags.length === 0 ? (
-                <EmptyLine>No song has enough sure, wrong guesses to flag yet.</EmptyLine>
+                <EmptyLine>No song has enough sure players disagreeing yet.</EmptyLine>
               ) : (
-                <Table label="Songs whose AI label players doubt" minWidth={720}>
+                <Table label="Songs where players disagree with the artist's label" minWidth={720}>
                   <thead>
                     <tr>
                       <Th>Song</Th>
-                      <Th>Label</Th>
+                      <Th>Artist's label</Th>
                       <Th right>Guesses</Th>
                       <Th right>Said AI</Th>
                       <Th right>Said AI and human</Th>
                       <Th right>Said human</Th>
-                      <Th right>Sure and wrong</Th>
+                      <Th right>Sure and disagree</Th>
                     </tr>
                   </thead>
                   <tbody>

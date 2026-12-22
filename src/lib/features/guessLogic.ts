@@ -1,15 +1,20 @@
 /**
  * ONUS Guess: pure rules (no network). Tested by guessLogic.test.mjs (npm run test:guess).
- * The database (migration 20261222130000_onus_guess_game.sql) is the source of truth for points
+ * The database (migration 20261222140000_onus_guess_game.sql) is the source of truth for points
  * and answers; these mirror it for words, the share card and the calibration view.
  */
 export type GuessClass = "ai" | "mixed" | "human";
 export type Confidence = 1 | 2 | 3;
 
-export const GUESS_CHOICES: { id: GuessClass; label: string; help: string }[] = [
-  { id: "ai", label: "AI", help: "An AI tool made the music and the vocals." },
-  { id: "mixed", label: "AI and human", help: "A person and AI each made a real part of it." },
-  { id: "human", label: "Human", help: "People made it with no AI." },
+/**
+ * The three answers. ONUS never defines them: what counts as AI, AI and human, or human is each artist's
+ * own call (they may have written the lyrics, sung over an AI track, or only mastered it), so the answer
+ * key is simply how the artist labels their own song.
+ */
+export const GUESS_CHOICES: { id: GuessClass; label: string }[] = [
+  { id: "ai", label: "AI" },
+  { id: "mixed", label: "AI and human" },
+  { id: "human", label: "Human" },
 ];
 
 export const CONFIDENCE: { id: Confidence; label: string }[] = [

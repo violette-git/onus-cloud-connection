@@ -79,6 +79,13 @@ function TrendingTab() {
   );
 }
 
+type MadeFilter = "ai" | "mixed" | "human";
+const MADE_FILTERS: { id: MadeFilter; label: string; levels: string[] }[] = [
+  { id: "ai", label: "Fully AI", levels: ["ai_generated"] },
+  { id: "mixed", label: "AI and human", levels: ["ai_core", "ai_production"] },
+  { id: "human", label: "Human-made", levels: ["no_ai"] },
+];
+
 function NewSongsTab() {
   const [limit, setLimit] = useState(PAGE);
   const [params, setParams] = useSearchParams();
@@ -91,12 +98,23 @@ function NewSongsTab() {
     setParams(next, { replace: true });
     setLimit(PAGE);
   };
+  // How it was made, from the artist's AI label: ?made=ai|mixed|human (Human-made songs get the same place as AI ones).
+  const madeRaw = params.get("made");
+  const made: MadeFilter | null = madeRaw && MADE_FILTERS.some((m) => m.id === madeRaw) ? (madeRaw as MadeFilter) : null;
+  const setMade = (v: MadeFilter | null) => {
+    const next = new URLSearchParams(params);
+    if (v) next.set("made", v);
+    else next.delete("made");
+    setParams(next, { replace: true });
+    setLimit(PAGE);
+  };
   const q = useQuery({
-    queryKey: ["explore", "new", limit, madeWith],
+    queryKey: ["explore", "new", limit, madeWith, made],
     placeholderData: keepPreviousData,
     queryFn: async () => {
       let query = supabase.from("songs").select(SONG_SELECT);
       if (madeWith) query = query.eq("made_with", madeWith);
+      if (made) query = query.in("ai_level", MADE_FILTERS.find((m) => m.id === made)!.levels);
       const { data, error } = await query.order("created_at", { ascending: false }).limit(limit + 1);
       if (error) throw error;
       return (data ?? []) as Song[];
@@ -115,20 +133,39 @@ function NewSongsTab() {
           </Chip>
         ))}
       </ChipRow>
+      <ChipRow label="Filter new songs by how they were made">
+        <Chip selected={!made} onClick={() => setMade(null)}>
+          Any label
+        </Chip>
+        {MADE_FILTERS.map((m) => (
+          <Chip key={m.id} selected={made === m.id} onClick={() => setMade(made === m.id ? null : m.id)}>
+            {m.label}
+          </Chip>
+        ))}
+      </ChipRow>
       <div className="mt-6">
         {q.isLoading ? (
           <ListSkeleton />
         ) : q.isError ? (
           <ErrorState error={q.error} onRetry={() => q.refetch()} />
         ) : !songs.length ? (
-          madeWith ? (
+          madeWith || made ? (
             <EmptyState
               icon={<Music2 className="h-5 w-5" aria-hidden />}
-              title={`No ${toolInfo(madeWith).label} songs yet`}
-              body="Try another tool, or see every new song."
+              title={madeWith ? `No ${toolInfo(madeWith).label} songs${made ? " with that label" : ""} yet` : `No ${MADE_FILTERS.find((m) => m.id === made)!.label.toLowerCase()} songs yet`}
+              body="Try another filter, or see every new song."
               action={
-                <Button variant="secondary" onClick={() => setMadeWith(null)}>
-                  Show every tool
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    const next = new URLSearchParams(params);
+                    next.delete("made_with");
+                    next.delete("made");
+                    setParams(next, { replace: true });
+                    setLimit(PAGE);
+                  }}
+                >
+                  Show every song
                 </Button>
               }
             />
