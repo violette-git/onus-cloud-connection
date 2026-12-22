@@ -8,10 +8,11 @@ import { friendlyError } from "../lib/errors";
 import { chatKeys, lastMessages, linkChatRoom, listChatRooms, type ChatRoom } from "../lib/features/chat";
 import { messageAuthor, parseChannelInput, snippet } from "../lib/features/chatLogic";
 import { fetchIsRadioAdmin } from "../lib/features/radioStream";
+import { DISCORD_INVITE, fetchDiscordWidget, onlineLabel } from "../lib/features/discordWidget";
 import { useFlag } from "../lib/flags";
 import { PageHeader } from "../components/Cards";
 import { EmptyState, ErrorState } from "../components/States";
-import { Badge, Button } from "../components/ui";
+import { Badge, Button, buttonClass } from "../components/ui";
 
 /** /chat: the chat rooms, each with its newest message. Admins also link rooms to Discord channels here. */
 export default function ChatPage() {
@@ -88,12 +89,40 @@ export default function ChatPage() {
         </div>
         {discordOn && <p className="mt-6 text-sm text-fg-muted">
           General, Collabs and Feedback on songs are linked with the ONUS Discord, so you can talk from either side.{" "}
-          <a href="https://discord.gg/CVFN7fKTy3" target="_blank" rel="noopener noreferrer" className="font-semibold text-fg underline underline-offset-4 hover:text-accent-text">
+          <a href={DISCORD_INVITE} target="_blank" rel="noopener noreferrer" className="font-semibold text-fg underline underline-offset-4 hover:text-accent-text">
             Join the ONUS Discord
           </a>
         </p>}
+        {discordOn && <DiscordWidgetCard />}
         {adminQ.data === true && roomsQ.data && <DiscordLinks rooms={roomsQ.data} />}
       </div>
+    </div>
+  );
+}
+
+/**
+ * A small live card for the ONUS Discord: people online now and a Join button, read from Discord's
+ * public widget.json. Shows nothing when the widget is off or Discord does not answer (the link above stays).
+ */
+function DiscordWidgetCard() {
+  const q = useQuery({ queryKey: ["discord-widget"], queryFn: ({ signal }) => fetchDiscordWidget(signal), staleTime: 60_000, refetchInterval: 120_000, retry: false });
+  const w = q.data;
+  if (!w) return null;
+  return (
+    <div className="card mt-4 flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5" data-testid="discord-widget">
+      <div className="flex min-w-0 items-center gap-3">
+        <span className="relative flex h-2.5 w-2.5 shrink-0" aria-hidden>
+          <span className="absolute inline-flex h-full w-full rounded-full bg-success opacity-60 moving:animate-ping" />
+          <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-success" />
+        </span>
+        <p className="min-w-0 truncate text-sm">
+          <span className="font-semibold text-fg">{w.name ?? "ONUS Discord"}</span>
+          <span className="text-fg-muted"> · {onlineLabel(w.online)}</span>
+        </p>
+      </div>
+      <a href={DISCORD_INVITE} target="_blank" rel="noopener noreferrer" className={buttonClass("secondary", "sm")}>
+        Join
+      </a>
     </div>
   );
 }

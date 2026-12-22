@@ -88,6 +88,7 @@ const AdminUserDetail = lazy(() => import("./pages/admin/UserDetail"));
 const AdminErrors = lazy(() => import("./pages/admin/Errors"));
 const AdminHealth = lazy(() => import("./pages/admin/Health"));
 const AdminRadio = lazy(() => import("./pages/admin/Radio"));
+const AdminDiscord = lazy(() => import("./pages/admin/Discord"));
 const AdminFlags = lazy(() => import("./pages/admin/Flags"));
 const AdminTeam = lazy(() => import("./pages/admin/Team"));
 const AdminAudit = lazy(() => import("./pages/admin/Audit"));
@@ -167,6 +168,7 @@ export function App() {
           <Route path="errors" element={<AdminErrors />} />
           <Route path="health" element={<AdminHealth />} />
           <Route path="radio" element={<AdminRadio />} />
+          <Route path="discord" element={<AdminDiscord />} />
           <Route path="flags" element={<AdminFlags />} />
           <Route path="team" element={<AdminTeam />} />
           <Route path="audit" element={<AdminAudit />} />
