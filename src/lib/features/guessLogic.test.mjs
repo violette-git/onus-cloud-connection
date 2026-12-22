@@ -1,25 +1,39 @@
 // npm run test:guess: ONUS Guess pure rules, clip byte math and music site links.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { guessPoints, outcomeOf, shareSquares, shareText, calibrationLine, foolRateLine, defaultHook, classOfLevel } from "./guessLogic.ts";
+import { guessPoints, outcomeOf, shareSquares, shareText, calibrationLine, foolRateLine, defaultHook, classOfLevel, GUESS_CHOICES, CHOICES_TEXT } from "./guessLogic.ts";
+import { AI_LEVELS } from "../tools.ts";
 import { clipBytes, rangeIn } from "../../game/clipMath.ts";
 import { parseMusicLink } from "../musicLinks.ts";
 
 test("points mirror the database", () => {
   assert.equal(guessPoints("ai", "ai", 3), 100);
   assert.equal(guessPoints("ai", "human", 3), -50);
-  assert.equal(guessPoints("mixed", "human", 1), 20);
-  assert.equal(guessPoints("human", "mixed", 3), 0);
-  assert.equal(outcomeOf("ai", "mixed"), "close");
-  assert.equal(classOfLevel("ai_production"), "mixed");
+  assert.equal(guessPoints("human_ai", "human", 1), 20);
+  assert.equal(guessPoints("human", "human_ai", 3), 0);
+  assert.equal(guessPoints("ai_human", "human_ai", 2), 10);
+  assert.equal(guessPoints("ai_human", "human", 3), -50);
+  assert.equal(guessPoints("ai", "human_ai", 1), 0);
+  assert.equal(outcomeOf("ai", "ai_human"), "close");
+  assert.equal(outcomeOf("ai", "human_ai"), "wrong");
+  assert.equal(classOfLevel("ai_core"), "ai_human");
+  assert.equal(classOfLevel("ai_production"), "human_ai");
+  assert.equal(classOfLevel("no_ai"), "human");
   assert.equal(classOfLevel(null), null);
+});
+
+test("the four answers are the site's four label names, in the site's order, with no descriptions", () => {
+  assert.deepEqual(GUESS_CHOICES.map((c) => [c.level, c.label]), AI_LEVELS.map((l) => [l.id, l.label]));
+  assert.deepEqual(GUESS_CHOICES.map((c) => c.label), ["AI", "AI+Human", "Human+AI", "Human"]);
+  assert.equal(CHOICES_TEXT, "AI, AI+Human, Human+AI or Human");
+  for (const c of GUESS_CHOICES) assert.deepEqual(Object.keys(c).sort(), ["id", "label", "level"]);
 });
 
 test("share card shows squares and no song names", () => {
   const items = [
     { guess: "ai", truth: "ai", points: 100 },
     { guess: "ai", truth: "human", points: -25 },
-    { guess: "mixed", truth: "ai", points: 10 },
+    { guess: "ai_human", truth: "ai", points: 10 },
     { guess: null, truth: null, points: null },
   ];
   assert.equal([...shareSquares(items)].length, 4);

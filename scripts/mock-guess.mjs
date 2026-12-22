@@ -10,7 +10,8 @@ export function mock_guess({ uuid, ME, P2, P3 }) {
     handle: owner.handle,
     display_name: owner.display_name,
   });
-  const truthOf = { ai_generated: "ai", ai_core: "mixed", ai_production: "mixed", no_ai: "human" };
+  const truthOf = { ai_generated: "ai", ai_core: "ai_human", ai_production: "human_ai", no_ai: "human" };
+  const rank = { ai: 0, ai_human: 1, human_ai: 2, human: 3 };
   const songs = {
     [uuid(4201)]: song(702, "Demo song: Night Bus Home", P2, "ai_generated", "suno", "v5.5"),
     [uuid(4202)]: song(703, "Demo song: Paper Boats", P2, "no_ai", "other"),
@@ -25,7 +26,7 @@ export function mock_guess({ uuid, ME, P2, P3 }) {
     { id: uuid(4204), mode: "daily", slot: 4, clip_ms: 25000, guess: null, confidence: null, truth: null, points: null, song: null },
     { id: uuid(4205), mode: "daily", slot: 5, clip_ms: 30000, guess: null, confidence: null, truth: null, points: null, song: null },
   ];
-  const points = (g, t, c) => (g === t ? [50, 75, 100][c - 1] : g === "mixed" || t === "mixed" ? [20, 10, 0][c - 1] : [0, -25, -50][c - 1]);
+  const points = (g, t, c) => (g === t ? [50, 75, 100][c - 1] : Math.abs(rank[g] - rank[t]) === 1 ? [20, 10, 0][c - 1] : [0, -25, -50][c - 1]);
   return {
     rpcs: {
       game_daily: () => ({ day: "2026-12-22", items, pool: 42 }),
@@ -60,7 +61,7 @@ export function mock_guess({ uuid, ME, P2, P3 }) {
         { handle: ME.handle, display_name: ME.display_name, points: 1215, played: 20 },
         { handle: P2.handle, display_name: P2.display_name, points: 640, played: 10 },
       ],
-      game_song_stats: (args) => (args.p_song === uuid(702) ? { guesses: 23, fooled: 9, said_ai: 14, said_mixed: 6, said_human: 3 } : { guesses: 2, fooled: 1, said_ai: 1, said_mixed: 0, said_human: 1 }),
+      game_song_stats: (args) => (args.p_song === uuid(702) ? { guesses: 23, fooled: 9, said_ai: 14, said_ai_human: 4, said_human_ai: 2, said_human: 3 } : { guesses: 2, fooled: 1, said_ai: 1, said_ai_human: 0, said_human_ai: 0, said_human: 1 }),
       song_game_status: (args) =>
         args.p_song === uuid(701)
           ? { in_game: true, has_label: true, has_file: true, opt_out: false, hook_start_ms: 62000, hook_len_ms: 30000, duration_ms: 184000 }
@@ -72,7 +73,7 @@ export function mock_guess({ uuid, ME, P2, P3 }) {
         players_7d: 17,
         guesses_7d: 402,
         flags: [
-          { song_id: uuid(703), title: "Demo song: Paper Boats", handle: P2.handle, ai_level: "no_ai", guesses: 19, confident_wrong: 9, said_ai: 14, said_mixed: 3, said_human: 2, doubt: 0.74 },
+          { song_id: uuid(703), title: "Demo song: Paper Boats", handle: P2.handle, ai_level: "no_ai", guesses: 19, confident_wrong: 9, said_ai: 14, said_ai_human: 2, said_human_ai: 1, said_human: 2, doubt: 0.74 },
         ],
       }),
     },

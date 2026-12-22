@@ -38,15 +38,16 @@ function GameBody() {
               {d.flags.length === 0 ? (
                 <EmptyLine>No song has enough sure players disagreeing yet.</EmptyLine>
               ) : (
-                <Table label="Songs where players disagree with the artist's label" minWidth={720}>
+                <Table label="Songs where players disagree with the artist's label" minWidth={820}>
                   <thead>
                     <tr>
                       <Th>Song</Th>
                       <Th>Artist's label</Th>
                       <Th right>Guesses</Th>
                       <Th right>Said AI</Th>
-                      <Th right>Said AI and human</Th>
-                      <Th right>Said human</Th>
+                      <Th right>Said AI+Human</Th>
+                      <Th right>Said Human+AI</Th>
+                      <Th right>Said Human</Th>
                       <Th right>Sure and disagree</Th>
                     </tr>
                   </thead>
@@ -62,7 +63,8 @@ function GameBody() {
                         <Td>{aiLevelInfo(f.ai_level)?.label ?? "None"}</Td>
                         <Td right mono>{fmt(f.guesses)}</Td>
                         <Td right mono>{fmt(f.said_ai)}</Td>
-                        <Td right mono>{fmt(f.said_mixed)}</Td>
+                        <Td right mono>{fmt(f.said_ai_human)}</Td>
+                        <Td right mono>{fmt(f.said_human_ai)}</Td>
                         <Td right mono>{fmt(f.said_human)}</Td>
                         <Td right mono>{Math.round(f.doubt * 100)}%</Td>
                       </tr>

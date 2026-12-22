@@ -21,7 +21,7 @@ begin
   -- second guess changes nothing
   if public.game_guess(v_item, 'human', 1)->>'guess' <> 'ai' then raise exception 'guess changed'; end if;
   -- finish daily
-  for v_n in 1..4 loop perform public.game_guess(((public.game_daily())->'items'->v_n->>'id')::uuid, 'mixed', 2); end loop;
+  for v_n in 1..4 loop perform public.game_guess(((public.game_daily())->'items'->v_n->>'id')::uuid, 'ai_human', 2); end loop;
   v_r := public.game_me();
   v_log := v_log || format('me=%s; ', v_r);
   v_r := public.game_next();

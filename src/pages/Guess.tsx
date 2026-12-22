@@ -1,7 +1,7 @@
 /**
  * /guess: ONUS Guess, a blind listening game (a musical Turing test).
- * Hear a clip of 30 seconds or less that the artist picked, then guess how it was made: AI, AI and human,
- * or human, and how sure you are. Nothing about the song (title, artist, cover, tags) shows until the
+ * Hear a clip of 30 seconds or less that the artist picked, then guess its AI label (AI, AI+Human, Human+AI
+ * or Human, the site's four labels by name only) and how sure you are. Nothing about the song (title, artist, cover, tags) shows until the
  * guess is in; the answer comes from the server (migration 20261222140000_onus_guess_game.sql).
  * Five clips a day for everyone, the same five all day; after that, more clips one at a time.
  */
@@ -32,6 +32,7 @@ import {
 import {
   CONFIDENCE,
   GUESS_CHOICES,
+  CHOICES_TEXT,
   calibrationLine,
   choiceLabel,
   clock,
@@ -168,7 +169,7 @@ function GuessCard({ item, label, onDone }: { item: GuessItem; label: string; on
       <fieldset>
         <legend className="mb-1 text-lg font-[750]">How was it made?</legend>
         <p className="mb-3 text-sm text-fg-muted">The answer is how the artist labels their own song.</p>
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {GUESS_CHOICES.map((c) => (
             <button
               key={c.id}
@@ -260,11 +261,9 @@ function Reveal({ item, onNext, nextLabel }: { item: GuessItem; onNext: () => vo
           </p>
           <p className="mt-2 text-sm text-fg-soft">
             {level ? `The artist's label: ${level.label}.` : null}
-            {song.made_with === "other" && song.ai_level === "no_ai"
-              ? " Made by people."
-              : song.made_with
-                ? ` Made with ${toolInfo(song.made_with).label}${song.model_version ? ` ${song.model_version}` : ""}.`
-                : null}
+            {song.made_with && !(song.made_with === "other" && song.ai_level === "no_ai")
+              ? ` Made with ${toolInfo(song.made_with).label}${song.model_version ? ` ${song.model_version}` : ""}.`
+              : null}
           </p>
           {song.credits ? <p className="mt-1 text-sm text-fg-soft">In the artist's words: {song.credits}</p> : null}
           {fool ? <p className="mt-2 font-mono text-xs text-fg-soft">{fool}</p> : null}
@@ -424,7 +423,7 @@ function HowItWorks({ stacked = false }: { stacked?: boolean }) {
       </li>
       <li className="card p-4">
         <span className="stamp mb-2">2</span>
-        <p>Guess AI, AI and human, or human, and say how sure you are. The artist's own label is the answer.</p>
+        <p>Guess {CHOICES_TEXT}, and say how sure you are. The artist's own label is the answer.</p>
       </li>
       <li className="card p-4">
         <span className="stamp mb-2">3</span>
@@ -499,7 +498,7 @@ export default function Guess() {
     <div className="container-onus py-12 sm:py-16">
       <PageHeader
         eyebrow="Play · ONUS Guess"
-        title="AI, AI and human, or human?"
+        title={`${CHOICES_TEXT}?`}
         description="A blind listening test, like the Turing test for music. Hear a short clip and call how it was made."
       />
       <div className="mt-10 grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">

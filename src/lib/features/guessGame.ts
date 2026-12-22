@@ -53,7 +53,8 @@ export interface SongGuessStats {
   guesses: number;
   fooled: number;
   said_ai: number;
-  said_mixed: number;
+  said_ai_human: number;
+  said_human_ai: number;
   said_human: number;
 }
 export interface SongGameStatus {
@@ -118,7 +119,8 @@ export interface AdminGameOverview {
     guesses: number;
     confident_wrong: number;
     said_ai: number;
-    said_mixed: number;
+    said_ai_human: number;
+    said_human_ai: number;
     said_human: number;
     doubt: number;
   }>;

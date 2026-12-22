@@ -87,7 +87,7 @@ export function GuessHookPanel({ songId, previewKey }: { songId: string; preview
             </Link>
           </h2>
           <p className="mt-1 text-sm text-fg-muted">
-            Listeners hear a short part of your song and guess AI, AI and human, or human. Pick the part that best shows how you made it. Only you see this panel.
+            Listeners hear a short part of your song and guess its label: AI, AI+Human, Human+AI or Human. Pick the part that best shows how you made it. Only you see this panel.
           </p>
           <p className={cx("mt-2 text-sm", st.in_game ? "text-success" : "text-fg-soft")}>
             {st.opt_out

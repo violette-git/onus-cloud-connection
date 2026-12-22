@@ -1,21 +1,25 @@
 /**
  * ONUS Guess: pure rules (no network). Tested by guessLogic.test.mjs (npm run test:guess).
- * The database (migration 20261222140000_onus_guess_game.sql) is the source of truth for points
+ * The database (migrations 20261222140000_onus_guess_game.sql and 20261222190000_onus_guess_four_labels.sql)
+ * is the source of truth for points
  * and answers; these mirror it for words, the share card and the calibration view.
  */
-export type GuessClass = "ai" | "mixed" | "human";
+export type GuessClass = "ai" | "ai_human" | "human_ai" | "human";
 export type Confidence = 1 | 2 | 3;
 
 /**
- * The three answers. ONUS never defines them: what counts as AI, AI and human, or human is each artist's
- * own call (they may have written the lyrics, sung over an AI track, or only mastered it), so the answer
- * key is simply how the artist labels their own song.
+ * The four answers: the site's four AI labels, by name only (the same names as AI_LEVELS in lib/tools.ts).
+ * ONUS never defines them; the answer key is simply how the artist labels their own song.
  */
-export const GUESS_CHOICES: { id: GuessClass; label: string }[] = [
-  { id: "ai", label: "AI" },
-  { id: "mixed", label: "AI and human" },
-  { id: "human", label: "Human" },
+export const GUESS_CHOICES: { id: GuessClass; label: string; level: string }[] = [
+  { id: "ai", label: "AI", level: "ai_generated" },
+  { id: "ai_human", label: "AI+Human", level: "ai_core" },
+  { id: "human_ai", label: "Human+AI", level: "ai_production" },
+  { id: "human", label: "Human", level: "no_ai" },
 ];
+
+/** The answers in one line for the page's words: "AI, AI+Human, Human+AI or Human". */
+export const CHOICES_TEXT = `${GUESS_CHOICES.slice(0, -1).map((c) => c.label).join(", ")} or ${GUESS_CHOICES[GUESS_CHOICES.length - 1]!.label}`;
 
 export const CONFIDENCE: { id: Confidence; label: string }[] = [
   { id: 1, label: "Just a guess" },
@@ -29,25 +33,29 @@ export function choiceLabel(c: GuessClass | null | undefined): string {
 
 /** Same classes as game_private.class_of(). */
 export function classOfLevel(level: string | null | undefined): GuessClass | null {
-  if (level === "ai_generated") return "ai";
-  if (level === "ai_core" || level === "ai_production") return "mixed";
-  if (level === "no_ai") return "human";
-  return null;
+  return GUESS_CHOICES.find((c) => c.level === level)?.id ?? null;
 }
 
-/** Mirrors game_private.points(). Exact, close (one side is AI and human) or wrong. */
-export function guessPoints(guess: GuessClass, truth: GuessClass, confidence: Confidence): number {
-  const i = confidence - 1;
-  if (guess === truth) return [50, 75, 100][i]!;
-  if (guess === "mixed" || truth === "mixed") return [20, 10, 0][i]!;
-  return [0, -25, -50][i]!;
+/** Place in the site's list of labels (0 to 3), like game_private.rank_of(). */
+function rankOf(c: GuessClass): number {
+  return GUESS_CHOICES.findIndex((x) => x.id === c);
 }
 
 export type Outcome = "right" | "close" | "wrong";
+/** Right, close (the label next to it in the site's list) or wrong. */
 export function outcomeOf(guess: GuessClass, truth: GuessClass): Outcome {
   if (guess === truth) return "right";
-  if (guess === "mixed" || truth === "mixed") return "close";
+  if (Math.abs(rankOf(guess) - rankOf(truth)) === 1) return "close";
   return "wrong";
+}
+
+/** Mirrors game_private.points(). */
+export function guessPoints(guess: GuessClass, truth: GuessClass, confidence: Confidence): number {
+  const i = confidence - 1;
+  const o = outcomeOf(guess, truth);
+  if (o === "right") return [50, 75, 100][i]!;
+  if (o === "close") return [20, 10, 0][i]!;
+  return [0, -25, -50][i]!;
 }
 
 /** The share card's row of squares: right, close, wrong, or not played yet. */
@@ -73,7 +81,7 @@ export function shareText(opts: {
     `ONUS Guess ${opts.day}: ${right}/${opts.items.length}, ${points} points`,
     shareSquares(opts.items),
     opts.streak > 1 ? `${opts.streak} day streak` : null,
-    "AI, AI and human, or human? Can you tell?",
+    `${CHOICES_TEXT}? Can you tell?`,
     `${opts.origin.replace(/\/$/, "")}/guess`,
   ];
   return lines.filter(Boolean).join("\n");
