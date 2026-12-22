@@ -13,6 +13,7 @@ import { SongCoverPlate } from "./CoverPlate";
 import { ListeningTape, SignalBars } from "./OnAir";
 import { formatCount } from "./Social";
 import { cx } from "./ui";
+import { MadeTags } from "./MadeTags";
 
 /** Counts for a row: the rpc's own when it gave them, otherwise the song_stats view. */
 function withStats(item: TrendingSong, stats: SongStats | undefined): TrendingSong {
@@ -159,6 +160,7 @@ function TrendingRow({ item, rank, top }: { item: TrendingSong; rank: number; to
             )}
             {onAir && <ListeningTape className="shrink-0" />}
             <span className="hidden shrink-0 sm:inline">{timeAgo(song.created_at)}</span>
+            <MadeTags id={song.id} song={song} />
           </div>
           <TrendingSignals item={item} className="mt-2 sm:hidden" />
         </div>
@@ -214,7 +216,10 @@ export function TrendingMiniRow({ item, rank }: { item: TrendingSong; rank?: num
       <span className="min-w-0 flex-1">
         {typeof rank === "number" && <span className="sr-only">Rank {rank}. </span>}
         <span className="block truncate font-display text-sm font-bold stretch-87 text-fg">{song.title}</span>
-        <span className="block truncate font-mono text-xs text-fg-muted">{displayName(song.owner)}</span>
+        <span className="flex min-w-0 items-center gap-1.5 font-mono text-xs text-fg-muted">
+          <span className="truncate">{displayName(song.owner)}</span>
+          <MadeTags id={song.id} song={song} />
+        </span>
         {spoken && <span className="sr-only">{spoken}</span>}
       </span>
       <TrendingSignals item={item} compact />
@@ -272,6 +277,7 @@ export function TrendingStrip({ items, ranked, className }: { items: TrendingSon
                 {ranked && <span className="sr-only">Rank {rank}. </span>}
                 <span className="mt-2 block truncate font-display text-sm font-bold stretch-87 text-fg">{item.song.title}</span>
                 <span className="block truncate font-mono text-xs text-fg-muted">{displayName(item.song.owner)}</span>
+                <MadeTags id={item.song.id} song={item.song} className="sr-only" />
                 <TrendingSignals item={item} compact className="mt-2" />
                 {spoken && <span className="sr-only">{spoken}</span>}
               </Link>

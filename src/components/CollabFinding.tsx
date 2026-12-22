@@ -42,6 +42,7 @@ import { ChipInput } from "./ChipInput";
 import { Modal } from "./Dialog";
 import { FormError, TextField, Toggle } from "./Field";
 import { Badge, Button, Chip, Tag, cx } from "./ui";
+import { MadeTags } from "./MadeTags";
 
 export const COLLAB_TOOLS = TOOLS.filter((t) => (COLLAB_TOOL_IDS as readonly string[]).includes(t.id));
 
@@ -544,9 +545,12 @@ export function ProfileCredits({ personId, isMe }: { personId: string; isMe: boo
         <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 p-4">
           <span className="min-w-0">
             {c.song ? (
-              <Link to={`/songs/${c.song.id}`} className="font-medium hover:underline">
-                {c.song.title}
-              </Link>
+              <>
+                <Link to={`/songs/${c.song.id}`} className="font-medium hover:underline">
+                  {c.song.title}
+                </Link>
+                <MadeTags id={c.song.id} song={c.song} className="ml-1.5 align-middle" />
+              </>
             ) : (
               <span className="font-medium">A song</span>
             )}

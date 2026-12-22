@@ -6,6 +6,7 @@
  */
 import { AI_LEVELS, TOOL_BY_ID, toolInfo, toolLinkOk, type AiLevel, type ToolId } from "../tools";
 import { parseSunoUrl } from "../suno";
+import { normalizeModel } from "../models";
 
 export interface SongToolFields {
   tool: ToolId;
@@ -77,7 +78,7 @@ export function songToolColumns(v: SongToolFields): {
     suno_url: suno ? canonicalSunoUrl(v.sunoUrl) : null,
     source_url: suno || !src ? null : src,
     made_plan: v.madePlan || null,
-    model_version: (v.modelVersion ?? "").trim() || null,
+    model_version: normalizeModel(v.tool, v.modelVersion) ?? ((v.modelVersion ?? "").trim() || null),
     ai_level: v.aiLevel ?? null,
     eleven_enterprise_license: v.tool === "eleven_music" ? Boolean(v.elevenEnterpriseLicense) : false,
   };

@@ -10,6 +10,7 @@ import { displayName } from "../../lib/format";
 import type { ProfileBadge } from "../../lib/types";
 import { SongCoverPlate } from "../CoverPlate";
 import { cx } from "../ui";
+import { MadeTags } from "../MadeTags";
 
 const chip =
   "inline-flex min-h-[28px] items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium leading-5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring";
@@ -87,6 +88,7 @@ export function HomeWinners({ className }: { className?: string }) {
               <Link to={`/songs/${f.song_id}`} className="block truncate font-display text-sm font-bold stretch-87 text-fg hover:text-accent-text">
                 {f.song!.title}
               </Link>
+              <MadeTags id={f.song_id} song={f.song} className="mt-0.5" />
               <p className="truncate text-xs text-fg-muted">
                 {f.profile ? (
                   <Link to={`/u/${f.profile.handle}`} className="hover:text-fg">

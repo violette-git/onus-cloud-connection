@@ -16,6 +16,8 @@ import { parseSunoUrl } from "../lib/suno";
 import { TextField } from "./Field";
 import { SunoEmbed } from "./SunoEmbed";
 import { cx } from "./ui";
+import { MODEL_CHOICES, modelTag, normalizeModel } from "../lib/models";
+import { useMadeTagsHidden } from "./MadeTags";
 
 /** The fields every tool form starts from. */
 export const EMPTY_TOOL_FIELDS: SongToolFields = {
@@ -321,12 +323,28 @@ export function SongToolDetails({
         optional
         autoComplete="off"
         maxLength={40}
+        list={MODEL_CHOICES[value.tool] ? `models-${value.tool}` : undefined}
         value={value.modelVersion ?? ""}
         onChange={(e) => set({ modelVersion: e.target.value })}
-        placeholder="v5.5"
+        onBlur={(e) => {
+          const n = normalizeModel(value.tool, e.target.value);
+          if (n && n !== e.target.value) set({ modelVersion: n });
+        }}
+        placeholder={MODEL_CHOICES[value.tool]?.[0] ?? "v1"}
         error={errors.modelVersion}
-        hint="The version of the tool's model, if you know it."
+        hint={
+          value.tool === "suno"
+            ? "Pick the Suno version you made it with. When you add a Suno download, ONUS reads it from the file for you."
+            : "The version of the tool's model, if you know it. It shows on the song's cover."
+        }
       />
+      {MODEL_CHOICES[value.tool] ? (
+        <datalist id={`models-${value.tool}`}>
+          {MODEL_CHOICES[value.tool]!.map((m) => (
+            <option key={m} value={m} />
+          ))}
+        </datalist>
+      ) : null}
 
       <AiLevelPicker value={value.aiLevel} onChange={(v) => set({ aiLevel: v })} error={errors.aiLevel} />
 
@@ -380,6 +398,7 @@ export function SongToolBadges({ song, className, ownerSongId }: { song: ToolSon
   const ai = aiLevelInfo(song.ai_level);
   const check = provenanceText(song);
   const verified = song.provenance_status === "verified";
+  const tagsHidden = useMadeTagsHidden();
   return (
     <div className={cx("flex flex-wrap items-center gap-1.5", className)} aria-label="How this song was made">
       {song.source_url ? (
@@ -397,8 +416,8 @@ export function SongToolBadges({ song, className, ownerSongId }: { song: ToolSon
         <Badge>Made with {tool.label}</Badge>
       )}
       {plan ? <Badge title={`The ${tool.label} plan the artist was on`}>{plan} plan</Badge> : null}
-      {song.model_version ? <Badge title="Model version">Model {song.model_version}</Badge> : null}
-      {ai ? (
+      {!tagsHidden && modelTag(tool.id, song.model_version) ? <Badge title="The AI model version that made it">Model: {modelTag(tool.id, song.model_version)}</Badge> : null}
+      {tagsHidden ? null : ai ? (
         <Badge title={`${ai.label}: ${ai.help}`}>
           AI label: {ai.label}
           <span className="sr-only">. {ai.help}</span>

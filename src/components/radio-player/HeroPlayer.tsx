@@ -15,6 +15,7 @@ import { cx } from "../ui";
 import { useRadioPlayer } from "./RadioPlayerProvider";
 import { VolumeControl } from "./VolumeControl";
 import { heroOffAir, heroStatus } from "./heroStatus";
+import { MadeTags } from "../MadeTags";
 
 export function HeroPlayer({ className }: { className?: string }) {
   const p = useRadioPlayer();
@@ -78,6 +79,7 @@ export function HeroPlayer({ className }: { className?: string }) {
               (title ?? "ONUS Radio")
             )}
           </h2>
+          {songId ? <MadeTags id={songId} className="sr-only" /> : null}
           {handle ? (
             <p className="mt-1 truncate font-mono text-sm text-fg-muted">
               by{" "}

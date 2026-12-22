@@ -2,6 +2,7 @@ import { createElement, useMemo, useState, type ReactNode } from "react";
 import { useSongCover, type CoverSong } from "../lib/cover";
 import { plateTree, type SvgNode } from "../lib/plate";
 import { cx } from "./ui";
+import { MadeTags } from "./MadeTags";
 
 function propName(k: string): string {
   if (k === "class") return "className";
@@ -70,23 +71,30 @@ export function CoverPlate({
   );
 }
 
-/** CoverPlate for an ONUS song: shows its stored cover when there is one (no lookup). */
+/**
+ * CoverPlate for an ONUS song: shows its stored cover when there is one (no lookup), with the
+ * model and AI tags stamped on it when the song has them (looked up by id when the caller passed
+ * only an id). tags={false} leaves them off; <HideMadeTags> around a part of the page hides them all.
+ */
 export function SongCoverPlate({
   song,
   title,
   className,
   cut,
+  tags = true,
   children,
 }: {
-  song: CoverSong;
+  song: CoverSong & { made_with?: string | null; model_version?: string | null; ai_level?: string | null };
   title?: string;
   className?: string;
   cut?: "sm" | "lg";
+  tags?: boolean;
   children?: ReactNode;
 }) {
   const cover = useSongCover(song);
   return (
     <CoverPlate seed={song.id} title={title} className={className} cut={cut} coverUrl={cover}>
+      {tags ? <MadeTags id={song.id} song={song} variant="cover" /> : null}
       {children}
     </CoverPlate>
   );

@@ -17,6 +17,7 @@ import { Button, ButtonLink, cx } from "../components/ui";
 import { WaitingLinks } from "../components/FamilyTree";
 import { describeIdeasC, loadIdeasCTitles, type IdeasCTitles } from "../components/ideasC/notifications";
 import { describeGift, loadGiftTitles, type GiftTitles } from "../components/giftNotifications";
+import { MadeTags } from "../components/MadeTags";
 
 type Titles = Record<"song" | "post" | "topic" | "request" | "collab" | "recipe" | "relay" | "room", Map<string, string>> & { ideasC?: IdeasCTitles; gifts?: GiftTitles };
 
@@ -149,7 +150,10 @@ function Row({ n, titles, onOpen }: { n: AppNotification; titles: Titles | undef
             </>
           )}
         </p>
-        <p className="mt-0.5 font-mono text-xs text-fg-muted">{timeAgo(n.created_at)}</p>
+        <p className="mt-0.5 flex items-center gap-2 font-mono text-xs text-fg-muted">
+          {timeAgo(n.created_at)}
+          {songTitle && n.song_id ? <MadeTags id={n.song_id} /> : null}
+        </p>
       </div>
       {songTitle && n.song_id && <SongCoverPlate song={{ id: n.song_id }} title={songTitle} className="h-10 w-10" />}
       {unread && (

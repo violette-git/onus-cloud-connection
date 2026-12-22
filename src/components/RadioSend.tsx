@@ -39,6 +39,7 @@ import { useMySongs } from "../hooks/useSocial";
 import { getSongLyrics, saveSongLyrics } from "../lib/features/lyrics";
 import { useToast } from "./Toast";
 import { Button, cx } from "./ui";
+import { MadeTags } from "./MadeTags";
 
 export function RadioSendForm({ uid }: { uid: string }) {
   const qc = useQueryClient();
@@ -270,9 +271,12 @@ export function MyRadioTracks({ uid }: { uid: string }) {
             <li key={t.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
               <div className="min-w-0 flex-1">
                 {song ? (
-                  <Link to={`/songs/${song.id}`} className="link font-semibold">
-                    {song.title}
-                  </Link>
+                  <>
+                    <Link to={`/songs/${song.id}`} className="link font-semibold">
+                      {song.title}
+                    </Link>
+                    <MadeTags id={song.id} song={song} className="ml-1.5 align-middle" />
+                  </>
                 ) : (
                   <span className="font-semibold">A song</span>
                 )}
