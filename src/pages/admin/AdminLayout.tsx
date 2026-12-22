@@ -25,6 +25,7 @@ import {
   ToggleRight,
   UserCog,
   Users,
+  Ear,
 } from "lucide-react";
 import { useAuth } from "../../auth/AuthProvider";
 import { LogoMark } from "../../components/Logo";
@@ -57,6 +58,7 @@ const NAV: Array<{ group: string; items: NavItem[] }> = [
     items: [
       { to: "/admin/moderation", label: "Moderation", cap: "moderate", icon: ShieldAlert, badge: "open_reports" },
       { to: "/admin/provenance", label: "Provenance", cap: "provenance", icon: BadgeCheck, badge: "provenance_waiting" },
+      { to: "/admin/game", label: "Guess game", cap: "provenance", icon: Ear },
       { to: "/admin/errors", label: "Errors", cap: "errors", icon: Bug, badge: "open_errors" },
     ],
   },
