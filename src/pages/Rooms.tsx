@@ -10,6 +10,7 @@ import { Segmented } from "../components/Filters";
 import { EmptyState, ErrorState, SkeletonCards } from "../components/States";
 import { Avatar } from "../components/Avatar";
 import { Badge, ButtonLink } from "../components/ui";
+import { MadeTags } from "../components/MadeTags";
 
 type Show = "open" | "mine" | "closed";
 
@@ -25,6 +26,7 @@ export function RoomCard({ room }: { room: CollabRoom }) {
         {room.song && (
           <span className="inline-flex items-center gap-1">
             <Music2 className="h-3.5 w-3.5" aria-hidden /> {room.song.title}
+            <MadeTags id={room.song.id} />
           </span>
         )}
         {room.forked_from && (

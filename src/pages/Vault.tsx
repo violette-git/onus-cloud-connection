@@ -11,6 +11,7 @@ import { Breadcrumbs } from "../components/Breadcrumbs";
 import { Badge, Chip } from "../components/ui";
 import { ACCIDENT_LABEL } from "../components/ideasC/common";
 import { MeTooButton } from "../components/ideasC/HappyAccidents";
+import { MadeTags } from "../components/MadeTags";
 
 export default function Vault() {
   const { user } = useAuth();
@@ -73,6 +74,7 @@ export default function Vault() {
                     {a.song_title}
                   </Link>
                 </h3>
+                <MadeTags id={a.song_id} className="mt-1" />
                 <p className="mt-1 text-sm text-fg-muted">
                   at <span className="font-mono tabular-nums text-fg-soft">{formatSeconds(a.at_seconds)}</span>
                 </p>
