@@ -1,7 +1,8 @@
 import { useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { ExternalLink, X } from "lucide-react";
-import { FUNNEL_STEP_KEYS, adminKeys, fetchAnalytics, funnelPct, rangeForDay, realPath, sourceHost, type AdminAnalytics as AnalyticsData, type AnalyticsDay } from "../../lib/features/admin";
+import { FUNNEL_STEP_KEYS, adminKeys, fetchAnalytics, fetchSignupSources, funnelPct, rangeForDay, realPath, sourceHost, type AdminAnalytics as AnalyticsData, type AnalyticsDay } from "../../lib/features/admin";
+import { foundViaLabel } from "../../lib/foundVia";
 import { Bars, FunnelBars, RetentionGrid, shortDay } from "./charts";
 import { AdminHeader, AnyLink, CapGate, EmptyLine, Kpi, KpiGrid, LinkRow, Loadable, MoreLink, Panel, PillTabs, SongLink, Table, Td, Th, UserLink, fmt, useCan, useTab } from "./kit";
 
@@ -173,7 +174,49 @@ function AnalyticsBody() {
           );
         }}
       </Loadable>
+      <FoundViaPanel />
     </>
+  );
+}
+
+/** Answers to the optional "How did you find ONUS?" sign-up question. Counts only. */
+function FoundViaPanel() {
+  const q = useQuery({ queryKey: adminKeys.signupSources, queryFn: fetchSignupSources });
+  return (
+    <Panel title="How people found ONUS" meta="Asked at sign-up, optional" id="an-found-via" className="mt-6" bodyClass="p-0">
+      <Loadable q={q} rows={4}>
+        {(d) =>
+          d.counts.length ? (
+            <>
+              <Table label="How people found ONUS" minWidth={320}>
+                <thead>
+                  <tr>
+                    <Th>Answer</Th>
+                    <Th right>Last 30 days</Th>
+                    <Th right>All time</Th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {d.counts.map((c) => (
+                    <tr key={c.found_via}>
+                      <Td>{foundViaLabel(c.found_via)}</Td>
+                      <Td right>{fmt(c.last_30d)}</Td>
+                      <Td right>{fmt(c.all_time)}</Td>
+                    </tr>
+                  ))}
+                </tbody>
+              </Table>
+              <p className="px-4 py-3 text-xs text-fg-subtle sm:px-5">
+                {fmt(d.answered_30d)} of {fmt(d.members_30d)} new members answered in the last 30 days, {fmt(d.answered_all)} of {fmt(d.members_all)} all time.
+                {d.other_answers.length > 0 && <> Somewhere else: {d.other_answers.map((o) => (o.n > 1 ? `${o.text} (${o.n})` : o.text)).join(", ")}.</>}
+              </p>
+            </>
+          ) : (
+            <EmptyLine>No answers yet. New members can pick one when they create an account.</EmptyLine>
+          )
+        }
+      </Loadable>
+    </Panel>
   );
 }
 

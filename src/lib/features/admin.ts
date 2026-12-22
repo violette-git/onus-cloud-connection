@@ -108,6 +108,16 @@ export interface AdminAnalytics {
   sources: Array<{ ref: string | null; visits: number }>;
 }
 
+/** admin_signup_sources: answers to "How did you find ONUS?" (optional at sign-up). */
+export interface SignupSources {
+  members_all: number;
+  members_30d: number;
+  answered_all: number;
+  answered_30d: number;
+  counts: Array<{ found_via: string; all_time: number; last_30d: number }>;
+  other_answers: Array<{ text: string; n: number }>;
+}
+
 export interface ListenerChannel {
   channel_id: string;
   name: string;
@@ -409,6 +419,18 @@ export async function fetchAnalytics(days: number): Promise<AdminAnalytics> {
   };
 }
 
+export async function fetchSignupSources(): Promise<SignupSources> {
+  const d = await rpc<Partial<SignupSources> | null>("admin_signup_sources");
+  return {
+    members_all: num(d?.members_all),
+    members_30d: num(d?.members_30d),
+    answered_all: num(d?.answered_all),
+    answered_30d: num(d?.answered_30d),
+    counts: arr<SignupSources["counts"][number]>(d?.counts).map((c) => ({ found_via: String(c.found_via), all_time: num(c.all_time), last_30d: num(c.last_30d) })),
+    other_answers: arr<SignupSources["other_answers"][number]>(d?.other_answers).map((o) => ({ text: String(o.text), n: num(o.n) })),
+  };
+}
+
 export async function fetchListeners(): Promise<AdminListeners> {
   const d = await rpc<Partial<AdminListeners> | null>("admin_listeners");
   return { channels: arr(d?.channels), total_now: num(d?.total_now), hourly: arr(d?.hourly) };
@@ -674,6 +696,7 @@ export const adminKeys = {
   whoami: (uid: string) => ["admin", "whoami", uid] as const,
   overview: ["admin", "overview"] as const,
   analytics: (days: number) => ["admin", "analytics", days] as const,
+  signupSources: ["admin", "signup-sources"] as const,
   listeners: ["admin", "listeners"] as const,
   mod: (status: ModStatus | "all") => ["admin", "mod", status] as const,
   provenance: ["admin", "provenance"] as const,

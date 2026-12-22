@@ -346,6 +346,22 @@ export const ADMIN_RPCS = {
   admin_can: () => true,
   admin_overview: overview,
   admin_analytics: analytics,
+  // Demo answers to "How did you find ONUS?".
+  admin_signup_sources: () => ({
+    members_all: 42,
+    members_30d: 18,
+    answered_all: 31,
+    answered_30d: 15,
+    counts: [
+      { found_via: "tiktok", all_time: 11, last_30d: 6 },
+      { found_via: "discord", all_time: 7, last_30d: 3 },
+      { found_via: "suno", all_time: 5, last_30d: 2 },
+      { found_via: "friend", all_time: 4, last_30d: 2 },
+      { found_via: "reddit", all_time: 2, last_30d: 1 },
+      { found_via: "other", all_time: 2, last_30d: 1 },
+    ],
+    other_answers: [{ text: "demo podcast", n: 1 }, { text: "demo playlist", n: 1 }],
+  }),
   admin_listeners: listeners,
   admin_mod_queue: (args) => modItems.filter((m) => args.p_status === "all" || m.status === (args.p_status ?? "open")).sort((a, b) => b.last_at.localeCompare(a.last_at)),
   admin_mod_resolve: (args) => {
