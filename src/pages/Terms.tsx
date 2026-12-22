@@ -7,8 +7,9 @@ export default function TermsPage() {
       <section>
         <h2>What ONUS is</h2>
         <p>
-          ONUS is a community where people request custom songs from AI music creators and where creators find collaborators. ONUS is independent and is not
-          affiliated with Suno.
+          ONUS is a free 24/7 radio and community for people who make music with AI tools. Members share their songs, send them to the radio, find
+          collaborators, talk in the chat and forum, and can request songs from each other. ONUS is independent and is not affiliated with Suno or any
+          other music tool.
         </p>
       </section>
       <section>
