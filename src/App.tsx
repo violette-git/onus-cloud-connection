@@ -26,6 +26,7 @@ const AuthPage = lazy(() => import("./pages/Auth"));
 const ResetPage = lazy(() => import("./pages/Reset"));
 const TermsPage = lazy(() => import("./pages/Terms"));
 const PrivacyPage = lazy(() => import("./pages/Privacy"));
+const CopyrightPage = lazy(() => import("./pages/Copyright"));
 const HelpPage = lazy(() => import("./pages/Help"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const Home = lazy(() => import("./pages/Home"));
@@ -360,6 +361,7 @@ export function App() {
           <Route path="reset" element={<ResetPage />} />
           <Route path="terms" element={<TermsPage />} />
           <Route path="privacy" element={<PrivacyPage />} />
+          <Route path="copyright" element={<CopyrightPage />} />
           <Route path="help" element={<HelpPage />} />
           <Route path="challenges" element={<ChallengesPage />} />
           <Route path="challenges/:id" element={<ChallengeDetailPage />} />

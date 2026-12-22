@@ -1,8 +1,9 @@
+import { Link } from "react-router-dom";
 import { Prose } from "../components/Prose";
 
 export default function TermsPage() {
   return (
-    <Prose title="Terms" updated="December 21, 2026">
+    <Prose title="Terms" updated="December 22, 2026">
       <section>
         <h2>What ONUS is</h2>
         <p>
@@ -11,10 +12,38 @@ export default function TermsPage() {
         </p>
       </section>
       <section>
+        <h2>Who runs ONUS</h2>
+        <p>
+          ONUS is run by Spott Ventures LLC, Alabama, USA. Questions about these terms go to{" "}
+          <a href="mailto:hello@onus.social" className="link">
+            hello@onus.social
+          </a>
+          .
+        </p>
+      </section>
+      <section>
+        <h2>Who can use ONUS</h2>
+        <ul>
+          <li>You must be at least 13 years old to make an account.</li>
+          <li>If you are under 18, you need a parent's or guardian's OK to use ONUS, and they agree to these terms for you.</li>
+        </ul>
+      </section>
+      <section>
         <h2>Your account</h2>
         <ul>
           <li>Keep your login details safe. You are responsible for what happens on your account.</li>
           <li>Use a handle and profile that do not pretend to be someone else.</li>
+          <li>
+            You can delete your account at any time in{" "}
+            <Link to="/settings" className="link">
+              Settings
+            </Link>
+            , under Delete my account. The{" "}
+            <Link to="/privacy" className="link">
+              Privacy
+            </Link>{" "}
+            page says what is deleted.
+          </li>
         </ul>
       </section>
       <section>
@@ -49,8 +78,36 @@ export default function TermsPage() {
         </ul>
       </section>
       <section>
+        <h2>Copyright</h2>
+        <ul>
+          <li>Only add songs, covers, lyrics and videos that are yours or that you have the right to share.</li>
+          <li>
+            If you own a song someone else added to ONUS, follow the steps on the{" "}
+            <Link to="/copyright" className="link">
+              Copyright
+            </Link>{" "}
+            page and we will take it down.
+          </li>
+          <li>We close the accounts of people who add songs that aren't theirs again and again.</li>
+        </ul>
+      </section>
+      <section>
         <h2>No warranty</h2>
         <p>ONUS is provided as it is. We do our best to keep it running, but we cannot promise it will always be available or error free.</p>
+      </section>
+      <section>
+        <h2>Governing law</h2>
+        <p>These terms are governed by the laws of the State of Alabama, USA.</p>
+      </section>
+      <section>
+        <h2>Contact</h2>
+        <p>
+          Email{" "}
+          <a href="mailto:hello@onus.social" className="link">
+            hello@onus.social
+          </a>{" "}
+          with any question about ONUS or these terms.
+        </p>
       </section>
     </Prose>
   );

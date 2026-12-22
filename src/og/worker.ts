@@ -14,6 +14,8 @@
  * - POST /api/chat/sync?room=<slug>, GET /api/chat/status: the ONUS chat <-> Discord bridge (src/chat/routes.ts).
  * - POST /api/discord/tick, POST /api/discord/interactions, POST /api/admin/discord/setup and
  *   GET /api/admin/discord/status: the live Discord panels, slash commands and role buttons (src/discord/routes.ts).
+ * - POST /api/account/delete: deletes the signed-in person's account and their files in R2 (src/account/routes.ts).
+ * - GET /sitemap.xml: public pages, songs and profiles for search engines (src/og/sitemap.ts), cached an hour.
  */
 import { renderCard } from "./card";
 import type { Item, Target } from "./meta";
@@ -25,6 +27,8 @@ import { handleCover, isCoverApi } from "../cover/route";
 import { handleChat, isChatApi, type ChatEnv } from "../chat/routes";
 import { handleDiscord, isDiscordApi, type DiscordEnv } from "../discord/routes";
 import { reportWorkerError } from "./reportError";
+import { handleAccount, isAccountApi } from "../account/routes";
+import { SITEMAP_PATH, SITEMAP_TTL, sitemapXml } from "./sitemap";
 
 declare const __SUPABASE_URL__: string;
 declare const __SUPABASE_KEY__: string;
@@ -169,12 +173,56 @@ async function image(request: Request, env: Env, ctx: ExecutionContext, t: Targe
   return request.method === "HEAD" ? new Response(null, { headers: res.headers }) : res;
 }
 
+/** /sitemap.xml, built from public rows and kept in the edge cache for an hour. */
+async function sitemap(request: Request, ctx: ExecutionContext): Promise<Response> {
+  const url = new URL(request.url);
+  const key = `${url.origin}/__sitemap/v1`;
+  const cache = edgeCache();
+  let body: string | null = null;
+  try {
+    const hit = await cache?.match(key);
+    if (hit) body = await hit.text();
+  } catch {
+    /* Build it below. */
+  }
+  if (body === null) {
+    body = await sitemapXml(url.origin, { supabaseUrl: __SUPABASE_URL__, supabaseKey: __SUPABASE_KEY__ });
+    if (cache) {
+      const stored = new Response(body, { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": `public, max-age=${SITEMAP_TTL}` } });
+      ctx.waitUntil(cache.put(key, stored).catch(() => undefined));
+    }
+  }
+  return new Response(request.method === "HEAD" ? null : body, {
+    status: 200,
+    headers: { "content-type": "application/xml; charset=utf-8", "cache-control": `public, max-age=${SITEMAP_TTL}`, "x-content-type-options": "nosniff" },
+  });
+}
+
 /** Where caught worker errors are sent (log_client_error, shown in /admin/errors). */
 const SB = { supabaseUrl: __SUPABASE_URL__, supabaseKey: __SUPABASE_KEY__ };
 
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const { pathname } = new URL(request.url);
+    if (pathname === SITEMAP_PATH && (request.method === "GET" || request.method === "HEAD")) {
+      try {
+        return await sitemap(request, ctx);
+      } catch (err) {
+        reportWorkerError(ctx, SB, "sitemap", err, pathname);
+        return env.ASSETS.fetch(request);
+      }
+    }
+    if (isAccountApi(pathname)) {
+      try {
+        return await handleAccount(request, env, { supabaseUrl: __SUPABASE_URL__, supabaseKey: __SUPABASE_KEY__ });
+      } catch (err) {
+        reportWorkerError(ctx, SB, "account", err, pathname);
+        return new Response(JSON.stringify({ error: "ONUS could not finish deleting your account just now. Try again in a minute." }), {
+          status: 500,
+          headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+        });
+      }
+    }
     if (isCoverApi(pathname)) {
       try {
         return await handleCover(request, env, ctx, { supabaseUrl: __SUPABASE_URL__, supabaseKey: __SUPABASE_KEY__ });

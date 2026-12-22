@@ -438,6 +438,7 @@ function Footer() {
               <Link to="/help" className={FOOTER_LINK}>Help and glossary</Link>
               <Link to="/terms" className={FOOTER_LINK}>Terms</Link>
               <Link to="/privacy" className={FOOTER_LINK}>Privacy</Link>
+              <Link to="/copyright" className={FOOTER_LINK}>Copyright</Link>
             </div>
           </div>
         </div>

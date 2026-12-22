@@ -1,8 +1,19 @@
+import { Link } from "react-router-dom";
 import { Prose } from "../components/Prose";
 
 export default function PrivacyPage() {
   return (
-    <Prose title="Privacy" updated="December 21, 2026">
+    <Prose title="Privacy" updated="December 22, 2026">
+      <section>
+        <h2>Who we are</h2>
+        <p>
+          ONUS is run by Spott Ventures LLC, Alabama, USA. For any privacy question, email{" "}
+          <a href="mailto:hello@onus.social" className="link">
+            hello@onus.social
+          </a>
+          . ONUS is for people 13 and older, and people under 18 need a parent's or guardian's OK.
+        </p>
+      </section>
       <section>
         <h2>What we store</h2>
         <ul>
@@ -88,7 +99,33 @@ export default function PrivacyPage() {
       </section>
       <section>
         <h2>Your choices</h2>
-        <p>You can edit your profile at any time in Settings. To delete your account and its data, message the ONUS team from your account.</p>
+        <p>
+          You can edit your profile at any time in{" "}
+          <Link to="/settings" className="link">
+            Settings
+          </Link>
+          .
+        </p>
+      </section>
+      <section>
+        <h2>Deleting your account</h2>
+        <p>
+          Go to Settings, scroll to Delete my account and type your handle to confirm. It happens right away and can't be undone. This is deleted:
+        </p>
+        <ul>
+          <li>Your sign-in (email address and password), profile, handle and settings.</li>
+          <li>Your songs, the song files you uploaded (from ONUS Radio and from storage), covers, lyrics and style words.</li>
+          <li>Your posts, comments, likes, reactions, votes, playlists, follows and messages, and comments others left on your songs and posts.</li>
+          <li>Your requests, pitches, deliveries, collab posts, collab rooms and takes, chat messages and challenge entries.</li>
+        </ul>
+        <p>
+          A few things stay: usage counts, which are no longer linked to your account and are deleted after 90 days anyway; reports other people sent about your account,
+          kept so moderators have a record; and chat messages already copied to the ONUS Discord server, which stay on Discord. If you can't sign in, email{" "}
+          <a href="mailto:hello@onus.social" className="link">
+            hello@onus.social
+          </a>{" "}
+          from the address on your account and we will delete it for you.
+        </p>
       </section>
       <section>
         <h2>No selling, no ads</h2>

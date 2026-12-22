@@ -343,6 +343,156 @@ await test("worker: card image renders, is cached and HEAD has no body", async (
   assert.ok(h.store.has(`https://onus.example/og/song/${ID}.png`));
 });
 
+/* ------------------------------------------------------------------ */
+/* /sitemap.xml (fake Supabase, demo data)                             */
+/* ------------------------------------------------------------------ */
+const sm = await bundle("src/og/sitemap.ts", "sitemap");
+function sitemapHarness(db) {
+  const calls = [];
+  const store = new Map();
+  globalThis.caches = { default: { match: async (k) => store.get(String(k))?.clone(), put: async (k, r) => void store.set(String(k), r) } };
+  globalThis.fetch = async (input, init = {}) => {
+    const u = String(input);
+    calls.push({ url: u, headers: init.headers });
+    if (db === "down") return new Response("oops", { status: 503 });
+    const table = u.slice(`${SUPA}/rest/v1/`.length).split("?")[0];
+    return new Response(JSON.stringify(db[table] ?? []), { headers: { "content-type": "application/json" } });
+  };
+  const env = { ASSETS: { fetch: async () => new Response("static", { status: 404 }) } };
+  const waits = [];
+  const ctx = { waitUntil: (p) => waits.push(p) };
+  const run = async (path, method = "GET") => {
+    const res = await worker.fetch(new Request(`https://onus.example${path}`, { method }), env, ctx);
+    await Promise.all(waits.splice(0));
+    return res;
+  };
+  return { run, calls, store };
+}
+await test("sitemap: static pages, public songs and profiles, valid escaped XML", async () => {
+  const h = sitemapHarness({
+    songs: [{ id: ID, created_at: "2026-12-20T10:00:00Z" }, { id: "not-a-uuid" }, { id: ID }, { id: ID2.toUpperCase(), created_at: "junk" }],
+    profiles: [{ handle: "demo_creator" }, { handle: "bad handle<script>" }, { handle: "Demo_Two" }, { handle: null }],
+  });
+  const res = await h.run("/sitemap.xml");
+  assert.equal(res.status, 200);
+  assert.match(res.headers.get("content-type"), /^application\/xml/);
+  assert.equal(res.headers.get("cache-control"), "public, max-age=3600");
+  const xml = await res.text();
+  assert.ok(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'));
+  assert.ok(xml.trimEnd().endsWith("</urlset>"));
+  for (const p of ["/", "/radio", "/explore", "/collabs", "/requests", "/terms", "/privacy", "/copyright"]) assert.ok(xml.includes(`<loc>https://onus.example${p}</loc>`), p);
+  assert.ok(xml.includes(`<loc>https://onus.example/songs/${ID}</loc><lastmod>2026-12-20</lastmod>`));
+  assert.equal(xml.split(`/songs/${ID}<`).length - 1, 1, "duplicate song listed once");
+  assert.ok(xml.includes(`<loc>https://onus.example/songs/${ID2}</loc><changefreq>`), "upper-case id lower-cased, bad date dropped");
+  assert.ok(xml.includes("<loc>https://onus.example/u/demo_creator</loc>"));
+  assert.ok(xml.includes("<loc>https://onus.example/u/Demo_Two</loc>"));
+  assert.ok(!/not-a-uuid|script|bad handle/.test(xml), "malformed rows are skipped");
+  for (const p of ["/admin", "/settings", "/inbox", "/notifications", "/me/"]) assert.ok(!xml.includes(`example${p}`), p);
+  // Every tag is closed in order (a tiny well-formedness check).
+  const stack = [];
+  for (const m of xml.replace(/^<\?xml[^>]*\?>/, "").matchAll(/<(\/?)([a-z]+)[^>]*>/g)) {
+    if (m[1]) assert.equal(stack.pop(), m[2]);
+    else stack.push(m[2]);
+  }
+  assert.equal(stack.length, 0);
+  // Only the publishable key, capped queries.
+  assert.equal(h.calls.length, 2);
+  for (const c of h.calls) {
+    assert.equal(c.headers.apikey, KEY);
+    assert.equal(c.headers.authorization ?? c.headers.Authorization, undefined);
+    assert.match(c.url, /limit=5000/);
+  }
+  // Cached at the edge: the second request asks Supabase nothing.
+  await h.run("/sitemap.xml");
+  assert.equal(h.calls.length, 2);
+  const head = await h.run("/sitemap.xml", "HEAD");
+  assert.equal(head.body, null);
+});
+await test("sitemap: Supabase down still lists the public pages; escaping and caps", async () => {
+  const h = sitemapHarness("down");
+  const xml = await (await h.run("/sitemap.xml")).text();
+  assert.ok(xml.includes("<loc>https://onus.example/radio</loc>"));
+  assert.ok(!xml.includes("/songs/"));
+  assert.equal(sm.escapeXml(`a&b<c>"d'`), "a&amp;b&lt;c&gt;&quot;d&apos;");
+  const many = Array.from({ length: 5003 }, (_, i) => ({ id: `00000000-0000-4000-8000-${String(i).padStart(12, "0")}` }));
+  const big = sm.buildSitemap("https://onus.example", { songs: many, profiles: null });
+  assert.equal(big.split("/songs/").length - 1, 5000);
+  assert.ok(sm.buildSitemap("https://a.example/?x=1&y=2", { songs: [], profiles: [] }).includes("https://a.example/?x=1&amp;y=2/radio"));
+});
+
+/* ------------------------------------------------------------------ */
+/* POST /api/account/delete (fake Supabase and R2, demo data)          */
+/* ------------------------------------------------------------------ */
+function accountHarness({ rpcStatus = 200, rpcBody, bucket = true, failKey = null } = {}) {
+  const calls = [];
+  const deleted = [];
+  const TOKEN = "demo.token.value-with-enough-length";
+  globalThis.fetch = async (input, init = {}) => {
+    const u = String(input);
+    calls.push({ url: u, body: init.body ?? null, headers: init.headers });
+    if (u === `${SUPA}/auth/v1/user`) return new Response(JSON.stringify({ id: ID }), { headers: { "content-type": "application/json" } });
+    if (u.endsWith("/rpc/delete_my_account")) return new Response(JSON.stringify(rpcBody), { status: rpcStatus, headers: { "content-type": "application/json" } });
+    if (u.endsWith("/rpc/account_files_purged")) return new Response("2", { headers: { "content-type": "application/json" } });
+    throw new Error(`unexpected fetch ${u}`);
+  };
+  const env = {
+    ASSETS: { fetch: async () => new Response("static") },
+    ...(bucket
+      ? {
+          RADIO: {
+            delete: async (k) => {
+              if (k === failKey) throw new Error("r2 down");
+              deleted.push(k);
+            },
+          },
+        }
+      : {}),
+  };
+  const run = (body, auth = `Bearer ${TOKEN}`) =>
+    worker.fetch(
+      new Request("https://onus.example/api/account/delete", { method: "POST", headers: { "content-type": "application/json", ...(auth ? { authorization: auth } : {}) }, body: JSON.stringify(body) }),
+      env,
+      { waitUntil() {} },
+    );
+  return { run, calls, deleted };
+}
+await test("account delete: deletes the returned R2 files and clears them from the list", async () => {
+  const k1 = `radio/${"a".repeat(32)}.mp3`;
+  const k2 = `collab/${"b".repeat(32)}.wav`;
+  const h = accountHarness({ rpcBody: [k1, k2, k1, "../../etc/passwd", 42], failKey: null });
+  const res = await h.run({ handle: "@demo_creator" });
+  assert.equal(res.status, 200);
+  assert.deepEqual(await res.json(), { deleted: true, files: 2, files_removed: 2 });
+  assert.deepEqual(h.deleted.sort(), [k2, k1].sort());
+  const del = h.calls.find((c) => c.url.endsWith("/rpc/delete_my_account"));
+  assert.deepEqual(JSON.parse(del.body), { p_handle: "@demo_creator" });
+  const purge = h.calls.find((c) => c.url.endsWith("/rpc/account_files_purged"));
+  assert.deepEqual(JSON.parse(purge.body).p_keys.sort(), [k1, k2].sort());
+});
+await test("account delete: a failed R2 delete stays listed; no bucket deletes nothing", async () => {
+  const k1 = `radio/${"c".repeat(32)}.mp3`;
+  const k2 = `radio/${"d".repeat(32)}.m4a`;
+  const h = accountHarness({ rpcBody: [k1, k2], failKey: k2 });
+  assert.deepEqual(await (await h.run({ handle: "demo_creator" })).json(), { deleted: true, files: 2, files_removed: 1 });
+  assert.deepEqual(JSON.parse(h.calls.find((c) => c.url.endsWith("/rpc/account_files_purged")).body).p_keys, [k1]);
+  const off = accountHarness({ rpcBody: [k1], bucket: false });
+  assert.deepEqual(await (await off.run({ handle: "demo_creator" })).json(), { deleted: true, files: 1, files_removed: 0 });
+  assert.ok(!off.calls.some((c) => c.url.endsWith("/rpc/account_files_purged")));
+});
+await test("account delete: refusals pass the database's plain words; bad input never reaches it", async () => {
+  const owner = accountHarness({ rpcStatus: 400, rpcBody: { message: "This is an ONUS owner account, so it can't be deleted here" } });
+  const r1 = await owner.run({ handle: "demo_creator" });
+  assert.equal(r1.status, 400);
+  assert.match((await r1.json()).error, /owner account/);
+  const h = accountHarness({ rpcBody: [] });
+  assert.equal((await h.run({ handle: "" })).status, 400);
+  assert.equal((await h.run({ handle: "x y" })).status, 400);
+  assert.equal((await h.run({ handle: "demo_creator" }, null)).status, 401);
+  assert.ok(!h.calls.some((c) => c.url.includes("/rpc/")));
+  const get = await worker.fetch(new Request("https://onus.example/api/account/delete"), { ASSETS: { fetch: async () => new Response("x") } }, { waitUntil() {} });
+  assert.equal(get.status, 405);
+});
+
 await test("dist/_worker.js (when built) is one module with a fetch handler", async () => {
   const f = join(root, "dist/_worker.js");
   if (!existsSync(f)) return;
@@ -359,7 +509,7 @@ await test("dist/_worker.js (when built) is one module with a fetch handler", as
   void h;
   const routes = JSON.parse(readFileSync(join(root, "dist/_routes.json"), "utf8"));
   assert.equal(routes.version, 1);
-  assert.deepEqual(routes.include, ["/songs/*", "/u/*", "/requests/*", "/collabs/*", "/og/*", "/radio/*", "/api/*", "/collab/*"]);
+  assert.deepEqual(routes.include, ["/songs/*", "/u/*", "/requests/*", "/collabs/*", "/og/*", "/radio/*", "/api/*", "/collab/*", "/sitemap.xml"]);
 });
 
 /* ------------------------------------------------------------------ */
