@@ -4,6 +4,7 @@
  * song edit form and the AI label prompt. The rules are in src/lib/features/songToolRules.ts.
  */
 import { useId, useState, type ReactNode } from "react";
+import { Link } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { setSongAiLevel } from "../lib/features/songTools";
 import { friendlyError } from "../lib/errors";
@@ -17,7 +18,7 @@ import { TextField } from "./Field";
 import { SunoEmbed } from "./SunoEmbed";
 import { cx } from "./ui";
 import { LINK_ONLY_NOTE, MUSIC_LINK_HINT } from "../lib/musicLinks";
-import { MODEL_CHOICES, modelTag, normalizeModel } from "../lib/models";
+import { MODEL_CHOICES, modelFilterHref, modelTag, normalizeModel } from "../lib/models";
 import { useMadeTagsHidden } from "./MadeTags";
 import { CREDITS_MAX } from "../lib/features/songToolRules";
 
@@ -471,7 +472,16 @@ export function SongToolBadges({ song, className, ownerSongId }: { song: ToolSon
         <Badge>Made with {tool.label}</Badge>
       )}
       {plan ? <Badge title={`The ${tool.label} plan the artist was on`}>{plan} plan</Badge> : null}
-      {!tagsHidden && modelTag(tool.id, song.model_version) ? <Badge title="The AI model version that made it">Model: {modelTag(tool.id, song.model_version)}</Badge> : null}
+      {!tagsHidden && modelTag(tool.id, song.model_version) ? (
+        <Link
+          to={modelFilterHref(tool.id, song.model_version!)}
+          title="The AI model version that made it. Opens more songs made with this model."
+          className="inline-flex min-h-[26px] items-center gap-1.5 rounded-md border border-ink-600 px-2 text-xs font-medium text-fg-soft hover:border-fg-muted hover:text-fg"
+        >
+          Model: {modelTag(tool.id, song.model_version)}
+          <span className="sr-only">, see more songs made with it</span>
+        </Link>
+      ) : null}
       {tagsHidden ? null : ai ? (
         <Badge title={`${ai.label}: ${ai.help}`}>
           AI label: {ai.label}
