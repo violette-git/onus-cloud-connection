@@ -126,7 +126,7 @@ language sql stable set search_path = '' as $$
     'guess', p_item.guess, 'confidence', p_item.confidence, 'truth', p_item.truth, 'points', p_item.points,
     'song', case when p_item.guessed_at is null then null else (
       select jsonb_build_object('id', s.id, 'title', s.title, 'made_with', s.made_with, 'model_version', s.model_version,
-        'ai_level', s.ai_level, 'handle', pr.handle, 'display_name', pr.display_name)
+        'ai_level', s.ai_level, 'credits', s.credits, 'handle', pr.handle, 'display_name', pr.display_name)
       from public.songs s join public.profiles pr on pr.id = s.owner_id where s.id = p_item.song_id) end);
 $$;
 
