@@ -107,3 +107,15 @@ export async function modelFromFile(file: Blob, tool: string | null | undefined 
     return null;
   }
 }
+
+/** Explore link that lists new songs made with one tool and model, like /explore?tab=new&made_with=suno&model=v5.5 */
+export function modelFilterHref(tool: string, model: string): string {
+  return `/explore?${new URLSearchParams({ tab: "new", made_with: tool, model }).toString()}`;
+}
+
+/** Sort key for model chips: newest model first within a tool, following MODEL_CHOICES, unknown ones last by name. */
+export function modelRank(tool: string, model: string): number {
+  const list = (MODEL_CHOICES as Record<string, string[] | undefined>)[tool] ?? [];
+  const i = list.indexOf(model);
+  return i === -1 ? 1000 : i;
+}

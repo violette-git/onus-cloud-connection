@@ -9,6 +9,7 @@ import { PROFILE_CARD, SONG_SELECT } from "../lib/selects";
 import type { Song } from "../lib/types";
 import { TOOLS, toolInfo, type ToolId } from "../lib/tools";
 import { GENRE_PRESETS } from "../lib/constants";
+import { modelRank, modelTag, normalizeModel } from "../lib/models";
 import { friendlyError } from "../lib/errors";
 import { useDebounced } from "../hooks/useDebounced";
 import { useTrendingSongs } from "../hooks/useDiscovery";
@@ -79,32 +80,74 @@ function TrendingTab() {
   );
 }
 
+type ModelCount = { tool: ToolId; model: string; count: number };
+
+/** Models that songs on ONUS were made with, with how many songs each. Only songs that have a model. */
+function useModelCounts() {
+  return useQuery({
+    queryKey: ["explore", "model-counts"],
+    staleTime: 5 * 60_000,
+    queryFn: async (): Promise<ModelCount[]> => {
+      const { data, error } = await supabase.from("songs").select("made_with, model_version").not("model_version", "is", null).limit(5000);
+      if (error) throw error;
+      const counts = new Map<string, ModelCount>();
+      for (const row of (data ?? []) as Array<{ made_with: string | null; model_version: string | null }>) {
+        if (!row.model_version) continue;
+        const tool = toolInfo(row.made_with).id;
+        const key = `${tool}|${row.model_version}`;
+        const hit = counts.get(key);
+        if (hit) hit.count += 1;
+        else counts.set(key, { tool, model: row.model_version, count: 1 });
+      }
+      const order = new Map(TOOLS.map((t, i) => [t.id, i]));
+      return [...counts.values()].sort(
+        (a, b) =>
+          (order.get(a.tool) ?? 99) - (order.get(b.tool) ?? 99) ||
+          modelRank(a.tool, a.model) - modelRank(b.tool, b.model) ||
+          a.model.localeCompare(b.model),
+      );
+    },
+  });
+}
+
 function NewSongsTab() {
   const [limit, setLimit] = useState(PAGE);
   const [params, setParams] = useSearchParams();
   const raw = params.get("made_with");
   const madeWith: ToolId | null = raw && TOOLS.some((t) => t.id === raw) ? (raw as ToolId) : null;
-  const setMadeWith = (v: ToolId | null) => {
+  const rawModel = params.get("model");
+  const model = rawModel ? normalizeModel(madeWith, rawModel) : null;
+  const counts = useModelCounts();
+  const models = (counts.data ?? []).filter((m) => !madeWith || m.tool === madeWith);
+  const setFilter = (tool: ToolId | null, nextModel: string | null) => {
     const next = new URLSearchParams(params);
-    if (v) next.set("made_with", v);
+    if (tool) next.set("made_with", tool);
     else next.delete("made_with");
+    if (nextModel) next.set("model", nextModel);
+    else next.delete("model");
     setParams(next, { replace: true });
     setLimit(PAGE);
   };
+  // Picking another tool drops a model that belongs to the old one.
+  const setMadeWith = (v: ToolId | null) => setFilter(v, v && v === madeWith ? model : null);
   const q = useQuery({
-    queryKey: ["explore", "new", limit, madeWith],
+    queryKey: ["explore", "new", limit, madeWith, model],
     placeholderData: keepPreviousData,
     queryFn: async () => {
       let query = supabase.from("songs").select(SONG_SELECT);
       if (madeWith) query = query.eq("made_with", madeWith);
+      if (model) query = query.eq("model_version", model);
       const { data, error } = await query.order("created_at", { ascending: false }).limit(limit + 1);
       if (error) throw error;
       return (data ?? []) as Song[];
     },
   });
   const songs = q.data?.slice(0, limit) ?? [];
+  const modelName = model ? (modelTag(madeWith, model) ?? model) : null;
+  const toolName = madeWith ? toolInfo(madeWith).label : null;
+  const emptyTitle = modelName ? `No ${modelName} songs yet` : toolName ? `No ${toolName} songs yet` : null;
   return (
-    <div>
+    <div className="space-y-3">
       <ChipRow label="Filter new songs by the tool they were made with">
         <Chip selected={!madeWith} onClick={() => setMadeWith(null)}>
           Any tool
@@ -115,20 +158,38 @@ function NewSongsTab() {
           </Chip>
         ))}
       </ChipRow>
+      {models.length > 0 || model ? (
+        <ChipRow label="Filter new songs by the AI model version that made them">
+          <Chip selected={!model} onClick={() => setFilter(madeWith, null)}>
+            Any model
+          </Chip>
+          {models.map((m) => {
+            const on = model === m.model && (!madeWith || madeWith === m.tool);
+            return (
+              <Chip key={`${m.tool}|${m.model}`} selected={on} onClick={() => (on ? setFilter(madeWith, null) : setFilter(m.tool, m.model))}>
+                {madeWith ? m.model : (modelTag(m.tool, m.model) ?? m.model)}
+                <span className="ml-1 text-fg-subtle">{m.count}</span>
+                <span className="sr-only">{m.count === 1 ? " song" : " songs"}</span>
+              </Chip>
+            );
+          })}
+        </ChipRow>
+      ) : null}
+      {models.length > 0 ? <p className="text-xs text-fg-subtle">Only songs with a known model show under a model. The model comes from the song file or the artist.</p> : null}
       <div className="mt-6">
         {q.isLoading ? (
           <ListSkeleton />
         ) : q.isError ? (
           <ErrorState error={q.error} onRetry={() => q.refetch()} />
         ) : !songs.length ? (
-          madeWith ? (
+          emptyTitle ? (
             <EmptyState
               icon={<Music2 className="h-5 w-5" aria-hidden />}
-              title={`No ${toolInfo(madeWith).label} songs yet`}
-              body="Try another tool, or see every new song."
+              title={emptyTitle}
+              body={model ? "Try another model, or see every new song." : "Try another tool, or see every new song."}
               action={
-                <Button variant="secondary" onClick={() => setMadeWith(null)}>
-                  Show every tool
+                <Button variant="secondary" onClick={() => setFilter(null, null)}>
+                  Show every song
                 </Button>
               }
             />
