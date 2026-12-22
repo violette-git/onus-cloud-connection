@@ -17,10 +17,11 @@ export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{1
 export const HANDLE = /^[A-Za-z0-9_]{3,24}$/;
 
 export const SITE_NAME = "ONUS";
-export const DEFAULT_TITLE = "ONUS: custom songs and collabs from AI music creators";
+export const DEFAULT_TITLE = "ONUS: free 24/7 radio and a home for AI musicians";
 export const DEFAULT_DESCRIPTION =
-  "ONUS: a home for AI musicians on any tool. Share songs, follow creators, talk in the forum, request custom songs and find collaborators.";
-export const DEFAULT_IMAGE_PATH = "/og-default.png";
+  "A free 24/7 radio station and community for AI musicians on any tool. Send your song and it plays on air for everyone listening. Find collabs, get feedback, hang out.";
+/** ?v= changes whenever the default card is redrawn, so X, Facebook and Discord fetch the new picture. */
+export const DEFAULT_IMAGE_PATH = "/og-default.png?v=2";
 export const DEFAULT_IMAGE_ALT = "The ONUS mark on a two-ink riso print in acid and black.";
 
 /** A page route that gets its own card: kind plus the id or handle from the path. */
@@ -204,7 +205,7 @@ export function itemMeta(item: Item, origin: string): Meta {
       const who = item.name ? `${truncate(item.name, 60)} (@${item.handle})` : `@${item.handle}`;
       return {
         title: `${who} | ONUS`,
-        description: body || `${who} makes music with Suno. Songs, requests and collabs on ONUS.`,
+        description: body || `${who} makes music with AI. Songs, radio and collabs on ONUS.`,
         url,
         image,
         imageAlt: `ONUS card for ${who}.`,
