@@ -12,6 +12,7 @@ import { cx } from "../ui";
 import { useRadioPlayer } from "./RadioPlayerProvider";
 import { VolumeControl } from "./VolumeControl";
 import { showMiniPlayer } from "./radioNow";
+import { MadeTags } from "../MadeTags";
 
 /** Bar height without the phone's safe area: 4.5rem on phones, 4rem from sm. */
 const BAR_H = "h-[4.5rem] sm:h-16";
@@ -93,6 +94,7 @@ export function MiniPlayer() {
               ) : (
                 title
               )}
+              {songId ? <MadeTags id={songId} className="ml-2 align-middle" /> : null}
             </p>
             {(handle || credit) && (
               <p className="truncate font-mono text-xs text-fg-muted">

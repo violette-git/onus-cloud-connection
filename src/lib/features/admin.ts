@@ -744,3 +744,26 @@ export const useRoleSet = () => useAdminWrite(roleSet);
 /** Also refreshes the site-wide flag reads (src/lib/flags.ts may use its own key). */
 export const useFlagSet = () => useAdminWrite(flagSet, [adminKeys.flags, ["flags"]]);
 export const useStreamSwitch = () => useAdminWrite(setStreamSwitch, [adminKeys.streamSettings, ["radio", "stream"]]);
+
+/* ---------------- bulk labels (model version and AI label) ---------------- */
+
+export type LabelMissing = "any" | "ai_level" | "model" | "either";
+export interface AdminLabelRow {
+  id: string;
+  title: string;
+  handle: string | null;
+  created_at: string;
+  made_with: string | null;
+  model_version: string | null;
+  ai_level: string | null;
+}
+
+export async function fetchSongLabels(p: { query: string; missing: LabelMissing; offset: number; limit?: number }): Promise<{ total: number; rows: AdminLabelRow[] }> {
+  const d = await rpc<{ total?: unknown; rows?: unknown }>("admin_song_labels", { p_query: p.query || null, p_missing: p.missing, p_limit: p.limit ?? 100, p_offset: p.offset });
+  return { total: num(d?.total), rows: arr<AdminLabelRow>(d?.rows) };
+}
+
+/** null leaves a field as it is, "" clears it. Returns how many songs changed. */
+export async function setSongLabels(p: { songs: string[]; aiLevel: string | null; model: string | null }): Promise<number> {
+  return num(await rpc<number>("admin_song_labels_set", { p_songs: p.songs, p_ai_level: p.aiLevel, p_model: p.model }));
+}

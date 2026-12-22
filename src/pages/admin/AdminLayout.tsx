@@ -26,6 +26,7 @@ import {
   UserCog,
   Users,
   Ear,
+  Tags,
 } from "lucide-react";
 import { useAuth } from "../../auth/AuthProvider";
 import { LogoMark } from "../../components/Logo";
@@ -66,6 +67,7 @@ const NAV: Array<{ group: string; items: NavItem[] }> = [
     group: "Manage",
     items: [
       { to: "/admin/songs", label: "Songs", cap: "songs", icon: Music },
+      { to: "/admin/labels", label: "Labels", cap: "songs", icon: Tags },
       { to: "/admin/users", label: "Users", cap: "users", icon: Users },
       { to: "/admin/radio", label: "Radio", cap: "radio", icon: Radio },
       { to: "/admin/discord", label: "Discord", cap: "radio", icon: MessagesSquare },

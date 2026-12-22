@@ -87,3 +87,20 @@ export async function songsWithoutAiLevel(ownerId: string, limit = 20): Promise<
   if (error) throw error;
   return (data ?? []) as Pick<Song, "id" | "title" | "made_with">[];
 }
+
+/**
+ * After a song file is added: when the file carries its tool's content credential with a model
+ * version (Suno downloads do) and the song has no model saved yet, save it. Read in this browser
+ * from the file itself; nothing goes to the tool. Best effort: never throws.
+ */
+export async function fillModelFromFile(songId: string, file: Blob): Promise<string | null> {
+  try {
+    const { modelFromFile } = await import("../models");
+    const model = await modelFromFile(file, "suno");
+    if (!model) return null;
+    const { error } = await supabase.from("songs").update({ model_version: model }).eq("id", songId).is("model_version", null);
+    return error ? null : model;
+  } catch {
+    return null;
+  }
+}

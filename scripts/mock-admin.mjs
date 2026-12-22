@@ -393,6 +393,18 @@ export const ADMIN_RPCS = {
     if (f === "no_file") rows = rows.filter((s) => !s.has_file);
     return page(rows, args);
   },
+  admin_song_labels: (args) => {
+    const m = args.p_missing ?? "any";
+    let rows = search(songs, args.p_query, ["title", "handle"]).map((s, i) => ({
+      id: s.id, title: s.title, handle: s.handle, created_at: s.created_at, made_with: s.made_with ?? "suno",
+      model_version: s.model_version ?? (i % 3 === 0 ? "v5" : null), ai_level: s.ai_level ?? null,
+    }));
+    if (m === "ai_level") rows = rows.filter((s) => !s.ai_level);
+    if (m === "model") rows = rows.filter((s) => !s.model_version);
+    if (m === "either") rows = rows.filter((s) => !s.ai_level || !s.model_version);
+    return page(rows, args);
+  },
+  admin_song_labels_set: (args) => (Array.isArray(args.p_songs) ? args.p_songs.length : 0),
   admin_users: (args) => page(search(users, args.p_query, ["handle", "display_name", "email"]), args),
   admin_user_detail: userDetail,
   admin_song_detail: songDetail,
@@ -480,6 +492,7 @@ export const ADMIN_MOCK_ROUTES = [
   ["admin-moderation", "/admin/moderation", "Demo song: Orange Room"],
   ["admin-provenance", "/admin/provenance", "Made on Suno's free plan"],
   ["admin-songs", "/admin/songs", "Demo song: Night Bus Home"],
+  ["admin-labels", "/admin/labels", "Demo song: Night Bus Home"],
   ["admin-users", "/admin/users", "demo_creator"],
   ["admin-user-detail", `/admin/users/${uuid(2)}`, "Demo Creator"],
   ["admin-errors", "/admin/errors", "Demo error: R2 upload timed out"],

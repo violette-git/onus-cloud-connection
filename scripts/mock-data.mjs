@@ -85,8 +85,8 @@ const messages = [
 
 /* ---------------- social suite (v2.1) ---------------- */
 const songs = [
-  { id: uuid(701), owner_id: ME.id, n: 911, title: "Demo song: Porch Light", description: "Demo description. Written on a slow Sunday.", genres: ["Soul", "Lo-fi"], mins: 60 * 24 * 3 },
-  { id: uuid(702), owner_id: P2.id, n: 912, title: "Demo song: Night Bus Home", description: null, genres: ["House", "Electronic"], mins: 60 * 30 },
+  { id: uuid(701), owner_id: ME.id, n: 911, title: "Demo song: Porch Light", description: "Demo description. Written on a slow Sunday.", genres: ["Soul", "Lo-fi"], mins: 60 * 24 * 3, tool: { model_version: "v5.5" } },
+  { id: uuid(702), owner_id: P2.id, n: 912, title: "Demo song: Night Bus Home", description: null, genres: ["House", "Electronic"], mins: 60 * 30, tool: { model_version: "v4.5+", ai_level: "ai_generated" } },
   { id: uuid(703), owner_id: P2.id, n: 913, title: "Demo song: Paper Boats", description: "Demo description for a gentle folk tune.", genres: ["Folk"], mins: 60 * 5 },
   { id: uuid(704), owner_id: P3.id, n: 914, title: "Demo song with a deliberately long title to test how rows truncate on phones", description: null, genres: ["Pop", "R&B"], mins: 25 },
   // The delivered song from the backed request (same Suno id as delivery 301), for the Made with credits.
@@ -102,7 +102,7 @@ const songs = [
   },
   {
     id: uuid(708), owner_id: P3.id, title: "Demo song: Eleven Orchard", description: null, genres: ["Pop"], mins: 60 * 24 * 22,
-    tool: { made_with: "eleven_music", source_url: null, made_plan: "creator", model_version: "music_v1", ai_level: "ai_generated", radio_ok: false, provenance_status: "verified", provenance_source: "eleven_watermark", provenance_checked_at: iso(60 * 24 * 21) },
+    tool: { made_with: "eleven_music", source_url: null, made_plan: "creator", model_version: "v1", ai_level: "ai_generated", radio_ok: false, provenance_status: "verified", provenance_source: "eleven_watermark", provenance_checked_at: iso(60 * 24 * 21) },
   },
   // A human-made song, added as a SoundCloud link (ONUS Guess task): plays in SoundCloud's own player.
   {

@@ -48,6 +48,7 @@ import { FLAGSHIP_CHANNEL } from "../lib/features/radioChannels";
 import { CURATOR_CHANNEL_ID } from "../lib/features/curators";
 import { isFeatureMissing } from "../lib/features/weatherTakes";
 import { InstallBanner } from "../components/InstallApp";
+import { MadeTags } from "../components/MadeTags";
 
 export default function RadioPage() {
   const { user, profile } = useAuth();
@@ -266,6 +267,7 @@ export default function RadioPage() {
                 </Link>
                 {song.track.explicit && <ExplicitBadge className="ml-3 -translate-y-1 sm:-translate-y-2" />}
               </h2>
+              <MadeTags id={song.track.song_id} className="sr-only" />
               {song.track.handle && (
                 <p className="mt-2 font-mono text-sm text-fg-muted">
                   by{" "}
@@ -356,6 +358,7 @@ export default function RadioPage() {
                           {x.track.title}
                         </Link>
                         {x.track.explicit && <ExplicitBadge className="mt-0.5" />}
+                        <MadeTags id={x.track.song_id} className="mt-0.5" />
                       </div>
                       {x.track.handle && (
                         <p className="font-mono text-xs text-fg-muted">

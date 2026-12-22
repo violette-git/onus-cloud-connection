@@ -10,6 +10,7 @@
  */
 
 import { TOOLS, toolInfo, type ToolId } from "../lib/tools";
+import { aiTag, modelTag } from "../lib/models";
 
 export type Kind = "song" | "profile" | "request" | "collab";
 
@@ -62,7 +63,7 @@ export function restPath(t: Target): string {
   const k = encodeURIComponent(t.key);
   switch (t.kind) {
     case "song":
-      return `songs?select=id,title,description,genres,made_with,owner:profiles!songs_owner_id_fkey(${P})&id=eq.${k}&limit=1`;
+      return `songs?select=id,title,description,genres,made_with,model_version,ai_level,owner:profiles!songs_owner_id_fkey(${P})&id=eq.${k}&limit=1`;
     case "profile":
       return `profiles?select=id,handle,display_name,bio,genres&handle=eq.${k}&limit=1`;
     case "request":
@@ -108,7 +109,9 @@ export function toItem(t: Target, rows: unknown): Item | null {
       const p = person(r.owner);
       const madeWith = str(r.made_with);
       const tool = (TOOLS.some((x) => x.id === madeWith) ? madeWith : null) as ToolId | null;
-      return { kind: "song", key: t.key, id, title, body: str(r.description), handle: p.handle, name: p.name, tags: strs(r.genres), tool };
+      // The model and AI tags lead the card's chips when the song has them (same words as the site).
+      const made = [modelTag(madeWith, str(r.model_version) || null), aiTag(str(r.ai_level) || null)?.short ?? null].filter((x): x is string => !!x);
+      return { kind: "song", key: t.key, id, title, body: str(r.description), handle: p.handle, name: p.name, tags: [...made, ...strs(r.genres)], tool };
     }
     case "profile": {
       const handle = str(r.handle);

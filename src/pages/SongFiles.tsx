@@ -53,6 +53,7 @@ import { PRO_MISSING, PlanPicker, RightsCheck, StreamPermission, sendSongFileNow
 import type { ProGroup, SunoPlan } from "../lib/features/songFile";
 import { useToast } from "../components/Toast";
 import { Badge, Button, cx } from "../components/ui";
+import { MadeTags } from "../components/MadeTags";
 
 const ACCEPT = ".mp3,.m4a,.wav,audio/mpeg,audio/mp4,audio/x-m4a,audio/wav,audio/x-wav,audio/wave";
 const AT_ONCE = 2;
@@ -718,6 +719,7 @@ const SongCard = memo(function SongCard({ song: s, item }: { song: MySongForFile
         <Link to={`/songs/${s.id}`} className="block truncate font-semibold text-fg hover:underline">
           {songName(s)}
         </Link>
+        <MadeTags id={s.id} song={s} className="mt-0.5" />
         <p className="truncate text-xs text-fg-muted">{item?.file.name ?? "Pick or drop its file above"}</p>
       </div>
       <StateBadge item={item} />
