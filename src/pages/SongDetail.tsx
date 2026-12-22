@@ -176,6 +176,12 @@ export default function SongDetail() {
                 )}
               </div>
               <SongToolBadges song={song} className="mt-4" ownerSongId={isOwner ? song.id : undefined} />
+              {song.credits ? (
+                <p className="mt-2 max-w-prose text-sm text-fg-soft [overflow-wrap:anywhere]">
+                  <span className="font-semibold text-fg">Credits: </span>
+                  {song.credits}
+                </p>
+              ) : null}
               {isOwner && !song.ai_level ? <AiLabelQuickPick songId={song.id} className="mt-3" /> : null}
               <SongRadioLine song={song} file={file} className="mt-3" />
               {!isOwner && <SongFileNote file={file} />}
@@ -276,6 +282,7 @@ export default function SongDetail() {
               madePlan: song.made_plan ?? null,
               modelVersion: song.model_version ?? "",
               aiLevel: song.ai_level ?? null,
+              credits: song.credits ?? "",
               elevenEnterpriseLicense: Boolean(song.eleven_enterprise_license),
             },
             hasCheck: Boolean(song.provenance_status),

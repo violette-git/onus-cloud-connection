@@ -19,6 +19,7 @@ import { cx } from "./ui";
 import { LINK_ONLY_NOTE, MUSIC_LINK_HINT } from "../lib/musicLinks";
 import { MODEL_CHOICES, modelTag, normalizeModel } from "../lib/models";
 import { useMadeTagsHidden } from "./MadeTags";
+import { CREDITS_MAX } from "../lib/features/songToolRules";
 
 /** The fields every tool form starts from. */
 export const EMPTY_TOOL_FIELDS: SongToolFields = {
@@ -28,6 +29,7 @@ export const EMPTY_TOOL_FIELDS: SongToolFields = {
   madePlan: null,
   modelVersion: "",
   aiLevel: null,
+  credits: "",
   elevenEnterpriseLicense: false,
 };
 
@@ -167,6 +169,7 @@ export function AiLevelPicker({
   onChange,
   error,
   compact,
+  required,
   legend = "AI label",
 }: {
   value: AiLevel | null | undefined;
@@ -174,6 +177,8 @@ export function AiLevelPicker({
   error?: string;
   /** One row of short chips (the label prompt card); the help text shows on hover. */
   compact?: boolean;
+  /** The song forms: no "Not sure yet", the artist has to pick one. */
+  required?: boolean;
   legend?: string;
 }) {
   const id = useId();
@@ -188,14 +193,18 @@ export function AiLevelPicker({
         error={error}
       />
     );
-  const rows: { id: AiLevel | ""; label: string; help: string }[] = [...AI_LEVELS, { id: "", label: "Not sure yet", help: "You can add the label later from the song page." }];
+  const rows: { id: AiLevel | ""; label: string; help: string }[] = required
+    ? [...AI_LEVELS]
+    : [...AI_LEVELS, { id: "", label: "Not sure yet", help: "You can add the label later from the song page." }];
   return (
     <fieldset aria-describedby={`${id}-hint${error ? ` ${id}-error` : ""}`}>
       <legend className="field-label">
-        {legend} <span className="ml-1 font-normal text-fg-subtle">(optional)</span>
+        {legend} <span className="ml-1 font-normal text-fg-subtle">{required ? "(required)" : "(optional)"}</span>
       </legend>
       <p id={`${id}-hint`} className="-mt-1 mb-2 text-xs text-fg-muted">
-        Tell listeners how much of the song AI made. It shows on the song page.
+        {required
+          ? "Every song needs one. You decide which fits: there is no wrong answer, and it shows on the song's cover and page."
+          : "Tell listeners how much of the song AI made. It shows on the song page."}
       </p>
       <div className="grid gap-2 sm:grid-cols-2" role="radiogroup">
         {rows.map((l) => {
@@ -379,7 +388,20 @@ export function SongToolDetails({
         </datalist>
       ) : null}
 
-      <AiLevelPicker value={value.aiLevel} onChange={(v) => set({ aiLevel: v })} error={errors.aiLevel} />
+      <AiLevelPicker required value={value.aiLevel} onChange={(v) => set({ aiLevel: v })} error={errors.aiLevel} />
+
+      <TextField
+        label="Credits"
+        optional
+        autoComplete="off"
+        maxLength={CREDITS_MAX}
+        showCount
+        value={value.credits ?? ""}
+        onChange={(e) => set({ credits: e.target.value })}
+        placeholder="My lyrics and vocals, Suno instrumental, mastered by me"
+        error={errors.credits}
+        hint="Who or what made each part, in your own words. It shows on the song page."
+      />
 
       <RadioLine fields={value} />
     </div>
@@ -396,7 +418,7 @@ export function ToolLink({ tool, url, className }: { tool: string | null | undef
   );
 }
 
-type ToolSong = Pick<Song, "made_with" | "made_plan" | "model_version" | "ai_level" | "source_url" | "eleven_enterprise_license" | "radio_ok" | "provenance_status" | "provenance_source" | "provenance_checked_at">;
+type ToolSong = Pick<Song, "made_with" | "made_plan" | "model_version" | "ai_level" | "credits" | "source_url" | "eleven_enterprise_license" | "radio_ok" | "provenance_status" | "provenance_source" | "provenance_checked_at">;
 
 const SOURCE_NAME: Record<string, string> = { suno_c2pa: "Suno content credential", eleven_watermark: "ElevenLabs watermark" };
 

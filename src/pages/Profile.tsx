@@ -38,6 +38,7 @@ import { ProfileCollaborators } from "../components/Collaborators";
 import { ProfilePointsLine } from "../components/ChipIn";
 import { BlockButton, CollabStrip, ProfileCredits } from "../components/CollabFinding";
 import type { ProfileCollabExtras } from "../lib/types";
+import { AiLabelPrompt } from "../components/AiLabelPrompt";
 
 type TabKey = "songs" | "posts" | "playlists" | "videos" | "delivered" | "requests" | "collabs" | "collaborators" | "credits";
 const TAB_LIST: Array<{ key: TabKey; label: string }> = [
@@ -112,6 +113,7 @@ function ProfileSongs({ profileId, isMe }: { profileId: string; isMe: boolean })
           </ButtonLink>
         </OwnerBar>
       )}
+      {isMe && <AiLabelPrompt uid={profileId} />}
       {q.isLoading ? (
         <TabSkeleton />
       ) : q.isError ? (
