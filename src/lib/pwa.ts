@@ -1,7 +1,7 @@
 // Installing ONUS as an app (a Progressive Web App): the service worker and the browser's install prompt.
 // The manifest is public/manifest.webmanifest and the worker is public/sw.js.
 import { useCallback, useSyncExternalStore } from "react";
-import { canRegisterServiceWorker, installMode, isIosDevice, isMobileDevice, type InstallMode } from "./pwaCore";
+import { canRegisterServiceWorker, installMode, isAndroidDevice, isInAppBrowser, isIosDevice, isMobileDevice, type InstallMode } from "./pwaCore";
 
 /** Chrome and Edge fire this when the site can be installed. Not in the TypeScript DOM types. */
 interface BeforeInstallPromptEvent extends Event {
@@ -73,7 +73,13 @@ function snapshot(): Omit<InstallState, "install"> {
   if (cached && cached.v === version) return cached.state;
   const ios = isIosDevice(navigator.userAgent, navigator.platform ?? "", navigator.maxTouchPoints ?? 0);
   const state = {
-    mode: installMode({ standalone: isStandalone(), hasPrompt: deferred !== null, ios }),
+    mode: installMode({
+      standalone: isStandalone(),
+      hasPrompt: deferred !== null,
+      ios,
+      android: isAndroidDevice(navigator.userAgent),
+      inApp: isInAppBrowser(navigator.userAgent),
+    }),
     mobile: isMobileDevice(navigator.userAgent, ios),
     justInstalled: installedNow,
   };

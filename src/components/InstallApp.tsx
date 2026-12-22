@@ -1,7 +1,7 @@
 // "Install ONUS" controls: a button in the Menu drawer and Settings, and a one-time banner on /radio for phones.
 // Hidden when ONUS already runs as an app. See src/lib/pwa.ts.
 import { useEffect, useState } from "react";
-import { Download, Share, X } from "lucide-react";
+import { Download, EllipsisVertical, Share, X } from "lucide-react";
 import { useInstallState } from "../lib/pwa";
 import { INSTALL_BANNER_KEY } from "../lib/pwaCore";
 import { useToast } from "./Toast";
@@ -14,6 +14,33 @@ function IosSteps({ className }: { className?: string }) {
     </p>
   );
 }
+
+function AndroidSteps({ className }: { className?: string }) {
+  return (
+    <p className={cx("text-sm text-fg-muted", className)}>
+      In Chrome, tap <EllipsisVertical className="inline h-4 w-4 align-[-3px] text-fg-soft" aria-hidden /> at the top right, then{" "}
+      <span className="text-fg-soft">Install app</span> or <span className="text-fg-soft">Add to Home screen</span>.
+    </p>
+  );
+}
+
+function InAppSteps({ className }: { className?: string }) {
+  return (
+    <p className={cx("text-sm text-fg-muted", className)}>
+      This page is open inside another app. Open it in <span className="text-fg-soft">Chrome</span> (or Safari on iPhone) first, then install from there.
+    </p>
+  );
+}
+
+/** The how-to line for every mode that has no button. */
+function Steps({ mode, className }: { mode: string; className?: string }) {
+  if (mode === "ios") return <IosSteps className={className} />;
+  if (mode === "android") return <AndroidSteps className={className} />;
+  if (mode === "inapp") return <InAppSteps className={className} />;
+  return null;
+}
+
+const SHOWS = new Set(["prompt", "ios", "android", "inapp"]);
 
 function useInstallClick() {
   const state = useInstallState();
@@ -40,11 +67,11 @@ export function InstallMenuItem() {
         <Download className="h-5 w-5 text-accent-text" aria-hidden />
       </button>
     );
-  if (mode === "ios")
+  if (SHOWS.has(mode))
     return (
       <div className="px-3 py-2">
         <p className="text-sm font-medium text-fg-soft">Install the ONUS app</p>
-        <IosSteps className="mt-1" />
+        <Steps mode={mode} className="mt-1" />
       </div>
     );
   return null;
@@ -53,7 +80,7 @@ export function InstallMenuItem() {
 /** A Settings card. Nothing shows when there is nothing to offer. */
 export function InstallCard() {
   const { mode, justInstalled, onInstall } = useInstallClick();
-  if (mode !== "prompt" && mode !== "ios" && !justInstalled) return null;
+  if (!SHOWS.has(mode) && !justInstalled) return null;
   return (
     <section className="card mt-8 flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8" aria-labelledby="install-h">
       <div>
@@ -65,7 +92,7 @@ export function InstallCard() {
         ) : (
           <p className="mt-1 text-sm text-fg-muted">Install ONUS on this device. It opens in its own window, and the radio player in your notifications opens the app.</p>
         )}
-        {mode === "ios" && !justInstalled && <IosSteps className="mt-2" />}
+        {mode !== "prompt" && !justInstalled && <Steps mode={mode} className="mt-2" />}
       </div>
       {mode === "prompt" && !justInstalled && (
         <button
@@ -99,14 +126,14 @@ export function InstallBanner() {
       /* private mode: hidden until the page reloads */
     }
   };
-  if (dismissed || !mobile || (mode !== "prompt" && mode !== "ios")) return null;
+  if (dismissed || !mobile || !SHOWS.has(mode)) return null;
   return (
     <div role="region" aria-label="Install ONUS" className="mt-6 flex items-start gap-3 rounded-card border border-ink-600 bg-ink-850 p-4">
       <img src="/icons/icon-192.png" alt="" width={40} height={40} className="h-10 w-10 shrink-0 rounded-lg" />
       <div className="min-w-0 flex-1">
         <p className="text-sm font-medium text-fg">Install ONUS so the player opens the app</p>
-        {mode === "ios" ? (
-          <IosSteps className="mt-1" />
+        {mode !== "prompt" ? (
+          <Steps mode={mode} className="mt-1" />
         ) : (
           <button
             type="button"

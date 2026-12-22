@@ -7,7 +7,7 @@ import { readFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import vm from "node:vm";
-import { canRegisterServiceWorker, installMode, isIosDevice, isMobileDevice } from "../src/lib/pwaCore.ts";
+import { canRegisterServiceWorker, installMode, isAndroidDevice, isInAppBrowser, isIosDevice, isMobileDevice } from "../src/lib/pwaCore.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const pub = (p) => join(root, "public", p.replace(/^\//, ""));
@@ -156,6 +156,14 @@ test("pure helpers", () => {
   assert.equal(installMode({ standalone: false, hasPrompt: true, ios: false }), "prompt");
   assert.equal(installMode({ standalone: false, hasPrompt: false, ios: true }), "ios");
   assert.equal(installMode({ standalone: false, hasPrompt: false, ios: false }), "none");
+  assert.equal(installMode({ standalone: false, hasPrompt: false, ios: false, android: true }), "android");
+  assert.equal(installMode({ standalone: false, hasPrompt: true, ios: false, android: true }), "prompt");
+  assert.equal(installMode({ standalone: false, hasPrompt: false, ios: false, android: true, inApp: true }), "inapp");
+  assert.equal(installMode({ standalone: true, hasPrompt: false, ios: false, android: true, inApp: true }), "installed");
+  assert.equal(isAndroidDevice("Mozilla/5.0 (Linux; Android 14; SM-S918U) Chrome/131 Mobile Safari/537.36"), true);
+  assert.equal(isInAppBrowser("Mozilla/5.0 (Linux; Android 14; SM-S918U; wv) AppleWebKit/537.36 Chrome/131 Mobile Safari/537.36"), true);
+  assert.equal(isInAppBrowser("Mozilla/5.0 (Linux; Android 14; SM-S918U) AppleWebKit/537.36 Chrome/131 Mobile Safari/537.36"), false);
+  assert.equal(isInAppBrowser("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Instagram 300.0"), true);
 });
 
 test("sw.js fetch handler: offline page when the network fails, untouched requests pass by", async () => {
