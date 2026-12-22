@@ -98,6 +98,8 @@ export async function fillModelFromFile(songId: string, file: Blob): Promise<str
     const { modelFromFile } = await import("../models");
     const model = await modelFromFile(file, "suno");
     if (!model) return null;
+    // The credential is Suno's own, so the song was made with Suno: fix "another tool" and fill an empty model.
+    await supabase.from("songs").update({ made_with: "suno" }).eq("id", songId).eq("made_with", "other");
     const { error } = await supabase.from("songs").update({ model_version: model }).eq("id", songId).is("model_version", null);
     return error ? null : model;
   } catch {

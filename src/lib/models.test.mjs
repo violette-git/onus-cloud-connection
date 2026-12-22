@@ -50,3 +50,13 @@ test("reads systemVersion from a content credential", () => {
   assert.equal(modelFromBytes(new Uint8Array([...enc.encode("msystemVersion"), 0x60 + old.length, ...old])), "v4.5+");
   assert.equal(modelFromBytes(enc.encode("no credential here")), null);
 });
+
+test("shows the tool when the model version is not known", async () => {
+  const { madeTag, toolTag } = await import(pathToFileURL(out).href);
+  assert.deepEqual(madeTag("suno", "v5"), { text: "Suno v5", exact: true });
+  assert.deepEqual(madeTag("suno", null), { text: "Suno", exact: false });
+  assert.deepEqual(madeTag("flow_music", null), { text: "Flow", exact: false });
+  assert.equal(madeTag("other", null), null);
+  assert.equal(madeTag(null, null), null);
+  assert.equal(toolTag("not-a-tool"), null);
+});

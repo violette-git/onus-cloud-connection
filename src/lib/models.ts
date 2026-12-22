@@ -63,6 +63,22 @@ export function modelTag(tool: string | null | undefined, model: string | null |
   return t.id === "other" ? v : `${t.id === "flow_music" ? "Flow" : t.label} ${v}`;
 }
 
+/** The tool's short name, like "Suno", for a song whose model version is not known. Null for "another tool". */
+export function toolTag(tool: string | null | undefined): string | null {
+  if (!tool) return null;
+  const t = toolInfo(tool);
+  if (t.id === "other" || t.id !== tool) return null;
+  return t.id === "flow_music" ? "Flow" : t.label;
+}
+
+/** What the first tag on a card says: the model ("Suno v5") when known, otherwise the tool ("Suno"). */
+export function madeTag(tool: string | null | undefined, model: string | null | undefined): { text: string; exact: boolean } | null {
+  const m = modelTag(tool, model);
+  if (m) return { text: m, exact: true };
+  const t = toolTag(tool);
+  return t ? { text: t, exact: false } : null;
+}
+
 /** Short words for the AI tag on covers and cards, in the words people use. */
 export const AI_TAG: Record<AiLevel, string> = {
   ai_generated: "AI",
