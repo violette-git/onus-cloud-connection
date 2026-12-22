@@ -25,6 +25,7 @@ import { StandingRightsCard } from "../components/StandingRights";
 import { AiLabelPrompt } from "../components/AiLabelPrompt";
 import { setUsageCountsShared, usageCountsShared } from "../lib/track";
 import { CollabSettings } from "../components/CollabFinding";
+import { deleteMyAccount, handleMatches } from "../lib/features/account";
 
 type Errors = Partial<Record<"handle" | "display_name" | "bio" | "avatar_url" | "suno_handle" | "banner_url" | "location" | "links" | "accent_custom", string>>;
 
@@ -625,6 +626,7 @@ export default function SettingsPage() {
             <LogOut className="h-4 w-4" aria-hidden /> Sign out
           </Button>
         </section>
+        {profile && <DeleteAccountCard handle={profile.handle} />}
       </div>
     </div>
   );
@@ -680,6 +682,96 @@ function UsageCountsCard() {
         label="Share anonymous usage counts"
         description={dnt ? "Your browser asks sites not to track you (Do Not Track), so this browser sends nothing." : "Saved on this device. Off means this browser sends nothing."}
       />
+    </section>
+  );
+}
+
+/** Self-serve account deletion: type your handle to confirm. Owner accounts get a friendly refusal from the database. */
+function DeleteAccountCard({ handle }: { handle: string }) {
+  const { signOut } = useAuth();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const toast = useToast();
+  const inputId = useId();
+  const [open, setOpen] = useState(false);
+  const [typed, setTyped] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const ok = handleMatches(typed, handle);
+
+  async function onDelete(e: FormEvent) {
+    e.preventDefault();
+    if (!ok || busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await deleteMyAccount(typed.trim());
+    } catch (err) {
+      setError(friendlyError(err, "ONUS could not delete your account just now. Nothing was deleted. Try again in a minute."));
+      setBusy(false);
+      return;
+    }
+    await signOut();
+    queryClient.clear();
+    toast.success("Your ONUS account is deleted. Thanks for being here.");
+    navigate("/", { replace: true });
+  }
+
+  return (
+    <section className="card mt-8 border-danger/40 p-6 sm:p-8" aria-labelledby="delete-account-h">
+      <h2 id="delete-account-h" className="text-lg font-[750]">
+        Delete my account
+      </h2>
+      <p className="mt-1 text-sm text-fg-muted">This removes your account for good. It can't be undone.</p>
+      {!open ? (
+        <Button variant="danger" className="mt-5" onClick={() => setOpen(true)}>
+          Delete my account
+        </Button>
+      ) : (
+        <form className="mt-5 space-y-4" onSubmit={onDelete} noValidate>
+          <div className="rounded-card border border-danger/40 bg-danger/10 p-4 text-sm text-fg-soft">
+            <p className="flex items-start gap-2 font-semibold text-danger">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+              <span>Everything below is deleted right away:</span>
+            </p>
+            <ul className="mt-2 list-disc space-y-1 pl-9">
+              <li>Your profile, handle, sign-in and settings.</li>
+              <li>Your songs, song files, covers and lyrics, and their spots on ONUS Radio.</li>
+              <li>Your posts, comments, likes, reactions, playlists, follows and messages.</li>
+              <li>Your requests, collab posts, collab rooms and takes, chat messages and challenge entries.</li>
+              <li>Comments other people left on your songs and posts.</li>
+            </ul>
+            <p className="mt-2 pl-6 text-fg-muted">Copies of chat messages already posted to the ONUS Discord server stay on Discord.</p>
+          </div>
+          <TextField
+            id={inputId}
+            label={`Type your handle, ${handle}, to confirm`}
+            value={typed}
+            onChange={(e) => setTyped(e.target.value)}
+            autoComplete="off"
+            autoCapitalize="off"
+            spellCheck={false}
+            prefix="@"
+          />
+          <FormError message={error} />
+          <div className="flex flex-wrap gap-3">
+            <Button type="submit" variant="danger" disabled={!ok} loading={busy}>
+              Delete my account for good
+            </Button>
+            <Button
+              variant="secondary"
+              disabled={busy}
+              onClick={() => {
+                setOpen(false);
+                setTyped("");
+                setError(null);
+              }}
+            >
+              Keep my account
+            </Button>
+          </div>
+        </form>
+      )}
     </section>
   );
 }

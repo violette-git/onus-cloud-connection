@@ -42,7 +42,7 @@ ONUS is independent and isn't affiliated with Suno.
 | `/settings` | Profile, accent, links, pinned song, followed genres, account |
 | `/chat`, `/chat/:slug` | Chat rooms; rooms linked to the ONUS Discord server also show on Discord |
 | `/radio` | ONUS Radio (24/7): channels of creator-sent songs with a host, Vesper, and time blocks like Late Night; `?ch=<id>` opens a channel |
-| `/auth`, `/reset`, `/terms`, `/privacy` | Sign in, password reset, legal |
+| `/auth`, `/reset`, `/terms`, `/privacy`, `/copyright` | Sign in, password reset, legal, copyright takedown steps |
 
 ## Brand
 
@@ -135,6 +135,14 @@ Migration `20261218120000_onus_song_files.sql` (additive only) turns radio track
 - Worker route `POST /radio/song-file?song=<id>&rights=1&explicit=0|1&radio=0|1&split=<bytes>[&duration_ms=<ms>]`: the body is the original file followed by the car copy (`split` is the original's length; no car copy when `split` equals the body length). `/radio/audio/<key>` serves both files.
 - The car copy is made in the browser (`src/lib/carCopy/`): a 128 kbps MP3 encoded in a Web Worker with lamejs (`@breezystack/lamejs`, LGPL-3.0). An MP3 at 160 kbps or less is used as it is.
 - `npm run test:song-files-db` runs the migration and its checks on a throwaway local Postgres 16. `scripts/mock-boot.mjs` is a demo-only boot script for a throwaway screenshot preview (bundle it and load it before the app); never deploy it to production.
+
+### Account deletion, robots.txt and sitemap
+
+Migration `20261222050000_onus_account_delete.sql` (additive only): `delete_my_account(p_handle)` (signed in, handle must match, refused for owners) deletes the caller's `auth.users` row; every table pointing at `auth.users` or `profiles` cascades or sets null. It returns the R2 keys of the person's song files, car copies and collab takes and lists them in `account_deleted_files` (no client can read it). Worker route `POST /api/account/delete` (src/account/routes.ts) calls it, deletes those objects from the RADIO bucket, then clears them with `account_files_purged(p_keys)`. Keys still listed there (account deleted straight through the RPC, or an R2 error) are for the owner to purge from the bucket. Settings has the Delete my account card.
+
+- `public/robots.txt` keeps crawlers out of /admin, /settings, /me, /inbox, /notifications, /sealed/ and /api/.
+- `GET /sitemap.xml` (src/og/sitemap.ts, in `_routes.json`): public pages plus up to 5000 public songs and 5000 profiles read with the publishable key, cached at the edge for an hour.
+- `npm run test:account-db` runs the migration and `scripts/account-delete-rollback-test.sql` on a throwaway local Postgres 16; the same SQL file is the live rolled-back test. `npm run test:og` covers the sitemap and the account route.
 
 ### Profile extras
 
