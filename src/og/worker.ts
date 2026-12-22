@@ -12,6 +12,8 @@
  * - /collab/take, /collab/take-remove, /collab/audio/<key>: collab room take files (src/radio/collab.ts), same R2 binding.
  * - POST /api/song-cover/<song id>: finds the song's cover on its public Suno page (src/cover/route.ts).
  * - POST /api/chat/sync?room=<slug>, GET /api/chat/status: the ONUS chat <-> Discord bridge (src/chat/routes.ts).
+ * - POST /api/discord/tick, POST /api/discord/interactions, POST /api/admin/discord/setup and
+ *   GET /api/admin/discord/status: the live Discord panels, slash commands and role buttons (src/discord/routes.ts).
  */
 import { renderCard } from "./card";
 import type { Item, Target } from "./meta";
@@ -21,12 +23,13 @@ import { handleRadio, isRadioApi, type RadioEnv } from "../radio/routes";
 import { handleCollab, isCollabApi } from "../radio/collab";
 import { handleCover, isCoverApi } from "../cover/route";
 import { handleChat, isChatApi, type ChatEnv } from "../chat/routes";
+import { handleDiscord, isDiscordApi, type DiscordEnv } from "../discord/routes";
 import { reportWorkerError } from "./reportError";
 
 declare const __SUPABASE_URL__: string;
 declare const __SUPABASE_KEY__: string;
 
-interface Env extends RadioEnv, ChatEnv {
+interface Env extends RadioEnv, ChatEnv, DiscordEnv {
   ASSETS: { fetch(input: Request | string, init?: RequestInit): Promise<Response> };
 }
 interface ExecutionContext {
@@ -190,6 +193,17 @@ export default {
         reportWorkerError(ctx, SB, "chat", err, pathname);
         return new Response(JSON.stringify({ relay: "on", error: "sync" }), {
           status: 200,
+          headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+        });
+      }
+    }
+    if (isDiscordApi(pathname)) {
+      try {
+        return await handleDiscord(request, env, ctx, { supabaseUrl: __SUPABASE_URL__, supabaseKey: __SUPABASE_KEY__ });
+      } catch (err) {
+        reportWorkerError(ctx, SB, "discord", err, pathname);
+        return new Response(JSON.stringify({ discord: "on", error: "Discord or ONUS did not answer just now." }), {
+          status: 500,
           headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
         });
       }

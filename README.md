@@ -154,6 +154,20 @@ Migration `20261221090000_onus_chat_bridge.sql` (additive only): `chat_rooms` (G
 - Needs at deploy: Pages secret `DISCORD_BOT_TOKEN`, Pages variable `CHAT_BRIDGE=1`, and the existing `RADIO_UPLOAD_SECRET`. Without them the routes answer `{relay:"off"}` and the chat works inside ONUS. Owner steps: `onus-roadmap/CHAT-BRIDGE-SETUP.md` in the project files.
 - `npm run test:chat` tests the bridge (fake Discord and Supabase) and the screen logic; `scripts/chat-rollback-test.sql` is the rolled-back database test.
 
+### Discord live panels
+
+Live parts of the ONUS Discord server, all run by the Pages worker with the same `DISCORD_BOT_TOKEN` (src/discord/; pure builders in `panels.ts`, routes in `routes.ts`):
+
+- `POST /api/discord/tick`: refreshes the two panels, "Now playing on ONUS Radio" in #now-playing (one embed per radio channel from `radio_lineup` and `radio_channel_now`) and "Trending this week" in #trending (Top 10 from `hot_songs` with `p_days` 7, falling back to `trending_songs`). Each panel is one bot message, found again by the `onus-panel:<kind>` marker in its embed footer (recent messages, then pins) and edited in place; the edit is skipped when the content hash is the same. Needs header `x-onus-tick` equal to `DISCORD_TICK_SECRET` (404 while unset, 401 when wrong). At most one run a minute.
+- `POST /api/discord/interactions`: Discord's interactions endpoint (Ed25519 check). PING, the `/onus lookingfor|find|radio|song` command (logic reused from `discord-bot/`) and the role buttons in #pick-your-roles, which add or take off Artist or Listener only (never Mod or Curator).
+- `POST /api/admin/discord/setup` and `GET /api/admin/discord/status`: owner only (`radio_is_admin()`), used by `/admin/discord`. Set up only adds what is missing and never deletes or renames: forums #song-showcase and #collab-board (with tags), #trending, the ONUS Live stage, a read-only #pick-your-roles, the bot's permission to post in #now-playing, the three panels, the server widget, the interactions address and `/onus` as a server command. A second run changes nothing.
+- Every route answers 503 `{discord:"off"}` without `DISCORD_BOT_TOKEN`. Every bot message sends `allowed_mentions {parse: []}`; ONUS text is escaped and @everyone and @here are neutralised.
+- `/chat` shows people online and a Join button from Discord's public `widget.json` once the widget is on; otherwise just the invite link.
+- Env: Pages secret `DISCORD_TICK_SECRET`; optional `DISCORD_PUBLIC_KEY` (otherwise the worker asks Discord for it once).
+- Cron: `discord-tick/` is a one-file Worker (not deployed by the repo) that POSTs the tick every 5 minutes with `TICK_SECRET`; steps in `discord-tick/README.md`.
+- Owner steps after deploy: none beyond pressing Set up on `/admin/discord` (plus the tick secret and cron Worker above for automatic refreshes).
+- `npm run test:discord-live` tests it all against a fake Discord and Supabase.
+
 ## Supabase schema summary
 
 The backend is already live. The app treats it as read-only reference.
