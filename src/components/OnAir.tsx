@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { X } from "lucide-react";
 import { clearOnAir, useOnAir } from "../lib/onAir";
 import { cx } from "./ui";
+import { MadeTags } from "./MadeTags";
 
 const BARS = [
   { h: 55, d: 0.9 },
@@ -54,6 +55,7 @@ export function OnAirStrip() {
             <Link to={song.href} className="min-w-0 truncate text-sm font-semibold text-fg underline-offset-4 hover:text-accent-text hover:underline">
               {song.title}
             </Link>
+            <MadeTags id={song.id} className="hidden shrink-0 sm:inline-flex" />
             <button
               type="button"
               onClick={clearOnAir}

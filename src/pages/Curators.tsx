@@ -33,6 +33,7 @@ import {
   withdrawFromCurators,
 } from "../lib/features/curators";
 import type { CuratorVerdict } from "../lib/types";
+import { MadeTags } from "../components/MadeTags";
 
 function TurnOn({ uid }: { uid: string }) {
   const qc = useQueryClient();
@@ -153,6 +154,7 @@ function Queue({ uid }: { uid: string }) {
                   {item.song.title}
                 </Link>
               </h3>
+              <MadeTags id={item.song.id} song={item.song} className="mt-1" />
               <SongMedia song={item.song} />
             </>
           ) : (
@@ -241,6 +243,7 @@ function MySends({ uid }: { uid: string }) {
                   <Link to={`/songs/${s.song_id}`} className="min-w-0 truncate font-medium hover:text-accent-text">
                     {s.song?.title ?? "Your song"}
                   </Link>
+                  <MadeTags id={s.song_id} song={s.song} />
                   <div className="flex flex-wrap items-center gap-2">
                     {s.withdrawn_at ? <Badge>Taken back</Badge> : picks.length ? <Badge tone="success">{picks.length} {picks.length === 1 ? "pick" : "picks"}</Badge> : <Badge>Waiting</Badge>}
                     {passes.length > 0 && <Badge>{passes.length} {passes.length === 1 ? "pass" : "passes"}</Badge>}

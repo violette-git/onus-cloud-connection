@@ -13,6 +13,7 @@ import { anonId, trackingOff } from "./track";
 import { normalizePath } from "./trackCore";
 import { Button } from "../components/ui";
 import { setHiddenErrorReporter } from "./errors";
+import { installChunkReload, isChunkLoadError, reloadOnce } from "./chunkReload";
 
 const RELEASE = (import.meta.env.VITE_RELEASE as string | undefined) || "web";
 const DEDUPE_MS = 60_000;
@@ -82,18 +83,27 @@ export function installErrorCapture(): void {
     if (!e.message && !e.error) return;
     reportError(e.error ?? e.message, { filename: e.filename });
   });
-  window.addEventListener("unhandledrejection", (e: PromiseRejectionEvent) => reportError(e.reason));
+  window.addEventListener("unhandledrejection", (e: PromiseRejectionEvent) => {
+    if (isChunkLoadError(e.reason) && reloadOnce()) return;
+    reportError(e.reason);
+  });
+  installChunkReload();
 }
 
 /** Shows a friendly card with a Reload button when a screen crashes, and reports the error. */
-export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
-  state = { failed: false };
+export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean; update: boolean; reloading: boolean }> {
+  state = { failed: false, update: false, reloading: false };
 
-  static getDerivedStateFromError(): { failed: boolean } {
-    return { failed: true };
+  static getDerivedStateFromError(error: unknown): { failed: boolean; update: boolean } {
+    return { failed: true, update: isChunkLoadError(error) };
   }
 
   componentDidCatch(error: Error, info: ErrorInfo): void {
+    // A file from another version of ONUS: reload once (never loops), and only report it if that is not possible.
+    if (isChunkLoadError(error) && reloadOnce()) {
+      this.setState({ reloading: true });
+      return;
+    }
     reportError(error, { componentStack: info.componentStack ?? undefined });
   }
 
@@ -105,8 +115,14 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: 
           <div className="mb-4 flex h-10 w-10 items-center justify-center border-[1.5px] border-warn/70 text-warn">
             <AlertTriangle className="h-5 w-5" aria-hidden />
           </div>
-          <h1 className="text-xl font-extrabold">This page hit a snag</h1>
-          <p className="mt-2 text-sm text-fg-muted">Something on this screen stopped working. Reloading usually fixes it. We have a note of it.</p>
+          <h1 className="text-xl font-extrabold">{this.state.update ? (this.state.reloading ? "Loading the new ONUS" : "ONUS just updated") : "This page hit a snag"}</h1>
+          <p className="mt-2 text-sm text-fg-muted">
+            {this.state.update
+              ? this.state.reloading
+                ? "A new version just went live, so this page is reloading."
+                : "A new version just went live. Reload to get it. If it still won't load, wait a minute and reload again."
+              : "Something on this screen stopped working. Reloading usually fixes it. We have a note of it."}
+          </p>
           <Button className="mt-6" onClick={() => window.location.reload()}>
             <RefreshCw className="h-4 w-4" aria-hidden /> Reload
           </Button>
