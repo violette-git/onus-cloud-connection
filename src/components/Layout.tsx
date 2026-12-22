@@ -6,6 +6,7 @@ import { useUnreadCount } from "../hooks/useUnread";
 import { useNotificationCount } from "../hooks/useSocial";
 import { displayName } from "../lib/format";
 import { Avatar } from "./Avatar";
+import { InstallMenuItem } from "./InstallApp";
 import { LogoLockup } from "./Logo";
 import { OnAirStrip } from "./OnAir";
 import { ButtonLink, cx } from "./ui";
@@ -204,6 +205,7 @@ function MobileDrawer({ open, onClose, unread, notifications }: { open: boolean;
             <span>Help</span>
             <CircleHelp className="h-5 w-5 text-fg-subtle" aria-hidden />
           </NavLink>
+          <InstallMenuItem />
           {user && (
             <>
               <div className="my-2 border-t border-ink-600" />

@@ -47,6 +47,7 @@ import {
 import { FLAGSHIP_CHANNEL } from "../lib/features/radioChannels";
 import { CURATOR_CHANNEL_ID } from "../lib/features/curators";
 import { isFeatureMissing } from "../lib/features/weatherTakes";
+import { InstallBanner } from "../components/InstallApp";
 
 export default function RadioPage() {
   const { user, profile } = useAuth();
@@ -150,6 +151,7 @@ export default function RadioPage() {
         </p>
       </header>
 
+      <InstallBanner />
       <ChannelPicker />
       <BlockNow />
 

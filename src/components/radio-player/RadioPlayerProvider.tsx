@@ -631,12 +631,19 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
       navigator.mediaSession.metadata = null;
       return;
     }
-    const art = cover ?? `${window.location.origin}/apple-touch-icon.png`;
+    // With no cover, the ONUS app icons, so the notification and lock screen show the mark.
+    const origin = window.location.origin;
+    const artwork: MediaImage[] = cover
+      ? [{ src: cover, sizes: "512x512" }]
+      : [
+          { src: `${origin}/icons/icon-192.png`, sizes: "192x192", type: "image/png" },
+          { src: `${origin}/icons/icon-512.png`, sizes: "512x512", type: "image/png" },
+        ];
     navigator.mediaSession.metadata = new MediaMetadata({
       title: msTitle,
       artist: msArtist,
       album: channelName,
-      artwork: [{ src: art, sizes: cover ? "512x512" : "180x180" }],
+      artwork,
     });
   }, [msTitle, msArtist, cover, channelName]);
   useEffect(() => {

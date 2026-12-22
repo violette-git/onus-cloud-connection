@@ -11,11 +11,14 @@ import { ToastProvider } from "./components/Toast";
 import "./index.css";
 import { applyPrefs, readPrefs } from "./lib/displayPrefs";
 import { ErrorBoundary, installErrorCapture } from "./lib/errorCapture";
+import { setUpPwa } from "./lib/pwa";
 
 // Apply saved display choices before the first paint.
 applyPrefs(readPrefs());
 // Site errors go to the owner console (src/lib/errorCapture.tsx); nothing is sent when usage counts are off.
 installErrorCapture();
+// Installable app: catch the install prompt early and, in production on https, register /sw.js after load.
+setUpPwa();
 
 const queryClient = new QueryClient({
   defaultOptions: {

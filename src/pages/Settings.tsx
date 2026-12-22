@@ -26,6 +26,7 @@ import { AiLabelPrompt } from "../components/AiLabelPrompt";
 import { setUsageCountsShared, usageCountsShared } from "../lib/track";
 import { CollabSettings } from "../components/CollabFinding";
 import { deleteMyAccount, handleMatches } from "../lib/features/account";
+import { InstallCard } from "../components/InstallApp";
 
 type Errors = Partial<Record<"handle" | "display_name" | "bio" | "avatar_url" | "suno_handle" | "banner_url" | "location" | "links" | "accent_custom", string>>;
 
@@ -610,6 +611,7 @@ export default function SettingsPage() {
           <p className="mb-6 mt-1 text-sm text-fg-muted">Make ONUS calmer or easier to read. Changes apply right away.</p>
           <DisplaySettings />
         </section>
+        <InstallCard />
         <UsageCountsCard />
         <section className="card mt-8 flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
           <div>
