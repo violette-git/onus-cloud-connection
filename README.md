@@ -176,11 +176,12 @@ Live parts of the ONUS Discord server, all run by the Pages worker with the same
 - Owner steps after deploy: none beyond pressing Set up on `/admin/discord` (plus the tick secret and cron Worker above for automatic refreshes).
 - `npm run test:discord-live` tests it all against a fake Discord and Supabase.
 
-## Installable app (PWA)
+## Home screen (PWA)
 
 - `public/manifest.webmanifest` (name ONUS, standalone, start `/?source=pwa`, shortcuts to Radio, Send your song, Explore), icons in `public/icons/` made by `python3 scripts/pwa-icons.py` from `public/brand/onus-mark-white.png`.
 - `public/sw.js`: page loads network first with `public/offline.html` as the fallback, hashed `/assets/*` cache first, icons and manifest stale while revalidate. It never touches non GET requests, other sites (Supabase, radio.onus.social, R2), `/api/*`, `/radio/*`, `/og/*`, stream parts or audio. A new version waits until every ONUS tab is closed. Bump `VERSION` to drop old caches. `public/_headers` serves it with `Cache-Control: no-cache`.
-- `src/lib/pwa.ts` registers it in production on https (or localhost) after load and keeps the browser's install prompt for the Install buttons in `src/components/InstallApp.tsx` (Menu drawer, Settings, a one-time banner on `/radio` for phones; Share then Add to Home Screen on iPhone).
+- `src/lib/pwa.ts` registers it in production on https (or localhost) after load and keeps the browser's install prompt for the "Add ONUS to your home screen" controls in `src/components/InstallApp.tsx` (Menu drawer, Settings, a one-time banner on `/radio` for phones; Share then Add to Home Screen on iPhone).
+- When the Android app is on Google Play, set `VITE_PLAY_STORE_URL` (in .env.production) to its Play Store page and rebuild: Android visitors then see "Get ONUS on Google Play" in those same places instead.
 - With no cover, the radio's Media Session artwork is the 192 and 512 app icons. `npm run test:pwa` checks it all.
 
 ## Supabase schema summary

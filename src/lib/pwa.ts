@@ -60,13 +60,15 @@ function subscribe(cb: () => void) {
 export interface InstallState {
   mode: InstallMode;
   mobile: boolean;
+  /** Android phone or tablet, where the Play Store app is offered once it is out. */
+  android: boolean;
   /** True once the person installed ONUS from this tab. */
   justInstalled: boolean;
   /** Opens the browser's install dialog. Resolves true when the person said yes. */
   install: () => Promise<boolean>;
 }
 
-const SERVER: Omit<InstallState, "install"> = { mode: "none", mobile: false, justInstalled: false };
+const SERVER: Omit<InstallState, "install"> = { mode: "none", mobile: false, android: false, justInstalled: false };
 let cached: { v: number; state: Omit<InstallState, "install"> } | null = null;
 
 function snapshot(): Omit<InstallState, "install"> {
@@ -81,6 +83,7 @@ function snapshot(): Omit<InstallState, "install"> {
       inApp: isInAppBrowser(navigator.userAgent),
     }),
     mobile: isMobileDevice(navigator.userAgent, ios),
+    android: isAndroidDevice(navigator.userAgent),
     justInstalled: installedNow,
   };
   cached = { v: version, state };
