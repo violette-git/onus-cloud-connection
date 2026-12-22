@@ -404,7 +404,7 @@ export const ADMIN_RPCS = {
     if (m === "either") rows = rows.filter((s) => !s.ai_level || !s.model_version);
     return page(rows, args);
   },
-  admin_song_labels_set: (args) => (Array.isArray(args.p_songs) ? args.p_songs.length : 0),
+  admin_song_labels_set: (args) => { const n = Array.isArray(args.p_songs) ? args.p_songs.length : 0; return { songs: n, labeled: args.p_ai_level == null ? 0 : n, model_set: args.p_model == null ? 0 : n }; },
   admin_users: (args) => page(search(users, args.p_query, ["handle", "display_name", "email"]), args),
   admin_user_detail: userDetail,
   admin_song_detail: songDetail,

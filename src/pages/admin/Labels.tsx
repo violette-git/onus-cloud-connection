@@ -71,9 +71,18 @@ function LabelsBody() {
     setSaving(true);
     try {
       const ids = [...picked];
-      let done = 0;
-      for (let i = 0; i < ids.length; i += 200) done += await setSongLabels({ songs: ids.slice(i, i + 200), aiLevel: levelValue, model: modelValue });
-      toast.success(`Updated ${fmt(done)} ${done === 1 ? "song" : "songs"}.`);
+      let labeled = 0;
+      let modelSet = 0;
+      for (let i = 0; i < ids.length; i += 200) {
+        const r = await setSongLabels({ songs: ids.slice(i, i + 200), aiLevel: levelValue, model: modelValue });
+        labeled += r.labeled;
+        modelSet += r.modelSet;
+      }
+      const parts = [
+        modelValue !== null ? `model on ${fmt(modelSet)}` : null,
+        levelValue !== null ? `AI label on ${fmt(labeled)} of your own` : null,
+      ].filter(Boolean);
+      toast.success(`Saved the ${parts.join(" and the ")}.`);
       setPicked(new Set());
       await Promise.all([qc.invalidateQueries({ queryKey: ["admin"] }), qc.invalidateQueries({ queryKey: ["song-tags"] })]);
     } catch (err) {
@@ -88,7 +97,7 @@ function LabelsBody() {
       <AdminHeader
         kicker="Admin"
         title="Labels"
-        line="Set the AI label and the model version on many songs at once. These show as the tags on every cover and song card. Tick songs, pick what to set, then apply."
+        line="Set the model version on many songs at once, and the AI label on your own songs. These show as the tags on every cover and song card. Each artist picks the AI label for their own songs; this page never sets it on someone else's."
       />
       <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <SearchBox label="Search songs" placeholder="Title or @handle" />
@@ -98,7 +107,7 @@ function LabelsBody() {
       <section aria-label="Set labels" className="sticky top-0 z-20 mb-4 rounded-card border border-line bg-ink-900/95 p-4 backdrop-blur">
         <div className="flex flex-wrap items-end gap-4">
           <label className="grid gap-1 text-sm">
-            <span className="font-medium text-fg">AI label</span>
+            <span className="font-medium text-fg">AI label (your own songs)</span>
             <select className="input h-10 py-0" value={level} onChange={(e) => setLevel(e.target.value)}>
               <option value={KEEP}>Leave as it is</option>
               {AI_LEVELS.map((l) => (

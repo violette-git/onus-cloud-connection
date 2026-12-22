@@ -763,7 +763,11 @@ export async function fetchSongLabels(p: { query: string; missing: LabelMissing;
   return { total: num(d?.total), rows: arr<AdminLabelRow>(d?.rows) };
 }
 
-/** null leaves a field as it is, "" clears it. Returns how many songs changed. */
-export async function setSongLabels(p: { songs: string[]; aiLevel: string | null; model: string | null }): Promise<number> {
-  return num(await rpc<number>("admin_song_labels_set", { p_songs: p.songs, p_ai_level: p.aiLevel, p_model: p.model }));
+/**
+ * null leaves a field as it is, "" clears it. The AI label only changes on the caller's own songs
+ * (the artist's own choice); the model changes on every picked song.
+ */
+export async function setSongLabels(p: { songs: string[]; aiLevel: string | null; model: string | null }): Promise<{ songs: number; labeled: number; modelSet: number }> {
+  const d = await rpc<{ songs?: unknown; labeled?: unknown; model_set?: unknown }>("admin_song_labels_set", { p_songs: p.songs, p_ai_level: p.aiLevel, p_model: p.model });
+  return { songs: num(d?.songs), labeled: num(d?.labeled), modelSet: num(d?.model_set) };
 }

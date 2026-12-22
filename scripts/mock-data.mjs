@@ -85,7 +85,7 @@ const messages = [
 /* ---------------- social suite (v2.1) ---------------- */
 const songs = [
   { id: uuid(701), owner_id: ME.id, n: 911, title: "Demo song: Porch Light", description: "Demo description. Written on a slow Sunday.", genres: ["Soul", "Lo-fi"], mins: 60 * 24 * 3, tool: { model_version: "v5.5" } },
-  { id: uuid(702), owner_id: P2.id, n: 912, title: "Demo song: Night Bus Home", description: null, genres: ["House", "Electronic"], mins: 60 * 30, tool: { model_version: "v4.5+", ai_level: "ai_generated" } },
+  { id: uuid(702), owner_id: P2.id, n: 912, title: "Demo song: Night Bus Home", description: null, genres: ["House", "Electronic"], mins: 60 * 30, tool: { model_version: "v4.5+", ai_level: "ai_generated", credits: "Demo credits: my lyrics, Suno vocals and instrumental, mixed by me" } },
   { id: uuid(703), owner_id: P2.id, n: 913, title: "Demo song: Paper Boats", description: "Demo description for a gentle folk tune.", genres: ["Folk"], mins: 60 * 5 },
   { id: uuid(704), owner_id: P3.id, n: 914, title: "Demo song with a deliberately long title to test how rows truncate on phones", description: null, genres: ["Pop", "R&B"], mins: 25 },
   // The delivered song from the backed request (same Suno id as delivery 301), for the Made with credits.
@@ -116,6 +116,7 @@ const songs = [
   made_plan: null,
   model_version: null,
   ai_level: null,
+  credits: null,
   source_url: null,
   eleven_enterprise_license: false,
   radio_ok: true,
