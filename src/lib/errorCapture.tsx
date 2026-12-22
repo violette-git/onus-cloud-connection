@@ -12,6 +12,7 @@ import { supabase } from "./supabase";
 import { anonId, trackingOff } from "./track";
 import { normalizePath } from "./trackCore";
 import { Button } from "../components/ui";
+import { setHiddenErrorReporter } from "./errors";
 
 const RELEASE = (import.meta.env.VITE_RELEASE as string | undefined) || "web";
 const DEDUPE_MS = 60_000;
@@ -70,6 +71,12 @@ let installed = false;
 export function installErrorCapture(): void {
   if (installed || typeof window === "undefined") return;
   installed = true;
+  // When friendlyError swaps raw database text for a plain sentence, keep the raw text in the error log.
+  setHiddenErrorReporter((err) => {
+    const e = err as { message?: string; code?: string; details?: string; hint?: string } | null;
+    const parts = [e?.code, e?.message, e?.details, e?.hint].filter((x) => typeof x === "string" && x.trim());
+    reportError(new Error(`Shown to the user as a plain message: ${parts.join(" | ") || String(err)}`.slice(0, 300)));
+  });
   window.addEventListener("error", (e: ErrorEvent) => {
     // Resource load errors (img, script) have no message; skip them.
     if (!e.message && !e.error) return;
