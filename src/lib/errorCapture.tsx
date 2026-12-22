@@ -13,7 +13,7 @@ import { anonId, trackingOff } from "./track";
 import { normalizePath } from "./trackCore";
 import { Button } from "../components/ui";
 import { setHiddenErrorReporter } from "./errors";
-import { installChunkReload, isChunkLoadError, reloadOnce } from "./chunkReload";
+import { freshReload, installChunkReload, isChunkLoadError, reloadOnce } from "./chunkReload";
 
 const RELEASE = (import.meta.env.VITE_RELEASE as string | undefined) || "web";
 const DEDUPE_MS = 60_000;
@@ -123,7 +123,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: 
                 : "A new version just went live. Reload to get it. If it still won't load, wait a minute and reload again."
               : "Something on this screen stopped working. Reloading usually fixes it. We have a note of it."}
           </p>
-          <Button className="mt-6" onClick={() => window.location.reload()}>
+          <Button className="mt-6" onClick={() => (this.state.update ? freshReload() : window.location.reload())}>
             <RefreshCw className="h-4 w-4" aria-hidden /> Reload
           </Button>
         </div>

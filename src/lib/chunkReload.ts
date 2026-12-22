@@ -41,11 +41,35 @@ function sessionStore(): Store | null {
   }
 }
 
+/**
+ * Empties the offline copy of ONUS's site files (the service worker's "onus-assets-" cache).
+ * During a deploy a site file can briefly be answered with the home page, and an older service
+ * worker keeps that wrong answer. Clearing the copy lets the reload fetch the real files.
+ * Never throws, and gives up after a second so a reload is never held back.
+ */
+export async function clearSiteFileCache(): Promise<void> {
+  try {
+    if (typeof caches === "undefined") return;
+    const work = (async () => {
+      for (const name of await caches.keys()) if (name.startsWith("onus-assets-")) await caches.delete(name);
+    })();
+    await Promise.race([work, new Promise((r) => setTimeout(r, 1000))]);
+  } catch {
+    /* blocked storage: the reload still runs */
+  }
+}
+
+/** Clears the site file copy, then reloads. Used by the error card's Reload button too. */
+export function freshReload(): void {
+  if (typeof window === "undefined") return;
+  void clearSiteFileCache().finally(() => window.location.reload());
+}
+
 /** Reloads the page once for a version change. Returns true when a reload was started. */
 export function reloadOnce(): boolean {
   if (typeof window === "undefined") return false;
   if (!shouldReload(sessionStore(), Date.now())) return false;
-  window.location.reload();
+  freshReload();
   return true;
 }
 

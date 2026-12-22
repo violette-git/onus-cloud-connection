@@ -103,6 +103,19 @@ test("sw.js registers install, activate and fetch handlers", () => {
   assert.doesNotMatch(handlers.install.toString(), /skipWaiting/, "install must not skip waiting");
 });
 
+test("sw.js never keeps the home page in place of a site file", () => {
+  const ok = ctx.assetLooksRight;
+  assert.equal(typeof ok, "function");
+  assert.equal(ok("/assets/Explore-abc.js", "text/html; charset=utf-8"), false);
+  assert.equal(ok("/assets/index-abc.css", "text/html"), false);
+  assert.equal(ok("/assets/font.woff2", "text/html"), false);
+  assert.equal(ok("/assets/Explore-abc.js", "application/javascript"), true);
+  assert.equal(ok("/assets/index-abc.css", "text/css"), true);
+  assert.equal(ok("/offline.html", "text/html"), true);
+  assert.equal(ok("/assets/Explore-abc.js", null), true);
+  assert.match(swSource, /const VERSION = "v2"/, "VERSION bumped so caches from before the fix are dropped");
+});
+
 test("sw.js handles page loads, hashed assets and icons", () => {
   assert.equal(routeFor(req(`${O}/`, { mode: "navigate", destination: "document" }), O), "navigate");
   assert.equal(routeFor(req(`${O}/radio`, { mode: "navigate", destination: "document" }), O), "navigate");

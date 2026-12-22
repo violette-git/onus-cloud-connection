@@ -12,8 +12,12 @@
  * Updates: a new version installs and then waits. It takes over only after every ONUS tab and the
  * app window are closed (or a page posts {type: "SKIP_WAITING"}), so a playing radio is never cut.
  * Change VERSION to drop old caches.
+ *
+ * Right after a deploy, a request for a new site file can reach a server that still has the old
+ * version, which answers with the home page (HTML) instead of the file. That answer is never cached
+ * (assetLooksRight), and one already cached is thrown away and fetched again, so a page is never stuck.
  */
-const VERSION = "v1";
+const VERSION = "v2";
 const PREFIX = "onus-";
 const SHELL_CACHE = `${PREFIX}shell-${VERSION}`;
 const ASSET_CACHE = `${PREFIX}assets-${VERSION}`;
@@ -50,6 +54,18 @@ function routeFor(req, origin) {
   if (path.startsWith("/assets/")) return "asset";
   if (path.startsWith("/icons/") || path.startsWith("/brand/") || STATIC_FILES.has(path)) return "static";
   return null;
+}
+
+/**
+ * True when a response for a site file is the real file, not the home page sent in its place.
+ * Pure, so scripts/pwa-test.mjs can check it.
+ * @param {string} path the request path
+ * @param {string | null} contentType the response content-type
+ */
+function assetLooksRight(path, contentType) {
+  const type = (contentType || "").toLowerCase();
+  if (/\.(js|mjs|css|woff2?|png|jpe?g|webp|svg|json|webmanifest)$/i.test(path) && type.includes("text/html")) return false;
+  return true;
 }
 
 if (typeof self !== "undefined" && typeof self.addEventListener === "function") {
@@ -101,16 +117,26 @@ async function networkFirst(event) {
   }
 }
 
-function cacheable(res) {
-  return res && res.ok && res.status === 200 && res.type === "basic";
+function cacheable(res, path) {
+  return Boolean(res && res.ok && res.status === 200 && res.type === "basic" && assetLooksRight(path || "", res.headers.get("content-type")));
+}
+
+function pathOf(request) {
+  try {
+    return new URL(request.url).pathname;
+  } catch {
+    return "";
+  }
 }
 
 async function cacheFirst(request) {
   const cache = await caches.open(ASSET_CACHE);
+  const path = pathOf(request);
   const hit = await cache.match(request);
-  if (hit) return hit;
+  if (hit && assetLooksRight(path, hit.headers.get("content-type"))) return hit;
+  if (hit) await cache.delete(request);
   const res = await fetch(request);
-  if (cacheable(res)) {
+  if (cacheable(res, path)) {
     await cache.put(request, res.clone());
     trim(cache);
   }
@@ -122,7 +148,7 @@ async function staleWhileRevalidate(event) {
   const hit = await cache.match(event.request);
   const fresh = fetch(event.request)
     .then(async (res) => {
-      if (cacheable(res)) await cache.put(event.request, res.clone());
+      if (cacheable(res, pathOf(event.request))) await cache.put(event.request, res.clone());
       return res;
     })
     .catch(() => null);
