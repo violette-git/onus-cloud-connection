@@ -95,7 +95,7 @@ export function SongEditForm({
     e.preventDefault();
     const formEl = e.currentTarget;
     const errs = validateSongFields(value);
-    const tErr = tf ? validateSongTool(tf) : {};
+    const tErr = tf ? validateSongTool(tf, { requireAiLevel: true }) : {};
     if (linkOnlyWithFile) tErr.tool = `${toolInfo(tf!.tool).label} songs are links only. Remove the song's audio file first, then switch the tool.`;
     setErrors(errs);
     setToolErrors(tErr);

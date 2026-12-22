@@ -115,7 +115,7 @@ export default function SongNew() {
     e.preventDefault();
     const formEl = e.currentTarget;
     const next = validateSongFields(fields);
-    const tErr = validateSongTool(tf);
+    const tErr = validateSongTool(tf, { requireAiLevel: true });
     const fErr: FileErrors = {};
     let badFile = false;
     if (withFile) {

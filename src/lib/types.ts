@@ -169,6 +169,8 @@ export interface Song {
   model_version?: string | null;
   /** 4-level AI label; null means the artist hasn't said yet. */
   ai_level?: import("./tools").AiLevel | null;
+  /** The artist's own credits line, in their words (up to 200 characters). */
+  credits?: string | null;
   /** Song page on the tool's own site (non-Suno tools; required for Udio, which is link only). */
   source_url?: string | null;
   /** Eleven Music only: the artist has an Enterprise music license, so the song may play on the radio. */

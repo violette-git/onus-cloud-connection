@@ -1,5 +1,7 @@
 -- Admin bulk labels: list songs with their model version and AI label, and set either one on many songs at once.
 -- Cap 'songs' (owner, admin, moderator, curator). Every change goes to the audit log. Additive only.
+-- The AI label is the artist's own choice (his rule, Dec 22): it is only ever set on the caller's own songs.
+-- The model version is a fact about the file, so admins may set it on any song.
 
 create or replace function public.admin_song_labels(
   p_query text default null, p_missing text default 'any', p_limit int default 100, p_offset int default 0)
@@ -41,11 +43,13 @@ end $$;
 
 -- p_ai_level / p_model: null leaves the field as it is, '' clears it, anything else sets it.
 create or replace function public.admin_song_labels_set(p_songs uuid[], p_ai_level text default null, p_model text default null)
-returns int
+returns json
 language plpgsql security definer set search_path = ''
 as $$
 declare
   v_ai text := p_ai_level;
+  v_uid uuid := (select auth.uid());
+  v_own int := 0;
   v_model text := case when p_model is null then null else btrim(regexp_replace(p_model, '\s+', ' ', 'g')) end;
   v_n int;
 begin
@@ -57,14 +61,17 @@ begin
     raise exception 'Pick one of the four AI labels'; end if;
   if v_model is not null and v_model <> '' and not (char_length(v_model) between 1 and 40 and v_model ~ '^[A-Za-z0-9 ._+-]+$') then
     raise exception 'A model version is up to 40 letters, numbers, spaces and . _ + -'; end if;
-  update public.songs s set
-    ai_level = case when v_ai is null then s.ai_level else nullif(v_ai, '') end,
-    model_version = case when v_model is null then s.model_version else nullif(v_model, '') end
-  where s.id = any(p_songs);
-  get diagnostics v_n = row_count;
+  if v_model is not null then
+    update public.songs s set model_version = nullif(v_model, '') where s.id = any(p_songs);
+  end if;
+  if v_ai is not null then
+    update public.songs s set ai_level = nullif(v_ai, '') where s.id = any(p_songs) and s.owner_id = v_uid;
+    get diagnostics v_own = row_count;
+  end if;
+  select count(*) into v_n from public.songs s where s.id = any(p_songs);
   perform public.admin_log('song.labels', 'song', 'bulk',
-    jsonb_build_object('songs', to_jsonb(p_songs), 'count', v_n, 'ai_level', v_ai, 'model', v_model));
-  return v_n;
+    jsonb_build_object('songs', to_jsonb(p_songs), 'count', v_n, 'own_labeled', v_own, 'ai_level', v_ai, 'model', v_model));
+  return json_build_object('songs', v_n, 'labeled', v_own, 'model_set', case when v_model is null then 0 else v_n end);
 end $$;
 
 revoke all on function public.admin_song_labels(text, text, int, int) from public, anon;

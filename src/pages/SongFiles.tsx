@@ -54,6 +54,8 @@ import type { ProGroup, SunoPlan } from "../lib/features/songFile";
 import { useToast } from "../components/Toast";
 import { Badge, Button, cx } from "../components/ui";
 import { MadeTags } from "../components/MadeTags";
+import { AiLevelPicker } from "../components/SongToolFields";
+import type { AiLevel } from "../lib/tools";
 
 const ACCEPT = ".mp3,.m4a,.wav,audio/mpeg,audio/mp4,audio/x-m4a,audio/wav,audio/x-wav,audio/wave";
 const AT_ONCE = 2;
@@ -225,6 +227,9 @@ function SongFilesBody() {
   const [rights, setRights] = useState(false);
   const [rightsError, setRightsError] = useState<string | undefined>();
   const [plan, setPlan] = useState<SunoPlan | null>(null);
+  // AI label for the new songs this batch makes: required, the artist picks it (ONUS never guesses).
+  const [newLevel, setNewLevel] = useState<AiLevel | null>(null);
+  const [newLevelError, setNewLevelError] = useState<string | undefined>(undefined);
   const [planError, setPlanError] = useState<string | undefined>();
   const [license, setLicense] = useState(false);
   const [licenseError, setLicenseError] = useState<string | undefined>();
@@ -363,6 +368,7 @@ function SongFilesBody() {
   const sendable = (i: Item) =>
     (i.state === "ready" || i.state === "failed" || i.state === "limit") && !i.problem && (Boolean(i.songId) || (i.newSong && !newSongProblem(i)));
   const toSend = items.filter(sendable);
+  const newSongs = toSend.filter((i) => !i.songId).length;
   const unmatched = items.filter((i) => i.state !== "done" && !i.songId && !i.newSong);
   const newIncomplete = items.filter((i) => i.state !== "done" && makesNewSong(i) && newSongProblem(i));
   const canBeNew = items.filter((i) => i.state !== "done" && !i.songId && !i.newSong && i.match.kind === "none");
@@ -401,6 +407,11 @@ function SongFilesBody() {
       }
       setProError(undefined);
     }
+    if (itemsRef.current.filter(sendable).some((i) => !i.songId) && !newLevel) {
+      setNewLevelError("Pick the AI label for the new songs in this list. You decide which fits.");
+      return;
+    }
+    setNewLevelError(undefined);
     const usePlan: SunoPlan | null = dec ? dec.plan : plan;
     const usePro: ProGroup | null = dec ? dec.pro_group : pro;
     if (!usePlan || !usePro) return;
@@ -457,7 +468,7 @@ function SongFilesBody() {
         if (!songId) {
           // a new song, made the way /songs/new makes one (Suno, the AI label left for the artist)
           try {
-            songId = await insertSongForTool({ ownerId: uid, title: it.newTitle.trim(), genres: [], tool: "suno", sunoUrl: it.sunoUrl.trim() });
+            songId = await insertSongForTool({ ownerId: uid, title: it.newTitle.trim(), genres: [], tool: "suno", sunoUrl: it.sunoUrl.trim(), aiLevel: newLevel });
             made += 1;
             patch(key, { songId, createdSongId: songId });
           } catch (err) {
@@ -678,6 +689,18 @@ function SongFilesBody() {
                   </p>
                   </>
                 )}
+                {newSongs > 0 ? (
+                  <AiLevelPicker
+                    required
+                    legend={`AI label for the ${newSongs === 1 ? "new song" : `${newSongs} new songs`}`}
+                    value={newLevel}
+                    onChange={(v) => {
+                      setNewLevel(v);
+                      if (v) setNewLevelError(undefined);
+                    }}
+                    error={newLevelError}
+                  />
+                ) : null}
                 <BatchNote toSend={toSend.length} left={leftNow} unmatched={unmatched.length} newIncomplete={newIncomplete.length} />
                 <div className="flex flex-wrap items-center gap-3">
                   <Button onClick={() => void start()} loading={running} disabled={running || checking || toSend.length === 0}>
