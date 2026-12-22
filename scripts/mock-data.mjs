@@ -12,6 +12,7 @@ import { mock_collab } from "./mock-collab.mjs";
 import { mock_growth } from "./mock-growth.mjs";
 import { mock_track } from "./mock-track.mjs";
 import { ADMIN_LIVE_ROUTES, ADMIN_MOCK_ROUTES, ADMIN_RPCS, ADMIN_TABLES } from "./mock-admin.mjs";
+import { SOCIAL_MOCK_ROUTES, SOCIAL_TABLES } from "./mock-social.mjs";
 
 export const SUPABASE = "https://lskrhgtxospgnjucjtdp.supabase.co";
 export const STORAGE_KEY = "sb-lskrhgtxospgnjucjtdp-auth-token";
@@ -484,6 +485,8 @@ export const tables = {
   chat_messages: chatMessages,
   /* admin console: feature flags and roles (Demo You is an owner) */
   ...ADMIN_TABLES,
+  /* admin console: launch posts (/admin/posts) */
+  ...SOCIAL_TABLES,
 };
 
 const rpcs = {
@@ -748,6 +751,7 @@ export const MOCK_ROUTES = [
   ["chat-missing", "/chat/nope", "That chat room was not found"],
   /* admin console */
   ...ADMIN_MOCK_ROUTES,
+  ...SOCIAL_MOCK_ROUTES,
 ];
 
 /** Routes for the real-network run (Supabase unreachable here, so error and empty states). */

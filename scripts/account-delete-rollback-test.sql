@@ -1,4 +1,4 @@
--- Rolled-back test for 20261222050000_onus_account_delete.sql (never commits).
+-- Rolled-back test for 20261222052000_onus_account_delete.sql (never commits).
 -- Run as one script: begin; <migration>; <this file>. The DO block always ends with
 -- raise exception 'RESULT:...', so the whole transaction (migration and throwaway users) rolls back.
 -- Two throwaway users are made inside the transaction: A (deleted) and B (stays). Demo data only.

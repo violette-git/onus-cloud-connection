@@ -1,5 +1,5 @@
 /**
- * Account deletion in the ONUS Pages worker (migration 20261222050000_onus_account_delete.sql).
+ * Account deletion in the ONUS Pages worker (migration 20261222052000_onus_account_delete.sql).
  *
  *   POST /api/account/delete   body {"handle": "<your handle>"}, Authorization: Bearer <access token>
  *

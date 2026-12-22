@@ -14,12 +14,12 @@ cleanup() { $RUN "$BIN/pg_ctl" -D "$DIR/data" -m immediate stop >/dev/null 2>&1 
 trap cleanup EXIT
 $RUN "$BIN/initdb" -D "$DIR/data" -U postgres -A trust >/dev/null
 $RUN "$BIN/pg_ctl" -D "$DIR/data" -o "-p $PORT -k $DIR -c listen_addresses=''" -l "$DIR/log" -w start >/dev/null
-cp "$ROOT/supabase/tests/account_delete_stub.sql" "$ROOT/supabase/migrations/20261222050000_onus_account_delete.sql" "$ROOT/scripts/account-delete-rollback-test.sql" "$DIR/"
+cp "$ROOT/supabase/tests/account_delete_stub.sql" "$ROOT/supabase/migrations/20261222052000_onus_account_delete.sql" "$ROOT/scripts/account-delete-rollback-test.sql" "$DIR/"
 chmod a+r "$DIR"/*.sql
 PSQL=(psql -h "$DIR" -p "$PORT" -U postgres -d postgres -X -v ON_ERROR_STOP=1 -q)
 "${PSQL[@]}" -f "$DIR/account_delete_stub.sql" >/dev/null
-"${PSQL[@]}" -f "$DIR/20261222050000_onus_account_delete.sql" >/dev/null 2>&1
-"${PSQL[@]}" -f "$DIR/20261222050000_onus_account_delete.sql" >/dev/null 2>&1
+"${PSQL[@]}" -f "$DIR/20261222052000_onus_account_delete.sql" >/dev/null 2>&1
+"${PSQL[@]}" -f "$DIR/20261222052000_onus_account_delete.sql" >/dev/null 2>&1
 OUT="$("${PSQL[@]}" -c "begin;" -f "$DIR/account-delete-rollback-test.sql" 2>&1 || true)"
 RESULT="$(printf '%s\n' "$OUT" | grep -o 'RESULT:.*' | head -1 || true)"
 echo "$RESULT"

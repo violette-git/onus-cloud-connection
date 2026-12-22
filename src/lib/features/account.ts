@@ -1,5 +1,5 @@
 /**
- * Self-serve account deletion (Settings, "Delete my account"), migration 20261222050000_onus_account_delete.sql.
+ * Self-serve account deletion (Settings, "Delete my account"), migration 20261222052000_onus_account_delete.sql.
  *
  * Goes through the worker route POST /api/account/delete, which deletes the account and then its song and take
  * files from storage. When the worker is not there (local dev, or the worker can't be reached), it calls
