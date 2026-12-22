@@ -165,6 +165,11 @@ export interface RadioPlayer {
   changeVolume: (v: number) => void;
   changeVoice: (on: boolean) => void;
   resync: () => void;
+  /**
+   * A view outside /radio (the home page hero) shows what is on air: call this in an effect while it is
+   * on screen, and the station loads and ticks as it does on /radio. Returns the cleanup.
+   */
+  watch: () => () => void;
 }
 
 const PlayerContext = createContext<RadioPlayer | null>(null);
@@ -189,8 +194,14 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
 
   const [tunedIn, setTunedIn] = useState(false);
   const [engaged, setEngaged] = useState(false);
+  // Views outside /radio that show what is on air (see watch below).
+  const [watchers, setWatchers] = useState(0);
+  const watch = useCallback(() => {
+    setWatchers((n) => n + 1);
+    return () => setWatchers((n) => Math.max(0, n - 1));
+  }, []);
   // Fetch and tick only while someone is looking at the radio or listening to it.
-  const active = onRadioRoute || tunedIn || engaged;
+  const active = onRadioRoute || tunedIn || engaged || watchers > 0;
 
   /* ---------------- channels ---------------- */
   // The wanted channel: /radio?ch=<id> first, then this device's last choice. Checked against the lineup below.
@@ -703,6 +714,7 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
     changeVolume,
     changeVoice,
     resync,
+    watch,
   };
 
   return (

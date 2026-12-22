@@ -14,7 +14,7 @@ const PLATES: Array<{ seed: string; tape?: string; className: string; extra?: bo
   { seed: "wall-20", tape: "Take lineups", className: "left-[4%] top-[6%] w-[44%] -rotate-2" },
   { seed: "wall-3", tape: "Sealed", className: "right-[3%] top-0 w-[38%] rotate-2" },
   { seed: "wall-101", className: "left-[30%] top-[40%] w-[34%] rotate-1" },
-  { seed: "wall-29", tape: "Chip-In", className: "right-[6%] top-[52%] w-[36%] -rotate-1" },
+  { seed: "wall-29", tape: "ONUS Radio", className: "right-[6%] top-[52%] w-[36%] -rotate-1" },
   { seed: "wall-55", className: "left-0 top-[58%] w-[28%] rotate-2", extra: true },
 ];
 

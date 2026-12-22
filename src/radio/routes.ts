@@ -414,10 +414,10 @@ async function upload(request: Request, bucket: R2BucketLike, secret: string, cf
   if (!bytes) return fail(413, "That file is over 20 MB. Send a smaller mp3 or m4a.");
   if (bytes.byteLength < RADIO_MIN_BYTES) return fail(400, "That file is too small to be a song.");
   const info = sniffAudio(bytes);
-  if (!info) return fail(415, "That file is not an mp3 or m4a song. Download the audio from your song on Suno and send that file.");
+  if (!info) return fail(415, "That file is not an mp3 or m4a song. Download the audio from the tool you made the song with and send that file.");
   if (info.type === "audio/wav") return fail(415, "Send an mp3 or m4a here. A wav file is too large for this upload; choose the MP3 Audio download. To add a WAV, use the song file box on your song's page.");
   const ms = settleDuration(info, clientMs);
-  if (ms === null) return fail(422, "ONUS could not tell how long this song is. Try the mp3 download from Suno.");
+  if (ms === null) return fail(422, "ONUS could not tell how long this song is. Try an mp3 download of the song.");
   if (ms < RADIO_MIN_MS) return fail(422, "Radio songs need to be at least 30 seconds long.");
   if (ms > RADIO_MAX_MS) return fail(422, "Radio songs can be up to 10 minutes long.");
 

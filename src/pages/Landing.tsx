@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, MessagesSquare, Music2, Rss, UserRound, Users } from "lucide-react";
+import { ArrowRight, MessagesSquare, Music2, Radio as RadioIcon, Rss, Send, UserRound, Users } from "lucide-react";
 import { Link } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import { COLLAB_SELECT, REQUEST_LIST_SELECT } from "../lib/selects";
@@ -7,24 +7,25 @@ import type { CollabPost, SongRequest } from "../lib/types";
 import { useAuth } from "../auth/AuthProvider";
 import { CollabCard, RequestCard } from "../components/Cards";
 import { EmptyState, ErrorState, SkeletonCards } from "../components/States";
-import { FlyerWall, Ticker } from "../components/Broadcast";
+import { Ticker } from "../components/Broadcast";
+import { HeroPlayer } from "../components/radio-player/HeroPlayer";
 import { ButtonLink } from "../components/ui";
 import { LOOKING_FOR } from "../lib/constants";
 
 const COMMUNITY = [
-  {
-    icon: UserRound,
-    title: "Profiles",
-    body: "A page for your music: banner, accent color, links, your Suno profile and a pinned song.",
-    to: "/explore?tab=musicians",
-    cta: "Meet musicians",
-  },
   {
     icon: Music2,
     title: "Songs",
     body: "Add songs you made with Suno, Treblo, Google Flow Music, Eleven Music, Udio or another tool. People can like, comment and save them to playlists.",
     to: "/explore",
     cta: "Explore songs",
+  },
+  {
+    icon: UserRound,
+    title: "Profiles",
+    body: "A page for your music: banner, accent color, links to where you make music and a pinned song.",
+    to: "/explore?tab=musicians",
+    cta: "Meet musicians",
   },
   {
     icon: Rss,
@@ -35,25 +36,26 @@ const COMMUNITY = [
   },
   {
     icon: MessagesSquare,
-    title: "Forum",
+    title: "Chat and forum",
     body: "Ask for feedback, trade prompt ideas, show off a song or get help from people who make music the same way.",
     to: "/forum",
     cta: "Visit the forum",
   },
 ];
 
-const STEPS = [
+/** How a song gets on the air. Matches the Radio page: songs join the shuffle and the host introduces them. */
+const RADIO_STEPS = [
   {
-    title: "Describe the song",
-    body: "Tell artists who it is for, the story, the genres and the mood. Add a date if you have one.",
+    title: "Make a song",
+    body: "Use any AI music tool you like. Download the audio file of the finished song.",
   },
   {
-    title: "Pick an artist",
-    body: "Artists claim your request with a short note and a sample of their work. You choose the one that fits.",
+    title: "Send it in",
+    body: "Add the song to ONUS with its audio file and send it to the radio. It is free.",
   },
   {
-    title: "Get your song",
-    body: "Your artist delivers a Suno link you can play right on the request. Approve it when it feels right.",
+    title: "Hear it on air",
+    body: "It joins the shuffle for everyone listening, the host introduces it, and listeners vote and comment.",
   },
 ];
 
@@ -64,17 +66,6 @@ function SectionHead({ label, title, className }: { label: string; title: string
       <p className="eyebrow mb-3">{label}</p>
       <h2 className="text-3xl font-[750] sm:text-[2.75rem] sm:leading-[1]">{title}</h2>
       <span className="tape-rule" aria-hidden />
-    </div>
-  );
-}
-
-function SectionHeading({ eyebrow, title, link, linkLabel }: { eyebrow: string; title: string; link: string; linkLabel: string }) {
-  return (
-    <div className="flex flex-wrap items-end justify-between gap-4">
-      <SectionHead label={eyebrow} title={title} />
-      <Link to={link} className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-accent-text hover:underline">
-        {linkLabel} <ArrowRight className="h-4 w-4" aria-hidden />
-      </Link>
     </div>
   );
 }
@@ -110,60 +101,93 @@ export default function Landing() {
     },
   });
 
+  const sendTo = user ? "/radio#send-h" : "/auth?mode=signup&next=%2Fradio%23send-h";
+
   return (
     <>
-      {/* Hero: a flyer headline, then the pitch beside a wall of abstract plates. */}
+      {/* Hero: the radio first. Headline, one line, the live player, then the two actions (phone order). */}
       <section className="relative overflow-hidden">
-        <div className="container-onus pb-14 pt-12 sm:pb-20 sm:pt-20">
-          <p className="label mb-6">For AI musicians / Est. 2026</p>
+        <div className="container-onus pb-14 pt-10 sm:pb-20 sm:pt-16">
+          <p className="label mb-5 flex items-center gap-2 sm:mb-6">
+            <span className="inline-block h-2 w-2 rounded-full bg-flare" aria-hidden />
+            <span className="text-flare-text">ONUS Radio</span>
+            <span>/ Free / On air 24/7</span>
+          </p>
           <h1 className="display misreg text-display-xl">
-            A custom song,
+            Get your song
             <br />
-            made by someone
+            on the radio
             <br />
-            who <span className="highlighter">gets</span> it.
+            <span className="highlighter">tonight</span>.
           </h1>
-          {/* items-start keeps the intro and buttons right under the headline; the art sits beside them. */}
-          <div className="mt-8 grid items-start gap-10 lg:mt-10 lg:grid-cols-[1fr_1fr] lg:gap-12">
-            <div>
-              <p className="max-w-[52ch] text-lg leading-relaxed text-fg-soft">
-                Ask AI music creators for a song for a birthday, a wedding, a team or just yourself. Or team up with other creators for vocals, lyrics and cover
-                art.
-              </p>
-              <div className="mt-8 flex flex-col gap-4 sm:flex-row">
-                <ButtonLink to={user ? "/requests/new" : "/auth?mode=signup&next=%2Frequests%2Fnew"} size="lg">
-                  Request a song <ArrowRight className="h-4 w-4" aria-hidden />
+          <div className="mt-8 grid items-start gap-8 lg:mt-10 lg:grid-cols-[1fr_1fr] lg:gap-x-12 lg:gap-y-8">
+            <p className="max-w-[52ch] text-lg leading-relaxed text-fg-soft lg:col-start-1 lg:row-start-1">
+              ONUS is a free 24/7 radio and a home for AI musicians on any tool. Send in a song you made and it plays for everyone listening. Then find
+              collaborators and talk shop with people who make music the same way.
+            </p>
+            <HeroPlayer className="lg:col-start-2 lg:row-span-2 lg:row-start-1" />
+            <div className="lg:col-start-1 lg:row-start-2">
+              <div className="flex flex-col gap-3 sm:flex-row sm:gap-4">
+                <ButtonLink to={sendTo} size="lg">
+                  <Send className="h-4 w-4" aria-hidden /> Send your song
                 </ButtonLink>
-                <ButtonLink to="/requests" variant="secondary" size="lg">
-                  Browse open requests
+                <ButtonLink to="/radio" variant="secondary" size="lg">
+                  <RadioIcon className="h-4 w-4" aria-hidden /> Listen now
                 </ButtonLink>
               </div>
+              <p className="mt-4 text-sm text-fg-muted">Works with Suno, Treblo, Google Flow Music, Eleven Music and more. No money changes hands.</p>
             </div>
-            <FlyerWall />
           </div>
         </div>
         <Ticker
           label="Things to do on ONUS"
           items={[
-            { label: "Song requests", to: "/requests" },
+            { label: "ONUS Radio", to: "/radio" },
             { label: "Collabs", to: "/collabs" },
+            { label: "Find people", to: "/find" },
+            { label: "Chat", to: "/chat" },
+            { label: "The forum", to: "/forum" },
+            { label: "Challenges", to: "/challenges" },
             { label: "Take lineups", to: "/lineups" },
             { label: "Prompt detective", to: "/detective" },
-            { label: "Happy accident vault", to: "/vault" },
             { label: "Prompt recipes", to: "/recipes" },
-            { label: "Prompt relays", to: "/relays" },
-            { label: "Sealed songs", to: "/seals" },
-            { label: "Request board", to: "/requests" },
-            { label: "The forum", to: "/forum" },
+            { label: "Song requests", to: "/requests" },
           ]}
         />
       </section>
 
+      {/* How the radio works */}
+      <section className="border-b border-ink-600 bg-ink-900">
+        <div className="container-onus py-16 sm:py-20">
+          <SectionHead label="ONUS Radio / 01" title="Three steps from your laptop to the air." className="max-w-2xl" />
+          {/* Numbered stamps on a run of tickets joined by a dashed line, like a printed running order. */}
+          <ol className="step-run mt-12 grid gap-x-5 gap-y-12 md:grid-cols-3">
+            {RADIO_STEPS.map((s, i) => (
+              <li key={s.title} className="step-ticket relative">
+                <span className="step-stamp" aria-hidden>
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <h3 className="mt-4 text-xl font-bold">{s.title}</h3>
+                <p className="mt-2 text-sm text-fg-muted">{s.body}</p>
+              </li>
+            ))}
+          </ol>
+          <div className="mt-12 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6">
+            <ButtonLink to={sendTo}>
+              <Send className="h-4 w-4" aria-hidden /> Send your song
+            </ButtonLink>
+            <Link to="/radio" className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-accent-text hover:underline">
+              See the channels and schedule <ArrowRight className="h-4 w-4" aria-hidden />
+            </Link>
+          </div>
+        </div>
+      </section>
+
       {/* Community */}
-      <section className="container-onus pb-20 pt-20">
+      <section className="container-onus pb-4 pt-20">
         <div className="max-w-2xl">
-          <SectionHead label="Community / 01" title="A home for AI musicians." />
-          <p className="mt-5 text-fg-soft">Share what you make, follow the people whose songs you love and talk shop in the forum.</p>
+          <SectionHead label="Community / 02" title="A home for AI musicians." />
+          <p className="mt-5 text-fg-soft">Share what you make, follow the people whose songs you love and talk shop in the chat and the forum.</p>
         </div>
         {/* Four flyers on paper stock: taped up, a stamp for the icon, and a perforated tear-off tab that is the link. */}
         <ul className="mt-12 grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
@@ -191,59 +215,14 @@ export default function Landing() {
         </ul>
       </section>
 
-      {/* How it works */}
-      <section className="border-y border-ink-600 bg-ink-900">
-        <div className="container-onus py-20">
-          <SectionHead label="Song requests / 02" title="Three steps from idea to a song you can share." className="max-w-2xl" />
-          {/* Numbered stamps on a run of tickets joined by a dashed line, like a printed running order. */}
-          <ol className="step-run mt-14 grid gap-x-5 gap-y-12 md:grid-cols-3">
-            {STEPS.map((s, i) => (
-              <li key={s.title} className="step-ticket relative">
-                <span className="step-stamp" aria-hidden>
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <h3 className="mt-4 text-xl font-bold">{s.title}</h3>
-                <p className="mt-2 text-sm text-fg-muted">{s.body}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      {/* Latest requests */}
-      <section className="container-onus pt-20">
-        <SectionHeading eyebrow="Open now / 03" title="Latest song requests" link="/requests" linkLabel="See all requests" />
-        <div className="mt-8">
-          {requests.isLoading ? (
-            <SkeletonCards count={3} />
-          ) : requests.isError ? (
-            <ErrorState error={requests.error} onRetry={() => requests.refetch()} />
-          ) : requests.data && requests.data.length > 0 ? (
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {requests.data.map((r) => (
-                <RequestCard key={r.id} request={r} />
-              ))}
-            </div>
-          ) : (
-            <EmptyState
-              variant="flyer"
-              headingLevel={3}
-              title="No open requests yet"
-              body="Be the first. Describe the song you want and artists can claim it."
-              tabs={[{ label: "Request a song", to: user ? "/requests/new" : "/auth?mode=signup&next=%2Frequests%2Fnew" }]}
-            />
-          )}
-        </div>
-      </section>
-
       {/* Collabs */}
       <section className="container-onus pt-24">
         <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
           <div>
-            <SectionHead label="Collabs / 04" title="Find the missing piece of your track." />
+            <SectionHead label="Collabs / 03" title="Find the missing piece of your track." />
             <p className="mt-5 text-fg-soft">
-              Post what you need, share a Suno link to your work in progress, and let other creators reply with theirs. Close the post when you have found
-              your people.
+              Post what you need, share a link to your work in progress, and let other creators reply with theirs. Close the post when you have found your
+              people.
             </p>
             <div className="mt-6 flex flex-wrap gap-2">
               {LOOKING_FOR.filter((l) => l !== "Other").map((l) => (
@@ -286,22 +265,57 @@ export default function Landing() {
         </div>
       </section>
 
+      {/* Song requests: one more way in, below the radio and the community. */}
+      <section className="container-onus pt-24">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="max-w-2xl">
+            <SectionHead label="Song requests / 04" title="Make a song someone asked for." />
+            <p className="mt-5 text-fg-soft">
+              Fans post the songs they would love to hear. Claim one with a short note and a sample, and if they pick you, deliver a link to the finished
+              song.
+            </p>
+          </div>
+          <Link to="/requests" className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-accent-text hover:underline">
+            See all requests <ArrowRight className="h-4 w-4" aria-hidden />
+          </Link>
+        </div>
+        <div className="mt-8">
+          {requests.isLoading ? (
+            <SkeletonCards count={3} />
+          ) : requests.isError ? (
+            <ErrorState error={requests.error} onRetry={() => requests.refetch()} />
+          ) : requests.data && requests.data.length > 0 ? (
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {requests.data.map((r) => (
+                <RequestCard key={r.id} request={r} />
+              ))}
+            </div>
+          ) : (
+            <EmptyState
+              variant="flyer"
+              headingLevel={3}
+              title="No open requests yet"
+              body="Want a song made for you? Describe it and artists can claim it."
+              tabs={[{ label: "Request a song", to: user ? "/requests/new" : "/auth?mode=signup&next=%2Frequests%2Fnew" }]}
+            />
+          )}
+        </div>
+      </section>
+
       {/* CTA */}
       <section className="container-onus pt-24">
         <div className="relative overflow-hidden rounded-cut border border-ink-600 bg-ink-900 px-6 py-14 text-center sm:px-12">
           <div className="cta-halftone halftone" aria-hidden />
           <div className="relative">
-            <p className="label mb-4">Creators</p>
-            <h2 className="display mx-auto max-w-3xl text-display-l">Make songs people actually asked for.</h2>
-            <p className="mx-auto mt-5 max-w-xl text-fg-soft">
-              Creators: set up a profile, link your Suno page and switch on requests. Claim the requests you want to make.
-            </p>
+            <p className="label mb-4">ONUS Radio</p>
+            <h2 className="display mx-auto max-w-3xl text-display-l">Your song could be next on air.</h2>
+            <p className="mx-auto mt-5 max-w-xl text-fg-soft">Make a free account, add a song you made with any AI music tool and send it to the radio.</p>
             <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-              <ButtonLink to={user ? "/settings" : "/auth?mode=signup"} size="lg">
-                {user ? "Set up your profile" : "Create a free account"}
+              <ButtonLink to={sendTo} size="lg">
+                <Send className="h-4 w-4" aria-hidden /> Send your song
               </ButtonLink>
-              <ButtonLink to="/requests" variant="secondary" size="lg">
-                See what people want
+              <ButtonLink to="/radio" variant="secondary" size="lg">
+                <RadioIcon className="h-4 w-4" aria-hidden /> Listen now
               </ButtonLink>
             </div>
           </div>

@@ -332,7 +332,7 @@ export function checkRadioFile(file: File, seconds: number | null): string | nul
   const name = file.name.toLowerCase();
   const wav = isWavFile(file);
   const okType = wav || /\.(mp3|m4a)$/.test(name) || ["audio/mpeg", "audio/mp3", "audio/mp4", "audio/x-m4a", "audio/m4a"].includes(file.type);
-  if (!okType) return "Choose an mp3, m4a or wav file: the audio you downloaded from your song on Suno.";
+  if (!okType) return "Choose an mp3, m4a or wav file: the audio you downloaded from the tool you made the song with.";
   if (wav && file.size > WAV_MAX_BYTES) return "That wav is over 64 MB. Choose the mp3 download instead.";
   if (!wav && file.size > RADIO_MAX_BYTES) return "That file is over 20 MB. Choose a smaller mp3 or m4a.";
   if (seconds !== null && seconds < RADIO_MIN_SECONDS) return "Radio songs need to be at least 30 seconds long.";

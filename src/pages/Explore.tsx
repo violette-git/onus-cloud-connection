@@ -452,7 +452,7 @@ export default function Explore() {
       <PageHeader
         eyebrow="Explore"
         title="Songs and musicians on ONUS"
-        description="Listen to what people are making with Suno, find musicians to follow and dig into genres."
+        description="Listen to what people are making with any AI music tool, find musicians to follow and dig into genres."
         actions={
           <ButtonLink to="/songs/new">
             <Plus className="h-4 w-4" aria-hidden /> Add a song

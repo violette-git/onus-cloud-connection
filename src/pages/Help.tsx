@@ -118,8 +118,9 @@ export default function HelpPage() {
         <div className="mt-10 space-y-10 text-base leading-relaxed text-fg-soft [&_h2]:mb-3 [&_h2]:text-xl [&_h2]:font-semibold [&_li]:mt-2 [&_ol.steps]:list-decimal [&_ol.steps]:pl-5 [&_ul]:list-disc [&_ul]:pl-5">
           <Section id="what" title="What ONUS is">
             <p>
-              ONUS is a place for people who make music with Suno. You can share songs, follow musicians, talk in the forum, find people to make music
-              with, and post song requests for artists to fill. ONUS is independent and not part of Suno.
+              ONUS is a free 24/7 radio and a home for people who make music with AI tools like Suno, Treblo, Google Flow Music and Eleven Music. You can send
+              your songs to the radio, share songs, follow musicians, talk in the forum, find people to make music with, and post song requests for artists
+              to fill. ONUS is independent and not part of any music tool.
             </p>
           </Section>
 

@@ -129,8 +129,8 @@ export default function AuthPage() {
   };
 
   const headings: Record<Mode, { title: string; sub: string; cta: string }> = {
-    signin: { title: "Welcome back", sub: "Sign in to request songs, pitch and message.", cta: "Sign in" },
-    signup: { title: "Create your account", sub: "Free to join. Request songs, pitch on requests and find collaborators.", cta: "Create account" },
+    signin: { title: "Welcome back", sub: "Sign in to send songs to the radio, find collaborators and message people.", cta: "Sign in" },
+    signup: { title: "Create your account", sub: "Free to join. Send your songs to the 24/7 radio, find collaborators and talk with other AI musicians.", cta: "Create account" },
     link: { title: "Sign in with a link", sub: "We will email you a one-time sign-in link. No password needed.", cta: "Email me a link" },
     forgot: { title: "Reset your password", sub: "Enter your email and we will send you a reset link.", cta: "Send reset link" },
   };

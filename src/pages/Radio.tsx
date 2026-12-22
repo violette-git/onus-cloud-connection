@@ -381,7 +381,7 @@ export default function RadioPage() {
         </h2>
         <span className="tape-rule" aria-hidden />
         <p className="mt-4 max-w-2xl text-fg-soft">
-          Add one of your ONUS songs to the station with the audio file you downloaded from your own Suno account. It joins the shuffle for everyone, and {HOST_NAME} will
+          Add one of your ONUS songs to the station with the audio file you downloaded from the tool you made it with. It joins the shuffle for everyone, and {HOST_NAME} will
           introduce it. The file also goes on the song's page, so it can play in the ONUS app. You can take it off the radio at any time.
         </p>
         <div className="mt-6 max-w-xl">
