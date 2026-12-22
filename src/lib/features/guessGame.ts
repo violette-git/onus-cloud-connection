@@ -99,6 +99,9 @@ export const saveSongGame = (songId: string, startMs: number | null, lenMs: numb
 
 /** The worker route that sends only the clip's bytes (src/game/routes.ts). */
 export function clipUrl(itemId: string): string {
+  // The throwaway demo preview (scripts/mock-boot.mjs, never production) plays a made-up tone instead.
+  const demo = (globalThis as { __ONUS_DEMO_CLIP__?: string }).__ONUS_DEMO_CLIP__;
+  if (typeof demo === "string" && demo.startsWith("blob:")) return demo;
   return `/api/game/clip/${itemId}.mp3`;
 }
 
