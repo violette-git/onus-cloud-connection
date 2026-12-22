@@ -1,0 +1,1 @@
+import{hi as e,mi as t}from"./index-BlSLcnQe.js";var n=e(t(),1);function r(e,t=300){let[r,i]=n.useState(e);return n.useEffect(()=>{let n=setTimeout(()=>i(e),t);return()=>clearTimeout(n)},[e,t]),r}export{r as t};
