@@ -388,8 +388,8 @@ function ProfileForm({ profile }: { profile: Profile }) {
       .from("profiles")
       .update({
         handle: h,
-        display_name: displayName.trim() || null,
-        bio: bio.trim() || null,
+        display_name: displayName.trim(),
+        bio: bio.trim(),
         avatar_url: a || null,
         suno_handle: s || null,
         genres,

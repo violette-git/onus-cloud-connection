@@ -37,6 +37,7 @@
     "test:play-lock": "node --experimental-strip-types --no-warnings --test src/lib/playLock.test.mjs",
     "test:chat": "node scripts/chat-test.mjs",
     "test:track": "node --experimental-strip-types --no-warnings --test src/lib/trackCore.test.mjs",
+    "test:errors": "node --experimental-strip-types --no-warnings --test src/lib/errors.test.mjs",
     "test:admin": "node --experimental-strip-types --no-warnings src/lib/features/adminLogic.test.mjs"
   },
   "dependencies": {
