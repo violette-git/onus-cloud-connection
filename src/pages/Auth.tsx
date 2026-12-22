@@ -14,6 +14,7 @@ import { Button } from "../components/ui";
 import { useTitle } from "../hooks/useDocumentTitle";
 import { useFlag } from "../lib/flags";
 import { track } from "../lib/track";
+import { FOUND_VIA_OPTIONS, FOUND_VIA_OTHER_MAX, foundViaMetadata } from "../lib/foundVia";
 
 type Mode = "signin" | "signup" | "link" | "forgot";
 
@@ -38,6 +39,9 @@ export default function AuthPage() {
   const [password, setPassword] = useState("");
   const [handle, setHandle] = useState("");
   const [name, setName] = useState("");
+  // "How did you find ONUS?" (optional, nothing picked by default).
+  const [foundVia, setFoundVia] = useState("");
+  const [foundViaOther, setFoundViaOther] = useState("");
   const [errors, setErrors] = useState<{ email?: string; password?: string; handle?: string; name?: string }>({});
   const [serverError, setServerError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -95,7 +99,7 @@ export default function AuthPage() {
           password,
           options: {
             emailRedirectTo: redirect,
-            data: { handle: handle.trim(), display_name: name.trim() || handle.trim() },
+            data: { handle: handle.trim(), display_name: name.trim() || handle.trim(), ...foundViaMetadata(foundVia, foundViaOther) },
           },
         });
         if (error) throw error;
@@ -246,6 +250,34 @@ export default function AuthPage() {
                               Forgot password?
                             </button>
                           </div>
+                        )}
+                      </div>
+                    )}
+                    {mode === "signup" && (
+                      <div className="space-y-3">
+                        <div>
+                          <label htmlFor="found-via" className="field-label">
+                            How did you find ONUS?
+                            <span className="ml-1.5 font-normal text-fg-subtle">(optional)</span>
+                          </label>
+                          <select id="found-via" className="input h-10 py-0" value={foundVia} onChange={(e) => setFoundVia(e.target.value)}>
+                            <option value="">Pick one</option>
+                            {FOUND_VIA_OPTIONS.map((o) => (
+                              <option key={o.key} value={o.key}>
+                                {o.label}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                        {foundVia === "other" && (
+                          <TextField
+                            label="Where?"
+                            optional
+                            value={foundViaOther}
+                            onChange={(e) => setFoundViaOther(e.target.value)}
+                            maxLength={FOUND_VIA_OTHER_MAX}
+                            placeholder="A podcast, a forum, a playlist"
+                          />
                         )}
                       </div>
                     )}

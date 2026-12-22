@@ -42,7 +42,8 @@
     "test:discord-live": "node scripts/discord-live-test.mjs",
     "test:track": "node --experimental-strip-types --no-warnings --test src/lib/trackCore.test.mjs",
     "test:errors": "node --experimental-strip-types --no-warnings --test src/lib/errors.test.mjs",
-    "test:admin": "node --experimental-strip-types --no-warnings src/lib/features/adminLogic.test.mjs"
+    "test:admin": "node --experimental-strip-types --no-warnings src/lib/features/adminLogic.test.mjs",
+    "test:found-via": "node --experimental-strip-types --no-warnings scripts/found-via-test.mjs"
   },
   "dependencies": {
     "@breezystack/lamejs": "^1.2.7",
