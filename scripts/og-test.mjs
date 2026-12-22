@@ -40,9 +40,9 @@ function defaultSeed(plate) {
 const plate = await bundle("src/lib/plate.ts", "plate");
 const DEFAULT_CARD = {
   kind: "On air",
-  title: "Custom songs and collabs from Suno creators",
+  title: "24/7 radio for AI musicians on any tool",
   seed: defaultSeed(plate),
-  tags: ["songs", "requests", "collabs"],
+  tags: ["radio", "songs", "collabs"],
 };
 
 async function writeDefault() {
@@ -186,7 +186,7 @@ await test("each kind has sensible copy", () => {
   assert.equal(r.title, "Song request: Wedding song | ONUS");
   const c = meta.itemMeta(meta.toItem({ kind: "collab", key: ID }, [{ id: ID, title: "Need a vocalist", description: "", looking_for: ["vocals"], genres: [], author: [{ handle: "demo_you", display_name: null }] }]), o);
   assert.equal(c.description, "Looking for vocals. A collab by @demo_you on ONUS.");
-  assert.equal(meta.defaultMeta(o).image, `${o}/og-default.png`);
+  assert.equal(meta.defaultMeta(o).image, `${o}/og-default.png?v=2`);
 });
 
 await test("index.html keeps the default block with absolute image URLs", () => {
@@ -298,8 +298,8 @@ await test("worker: missing, hidden (RLS) or failing rows fall back to the defau
     const res = await h.run(`/songs/${ID2}`);
     assert.equal(res.headers.get("x-onus-preview"), "default");
     const html = await res.text();
-    assert.ok(html.includes("<title>ONUS: custom songs and collabs from AI music creators</title>"));
-    assert.ok(html.includes('content="https://onus.example/og-default.png"'));
+    assert.ok(html.includes("<title>ONUS: free 24/7 radio and a home for AI musicians</title>"));
+    assert.ok(html.includes('content="https://onus.example/og-default.png?v=2"'));
     const img = await h.run(`/og/song/${ID2}.png`);
     assert.equal(img.headers.get("content-type"), "image/png");
     assert.equal(img.headers.get("cache-control"), "public, max-age=300");
