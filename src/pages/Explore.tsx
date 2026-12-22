@@ -110,6 +110,14 @@ function useModelCounts() {
   });
 }
 
+type MadeFilter = "ai" | "mixed" | "human";
+/** The artist's own AI label (never set by ONUS). Human-made songs get the same place as AI ones. */
+const MADE_FILTERS: { id: MadeFilter; label: string; levels: string[] }[] = [
+  { id: "ai", label: "Fully AI", levels: ["ai_generated"] },
+  { id: "mixed", label: "AI and human", levels: ["ai_core", "ai_production"] },
+  { id: "human", label: "Human-made", levels: ["no_ai"] },
+];
+
 function NewSongsTab() {
   const [limit, setLimit] = useState(PAGE);
   const [params, setParams] = useSearchParams();
@@ -128,15 +136,26 @@ function NewSongsTab() {
     setParams(next, { replace: true });
     setLimit(PAGE);
   };
+  // How it was made, from the artist's own AI label: ?made=ai|mixed|human.
+  const madeRaw = params.get("made");
+  const made: MadeFilter | null = madeRaw && MADE_FILTERS.some((m) => m.id === madeRaw) ? (madeRaw as MadeFilter) : null;
+  const setMade = (v: MadeFilter | null) => {
+    const next = new URLSearchParams(params);
+    if (v) next.set("made", v);
+    else next.delete("made");
+    setParams(next, { replace: true });
+    setLimit(PAGE);
+  };
   // Picking another tool drops a model that belongs to the old one.
   const setMadeWith = (v: ToolId | null) => setFilter(v, v && v === madeWith ? model : null);
   const q = useQuery({
-    queryKey: ["explore", "new", limit, madeWith, model],
+    queryKey: ["explore", "new", limit, madeWith, model, made],
     placeholderData: keepPreviousData,
     queryFn: async () => {
       let query = supabase.from("songs").select(SONG_SELECT);
       if (madeWith) query = query.eq("made_with", madeWith);
       if (model) query = query.eq("model_version", model);
+      if (made) query = query.in("ai_level", MADE_FILTERS.find((m) => m.id === made)!.levels);
       const { data, error } = await query.order("created_at", { ascending: false }).limit(limit + 1);
       if (error) throw error;
       return (data ?? []) as Song[];
@@ -145,7 +164,14 @@ function NewSongsTab() {
   const songs = q.data?.slice(0, limit) ?? [];
   const modelName = model ? (modelTag(madeWith, model) ?? model) : null;
   const toolName = madeWith ? toolInfo(madeWith).label : null;
-  const emptyTitle = modelName ? `No ${modelName} songs yet` : toolName ? `No ${toolName} songs yet` : null;
+  const madeName = made ? MADE_FILTERS.find((m) => m.id === made)!.label.toLowerCase() : null;
+  const emptyTitle = modelName
+    ? `No ${modelName} songs${madeName ? " with that label" : ""} yet`
+    : toolName
+      ? `No ${toolName} songs${madeName ? " with that label" : ""} yet`
+      : madeName
+        ? `No ${madeName} songs yet`
+        : null;
   return (
     <div className="space-y-3">
       <ChipRow label="Filter new songs by the tool they were made with">
@@ -155,6 +181,16 @@ function NewSongsTab() {
         {TOOLS.map((t) => (
           <Chip key={t.id} selected={madeWith === t.id} onClick={() => setMadeWith(madeWith === t.id ? null : t.id)}>
             {t.label}
+          </Chip>
+        ))}
+      </ChipRow>
+      <ChipRow label="Filter new songs by the artist's own label">
+        <Chip selected={!made} onClick={() => setMade(null)}>
+          Any label
+        </Chip>
+        {MADE_FILTERS.map((m) => (
+          <Chip key={m.id} selected={made === m.id} onClick={() => setMade(made === m.id ? null : m.id)}>
+            {m.label}
           </Chip>
         ))}
       </ChipRow>
@@ -186,9 +222,17 @@ function NewSongsTab() {
             <EmptyState
               icon={<Music2 className="h-5 w-5" aria-hidden />}
               title={emptyTitle}
-              body={model ? "Try another model, or see every new song." : "Try another tool, or see every new song."}
+              body={model ? "Try another model, or see every new song." : "Try another filter, or see every new song."}
               action={
-                <Button variant="secondary" onClick={() => setFilter(null, null)}>
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    const next = new URLSearchParams(params);
+                    ["made_with", "model", "made"].forEach((k) => next.delete(k));
+                    setParams(next, { replace: true });
+                    setLimit(PAGE);
+                  }}
+                >
                   Show every song
                 </Button>
               }

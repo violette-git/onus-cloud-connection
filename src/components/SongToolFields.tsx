@@ -17,6 +17,7 @@ import { parseSunoUrl } from "../lib/suno";
 import { TextField } from "./Field";
 import { SunoEmbed } from "./SunoEmbed";
 import { cx } from "./ui";
+import { LINK_ONLY_NOTE, MUSIC_LINK_HINT } from "../lib/musicLinks";
 import { MODEL_CHOICES, modelFilterHref, modelTag, normalizeModel } from "../lib/models";
 import { useMadeTagsHidden } from "./MadeTags";
 import { CREDITS_MAX } from "../lib/features/songToolRules";
@@ -44,7 +45,25 @@ function ErrorLine({ id, error }: { id: string; error?: string }) {
 }
 
 /** Radio cards, one per tool. */
-export function ToolPicker({ value, onChange, error }: { value: ToolId; onChange: (t: ToolId) => void; error?: string }) {
+/** Human-made songs: tool "other" with the Human-made label, shown as their own choice (same rights rules as every song). */
+export const HUMAN_MADE_NOTE =
+  "Human-made songs follow the same rules as every song on ONUS: it must be your own song, you hold the rights, and you confirm that before its file can play on the radio.";
+
+export function ToolPicker({
+  value,
+  onChange,
+  error,
+  human = false,
+  onHuman,
+}: {
+  value: ToolId;
+  onChange: (t: ToolId) => void;
+  error?: string;
+  /** The song is marked as made by people (tool "other" plus the Human-made label). */
+  human?: boolean;
+  /** Shows the "Made by people" choice. */
+  onHuman?: () => void;
+}) {
   const id = useId();
   return (
     <fieldset aria-describedby={error ? `${id}-error` : undefined}>
@@ -55,14 +74,14 @@ export function ToolPicker({ value, onChange, error }: { value: ToolId; onChange
             key={t.id}
             className={cx(
               "flex min-h-[64px] cursor-pointer items-start gap-3 rounded-lg border px-4 py-3 text-sm transition-colors",
-              value === t.id ? "border-accent-text bg-ink-900 text-fg" : "border-ink-600 text-fg-soft hover:border-fg-muted",
+              value === t.id && !human ? "border-accent-text bg-ink-900 text-fg" : "border-ink-600 text-fg-soft hover:border-fg-muted",
             )}
           >
             <input
               type="radio"
               name={id}
               value={t.id}
-              checked={value === t.id}
+              checked={value === t.id && !human}
               onChange={() => onChange(t.id)}
               className="mt-0.5 h-4 w-4 shrink-0 accent-[#D7FF3F]"
             />
@@ -72,6 +91,20 @@ export function ToolPicker({ value, onChange, error }: { value: ToolId; onChange
             </span>
           </label>
         ))}
+        {onHuman ? (
+          <label
+            className={cx(
+              "flex min-h-[64px] cursor-pointer items-start gap-3 rounded-lg border px-4 py-3 text-sm transition-colors",
+              human ? "border-accent-text bg-ink-900 text-fg" : "border-ink-600 text-fg-soft hover:border-fg-muted",
+            )}
+          >
+            <input type="radio" name={id} value="human" checked={human} onChange={onHuman} className="mt-0.5 h-4 w-4 shrink-0 accent-[#D7FF3F]" />
+            <span>
+              <span className="block font-semibold text-fg">Made by people</span>
+              <span className="mt-0.5 block text-xs text-fg-muted">No AI tool. Upload the file of a song you made yourself</span>
+            </span>
+          </label>
+        ) : null}
       </div>
       <ErrorLine id={`${id}-error`} error={error} />
     </fieldset>
@@ -292,7 +325,7 @@ export function SongToolDetails({
             info.linkOnly
               ? "Listeners press it to hear the song on its own site."
               : info.id === "other"
-                ? "Where people can find the song on the web, if anywhere. It starts with https://"
+                ? `${MUSIC_LINK_HINT} ${LINK_ONLY_NOTE}`
                 : `Shown on the song page as "Open on ${info.label}".`
           }
         />

@@ -131,7 +131,7 @@ export const TOOLS: ToolInfo[] = [
   {
     id: "other",
     label: "Another tool",
-    blurb: "Any other tool, or made without AI",
+    blurb: "Any other AI tool",
     site: null,
     linkPattern: /^https:\/\/[A-Za-z0-9.-]+\.[A-Za-z]{2,}(\/|$)/,
     linkExample: "https://...",

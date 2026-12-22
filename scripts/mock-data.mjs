@@ -10,6 +10,7 @@ import { mock_convo } from "./mock-convo.mjs";
 import { mock_trending } from "./mock-trending.mjs";
 import { mock_collab } from "./mock-collab.mjs";
 import { mock_growth } from "./mock-growth.mjs";
+import { mock_guess } from "./mock-guess.mjs";
 import { mock_track } from "./mock-track.mjs";
 import { ADMIN_LIVE_ROUTES, ADMIN_MOCK_ROUTES, ADMIN_RPCS, ADMIN_TABLES } from "./mock-admin.mjs";
 import { SOCIAL_MOCK_ROUTES, SOCIAL_TABLES } from "./mock-social.mjs";
@@ -102,6 +103,11 @@ const songs = [
   {
     id: uuid(708), owner_id: P3.id, title: "Demo song: Eleven Orchard", description: null, genres: ["Pop"], mins: 60 * 24 * 22,
     tool: { made_with: "eleven_music", source_url: null, made_plan: "creator", model_version: "v1", ai_level: "ai_generated", radio_ok: false, provenance_status: "verified", provenance_source: "eleven_watermark", provenance_checked_at: iso(60 * 24 * 21) },
+  },
+  // A human-made song, added as a SoundCloud link (ONUS Guess task): plays in SoundCloud's own player.
+  {
+    id: uuid(709), owner_id: P3.id, title: "Demo song: Porch Session Take Two", description: "Demo description. Recorded live, no AI.", genres: ["Folk"], mins: 60 * 24 * 40,
+    tool: { made_with: "other", source_url: "https://soundcloud.com/demo-listener/porch-session-take-two", made_plan: null, model_version: null, ai_level: "no_ai" },
   },
 ].map((s) => ({
   id: s.id,
@@ -214,6 +220,8 @@ const TREND = mock_trending({ uuid, iso, mini, byId, songs, ME, P2, P3 });
 const COLLAB = mock_collab({ uuid, iso, mini, byId, songs, profiles, collabs, ME, P2, P3 });
 // Getting heard fixtures: challenges, curators, badges, TikTok and Vimeo videos (scripts/mock-growth.mjs).
 const GROWTH = mock_growth({ uuid, iso, mini, byId, songs, videos, ME, P2, P3, P4 });
+// ONUS Guess fixtures (scripts/mock-guess.mjs).
+const GUESS = mock_guess({ uuid, ME, P2, P3 });
 // Usage counts, site errors and feature flags (scripts/mock-track.mjs).
 const TRACK = mock_track();
 /* ---------------- ideas-c: Take Lineup, Happy Accident Vault, Prompt Detective ---------------- */
@@ -502,6 +510,7 @@ const rpcs = {
   ...COLLAB.rpcs,
   ...GROWTH.rpcs,
   ...TRACK.rpcs,
+  ...GUESS.rpcs,
   /* admin console RPCs (scripts/mock-admin.mjs) */
   ...ADMIN_RPCS,
   radio_now: () => radioNow(),
@@ -751,6 +760,7 @@ export const MOCK_ROUTES = [
   ["chat-room-unlinked", "/chat/collabs", "Demo: looking for a singer"],
   ["chat-missing", "/chat/nope", "That chat room was not found"],
   /* admin console */
+  ...GUESS.routes,
   ...ADMIN_MOCK_ROUTES,
   ...SOCIAL_MOCK_ROUTES,
 ];
@@ -809,5 +819,6 @@ export const LIVE_ROUTES = [
   ...GROWTH.liveRoutes,
   ["chat", "/chat"],
   ["chat-room", "/chat/general"],
+  ...GUESS.liveRoutes,
   ...ADMIN_LIVE_ROUTES,
 ];

@@ -70,6 +70,8 @@ const SongFilesPage = lazy(() => import("./pages/SongFiles"));
 const ChallengesPage = lazy(() => import("./pages/Challenges"));
 const ChallengeDetailPage = lazy(() => import("./pages/ChallengeDetail"));
 const CuratorsPage = lazy(() => import("./pages/Curators"));
+const GuessPage = lazy(() => import("./pages/Guess"));
+const AdminGame = lazy(() => import("./pages/admin/Game"));
 /* chat (Discord bridge) */
 const ChatPage = lazy(() => import("./pages/Chat"));
 const ChatRoomPage = lazy(() => import("./pages/ChatRoom"));
@@ -164,6 +166,7 @@ export function App() {
           <Route path="listeners" element={<AdminListeners />} />
           <Route path="moderation" element={<AdminModeration />} />
           <Route path="provenance" element={<AdminProvenance />} />
+          <Route path="game" element={<AdminGame />} />
           <Route path="songs" element={<AdminSongs />} />
           <Route path="songs/:id" element={<AdminSongDetail />} />
           <Route path="labels" element={<AdminLabels />} />
@@ -370,6 +373,7 @@ export function App() {
           <Route path="challenges" element={<ChallengesPage />} />
           <Route path="challenges/:id" element={<ChallengeDetailPage />} />
           <Route path="curators" element={<CuratorsPage />} />
+          <Route path="guess" element={<GuessPage />} />
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>

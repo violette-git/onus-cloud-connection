@@ -12,7 +12,7 @@ import { pickGenres } from "../lib/genres";
 import { GENRE_PRESETS } from "../lib/constants";
 import { saveSongLyrics } from "../lib/features/lyrics";
 import { SongDetailsFields, validateSongFields, type SongFields } from "../components/SongForm";
-import { EMPTY_TOOL_FIELDS, SongToolDetails, ToolPicker } from "../components/SongToolFields";
+import { EMPTY_TOOL_FIELDS, HUMAN_MADE_NOTE, SongToolDetails, ToolPicker } from "../components/SongToolFields";
 import {
   CheckRow,
   FileField,
@@ -64,9 +64,11 @@ export default function SongNew() {
   // /songs/new?tool=treblo starts on that tool (a saved draft still wins).
   const [params] = useSearchParams();
   const asked = params.get("tool");
-  const startTool: ToolId = TOOLS.some((t) => t.id === asked) ? (asked as ToolId) : "suno";
+  // /songs/new?tool=human starts on Made by people (tool "other" with the Human-made label).
+  const startHuman = asked === "human";
+  const startTool: ToolId = startHuman ? "other" : TOOLS.some((t) => t.id === asked) ? (asked as ToolId) : "suno";
   const [form, setForm, draft] = useDraft<Draft>("song", {
-    toolFields: { ...EMPTY_TOOL_FIELDS, tool: startTool },
+    toolFields: { ...EMPTY_TOOL_FIELDS, tool: startTool, aiLevel: startHuman ? "no_ai" : null },
     fields: { title: "", description: "", genres: [] },
     lyrics: "",
     shareLyrics: true,
@@ -78,7 +80,14 @@ export default function SongNew() {
   const setTf = (next: SongToolFields) => setForm((f) => ({ ...f, toolFields: next }));
   const pickTool = (tool: SongToolFields["tool"]) => {
     // Plans differ per tool; the link boxes keep what was typed in case the person switches back.
-    setTf({ ...tf, tool, madePlan: tf.tool === tool ? tf.madePlan : null });
+    // Leaving Made by people clears its Human-made label, so the new tool starts with no label.
+    const wasHuman = tf.tool === "other" && tf.aiLevel === "no_ai";
+    setTf({ ...tf, tool, madePlan: tf.tool === tool ? tf.madePlan : null, aiLevel: wasHuman ? null : tf.aiLevel });
+    setToolErrors({});
+  };
+  const human = tf.tool === "other" && tf.aiLevel === "no_ai";
+  const pickHuman = () => {
+    setTf({ ...tf, tool: "other", madePlan: null, aiLevel: "no_ai" });
     setToolErrors({});
   };
   const info = toolInfo(tf.tool);
@@ -200,12 +209,12 @@ export default function SongNew() {
             <DraftNote draft={draft} />
           </div>
           <section className="card space-y-6 p-6 sm:p-8">
-            <ToolPicker value={tf.tool} onChange={pickTool} error={toolErrors.tool} />
+            <ToolPicker value={tf.tool} onChange={pickTool} error={toolErrors.tool} human={human} onHuman={pickHuman} />
           </section>
           <section className="card space-y-6 p-6 sm:p-8">
             <div>
-              <h2 className="text-lg font-[750]">Made with {info.label}</h2>
-              <p className="mt-1 text-sm text-fg-muted">{info.rightsNote}</p>
+              <h2 className="text-lg font-[750]">{human ? "Made by people" : `Made with ${info.label}`}</h2>
+              <p className="mt-1 text-sm text-fg-muted">{human ? HUMAN_MADE_NOTE : info.rightsNote}</p>
             </div>
             <SongToolDetails value={tf} onChange={setTf} errors={toolErrors} />
           </section>
