@@ -55,7 +55,6 @@ export function MadeTagsView({ song, variant = "inline", className }: { song: So
         <span className="made-tag made-tag-ai" data-level={song.ai_level ?? undefined} title={`The artist's AI label: ${ai.label}`}>
           <span className="sr-only">The artist's AI label: </span>
           {ai.short}
-          <span className="sr-only">, {ai.label}</span>
         </span>
       ) : null}
     </span>

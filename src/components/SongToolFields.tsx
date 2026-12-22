@@ -101,7 +101,7 @@ export function ToolPicker({
             <input type="radio" name={id} value="human" checked={human} onChange={onHuman} className="mt-0.5 h-4 w-4 shrink-0 accent-[#D7FF3F]" />
             <span>
               <span className="block font-semibold text-fg">Made by people</span>
-              <span className="mt-0.5 block text-xs text-fg-muted">No AI tool. Upload the file of a song you made yourself</span>
+              <span className="mt-0.5 block text-xs text-fg-muted">Upload the file of a song you made yourself</span>
             </span>
           </label>
         ) : null}
@@ -187,14 +187,14 @@ export function AiLevelPicker({
     return (
       <OptionalChoice
         legend={legend}
-        options={AI_LEVELS.map((l) => ({ value: l.id, label: l.label, title: l.help }))}
+        options={AI_LEVELS.map((l) => ({ value: l.id, label: l.label }))}
         value={value ?? null}
         onChange={(v) => onChange((v as AiLevel | null) ?? null)}
         noneLabel="Not sure yet"
         error={error}
       />
     );
-  const rows: { id: AiLevel | ""; label: string; help: string }[] = required
+  const rows: { id: AiLevel | ""; label: string; help?: string }[] = required
     ? [...AI_LEVELS]
     : [...AI_LEVELS, { id: "", label: "Not sure yet", help: "You can add the label later from the song page." }];
   return (
@@ -204,8 +204,8 @@ export function AiLevelPicker({
       </legend>
       <p id={`${id}-hint`} className="-mt-1 mb-2 text-xs text-fg-muted">
         {required
-          ? "Every song needs one. You decide which fits: there is no wrong answer, and it shows on the song's cover and page."
-          : "Tell listeners how much of the song AI made. It shows on the song page."}
+          ? "Every song needs one. You decide which fits, and it shows on the song's cover and page."
+          : "Pick the label that fits your song. You decide what fits. It shows on the song page."}
       </p>
       <div className="grid gap-2 sm:grid-cols-2" role="radiogroup">
         {rows.map((l) => {
@@ -221,7 +221,7 @@ export function AiLevelPicker({
               <input type="radio" name={id} value={l.id} checked={on} onChange={() => onChange((l.id || null) as AiLevel | null)} className="mt-0.5 h-4 w-4 shrink-0 accent-[#D7FF3F]" />
               <span>
                 <span className="block font-medium text-fg">{l.label}</span>
-                <span className="mt-0.5 block text-xs text-fg-muted">{l.help}</span>
+                {l.help ? <span className="mt-0.5 block text-xs text-fg-muted">{l.help}</span> : null}
               </span>
             </label>
           );
@@ -483,12 +483,9 @@ export function SongToolBadges({ song, className, ownerSongId }: { song: ToolSon
         </Link>
       ) : null}
       {tagsHidden ? null : ai ? (
-        <Badge title={`${ai.label}: ${ai.help}`}>
-          AI label: {ai.label}
-          <span className="sr-only">. {ai.help}</span>
-        </Badge>
+        <Badge title="The artist's own label">AI label: {ai.label}</Badge>
       ) : ownerSongId ? null : (
-        <Badge title="The artist hasn't said how much of this song AI made">No AI label yet</Badge>
+        <Badge title="The artist hasn't picked an AI label yet">No AI label yet</Badge>
       )}
       {check ? (
         <Badge tone={verified ? "good" : "warn"} title={song.provenance_checked_at ? `Checked ${formatDate(song.provenance_checked_at)}` : undefined}>
@@ -534,7 +531,6 @@ export function AiLabelQuickPick({ songId, className }: { songId: string; classN
             type="button"
             disabled={saving !== null}
             onClick={() => void pick(l.id)}
-            title={l.help}
             className="inline-flex min-h-[36px] items-center rounded-md border border-ink-600 px-3 text-xs font-medium text-fg-soft hover:border-fg-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring disabled:opacity-60"
           >
             {saving === l.id ? "Saving..." : l.label}

@@ -113,9 +113,9 @@ function useModelCounts() {
 type MadeFilter = "ai" | "mixed" | "human";
 /** The artist's own AI label (never set by ONUS). Human-made songs get the same place as AI ones. */
 const MADE_FILTERS: { id: MadeFilter; label: string; levels: string[] }[] = [
-  { id: "ai", label: "Fully AI", levels: ["ai_generated"] },
-  { id: "mixed", label: "AI and human", levels: ["ai_core", "ai_production"] },
-  { id: "human", label: "Human-made", levels: ["no_ai"] },
+  { id: "ai", label: "AI", levels: ["ai_generated"] },
+  { id: "mixed", label: "AI+Human, Human+AI", levels: ["ai_core", "ai_production"] },
+  { id: "human", label: "Human", levels: ["no_ai"] },
 ];
 
 function NewSongsTab() {

@@ -448,7 +448,7 @@ function Daily({ uid }: { uid: string }) {
     return (
       <EmptyState
         title="The game needs a few more songs"
-        body="Songs join ONUS Guess when the artist adds a song file and an AI label (including Human-made). Artists: open one of your songs to pick its clip."
+        body="Songs join ONUS Guess when the artist adds a song file and an AI label (Human counts too). Artists: open one of your songs to pick its clip."
         action={<ButtonLink to="/explore">Explore songs</ButtonLink>}
       />
     );
@@ -523,7 +523,7 @@ export default function Guess() {
           <Leaders />
           <section className="card p-5 text-sm text-fg-muted">
             <p>
-              The answer is each artist's own label. Only the artist decides what counts, since songs are made in so many ways. Human-made songs are welcome in the game
+              The answer is each artist's own label. Only the artist decides what counts, since songs are made in so many ways. Songs labeled Human are welcome in the game
               too.
             </p>
           </section>

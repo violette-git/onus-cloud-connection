@@ -87,9 +87,9 @@ export const AI_TAG: Record<AiLevel, string> = {
   no_ai: "Human",
 };
 
-export function aiTag(level: string | null | undefined): { short: string; label: string; help: string } | null {
+export function aiTag(level: string | null | undefined): { short: string; label: string } | null {
   const l = AI_LEVELS.find((x) => x.id === level);
-  return l ? { short: AI_TAG[l.id], label: l.label, help: l.help } : null;
+  return l ? { short: AI_TAG[l.id], label: l.label } : null;
 }
 
 /**

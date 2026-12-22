@@ -73,7 +73,7 @@ export function GuessHookPanel({ songId, previewKey }: { songId: string; preview
     }
   };
 
-  const missing = [!st.has_file && "a confirmed song file", !st.has_label && "an AI label (Human-made counts)"].filter(Boolean) as string[];
+  const missing = [!st.has_file && "a confirmed song file", !st.has_label && "an AI label (Human counts)"].filter(Boolean) as string[];
 
   return (
     <section className="card space-y-4 p-5 sm:p-6" aria-labelledby="guess-hook-h">

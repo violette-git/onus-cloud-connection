@@ -211,7 +211,7 @@ export default function HelpPage() {
               <Link to="/songs/new" className="link">
                 Add a song
               </Link>{" "}
-              page, first pick the tool you made the song with. For a Suno song, paste its link (it starts with https://suno.com/) and it plays on ONUS with Suno's own player. Songs from Treblo, Google Flow Music, Eleven Music or another tool play from the audio file you add. Udio songs are links: they open on udio.com and don't play on ONUS Radio. You can also give each song an AI label, so listeners know how much of it AI made.
+              page, first pick the tool you made the song with. For a Suno song, paste its link (it starts with https://suno.com/) and it plays on ONUS with Suno's own player. Songs from Treblo, Google Flow Music, Eleven Music or another tool play from the audio file you add. Udio songs are links: they open on udio.com and don't play on ONUS Radio. You also pick each song's AI label. Which one fits is your call.
             </p>
           </Section>
 
