@@ -22,7 +22,7 @@ function pngSize(file) {
 const manifest = JSON.parse(readFileSync(pub("manifest.webmanifest"), "utf8"));
 
 test("manifest fields", () => {
-  assert.equal(manifest.name, "ONUS");
+  assert.equal(manifest.name, "ONUS SOCIAL");
   assert.equal(manifest.short_name, "ONUS");
   assert.equal(manifest.id, "/");
   assert.equal(manifest.start_url, "/?source=pwa");

@@ -22,7 +22,7 @@ export const DEFAULT_TITLE = "ONUS: free 24/7 radio and a home for AI musicians"
 export const DEFAULT_DESCRIPTION =
   "A free 24/7 radio station and community for AI musicians on any tool. Send your song and it plays on air for everyone listening. Find collabs, get feedback, hang out.";
 /** ?v= changes whenever the default card is redrawn, so X, Facebook and Discord fetch the new picture. */
-export const DEFAULT_IMAGE_PATH = "/og-default.png?v=2";
+export const DEFAULT_IMAGE_PATH = "/og-default.png?v=3";
 export const DEFAULT_IMAGE_ALT = "The ONUS mark on a two-ink riso print in acid and black.";
 
 /** A page route that gets its own card: kind plus the id or handle from the path. */

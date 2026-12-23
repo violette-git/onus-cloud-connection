@@ -293,8 +293,8 @@ function Navbar() {
     <header className="sticky top-0 z-30 border-b border-ink-600 bg-ink-950">
       <div className="container-onus flex h-16 items-center justify-between gap-4">
         <div className="flex items-center gap-6">
-          <Link to="/" className="rounded-md py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring" aria-label="ONUS home">
-            <LogoLockup size="sm" />
+          <Link to="/" className="rounded-md py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring" aria-label="ONUS Social home">
+            <LogoLockup size="sm" sub="Social" />
           </Link>
           {/* The full row needs about 1000px, so it shows from 1280px; narrower screens use the Menu. With Larger text it tightens up to fit (see index.css). */}
           <nav aria-label="Main" className="nav-wide hidden items-center gap-0.5 xl:flex">

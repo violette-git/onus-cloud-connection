@@ -28,13 +28,29 @@ const lockupSizes = {
  * Mark stacked above the wide-tracked wordmark. Only the large size keeps the slanted
  * violet echo; at small sizes it made the letters look blurry.
  */
-export function LogoLockup({ size = "sm", className }: { size?: keyof typeof lockupSizes; className?: string }) {
+export function LogoLockup({
+  size = "sm",
+  sub,
+  className,
+}: {
+  size?: keyof typeof lockupSizes;
+  /** Small line under the wordmark, e.g. "Social". Same lime monospace as "Admin" on the admin header. */
+  sub?: string;
+  className?: string;
+}) {
   const s = lockupSizes[size];
   return (
-    <span className={cx("inline-flex flex-col items-center", s.gap, className)}>
-      <LogoMark size={s.mark} alt="ONUS" />
-      <span className={cx("wordmark", s.text)} data-text="ONUS" aria-hidden>
-        ONUS
+    <span className={cx("inline-flex flex-col items-center", sub ? "gap-1" : s.gap, className)}>
+      <LogoMark size={s.mark} alt={sub ? `ONUS ${sub}` : "ONUS"} />
+      <span className="flex flex-col items-center leading-none">
+        <span className={cx("wordmark", s.text)} data-text="ONUS" aria-hidden>
+          ONUS
+        </span>
+        {sub && (
+          <span className="mt-1 mr-[-0.24em] font-mono text-[0.625rem] font-bold uppercase leading-none tracking-[0.24em] text-accent-text" aria-hidden>
+            {sub}
+          </span>
+        )}
       </span>
     </span>
   );
