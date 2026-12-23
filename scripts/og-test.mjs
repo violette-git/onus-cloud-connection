@@ -43,7 +43,6 @@ const DEFAULT_CARD = {
   title: "24/7 radio for AI musicians on any tool",
   seed: defaultSeed(plate),
   tags: ["radio", "songs", "collabs"],
-  lockup: true,
 };
 
 async function writeDefault() {

@@ -7,7 +7,7 @@ import { useNotificationCount } from "../hooks/useSocial";
 import { displayName } from "../lib/format";
 import { Avatar } from "./Avatar";
 import { InstallMenuItem } from "./InstallApp";
-import { LogoLockup } from "./Logo";
+import { LogoSideLockup } from "./Logo";
 import { OnAirStrip } from "./OnAir";
 import { ButtonLink, cx } from "./ui";
 import { PageLoading } from "./States";
@@ -294,7 +294,7 @@ function Navbar() {
       <div className="container-onus flex h-16 items-center justify-between gap-4">
         <div className="flex items-center gap-6">
           <Link to="/" className="rounded-md py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring" aria-label="ONUS Social home">
-            <LogoLockup size="sm" sub="Social" />
+            <LogoSideLockup size="sm" sub="Social" />
           </Link>
           {/* The full row needs about 1000px, so it shows from 1280px; narrower screens use the Menu. With Larger text it tightens up to fit (see index.css). */}
           <nav aria-label="Main" className="nav-wide hidden items-center gap-0.5 xl:flex">
@@ -421,7 +421,7 @@ function Footer() {
       <div className="container-onus relative pb-0 pt-12">
         <div className="flex flex-col gap-10 md:flex-row md:items-start md:justify-between">
           <div className="flex flex-col items-start gap-4">
-            <LogoLockup size="md" />
+            <LogoSideLockup size="md" sub="Social" />
             <p className="max-w-xs text-sm text-fg-muted">A free 24/7 radio and home for AI musicians on any tool: songs, people, the forum, collabs, song requests and listening games.</p>
           </div>
           <div className="grid grid-cols-2 gap-x-14 gap-y-1 text-sm sm:grid-cols-3">

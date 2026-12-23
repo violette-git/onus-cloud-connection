@@ -28,29 +28,39 @@ const lockupSizes = {
  * Mark stacked above the wide-tracked wordmark. Only the large size keeps the slanted
  * violet echo; at small sizes it made the letters look blurry.
  */
-export function LogoLockup({
-  size = "sm",
-  sub,
-  className,
-}: {
-  size?: keyof typeof lockupSizes;
-  /** Small line under the wordmark, e.g. "Social". Same lime monospace as "Admin" on the admin header. */
-  sub?: string;
-  className?: string;
-}) {
+export function LogoLockup({ size = "sm", className }: { size?: keyof typeof lockupSizes; className?: string }) {
   const s = lockupSizes[size];
   return (
-    <span className={cx("inline-flex flex-col items-center", sub ? "gap-1" : s.gap, className)}>
-      <LogoMark size={s.mark} alt={sub ? `ONUS ${sub}` : "ONUS"} />
-      <span className="flex flex-col items-center leading-none">
-        <span className={cx("wordmark", s.text)} data-text="ONUS" aria-hidden>
+    <span className={cx("inline-flex flex-col items-center", s.gap, className)}>
+      <LogoMark size={s.mark} alt="ONUS" />
+      <span className={cx("wordmark", s.text)} data-text="ONUS" aria-hidden>
+        ONUS
+      </span>
+    </span>
+  );
+}
+
+const sideSizes = {
+  sm: { mark: 26, text: "text-[12px]", sub: "text-[0.625rem]", gap: "gap-2.5" },
+  md: { mark: 34, text: "text-sm", sub: "text-[0.75rem]", gap: "gap-3" },
+} as const;
+
+/**
+ * Mark on the left, with ONUS and a small lime monospace line (e.g. "Social") stacked to its
+ * right. Same layout as the admin header's ONUS / ADMIN lockup.
+ */
+export function LogoSideLockup({ size = "sm", sub, className }: { size?: keyof typeof sideSizes; sub: string; className?: string }) {
+  const s = sideSizes[size];
+  return (
+    <span className={cx("inline-flex items-center", s.gap, className)}>
+      <LogoMark size={s.mark} alt={`ONUS ${sub}`} />
+      <span className="flex flex-col leading-none">
+        <span className={cx("wordmark wordmark-plain", s.text)} data-text="ONUS" aria-hidden>
           ONUS
         </span>
-        {sub && (
-          <span className="mt-1 mr-[-0.24em] font-mono text-[0.625rem] font-bold uppercase leading-none tracking-[0.24em] text-accent-text" aria-hidden>
-            {sub}
-          </span>
-        )}
+        <span className={cx("mt-1 font-mono font-bold uppercase tracking-[0.24em] text-accent-text", s.sub)} aria-hidden>
+          {sub}
+        </span>
       </span>
     </span>
   );

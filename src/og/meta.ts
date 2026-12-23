@@ -156,7 +156,8 @@ export function truncate(s: string, max: number): string {
 
 /** A short hash of what the card shows, so the image URL changes when the card would. */
 export function cardVersion(item: Item): string {
-  const s = [item.title, item.handle ?? "", item.tags.slice(0, 3).join("|")].join("\n");
+  // "social" is the card design: change it when the card's look changes, so apps fetch the new picture.
+  const s = ["social", item.title, item.handle ?? "", item.tags.slice(0, 3).join("|")].join("\n");
   let h = 0x811c9dc5;
   for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193);
   return (h >>> 0).toString(36);
