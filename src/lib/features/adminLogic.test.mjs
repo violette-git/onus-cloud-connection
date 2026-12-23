@@ -77,3 +77,24 @@ assert.equal(auditTargetLink({ target_type: "flag", target_id: "hosts" }), "/adm
 assert.equal(auditTargetLink({ target_type: "error", target_id: "fp1" }), "/admin/errors?status=all&fp=fp1");
 assert.equal(auditTargetLink({ target_type: null, target_id: null }), null);
 console.log("drill-down link helpers ok");
+
+/* bulk genres */
+import { genreSetArgs, genresSavedText, undoGroups } from "./adminLogic.ts";
+assert.deepEqual(genreSetArgs("add", ["Country"]), { p_add: ["Country"], p_remove: null, p_replace: null });
+assert.deepEqual(genreSetArgs("remove", ["Country"]), { p_add: null, p_remove: ["Country"], p_replace: null });
+assert.deepEqual(genreSetArgs("replace", ["Country"]), { p_add: null, p_remove: null, p_replace: ["Country"] });
+// Replace with nothing picked must not wipe a song's genres; only the "every genre" choice does.
+assert.deepEqual(genreSetArgs("replace", []), { p_add: null, p_remove: null, p_replace: null });
+assert.deepEqual(genreSetArgs("remove", ["Country"], true), { p_add: null, p_remove: null, p_replace: [] });
+assert.deepEqual(
+  undoGroups([{ id: "a", genres: [] }, { id: "b", genres: ["Pop"] }, { id: "c", genres: [] }]),
+  [{ songs: ["a", "c"], genres: [], style: null }, { songs: ["b"], genres: ["Pop"], style: null }],
+);
+// A style that was empty before goes back to empty (""), one that was not part of the change is left alone (null).
+assert.deepEqual(undoGroups([{ id: "a", genres: [], style: null }, { id: "b", genres: [], style: "x" }]).map((g) => g.style), ["", "x"]);
+assert.deepEqual(undoGroups(Array.from({ length: 5 }, (_, i) => ({ id: String(i), genres: [] })), 2).map((g) => g.songs.length), [2, 2, 1]);
+assert.equal(genresSavedText(1, 0, "genres"), "Saved the genres on 1 song.");
+assert.equal(genresSavedText(12, 2, "genres and style"), "Saved the genres and style on 12 songs. 2 songs kept the first 6 genres, the most a song can have.");
+assert.equal(genresSavedText(0, 1, "genres"), "Nothing changed. 1 song already has 6 genres, the most a song can have.");
+assert.equal(genresSavedText(0, 0, "style"), "Nothing to change: the picked songs already match.");
+console.log("bulk genre helpers ok");

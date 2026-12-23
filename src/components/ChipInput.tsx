@@ -14,6 +14,8 @@ interface ChipInputProps {
   /** A problem from the form, shown under the chips. */
   error?: string | null;
   allowCustom?: boolean;
+  /** Taller chips, box and button on phones, for picking many in a row. */
+  roomy?: boolean;
 }
 
 /** Pick from a preset list, or type a custom value and press Enter. */
@@ -28,8 +30,10 @@ export function ChipInput({
   hint,
   error,
   allowCustom = true,
+  roomy = false,
 }: ChipInputProps) {
   const id = useId();
+  const tall = roomy ? "max-[859px]:min-h-11" : undefined;
   const [draft, setDraft] = useState("");
   const [note, setNote] = useState<string | null>(null);
   const lower = value.map((v) => v.toLowerCase());
@@ -89,12 +93,12 @@ export function ChipInput({
       </legend>
       <div className="flex flex-wrap gap-2">
         {presets.map((p) => (
-          <Chip key={p} selected={lower.includes(p.toLowerCase())} onClick={() => toggle(p)}>
+          <Chip key={p} className={tall} selected={lower.includes(p.toLowerCase())} onClick={() => toggle(p)}>
             {p}
           </Chip>
         ))}
         {custom.map((c) => (
-          <Chip key={c} selected onClick={() => toggle(c)}>
+          <Chip key={c} className={tall} selected onClick={() => toggle(c)}>
             {c}
             <X className="h-3.5 w-3.5" aria-label={`Remove ${c}`} />
           </Chip>
@@ -107,7 +111,7 @@ export function ChipInput({
           </label>
           <input
             id={id}
-            className="input h-10 max-w-xs py-0"
+            className={cx("input h-10 max-w-xs py-0", tall)}
             placeholder="Type your own, then Add"
             value={draft}
             maxLength={maxLength}
@@ -122,6 +126,7 @@ export function ChipInput({
             disabled={!draft.trim()}
             className={cx(
               "inline-flex h-10 items-center gap-1 rounded border-[1.5px] border-line px-3 font-display text-sm font-semibold uppercase tracking-[0.04em] stretch-87 text-fg transition-colors hover:border-fg hover:bg-ink-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring disabled:opacity-50 simple:normal-case simple:tracking-normal simple:stretch-100",
+              tall,
             )}
           >
             <Plus className="h-4 w-4" aria-hidden /> Add

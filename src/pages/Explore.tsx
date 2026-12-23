@@ -327,7 +327,7 @@ function MusiciansTab() {
           <Chip selected={!genre} onClick={() => setParam("genre", null)}>
             All genres
           </Chip>
-          {GENRE_PRESETS.slice(0, 14).map((g) => (
+          {GENRE_PRESETS.slice(0, 15).map((g) => (
             <Chip key={g} selected={genre === g} onClick={() => setParam("genre", genre === g ? null : g)}>
               {g}
             </Chip>
