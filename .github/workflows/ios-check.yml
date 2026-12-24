@@ -67,10 +67,12 @@ jobs:
           grep -E "ios/App/App/.*warning:" out/build.txt | sort -u | tee out/warnings.txt || true
 
       - name: Run it and take pictures
+        timeout-minutes: 16
         run: bash ios/ci/shots.sh /tmp/onus-ios/Build/Products/Debug-iphonesimulator/App.app out
 
       # The build Apple would get, only without a signature: proves it also builds for a real iPhone.
       - name: Build for a real iPhone, unsigned
+        if: success() || failure()
         run: |
           set -o pipefail
           if ! xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \

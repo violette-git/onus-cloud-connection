@@ -14,15 +14,18 @@ found = [([int(n) for n in re.findall(r"\d+", r.split("iOS")[-1])], d["udid"]) f
 print(max(found)[1] if found else "")' "$1"
 }
 
+say() { echo "$(date +%T) $*" | tee -a "$out/timeline.txt"; }
+
 limit() { # macOS has no timeout command
   perl -e 'alarm shift; exec @ARGV' "$@"
 }
 
 steps() { # restarts the app and lets it follow these links
+  say "steps $1"
   limit 60 xcrun simctl launch --terminate-running-process "$dev" "$id" -onusSteps "$1" >> "$out/launch.txt" 2>&1
 }
 
-shot() { # name; iPhone Duo has two screens and the one that is off comes out black
+shot() { say "shot $1"; # name; iPhone Duo has two screens and the one that is off comes out black
   if [ "${duo:-}" ]; then
     limit 30 xcrun simctl io "$dev" screenshot --display="$screen" "$out/$1.png" > /dev/null 2>> "$out/errors.txt"
   else
@@ -32,9 +35,11 @@ shot() { # name; iPhone Duo has two screens and the one that is off comes out bl
 
 boot() {
   dev=$1
-  xcrun simctl boot "$dev" 2>> "$out/errors.txt"
+  say "boot $dev"
+  limit 120 xcrun simctl boot "$dev" 2>> "$out/errors.txt"
   limit 240 xcrun simctl bootstatus "$dev" -b > /dev/null 2>&1
-  xcrun simctl install "$dev" "$app" || { echo "::error title=install::the app did not install"; return 1; }
+  say booted
+  limit 120 xcrun simctl install "$dev" "$app" || { echo "::error title=install::the app did not install"; return 1; }
 }
 
 logs() { # what the app itself said
@@ -58,22 +63,22 @@ if boot "$phone"; then
   sleep 52 && shot phone-4-song
   logs phone
 fi
-xcrun simctl shutdown "$phone"
+limit 60 xcrun simctl shutdown "$phone"
 
 # 2. iPhone Duo: closed, open, half-open, turned.
 duo=$(find_device "iPhone Duo")
 if [ "$duo" ] && boot "$duo"; then
-  xcrun simctl io "$duo" enumerate > "$out/duo-screens.txt" 2>&1
+  limit 30 xcrun simctl io "$duo" enumerate > "$out/duo-screens.txt" 2>&1
   hub=$(find "$(xcode-select -p)/.." -maxdepth 3 -name "Device*Hub.app" 2> /dev/null | head -1)
   echo "Device Hub: $hub" > "$out/device-hub.txt"
-  open -a "$hub" 2>> "$out/errors.txt"
+  limit 30 open -a "$hub" 2>> "$out/errors.txt"
   sleep 15
-  limit 100 osascript -l JavaScript "$here/device-hub.js" dump >> "$out/device-hub.txt" 2>&1
-  screencapture -x "$out/device-hub.png"
+  limit 45 osascript -l JavaScript "$here/device-hub.js" dump >> "$out/device-hub.txt" 2>&1
+  limit 20 screencapture -x "$out/device-hub.png"
   steps ""
   sleep 20
   for screen in 1 3; do shot "duo-start-screen$screen"; done
-  pose() { limit 100 osascript -l JavaScript "$here/device-hub.js" press "$1" >> "$out/device-hub.txt" 2>&1; sleep 7; }
+  pose() { limit 45 osascript -l JavaScript "$here/device-hub.js" press "$1" >> "$out/device-hub.txt" 2>&1; sleep 7; }
   pose Closed
   screen=1
   shot duo-closed-listen
@@ -89,7 +94,7 @@ if [ "$duo" ] && boot "$duo"; then
   sleep 6; shot duo-half-turned-radio
   pose Open
   shot duo-open-turned-radio
-  screencapture -x "$out/device-hub-end.png"
+  limit 20 screencapture -x "$out/device-hub-end.png"
   logs duo
 fi
 ls -la "$out"
