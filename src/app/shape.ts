@@ -10,7 +10,8 @@
  *               wide   an open fold or bigger
  *   data-tabs   bottom | side   where the five tabs go
  *   data-fold   none | flat | half, with data-crease vertical | horizontal
- *   data-clock  right   an iPhone Duo turned upright: a tall strip on top with the clock at its right end only
+ *   data-clock  side | right   an iPhone Duo's clock and camera: in a strip at the right edge, or, turned upright,
+ *               in a tall strip on top with the clock at its right end only
  *   --fold-x, --fold-w, --fold-y, --fold-h   the crease, in px from the window's top left corner
  */
 import { useEffect, useSyncExternalStore } from "react";
@@ -39,9 +40,13 @@ let size = { w: 0, h: 0 };
 
 const typing = () => document.activeElement?.matches("input, textarea, select, [contenteditable]") ?? false;
 
-/** Only the opened Duo has so tall a strip in so wide a window. An iPad's is low, with its clock at the left. */
-const clockAtRight = (el: HTMLElement, shape: Shape) =>
-  shape === "wide" && Capacitor.getPlatform() === "ios" && parseFloat(getComputedStyle(el).getPropertyValue("--oa-clock")) >= 60;
+/** Only a Duo has so wide a strip at its side, or so tall a one in so wide a window. An iPad's is low, with its clock at the left. */
+function clockOf(el: HTMLElement, shape: Shape): "side" | "right" | null {
+  if (Capacitor.getPlatform() !== "ios") return null;
+  const [top, right] = getComputedStyle(el).getPropertyValue("--oa-clock").trim().split(" ").map(parseFloat);
+  if (right >= 60 && (shape === "phone" || shape === "wide")) return "side";
+  return shape === "wide" && top >= 60 ? "right" : null;
+}
 
 function read(fold = space.fold): void {
   const { innerWidth: w, innerHeight: h } = window;
@@ -56,7 +61,8 @@ function read(fold = space.fold): void {
   if (fold.crease) el.dataset.crease = fold.crease;
   else delete el.dataset.crease;
   for (const [k, v] of [["x", fold.left], ["w", fold.width], ["y", fold.top], ["h", fold.height]] as const) el.style.setProperty(`--fold-${k}`, `${v}px`);
-  if (clockAtRight(el, next.shape)) el.dataset.clock = "right";
+  const clock = clockOf(el, next.shape);
+  if (clock) el.dataset.clock = clock;
   else delete el.dataset.clock;
   if (next.shape === space.shape && next.tabs === space.tabs && next.fold === space.fold) return;
   space = next;

@@ -217,7 +217,10 @@ html[data-shape="phone"] .oa-mini { margin-left: 8px; margin-right: 8px; }
 /* Open, the strip is at the top right too: a colored band runs on to the edge there as well */
 html:is([data-shape="wide"], [data-shape="side"]) .oa-app:not([data-player]) > main :is(.oa-guess, .oa-liked, .oa-who) { margin-right: calc(0px - var(--oa-r)); padding-right: calc(20px + var(--oa-r)); }
 /* Turned upright, its strip lies on top with the clock at the right end: the player's own colors go up to the edge */
-html[data-onus-app] { --oa-clock: env(safe-area-inset-top, 0px); }
+html[data-onus-app] { --oa-clock: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px); }
 html[data-clock="right"] .oa-app[data-player]::before { background: none; }
 html[data-clock="right"] .oa-app[data-player] :is(.oa-head, .oa-beside) { position: relative; }
 html[data-clock="right"] .oa-app[data-player] :is(.oa-head, .oa-beside)::before { content: ""; position: absolute; inset: auto 0 100%; height: env(safe-area-inset-top, 0px); background: inherit; }
+/* At the side, the clock is white on whatever cover is playing: a night pill under it and the camera keeps it readable */
+html[data-clock="side"] .oa-app::after { content: ""; position: fixed; z-index: 46; top: 14px; right: 15px; width: 66px; height: 98px; border-radius: 33px; background: var(--night); pointer-events: none; }
+html[data-clock="side"][data-shape="phone"] .oa-app::after { height: 150px; }
