@@ -1,7 +1,7 @@
 /**
  * ONUS live Discord: the Pages worker routes (the pure message builders are in ./panels).
  *
- *   POST /api/discord/tick              refresh the live panels (header x-onus-tick = DISCORD_TICK_SECRET)
+ *   POST /api/discord/tick              refresh the live panels and sync the chat rooms (header x-onus-tick = DISCORD_TICK_SECRET)
  *   POST /api/discord/interactions      Discord's interactions endpoint: PING, /onus commands, role buttons
  *   POST /api/admin/discord/setup       owner only: build the live parts of the server (idempotent)
  *   GET  /api/admin/discord/status      owner only: what is configured
@@ -10,6 +10,7 @@
  * read from env and never logged or returned. Every bot message sends allowed_mentions {parse: []}.
  * The setup never deletes or renames anything: it only adds what is missing.
  */
+import { syncAllRooms, type ChatEnv } from "../chat/routes";
 import { route as botRoute, verifyDiscord, type BotMessage } from "../../discord-bot/src/index.js";
 import { COMMANDS, type Command, type CommandOption } from "../../discord-bot/src/commands.js";
 import {
@@ -40,7 +41,7 @@ export const INTERACTIONS_URL = `${SITE}/api/discord/interactions`;
 /** At most one tick per this many ms (the cron runs every 5 minutes). */
 export const TICK_GAP_MS = 60_000;
 
-export interface DiscordEnv {
+export interface DiscordEnv extends ChatEnv {
   DISCORD_BOT_TOKEN?: string;
   /** Shared with the discord-tick cron Worker. Without it /api/discord/tick answers 404. */
   DISCORD_TICK_SECRET?: string;
@@ -297,7 +298,7 @@ export async function handleDiscord(request: Request, env: DiscordEnv, ctx: Disc
       if (request.method !== "POST") return json(405, { error: "Use POST." });
       if (!env.DISCORD_TICK_SECRET) return json(404, { error: "Not found." });
       if (!sameSecret(request.headers.get("x-onus-tick") ?? "", env.DISCORD_TICK_SECRET)) return json(401, { error: "Wrong tick secret." });
-      return await tick(api, guild, cfg, fetcher);
+      return await tick(api, guild, env, ctx, cfg, fetcher);
     }
     if (path === "/api/admin/discord/setup" || path === "/api/admin/discord/status") {
       const setup = path.endsWith("/setup");
@@ -313,15 +314,18 @@ export async function handleDiscord(request: Request, env: DiscordEnv, ctx: Disc
   }
 }
 
-async function tick(api: Api, guild: string, cfg: DiscordConfig, fetcher: typeof fetch): Promise<Response> {
+async function tick(api: Api, guild: string, env: DiscordEnv, ctx: DiscordCtx, cfg: DiscordConfig, fetcher: typeof fetch): Promise<Response> {
   const now = Date.now();
   if (now - state.lastTick < TICK_GAP_MS) return json(200, { ok: true, skipped: "ran less than a minute ago", last: state.lastTickAt });
   state.lastTick = now;
   state.lastTickAt = new Date(now).toISOString();
+  // The chat rooms keep syncing while nobody has one open, also when a panel fails.
+  const rooms = syncAllRooms(env, cfg, fetcher);
+  ctx.waitUntil(rooms);
   const botId = await botUserId(api);
   const chs = await guildChannels(api, guild);
   const panels = await refresh(api, chs, botId, ["now-playing", "trending"], cfg, fetcher);
-  return json(200, { ok: panels.every((p) => p.action !== "failed"), at: state.lastTickAt, panels });
+  return json(200, { ok: panels.every((p) => p.action !== "failed"), at: state.lastTickAt, panels, chat: await rooms });
 }
 
 /* ------------------------------------------------------------------ interactions */

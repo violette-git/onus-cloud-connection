@@ -353,6 +353,26 @@ await test("tick secret: 404 when unset, 401 when wrong, then runs once a minute
   assert.equal(w.calls.length, n, "the guard stops a second run");
 });
 
+await test("the tick also syncs the chat rooms when the bridge is on", async () => {
+  R.resetDiscordState();
+  const w = world();
+  const asked = [];
+  const f = async (input, init) => {
+    const url = String(input);
+    if (url.includes("/rest/v1/chat_rooms?")) return new Response(JSON.stringify([{ slug: "general" }]), { status: 200 });
+    if (url.endsWith("/rpc/chat_bridge_begin")) {
+      asked.push(JSON.parse(init.body).p_room);
+      return new Response(JSON.stringify({ linked: true, busy: true }), { status: 200 });
+    }
+    return w.fetcher(input, init);
+  };
+  const env = { ...ENV, CHAT_BRIDGE: "1", RADIO_UPLOAD_SECRET: "demo-secret-demo-secret-demo-secret-0123" };
+  const out = await (await call({ fetcher: f }, "/api/discord/tick", tickReq(), env)).json();
+  assert.deepEqual(out.chat, [{ room: "general", ok: true }]);
+  assert.deepEqual(asked, ["general"]);
+  R.resetDiscordState();
+});
+
 await test("panels are edited in place: post once, skip unchanged, edit on change, find in pins", async () => {
   const w = world();
   w.d.channels.push({ id: "1100000000000000013", name: "trending", type: 0, parent_id: null, permission_overwrites: [] });
