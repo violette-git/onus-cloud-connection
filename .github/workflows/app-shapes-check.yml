@@ -1,0 +1,75 @@
+# Opens every screen of the app at the shapes of fold, flip and ordinary phones in real Chrome, and looks for faults.
+# Touches nothing live and uses no secrets. The report and pictures go to refs/onus-shots/shapes-<run>.
+name: App shapes check
+on:
+  push:
+    branches: [app-fold, "app-fold-*"]
+    paths-ignore: ["ios/**", "android/**"]
+  workflow_dispatch:
+concurrency:
+  group: app-shapes-check-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  look:
+    name: Part ${{ matrix.part }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npx vite build
+      - run: node scripts/app-shapes-check.mjs
+        env:
+          SHARD: ${{ matrix.part }}/${{ strategy.job-total }}
+          OUT_DIR: out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shapes-part-${{ matrix.part }}
+          path: out
+          retention-days: 1
+  report:
+    name: Report and pictures
+    needs: look
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: shapes-part-*
+          path: parts
+          merge-multiple: true
+      - run: node scripts/app-shapes-check.mjs --merge parts
+        env:
+          PARTS: 6
+          OUT_DIR: out
+      - name: Save results to a git ref
+        if: always()
+        run: |
+          mkdir -p out
+          tmp=$(mktemp -d); cp -r out/. "$tmp/"; cd "$tmp"
+          git init -q
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -q --allow-empty -m "App shapes check, run ${{ github.run_number }} (${{ github.sha }})"
+          git push -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "HEAD:refs/onus-shots/shapes-${{ github.run_number }}"
+      - name: Faults fail the check
+        run: test "$(cat out/verdict.txt)" = clean
