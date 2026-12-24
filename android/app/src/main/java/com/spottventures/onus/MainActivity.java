@@ -14,6 +14,7 @@ import androidx.activity.SystemBarStyle;
 import com.getcapacitor.Bridge;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.BridgeWebViewClient;
+import com.spottventures.onus.fold.BlackScreenWatch;
 import com.spottventures.onus.fold.OnusFoldPlugin;
 import com.spottventures.onus.player.OnusPlayerPlugin;
 import com.spottventures.onus.push.OnusPushPlugin;
@@ -21,6 +22,7 @@ import com.spottventures.onus.push.OnusPushPlugin;
 public class MainActivity extends BridgeActivity {
 
     private float fontScale = 1f;
+    private final BlackScreenWatch blackScreen = new BlackScreenWatch(this);
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -41,6 +43,12 @@ public class MainActivity extends BridgeActivity {
         if (savedInstanceState == null && !fromHistory) openDeepLink(getIntent());
     }
 
+    @Override
+    public void onDestroy() {
+        blackScreen.stop();
+        super.onDestroy();
+    }
+
     /**
      * A new text size in the phone's settings (or on a fold's other screen) no longer starts the screen over, see
      * configChanges in AndroidManifest.xml. The web view only reads that size when it is made, so it is told here.
@@ -48,11 +56,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
-        // A fold hands the window a new size in steps. The page is drawn again once it has settled, so no old or empty
-        // picture stays up.
-        if (bridge != null) {
-            for (long wait : new long[] { 250, 1000 }) bridge.getWebView().postDelayed(bridge.getWebView()::invalidate, wait);
-        }
+        blackScreen.changed();
         if (newConfig.fontScale == fontScale) return;
         fontScale = newConfig.fontScale;
         if (bridge != null) bridge.getWebView().getSettings().setTextZoom(Math.round(100 * fontScale));
