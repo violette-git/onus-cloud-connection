@@ -10,6 +10,7 @@
         android:theme="@style/AppTheme">
         <!-- Folding, turning and resizing never start the screen over: every change they bring is listed here.
              No orientation lock and no aspect limits anywhere, so the app always gets the whole window. -->
+        <activity android:name=".fold.NudgeActivity" android:theme="@android:style/Theme.Translucent.NoTitleBar" android:exported="false" />
         <activity
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|layoutDirection|smallestScreenSize|screenLayout|uiMode|navigation|density|fontScale|touchscreen|colorMode"
             android:name=".MainActivity"

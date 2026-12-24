@@ -340,11 +340,15 @@ case "$KIND" in
     rounds() { # <who> <times>
       local i page size edge first black=0 again
       for i in $(seq "$2"); do
+        local t0; t0=$(sh_ "date '+%m-%d %H:%M:%S.000'")
         posture CLOSED fold > /dev/null; wake; sleep 2
         # Turned on its side, and opened while it is still turning back: plain opening never went black (0 of 40).
         turn 1; sleep 4; turn 0
         posture OPENED unfold > /dev/null; wake; sleep 5
         picture /tmp/shot.raw; read -r size edge page <<< "$(edges /tmp/shot.raw)"; first=$edge
+        # Whether Android itself hid the place all apps are drawn in (flags 1 is hidden), and how often it asked for that.
+        timeout 20 adb logcat -d -v time -T "$t0" 2>/dev/null | grep -E "OnusFold|WindowManager\(.*(info=|Transition)" | sed "s/^/$1-$i /" >> "$OUT/raw/openings.txt"
+        note "  apps' place: $(sh_ dumpsys SurfaceFlinger | grep -A8 "^+ Layer (DefaultTaskDisplayArea#" | grep -oE "flags=0x[0-9a-f]+" | head -1), hidden $(grep "^$1-$i " "$OUT/raw/openings.txt" | grep -cE "DefaultTaskDisplayArea@[0-9a-f]+\}\} m=TO_BACK") times, shown again $(grep "^$1-$i " "$OUT/raw/openings.txt" | grep -cE "DefaultTaskDisplayArea@[0-9a-f]+\}\} m=TO_FRONT") times"
         if [ "$edge" != none ]; then
           sleep 6; picture /tmp/shot.raw; read -r size edge page <<< "$(edges /tmp/shot.raw)"
         fi
@@ -356,9 +360,9 @@ case "$KIND" in
           sh_ dumpsys window windows > "$again-windows.txt"
           timeout 20 adb logcat -d -v time -t 1500 > "$again-log.txt" 2>/dev/null
           if [ "$KIND" = again-cure ] && [ "$1" = onus ]; then
-            local ways=(hide format size translucent orientation) k way
+            local ways=(activity reverse back turn recreate) k way
             for k in 0 1 2 3 4; do
-              way=${ways[$(((k + CURE_AT) % 5))]}
+              way=${ways[$(((k + CURE_AT) % 4))]}; [ "$k" = 4 ] && way=recreate
               sh_ settings put global onus_cure "$way:$i-$k"; sleep 4
               picture /tmp/shot.raw; read -r size edge page <<< "$(edges /tmp/shot.raw)"
               note "  way $way: ${edge}"
@@ -374,7 +378,7 @@ case "$KIND" in
     }
     CURE_AT=0
     [ "$KIND" = again-anim ] && for k in window_animation_scale transition_animation_scale animator_duration_scale; do sh_ settings put global $k 1; done
-    if [ "$KIND" = again-cure ]; then rounds onus 20; else rounds onus 16; fi
+    if [ "$KIND" = again-other ]; then sh_ am start -W -a android.settings.SETTINGS > /dev/null; sleep 4; rounds settings 20; else rounds onus 20; fi
     finish
     ;;
 esac

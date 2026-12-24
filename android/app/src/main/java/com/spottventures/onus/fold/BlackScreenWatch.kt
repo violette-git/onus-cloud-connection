@@ -21,6 +21,9 @@ class BlackScreenWatch(private val activity: Activity) {
 
     /** Call it on every change of the window. Only the last one counts. */
     fun changed() {
+        val d = activity.windowManager.defaultDisplay
+        val b = activity.resources.configuration
+        Log.i("OnusFold", "changed: display state ${d.state}, rotation ${d.rotation}, ${b.screenWidthDp}x${b.screenHeightDp}")
         main.removeCallbacksAndMessages(null)
         tries = 0
         for (wait in LOOKS) main.postDelayed({ look(wait) }, wait)
@@ -34,6 +37,15 @@ class BlackScreenWatch(private val activity: Activity) {
         val cr = activity.contentResolver
         fun global(k: String) = android.provider.Settings.Global.getString(cr, k)
         if (global("onus_jump") == "1") activity.window.attributes = activity.window.attributes.apply { rotationAnimation = android.view.WindowManager.LayoutParams.ROTATION_ANIMATION_JUMPCUT }
+        val dm = activity.getSystemService(android.hardware.display.DisplayManager::class.java)
+        dm.registerDisplayListener(object : android.hardware.display.DisplayManager.DisplayListener {
+            override fun onDisplayAdded(id: Int) = Unit
+            override fun onDisplayRemoved(id: Int) = Unit
+            override fun onDisplayChanged(id: Int) {
+                val d = dm.getDisplay(id) ?: return
+                Log.i("OnusFold", "display $id: state ${d.state}, rotation ${d.rotation}")
+            }
+        }, lab)
         var done = global("onus_cure")
         lab.postDelayed(object : Runnable {
             override fun run() {
@@ -48,6 +60,25 @@ class BlackScreenWatch(private val activity: Activity) {
         Log.i("OnusFold", "cure $which")
         val w = activity.window; val decor = w.decorView
         when (which) {
+            "turn", "reverse" -> {
+                val wide = decor.width > decor.height
+                val i = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+                activity.requestedOrientation = when {
+                    which == "turn" && wide -> android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+                    which == "turn" -> android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+                    wide -> android.content.pm.ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE
+                    else -> android.content.pm.ActivityInfo.SCREEN_ORIENTATION_REVERSE_PORTRAIT
+                }
+                lab.postDelayed({ activity.requestedOrientation = i }, 1200)
+            }
+            "activity" -> activity.startActivity(android.content.Intent(activity, NudgeActivity::class.java))
+            "back" -> {
+                activity.moveTaskToBack(true)
+                lab.postDelayed({
+                    activity.getSystemService(android.app.ActivityManager::class.java).appTasks.firstOrNull()?.moveToFront()
+                }, 700)
+            }
+            "recreate" -> activity.recreate()
             "hide" -> { decor.visibility = View.INVISIBLE; lab.postDelayed({ decor.visibility = View.VISIBLE }, 60) }
             "format" -> { w.setFormat(android.graphics.PixelFormat.TRANSLUCENT); lab.postDelayed({ w.setFormat(android.graphics.PixelFormat.OPAQUE) }, 400) }
             "size" -> { w.setLayout(-1, decor.height - 2); lab.postDelayed({ w.setLayout(-1, -1) }, 400) }
@@ -94,4 +125,11 @@ internal fun isPlainBlack(picture: Bitmap): Boolean {
     val px = IntArray(picture.width * picture.height)
     picture.getPixels(px, 0, picture.width, 0, 0, picture.width, picture.height)
     return px.all { (it and 0xFFFFFF) == 0 }
+}
+
+class NudgeActivity : Activity() {
+    override fun onResume() {
+        super.onResume()
+        Handler(Looper.getMainLooper()).postDelayed({ finish() }, 300)
+    }
 }
