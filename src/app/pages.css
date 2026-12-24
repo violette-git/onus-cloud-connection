@@ -254,6 +254,9 @@ html[data-onus-app] .oa-page .flex.flex-wrap > .flex.items-center:has(> .min-w-0
 html:is([data-shape="phone"], [data-shape="mini"], [data-shape="side"]) .oa-page :is(.-mx-6, .radio-channels) { margin-inline: -16px; padding-inline: 16px; }
 /* A sideways row holds its hidden words too (read aloud only), or they stretch the page */
 html[data-onus-app] .oa-page :is(.no-scrollbar, .radio-channels, .overflow-x-auto) { position: relative; }
+html[data-onus-app] .made-tag { position: relative; }
+/* A song's model and AI tag are never cut: a line that holds them wraps instead */
+html[data-onus-app] .oa-page p.truncate:has(.made-tag) { white-space: normal; }
 @media (max-width: 380px) {
   html[data-onus-app] .oa-page .card { padding-inline: 14px; }
   html[data-shape="phone"] main .oa-txt b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; overflow-wrap: anywhere; }
