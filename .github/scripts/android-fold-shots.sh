@@ -167,6 +167,10 @@ step() {
   [ "$slow" = 0 ] || note "$name: still black after 4 s, looked again until $((slow + 4)) s: $edge"
   picture "$OUT/$n.png" -p
   sh_ dumpsys window displays > "$raw-displays.txt"
+  # Once in twelve runs the simulator handed over the closed screen's picture of an opened phone: keep what it said then.
+  if [ "$size" != "$(grep -oE "cur=[0-9]+x[0-9]+" "$raw-displays.txt" | head -1 | cut -d= -f2)" ]; then
+    note "$name: the picture is $size, the screen is not"; sh_ dumpsys display > "$raw-display-manager.txt"
+  fi
   sh_ dumpsys window windows > "$raw-windows.txt"
   sh_ dumpsys activity activities > "$raw-activity.txt"
   facts=$(ask "$FACTS"); echo "$facts" > "$raw-page.json"
