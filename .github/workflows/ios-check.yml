@@ -96,8 +96,8 @@ jobs:
         if: always()
         run: |
           [ -d out ] || exit 0
-          tail -c 200000 out/build.txt > out/build-end.txt 2>/dev/null; rm -f out/build.txt
-          [ -f out/device-build.txt ] && tail -c 20000 out/device-build.txt > out/device-build-end.txt && rm -f out/device-build.txt
+          tail -c 200000 out/build.txt > out/build-end.txt 2>/dev/null || true; rm -f out/build.txt
+          [ -f out/device-build.txt ] && tail -c 20000 out/device-build.txt > out/device-build-end.txt && rm -f out/device-build.txt || true
           tmp=$(mktemp -d); cp -r out/. "$tmp/"; cd "$tmp"
           git init -q
           git config user.name "github-actions[bot]"
