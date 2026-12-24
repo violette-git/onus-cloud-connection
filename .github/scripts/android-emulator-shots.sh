@@ -224,6 +224,9 @@ shot 03e-you
 open_path /radio/station
 sleep 10
 shot 03f-station
+open_path /auth
+sleep 9
+shot 03j-sign-in
 
 # Playback test through the debug-only hook (src/debug, absent from release builds).
 AUDIO=""
