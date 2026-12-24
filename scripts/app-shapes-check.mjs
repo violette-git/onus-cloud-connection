@@ -84,7 +84,7 @@ function look(o) {
   const root = document.documentElement;
   const style = (el) => getComputedStyle(el);
   const words = (s) => (s ?? "").replace(/\s+/g, " ").trim().slice(0, 70);
-  const nameOf = (el) => words(el.getAttribute?.("aria-label") || el.innerText || el.placeholder || el.name || el.textContent);
+  const nameOf = (el) => words(el.getAttribute?.("aria-label") || el.textContent.trim() || el.placeholder || el.name);
   const step = (el) => {
     const cls = [...el.classList].filter((c) => !/[:[\]/.]/.test(c));
     const own = cls.filter((c) => c.startsWith("oa-"));
@@ -125,7 +125,7 @@ function look(o) {
 
   /* the window is filled edge to edge, and nothing is wider than it */
   const app = document.querySelector(".oa-app");
-  if (!app) return [{ kind: "crash", warn: false, sel: "", text: words(document.body.innerText), msg: "The app's frame (.oa-app) is not on the page" }];
+  if (!app) return [{ kind: "crash", warn: false, sel: "", text: words(document.body.textContent), msg: "The app's frame (.oa-app) is not on the page" }];
   const a = app.getBoundingClientRect();
   if (a.left > 0.5 || a.right < W - 0.5 || a.height < H - 0.5) add("bars", app, `The app is ${px(a.width)} x ${px(a.height)} at ${px(a.left)} from the left in a window of ${W} x ${H}`);
   if (modal) {
@@ -394,6 +394,7 @@ async function openContext(browser, { w, h, prefs, long }) {
   return context;
 }
 
+const CRASHED = "crashed";
 const results = []; // one line per look: { page, size, faults: [...], shot, group }
 const skipped = [];
 
@@ -436,6 +437,8 @@ async function openPage(context, unit) {
       faults.push({ kind: "crash", warn: false, sel: "", text: "", msg: `The look at this page failed: ${e.message.slice(0, 200)}` });
     }
     results.push({ group: unit.kind, page: name, size, shot, faults: [...errors.splice(0), ...faults] });
+    // Nothing works on a screen that crashed, so whatever came after it would only be noise.
+    if (faults.some((f) => f.kind === "crash")) throw new Error(CRASHED);
   };
   return { page, errors, settle, check };
 }
@@ -452,7 +455,7 @@ async function runRoutes(browser, unit) {
       await t.settle();
       await t.check(path, { player: ["/", "/radio", "/player"].includes(path) });
     } catch (e) {
-      results.push({ group: "route", page: path, size: sizeName(unit), shot: null, faults: [{ kind: "crash", warn: false, sel: "", text: "", msg: `Did not open: ${e.message.slice(0, 200)}` }] });
+      if (e.message !== CRASHED) results.push({ group: "route", page: path, size: sizeName(unit), shot: null, faults: [{ kind: "crash", warn: false, sel: "", text: "", msg: `Did not open: ${e.message.slice(0, 200)}` }] });
     }
     await t.page.close();
   }
@@ -523,7 +526,6 @@ async function runJourney(browser, unit) {
     }
     await press(page.locator(".oa-mini .oa-open").first(), "Small player");
     await t.check("Player, song", { player: true, keep: true });
-    await sheet(/^Queue$/, "Player, song, queue");
     await sheet(/^Comments/, "Player, song, comments");
     await sheet(/^Add to a playlist/, "Player, song, add to a playlist");
     await sheet(/^More$/, "Player, song, more");
@@ -534,8 +536,12 @@ async function runJourney(browser, unit) {
       // Listen shows the face used last, so with a song on it is a player screen too.
       await t.check(`${name}, song on`, { keep: true, player: name === "Listen" });
     }
+    await press(page.locator(".oa-mini .oa-open").first(), "Small player");
+    await sheet(/^Queue$/, "Player, song, queue");
+    await t.check("Player, song, queue closed again", { player: true });
   } catch (e) {
-    results.push({ group: "journey", page: "Walk through the app", size: sizeName(unit), shot: null, faults: [...t.errors.splice(0), { kind: "crash", warn: false, sel: "", text: "", msg: `Stopped halfway: ${e.message.slice(0, 250)}` }] });
+    if (e.message === CRASHED) skipped.push(`The rest of the walk at ${sizeName(unit)}: the app crashed at "${results.findLast((x) => x.group === "journey" && x.size === sizeName(unit)).page}"`);
+    else results.push({ group: "journey", page: "Walk through the app", size: sizeName(unit), shot: null, faults: [...t.errors.splice(0), { kind: "crash", warn: false, sel: "", text: "", msg: `Stopped halfway: ${e.message.slice(0, 250)}` }] });
   } finally {
     await context.close();
   }
@@ -548,7 +554,7 @@ async function runFold(browser, unit) {
   const context = await openContext(browser, { ...size, long: true });
   const t = await openPage(context, size);
   const { page } = t;
-  const say = (where, kind, msg, sel = "") => results.push({ group: "fold", page: `Folding test (${unit.name}): ${where}`, size: "moving", shot: null, faults: msg ? [{ kind, warn: false, sel, text: "", msg }] : [] });
+  const say = (where, kind, msg, fine = "") => results.push({ group: "fold", page: `Folding test (${unit.name}): ${where}`, size: "moving", shot: null, fine: msg ? null : fine, faults: msg ? [{ kind, warn: false, sel: "", text: "", msg }] : [] });
   const sound = () =>
     page.evaluate(() => {
       const on = [...document.querySelectorAll("audio")].find((a) => !a.paused);
@@ -558,8 +564,8 @@ async function runFold(browser, unit) {
     const one = await sound();
     await page.waitForTimeout(700);
     const two = await sound();
-    say(where, "fold-reload", two.stayed ? null : "The page loaded again, so everything started over");
-    say(where, "fold-sound", !two.same ? (two.at === null ? "The song stopped" : "The song is played by a new <audio> element") : two.at > one.at ? null : `The song stands still at ${two.at}`);
+    say(where, "fold-reload", two.stayed ? null : "The page loaded again, so everything started over", "the page did not load again");
+    say(where, "fold-sound", !two.same ? (two.at === null ? "The song stopped" : "The song is played by a new <audio> element") : two.at > one.at ? null : `The song stands still at ${two.at}`, `the same <audio> went from ${one.at?.toFixed(1)} to ${two.at?.toFixed(1)} s`);
   };
   /** The first row that shows below the top of the window. */
   const topRow = () =>
@@ -600,7 +606,7 @@ async function runFold(browser, unit) {
       await steady(where);
       const now = await rowAt(first.name);
       // Near the top still: the old first row starts within a row or two of the top of the list.
-      say(where, "fold-place", now && now.y > -now.h && now.y < 52 + now.h * 2.2 ? null : `"${first.name}" was at the top, and now it is ${now ? `${now.y} px from the window's top` : "gone"} (at the top: ${(await topRow())?.name})`);
+      say(where, "fold-place", now && now.y > -now.h && now.y < 52 + now.h * 2.2 ? null : `"${first.name}" was at the top, and now it is ${now ? `${now.y} px from the window's top` : "gone"} (at the top: ${(await topRow())?.name})`, `"${first.name}" is ${now?.y} px from the window's top`);
     }
     await move(unit.steps[0]);
     // Writing a comment on the player.
@@ -616,7 +622,7 @@ async function runFold(browser, unit) {
       const where = `comment, ${m[0]} ${m[1]}x${m[2]}`;
       await steady(where);
       const kept = await page.evaluate(() => [...document.querySelectorAll("textarea")].filter((x) => x.checkVisibility()).map((x) => x.value));
-      say(where, "fold-text", kept.includes(words) ? null : kept.length ? `The half-typed comment is gone (the box says "${kept[0]}")` : "The comment box is gone");
+      say(where, "fold-text", kept.includes(words) ? null : kept.length ? `The half-typed comment is gone (the box says "${kept[0]}")` : "The comment box is gone", "the half-typed comment is still there");
       const file = join("folding", `${unit.name}-${fileName(m[0])}.jpg`);
       mkdirSync(join(OUT, "folding"), { recursive: true });
       await page.screenshot({ path: join(OUT, file), type: "jpeg", quality: 62 });
@@ -790,7 +796,9 @@ async function merge(dir) {
     ...count(warnings),
   ];
   const unseen = [...new Set(notes)].sort();
-  const md = [...head, "", "## Faults", ...byKind(faults, 12), "", "## Warnings", ...byKind(warnings, 5), ...(unseen.length ? ["", "## Not opened", "", ...unseen.map((s) => `- ${s}`)] : []), ""].join("\n");
+  const moved = all.filter((r) => r.group === "fold");
+  const held = moved.filter((r) => r.fine).map((r) => `- ${r.page.replace("Folding test ", "")}: ${r.fine}`);
+  const md = [...head, "", "## Faults", ...byKind(faults, 12), "", "## Warnings", ...byKind(warnings, 5), "", `## Folding test: ${held.length} of ${moved.length} held`, "", ...held, ...(unseen.length ? ["", "## Not opened", "", ...unseen.map((s) => `- ${s}`)] : []), ""].join("\n");
   writeFileSync(join(OUT, "report.md"), md);
   writeFileSync(join(OUT, "report.json"), JSON.stringify({ faults: faults.length, places, warnings: warnings.length, looks: all.length, clean, missing, list: list.map((g) => ({ ...g, pages: [...g.pages], seen: Object.fromEntries(g.seen) })) }, null, 1));
   if (process.env.GITHUB_STEP_SUMMARY) writeFileSync(process.env.GITHUB_STEP_SUMMARY, head.join("\n"));
