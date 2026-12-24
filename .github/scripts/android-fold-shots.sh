@@ -152,7 +152,7 @@ picture() { # <file> [-p]
 }
 
 START_PID=""; START_TOKEN=""; LAST_POS=""; LAST_UP=""; LAST_SONG=""
-# step <name> <fold the page should have, like half-vertical, none, or any>
+# step <name> <fold the page should have, like half-vertical or none>
 step() {
   local name="$1" want="$2" n raw pid token display frame boxed facts song state pos up title box same="pass" played="pass" bars="pass" right="pass" got edge size page
   STEP=$((STEP + 1)); n=$(printf '%02d' "$STEP")-$name; raw="$OUT/raw/$n"
@@ -206,7 +206,7 @@ PY
   case "$facts" in *viewport-fit=cover*) ;; *) bars="FAIL"; fail "$name: the page did not get viewport-fit=cover" ;; esac
 
   got=$(echo "$facts" | jq -r 'if .fold == "none" then "none" else "\(.fold)-\(.crease)" end' 2>/dev/null)
-  if [ "$want" = any ]; then right="not checked"; elif [ "$got" != "$want" ]; then right="FAIL"; fail "$name: the page has fold ${got:-unknown}, should be $want"; fi
+  if [ "$got" != "$want" ]; then right="FAIL"; fail "$name: the page has fold ${got:-unknown}, should be $want"; fi
   echo "| $name | $(echo "$facts" | jq -r '"\(.w) x \(.h) at \(.dpr)"') | $(echo "$facts" | jq -r '"\(.shape), \(.tabs)"') | $got $(echo "$facts" | jq -r 'if .fold == "none" then "" else (.at | join(" ")) end') | $(echo "$facts" | jq -r '.safe | map(round | tostring) | join(" ")') | $box | $same | $played | $bars ($display) | $right |" >> "$OUT/rows.txt"
   echo "step $n: frame $frame display $display picture $size edges $page fold $got"
 }
@@ -288,8 +288,8 @@ case "$KIND" in
     turn 1; step closed-on-its-side none
     turn 0
     posture OPENED unfold; wake; step opened-while-playing flat-vertical
-    turn 1; step open-turned any
-    posture HALF_OPENED posture 2; step half-turned any
+    turn 1; step open-turned flat-horizontal
+    posture HALF_OPENED posture 2; step half-turned half-horizontal
     turn 0; posture OPENED unfold
     # A phone that folds twice: the page gets the crease that is bent.
     crease 'fold-[736,0,736,1840]-flat;fold-[1472,0,1472,1840]-half-opened'; step two-folds half-vertical
