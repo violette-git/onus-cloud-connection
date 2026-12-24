@@ -274,3 +274,5 @@ html:is([data-shape="wide"], [data-shape="side"]) .oa-page header[class*="sm:fle
 html:is([data-shape="wide"], [data-shape="side"]) .oa-page header[class*="sm:flex-row"] > :first-child:not(.cover-plate, img, svg, [class*="shrink-0"]) { flex: 1 1 300px; }
 /* Buttons made for a mouse get a finger's height here */
 html[data-onus-app] .oa-page :is(button, a):is(.select-none, .min-h-8, .h-8, .h-9, .btn-quiet) { min-height: 40px; }
+/* A page never slides sideways under a thumb, not even for a hair's width */
+html[data-onus-app] .oa-page { overflow-x: clip; }

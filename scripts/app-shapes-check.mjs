@@ -136,7 +136,11 @@ function look(o) {
     const over = modal.closest(".oa-over")?.getBoundingClientRect();
     if (over && (over.left > 0.5 || over.right < W - 0.5 || over.height < H - 0.5)) add("bars", modal, `The shade behind the sheet covers ${px(over.width)} x ${px(over.height)} of ${W} x ${H}`);
   }
-  if (root.scrollWidth > W || innerWidth > W) {
+  // The page cuts what sticks out at its side, so that is let go here: anything cut off still counts, past a rounding pixel.
+  const cut = document.querySelector(".oa-page");
+  const slides = root.scrollWidth > W;
+  if (cut) cut.style.overflowX = "visible";
+  if (slides || root.scrollWidth > W + 1 || innerWidth > W) {
     const wide = [...scope.querySelectorAll("*")].filter((el) => {
       const r = el.getBoundingClientRect();
       if (!(r.right > W + 1) || !el.checkVisibility() || sideScroller(el) || style(el).position === "fixed") return false;
@@ -164,6 +168,7 @@ function look(o) {
       add("sideways", at === document.body ? null : at, msg);
     }
   }
+  if (cut) cut.style.overflowX = "";
 
   const controls = [...scope.querySelectorAll('a[href], button, input:not([type="hidden"]), select, textarea, summary, [role="button"], [role="tab"], [role="switch"]')].filter((el) => seen(el) && !offDial(el) && !el.closest('[aria-hidden="true"]'));
 
@@ -283,6 +288,9 @@ function look(o) {
     go(root.scrollHeight);
     for (const el of controls) {
       if (el.closest(".oa-tabs, .oa-mini, .oa-foot")) continue;
+      // A panel that scrolls by itself first brings the button up inside itself.
+      for (let p = el.parentElement; p && p !== document.body; p = p.parentElement)
+        if (/auto|scroll/.test(style(p).overflowY) && p.scrollHeight > p.clientHeight + 1) p.scrollTop += el.getBoundingClientRect().bottom - p.getBoundingClientRect().bottom + 8;
       const r = el.getBoundingClientRect();
       const b = tabs.find((t) => meets(r, t.getBoundingClientRect(), 4));
       if (b && style(el).position !== "fixed") add("behind-foot", el, `At the end of the page it sits at ${box(r)}, behind ${sel(b)}`);
