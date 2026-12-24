@@ -105,7 +105,7 @@ enum Station {
     nonisolated static let flagship = "onus"
     nonisolated static let flagshipName = "ONUS Radio"
     nonisolated static let zone = "America/Chicago"
-    static let lineupMaxAge: TimeInterval = 600
+    nonisolated static let lineupMaxAge: TimeInterval = 600
     private static let log = Logger(subsystem: "com.spottventures.onus", category: "radio")
 
     private static let lineupKey = "onus_radio_lineup"
@@ -237,7 +237,7 @@ enum Station {
         guard let url = URL(string: streamBase + "/now") else { throw URLError(.badURL) }
         let (data, res) = try await URLSession.shared.data(for: URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 5))
         guard (res as? HTTPURLResponse)?.statusCode == 200, let o = try JSONSerialization.jsonObject(with: data) as? [String: Any] else { throw URLError(.badServerResponse) }
-        let kind = ["voice", "live"].first { $0 == o["kind"] as? String } ?? "song"
+        let kind: String = ["voice", "live"].first { $0 == o["kind"] as? String } ?? "song"
         let title = Json.text(o["title"])
         let handle = kind == "song" ? Json.text(o["handle"]).map { $0.hasPrefix("@") ? String($0.dropFirst()) : $0 } : nil
         // The stream may send its own library id. Only an ONUS song id counts, like on the website.
@@ -271,7 +271,8 @@ enum Station {
             .init(name: "owner.handle", value: "eq.\(handle)"),
             .init(name: "limit", value: "2")
         ]
-        c?.percentEncodedQuery = c?.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B")
+        let query = c?.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B")
+        c?.percentEncodedQuery = query
         guard let url = c?.url else { return nil }
         var r = URLRequest(url: url, timeoutInterval: 3)
         r.setValue(OnusSettings.key, forHTTPHeaderField: "apikey")

@@ -14,7 +14,7 @@ final class OnusPlayerPlugin: CAPPlugin, CAPBridgedPlugin {
     ].map { CAPPluginMethod(name: $0, returnType: CAPPluginReturnPromise) }
 
     override func load() {
-        onMain { engine in
+        onMain { [weak self] engine in
             engine.onChange = { [weak self] in self?.notifyListeners("state", data: engine.state()) }
         }
     }

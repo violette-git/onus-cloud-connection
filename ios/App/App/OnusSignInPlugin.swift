@@ -17,7 +17,8 @@ final class OnusSignInPlugin: CAPPlugin, CAPBridgedPlugin, ASWebAuthenticationPr
             call.reject("url must be an https address")
             return
         }
-        DispatchQueue.main.async {
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
             self.session?.cancel()
             let next = ASWebAuthenticationSession(url: url, callbackURLScheme: "onus") { [weak self] back, error in
                 self?.session = nil
