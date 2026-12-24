@@ -41,6 +41,7 @@ import { updateSongTool } from "../lib/features/songTools";
 import { toolInfo } from "../lib/tools";
 import { CuratorSendPanel, SongPicks } from "../components/growth/CuratorSend";
 import { SongVideos } from "../components/Videos";
+import { GuessHookPanel, SongFoolRate } from "../components/growth/GuessHook";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -175,6 +176,12 @@ export default function SongDetail() {
                 )}
               </div>
               <SongToolBadges song={song} className="mt-4" ownerSongId={isOwner ? song.id : undefined} />
+              {song.credits ? (
+                <p className="mt-2 max-w-prose text-sm text-fg-soft [overflow-wrap:anywhere]">
+                  <span className="font-semibold text-fg">Credits: </span>
+                  {song.credits}
+                </p>
+              ) : null}
               {isOwner && !song.ai_level ? <AiLabelQuickPick songId={song.id} className="mt-3" /> : null}
               <SongRadioLine song={song} file={file} className="mt-3" />
               {!isOwner && <SongFileNote file={file} />}
@@ -229,6 +236,7 @@ export default function SongDetail() {
             />
           )}
           {isOwner && <CuratorSendPanel songId={song.id} />}
+          {isOwner && <GuessHookPanel songId={song.id} previewKey={file?.status === "active" ? file.car_r2_key : null} />}
 
           {song.description && (
             <section className="card p-5 sm:p-6">
@@ -248,6 +256,7 @@ export default function SongDetail() {
         </div>
 
         <aside className="min-w-0 space-y-4 lg:sticky lg:top-24 lg:self-start">
+          <SongFoolRate songId={song.id} />
           <SongCredits songId={song.id} viewerId={user?.id} />
           <MoreFrom song={song} />
           <SongRecipes song={song} />
@@ -273,6 +282,7 @@ export default function SongDetail() {
               madePlan: song.made_plan ?? null,
               modelVersion: song.model_version ?? "",
               aiLevel: song.ai_level ?? null,
+              credits: song.credits ?? "",
               elevenEnterpriseLicense: Boolean(song.eleven_enterprise_license),
             },
             hasCheck: Boolean(song.provenance_status),

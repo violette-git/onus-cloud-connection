@@ -1,4 +1,4 @@
-import { ListMusic, Radio, Search, Sparkles } from "lucide-react";
+import { Ear, ListMusic, Radio, Search, Sparkles } from "lucide-react";
 import { HubCard, PageHeader } from "../components/Cards";
 
 /** Entry point for the listening games, so the main menu stays short. */
@@ -13,6 +13,13 @@ export default function Play() {
           title="ONUS Radio"
           body="One station for everyone, on all day and all night, with a host between songs and a few channels to pick from. Tune in and hear the same song, at the same second, as everyone else on your channel."
           cta="Tune in"
+        />
+        <HubCard
+          to="/guess"
+          icon={<Ear className="h-5 w-5" aria-hidden />}
+          title="ONUS Guess"
+          body="Hear a short clip and call its label: AI, AI+Human, Human+AI or Human. Five a day, a streak to keep, and the answer only after you guess."
+          cta="Play today's five"
         />
         <HubCard
           to="/lineups"

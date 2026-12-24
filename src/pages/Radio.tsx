@@ -48,6 +48,8 @@ import {
 import { FLAGSHIP_CHANNEL } from "../lib/features/radioChannels";
 import { CURATOR_CHANNEL_ID } from "../lib/features/curators";
 import { isFeatureMissing } from "../lib/features/weatherTakes";
+import { InstallBanner } from "../components/InstallApp";
+import { MadeTags } from "../components/MadeTags";
 
 export default function RadioPage() {
   const { user, profile } = useAuth();
@@ -153,6 +155,7 @@ export default function RadioPage() {
         </p>
       </header>
 
+      <InstallBanner />
       <ChannelPicker />
       <BlockNow />
 
@@ -267,6 +270,7 @@ export default function RadioPage() {
                 </Link>
                 {song.track.explicit && <ExplicitBadge className="ml-3 -translate-y-1 sm:-translate-y-2" />}
               </h2>
+              <MadeTags id={song.track.song_id} className="sr-only" />
               {song.track.handle && (
                 <p className="mt-2 font-mono text-sm text-fg-muted">
                   by{" "}
@@ -369,6 +373,7 @@ export default function RadioPage() {
                           {x.track.title}
                         </Link>
                         {x.track.explicit && <ExplicitBadge className="mt-0.5" />}
+                        <MadeTags id={x.track.song_id} className="mt-0.5" />
                       </div>
                       {x.track.handle && (
                         <p className="font-mono text-xs text-fg-muted">
@@ -396,7 +401,7 @@ export default function RadioPage() {
         </h2>
         <span className="tape-rule" aria-hidden />
         <p className="mt-4 max-w-2xl text-fg-soft">
-          Add one of your ONUS songs to the station with the audio file you downloaded from your own Suno account. It joins the shuffle for everyone, and {HOST_NAME} will
+          Add one of your ONUS songs to the station with the audio file you downloaded from the tool you made it with. It joins the shuffle for everyone, and {HOST_NAME} will
           introduce it. The file also goes on the song's page, so it can play in the ONUS app. You can take it off the radio at any time.
         </p>
         <div className="mt-6 max-w-xl">

@@ -66,6 +66,8 @@ import { StreamPlayer } from "../StreamPlayer";
 import { useResolvedShowing } from "./resolveStreamSong";
 import { hasNativePlayer, nativePlayer, type NativePlayerState } from "../../native/onusPlayer";
 import { HostDucker, hostBreakUrl, readHostsPref, saveHostsPref, shouldAsk, shouldPlay } from "./hostBreak";
+import { useFlag } from "../../lib/flags";
+import { track } from "../../lib/track";
 import { NOTHING_ON, clockNowInfo, isRadioPath, sameNow, streamFallbackTitle, streamNowInfo, type RadioNowInfo } from "./radioNow";
 
 /** The radio's id in the play lock. */
@@ -172,6 +174,11 @@ export interface RadioPlayer {
   changeVolume: (v: number) => void;
   changeVoice: (on: boolean) => void;
   resync: () => void;
+  /**
+   * A view outside /radio (the home page hero) shows what is on air: call this in an effect while it is
+   * on screen, and the station loads and ticks as it does on /radio. Returns the cleanup.
+   */
+  watch: () => () => void;
 }
 
 const PlayerContext = createContext<RadioPlayer | null>(null);
@@ -269,8 +276,14 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
   }, [native]);
   // The web players sound only outside the Android app.
   const webOn = tunedIn && !native;
+  // Views outside /radio that show what is on air (see watch below).
+  const [watchers, setWatchers] = useState(0);
+  const watch = useCallback(() => {
+    setWatchers((n) => n + 1);
+    return () => setWatchers((n) => Math.max(0, n - 1));
+  }, []);
   // Fetch and tick only while someone is looking at the radio or listening to it.
-  const active = onRadioRoute || tunedIn || engaged;
+  const active = onRadioRoute || tunedIn || engaged || watchers > 0;
 
   /* ---------------- channels ---------------- */
   // The wanted channel: /radio?ch=<id> first, then this device's last choice. Checked against the lineup below.
@@ -359,7 +372,9 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
   }, []);
   // Does the station have cloud hosts switched on? (GET /radio/status; off when anything is unclear.)
   const status = useQuery({ queryKey: radioKeys.status, queryFn: fetchRadioStatus, staleTime: 60_000, refetchOnWindowFocus: false, enabled: active });
-  const hostsAvailable = status.data?.hosts?.enabled === true;
+  // The owner's "AI radio hosts" switch (feature_flags.hosts, /admin/flags): off skips host breaks even when the keys are set.
+  const hostsFlag = useFlag("hosts");
+  const hostsAvailable = status.data?.hosts?.enabled === true && hostsFlag;
   const cloudHosts = hostsAvailable && hosts;
   useEffect(() => {
     if (audioRef.current) audioRef.current.volume = volume / 100;
@@ -689,6 +704,26 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
   const coverSong = useStream ? (showing?.song_id ? { id: showing.song_id, cover_url: null } : null) : song?.track.song_id ? { id: song.track.song_id, cover_url: song.track.cover_url ?? null } : null;
   const cover = useSongCover(active ? coverSong : null);
 
+  /* ---------------- listening time for the owner console (src/lib/track.ts) ---------------- */
+  // One radio_listen ping a minute while radio audio is actually sounding (a clock host break counts:
+  // the listener is tuned in and the song comes right after). Pausing stops the pings.
+  const listenRef = useRef({ channelId, songId: null as string | null, hostBreak: false });
+  listenRef.current = {
+    channelId,
+    songId: (useStream ? showing?.song_id : song?.track.song_id) ?? null,
+    hostBreak: !useStream && cur?.kind === "host",
+  };
+  useEffect(() => {
+    if (!tunedIn) return;
+    const id = window.setInterval(() => {
+      const sounding = Array.from(document.querySelectorAll<HTMLAudioElement>("audio[data-onus-radio]")).some((a) => !a.paused);
+      const l = listenRef.current;
+      if (!sounding && !l.hostBreak) return;
+      track("radio_listen", { channel_id: l.channelId, song_id: l.songId ?? undefined });
+    }, 60_000);
+    return () => window.clearInterval(id);
+  }, [tunedIn]);
+
   /* ---------------- one sound at a time (playLock.ts) ---------------- */
   // Every <audio> and <video> on the site joins the play lock. The radio is one more player in it:
   // when anything else starts (a song, a video, a Suno or TikTok player), the radio pauses, which also
@@ -718,12 +753,19 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
       navigator.mediaSession.metadata = null;
       return;
     }
-    const art = cover ?? `${window.location.origin}/apple-touch-icon.png`;
+    // With no cover, the ONUS app icons, so the notification and lock screen show the mark.
+    const origin = window.location.origin;
+    const artwork: MediaImage[] = cover
+      ? [{ src: cover, sizes: "512x512" }]
+      : [
+          { src: `${origin}/icons/icon-192.png`, sizes: "192x192", type: "image/png" },
+          { src: `${origin}/icons/icon-512.png`, sizes: "512x512", type: "image/png" },
+        ];
     navigator.mediaSession.metadata = new MediaMetadata({
       title: msTitle,
       artist: msArtist,
       album: channelName,
-      artwork: [{ src: art, sizes: cover ? "512x512" : "180x180" }],
+      artwork,
     });
   }, [msTitle, msArtist, cover, channelName]);
   useEffect(() => {
@@ -803,6 +845,7 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
     changeVolume,
     changeVoice,
     resync,
+    watch,
   };
 
   return (

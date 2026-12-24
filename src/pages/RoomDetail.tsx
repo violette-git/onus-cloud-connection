@@ -34,6 +34,7 @@ import { SongPicker } from "../components/SongPicker";
 import { EmptyState, ErrorState, PageLoading } from "../components/States";
 import { RoomCard } from "./Rooms";
 import { Badge, Button, ButtonLink } from "../components/ui";
+import { MadeTags } from "../components/MadeTags";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ACCEPT = "audio/mpeg,audio/mp4,audio/x-m4a,audio/wav,audio/x-wav,.mp3,.m4a,.wav";
@@ -310,6 +311,9 @@ export default function RoomDetail() {
               <Link to={`/songs/${room.song.id}`} className="link mt-4 inline-flex items-center gap-1.5 text-sm">
                 <Music2 className="h-4 w-4" aria-hidden /> Hear the song: {room.song.title}
               </Link>
+            )}
+            {room.song && (
+              <MadeTags id={room.song.id} song={room.song} className="ml-2 align-middle" />
             )}
           </section>
 

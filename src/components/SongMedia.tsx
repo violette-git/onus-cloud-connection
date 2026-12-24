@@ -1,14 +1,18 @@
+import { MusicLinkPlayer, OpenOnSite } from "./MusicLinkPlayer";
+import { parseMusicLink } from "../lib/musicLinks";
+import { useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ExternalLink, Music2 } from "lucide-react";
+import { Music2 } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import { audioUrl } from "../lib/features/radio";
 import { toolInfo } from "../lib/tools";
+import { track } from "../lib/track";
 import type { Song } from "../lib/types";
 import type { OnAirSong } from "../lib/onAir";
 import { SunoMedia } from "./SunoEmbed";
 import { cx } from "./ui";
 
-type MediaSong = Pick<Song, "id" | "title" | "suno_url" | "suno_song_id"> & Partial<Pick<Song, "made_with" | "source_url">>;
+type MediaSong = Pick<Song, "id" | "title" | "suno_url" | "suno_song_id"> & Partial<Pick<Song, "made_with" | "source_url" | "ai_level">>;
 
 interface PlayableFile {
   r2_key: string;
@@ -52,16 +56,34 @@ export function SongMedia({ song, onAir, className }: { song: MediaSong; onAir?:
     enabled: !isSuno && !tool.linkOnly,
     staleTime: 60_000,
   });
-  if (isSuno) return <SunoMedia url={song.suno_url as string} songId={song.suno_song_id} title={song.title} onAir={onAir} />;
+  // One play counted per player on the page (the first time it starts), not every resume.
+  const counted = useRef(false);
+  if (isSuno) return <SunoMedia url={song.suno_url as string} songId={song.suno_song_id} title={song.title} onAir={onAir} playCountId={song.id} />;
 
   const f = file.data;
   const playable = f && fileCleared(f) ? audioUrl(f.content_type === "audio/wav" && f.car_r2_key ? f.car_r2_key : f.r2_key) : null;
+  // No file yet: a link to YouTube, SoundCloud, Spotify and the like plays in that site's own player.
+  const linkPlayer = !playable && !tool.linkOnly && Boolean(parseMusicLink(song.source_url)?.embed);
+  const tag = song.made_with === "other" && song.ai_level === "no_ai" ? "Made by people" : `Made with ${tool.label}`;
   return (
     <div className={cx("overflow-hidden rounded-card border border-ink-600 bg-ink-900", className)}>
       {playable ? (
         <div className="bg-ink-850 px-4 py-4">
-          <audio controls preload="none" src={playable} className="w-full" aria-label={`Play ${song.title}`} />
+          <audio
+            controls
+            preload="none"
+            src={playable}
+            className="w-full"
+            aria-label={`Play ${song.title}`}
+            onPlay={() => {
+              if (counted.current) return;
+              counted.current = true;
+              track("song_play", { song_id: song.id, props: { player: "file" } });
+            }}
+          />
         </div>
+      ) : linkPlayer && song.source_url ? (
+        <MusicLinkPlayer url={song.source_url} title={song.title} />
       ) : (
         <div className="flex items-center gap-3 bg-ink-850 px-4 py-4 text-sm text-fg-subtle">
           <Music2 className="h-4 w-4 shrink-0" aria-hidden />
@@ -75,12 +97,8 @@ export function SongMedia({ song, onAir, className }: { song: MediaSong; onAir?:
         </div>
       )}
       <div className="flex items-center justify-between gap-3 border-t border-ink-600 px-4 py-2.5">
-        <span className="truncate text-xs text-fg-subtle">Made with {tool.label}</span>
-        {song.source_url && (
-          <a href={song.source_url} target="_blank" rel="noopener noreferrer" className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-accent-text hover:underline">
-            Open on {tool.id === "other" ? "its site" : tool.label} <ExternalLink className="h-3.5 w-3.5" aria-hidden />
-          </a>
-        )}
+        <span className="truncate text-xs text-fg-subtle">{tag}</span>
+        {song.source_url && <OpenOnSite url={song.source_url} fallback={tool.id === "other" ? "its site" : tool.label} />}
       </div>
     </div>
   );

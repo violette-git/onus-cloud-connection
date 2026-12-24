@@ -28,6 +28,7 @@ async function bundle(input, name) {
 const B = await bundle("src/chat/bridge.ts", "bridge");
 const R = await bundle("src/chat/routes.ts", "routes");
 const L = await bundle("src/lib/features/chatLogic.ts", "chat-logic");
+const T = await bundle("src/lib/features/chatThemes.ts", "chat-themes");
 
 let passed = 0;
 const failures = [];
@@ -125,6 +126,18 @@ await test("webhook posts never ping anyone", () => {
   assert.equal(p.avatar_url, "https://demo.example/a.png");
   const q = B.webhookPost({ id: "x", body: "hi", display_name: null, handle: "demo", avatar_url: "http://insecure.example/a.png" });
   assert.equal(q.avatar_url, undefined);
+});
+
+await test("ONUS replies show a Replying to line on Discord", () => {
+  const base = { id: "x", body: "thanks!", display_name: "Demo You", handle: "demo_you", avatar_url: null };
+  const where = { guildId: "112233445566778899", channelId: "223344556677889900" };
+  const linked = B.webhookPost({ ...base, reply: { discord_message_id: "334455667788990011", author_name: "Sam", body: "love this" } }, where);
+  assert.equal(linked.content, "-# ↪ [Replying to Sam](<https://discord.com/channels/112233445566778899/223344556677889900/334455667788990011>): love this\nthanks!");
+  const plain = B.webhookPost({ ...base, reply: { discord_message_id: null, author_name: "a_b", body: "hi <@123>\nthere" } }, where);
+  assert.equal(plain.content, "-# ↪ Replying to a\\_b: hi \\<\\@123\\> there\nthanks!");
+  assert.equal(B.webhookPost({ ...base, reply: null }, where).content, "thanks!");
+  assert.equal(B.webhookPost(base).content, "thanks!");
+  assert.ok(B.webhookPost({ ...base, body: "y".repeat(2000), reply: { discord_message_id: null, author_name: "S", body: "z" } }, where).content.length <= 2000);
 });
 
 await test("retry wait and the switch", () => {
@@ -305,6 +318,23 @@ await test("composer, Enter and channel ids", () => {
   assert.equal(L.parseChannelInput("general").ok, false);
   assert.equal(L.snippet("a  b\n c"), "a b c");
   assert.equal(L.snippet("x".repeat(100), 10).length, 10);
+});
+
+await test("chat themes: every text color reads on every bubble (WCAG AA)", () => {
+  const lum = (h) => {
+    const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  };
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  for (const t of T.CHAT_THEMES) {
+    const bubbles = new Set([t.bg, t.bubble, t.mineBubble, ...t.names.map((n) => T.bubbleColor(t, false, n))]);
+    for (const b of bubbles) for (const c of [t.text, t.muted, t.discord, ...t.names]) {
+      assert.ok(ratio(c, b) >= 4.5, `${t.id}: ${c} on ${b} is ${ratio(c, b).toFixed(2)}:1`);
+    }
+  }
+  const night = T.chatTheme("night");
+  assert.equal(T.nameColor(night, "sam"), T.nameColor(night, "sam"));
+  assert.equal(T.chatTheme("nope").id, "night");
 });
 
 console.log(`${passed} passed, ${failures.length} failed`);

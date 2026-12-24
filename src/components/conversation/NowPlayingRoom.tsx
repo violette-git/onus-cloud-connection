@@ -10,6 +10,7 @@ import { SignalBars } from "../OnAir";
 import { Button, cx } from "../ui";
 import { CommentTree } from "./CommentTree";
 import { SongVoteBar } from "./SongVoteBar";
+import { MadeTags } from "../MadeTags";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -154,6 +155,7 @@ export function NowPlayingRoom({ songId, voteBar = true }: { songId: string | nu
               <Link to={`/songs/${s.id}`} className="font-semibold text-fg hover:text-accent-text">
                 {s.title}
               </Link>
+              <MadeTags id={s.id} song={s} className="ml-2 inline-flex align-middle" />
               {s.owner && (
                 <>
                   <span className="text-fg-subtle"> by </span>

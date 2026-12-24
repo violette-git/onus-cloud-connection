@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bell, BellOff, Bookmark, Search, Trash2, Users } from "lucide-react";
@@ -28,6 +28,7 @@ import { ArtistCardView, COLLAB_TOOLS, PlainSelect } from "../components/CollabF
 import { TextField, Toggle } from "../components/Field";
 import { EmptyState, ErrorState, SkeletonCards } from "../components/States";
 import { Button, ButtonLink, Chip } from "../components/ui";
+import { track } from "../lib/track";
 
 /** /find: search artists by role, genre, tool, city, availability and songs; save a search with alerts. */
 export default function FindPage() {
@@ -56,6 +57,10 @@ export default function FindPage() {
   const hasMore = lastPage.length === ARTIST_PAGE;
   const filtered = Object.keys(filters).length > 0;
   const now = Date.now();
+  // Count that a search happened (never the filters or words used).
+  useEffect(() => {
+    if (filtered) track("search", { props: { where: "find" } });
+  }, [key, filtered]);
 
   return (
     <div className="container-onus py-12 sm:py-16">

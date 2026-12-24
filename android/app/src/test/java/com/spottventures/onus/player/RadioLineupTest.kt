@@ -172,6 +172,33 @@ class RadioLineupTest {
         assertNull(ChannelRows.channelOf("radio"))
     }
 
+    /** Seven stations as radio_lineup() sent them on Dec 24 2026, plus n made-up ones. */
+    private fun stations(extra: Int = 0, first: Int = 7): RadioLineup {
+        val ids = listOf("onus" to "ONUS Radio", "experimental" to "ONUS Experimental", "heavy" to "ONUS Heavy", "beats" to "ONUS Beats",
+            "drift" to "ONUS Drift", "indie" to "ONUS Indie", "country" to "ONUS Backroads").take(first) + (1..extra).map { "new$it" to "ONUS New $it" }
+        val rows = ids.mapIndexed { i, (id, name) -> """{"id":"$id","name":"$name","tagline":"t","live":${id == "onus"},"sort":${i * 10}}""" }
+        return RadioLineupJson.lineup("""{"tz":"America/Chicago","channels":[${rows.joinToString(",")}]}""")
+    }
+
+    @Test fun theCarGetsEveryStation() {
+        val l = StationList.ordered(stations())
+        assertEquals(listOf("onus", "experimental", "heavy", "beats", "drift", "indie", "country"), l.map { it.id })
+        assertEquals(listOf("ONUS Radio, live", "Experimental", "Heavy", "Beats", "Drift", "Indie", "Backroads"), l.map { StationList.title(it) })
+        // No cap: a station added on the server later is in the list with no new app build.
+        assertEquals(27, StationList.ordered(stations(extra = 20)).size)
+    }
+
+    @Test fun theCarIsToldWhenTheStationsChange() {
+        val now = ms(2026, 12, 24, 19)
+        val four = StationList.signature(stations(first = 4), now, "onus", false)
+        val seven = StationList.signature(stations(), now, "onus", false)
+        assertFalse("new stations", four == seven)
+        assertEquals("nothing changed", seven, StationList.signature(stations(), now + 60_000, "onus", false))
+        assertFalse("one opened", seven == StationList.signature(stations(extra = 1), now, "onus", false))
+        assertFalse("tuned in", seven == StationList.signature(stations(), now, "onus", true))
+        assertFalse("another tuned in", StationList.signature(stations(), now, "heavy", true) == StationList.signature(stations(), now, "onus", true))
+    }
+
     private fun assertThrows(block: () -> Unit) {
         try { block() } catch (e: Exception) { return }
         throw AssertionError("expected an exception")

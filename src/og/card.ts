@@ -2,7 +2,7 @@
  * The link preview card: a 1200 x 630 PNG in the Pirate Signal look, drawn without a browser.
  * Left: the item's cover plate (same art as the app) with the ONUS cut and a flare print shadow.
  * Right: ONUS / KIND label, the title in condensed display type, the @handle, up to three tags
- * as paper tape, and a footer with the mark and HEARD ON ONUS.
+ * as paper tape, and a footer with the ONUS SOCIAL lockup.
  *
  * Text is drawn exactly as typed (never uppercased), except ONUS's own labels.
  */
@@ -157,10 +157,12 @@ export function drawCard(input: CardInput): Raster {
     });
   }
 
-  // Footer: rule, mark, HEARD ON ONUS, and the site.
+  // Footer: rule, the ONUS SOCIAL lockup, and the site.
   r.fill([rectPoly(X, 540, W, 2)], C.rule);
-  drawMark(r, X, 558, 30, C.paper);
-  drawText(r, MONO, "HEARD ON ONUS", X + 40, 582, 20, C.paper, 1.6);
+  // Same lockup as the site header: mark, ONUS, and SOCIAL under it in acid monospace.
+  drawMark(r, X, 556, 46, C.paper);
+  drawText(r, DISPLAY, "ONUS", X + 56, 580, 28, C.paper, 6);
+  drawText(r, MONO, "SOCIAL", X + 57, 602, 17, C.acid, 4);
   if (input.footer) {
     const f = ellipsize(MONO, clean(MONO, input.footer), 18, W - 260);
     drawText(r, MONO, f, X + W - measure(MONO, f, 18), 581, 18, C.muted);

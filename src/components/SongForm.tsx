@@ -95,7 +95,7 @@ export function SongEditForm({
     e.preventDefault();
     const formEl = e.currentTarget;
     const errs = validateSongFields(value);
-    const tErr = tf ? validateSongTool(tf) : {};
+    const tErr = tf ? validateSongTool(tf, { requireAiLevel: true }) : {};
     if (linkOnlyWithFile) tErr.tool = `${toolInfo(tf!.tool).label} songs are links only. Remove the song's audio file first, then switch the tool.`;
     setErrors(errs);
     setToolErrors(tErr);
@@ -115,10 +115,16 @@ export function SongEditForm({
           <ToolPicker
             value={tf.tool}
             onChange={(t) => {
-              setTf({ ...tf, tool: t, madePlan: t === tf.tool ? tf.madePlan : null });
+              const wasHuman = tf.tool === "other" && tf.aiLevel === "no_ai";
+              setTf({ ...tf, tool: t, madePlan: t === tf.tool ? tf.madePlan : null, aiLevel: wasHuman ? null : tf.aiLevel });
               setToolErrors({});
             }}
             error={toolErrors.tool}
+            human={tf.tool === "other" && tf.aiLevel === "no_ai"}
+            onHuman={() => {
+              setTf({ ...tf, tool: "other", madePlan: null, aiLevel: "no_ai" });
+              setToolErrors({});
+            }}
           />
           {changedTool ? (
             <p className="rounded-lg border border-warn/40 px-4 py-3 text-sm text-fg-soft" role="note">

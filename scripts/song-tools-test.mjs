@@ -29,6 +29,11 @@ const test = (name, fn) => {
 
 test("suno: needs a full song link, saved in its canonical form", () => {
   assert.ok(R.validateSongTool({ tool: "suno", sunoUrl: "" }).sunoUrl);
+  assert.ok(R.validateSongTool({ tool: "other", sourceUrl: "" }, { requireAiLevel: true }).aiLevel, "AI label required on the song forms");
+  assert.equal(R.validateSongTool({ tool: "other", sourceUrl: "", aiLevel: "ai_core" }, { requireAiLevel: true }).aiLevel, undefined);
+  assert.equal(R.validateSongTool({ tool: "other", sourceUrl: "" }).aiLevel, undefined, "bulk paths still allowed without");
+  assert.ok(R.validateSongTool({ tool: "other", sourceUrl: "", credits: "x".repeat(201) }).credits);
+  assert.equal(R.cleanCredits("  my  lyrics\n and vocals "), "my lyrics and vocals");
   assert.match(R.validateSongTool({ tool: "suno", sunoUrl: "https://suno.com/s/abc" }).sunoUrl, /Short links/);
   assert.deepEqual(R.validateSongTool({ tool: "suno", sunoUrl: `https://www.suno.com/song/${ID.toUpperCase()}?sh=1` }), {});
   const c = R.songToolColumns({ tool: "suno", sunoUrl: `https://www.suno.com/song/${ID}?sh=1`, sourceUrl: "https://x.example/" });

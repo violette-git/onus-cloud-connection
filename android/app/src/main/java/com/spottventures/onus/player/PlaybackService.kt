@@ -106,6 +106,7 @@ class PlaybackService : MediaLibraryService() {
                 currentTitle = mediaItem?.mediaMetadata?.title?.toString()
                 refreshLike()
                 applyRadioCommands()
+                checkStations(null) // moves the "Tuned in" mark to the station now playing
             }
 
             override fun onTimelineChanged(timeline: androidx.media3.common.Timeline, reason: Int) {
@@ -139,6 +140,8 @@ class PlaybackService : MediaLibraryService() {
             }
         })
         watchNetwork()
+        debugService = this
+        main.postDelayed(stationWatch, STATION_CHECK_MS)
         Log.i(TAG, "car autoplay setting: default=${if (CAR_AUTOPLAY_DEFAULT) "on" else "off"} now=${if (carAutoplay(this)) "on" else "off"}")
     }
 
@@ -179,6 +182,46 @@ class PlaybackService : MediaLibraryService() {
     }
 
     @Volatile private var autoStarting = false
+
+    /** What the Radio tab showed when it was last opened (StationList.signature). Null: never opened. */
+    @Volatile private var servedStations: String? = null
+
+    /**
+     * A car keeps a list it has loaded until the app says the list changed. So while a car is
+     * connected and has opened the Radio tab, look for new or closed channels every few minutes.
+     */
+    private val stationWatch: Runnable = object : Runnable {
+        override fun run() {
+            if (servedStations != null && carConnected()) checkStations(STATION_CHECK_MS / 2)
+            main.postDelayed(this, STATION_CHECK_MS)
+        }
+    }
+
+    private fun carConnected(): Boolean =
+        session?.connectedControllers?.any { it.packageName == GEARHEAD || BuildConfig.DEBUG } == true
+
+    /**
+     * Compares the stations now with the list the car has, and asks the car to load the Radio tab
+     * again when they differ. maxAgeMs null: use the lineup already on the phone, no network.
+     */
+    fun checkStations(maxAgeMs: Long?) {
+        val clock = radio ?: return
+        val now = clock.nowMs()
+        val tuned = clock.active
+        try {
+            work.execute {
+                val lineup = if (maxAgeMs == null) RadioChannelStore.cached() ?: return@execute else RadioChannelStore.lineup(this, maxAgeMs)
+                val before = servedStations ?: return@execute
+                if (StationList.signature(lineup, now, RadioChannelStore.selected(this), tuned) == before) return@execute
+                Log.i(TAG, "car stations changed, asking the car to reload: ${lineup.channels.size}")
+                main.post {
+                    try { session?.notifyChildrenChanged(BrowseTree.RADIO_TAB, lineup.channels.size, null) } catch (e: Exception) { Log.w(TAG, "station refresh failed: ${e.message}") }
+                }
+            }
+        } catch (e: java.util.concurrent.RejectedExecutionException) {
+            // The service is closing.
+        }
+    }
 
     /** A queue song stopped on a lost connection: start it again when the network is back. */
     private var waitingForNetwork = false
@@ -292,6 +335,7 @@ class PlaybackService : MediaLibraryService() {
 
     override fun onDestroy() {
         main.removeCallbacksAndMessages(null)
+        if (debugService === this) debugService = null
         netCallback?.let { cb ->
             try { getSystemService(ConnectivityManager::class.java)?.unregisterNetworkCallback(cb) } catch (e: Exception) { Log.w(TAG, "unregister network watch failed: ${e.message}") }
         }
@@ -580,7 +624,10 @@ class PlaybackService : MediaLibraryService() {
 
         override fun onConnect(session: MediaSession, controller: MediaSession.ControllerInfo): MediaSession.ConnectionResult {
             val debugCar = BuildConfig.DEBUG && controller.connectionHints.getBoolean(DEBUG_CAR_HINT, false)
-            if (controller.packageName == GEARHEAD || debugCar) main.post { autoStartRadioForCar(controller.packageName) }
+            if (controller.packageName == GEARHEAD || debugCar) main.post {
+                autoStartRadioForCar(controller.packageName)
+                checkStations(0L) // a new drive: read the channel list fresh
+            }
             return MediaSession.ConnectionResult.AcceptedResultBuilder(session)
                 .setAvailableSessionCommands(sessionCommands())
                 .setAvailablePlayerCommands(playerCommands(radio.active))
@@ -726,13 +773,15 @@ class PlaybackService : MediaLibraryService() {
         ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> {
             if (parentId == BrowseTree.ROOT) return Futures.immediateFuture(LibraryResult.ofItemList(BrowseTree.children(parentId), params))
             if (parentId == BrowseTree.RADIO_TAB) {
-                val onAir = if (radio.active) currentTitle else null
                 val tuned = radio.active
                 val now = radio.nowMs()
-                // One row per channel (radio_lineup, cached 10 min, offline copy, else one station).
+                // One tile per channel (radio_lineup, at most a minute old, offline copy, else one station).
                 return work.submit<LibraryResult<ImmutableList<MediaItem>>> {
-                    val lineup = RadioChannelStore.lineup(ctx)
-                    val rows = BrowseTree.radioTab(lineup, now, RadioChannelStore.selected(ctx), tuned, onAir)
+                    val lineup = RadioChannelStore.lineup(ctx, 60_000L)
+                    val selected = RadioChannelStore.selected(ctx)
+                    servedStations = StationList.signature(lineup, now, selected, tuned)
+                    val rows = BrowseTree.radioTab(lineup, now, selected, tuned)
+                    Log.i(TAG, "car stations sent: ${rows.size}")
                     LibraryResult.ofItemList(ImmutableList.copyOf(rows), params)
                 }
             }
@@ -800,6 +849,10 @@ class PlaybackService : MediaLibraryService() {
 }
 
 private const val TAG = "OnusPlayer"
+/** How often a connected car's station list is compared with the server. */
+private const val STATION_CHECK_MS = 3 * 60_000L
+/** The running service, for the debug hooks only. */
+@Volatile internal var debugService: PlaybackService? = null
 /** Android Auto's own package: its media browser connects with this name. */
 private const val GEARHEAD = "com.google.android.projection.gearhead"
 /** Debug builds only: a MediaController with this connection hint is treated as the car. */
@@ -905,7 +958,8 @@ private fun dislikeButton(on: Boolean): CommandButton =
 /**
  * The tree Android Auto sees. Android Auto turns browsable root children into tabs (up to 4),
  * so the root is exactly three folders, in this order: Radio, New, Playlists. The Radio tab
- * opens on one playable row per channel ("ONUS Radio, live" first), each starting that channel.
+ * opens on one playable tile per channel ("ONUS Radio, live" first), each starting that channel.
+ * Tiles, not rows: a car screen fits about four rows, and drivers should see every station.
  */
 object BrowseTree {
     const val ROOT = "root"
@@ -927,7 +981,7 @@ object BrowseTree {
 
     private val top: List<MediaItem>
         get() = listOf(
-            folder(RADIO_TAB, "Radio", "ic_tab_radio", style(browsable = MediaConstants.EXTRAS_VALUE_CONTENT_STYLE_LIST_ITEM, playable = MediaConstants.EXTRAS_VALUE_CONTENT_STYLE_LIST_ITEM)),
+            folder(RADIO_TAB, "Radio", "ic_tab_radio", style(browsable = MediaConstants.EXTRAS_VALUE_CONTENT_STYLE_GRID_ITEM, playable = MediaConstants.EXTRAS_VALUE_CONTENT_STYLE_GRID_ITEM)),
             folder(NEW, "New", "ic_tab_new", style(browsable = MediaConstants.EXTRAS_VALUE_CONTENT_STYLE_GRID_ITEM, playable = MediaConstants.EXTRAS_VALUE_CONTENT_STYLE_GRID_ITEM)),
             folder(PLAYLISTS, "Playlists", "ic_tab_playlists", style(browsable = MediaConstants.EXTRAS_VALUE_CONTENT_STYLE_GRID_ITEM, playable = MediaConstants.EXTRAS_VALUE_CONTENT_STYLE_LIST_ITEM))
         )
@@ -942,7 +996,8 @@ object BrowseTree {
     fun channelOf(mediaId: String?): String? = ChannelRows.channelOf(mediaId)
 
     /**
-     * One playable row per channel. The live channel reads "ONUS Radio, live"; the subtitle says
+     * One playable tile per channel, with its own picture (StationTile). The live channel reads
+     * "ONUS Radio, live"; the subtitle says
      * what is on ("Late Night until 6 AM"), else the channel's tagline or genres.
      */
     fun channelRow(c: RadioChannel, lineup: RadioLineup, nowMs: Long, selected: String, tunedIn: Boolean): MediaItem {
@@ -960,12 +1015,12 @@ object BrowseTree {
             .setMediaId(CHANNEL_PREFIX + c.id)
             .setMediaMetadata(
                 MediaMetadata.Builder()
-                    .setTitle(if (c.live) "${c.name}, live" else c.name)
+                    .setTitle(StationList.title(c))
                     .setSubtitle(subtitle)
                     .setStation(c.name)
                     .setIsBrowsable(false)
                     .setIsPlayable(true)
-                    .setArtworkUri(art("tile_radio"))
+                    .setArtworkUri(StationTile.uri(c))
                     .setMediaType(MediaMetadata.MEDIA_TYPE_RADIO_STATION)
                     .setExtras(extras)
                     .build()
@@ -973,23 +1028,9 @@ object BrowseTree {
             .build()
     }
 
-    /** The Radio tab: every channel (the live one first by sort), then what is on air (info only) when the radio plays. */
-    fun radioTab(lineup: RadioLineup, nowMs: Long, selected: String, tunedIn: Boolean, nowPlaying: String?): List<MediaItem> {
-        val out = ArrayList<MediaItem>()
-        val chans = lineup.channels.sortedWith(compareBy<RadioChannel>({ !it.live }, { it.sort }))
-        if (chans.isEmpty()) out.add(station()) else chans.forEach { out.add(channelRow(it, lineup, nowMs, selected, tunedIn)) }
-        if (!nowPlaying.isNullOrEmpty()) {
-            out.add(
-                MediaItem.Builder().setMediaId("radio_now")
-                    .setMediaMetadata(
-                        MediaMetadata.Builder().setTitle("On air now").setSubtitle(nowPlaying)
-                            .setArtworkUri(art("tile_song"))
-                            .setIsBrowsable(false).setIsPlayable(false).build()
-                    ).build()
-            )
-        }
-        return out
-    }
+    /** The Radio tab: every channel the server has open, the live one first. Nothing is left out or capped. */
+    fun radioTab(lineup: RadioLineup, nowMs: Long, selected: String, tunedIn: Boolean): List<MediaItem> =
+        StationList.ordered(lineup).map { channelRow(it, lineup, nowMs, selected, tunedIn) }.ifEmpty { listOf(station()) }
 
     fun find(id: String): MediaItem? = when (id) {
         ROOT -> root()

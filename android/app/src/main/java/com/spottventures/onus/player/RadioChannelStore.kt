@@ -79,6 +79,17 @@ object RadioChannelStore {
         return RadioLineupJson.single().also { mem = it; memAt = 0L }
     }
 
+    /**
+     * Debug builds only: pretends the phone last saw just the first n channels, so a test can check
+     * that the car's list grows by itself when the server has more.
+     */
+    fun debugTrim(n: Int) {
+        if (!BuildConfig.DEBUG) return
+        val m = mem ?: return
+        mem = m.copy(channels = m.channels.take(n)); memAt = System.currentTimeMillis()
+        Log.i(TAG, "radio lineup trimmed for a test: ${mem?.channels?.joinToString(", ") { it.id }}")
+    }
+
     /** POST /rest/v1/rpc/<fn> with the publishable key. Returns the body; throws RpcError on a non-2xx answer. */
     fun rpc(fn: String, body: String, timeoutMs: Int = 8000): String {
         val url = URL(BuildConfig.SUPABASE_URL.trimEnd('/') + "/rest/v1/rpc/" + fn)

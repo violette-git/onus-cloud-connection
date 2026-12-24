@@ -167,12 +167,19 @@ export async function syncRoom(room: string, env: Required<ChatEnv>, cfg: ChatCo
       results.length = 0;
     };
     const hookPath = `/webhooks/${hook.id}/${hook.token}`;
+    // Replies get a "Replying to" line that links to the answered message, which needs the server id.
+    let guildId: string | null = null;
+    if (posts.some((p) => p.reply?.discord_message_id)) {
+      const info = await discord(`/channels/${channel}`, { headers: bot }).catch(() => null);
+      const c = info && info.ok ? ((await info.json().catch(() => null)) as { guild_id?: string } | null) : null;
+      guildId = c?.guild_id && SNOWFLAKE.test(c.guild_id) ? c.guild_id : null;
+    }
     try {
       for (const m of posts) {
         const res = await discord(`${hookPath}?wait=true`, {
           method: "POST",
           headers: { "content-type": "application/json", accept: "application/json" },
-          body: JSON.stringify(webhookPost(m)),
+          body: JSON.stringify(webhookPost(m, { guildId, channelId: channel })),
         });
         if (res.status === 404) {
           // the webhook was deleted on Discord: forget it, make a new one next round

@@ -1,0 +1,565 @@
+// ONUS live Discord checks: panel building, Discord's limits, escaping, edit in place vs post, the
+// unchanged skip, the tick secret and its once-a-minute guard, the Ed25519 check (a keypair made here),
+// PING, /onus commands, the role button allow list (Mod and Curator refused), owner-only setup and its
+// idempotency (a second run creates nothing), the /chat widget parser and the cron Worker.
+//
+//   npm run test:discord-live
+//
+// Everything here is local: a fake Discord and a fake Supabase, no network. All data is labeled demo data.
+import assert from "node:assert/strict";
+import { mkdirSync } from "node:fs";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { dirname, join } from "node:path";
+import { build } from "rolldown";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const tmp = join(root, "node_modules", ".cache", "discord-live-test");
+mkdirSync(tmp, { recursive: true });
+
+async function bundle(input, name) {
+  const file = join(tmp, `${name}-${Date.now()}.mjs`);
+  await build({ input: join(root, input), platform: "node", logLevel: "warn", output: { file, format: "esm" } });
+  return import(pathToFileURL(file).href);
+}
+const P = await bundle("src/discord/panels.ts", "panels");
+const R = await bundle("src/discord/routes.ts", "routes");
+const W = await bundle("src/lib/features/discordWidget.ts", "widget");
+const A = await bundle("src/lib/features/discordStatus.ts", "status");
+const TICK = await import(pathToFileURL(join(root, "discord-tick/worker.js")).href);
+
+let passed = 0;
+const failures = [];
+async function test(name, fn) {
+  try {
+    R.resetDiscordState();
+    await fn();
+    passed++;
+  } catch (e) {
+    failures.push(`${name}: ${e?.stack ?? e}`);
+  }
+}
+
+const G = "1584665726160212010";
+const BOT = "1000000000000000001";
+const APP = "1000000000000000002";
+const ADMIN_TOKEN = "demo-admin-access-token-0123456789";
+const USER_TOKEN = "demo-user-access-token-0123456789";
+const CFG = { supabaseUrl: "https://demo-project.supabase.co", supabaseKey: "sb_publishable_demo" };
+const SECRET = "demo-tick-secret-0123456789abcdef";
+const SONG = (n) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+const toHex = (b) => Buffer.from(b).toString("hex");
+const pair = await crypto.subtle.generateKey({ name: "Ed25519" }, true, ["sign", "verify"]);
+const PUB = toHex(await crypto.subtle.exportKey("raw", pair.publicKey));
+const ENV = { DISCORD_BOT_TOKEN: "demo.bot.token", DISCORD_TICK_SECRET: SECRET, DISCORD_PUBLIC_KEY: PUB };
+const ctx = () => {
+  const waits = [];
+  return { waits, waitUntil: (p) => waits.push(p) };
+};
+
+/* ------------------------------------------------------------------ the fake world */
+
+let nextId = 2000000000000000000n;
+const newId = () => String(nextId++);
+
+function world(opts = {}) {
+  const ch = (id, name, type = 0, parent = null) => ({ id, name, type, parent_id: parent, permission_overwrites: [] });
+  const channels = [
+    ch("1100000000000000001", "START HERE", 4),
+    ch("1100000000000000002", "ONUS RADIO", 4),
+    ch("1100000000000000003", "COMMUNITY", 4),
+    ch("1100000000000000004", "VOICE", 4),
+    ch("1100000000000000010", "welcome", 0, "1100000000000000001"),
+    ch("1100000000000000011", "now-playing", 0, "1100000000000000002"),
+    ch("1100000000000000012", "general", 0, "1100000000000000003"),
+  ];
+  const d = {
+    channels,
+    messages: new Map(),
+    pins: new Map(),
+    roles: [
+      { id: G, name: "@everyone" },
+      { id: "1200000000000000001", name: "Mod" },
+      { id: "1200000000000000002", name: "Curator" },
+      { id: "1200000000000000003", name: "Artist" },
+      { id: "1200000000000000004", name: "Listener" },
+    ],
+    widget: false,
+    app: { id: APP, verify_key: PUB, interactions_endpoint_url: null, bot: { id: BOT } },
+    commands: [],
+    memberRoles: [],
+    threads: [],
+    followUps: [],
+    nowTitle: "Demo Porch Song",
+    hot: true,
+  };
+  const calls = [];
+  const ok = (body, status = 200) => new Response(body === null ? null : JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+  const fetcher = async (input, init = {}) => {
+    const url = String(input);
+    const method = (init.method ?? "GET").toUpperCase();
+    const headers = new Headers(init.headers ?? {});
+    const body = init.body ? JSON.parse(init.body) : undefined;
+    calls.push({ url, method, body });
+    // ---------- Supabase
+    if (url.startsWith(CFG.supabaseUrl)) {
+      const p = url.slice(CFG.supabaseUrl.length);
+      if (p === "/auth/v1/user") {
+        const t = headers.get("authorization");
+        if (t === `Bearer ${ADMIN_TOKEN}`) return ok({ id: "11111111-1111-4111-8111-111111111111" });
+        if (t === `Bearer ${USER_TOKEN}`) return ok({ id: "22222222-2222-4222-8222-222222222222" });
+        return ok({ msg: "bad" }, 401);
+      }
+      if (p === "/rest/v1/rpc/radio_is_admin") return ok(headers.get("authorization") === `Bearer ${ADMIN_TOKEN}`);
+      if (p === "/rest/v1/rpc/radio_lineup") return ok({ channels: [{ id: "onus", name: "ONUS Radio 24/7" }, { id: "heavy", name: "Heavy" }, { id: "beats", name: "Beats" }, { id: "drift", name: "Drift" }] });
+      if (p === "/rest/v1/rpc/radio_channel_now") {
+        return ok({ server_now_ms: 1000, block: { name: "Late Night" }, items: [{ kind: "song", starts_ms: 500, ends_ms: 9000, track: { song_id: SONG(body.p_channel.length), title: `${d.nowTitle} (${body.p_channel})`, handle: "demo_artist" } }] });
+      }
+      if (p === "/rest/v1/rpc/hot_songs") return d.hot ? ok([1, 2, 3].map((n) => ({ song_id: SONG(100 + n), score: 10 - n }))) : ok({ message: "missing" }, 404);
+      if (p === "/rest/v1/rpc/trending_songs") return ok([{ song_id: SONG(201), recent_likes: 4 }]);
+      if (p.startsWith("/rest/v1/songs?")) {
+        const ids = decodeURIComponent(p).match(/in\.\(([^)]*)\)/)[1].split(",");
+        return ok(ids.map((id) => ({ id, title: `Demo trending ${id.slice(-3)}`, owner: { handle: "demo_maker" } })));
+      }
+      if (p.startsWith("/rest/v1/collab_posts")) return ok([]);
+      return ok({}, 404);
+    }
+    // ---------- Discord
+    assert.ok(url.startsWith("https://discord.com/api/v10/"), url);
+    const p = url.slice("https://discord.com/api/v10".length);
+    if (p.startsWith("/webhooks/")) {
+      assert.equal(headers.get("authorization"), null, "follow-ups do not carry the bot token");
+      d.followUps.push(body);
+      return ok({});
+    }
+    if (!p.endsWith("/widget.json")) assert.equal(headers.get("authorization"), "Bot demo.bot.token");
+    if (opts.rate) return ok({ retry_after: 3 }, 429);
+    let m;
+    if (p === "/applications/@me" && method === "GET") return ok(d.app);
+    if (p === "/applications/@me" && method === "PATCH") {
+      d.app.interactions_endpoint_url = body.interactions_endpoint_url;
+      return ok(d.app);
+    }
+    if (p === "/users/@me") return ok({ id: BOT, bot: true });
+    if (p === `/guilds/${G}/channels` && method === "GET") return ok(d.channels);
+    if (p === `/guilds/${G}/channels` && method === "POST") {
+      const c = { id: newId(), name: body.name, type: body.type, parent_id: body.parent_id ?? null, permission_overwrites: body.permission_overwrites ?? [], available_tags: body.available_tags };
+      d.channels.push(c);
+      return ok(c);
+    }
+    if ((m = p.match(/^\/channels\/(\d+)\/threads$/))) {
+      d.threads.push({ channel: m[1], ...body });
+      return ok({ id: newId() });
+    }
+    if ((m = p.match(/^\/channels\/(\d+)\/messages\?limit=50$/))) return ok([...(d.messages.get(m[1]) ?? [])].slice(-50).reverse());
+    if ((m = p.match(/^\/channels\/(\d+)\/pins$/))) return ok(d.pins.get(m[1]) ?? []);
+    if ((m = p.match(/^\/channels\/(\d+)\/messages$/)) && method === "POST") {
+      const msg = { id: newId(), author: { id: BOT }, ...body };
+      d.messages.set(m[1], [...(d.messages.get(m[1]) ?? []), msg]);
+      return ok(msg);
+    }
+    if ((m = p.match(/^\/channels\/(\d+)\/messages\/(\d+)$/)) && method === "PATCH") {
+      const list = d.messages.get(m[1]) ?? [];
+      const i = list.findIndex((x) => x.id === m[2]);
+      if (i < 0) return ok({ code: 10008 }, 404);
+      list[i] = { ...list[i], ...body };
+      return ok(list[i]);
+    }
+    if ((m = p.match(/^\/channels\/(\d+)\/pins\/(\d+)$/)) && method === "PUT") return ok(null, 204);
+    if ((m = p.match(/^\/channels\/(\d+)\/permissions\/(\d+)$/)) && method === "PUT") {
+      const c = d.channels.find((x) => x.id === m[1]);
+      c.permission_overwrites = [...c.permission_overwrites.filter((o) => o.id !== m[2]), { id: m[2], ...body }];
+      return ok(null, 204);
+    }
+    if (p === `/guilds/${G}/widget` && method === "GET") return ok({ enabled: d.widget, channel_id: null });
+    if (p === `/guilds/${G}/widget` && method === "PATCH") {
+      d.widget = body.enabled;
+      return ok({ enabled: d.widget });
+    }
+    if (p === `/guilds/${G}/widget.json`) return d.widget ? ok({ id: G, name: "ONUS SOCIAL", presence_count: 7 }) : ok({ code: 50004 }, 403);
+    if (p === `/applications/${APP}/guilds/${G}/commands` && method === "GET") return ok(d.commands);
+    if (p === `/applications/${APP}/guilds/${G}/commands` && method === "PUT") {
+      d.commands = body.map((c) => ({ id: newId(), application_id: APP, guild_id: G, version: "1", ...c }));
+      return ok(d.commands);
+    }
+    if (p === `/guilds/${G}/roles`) return ok(d.roles);
+    if ((m = p.match(/^\/guilds\/\d+\/members\/(\d+)\/roles\/(\d+)$/))) {
+      d.memberRoles.push({ method, user: m[1], role: m[2] });
+      return ok(null, 204);
+    }
+    return ok({ message: `fake: ${method} ${p}` }, 404);
+  };
+  return { d, calls, fetcher };
+}
+const call = (w, path, init = {}, env = ENV, c = ctx()) => R.handleDiscord(new Request(`https://onus.social${path}`, init), env, c, CFG, w.fetcher);
+const tickReq = (secret = SECRET) => ({ method: "POST", headers: secret === null ? {} : { "x-onus-tick": secret } });
+
+async function signed(obj, ts = String(Math.floor(Date.now() / 1000))) {
+  const body = JSON.stringify(obj);
+  const sig = await crypto.subtle.sign({ name: "Ed25519" }, pair.privateKey, new TextEncoder().encode(ts + body));
+  return { method: "POST", body, headers: { "x-signature-ed25519": toHex(sig), "x-signature-timestamp": ts } };
+}
+const buttonPress = (customId, roles = [], guild = G) => ({ type: 3, application_id: APP, token: "demo-interaction-token", guild_id: guild, data: { custom_id: customId, component_type: 2 }, member: { user: { id: "1300000000000000001" }, roles } });
+const slash = (sub, opts = {}) => ({ type: 2, application_id: APP, token: "demo-interaction-token", guild_id: G, data: { name: "onus", options: [{ name: sub, type: 1, options: Object.entries(opts).map(([name, value]) => ({ name, value, type: 3 })) }] } });
+
+const allButtons = (msg) => msg.components.flatMap((r) => r.components);
+function assertWithinLimits(msg) {
+  assert.ok(msg.embeds.length <= 10, "at most 10 embeds");
+  assert.ok(P.embedChars(msg.embeds) <= 6000, "embed total within 6000");
+  for (const e of msg.embeds) {
+    assert.ok((e.title ?? "").length <= 256);
+    assert.ok((e.description ?? "").length <= 4096);
+    assert.ok((e.footer?.text ?? "").length <= 2048);
+    for (const f of e.fields ?? []) assert.ok(f.name.length <= 256 && f.value.length <= 1024);
+  }
+  assert.ok(msg.components.length <= 5, "at most 5 rows");
+  for (const r of msg.components) assert.ok(r.components.length <= 5, "at most 5 buttons a row");
+  for (const b of allButtons(msg)) {
+    assert.ok(b.label.length <= 80);
+    if (b.style === 5) assert.match(b.url, /^https:\/\//);
+  }
+  assert.deepEqual(msg.allowed_mentions, { parse: [] });
+  assert.ok(msg.content.length <= 2000);
+}
+
+/* ------------------------------------------------------------------ pure parts */
+
+const NOW = [
+  { id: "onus", name: "ONUS Radio 24/7", block: "Late Night", song: { song_id: SONG(1), title: "Demo Porch Song", handle: "demo_artist", playing: true } },
+  { id: "heavy", name: "Heavy", block: null, song: { song_id: SONG(2), title: "Demo Riff", handle: null, playing: false } },
+  { id: "beats", name: "Beats", block: null, song: null },
+  { id: "drift", name: "Drift", block: null, song: { song_id: null, title: "Demo Haze", handle: "demo_drift", playing: true } },
+];
+
+await test("now playing: one embed per channel, Listen and Add your song link buttons", () => {
+  const m = P.buildNowPlaying(NOW);
+  assertWithinLimits(m);
+  assert.equal(m.embeds.length, 4);
+  assert.equal(m.embeds[0].title, "ONUS Radio 24/7");
+  assert.equal(m.embeds[0].url, "https://onus.social/radio?ch=onus");
+  assert.match(m.embeds[0].description, new RegExp(`^Now: \\[Demo Porch Song\\]\\(https://onus\\.social/songs/${SONG(1)}\\) by \\[@demo\\\\_artist\\]\\(https://onus\\.social/u/demo_artist\\)\\nShow: Late Night$`));
+  assert.match(m.embeds[1].description, /^Up next: \[Demo Riff\]/);
+  assert.equal(m.embeds[2].description, "Nothing on air right now.");
+  assert.match(m.embeds[3].description, /\*\*Demo Haze\*\*/, "no song id means no link");
+  const b = allButtons(m);
+  assert.equal(b.length, 5);
+  assert.ok(b.every((x) => x.type === 2 && x.style === 5 && !x.custom_id), "link buttons only");
+  assert.deepEqual(b.map((x) => x.url), ["onus", "heavy", "beats", "drift"].map((c) => `https://onus.social/radio?ch=${c}`).concat("https://onus.social/songs/new"));
+  assert.equal(b[4].label, "Add your song");
+  assert.equal(P.readMarker(m).kind, "now-playing");
+  assert.match(m.embeds[3].footer.text, /onus-panel:now-playing v=[0-9a-f]{8}$/);
+});
+
+await test("trending: Top 10 with rank, title, artist and link, See all to /explore", () => {
+  const rows = Array.from({ length: 14 }, (_, i) => ({ song_id: SONG(i + 1), title: `Demo hit ${i + 1}`, handle: i % 2 ? "demo_a" : null }));
+  const m = P.buildTrending(rows);
+  assertWithinLimits(m);
+  const lines = m.embeds[0].description.split("\n");
+  assert.equal(lines.length, 10);
+  assert.match(lines[0], new RegExp(`^\\*\\*1\\.\\*\\* \\[Demo hit 1\\]\\(https://onus\\.social/songs/${SONG(1)}\\)$`));
+  assert.match(lines[9], /^\*\*10\.\*\* \[Demo hit 10\].* by \[@demo\\_a\]/);
+  const see = allButtons(m).find((b) => b.label === "See all");
+  assert.equal(see.url, "https://onus.social/explore");
+  assert.match(P.buildTrending([]).embeds[0].description, /Nothing is trending yet/);
+  assert.equal(P.readMarker(m).kind, "trending");
+});
+
+await test("limits: long names and many channels stay inside Discord's limits", () => {
+  const huge = "Demo ".repeat(2000);
+  const chans = Array.from({ length: 20 }, (_, i) => ({ id: `demo${i}`, name: huge, block: huge, song: { song_id: SONG(i), title: huge, handle: "demo_x", playing: true } }));
+  const m = P.buildNowPlaying(chans);
+  assertWithinLimits(m);
+  assert.ok(m.embeds.length <= 9);
+  assert.equal(P.readMarker(m).kind, "now-playing", "the marker survives trimming");
+  const t = P.buildTrending(Array.from({ length: 30 }, (_, i) => ({ song_id: SONG(i), title: huge, handle: "demo_y" })));
+  assertWithinLimits(t);
+  assert.ok(P.readMarker(t));
+  assert.equal(P.rows(Array.from({ length: 40 }, (_, i) => ({ type: 2, style: 5, label: `${i}`, url: "https://onus.social/" }))).length, 5);
+  assertWithinLimits(P.buildRolePicker());
+});
+
+await test("escaping: markdown, @everyone and @here are neutralised", () => {
+  const evil = [{ id: "onus", name: "@everyone radio", block: "@here **show**", song: { song_id: SONG(1), title: "@everyone [click](https://evil.example) **bold** `x`", handle: "demo_artist", playing: true } }];
+  const m = P.buildNowPlaying(evil);
+  const text = JSON.stringify(m);
+  assert.ok(!/@everyone|@here/.test(text.replace(/@\u200b(everyone|here)/g, "")), "no live mass mention anywhere");
+  assert.ok(!m.embeds[0].description.includes("[click](https://evil.example)"), "no injected link");
+  assert.match(m.embeds[0].description, /\\\*\\\*bold\\\*\\\*/);
+  assert.equal(P.safe("@here *a*"), "@\u200bhere \\*a\\*");
+  assert.equal(P.plain("@everyone hi", 80), "@\u200beveryone hi");
+  // ids and handles from the database that are not what they should be are not put into URLs
+  const bad = P.buildNowPlaying([{ id: "../../x", name: "x", block: null, song: null }]);
+  assert.ok(!JSON.stringify(bad).includes("../"));
+  assert.equal(P.pickOnAir({ server_now_ms: 1, items: [{ kind: "song", starts_ms: 0, ends_ms: 9, track: { song_id: "nope", handle: "a b", title: "Demo" } }] }).song_id, null);
+});
+
+await test("hash: same panel same hash, changed panel new hash; findPanel only takes the bot's own message", () => {
+  const a = P.buildNowPlaying(NOW);
+  const b = P.buildNowPlaying(NOW);
+  assert.equal(P.panelHash(a), P.panelHash(b));
+  const c = P.buildNowPlaying([{ ...NOW[0], song: { ...NOW[0].song, title: "Demo other song" } }, ...NOW.slice(1)]);
+  assert.notEqual(P.panelHash(a), P.panelHash(c));
+  const stranger = { id: "1400000000000000001", author: { id: "1400000000000000009" }, embeds: a.embeds };
+  const mine = { id: "1400000000000000002", author: { id: BOT }, embeds: a.embeds };
+  assert.equal(P.findPanel([[stranger]], BOT, "now-playing"), null);
+  assert.equal(P.findPanel([[stranger, mine]], BOT, "now-playing").id, mine.id);
+  assert.equal(P.findPanel([[mine]], BOT, "trending"), null);
+  assert.deepEqual(P.readPins({ items: [{ message: mine, pinned_at: "x" }] }), [mine]);
+});
+
+await test("role buttons: only Artist and Listener, never Mod or Curator", () => {
+  assert.equal(P.parseRoleButton("role:Artist"), "Artist");
+  assert.equal(P.parseRoleButton("role:Listener"), "Listener");
+  for (const bad of ["role:Mod", "role:Curator", "role:artist", "role:Admin", "role:", "Artist", "role:Artist:x", null, 5]) assert.equal(P.parseRoleButton(bad), null, String(bad));
+  const picker = P.buildRolePicker();
+  assert.deepEqual(allButtons(picker).map((b) => b.custom_id), ["role:Artist", "role:Listener"]);
+  assert.equal(P.readMarker(picker).kind, "roles");
+});
+
+await test("secret compare", () => {
+  assert.equal(P.sameSecret("abc", "abc"), true);
+  assert.equal(P.sameSecret("abc", "abd"), false);
+  assert.equal(P.sameSecret("abc", "abcd"), false);
+  assert.equal(P.sameSecret("", "x"), false);
+});
+
+/* ------------------------------------------------------------------ routes */
+
+await test("no bot token: every route answers 503 {discord:off} and calls nothing", async () => {
+  const w = world();
+  for (const [path, method] of [["/api/discord/tick", "POST"], ["/api/discord/interactions", "POST"], ["/api/admin/discord/setup", "POST"], ["/api/admin/discord/status", "GET"]]) {
+    const res = await call(w, path, { method }, {});
+    assert.equal(res.status, 503, path);
+    assert.deepEqual(await res.json(), { discord: "off" });
+  }
+  assert.equal(w.calls.length, 0);
+  assert.equal(R.isDiscordApi("/api/discord/tick"), true);
+  assert.equal(R.isDiscordApi("/api/discord/other"), false);
+});
+
+await test("tick secret: 404 when unset, 401 when wrong, then runs once a minute", async () => {
+  const w = world();
+  assert.equal((await call(w, "/api/discord/tick", tickReq(), { DISCORD_BOT_TOKEN: "demo.bot.token" })).status, 404);
+  assert.equal((await call(w, "/api/discord/tick", tickReq("wrong"))).status, 401);
+  assert.equal((await call(w, "/api/discord/tick", tickReq(null))).status, 401);
+  assert.equal((await call(w, "/api/discord/tick", { method: "GET", headers: { "x-onus-tick": SECRET } })).status, 405);
+  assert.equal(w.calls.length, 0, "nothing ran before the secret matched");
+  w.d.channels.push({ id: "1100000000000000013", name: "trending", type: 0, parent_id: null, permission_overwrites: [] });
+  const first = await (await call(w, "/api/discord/tick", tickReq())).json();
+  assert.equal(first.ok, true, JSON.stringify(first));
+  assert.deepEqual(first.panels.map((p) => [p.panel, p.action, p.pinned]), [["now-playing", "posted", true], ["trending", "posted", true]]);
+  const n = w.calls.length;
+  const again = await (await call(w, "/api/discord/tick", tickReq())).json();
+  assert.match(again.skipped, /less than a minute/);
+  assert.equal(w.calls.length, n, "the guard stops a second run");
+});
+
+await test("panels are edited in place: post once, skip unchanged, edit on change, find in pins", async () => {
+  const w = world();
+  w.d.channels.push({ id: "1100000000000000013", name: "trending", type: 0, parent_id: null, permission_overwrites: [] });
+  const run = async () => {
+    R.resetDiscordState();
+    return (await call(w, "/api/discord/tick", tickReq())).json();
+  };
+  await run();
+  const np = "1100000000000000011";
+  assert.equal(w.d.messages.get(np).length, 1);
+  const id = w.d.messages.get(np)[0].id;
+  const same = await run();
+  assert.deepEqual(same.panels.map((p) => p.action), ["unchanged", "unchanged"]);
+  assert.ok(!w.calls.some((c) => c.method === "PATCH"), "no edit when nothing changed");
+  w.d.nowTitle = "Demo next song";
+  const changed = await run();
+  assert.deepEqual(changed.panels.map((p) => p.action), ["edited", "unchanged"]);
+  assert.equal(changed.panels[0].message_id, id);
+  assert.equal(w.d.messages.get(np).length, 1, "never re-posted");
+  assert.match(w.d.messages.get(np)[0].embeds[0].description, /Demo next song/);
+  for (const c of w.calls.filter((x) => x.url.includes("/messages") && x.body)) assert.deepEqual(c.body.allowed_mentions, { parse: [] });
+  // the panel scrolled out of the last 50 messages but is pinned: still found, still edited in place
+  w.d.pins.set(np, { items: [{ message: w.d.messages.get(np)[0] }] });
+  w.d.messages.set(np, [w.d.messages.get(np)[0], ...Array.from({ length: 60 }, (_, i) => ({ id: String(1500000000000000000n + BigInt(i)), author: { id: "1400000000000000009" }, embeds: [] }))]);
+  w.d.nowTitle = "Demo third song";
+  const pinned = await run();
+  assert.equal(pinned.panels[0].action, "edited");
+  assert.equal(pinned.panels[0].message_id, id);
+  assert.ok(w.calls.some((c) => c.url.endsWith(`/channels/${np}/pins`)), "looked in the pins");
+  // trending falls back to the older likes ranking when hot_songs is missing
+  w.d.hot = false;
+  const old = await run();
+  assert.equal(old.panels[1].action, "edited");
+});
+
+await test("a 429 from Discord ends the tick with a 429 answer", async () => {
+  const w = world({ rate: true });
+  const res = await call(w, "/api/discord/tick", tickReq());
+  assert.equal(res.status, 429);
+  assert.equal((await res.json()).retry_after, 3);
+});
+
+await test("interactions: bad signatures get 401, PING gets PONG", async () => {
+  const w = world();
+  assert.equal((await call(w, "/api/discord/interactions", { method: "POST", body: '{"type":1}' })).status, 401);
+  const req = await signed({ type: 1 });
+  const tampered = { ...req, body: '{"type":1,"x":1}' };
+  assert.equal((await call(w, "/api/discord/interactions", tampered)).status, 401);
+  const res = await call(w, "/api/discord/interactions", await signed({ type: 1 }));
+  assert.equal(res.status, 200);
+  assert.deepEqual(await res.json(), { type: 1 });
+  assert.equal(w.calls.length, 0, "with DISCORD_PUBLIC_KEY set, Discord is not asked");
+});
+
+await test("interactions: without DISCORD_PUBLIC_KEY the key comes from /applications/@me once", async () => {
+  const w = world();
+  const env = { DISCORD_BOT_TOKEN: "demo.bot.token" };
+  assert.deepEqual(await (await call(w, "/api/discord/interactions", await signed({ type: 1 }), env)).json(), { type: 1 });
+  assert.deepEqual(await (await call(w, "/api/discord/interactions", await signed({ type: 1 }), env)).json(), { type: 1 });
+  assert.equal(w.calls.filter((c) => c.url.endsWith("/applications/@me")).length, 1, "cached");
+  w.d.app.verify_key = "00".repeat(32);
+  R.resetDiscordState();
+  assert.equal((await call(w, "/api/discord/interactions", await signed({ type: 1 }), env)).status, 401, "wrong key fails");
+});
+
+await test("interactions: /onus find answers at once, /onus radio defers and fills in", async () => {
+  const w = world();
+  const find = await (await call(w, "/api/discord/interactions", await signed(slash("find", { role: "Vocals" })))).json();
+  assert.equal(find.type, 4);
+  assert.match(find.data.embeds[0].url, /onus\.social\/find\?role=Vocals/);
+  const real = globalThis.fetch;
+  globalThis.fetch = w.fetcher; // the bot's data reads use the global fetch
+  try {
+    const c = ctx();
+    const radio = await (await call(w, "/api/discord/interactions", await signed(slash("radio")), ENV, c)).json();
+    assert.deepEqual(radio, { type: 5 });
+    await Promise.all(c.waits);
+  } finally {
+    globalThis.fetch = real;
+  }
+  assert.equal(w.d.followUps.length, 1);
+  assert.deepEqual(w.d.followUps[0].allowed_mentions, { parse: [] });
+  assert.match(w.d.followUps[0].embeds[0].fields[0].value, /Demo Porch Song/);
+  assert.ok(w.calls.some((c) => c.url.endsWith(`/webhooks/${APP}/demo-interaction-token/messages/@original`) && c.method === "PATCH"));
+});
+
+await test("role buttons: add, remove, and Mod or Curator refused with no Discord call", async () => {
+  const w = world();
+  const add = await (await call(w, "/api/discord/interactions", await signed(buttonPress("role:Artist")))).json();
+  assert.equal(add.type, 4);
+  assert.equal(add.data.flags, 64);
+  assert.equal(add.data.content, "Added Artist");
+  assert.deepEqual(w.d.memberRoles.at(-1), { method: "PUT", user: "1300000000000000001", role: "1200000000000000003" });
+  const rm = await (await call(w, "/api/discord/interactions", await signed(buttonPress("role:Listener", ["1200000000000000004"])))).json();
+  assert.equal(rm.data.content, "Removed Listener");
+  assert.deepEqual(w.d.memberRoles.at(-1), { method: "DELETE", user: "1300000000000000001", role: "1200000000000000004" });
+  const before = w.calls.length;
+  for (const bad of ["role:Mod", "role:Curator", "role:Admin"]) {
+    const r = await (await call(w, "/api/discord/interactions", await signed(buttonPress(bad)))).json();
+    assert.equal(r.data.flags, 64);
+    assert.doesNotMatch(r.data.content, /^Added|^Removed/);
+  }
+  const other = await (await call(w, "/api/discord/interactions", await signed(buttonPress("role:Artist", [], "1999999999999999999")))).json();
+  assert.match(other.data.content, /only work in the ONUS server/);
+  assert.equal(w.calls.length, before, "refused buttons call nothing");
+  assert.equal(w.d.memberRoles.length, 2);
+});
+
+await test("setup and status are owner only", async () => {
+  const w = world();
+  assert.equal((await call(w, "/api/admin/discord/setup", { method: "POST" })).status, 401);
+  assert.equal((await call(w, "/api/admin/discord/setup", { method: "POST", headers: { authorization: `Bearer ${USER_TOKEN}` } })).status, 403);
+  assert.equal((await call(w, "/api/admin/discord/status", { headers: { authorization: `Bearer ${USER_TOKEN}` } })).status, 403);
+  assert.equal((await call(w, "/api/admin/discord/setup", { headers: { authorization: `Bearer ${ADMIN_TOKEN}` } })).status, 405);
+  assert.ok(!w.calls.some((c) => c.url.startsWith("https://discord.com")), "Discord is never asked for a non-owner");
+});
+
+await test("setup: builds everything once; a second run creates nothing", async () => {
+  const w = world();
+  const owner = { method: "POST", headers: { authorization: `Bearer ${ADMIN_TOKEN}` } };
+  const first = await (await call(w, "/api/admin/discord/setup", owner)).json();
+  assert.equal(first.ok, true, JSON.stringify(first, null, 1));
+  assert.ok(first.steps.every((s) => s.status === "ok"), JSON.stringify(first.steps));
+  const byName = (n) => w.d.channels.find((c) => c.name === n);
+  const forum = byName("song-showcase");
+  assert.equal(forum.type, 15);
+  assert.equal(forum.parent_id, "1100000000000000003");
+  assert.deepEqual(forum.available_tags.map((t) => t.name), ["Suno", "Udio", "Eleven Music", "Other tool", "Feedback wanted"]);
+  assert.deepEqual(byName("collab-board").available_tags.map((t) => t.name), ["Vocals", "Lyrics", "Beat", "Cover art", "Video", "Mixing"]);
+  assert.equal(byName("trending").parent_id, "1100000000000000002");
+  assert.equal(byName("ONUS Live").type, 13);
+  assert.equal(byName("ONUS Live").parent_id, "1100000000000000004");
+  const roles = byName("pick-your-roles");
+  assert.equal(roles.parent_id, "1100000000000000001");
+  const everyone = roles.permission_overwrites.find((o) => o.id === G);
+  assert.ok((BigInt(everyone.deny) & (1n << 11n)) !== 0n, "@everyone cannot send");
+  assert.ok((BigInt(everyone.allow) & ((1n << 10n) | (1n << 16n))) === ((1n << 10n) | (1n << 16n)), "@everyone can view and read history");
+  const bot = roles.permission_overwrites.find((o) => o.id === BOT);
+  assert.equal(bot.type, 1);
+  assert.ok((BigInt(bot.allow) & (1n << 11n)) !== 0n, "the bot can send");
+  assert.equal(w.d.threads.length, 2, "a how-to post in each new forum");
+  for (const t of w.d.threads) assert.deepEqual(t.message.allowed_mentions, { parse: [] });
+  assert.ok(byName("now-playing").permission_overwrites.some((o) => o.id === BOT));
+  for (const n of ["now-playing", "trending", "pick-your-roles"]) assert.equal(w.d.messages.get(byName(n).id).length, 1, n);
+  assert.equal(w.d.widget, true);
+  assert.equal(w.d.app.interactions_endpoint_url, "https://onus.social/api/discord/interactions");
+  assert.deepEqual(w.d.commands.map((c) => c.name), ["onus"]);
+  assert.equal(w.d.commands[0].contexts, undefined, "guild commands carry no contexts");
+  const channelCount = w.d.channels.length;
+
+  R.resetDiscordState();
+  const mark = w.calls.length;
+  const second = await (await call(w, "/api/admin/discord/setup", owner)).json();
+  assert.equal(second.ok, true);
+  const rest = second.steps.filter((s) => s.step !== "Read the server");
+  assert.ok(rest.every((s) => s.status === "skipped"), JSON.stringify(second.steps));
+  const later = w.calls.slice(mark).filter((c) => c.url.startsWith("https://discord.com"));
+  assert.deepEqual(later.filter((c) => c.method !== "GET").map((c) => `${c.method} ${c.url}`), [], "nothing written on the second run");
+  assert.equal(w.d.channels.length, channelCount);
+  assert.ok(!later.some((c) => c.method === "DELETE"), "never deletes");
+});
+
+await test("status: says what is configured, never the token", async () => {
+  const w = world();
+  w.d.widget = true;
+  const res = await call(w, "/api/admin/discord/status", { headers: { authorization: `Bearer ${ADMIN_TOKEN}` } });
+  const s = await res.json();
+  assert.equal(res.status, 200);
+  assert.equal(s.discord, "on");
+  assert.equal(s.tick_secret, true);
+  assert.equal(s.interactions_ok, false);
+  assert.deepEqual(s.widget, { enabled: true, online: 7 });
+  assert.ok(!JSON.stringify(s).includes("demo.bot.token"));
+  assert.equal(A.readStatus(200, s).widget.online, 7);
+  assert.equal(A.readStatus(503, { discord: "off" }).on, false);
+  assert.throws(() => A.readStatus(403, { error: "Only the ONUS owner can do this." }), /owner/);
+});
+
+/* ------------------------------------------------------------------ the site widget and the cron Worker */
+
+await test("widget.json parser: online count, or null when off", () => {
+  assert.deepEqual(W.parseWidget({ id: G, name: "ONUS SOCIAL", presence_count: 12, members: [] }), { name: "ONUS SOCIAL", online: 12 });
+  assert.equal(W.parseWidget({ code: 50004, message: "Widget Disabled" }), null);
+  assert.equal(W.parseWidget(null), null);
+  assert.equal(W.parseWidget({ presence_count: -1 }), null);
+  assert.equal(W.onlineLabel(1234), "1,234 online");
+  assert.equal(W.DISCORD_WIDGET_URL, `https://discord.com/api/guilds/${G}/widget.json`);
+});
+
+await test("discord-tick Worker: POSTs the secret header, does nothing without it", async () => {
+  const seen = [];
+  const f = async (url, init) => {
+    seen.push({ url, init });
+    return new Response('{"ok":true}', { status: 200 });
+  };
+  assert.equal((await TICK.tick({}, f)).ok, false);
+  assert.equal(seen.length, 0);
+  const r = await TICK.tick({ TICK_SECRET: SECRET }, f);
+  assert.equal(r.ok, true);
+  assert.equal(seen[0].url, "https://onus.social/api/discord/tick");
+  assert.equal(seen[0].init.method, "POST");
+  assert.equal(seen[0].init.headers["x-onus-tick"], SECRET);
+  assert.equal(typeof TICK.default.scheduled, "function");
+});
+
+console.log(`${passed} passed, ${failures.length} failed`);
+if (failures.length) {
+  console.error(failures.join("\n\n"));
+  process.exit(1);
+}

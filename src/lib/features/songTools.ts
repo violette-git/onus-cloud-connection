@@ -4,6 +4,7 @@
  * insert is rare; the database still has the last word (songs_link_by_tool and friends).
  */
 import { supabase } from "../supabase";
+import { track } from "../track";
 import type { Song } from "../types";
 import { songToolColumns, validateSongTool, type SongToolErrors, type SongToolFields } from "./songToolRules";
 
@@ -51,7 +52,9 @@ export async function insertSongForTool(input: NewSongInput): Promise<string> {
     .select("id")
     .single();
   if (error) throw error;
-  return (data as { id: string }).id;
+  const id = (data as { id: string }).id;
+  track("song_add", { song_id: id, props: { tool: input.tool } });
+  return id;
 }
 
 /**
@@ -83,4 +86,23 @@ export async function songsWithoutAiLevel(ownerId: string, limit = 20): Promise<
     .limit(limit);
   if (error) throw error;
   return (data ?? []) as Pick<Song, "id" | "title" | "made_with">[];
+}
+
+/**
+ * After a song file is added: when the file carries its tool's content credential with a model
+ * version (Suno downloads do) and the song has no model saved yet, save it. Read in this browser
+ * from the file itself; nothing goes to the tool. Best effort: never throws.
+ */
+export async function fillModelFromFile(songId: string, file: Blob): Promise<string | null> {
+  try {
+    const { modelFromFile } = await import("../models");
+    const model = await modelFromFile(file, "suno");
+    if (!model) return null;
+    // The credential is Suno's own, so the song was made with Suno: fix "another tool" and fill an empty model.
+    await supabase.from("songs").update({ made_with: "suno" }).eq("id", songId).eq("made_with", "other");
+    const { error } = await supabase.from("songs").update({ model_version: model }).eq("id", songId).is("model_version", null);
+    return error ? null : model;
+  } catch {
+    return null;
+  }
 }

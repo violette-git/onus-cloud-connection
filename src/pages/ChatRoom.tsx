@@ -21,13 +21,15 @@ import {
 } from "../lib/features/chat";
 import { CHAT_MAX, CHAT_SYNC_MS, composerError, enterSends, messageAuthor, snippet, visibleMessages } from "../lib/features/chatLogic";
 import { fetchIsRadioAdmin } from "../lib/features/radioStream";
+import { useFlag } from "../lib/flags";
+import { CHAT_THEMES, bubbleColor, nameColor, useChatTheme } from "../lib/features/chatThemes";
 import { listBlocks } from "../lib/features/collabFinding";
 import { Avatar } from "../components/Avatar";
 import { Breadcrumbs } from "../components/Breadcrumbs";
 import { ConfirmDialog } from "../components/Dialog";
 import { ReportButton } from "../components/ReportButton";
 import { EmptyState, ErrorState, PageLoading } from "../components/States";
-import { Badge, Button, ButtonLink } from "../components/ui";
+import { Button, ButtonLink } from "../components/ui";
 
 /** Keep the room fresh: realtime for new and edited messages, and a sync with Discord every 10 s while visible. */
 function useRoomLive(roomId: string | undefined, slug: string, onChange: () => void) {
@@ -74,6 +76,8 @@ function useRoomLive(roomId: string | undefined, slug: string, onChange: () => v
 export default function ChatRoomPage() {
   const { slug = "" } = useParams();
   const { user } = useAuth();
+  // The owner's "Discord link" switch (feature_flags.discord_link): off hides the Discord bridge mentions here.
+  const discordOn = useFlag("discord_link");
   const location = useLocation();
   const qc = useQueryClient();
   const validSlug = /^[a-z0-9][a-z0-9-]{1,39}$/.test(slug);
@@ -99,6 +103,7 @@ export default function ChatRoomPage() {
   const byId = useMemo(() => new Map(messages.map((m) => [m.id, m])), [messages]);
 
   const [body, setBody, draft] = useDraft(`chat:${slug}`, "");
+  const [theme, setTheme] = useChatTheme();
   const [replyTo, setReplyTo] = useState<ChatMessage | null>(null);
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
@@ -202,12 +207,32 @@ export default function ChatRoomPage() {
               <Hash className="h-5 w-5 text-fg-subtle" aria-hidden /> {room.name}
             </h1>
             {room.about && <p className="mt-0.5 text-sm text-fg-muted">{room.about}</p>}
-            {room.discord_channel_id && (
+            {discordOn && room.discord_channel_id && (
               <p className="mt-1 text-xs text-fg-subtle">This room is linked to the ONUS Discord server. Messages here also show on Discord.</p>
             )}
+            <div className="mt-2 flex flex-wrap items-center gap-2" role="group" aria-label="Chat colors">
+              <span className="text-xs text-fg-subtle">Colors</span>
+              {CHAT_THEMES.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setTheme(t.id)}
+                  aria-pressed={theme.id === t.id}
+                  className={`inline-flex min-h-[32px] items-center gap-1.5 rounded-full border px-2.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring ${
+                    theme.id === t.id ? "border-accent text-fg" : "border-ink-500 text-fg-muted hover:text-fg"
+                  }`}
+                >
+                  <span className="flex h-4 w-4 overflow-hidden rounded-full border border-ink-500" aria-hidden>
+                    <span className="h-full w-1/2" style={{ background: t.bubble }} />
+                    <span className="h-full w-1/2" style={{ background: t.names[0] }} />
+                  </span>
+                  {t.label}
+                </button>
+              ))}
+            </div>
           </header>
 
-          <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-5" aria-live="polite">
+          <div className="flex-1 overflow-y-auto overscroll-contain px-3 py-4 sm:px-5" aria-live="polite" style={{ background: theme.bg, color: theme.text }}>
             {msgsQ.isLoading ? (
               <div className="space-y-3" aria-busy="true">
                 <div className="skeleton h-10 w-2/3" />
@@ -218,13 +243,15 @@ export default function ChatRoomPage() {
             ) : messages.length === 0 ? (
               <div className="flex h-full flex-col items-center justify-center text-center">
                 <p className="font-medium">No messages yet</p>
-                <p className="mt-1 max-w-sm text-sm text-fg-muted">Start the conversation. Be kind, and keep it about the music.</p>
+                <p className="mt-1 max-w-sm text-sm" style={{ color: theme.muted }}>Start the conversation. Be kind, and keep it about the music.</p>
               </div>
             ) : (
               <ul className="space-y-3">
                 {messages.map((m) => {
                   const who = messageAuthor(m);
                   const mine = Boolean(user && m.source === "onus" && m.author_id === user.id);
+                  const color = nameColor(theme, who.profileHandle ?? `discord:${who.name}`);
+                  const edge = mine ? theme.mineEdge : who.fromDiscord ? theme.discord : color;
                   const parent = m.reply_to ? byId.get(m.reply_to) : undefined;
                   const day = formatDate(m.created_at);
                   const divider = day !== lastDay;
@@ -232,10 +259,10 @@ export default function ChatRoomPage() {
                   return (
                     <li key={m.id}>
                       {divider && (
-                        <div className="my-3 flex items-center gap-3 text-xs text-fg-subtle">
-                          <span className="h-px flex-1 bg-ink-600" />
+                        <div className="my-3 flex items-center gap-3 text-xs" style={{ color: theme.muted }}>
+                          <span className="h-px flex-1" style={{ background: theme.border }} />
                           {day}
-                          <span className="h-px flex-1 bg-ink-600" />
+                          <span className="h-px flex-1" style={{ background: theme.border }} />
                         </div>
                       )}
                       <div className="group flex gap-3">
@@ -246,30 +273,42 @@ export default function ChatRoomPage() {
                         ) : (
                           <Avatar profile={who.avatar} size="sm" />
                         )}
-                        <div className="min-w-0 flex-1">
+                        <div
+                          className="min-w-0 flex-1 rounded-lg border border-l-4 px-3 py-2"
+                          style={{ background: bubbleColor(theme, mine, color), borderColor: theme.border, borderLeftColor: edge }}
+                        >
                           {parent && (
-                            <p className="mb-0.5 truncate text-xs text-fg-subtle">
+                            <p className="mb-0.5 truncate text-xs" style={{ color: theme.muted }}>
                               <CornerUpLeft className="mr-1 inline h-3 w-3" aria-hidden />
                               Replying to {messageAuthor(parent).name}: {snippet(parent.body, 60)}
                             </p>
                           )}
                           <div className="flex flex-wrap items-baseline gap-x-2">
                             {who.profileHandle ? (
-                              <Link to={`/u/${who.profileHandle}`} className="font-semibold text-fg hover:underline">
+                              <Link to={`/u/${who.profileHandle}`} className="font-semibold hover:underline" style={{ color }}>
                                 {who.name}
                               </Link>
                             ) : (
-                              <span className="font-semibold text-fg">{who.name}</span>
+                              <span className="font-semibold" style={{ color }}>{who.name}</span>
                             )}
-                            {who.fromDiscord && <Badge className="text-[10px]">Discord</Badge>}
-                            <time dateTime={m.created_at} title={formatDateTime(m.created_at)} className="text-xs text-fg-subtle">
+                            {mine && (
+                              <span className="font-mono text-[10px] font-semibold uppercase tracking-wide" style={{ color: theme.muted }}>
+                                You
+                              </span>
+                            )}
+                            {discordOn && who.fromDiscord && (
+                              <span className="rounded-sm border px-1.5 font-mono text-[10px] font-semibold leading-4" style={{ color: theme.discord, borderColor: theme.discord }}>
+                                Discord
+                              </span>
+                            )}
+                            <time dateTime={m.created_at} title={formatDateTime(m.created_at)} className="text-xs" style={{ color: theme.muted }}>
                               {timeAgo(m.created_at)}
                             </time>
-                            {m.edited_at && <span className="text-xs text-fg-subtle">(edited)</span>}
+                            {m.edited_at && <span className="text-xs" style={{ color: theme.muted }}>(edited)</span>}
                           </div>
-                          <p className="whitespace-pre-line break-words text-base leading-relaxed text-fg-soft">{m.body}</p>
+                          <p className="whitespace-pre-line break-words text-base leading-relaxed" style={{ color: theme.text }}>{m.body}</p>
                           {user && (
-                            <div className="mt-1 flex flex-wrap gap-1 text-xs">
+                            <div className="chat-actions -mx-2 mt-1 flex flex-wrap gap-1 text-xs" style={{ color: theme.muted }}>
                               <button type="button" className="btn-quiet" onClick={() => {
                                 setReplyTo(m);
                                 inputRef.current?.focus();
@@ -358,7 +397,7 @@ export default function ChatRoomPage() {
         }}
         onConfirm={() => void confirmRemove()}
         title="Delete this message?"
-        description={room.discord_channel_id ? "It goes away here and on Discord." : "It goes away for everyone."}
+        description={discordOn && room.discord_channel_id ? "It goes away here and on Discord." : "It goes away for everyone."}
         confirmLabel="Delete"
         danger
         loading={removeBusy}

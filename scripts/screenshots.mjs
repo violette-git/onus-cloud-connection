@@ -2,6 +2,7 @@
 //
 //   npm run build && node scripts/screenshots.mjs            -> real network (errors and empty states when Supabase is unreachable)
 //   npm run build && node scripts/screenshots.mjs --mock     -> Supabase answered with clearly fake demo data and a fake signed-in user
+//   SIGNED_OUT=1 ONLY=landing,auth-signup node scripts/screenshots.mjs --mock -> the same demo data, signed out (home page and sign-up)
 //
 // Output: OUT_DIR (default /mnt/project-files/onus/screenshots/local or .../local-mocked) plus console-report.json.
 // The demo data lives only in scripts/mock-data.mjs. The app itself never shows fake data.
@@ -10,14 +11,17 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { chromium } from "playwright";
 import { LIVE_ROUTES, MOCK_ROUTES, STORAGE_KEY, SUPABASE, fakeSession, mockRest } from "./mock-data.mjs";
+import { adminStreamNowRaw } from "./mock-admin.mjs";
 
 const MOCK = process.argv.includes("--mock");
+// SIGNED_OUT=1 with --mock: demo data but no signed-in user, over the signed-out route list (landing, auth-signup ...).
+const SIGNED_OUT = process.env.SIGNED_OUT === "1";
 const PORT = Number(process.env.PORT ?? 4173);
 const BASE = `http://localhost:${PORT}`;
 const OUT = process.env.OUT_DIR ?? `/mnt/project-files/onus/screenshots/${MOCK ? "local-mocked" : "local"}`;
 
 async function installMocks(context) {
-  await context.addInitScript(([key, value]) => window.localStorage.setItem(key, value), [STORAGE_KEY, JSON.stringify(fakeSession())]);
+  if (!SIGNED_OUT) await context.addInitScript(([key, value]) => window.localStorage.setItem(key, value), [STORAGE_KEY, JSON.stringify(fakeSession())]);
   await context.route(`${SUPABASE}/**`, async (route) => {
     const req = route.request();
     const res = mockRest(req.method(), req.url(), req.headers()["accept"] ?? "", fakeSession().user, req.postData() ?? null);
@@ -32,7 +36,12 @@ async function installMocks(context) {
     });
   // The transmitter is on in mock mode (the Pages worker is not running here), and the live stream is off.
   await context.route("**/radio/status", (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ on: true, uploads: true }) }));
-  await context.route("https://radio.onus.social/**", (route) => route.fulfill({ status: 503, contentType: "application/json", body: "{}" }));
+  // The admin pages (/admin/*, routes from scripts/mock-admin.mjs via MOCK_ROUTES) get a demo Tape Deck /now instead.
+  await context.route("https://radio.onus.social/**", (route) => {
+    const onAdmin = /\/admin(\/|$|\?)/.test(new URL(route.request().frame().url()).pathname);
+    if (onAdmin && route.request().url().endsWith("/now")) return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(adminStreamNowRaw()) });
+    return route.fulfill({ status: 503, contentType: "application/json", body: "{}" });
+  });
   await context.route("https://suno.com/embed/**", stub("Suno player loads here", "240px"));
   await context.route("https://www.youtube-nocookie.com/embed/**", stub("YouTube player loads here", "100vh"));
   await context.route("https://www.tiktok.com/player/**", stub("TikTok player loads here", "100vh"));
@@ -41,8 +50,10 @@ async function installMocks(context) {
 
 /* ---------------- routes ---------------- */
 // ONLY=radio,radio-channel-heavy keeps just those slugs (duplicates by path are dropped).
+// The admin console routes (admin-overview ... admin-audit) come in through MOCK_ROUTES and LIVE_ROUTES
+// (scripts/mock-admin.mjs); ONLY=admin-overview,admin-analytics shoots just those.
 const ONLY = process.env.ONLY ? process.env.ONLY.split(",") : null;
-const ROUTES = (MOCK ? MOCK_ROUTES : LIVE_ROUTES).map(([slug, path]) => [slug, path]).filter(([slug]) => !ONLY || ONLY.includes(slug));
+const ROUTES = (MOCK && !SIGNED_OUT ? MOCK_ROUTES : LIVE_ROUTES).map(([slug, path]) => [slug, path]).filter(([slug]) => !ONLY || ONLY.includes(slug));
 
 const SIZES = [
   { name: "desktop", viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, isMobile: false },

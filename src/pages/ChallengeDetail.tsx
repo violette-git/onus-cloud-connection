@@ -43,6 +43,7 @@ import {
 } from "../lib/features/challenges";
 import { fetchIsRadioAdmin, streamKeys } from "../lib/features/radioStream";
 import type { Challenge, ChallengeEntry } from "../lib/types";
+import { MadeTags } from "../components/MadeTags";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -338,6 +339,7 @@ function EntryCard({ entry, judge, canShortlist, challengeId }: { entry: Challen
           <Link to={`/songs/${entry.song.id}`} className="mt-3 block truncate font-display text-lg font-bold stretch-87 hover:text-accent-text">
             {entry.song.title}
           </Link>
+          <MadeTags id={entry.song.id} song={entry.song} className="mt-1" />
           <SongMedia song={entry.song} className="mt-2" />
         </>
       )}

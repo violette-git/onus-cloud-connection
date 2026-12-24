@@ -1,18 +1,20 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { Bell, ChevronRight, CircleHelp, Inbox, LogOut, Menu, Plus, Settings, User, X } from "lucide-react";
+import { Bell, ChevronRight, CircleHelp, Inbox, LogOut, Menu, Plus, Radio as RadioIcon, Settings, User, X } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { useUnreadCount } from "../hooks/useUnread";
 import { useNotificationCount } from "../hooks/useSocial";
 import { displayName } from "../lib/format";
 import { Avatar } from "./Avatar";
-import { LogoLockup } from "./Logo";
+import { InstallMenuItem } from "./InstallApp";
+import { LogoSideLockup } from "./Logo";
 import { OnAirStrip } from "./OnAir";
 import { ButtonLink, cx } from "./ui";
 import { PageLoading } from "./States";
 import { RadioPlayerProvider } from "./radio-player/RadioPlayerProvider";
 import { MiniPlayer } from "./radio-player/MiniPlayer";
 import { touchLastActive } from "../lib/features/collabFinding";
+import { useFlag } from "../lib/flags";
 
 /** Finding collaborators: stamp "last active" while signed in (at most once an hour; it limits itself). */
 function useTouchLastActive(pathname: string) {
@@ -30,8 +32,10 @@ interface NavItem {
   drawerOnly?: boolean;
 }
 const NAV_SIGNED_OUT: NavItem[] = [
+  /* ONUS Radio leads the menu. Requests moved to the Menu drawer to make room in the wide row. */
+  { to: "/radio", label: "Radio" },
   { to: "/explore", label: "Explore" },
-  { to: "/requests", label: "Requests" },
+  { to: "/requests", label: "Requests", drawerOnly: true },
   { to: "/collabs", label: "Collabs" },
   /* Finding collaborators: the artist search, in the Menu drawer (the wide row is full); linked from Collabs and Explore. */
   { to: "/find", label: "Find people", drawerOnly: true },
@@ -42,8 +46,6 @@ const NAV_SIGNED_OUT: NavItem[] = [
   /* ideas-c nav: one entry for Take Lineups, Prompt Detective and the Happy Accident Vault */
   { to: "/play", label: "Play" },
   /* end ideas-c nav */
-  /* ONUS Radio: in the Menu drawer; on wide screens it is reached from Play and the footer. */
-  { to: "/radio", label: "Radio", drawerOnly: true },
 ];
 const NAV_SIGNED_IN: NavItem[] = [{ to: "/", label: "Home", end: true }, ...NAV_SIGNED_OUT];
 
@@ -203,6 +205,7 @@ function MobileDrawer({ open, onClose, unread, notifications }: { open: boolean;
             <span>Help</span>
             <CircleHelp className="h-5 w-5 text-fg-subtle" aria-hidden />
           </NavLink>
+          <InstallMenuItem />
           {user && (
             <>
               <div className="my-2 border-t border-ink-600" />
@@ -290,8 +293,8 @@ function Navbar() {
     <header className="sticky top-0 z-30 border-b border-ink-600 bg-ink-950">
       <div className="container-onus flex h-16 items-center justify-between gap-4">
         <div className="flex items-center gap-6">
-          <Link to="/" className="rounded-md py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring" aria-label="ONUS home">
-            <LogoLockup size="sm" />
+          <Link to="/" className="rounded-md py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring" aria-label="ONUS Social home">
+            <LogoSideLockup size="sm" sub="Social" />
           </Link>
           {/* The full row needs about 1000px, so it shows from 1280px; narrower screens use the Menu. With Larger text it tightens up to fit (see index.css). */}
           <nav aria-label="Main" className="nav-wide hidden items-center gap-0.5 xl:flex">
@@ -361,22 +364,32 @@ function Navbar() {
           )}
         </div>
 
-        <button
-          type="button"
-          ref={menuRef}
-          onClick={() => setDrawer(true)}
-          className={cx("nav-menu relative -mr-2 inline-flex h-11 items-center gap-2 rounded-sm px-2.5 text-fg-soft hover:bg-ink-800 hover:text-fg xl:hidden", navText)}
-          aria-expanded={drawer}
-        >
-          <Menu className="h-6 w-6" aria-hidden />
-          Menu
-          {user && unreadCount + notifCount > 0 && (
-            <>
-              <UnreadDot className="absolute left-7 top-1.5" />
-              <span className="sr-only">, you have unread items</span>
-            </>
-          )}
-        </button>
+        {/* Phones and narrow screens: the radio stays one tap away, beside the Menu. */}
+        <div className="flex items-center gap-1 xl:hidden">
+          <NavLink
+            to="/radio"
+            className={({ isActive }) => cx("inline-flex h-11 items-center gap-1.5 rounded-sm px-2.5 hover:bg-ink-800 hover:text-fg", navText, isActive ? "text-fg" : "text-fg-soft")}
+          >
+            <RadioIcon className="h-5 w-5" aria-hidden />
+            Radio
+          </NavLink>
+          <button
+            type="button"
+            ref={menuRef}
+            onClick={() => setDrawer(true)}
+            className={cx("nav-menu relative -mr-2 inline-flex h-11 items-center gap-2 rounded-sm px-2.5 text-fg-soft hover:bg-ink-800 hover:text-fg xl:hidden", navText)}
+            aria-expanded={drawer}
+          >
+            <Menu className="h-6 w-6" aria-hidden />
+            Menu
+            {user && unreadCount + notifCount > 0 && (
+              <>
+                <UnreadDot className="absolute left-7 top-1.5" />
+                <span className="sr-only">, you have unread items</span>
+              </>
+            )}
+          </button>
+        </div>
       </div>
       <OnAirStrip />
       <MobileDrawer
@@ -391,21 +404,25 @@ function Navbar() {
 
 const FOOTER_LINK = "flex min-h-[44px] items-center text-fg-soft underline-offset-4 hover:text-fg hover:underline sm:min-h-[32px]";
 
+/** The ONUS Discord server: an invite that never expires. */
+const DISCORD_INVITE = "https://discord.gg/CVFN7fKTy3";
+
 function Footer() {
+  const discordOn = useFlag("discord_link");
   return (
     <footer className="mt-24 overflow-hidden">
       {/* Broadcast strip */}
       <div className="border-y border-ink-600 bg-ink-900">
         <div className="container-onus flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between">
-          <p className="label text-fg-soft">No money and no Suno credits, ever.</p>
+          <p className="label text-fg-soft">Free for everyone. No money changes hands, ever.</p>
           <p className="label">Made by AI musicians, for AI musicians</p>
         </div>
       </div>
       <div className="container-onus relative pb-0 pt-12">
         <div className="flex flex-col gap-10 md:flex-row md:items-start md:justify-between">
           <div className="flex flex-col items-start gap-4">
-            <LogoLockup size="md" />
-            <p className="max-w-xs text-sm text-fg-muted">A home for AI musicians on any tool: songs, people, the forum, collabs, custom song requests and listening games.</p>
+            <LogoSideLockup size="md" sub="Social" />
+            <p className="max-w-xs text-sm text-fg-muted">A free 24/7 radio and home for AI musicians on any tool: songs, people, the forum, collabs, song requests and listening games.</p>
           </div>
           <div className="grid grid-cols-2 gap-x-14 gap-y-1 text-sm sm:grid-cols-3">
             <div className="flex flex-col">
@@ -413,6 +430,7 @@ function Footer() {
               <Link to="/explore" className={FOOTER_LINK}>Explore</Link>
               <Link to="/forum" className={FOOTER_LINK}>Forum</Link>
               <Link to="/chat" className={FOOTER_LINK}>Chat</Link>
+              {discordOn && <a href={DISCORD_INVITE} target="_blank" rel="noopener noreferrer" className={FOOTER_LINK}>ONUS Discord</a>}
               <Link to="/play" className={FOOTER_LINK}>Play: listen, vote and guess</Link>
               <Link to="/radio" className={FOOTER_LINK}>ONUS Radio</Link>
               <Link to="/songs/new" className={FOOTER_LINK}>Add a song</Link>
@@ -432,6 +450,7 @@ function Footer() {
               <Link to="/help" className={FOOTER_LINK}>Help and glossary</Link>
               <Link to="/terms" className={FOOTER_LINK}>Terms</Link>
               <Link to="/privacy" className={FOOTER_LINK}>Privacy</Link>
+              <Link to="/copyright" className={FOOTER_LINK}>Copyright</Link>
             </div>
           </div>
         </div>

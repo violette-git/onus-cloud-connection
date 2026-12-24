@@ -10,6 +10,7 @@
  */
 
 import { TOOLS, toolInfo, type ToolId } from "../lib/tools";
+import { aiTag, modelTag } from "../lib/models";
 
 export type Kind = "song" | "profile" | "request" | "collab";
 
@@ -17,10 +18,11 @@ export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{1
 export const HANDLE = /^[A-Za-z0-9_]{3,24}$/;
 
 export const SITE_NAME = "ONUS";
-export const DEFAULT_TITLE = "ONUS: custom songs and collabs from AI music creators";
+export const DEFAULT_TITLE = "ONUS: free 24/7 radio and a home for AI musicians";
 export const DEFAULT_DESCRIPTION =
-  "ONUS: a home for AI musicians on any tool. Share songs, follow creators, talk in the forum, request custom songs and find collaborators.";
-export const DEFAULT_IMAGE_PATH = "/og-default.png";
+  "A free 24/7 radio station and community for AI musicians on any tool. Send your song and it plays on air for everyone listening. Find collabs, get feedback, hang out.";
+/** ?v= changes whenever the default card is redrawn, so X, Facebook and Discord fetch the new picture. */
+export const DEFAULT_IMAGE_PATH = "/og-default.png?v=3";
 export const DEFAULT_IMAGE_ALT = "The ONUS mark on a two-ink riso print in acid and black.";
 
 /** A page route that gets its own card: kind plus the id or handle from the path. */
@@ -61,7 +63,7 @@ export function restPath(t: Target): string {
   const k = encodeURIComponent(t.key);
   switch (t.kind) {
     case "song":
-      return `songs?select=id,title,description,genres,made_with,owner:profiles!songs_owner_id_fkey(${P})&id=eq.${k}&limit=1`;
+      return `songs?select=id,title,description,genres,made_with,model_version,ai_level,owner:profiles!songs_owner_id_fkey(${P})&id=eq.${k}&limit=1`;
     case "profile":
       return `profiles?select=id,handle,display_name,bio,genres&handle=eq.${k}&limit=1`;
     case "request":
@@ -107,7 +109,9 @@ export function toItem(t: Target, rows: unknown): Item | null {
       const p = person(r.owner);
       const madeWith = str(r.made_with);
       const tool = (TOOLS.some((x) => x.id === madeWith) ? madeWith : null) as ToolId | null;
-      return { kind: "song", key: t.key, id, title, body: str(r.description), handle: p.handle, name: p.name, tags: strs(r.genres), tool };
+      // The model and AI tags lead the card's chips when the song has them (same words as the site).
+      const made = [modelTag(madeWith, str(r.model_version) || null), aiTag(str(r.ai_level) || null)?.short ?? null].filter((x): x is string => !!x);
+      return { kind: "song", key: t.key, id, title, body: str(r.description), handle: p.handle, name: p.name, tags: [...made, ...strs(r.genres)], tool };
     }
     case "profile": {
       const handle = str(r.handle);
@@ -152,7 +156,8 @@ export function truncate(s: string, max: number): string {
 
 /** A short hash of what the card shows, so the image URL changes when the card would. */
 export function cardVersion(item: Item): string {
-  const s = [item.title, item.handle ?? "", item.tags.slice(0, 3).join("|")].join("\n");
+  // "social" is the card design: change it when the card's look changes, so apps fetch the new picture.
+  const s = ["social", item.title, item.handle ?? "", item.tags.slice(0, 3).join("|")].join("\n");
   let h = 0x811c9dc5;
   for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193);
   return (h >>> 0).toString(36);
@@ -204,7 +209,7 @@ export function itemMeta(item: Item, origin: string): Meta {
       const who = item.name ? `${truncate(item.name, 60)} (@${item.handle})` : `@${item.handle}`;
       return {
         title: `${who} | ONUS`,
-        description: body || `${who} makes music with Suno. Songs, requests and collabs on ONUS.`,
+        description: body || `${who} makes music with AI. Songs, radio and collabs on ONUS.`,
         url,
         image,
         imageAlt: `ONUS card for ${who}.`,

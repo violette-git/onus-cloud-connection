@@ -22,12 +22,19 @@ import androidx.media3.session.SessionToken
  * With --es play "<words>" it sends a play-from-search request (what "Hey Google, play <words>
  * on ONUS" sends), plays it, and logs "play result: ..." after 7 s; the service logs its choice
  * as "play from search: ...".
+ * With --ez stations true it connects with the phone's own MediaBrowser, the older kind Android Auto
+ * uses, starts from a list of only four stations, stays connected, and logs "car stations: ..."
+ * again when the service tells it the list changed. It also draws every station tile.
  */
 class DebugBrowseReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
         val app = context.applicationContext
         val pending = goAsync()
+        if (intent.getBooleanExtra("stations", false)) {
+            stationsLikeACar(app, pending)
+            return
+        }
         val main = ContextCompat.getMainExecutor(app)
         val future = MediaBrowser.Builder(app, SessionToken(app, ComponentName(app, PlaybackService::class.java))).buildAsync()
         val timeout = Runnable {
@@ -121,6 +128,50 @@ class DebugBrowseReceiver : BroadcastReceiver() {
                 }, main)
             }, main)
         }, main)
+    }
+
+    /** Opens the Radio tab like a car that last saw four stations, and waits for the list to grow. */
+    private fun stationsLikeACar(app: Context, pending: PendingResult) {
+        val handler = Handler(Looper.getMainLooper())
+        var browser: android.media.browse.MediaBrowser? = null
+        var loads = 0
+        val done = Runnable {
+            try { browser?.disconnect() } catch (e: Exception) { Log.w(TAG, "car stations disconnect: ${e.message}") }
+            Log.i(TAG, "car stations test done, lists received: $loads")
+            pending.finish()
+        }
+        handler.postDelayed(done, 9000)
+        val onList = object : android.media.browse.MediaBrowser.SubscriptionCallback() {
+            override fun onChildrenLoaded(parentId: String, children: MutableList<android.media.browse.MediaBrowser.MediaItem>) {
+                loads++
+                Log.i(TAG, "car stations: ${children.size} (" + children.joinToString(" | ") { "${it.description.title}: ${it.description.subtitle ?: ""}" } + ")")
+                if (loads == 1) {
+                    // What the service does by itself every few minutes while a car is connected.
+                    handler.postDelayed({ debugService?.checkStations(0L) ?: Log.w(TAG, "car stations: no service") }, 1500)
+                } else {
+                    Thread {
+                        for (c in children) {
+                            try {
+                                val n = app.contentResolver.openInputStream(c.description.iconUri!!)!!.use { it.readBytes().size }
+                                Log.i(TAG, "station tile ${c.mediaId}: $n bytes")
+                            } catch (e: Exception) { Log.w(TAG, "station tile ${c.mediaId} failed: ${e.message}") }
+                        }
+                    }.start()
+                }
+            }
+            override fun onError(parentId: String) { Log.w(TAG, "car stations: error for $parentId") }
+        }
+        Thread {
+            RadioChannelStore.lineup(app, 0L)
+            RadioChannelStore.debugTrim(4)
+            handler.post {
+                browser = android.media.browse.MediaBrowser(app, ComponentName(app, PlaybackService::class.java),
+                    object : android.media.browse.MediaBrowser.ConnectionCallback() {
+                        override fun onConnected() { browser?.subscribe(BrowseTree.RADIO_TAB, onList) }
+                        override fun onConnectionFailed() { Log.w(TAG, "car stations: connection failed") }
+                    }, null).also { it.connect() }
+            }
+        }.start()
     }
 
     companion object {

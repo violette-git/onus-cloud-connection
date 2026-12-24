@@ -131,7 +131,7 @@ export const TOOLS: ToolInfo[] = [
   {
     id: "other",
     label: "Another tool",
-    blurb: "Any other tool, or made without AI",
+    blurb: "Any other AI tool",
     site: null,
     linkPattern: /^https:\/\/[A-Za-z0-9.-]+\.[A-Za-z]{2,}(\/|$)/,
     linkExample: "https://...",
@@ -177,12 +177,15 @@ export function toolRadioOk(tool: string | null | undefined, plan: string | null
   }
 }
 
-/** The 4-level AI label (from Groover; it lines up with the DDEX AI credits that distributors use). */
-export const AI_LEVELS: { id: AiLevel; label: string; short: string; help: string }[] = [
-  { id: "ai_generated", label: "Fully AI", short: "AI", help: "The tool made the music and the vocals from your prompt." },
-  { id: "ai_core", label: "AI-assisted core", short: "AI core", help: "AI made a main part (vocals, melody or the beat) and you made the rest." },
-  { id: "ai_production", label: "AI-assisted production", short: "AI help", help: "You wrote and performed it; AI helped with mixing, stems or sounds." },
-  { id: "no_ai", label: "Human-made", short: "Human", help: "No AI made any part of the music." },
+/**
+ * The AI label: the artist's own pick, by name only. ONUS never defines or explains what each one
+ * means (his rule, Dec 22: "dont define each, let that be up to the user. because its too nuanced").
+ */
+export const AI_LEVELS: { id: AiLevel; label: string; short: string }[] = [
+  { id: "ai_generated", label: "AI", short: "AI" },
+  { id: "ai_core", label: "AI+Human", short: "AI+Human" },
+  { id: "ai_production", label: "Human+AI", short: "Human+AI" },
+  { id: "no_ai", label: "Human", short: "Human" },
 ];
 
 export function aiLevelInfo(id: string | null | undefined) {

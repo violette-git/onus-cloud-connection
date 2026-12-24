@@ -92,7 +92,7 @@ function VideoForm({ onDone, songId }: { onDone: () => void; songId?: string }) 
           ))}
         </select>
       </FieldShell>
-      <FieldShell label="AI label" id={levelId} optional hint={AI_LEVELS.find((l) => l.id === aiLevel)?.help ?? "How much of the video AI made. Same labels as songs."}>
+      <FieldShell label="AI label" id={levelId} optional hint="Your own pick. Same labels as songs.">
         <select id={levelId} className="input h-10 py-0" value={aiLevel ?? ""} onChange={(e) => setAiLevel((e.target.value || "") as VideoRow["ai_level"] | "")}>
           <option value="">Not saying</option>
           {AI_LEVELS.map((l) => (

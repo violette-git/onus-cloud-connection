@@ -12,6 +12,13 @@
  * - /collab/take, /collab/take-remove, /collab/audio/<key>: collab room take files (src/radio/collab.ts), same R2 binding.
  * - POST /api/song-cover/<song id>: finds the song's cover on its public Suno page (src/cover/route.ts).
  * - POST /api/chat/sync?room=<slug>, GET /api/chat/status: the ONUS chat <-> Discord bridge (src/chat/routes.ts).
+ * - POST /api/discord/tick, POST /api/discord/interactions, POST /api/admin/discord/setup and
+ *   GET /api/admin/discord/status: the live Discord panels, slash commands and role buttons (src/discord/routes.ts).
+ * - GET /api/game/clip/<item>.mp3: one ONUS Guess clip, cut from the song file (src/game/routes.ts).
+ * - POST /api/account/delete: deletes the signed-in person's account and their files in R2 (src/account/routes.ts).
+ * - GET /sitemap.xml: public pages, songs and profiles for search engines (src/og/sitemap.ts), cached an hour.
+ * - GET /api/social/status, POST /api/social/post, POST /api/social/tick: Bluesky auto-posting for the
+ *   launch posts on /admin/posts (src/social/routes.ts). 404 until BSKY_HANDLE and BSKY_APP_PASSWORD are set.
  */
 import { renderCard } from "./card";
 import type { Item, Target } from "./meta";
@@ -21,11 +28,17 @@ import { handleRadio, isRadioApi, type RadioEnv } from "../radio/routes";
 import { handleCollab, isCollabApi } from "../radio/collab";
 import { handleCover, isCoverApi } from "../cover/route";
 import { handleChat, isChatApi, type ChatEnv } from "../chat/routes";
+import { handleDiscord, isDiscordApi, type DiscordEnv } from "../discord/routes";
+import { handleSocial, isSocialApi, type SocialEnv } from "../social/routes";
+import { reportWorkerError } from "./reportError";
+import { handleAccount, isAccountApi } from "../account/routes";
+import { handleGame, isGameApi } from "../game/routes";
+import { SITEMAP_PATH, SITEMAP_TTL, sitemapXml } from "./sitemap";
 
 declare const __SUPABASE_URL__: string;
 declare const __SUPABASE_KEY__: string;
 
-interface Env extends RadioEnv, ChatEnv {
+interface Env extends RadioEnv, ChatEnv, DiscordEnv, SocialEnv {
   ASSETS: { fetch(input: Request | string, init?: RequestInit): Promise<Response> };
 }
 interface ExecutionContext {
@@ -165,13 +178,61 @@ async function image(request: Request, env: Env, ctx: ExecutionContext, t: Targe
   return request.method === "HEAD" ? new Response(null, { headers: res.headers }) : res;
 }
 
+/** /sitemap.xml, built from public rows and kept in the edge cache for an hour. */
+async function sitemap(request: Request, ctx: ExecutionContext): Promise<Response> {
+  const url = new URL(request.url);
+  const key = `${url.origin}/__sitemap/v1`;
+  const cache = edgeCache();
+  let body: string | null = null;
+  try {
+    const hit = await cache?.match(key);
+    if (hit) body = await hit.text();
+  } catch {
+    /* Build it below. */
+  }
+  if (body === null) {
+    body = await sitemapXml(url.origin, { supabaseUrl: __SUPABASE_URL__, supabaseKey: __SUPABASE_KEY__ });
+    if (cache) {
+      const stored = new Response(body, { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": `public, max-age=${SITEMAP_TTL}` } });
+      ctx.waitUntil(cache.put(key, stored).catch(() => undefined));
+    }
+  }
+  return new Response(request.method === "HEAD" ? null : body, {
+    status: 200,
+    headers: { "content-type": "application/xml; charset=utf-8", "cache-control": `public, max-age=${SITEMAP_TTL}`, "x-content-type-options": "nosniff" },
+  });
+}
+
+/** Where caught worker errors are sent (log_client_error, shown in /admin/errors). */
+const SB = { supabaseUrl: __SUPABASE_URL__, supabaseKey: __SUPABASE_KEY__ };
+
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const { pathname } = new URL(request.url);
+    if (pathname === SITEMAP_PATH && (request.method === "GET" || request.method === "HEAD")) {
+      try {
+        return await sitemap(request, ctx);
+      } catch (err) {
+        reportWorkerError(ctx, SB, "sitemap", err, pathname);
+        return env.ASSETS.fetch(request);
+      }
+    }
+    if (isAccountApi(pathname)) {
+      try {
+        return await handleAccount(request, env, { supabaseUrl: __SUPABASE_URL__, supabaseKey: __SUPABASE_KEY__ });
+      } catch (err) {
+        reportWorkerError(ctx, SB, "account", err, pathname);
+        return new Response(JSON.stringify({ error: "ONUS could not finish deleting your account just now. Try again in a minute." }), {
+          status: 500,
+          headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+        });
+      }
+    }
     if (isCoverApi(pathname)) {
       try {
         return await handleCover(request, env, ctx, { supabaseUrl: __SUPABASE_URL__, supabaseKey: __SUPABASE_KEY__ });
-      } catch {
+      } catch (err) {
+        reportWorkerError(ctx, SB, "cover", err, pathname);
         return new Response(JSON.stringify({ cover_url: null, checked: false }), {
           status: 200,
           headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
@@ -181,9 +242,43 @@ export default {
     if (isChatApi(pathname)) {
       try {
         return await handleChat(request, env, { supabaseUrl: __SUPABASE_URL__, supabaseKey: __SUPABASE_KEY__ });
-      } catch {
+      } catch (err) {
+        reportWorkerError(ctx, SB, "chat", err, pathname);
         return new Response(JSON.stringify({ relay: "on", error: "sync" }), {
           status: 200,
+          headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+        });
+      }
+    }
+    if (isDiscordApi(pathname)) {
+      try {
+        return await handleDiscord(request, env, ctx, { supabaseUrl: __SUPABASE_URL__, supabaseKey: __SUPABASE_KEY__ });
+      } catch (err) {
+        reportWorkerError(ctx, SB, "discord", err, pathname);
+        return new Response(JSON.stringify({ discord: "on", error: "Discord or ONUS did not answer just now." }), {
+          status: 500,
+          headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+        });
+      }
+    }
+    if (isSocialApi(pathname)) {
+      try {
+        return await handleSocial(request, env, ctx, { supabaseUrl: __SUPABASE_URL__, supabaseKey: __SUPABASE_KEY__ });
+      } catch (err) {
+        reportWorkerError(ctx, SB, "social", err, pathname);
+        return new Response(JSON.stringify({ error: "Bluesky or ONUS did not answer just now. Try again in a minute." }), {
+          status: 500,
+          headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+        });
+      }
+    }
+    if (isGameApi(pathname)) {
+      try {
+        return await handleGame(request, env, { supabaseUrl: __SUPABASE_URL__, supabaseKey: __SUPABASE_KEY__ });
+      } catch (err) {
+        reportWorkerError(ctx, SB, "game", err, pathname);
+        return new Response(JSON.stringify({ error: "The game hit a snag. Try again in a minute." }), {
+          status: 500,
           headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
         });
       }
@@ -191,7 +286,8 @@ export default {
     if (isCollabApi(pathname)) {
       try {
         return await handleCollab(request, env, ctx, { supabaseUrl: __SUPABASE_URL__, supabaseKey: __SUPABASE_KEY__ });
-      } catch {
+      } catch (err) {
+        reportWorkerError(ctx, SB, "collab", err, pathname);
         return new Response(JSON.stringify({ error: "The collab room hit a snag. Try again in a minute." }), {
           status: 500,
           headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
@@ -201,7 +297,8 @@ export default {
     if (isRadioApi(pathname)) {
       try {
         return await handleRadio(request, env, ctx, { supabaseUrl: __SUPABASE_URL__, supabaseKey: __SUPABASE_KEY__ });
-      } catch {
+      } catch (err) {
+        reportWorkerError(ctx, SB, "radio", err, pathname);
         return new Response(JSON.stringify({ error: "The radio hit a snag. Try again in a minute." }), {
           status: 500,
           headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
@@ -214,7 +311,8 @@ export default {
       if (img) return await image(request, env, ctx, img);
       const pg = matchPage(pathname);
       if (pg) return await page(request, env, ctx, pg);
-    } catch {
+    } catch (err) {
+      reportWorkerError(ctx, SB, "preview", err, pathname);
       /* Fall through to the plain static site. */
     }
     const res = await env.ASSETS.fetch(request);

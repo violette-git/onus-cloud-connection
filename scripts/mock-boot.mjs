@@ -105,3 +105,18 @@ class FakeXHR {
   }
 }
 window.XMLHttpRequest = FakeXHR;
+
+// ONUS Guess demo clip: a made-up 30 second tune (no real song), so the game's player works in the demo.
+{
+  const rate = 8000, secs = 30, n = rate * secs, buf = new ArrayBuffer(44 + n), v = new DataView(buf);
+  const w = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+  w(0, "RIFF"); v.setUint32(4, 36 + n, true); w(8, "WAVE"); w(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, rate, true); v.setUint32(28, rate, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, "data"); v.setUint32(40, n, true);
+  const notes = [220, 277.18, 329.63, 440, 329.63, 277.18, 246.94, 293.66];
+  const out = new Uint8Array(buf, 44);
+  for (let i = 0; i < n; i++) {
+    const t = i / rate, f = notes[Math.floor(t * 2) % notes.length], env = 1 - ((t * 2) % 1) * 0.7;
+    out[i] = 128 + Math.round(40 * env * Math.sin(2 * Math.PI * f * t) + 12 * Math.sin(2 * Math.PI * (f / 2) * t));
+  }
+  globalThis.__ONUS_DEMO_CLIP__ = URL.createObjectURL(new Blob([buf], { type: "audio/wav" }));
+}

@@ -36,7 +36,7 @@ export default function RequestNew() {
   return (
     <div className="container-onus py-12 sm:py-16">
       <div className="mx-auto max-w-2xl">
-        <PageHeader eyebrow="New request" title="Request a song" description="Describe the song you want. Suno artists can claim it, and you choose who makes it." />
+        <PageHeader eyebrow="New request" title="Request a song" description="Describe the song you want. AI musicians can claim it, and you choose who makes it." />
         <div className="card mt-10 p-6 sm:p-8">
           <RequestForm submitLabel="Post request" onSubmit={submit} busy={busy} serverError={error} onCancel={() => navigate(-1)} />
         </div>

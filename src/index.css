@@ -229,6 +229,14 @@
   .btn-quiet-danger {
     @apply hover:bg-danger/10 hover:text-danger;
   }
+  /* Chat bubbles pick their own colors (chat themes): the quiet buttons follow the bubble's text. */
+  .chat-actions .btn-quiet,
+  .chat-actions .btn-quiet:hover {
+    color: inherit;
+  }
+  .chat-actions .btn-quiet:hover {
+    background: color-mix(in srgb, currentColor 14%, transparent);
+  }
 
   /*
    * Visible text for icon-only buttons, on hover and on keyboard focus. The tip is part of
@@ -891,4 +899,104 @@ html:not([data-simple]) .step-ticket:nth-child(3) .step-stamp {
 html[data-simple] .step-stamp {
   font-stretch: 100%;
   font-size: 1.5rem;
+}
+
+/* ---------- Model and AI tags (src/components/MadeTags.tsx) ----------
+   Model tag: press-black chip with cream text. AI tag: the label's own ink:
+   acid for fully AI, sky for AI with a human, paper for human-made. Solid fills, so they read
+   on any cover art. Every text and fill pair below is 7:1 or better. */
+.made-tag {
+  display: inline-flex;
+  align-items: center;
+  min-height: 18px;
+  padding: 0 5px;
+  border-radius: 2px;
+  font-family: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+.made-tag-model {
+  border: 1px solid #7d7563;
+  color: #f3eee2;
+  background: #0e0d0b;
+}
+.made-tag-ai,
+.cover-tag-ai {
+  color: #0e0d0b;
+  background: #d7ff3f;
+}
+.made-tag-ai[data-level="ai_core"],
+.made-tag-ai[data-level="ai_production"],
+.cover-tag-ai[data-level="ai_core"],
+.cover-tag-ai[data-level="ai_production"] {
+  background: #7cc8ff;
+}
+.made-tag-ai[data-level="no_ai"],
+.cover-tag-ai[data-level="no_ai"] {
+  background: #f3eee2;
+}
+
+.cover-plate {
+  container-type: inline-size;
+}
+.cover-tags {
+  position: absolute;
+  left: 4px;
+  bottom: 4px;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 2px;
+  max-width: calc(100% - 8px);
+  pointer-events: none;
+}
+.cover-tag {
+  display: inline-block;
+  padding: 2px 4px;
+  border-radius: 2px;
+  font-family: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: 1px 1px 0 0 rgb(14 13 11 / 0.6);
+}
+.cover-tag-model {
+  color: #f3eee2;
+  background: #0e0d0b;
+  outline: 1px solid rgb(243 238 226 / 0.35);
+  outline-offset: -1px;
+}
+/* Too small to read: the row next to the plate carries the tags instead. */
+@container (max-width: 79px) {
+  .cover-tags {
+    display: none;
+  }
+}
+@container (min-width: 140px) {
+  .cover-tags {
+    left: 8px;
+    bottom: 8px;
+    gap: 4px;
+  }
+  .cover-tag {
+    padding: 3px 6px;
+    font-size: 11px;
+    box-shadow: 2px 2px 0 0 rgb(14 13 11 / 0.6);
+  }
+}
+@container (min-width: 240px) {
+  .cover-tags {
+    left: 12px;
+    bottom: 12px;
+  }
+  .cover-tag {
+    padding: 4px 8px;
+    font-size: 13px;
+    border-radius: 3px;
+  }
 }

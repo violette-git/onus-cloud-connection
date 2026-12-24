@@ -99,12 +99,12 @@ export const LIMITS = {
 export const COMMENT_MAX_DEPTH = 8;
 
 export const FORUM_CATEGORIES: Array<{ key: ForumCategory; label: string; blurb: string }> = [
-  { key: "general", label: "General", blurb: "Anything about making music with Suno." },
+  { key: "general", label: "General", blurb: "Anything about making music with AI tools." },
   { key: "feedback", label: "Feedback", blurb: "Share a song and ask for honest notes." },
   { key: "prompts", label: "Prompts", blurb: "Styles, tags and prompt craft that worked." },
   { key: "showcase", label: "Showcase", blurb: "Show off something you are proud of." },
   { key: "collabs", label: "Collabs", blurb: "Talk about working together." },
-  { key: "help", label: "Help", blurb: "Questions about ONUS or Suno features." },
+  { key: "help", label: "Help", blurb: "Questions about ONUS or your music tools." },
 ];
 
 export const FORUM_LABEL: Record<ForumCategory, string> = Object.fromEntries(FORUM_CATEGORIES.map((c) => [c.key, c.label])) as Record<ForumCategory, string>;

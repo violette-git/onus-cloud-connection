@@ -10,6 +10,10 @@ import { mock_convo } from "./mock-convo.mjs";
 import { mock_trending } from "./mock-trending.mjs";
 import { mock_collab } from "./mock-collab.mjs";
 import { mock_growth } from "./mock-growth.mjs";
+import { mock_guess } from "./mock-guess.mjs";
+import { mock_track } from "./mock-track.mjs";
+import { ADMIN_LIVE_ROUTES, ADMIN_MOCK_ROUTES, ADMIN_RPCS, ADMIN_TABLES } from "./mock-admin.mjs";
+import { SOCIAL_MOCK_ROUTES, SOCIAL_TABLES } from "./mock-social.mjs";
 
 export const SUPABASE = "https://lskrhgtxospgnjucjtdp.supabase.co";
 export const STORAGE_KEY = "sb-lskrhgtxospgnjucjtdp-auth-token";
@@ -81,8 +85,8 @@ const messages = [
 
 /* ---------------- social suite (v2.1) ---------------- */
 const songs = [
-  { id: uuid(701), owner_id: ME.id, n: 911, title: "Demo song: Porch Light", description: "Demo description. Written on a slow Sunday.", genres: ["Soul", "Lo-fi"], mins: 60 * 24 * 3 },
-  { id: uuid(702), owner_id: P2.id, n: 912, title: "Demo song: Night Bus Home", description: null, genres: ["House", "Electronic"], mins: 60 * 30 },
+  { id: uuid(701), owner_id: ME.id, n: 911, title: "Demo song: Porch Light", description: "Demo description. Written on a slow Sunday.", genres: ["Soul", "Lo-fi"], mins: 60 * 24 * 3, tool: { model_version: "v5.5" } },
+  { id: uuid(702), owner_id: P2.id, n: 912, title: "Demo song: Night Bus Home", description: null, genres: ["House", "Electronic"], mins: 60 * 30, tool: { model_version: "v4.5+", ai_level: "ai_generated", credits: "Demo credits: my lyrics, Suno vocals and instrumental, mixed by me" } },
   { id: uuid(703), owner_id: P2.id, n: 913, title: "Demo song: Paper Boats", description: "Demo description for a gentle folk tune.", genres: ["Folk"], mins: 60 * 5 },
   { id: uuid(704), owner_id: P3.id, n: 914, title: "Demo song with a deliberately long title to test how rows truncate on phones", description: null, genres: ["Pop", "R&B"], mins: 25 },
   // The delivered song from the backed request (same Suno id as delivery 301), for the Made with credits.
@@ -98,7 +102,12 @@ const songs = [
   },
   {
     id: uuid(708), owner_id: P3.id, title: "Demo song: Eleven Orchard", description: null, genres: ["Pop"], mins: 60 * 24 * 22,
-    tool: { made_with: "eleven_music", source_url: null, made_plan: "creator", model_version: "music_v1", ai_level: "ai_generated", radio_ok: false, provenance_status: "verified", provenance_source: "eleven_watermark", provenance_checked_at: iso(60 * 24 * 21) },
+    tool: { made_with: "eleven_music", source_url: null, made_plan: "creator", model_version: "v1", ai_level: "ai_generated", radio_ok: false, provenance_status: "verified", provenance_source: "eleven_watermark", provenance_checked_at: iso(60 * 24 * 21) },
+  },
+  // A human-made song, added as a SoundCloud link (ONUS Guess task): plays in SoundCloud's own player.
+  {
+    id: uuid(709), owner_id: P3.id, title: "Demo song: Porch Session Take Two", description: "Demo description. Recorded live, no AI.", genres: ["Folk"], mins: 60 * 24 * 40,
+    tool: { made_with: "other", source_url: "https://soundcloud.com/demo-listener/porch-session-take-two", made_plan: null, model_version: null, ai_level: "no_ai" },
   },
 ].map((s) => ({
   id: s.id,
@@ -113,6 +122,7 @@ const songs = [
   made_plan: null,
   model_version: null,
   ai_level: null,
+  credits: null,
   source_url: null,
   eleven_enterprise_license: false,
   radio_ok: true,
@@ -210,6 +220,10 @@ const TREND = mock_trending({ uuid, iso, mini, byId, songs, ME, P2, P3 });
 const COLLAB = mock_collab({ uuid, iso, mini, byId, songs, profiles, collabs, ME, P2, P3 });
 // Getting heard fixtures: challenges, curators, badges, TikTok and Vimeo videos (scripts/mock-growth.mjs).
 const GROWTH = mock_growth({ uuid, iso, mini, byId, songs, videos, ME, P2, P3, P4 });
+// ONUS Guess fixtures (scripts/mock-guess.mjs).
+const GUESS = mock_guess({ uuid, ME, P2, P3 });
+// Usage counts, site errors and feature flags (scripts/mock-track.mjs).
+const TRACK = mock_track();
 /* ---------------- ideas-c: Take Lineup, Happy Accident Vault, Prompt Detective ---------------- */
 const songUrl = (n) => `https://suno.com/song/${uuid(n)}`;
 const lineupRows = [
@@ -475,8 +489,13 @@ export const tables = {
   ...TREND.tables,
   ...COLLAB.tables,
   ...GROWTH.tables,
+  ...TRACK.tables,
   chat_rooms: chatRooms,
   chat_messages: chatMessages,
+  /* admin console: feature flags and roles (Demo You is an owner) */
+  ...ADMIN_TABLES,
+  /* admin console: launch posts (/admin/posts) */
+  ...SOCIAL_TABLES,
 };
 
 const rpcs = {
@@ -490,6 +509,10 @@ const rpcs = {
   ...TREND.rpcs,
   ...COLLAB.rpcs,
   ...GROWTH.rpcs,
+  ...TRACK.rpcs,
+  ...GUESS.rpcs,
+  /* admin console RPCs (scripts/mock-admin.mjs) */
+  ...ADMIN_RPCS,
   radio_now: () => radioNow(),
   // streaming permission (stream license migration): saved on the demo rows so the page shows the saved state
   song_file_license: (args) => {
@@ -662,6 +685,7 @@ export const MOCK_ROUTES = [
   ["reset", "/reset", "ONUS"],
   ["terms", "/terms", "Terms"],
   ["privacy", "/privacy", "Privacy"],
+  ["copyright", "/copyright", "Copyright"],
   ["help", "/help", "Words we use"],
   ["not-found", "/this-page-does-not-exist", "ONUS"],
   ["song-missing", `/songs/${missing}`, "Song not found"],
@@ -726,6 +750,7 @@ export const MOCK_ROUTES = [
   ...TREND.mockRoutes,
   ...COLLAB.mockRoutes,
   ...GROWTH.mockRoutes,
+  ...TRACK.mockRoutes,
   /* chat (Discord bridge) */
   ["chat", "/chat", "Feedback on songs"],
   ["chat-last", "/chat", "Demo You: Demo reply: me, a slow one."],
@@ -734,6 +759,10 @@ export const MOCK_ROUTES = [
   ["chat-room-reply", "/chat/general", "Replying to Demo Discord Friend"],
   ["chat-room-unlinked", "/chat/collabs", "Demo: looking for a singer"],
   ["chat-missing", "/chat/nope", "That chat room was not found"],
+  /* admin console */
+  ...GUESS.routes,
+  ...ADMIN_MOCK_ROUTES,
+  ...SOCIAL_MOCK_ROUTES,
 ];
 
 /** Routes for the real-network run (Supabase unreachable here, so error and empty states). */
@@ -768,6 +797,7 @@ export const LIVE_ROUTES = [
   ["reset", "/reset"],
   ["terms", "/terms"],
   ["privacy", "/privacy"],
+  ["copyright", "/copyright"],
   ["help", "/help"],
   ["not-found", "/this-page-does-not-exist"],
   ...IDEAS_B.liveRoutes,
@@ -789,4 +819,6 @@ export const LIVE_ROUTES = [
   ...GROWTH.liveRoutes,
   ["chat", "/chat"],
   ["chat-room", "/chat/general"],
+  ...GUESS.liveRoutes,
+  ...ADMIN_LIVE_ROUTES,
 ];

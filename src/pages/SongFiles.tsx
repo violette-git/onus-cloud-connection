@@ -41,16 +41,21 @@ import { TITLE_MAX, matchFiles, newSongTitle, sunoIdInName, type MatchResult } f
 import { SongToolError, canonicalSunoUrl, insertSongForTool } from "../lib/features/songTools";
 import { formatDate } from "../lib/format";
 import { friendlyError } from "../lib/errors";
+import { useFlag } from "../lib/flags";
+import { fetchIsRadioAdmin } from "../lib/features/radioStream";
 import { Breadcrumbs } from "../components/Breadcrumbs";
 import { PageHeader } from "../components/Cards";
 import { SongCoverPlate } from "../components/CoverPlate";
 import { Toggle } from "../components/Field";
 import { STANDING_RIGHTS_ANCHOR, useStandingRights } from "../components/StandingRights";
-import { ErrorState, SkeletonCards } from "../components/States";
+import { ErrorState, PageLoading, SkeletonCards } from "../components/States";
 import { PRO_MISSING, PlanPicker, RightsCheck, StreamPermission, sendSongFileNow, type SendPhase } from "../components/SongFile";
 import type { ProGroup, SunoPlan } from "../lib/features/songFile";
 import { useToast } from "../components/Toast";
 import { Badge, Button, cx } from "../components/ui";
+import { MadeTags } from "../components/MadeTags";
+import { AiLevelPicker } from "../components/SongToolFields";
+import type { AiLevel } from "../lib/tools";
 
 const ACCEPT = ".mp3,.m4a,.wav,audio/mpeg,audio/mp4,audio/x-m4a,audio/wav,audio/x-wav,audio/wave";
 const AT_ONCE = 2;
@@ -183,7 +188,27 @@ function StateBadge({ item }: { item: Item | undefined }) {
 
 /* ------------------------------------------------------------------ the page */
 
+/**
+ * The owner's "Song file uploads" switch (feature_flags.song_files, /admin/flags): off pauses this page
+ * for everyone except owners (radio_is_admin).
+ */
 export default function SongFilesPage() {
+  const { user, profile } = useAuth();
+  const filesOn = useFlag("song_files");
+  const ownerQ = useQuery({ queryKey: ["radio-admin", user?.id], enabled: Boolean(user) && !filesOn, queryFn: fetchIsRadioAdmin });
+  if (filesOn || ownerQ.data === true) return <SongFilesBody />;
+  if (ownerQ.isLoading) return <PageLoading />;
+  const trail = profile?.handle ? [{ to: `/u/${profile.handle}?tab=songs`, label: "Your songs" }] : [];
+  return (
+    <div className="flex flex-col gap-8">
+      <Breadcrumbs trail={trail} current="Add song files" />
+      <PageHeader eyebrow="ONUS app" title="Add song files" description="Adding song files is paused for now." />
+      <p className="text-sm text-fg-muted">Your songs and the files you already added are fine. Check back soon.</p>
+    </div>
+  );
+}
+
+function SongFilesBody() {
   const { user, profile } = useAuth();
   const uid = user?.id ?? "";
   const qc = useQueryClient();
@@ -202,6 +227,9 @@ export default function SongFilesPage() {
   const [rights, setRights] = useState(false);
   const [rightsError, setRightsError] = useState<string | undefined>();
   const [plan, setPlan] = useState<SunoPlan | null>(null);
+  // AI label for the new songs this batch makes: required, the artist picks it (ONUS never guesses).
+  const [newLevel, setNewLevel] = useState<AiLevel | null>(null);
+  const [newLevelError, setNewLevelError] = useState<string | undefined>(undefined);
   const [planError, setPlanError] = useState<string | undefined>();
   const [license, setLicense] = useState(false);
   const [licenseError, setLicenseError] = useState<string | undefined>();
@@ -340,6 +368,7 @@ export default function SongFilesPage() {
   const sendable = (i: Item) =>
     (i.state === "ready" || i.state === "failed" || i.state === "limit") && !i.problem && (Boolean(i.songId) || (i.newSong && !newSongProblem(i)));
   const toSend = items.filter(sendable);
+  const newSongs = toSend.filter((i) => !i.songId).length;
   const unmatched = items.filter((i) => i.state !== "done" && !i.songId && !i.newSong);
   const newIncomplete = items.filter((i) => i.state !== "done" && makesNewSong(i) && newSongProblem(i));
   const canBeNew = items.filter((i) => i.state !== "done" && !i.songId && !i.newSong && i.match.kind === "none");
@@ -378,6 +407,11 @@ export default function SongFilesPage() {
       }
       setProError(undefined);
     }
+    if (itemsRef.current.filter(sendable).some((i) => !i.songId) && !newLevel) {
+      setNewLevelError("Pick the AI label for the new songs in this list. You decide which fits.");
+      return;
+    }
+    setNewLevelError(undefined);
     const usePlan: SunoPlan | null = dec ? dec.plan : plan;
     const usePro: ProGroup | null = dec ? dec.pro_group : pro;
     if (!usePlan || !usePro) return;
@@ -434,7 +468,7 @@ export default function SongFilesPage() {
         if (!songId) {
           // a new song, made the way /songs/new makes one (Suno, the AI label left for the artist)
           try {
-            songId = await insertSongForTool({ ownerId: uid, title: it.newTitle.trim(), genres: [], tool: "suno", sunoUrl: it.sunoUrl.trim() });
+            songId = await insertSongForTool({ ownerId: uid, title: it.newTitle.trim(), genres: [], tool: "suno", sunoUrl: it.sunoUrl.trim(), aiLevel: newLevel });
             made += 1;
             patch(key, { songId, createdSongId: songId });
           } catch (err) {
@@ -655,6 +689,18 @@ export default function SongFilesPage() {
                   </p>
                   </>
                 )}
+                {newSongs > 0 ? (
+                  <AiLevelPicker
+                    required
+                    legend={`AI label for the ${newSongs === 1 ? "new song" : `${newSongs} new songs`}`}
+                    value={newLevel}
+                    onChange={(v) => {
+                      setNewLevel(v);
+                      if (v) setNewLevelError(undefined);
+                    }}
+                    error={newLevelError}
+                  />
+                ) : null}
                 <BatchNote toSend={toSend.length} left={leftNow} unmatched={unmatched.length} newIncomplete={newIncomplete.length} />
                 <div className="flex flex-wrap items-center gap-3">
                   <Button onClick={() => void start()} loading={running} disabled={running || checking || toSend.length === 0}>
@@ -696,6 +742,7 @@ const SongCard = memo(function SongCard({ song: s, item }: { song: MySongForFile
         <Link to={`/songs/${s.id}`} className="block truncate font-semibold text-fg hover:underline">
           {songName(s)}
         </Link>
+        <MadeTags id={s.id} song={s} className="mt-0.5" />
         <p className="truncate text-xs text-fg-muted">{item?.file.name ?? "Pick or drop its file above"}</p>
       </div>
       <StateBadge item={item} />

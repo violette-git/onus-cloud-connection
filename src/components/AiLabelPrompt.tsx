@@ -67,16 +67,8 @@ export function AiLabelPrompt({ uid }: { uid: string }) {
               Add an AI label to {n === 50 ? "50 or more" : n} of your {n === 1 ? "song" : "songs"}
             </h2>
             <p className="mt-1 text-sm text-fg-muted">
-              The label tells listeners how much of a song AI made. It's optional, and only you see this card.
+              Pick the label that fits each song. You decide what fits. Only you see this card.
             </p>
-            <dl className="mt-3 grid gap-1 text-xs text-fg-muted sm:grid-cols-2">
-              {AI_LEVELS.map((l) => (
-                <div key={l.id}>
-                  <dt className="inline font-semibold text-fg-soft">{l.label}: </dt>
-                  <dd className="inline">{l.help}</dd>
-                </div>
-              ))}
-            </dl>
           </div>
         </div>
         <button
@@ -100,10 +92,9 @@ export function AiLabelPrompt({ uid }: { uid: string }) {
             </p>
             <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label={`AI label for ${s.title}`}>
               {AI_LEVELS.map((l) => (
-                <span key={l.id} title={l.help}>
+                <span key={l.id}>
                   <Chip check={false} onClick={() => (saving ? undefined : void pick(s.id, s.title, l.id))}>
                     {l.label}
-                    <span className="sr-only">: {l.help}</span>
                   </Chip>
                 </span>
               ))}

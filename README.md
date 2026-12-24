@@ -42,7 +42,7 @@ ONUS is independent and isn't affiliated with Suno.
 | `/settings` | Profile, accent, links, pinned song, followed genres, account |
 | `/chat`, `/chat/:slug` | Chat rooms; rooms linked to the ONUS Discord server also show on Discord |
 | `/radio` | ONUS Radio (24/7): channels of creator-sent songs with a host, Vesper, and time blocks like Late Night; `?ch=<id>` opens a channel |
-| `/auth`, `/reset`, `/terms`, `/privacy` | Sign in, password reset, legal |
+| `/auth`, `/reset`, `/terms`, `/privacy`, `/copyright` | Sign in, password reset, legal, copyright takedown steps |
 
 ## Brand
 
@@ -137,6 +137,14 @@ Migration `20261218120000_onus_song_files.sql` (additive only) turns radio track
 - `npm run test:song-files-db` runs the migration and its checks on a throwaway local Postgres 16. `scripts/mock-boot.mjs` is a demo-only boot script for a throwaway screenshot preview (bundle it and load it before the app); never deploy it to production.
 - Add song files (`/me/song-files`, linked from your Songs tab and the song file box): pick or drop many mp3 or wav files, each is matched to your song by the Suno id in its name or by title (`src/lib/fileMatch.ts`, never guessed when two songs fit), radio is off by default per file, uploads go two at a time through the same car copy and `/radio/song-file` route, and stop cleanly at 20 files a day. `npm run test:file-match` checks the matcher against real titles.
 
+### Account deletion, robots.txt and sitemap
+
+Migration `20261222052000_onus_account_delete.sql` (additive only): `delete_my_account(p_handle)` (signed in, handle must match, refused for owners) deletes the caller's `auth.users` row; every table pointing at `auth.users` or `profiles` cascades or sets null. It returns the R2 keys of the person's song files, car copies and collab takes and lists them in `account_deleted_files` (no client can read it). Worker route `POST /api/account/delete` (src/account/routes.ts) calls it, deletes those objects from the RADIO bucket, then clears them with `account_files_purged(p_keys)`. Keys still listed there (account deleted straight through the RPC, or an R2 error) are for the owner to purge from the bucket. Settings has the Delete my account card.
+
+- `public/robots.txt` keeps crawlers out of /admin, /settings, /me, /inbox, /notifications, /sealed/ and /api/.
+- `GET /sitemap.xml` (src/og/sitemap.ts, in `_routes.json`): public pages plus up to 5000 public songs and 5000 profiles read with the publishable key, cached at the edge for an hour.
+- `npm run test:account-db` runs the migration and `scripts/account-delete-rollback-test.sql` on a throwaway local Postgres 16; the same SQL file is the live rolled-back test. `npm run test:og` covers the sitemap and the account route.
+
 ### Profile extras
 
 Migration `20261217220000_onus_profile_extras.sql` (additive only):
@@ -154,6 +162,28 @@ Migration `20261221090000_onus_chat_bridge.sql` (additive only): `chat_rooms` (G
 - The bridge RPCs (`chat_bridge_begin`, `_ingest`, `_pending`, `_mark_relayed`, `_set_webhook`) check an HMAC ticket signed with the radio upload secret.
 - Needs at deploy: Pages secret `DISCORD_BOT_TOKEN`, Pages variable `CHAT_BRIDGE=1`, and the existing `RADIO_UPLOAD_SECRET`. Without them the routes answer `{relay:"off"}` and the chat works inside ONUS. Owner steps: `onus-roadmap/CHAT-BRIDGE-SETUP.md` in the project files.
 - `npm run test:chat` tests the bridge (fake Discord and Supabase) and the screen logic; `scripts/chat-rollback-test.sql` is the rolled-back database test.
+
+### Discord live panels
+
+Live parts of the ONUS Discord server, all run by the Pages worker with the same `DISCORD_BOT_TOKEN` (src/discord/; pure builders in `panels.ts`, routes in `routes.ts`):
+
+- `POST /api/discord/tick`: refreshes the two panels, "Now playing on ONUS Radio" in #now-playing (one embed per radio channel from `radio_lineup` and `radio_channel_now`) and "Trending this week" in #trending (Top 10 from `hot_songs` with `p_days` 7, falling back to `trending_songs`). Each panel is one bot message, found again by the `onus-panel:<kind>` marker in its embed footer (recent messages, then pins) and edited in place; the edit is skipped when the content hash is the same. Needs header `x-onus-tick` equal to `DISCORD_TICK_SECRET` (404 while unset, 401 when wrong). At most one run a minute.
+- `POST /api/discord/interactions`: Discord's interactions endpoint (Ed25519 check). PING, the `/onus lookingfor|find|radio|song` command (logic reused from `discord-bot/`) and the role buttons in #pick-your-roles, which add or take off Artist or Listener only (never Mod or Curator).
+- `POST /api/admin/discord/setup` and `GET /api/admin/discord/status`: owner only (`radio_is_admin()`), used by `/admin/discord`. Set up only adds what is missing and never deletes or renames: forums #song-showcase and #collab-board (with tags), #trending, the ONUS Live stage, a read-only #pick-your-roles, the bot's permission to post in #now-playing, the three panels, the server widget, the interactions address and `/onus` as a server command. A second run changes nothing.
+- Every route answers 503 `{discord:"off"}` without `DISCORD_BOT_TOKEN`. Every bot message sends `allowed_mentions {parse: []}`; ONUS text is escaped and @everyone and @here are neutralised.
+- `/chat` shows people online and a Join button from Discord's public `widget.json` once the widget is on; otherwise just the invite link.
+- Env: Pages secret `DISCORD_TICK_SECRET`; optional `DISCORD_PUBLIC_KEY` (otherwise the worker asks Discord for it once).
+- Cron: `discord-tick/` is a one-file Worker (not deployed by the repo) that POSTs the tick every 5 minutes with `TICK_SECRET`; steps in `discord-tick/README.md`.
+- Owner steps after deploy: none beyond pressing Set up on `/admin/discord` (plus the tick secret and cron Worker above for automatic refreshes).
+- `npm run test:discord-live` tests it all against a fake Discord and Supabase.
+
+## Home screen (PWA)
+
+- `public/manifest.webmanifest` (name ONUS, standalone, start `/?source=pwa`, shortcuts to Radio, Send your song, Explore), icons in `public/icons/` made by `python3 scripts/pwa-icons.py` from `public/brand/onus-mark-white.png`.
+- `public/sw.js`: page loads network first with `public/offline.html` as the fallback, hashed `/assets/*` cache first, icons and manifest stale while revalidate. It never touches non GET requests, other sites (Supabase, radio.onus.social, R2), `/api/*`, `/radio/*`, `/og/*`, stream parts or audio. A new version waits until every ONUS tab is closed. Bump `VERSION` to drop old caches. `public/_headers` serves it with `Cache-Control: no-cache`.
+- `src/lib/pwa.ts` registers it in production on https (or localhost) after load and keeps the browser's install prompt for the "Add ONUS to your home screen" controls in `src/components/InstallApp.tsx` (Menu drawer, Settings, a one-time banner on `/radio` for phones; Share then Add to Home Screen on iPhone).
+- When the Android app is on Google Play, set `VITE_PLAY_STORE_URL` (in .env.production) to its Play Store page and rebuild: Android visitors then see "Get ONUS on Google Play" in those same places instead.
+- With no cover, the radio's Media Session artwork is the 192 and 512 app icons. `npm run test:pwa` checks it all.
 
 ## Supabase schema summary
 

@@ -4,6 +4,7 @@
  * song edit form and the AI label prompt. The rules are in src/lib/features/songToolRules.ts.
  */
 import { useId, useState, type ReactNode } from "react";
+import { Link } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { setSongAiLevel } from "../lib/features/songTools";
 import { friendlyError } from "../lib/errors";
@@ -16,6 +17,10 @@ import { parseSunoUrl } from "../lib/suno";
 import { TextField } from "./Field";
 import { SunoEmbed } from "./SunoEmbed";
 import { cx } from "./ui";
+import { LINK_ONLY_NOTE, MUSIC_LINK_HINT } from "../lib/musicLinks";
+import { MODEL_CHOICES, modelFilterHref, modelTag, normalizeModel } from "../lib/models";
+import { useMadeTagsHidden } from "./MadeTags";
+import { CREDITS_MAX } from "../lib/features/songToolRules";
 
 /** The fields every tool form starts from. */
 export const EMPTY_TOOL_FIELDS: SongToolFields = {
@@ -25,6 +30,7 @@ export const EMPTY_TOOL_FIELDS: SongToolFields = {
   madePlan: null,
   modelVersion: "",
   aiLevel: null,
+  credits: "",
   elevenEnterpriseLicense: false,
 };
 
@@ -39,7 +45,25 @@ function ErrorLine({ id, error }: { id: string; error?: string }) {
 }
 
 /** Radio cards, one per tool. */
-export function ToolPicker({ value, onChange, error }: { value: ToolId; onChange: (t: ToolId) => void; error?: string }) {
+/** Human-made songs: tool "other" with the Human-made label, shown as their own choice (same rights rules as every song). */
+export const HUMAN_MADE_NOTE =
+  "Human-made songs follow the same rules as every song on ONUS: it must be your own song, you hold the rights, and you confirm that before its file can play on the radio.";
+
+export function ToolPicker({
+  value,
+  onChange,
+  error,
+  human = false,
+  onHuman,
+}: {
+  value: ToolId;
+  onChange: (t: ToolId) => void;
+  error?: string;
+  /** The song is marked as made by people (tool "other" plus the Human-made label). */
+  human?: boolean;
+  /** Shows the "Made by people" choice. */
+  onHuman?: () => void;
+}) {
   const id = useId();
   return (
     <fieldset aria-describedby={error ? `${id}-error` : undefined}>
@@ -50,14 +74,14 @@ export function ToolPicker({ value, onChange, error }: { value: ToolId; onChange
             key={t.id}
             className={cx(
               "flex min-h-[64px] cursor-pointer items-start gap-3 rounded-lg border px-4 py-3 text-sm transition-colors",
-              value === t.id ? "border-accent-text bg-ink-900 text-fg" : "border-ink-600 text-fg-soft hover:border-fg-muted",
+              value === t.id && !human ? "border-accent-text bg-ink-900 text-fg" : "border-ink-600 text-fg-soft hover:border-fg-muted",
             )}
           >
             <input
               type="radio"
               name={id}
               value={t.id}
-              checked={value === t.id}
+              checked={value === t.id && !human}
               onChange={() => onChange(t.id)}
               className="mt-0.5 h-4 w-4 shrink-0 accent-[#D7FF3F]"
             />
@@ -67,6 +91,20 @@ export function ToolPicker({ value, onChange, error }: { value: ToolId; onChange
             </span>
           </label>
         ))}
+        {onHuman ? (
+          <label
+            className={cx(
+              "flex min-h-[64px] cursor-pointer items-start gap-3 rounded-lg border px-4 py-3 text-sm transition-colors",
+              human ? "border-accent-text bg-ink-900 text-fg" : "border-ink-600 text-fg-soft hover:border-fg-muted",
+            )}
+          >
+            <input type="radio" name={id} value="human" checked={human} onChange={onHuman} className="mt-0.5 h-4 w-4 shrink-0 accent-[#D7FF3F]" />
+            <span>
+              <span className="block font-semibold text-fg">Made by people</span>
+              <span className="mt-0.5 block text-xs text-fg-muted">Upload the file of a song you made yourself</span>
+            </span>
+          </label>
+        ) : null}
       </div>
       <ErrorLine id={`${id}-error`} error={error} />
     </fieldset>
@@ -132,6 +170,7 @@ export function AiLevelPicker({
   onChange,
   error,
   compact,
+  required,
   legend = "AI label",
 }: {
   value: AiLevel | null | undefined;
@@ -139,6 +178,8 @@ export function AiLevelPicker({
   error?: string;
   /** One row of short chips (the label prompt card); the help text shows on hover. */
   compact?: boolean;
+  /** The song forms: no "Not sure yet", the artist has to pick one. */
+  required?: boolean;
   legend?: string;
 }) {
   const id = useId();
@@ -146,21 +187,25 @@ export function AiLevelPicker({
     return (
       <OptionalChoice
         legend={legend}
-        options={AI_LEVELS.map((l) => ({ value: l.id, label: l.label, title: l.help }))}
+        options={AI_LEVELS.map((l) => ({ value: l.id, label: l.label }))}
         value={value ?? null}
         onChange={(v) => onChange((v as AiLevel | null) ?? null)}
         noneLabel="Not sure yet"
         error={error}
       />
     );
-  const rows: { id: AiLevel | ""; label: string; help: string }[] = [...AI_LEVELS, { id: "", label: "Not sure yet", help: "You can add the label later from the song page." }];
+  const rows: { id: AiLevel | ""; label: string; help?: string }[] = required
+    ? [...AI_LEVELS]
+    : [...AI_LEVELS, { id: "", label: "Not sure yet", help: "You can add the label later from the song page." }];
   return (
     <fieldset aria-describedby={`${id}-hint${error ? ` ${id}-error` : ""}`}>
       <legend className="field-label">
-        {legend} <span className="ml-1 font-normal text-fg-subtle">(optional)</span>
+        {legend} <span className="ml-1 font-normal text-fg-subtle">{required ? "(required)" : "(optional)"}</span>
       </legend>
       <p id={`${id}-hint`} className="-mt-1 mb-2 text-xs text-fg-muted">
-        Tell listeners how much of the song AI made. It shows on the song page.
+        {required
+          ? "Every song needs one. You decide which fits, and it shows on the song's cover and page."
+          : "Pick the label that fits your song. You decide what fits. It shows on the song page."}
       </p>
       <div className="grid gap-2 sm:grid-cols-2" role="radiogroup">
         {rows.map((l) => {
@@ -176,7 +221,7 @@ export function AiLevelPicker({
               <input type="radio" name={id} value={l.id} checked={on} onChange={() => onChange((l.id || null) as AiLevel | null)} className="mt-0.5 h-4 w-4 shrink-0 accent-[#D7FF3F]" />
               <span>
                 <span className="block font-medium text-fg">{l.label}</span>
-                <span className="mt-0.5 block text-xs text-fg-muted">{l.help}</span>
+                {l.help ? <span className="mt-0.5 block text-xs text-fg-muted">{l.help}</span> : null}
               </span>
             </label>
           );
@@ -280,7 +325,7 @@ export function SongToolDetails({
             info.linkOnly
               ? "Listeners press it to hear the song on its own site."
               : info.id === "other"
-                ? "Where people can find the song on the web, if anywhere. It starts with https://"
+                ? `${MUSIC_LINK_HINT} ${LINK_ONLY_NOTE}`
                 : `Shown on the song page as "Open on ${info.label}".`
           }
         />
@@ -321,14 +366,43 @@ export function SongToolDetails({
         optional
         autoComplete="off"
         maxLength={40}
+        list={MODEL_CHOICES[value.tool] ? `models-${value.tool}` : undefined}
         value={value.modelVersion ?? ""}
         onChange={(e) => set({ modelVersion: e.target.value })}
-        placeholder="v5.5"
+        onBlur={(e) => {
+          const n = normalizeModel(value.tool, e.target.value);
+          if (n && n !== e.target.value) set({ modelVersion: n });
+        }}
+        placeholder={MODEL_CHOICES[value.tool]?.[0] ?? "v1"}
         error={errors.modelVersion}
-        hint="The version of the tool's model, if you know it."
+        hint={
+          value.tool === "suno"
+            ? "Pick the Suno version you made it with. When you add a Suno download, ONUS reads it from the file for you."
+            : "The version of the tool's model, if you know it. It shows on the song's cover."
+        }
       />
+      {MODEL_CHOICES[value.tool] ? (
+        <datalist id={`models-${value.tool}`}>
+          {MODEL_CHOICES[value.tool]!.map((m) => (
+            <option key={m} value={m} />
+          ))}
+        </datalist>
+      ) : null}
 
-      <AiLevelPicker value={value.aiLevel} onChange={(v) => set({ aiLevel: v })} error={errors.aiLevel} />
+      <AiLevelPicker required value={value.aiLevel} onChange={(v) => set({ aiLevel: v })} error={errors.aiLevel} />
+
+      <TextField
+        label="Credits"
+        optional
+        autoComplete="off"
+        maxLength={CREDITS_MAX}
+        showCount
+        value={value.credits ?? ""}
+        onChange={(e) => set({ credits: e.target.value })}
+        placeholder="My lyrics and vocals, Suno instrumental, mastered by me"
+        error={errors.credits}
+        hint="Who or what made each part, in your own words. It shows on the song page."
+      />
 
       <RadioLine fields={value} />
     </div>
@@ -345,7 +419,7 @@ export function ToolLink({ tool, url, className }: { tool: string | null | undef
   );
 }
 
-type ToolSong = Pick<Song, "made_with" | "made_plan" | "model_version" | "ai_level" | "source_url" | "eleven_enterprise_license" | "radio_ok" | "provenance_status" | "provenance_source" | "provenance_checked_at">;
+type ToolSong = Pick<Song, "made_with" | "made_plan" | "model_version" | "ai_level" | "credits" | "source_url" | "eleven_enterprise_license" | "radio_ok" | "provenance_status" | "provenance_source" | "provenance_checked_at">;
 
 const SOURCE_NAME: Record<string, string> = { suno_c2pa: "Suno content credential", eleven_watermark: "ElevenLabs watermark" };
 
@@ -380,6 +454,7 @@ export function SongToolBadges({ song, className, ownerSongId }: { song: ToolSon
   const ai = aiLevelInfo(song.ai_level);
   const check = provenanceText(song);
   const verified = song.provenance_status === "verified";
+  const tagsHidden = useMadeTagsHidden();
   return (
     <div className={cx("flex flex-wrap items-center gap-1.5", className)} aria-label="How this song was made">
       {song.source_url ? (
@@ -397,14 +472,20 @@ export function SongToolBadges({ song, className, ownerSongId }: { song: ToolSon
         <Badge>Made with {tool.label}</Badge>
       )}
       {plan ? <Badge title={`The ${tool.label} plan the artist was on`}>{plan} plan</Badge> : null}
-      {song.model_version ? <Badge title="Model version">Model {song.model_version}</Badge> : null}
-      {ai ? (
-        <Badge title={`${ai.label}: ${ai.help}`}>
-          AI label: {ai.label}
-          <span className="sr-only">. {ai.help}</span>
-        </Badge>
+      {!tagsHidden && modelTag(tool.id, song.model_version) ? (
+        <Link
+          to={modelFilterHref(tool.id, song.model_version!)}
+          title="The AI model version that made it. Opens more songs made with this model."
+          className="inline-flex min-h-[26px] items-center gap-1.5 rounded-md border border-ink-600 px-2 text-xs font-medium text-fg-soft hover:border-fg-muted hover:text-fg"
+        >
+          Model: {modelTag(tool.id, song.model_version)}
+          <span className="sr-only">, see more songs made with it</span>
+        </Link>
+      ) : null}
+      {tagsHidden ? null : ai ? (
+        <Badge title="The artist's own label">AI label: {ai.label}</Badge>
       ) : ownerSongId ? null : (
-        <Badge title="The artist hasn't said how much of this song AI made">No AI label yet</Badge>
+        <Badge title="The artist hasn't picked an AI label yet">No AI label yet</Badge>
       )}
       {check ? (
         <Badge tone={verified ? "good" : "warn"} title={song.provenance_checked_at ? `Checked ${formatDate(song.provenance_checked_at)}` : undefined}>
@@ -450,7 +531,6 @@ export function AiLabelQuickPick({ songId, className }: { songId: string; classN
             type="button"
             disabled={saving !== null}
             onClick={() => void pick(l.id)}
-            title={l.help}
             className="inline-flex min-h-[36px] items-center rounded-md border border-ink-600 px-3 text-xs font-medium text-fg-soft hover:border-fg-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring disabled:opacity-60"
           >
             {saving === l.id ? "Saving..." : l.label}

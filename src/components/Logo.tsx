@@ -39,3 +39,29 @@ export function LogoLockup({ size = "sm", className }: { size?: keyof typeof loc
     </span>
   );
 }
+
+const sideSizes = {
+  sm: { mark: 26, text: "text-[12px]", sub: "text-[0.625rem]", gap: "gap-2.5" },
+  md: { mark: 34, text: "text-sm", sub: "text-[0.75rem]", gap: "gap-3" },
+} as const;
+
+/**
+ * Mark on the left, with ONUS and a small lime monospace line (e.g. "Social") stacked to its
+ * right. Same layout as the admin header's ONUS / ADMIN lockup.
+ */
+export function LogoSideLockup({ size = "sm", sub, className }: { size?: keyof typeof sideSizes; sub: string; className?: string }) {
+  const s = sideSizes[size];
+  return (
+    <span className={cx("inline-flex items-center", s.gap, className)}>
+      <LogoMark size={s.mark} alt={`ONUS ${sub}`} />
+      <span className="flex flex-col leading-none">
+        <span className={cx("wordmark wordmark-plain", s.text)} data-text="ONUS" aria-hidden>
+          ONUS
+        </span>
+        <span className={cx("mt-1 font-mono font-bold uppercase tracking-[0.24em] text-accent-text", s.sub)} aria-hidden>
+          {sub}
+        </span>
+      </span>
+    </span>
+  );
+}

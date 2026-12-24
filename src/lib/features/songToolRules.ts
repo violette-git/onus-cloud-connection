@@ -6,6 +6,7 @@
  */
 import { AI_LEVELS, TOOL_BY_ID, toolInfo, toolLinkOk, type AiLevel, type ToolId } from "../tools";
 import { parseSunoUrl } from "../suno";
+import { normalizeModel } from "../models";
 
 export interface SongToolFields {
   tool: ToolId;
@@ -16,11 +17,20 @@ export interface SongToolFields {
   madePlan?: string | null;
   modelVersion?: string | null;
   aiLevel?: AiLevel | null;
+  /** The artist's own credits line, in their words ("my lyrics and vocals, Suno instrumental"). */
+  credits?: string | null;
   /** Eleven Music only. */
   elevenEnterpriseLicense?: boolean;
 }
 
-export type SongToolErrors = Partial<Record<"tool" | "sunoUrl" | "sourceUrl" | "madePlan" | "modelVersion" | "aiLevel", string>>;
+export type SongToolErrors = Partial<Record<"tool" | "sunoUrl" | "sourceUrl" | "madePlan" | "modelVersion" | "aiLevel" | "credits", string>>;
+
+/** Same rule as songs_credits_check: up to 200 characters, one line. */
+export const CREDITS_MAX = 200;
+export function cleanCredits(v: string | null | undefined): string | null {
+  const t = (v ?? "").replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim();
+  return t ? t : null;
+}
 
 /** Same pattern as songs_model_version_check. */
 export const MODEL_VERSION = /^[A-Za-z0-9 ._+-]{1,40}$/;
@@ -31,7 +41,8 @@ export function canonicalSunoUrl(value: string | undefined | null): string | nul
   return p?.kind === "song" ? `https://suno.com/song/${p.id}` : null;
 }
 
-export function validateSongTool(v: SongToolFields): SongToolErrors {
+/** requireAiLevel: the song forms (add and edit) need an AI label; the artist picks it, ONUS never guesses. */
+export function validateSongTool(v: SongToolFields, opts: { requireAiLevel?: boolean } = {}): SongToolErrors {
   const e: SongToolErrors = {};
   if (!TOOL_BY_ID[v.tool]) {
     e.tool = "Pick the tool you made the song with.";
@@ -57,6 +68,9 @@ export function validateSongTool(v: SongToolFields): SongToolErrors {
   const model = (v.modelVersion ?? "").trim();
   if (model && !MODEL_VERSION.test(model)) e.modelVersion = "Use up to 40 letters, numbers, spaces, dots or dashes, like v5.5.";
   if (v.aiLevel && !AI_LEVELS.some((l) => l.id === v.aiLevel)) e.aiLevel = "Pick one of the four labels.";
+  else if (opts.requireAiLevel && !v.aiLevel) e.aiLevel = "Pick the AI label that fits your song. You decide which one.";
+  const credits = cleanCredits(v.credits);
+  if (credits && credits.length > CREDITS_MAX) e.credits = `Keep the credits to ${CREDITS_MAX} characters or fewer.`;
   return e;
 }
 
@@ -68,6 +82,7 @@ export function songToolColumns(v: SongToolFields): {
   made_plan: string | null;
   model_version: string | null;
   ai_level: AiLevel | null;
+  credits?: string | null;
   eleven_enterprise_license: boolean;
 } {
   const suno = v.tool === "suno";
@@ -77,8 +92,9 @@ export function songToolColumns(v: SongToolFields): {
     suno_url: suno ? canonicalSunoUrl(v.sunoUrl) : null,
     source_url: suno || !src ? null : src,
     made_plan: v.madePlan || null,
-    model_version: (v.modelVersion ?? "").trim() || null,
+    model_version: normalizeModel(v.tool, v.modelVersion) ?? ((v.modelVersion ?? "").trim() || null),
     ai_level: v.aiLevel ?? null,
+    ...(v.credits !== undefined ? { credits: cleanCredits(v.credits) } : {}),
     eleven_enterprise_license: v.tool === "eleven_music" ? Boolean(v.elevenEnterpriseLicense) : false,
   };
 }

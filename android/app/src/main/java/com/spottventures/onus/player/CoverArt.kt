@@ -45,6 +45,17 @@ object CoverArt {
     fun sunoCover(url: String?): String? =
         url?.takeIf { it.isNotEmpty() && it != "null" && it.length <= 400 && !it.contains("..") && SUNO_COVER.matches(it) }
 
+    /** Lets the car and the system read this one content address. */
+    fun grant(ctx: Context, u: Uri) {
+        for (p in READERS) {
+            try {
+                ctx.grantUriPermission(p, u, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            } catch (e: Exception) {
+                // That app is not on this phone: nothing to grant.
+            }
+        }
+    }
+
     /** The artwork URI to put on a media item: content:// through the provider, or the https address as is. */
     fun uri(https: String): Uri {
         val ctx = appContext ?: return Uri.parse(https)
@@ -55,13 +66,7 @@ object CoverArt {
             .appendPath("img")
             .appendQueryParameter("u", https)
             .build()
-        for (p in READERS) {
-            try {
-                ctx.grantUriPermission(p, u, Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            } catch (e: Exception) {
-                // That app is not on this phone: nothing to grant.
-            }
-        }
+        grant(ctx, u)
         return u
     }
 
@@ -128,6 +133,9 @@ class CoverArtProvider : ContentProvider() {
     override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor? {
         if (mode != "r") throw SecurityException("read only")
         val ctx = context ?: throw FileNotFoundException()
+        if (uri.pathSegments.firstOrNull() == StationTile.PATH) {
+            return ParcelFileDescriptor.open(StationTile.file(ctx, uri), ParcelFileDescriptor.MODE_READ_ONLY)
+        }
         val url = uri.getQueryParameter("u") ?: throw FileNotFoundException()
         return ParcelFileDescriptor.open(CoverArt.file(ctx, url), ParcelFileDescriptor.MODE_READ_ONLY)
     }

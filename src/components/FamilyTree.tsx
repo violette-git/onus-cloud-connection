@@ -30,6 +30,7 @@ import { useToast } from "./Toast";
 import { CoverPlate, SongCoverPlate } from "./CoverPlate";
 import { Avatar } from "./Avatar";
 import { Badge, Button, ButtonLink, cx } from "./ui";
+import { MadeTags } from "./MadeTags";
 
 /* ------------------------------------------------------------------ */
 /* Data                                                                 */
@@ -134,6 +135,7 @@ function NodeCard({ songId, sunoUrl, songs }: { songId: string | null; sunoUrl: 
             {displayName(s.owner)}
           </Link>
         )}
+        {s ? <MadeTags id={s.id} song={s} className="mt-0.5 flex" /> : null}
       </div>
     </div>
   );

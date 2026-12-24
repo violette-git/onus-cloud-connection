@@ -411,6 +411,27 @@ if device_ok; then
   BCH=$(grep -oE "browse radio channels: .*" "$OUT/browse-log.txt" | tail -1)
   note "${BCH:-browse radio channels: none}"
   case "$BPL" in *"Liked songs"*|*"Sign in on your phone"*) note "browse playlists check: pass" ;; *) note "browse playlists check: FAIL (not failing the job)" ;; esac
+  # Every station in the car: start from a list of four, stay connected the way Android Auto does,
+  # and expect the full list without reconnecting. The server's own count is the measure.
+  WANT=$(curl -s --max-time 15 -X POST "$URL/rest/v1/rpc/radio_lineup" -H "apikey: $KEY" -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" -d '{}' | jq -r '.channels | length' 2>/dev/null)
+  timeout 15 adb logcat -c >/dev/null 2>&1 || true
+  timeout 20 adb shell am broadcast -a com.spottventures.onus.DEBUG_BROWSE \
+    -n "$PKG/.player.DebugBrowseReceiver" --ez stations true >> "$OUT/run-notes.txt" 2>&1 || note "debug stations broadcast failed"
+  sleep 13
+  timeout 15 adb logcat -d -s OnusDebugBrowse:V OnusPlayer:V OnusRadio:V AndroidRuntime:E > "$OUT/stations-log.txt" 2>&1 || true
+  SFIRST=$(grep -oE "car stations: [0-9]+ .*" "$OUT/stations-log.txt" | head -1)
+  SLAST=$(grep -oE "car stations: [0-9]+ .*" "$OUT/stations-log.txt" | tail -1)
+  note "${SFIRST:-car stations: none}"
+  note "${SLAST:-car stations: none}"
+  note "station tiles drawn: $(grep -cE 'station tile .*: [0-9]+ bytes' "$OUT/stations-log.txt") of ${WANT:-?}"
+  SN=$(echo "$SLAST" | grep -oE "^car stations: [0-9]+" | grep -oE "[0-9]+$")
+  F4=$(echo "$SFIRST" | grep -oE "^car stations: [0-9]+" | grep -oE "[0-9]+$")
+  if [ -n "$WANT" ] && [ "$SN" = "$WANT" ] && [ "$F4" = 4 ]; then note "car stations check: pass (4 grew to $SN, server has $WANT)"; else fail "car stations check: fail (first ${F4:-none}, last ${SN:-none}, server ${WANT:-none})"; fi
+  # The tiles themselves, as pictures.
+  mkdir -p "$OUT/tiles"
+  for T in $(timeout 15 adb shell run-as "$PKG" ls cache/stationart 2>/dev/null | tr -d '\r' | grep '\.png$'); do
+    timeout 15 adb exec-out run-as "$PKG" cat "cache/stationart/$T" > "$OUT/tiles/$T" 2>/dev/null || true
+  done
   # Voice playlist naming stand-in (signed out in CI: expect the sign-in message, no crash).
   timeout 15 adb logcat -c >/dev/null 2>&1 || true
   timeout 20 adb shell am broadcast -a com.spottventures.onus.DEBUG_BROWSE \

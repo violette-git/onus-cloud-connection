@@ -4,6 +4,7 @@ import { Layout } from "./components/Layout";
 import { RequireAuth } from "./components/RequireAuth";
 import { PageLoading } from "./components/States";
 import { useDocumentTitle } from "./hooks/useDocumentTitle";
+import { usePageViews } from "./hooks/usePageViews";
 import { useAuth } from "./auth/AuthProvider";
 import Landing from "./pages/Landing";
 
@@ -25,6 +26,7 @@ const AuthPage = lazy(() => import("./pages/Auth"));
 const ResetPage = lazy(() => import("./pages/Reset"));
 const TermsPage = lazy(() => import("./pages/Terms"));
 const PrivacyPage = lazy(() => import("./pages/Privacy"));
+const CopyrightPage = lazy(() => import("./pages/Copyright"));
 const HelpPage = lazy(() => import("./pages/Help"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const Home = lazy(() => import("./pages/Home"));
@@ -64,14 +66,37 @@ const SealedPage = lazy(() => import("./pages/Sealed"));
 /* ONUS Radio */
 const RadioPage = lazy(() => import("./pages/Radio"));
 const SongFilesPage = lazy(() => import("./pages/SongFiles"));
-const RadioAdminPage = lazy(() => import("./pages/RadioAdmin"));
 /* Getting heard: weekly challenges and the curator queue */
 const ChallengesPage = lazy(() => import("./pages/Challenges"));
 const ChallengeDetailPage = lazy(() => import("./pages/ChallengeDetail"));
 const CuratorsPage = lazy(() => import("./pages/Curators"));
+const GuessPage = lazy(() => import("./pages/Guess"));
+const AdminGame = lazy(() => import("./pages/admin/Game"));
 /* chat (Discord bridge) */
 const ChatPage = lazy(() => import("./pages/Chat"));
 const ChatRoomPage = lazy(() => import("./pages/ChatRoom"));
+
+/* Owner admin console: its own shell outside the site Layout (src/pages/admin). The demo build skips sign-in. */
+const ADMIN_DEMO = import.meta.env.VITE_ADMIN_DEMO === "1";
+const AdminLayout = lazy(() => import("./pages/admin/AdminLayout"));
+const AdminOverview = lazy(() => import("./pages/admin/Overview"));
+const AdminAnalytics = lazy(() => import("./pages/admin/Analytics"));
+const AdminListeners = lazy(() => import("./pages/admin/Listeners"));
+const AdminModeration = lazy(() => import("./pages/admin/Moderation"));
+const AdminProvenance = lazy(() => import("./pages/admin/Provenance"));
+const AdminSongs = lazy(() => import("./pages/admin/Songs"));
+const AdminSongDetail = lazy(() => import("./pages/admin/SongDetail"));
+const AdminLabels = lazy(() => import("./pages/admin/Labels"));
+const AdminUsers = lazy(() => import("./pages/admin/Users"));
+const AdminUserDetail = lazy(() => import("./pages/admin/UserDetail"));
+const AdminErrors = lazy(() => import("./pages/admin/Errors"));
+const AdminHealth = lazy(() => import("./pages/admin/Health"));
+const AdminRadio = lazy(() => import("./pages/admin/Radio"));
+const AdminDiscord = lazy(() => import("./pages/admin/Discord"));
+const AdminPosts = lazy(() => import("./pages/admin/Posts"));
+const AdminFlags = lazy(() => import("./pages/admin/Flags"));
+const AdminTeam = lazy(() => import("./pages/admin/Team"));
+const AdminAudit = lazy(() => import("./pages/admin/Audit"));
 
 /** Signed out: the landing page. Signed in: the home feed. */
 function IndexRoute() {
@@ -103,16 +128,60 @@ function useWarmMainPages() {
   }, []);
 }
 
+function AdminNotFound() {
+  return (
+    <div className="py-10">
+      <p className="label">Admin</p>
+      <h1 className="display mt-3 text-5xl">No such page</h1>
+      <p className="mt-4 text-fg-soft">That admin page does not exist. Pick one from the menu.</p>
+    </div>
+  );
+}
+
 function Fallback() {
   return <PageLoading />;
 }
 
 export function App() {
   useDocumentTitle();
+  usePageViews();
   useWarmMainPages();
   return (
     <Suspense fallback={<Fallback />}>
       <Routes>
+        <Route
+          path="admin"
+          element={
+            ADMIN_DEMO ? (
+              <AdminLayout />
+            ) : (
+              <RequireAuth>
+                <AdminLayout />
+              </RequireAuth>
+            )
+          }
+        >
+          <Route index element={<AdminOverview />} />
+          <Route path="analytics" element={<AdminAnalytics />} />
+          <Route path="listeners" element={<AdminListeners />} />
+          <Route path="moderation" element={<AdminModeration />} />
+          <Route path="provenance" element={<AdminProvenance />} />
+          <Route path="game" element={<AdminGame />} />
+          <Route path="songs" element={<AdminSongs />} />
+          <Route path="songs/:id" element={<AdminSongDetail />} />
+          <Route path="labels" element={<AdminLabels />} />
+          <Route path="users" element={<AdminUsers />} />
+          <Route path="users/:id" element={<AdminUserDetail />} />
+          <Route path="errors" element={<AdminErrors />} />
+          <Route path="health" element={<AdminHealth />} />
+          <Route path="radio" element={<AdminRadio />} />
+          <Route path="discord" element={<AdminDiscord />} />
+          <Route path="posts" element={<AdminPosts />} />
+          <Route path="flags" element={<AdminFlags />} />
+          <Route path="team" element={<AdminTeam />} />
+          <Route path="audit" element={<AdminAudit />} />
+          <Route path="*" element={<AdminNotFound />} />
+        </Route>
         <Route element={<Layout />}>
           <Route index element={<IndexRoute />} />
           <Route path="explore" element={<Explore />} />
@@ -220,14 +289,6 @@ export function App() {
               </RequireAuth>
             }
           />
-          <Route
-            path="admin/radio"
-            element={
-              <RequireAuth>
-                <RadioAdminPage />
-              </RequireAuth>
-            }
-          />
           <Route path="lineups" element={<LineupsBoard />} />
           <Route
             path="lineups/new"
@@ -307,10 +368,12 @@ export function App() {
           <Route path="reset" element={<ResetPage />} />
           <Route path="terms" element={<TermsPage />} />
           <Route path="privacy" element={<PrivacyPage />} />
+          <Route path="copyright" element={<CopyrightPage />} />
           <Route path="help" element={<HelpPage />} />
           <Route path="challenges" element={<ChallengesPage />} />
           <Route path="challenges/:id" element={<ChallengeDetailPage />} />
           <Route path="curators" element={<CuratorsPage />} />
+          <Route path="guess" element={<GuessPage />} />
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>

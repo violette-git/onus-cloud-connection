@@ -11,7 +11,7 @@ import { ListeningTape, SignalBars } from "./OnAir";
 import { useIsOnAir } from "../lib/onAir";
 import { CommentCount, LikeButton } from "./Social";
 import { Tag, cx } from "./ui";
-import { aiLevelInfo } from "../lib/tools";
+import { MadeTags, MadeTagsView } from "./MadeTags";
 
 /**
  * A song as a compact row. The Suno player stays collapsed until opened, so long
@@ -39,7 +39,6 @@ export function SongRow({
   const [open, setOpen] = useState(defaultOpen);
   const panelId = useId();
   const onAir = useIsOnAir(song.id);
-  const ai = aiLevelInfo(song.ai_level);
   return (
     <div className="card card-hover">
       <div className="flex items-center gap-3 p-3 sm:gap-4 sm:p-4">
@@ -91,11 +90,7 @@ export function SongRow({
             )}
             {onAir && <ListeningTape className="shrink-0 sm:hidden" />}
             {meta ?? <span className="shrink-0">{timeAgo(song.created_at)}</span>}
-            {ai ? (
-              <span className="shrink-0 rounded-sm border border-ink-600 px-1.5 py-px font-sans text-[0.7rem] font-medium text-fg-soft" title={`AI label: ${ai.label}. ${ai.help}`}>
-                {ai.label}
-              </span>
-            ) : null}
+            <MadeTagsView song={song} className="sm:sr-only" />
           </div>
         </div>
         <div className="hidden shrink-0 flex-wrap gap-1.5 md:flex">
@@ -148,7 +143,10 @@ export function SongMiniLink({ song, rank, likes }: { song: Song; rank?: number;
       )}
       <span className="min-w-0 flex-1">
         <span className="block truncate font-display text-sm font-bold stretch-87 text-fg">{song.title}</span>
-        <span className="block truncate font-mono text-xs text-fg-muted">{displayName(song.owner)}</span>
+        <span className="flex min-w-0 items-center gap-1.5 font-mono text-xs text-fg-muted">
+          <span className="truncate">{displayName(song.owner)}</span>
+          <MadeTags id={song.id} song={song} />
+        </span>
       </span>
       {typeof likes === "number" && <span className="shrink-0 font-mono text-xs tabular-nums text-fg-muted">{likes} {likes === 1 ? "like" : "likes"}</span>}
     </Link>
@@ -161,6 +159,7 @@ export function SongCaption({ song, className }: { song: Pick<Song, "id" | "titl
     <Link to={`/songs/${song.id}`} className={cx("group mt-2 inline-flex max-w-full items-center gap-2.5 text-sm font-medium text-fg-soft hover:text-accent-text", className)}>
       <SongCoverPlate song={song} title={song.title} className="h-8 w-8" />
       <span className="min-w-0 truncate">{song.title}</span>
+      <MadeTags id={song.id} song={song} />
     </Link>
   );
 }

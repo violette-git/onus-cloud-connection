@@ -259,6 +259,26 @@ object RadioLineupJson {
     }
 }
 
+/** What the car's Radio tab shows, worked out without Android classes so it can be unit tested. */
+object StationList {
+    /** Every channel the server sent, the live one first, then the server's own order. */
+    fun ordered(lineup: RadioLineup): List<RadioChannel> =
+        lineup.channels.sortedWith(compareBy<RadioChannel>({ !it.live }, { it.sort }))
+
+    /** The name under a station tile. "ONUS Backroads" reads "Backroads", so narrow tiles do not cut it off. */
+    fun title(c: RadioChannel): String =
+        if (c.live) "${c.name}, live" else c.name.removePrefix("ONUS ").trim().ifEmpty { c.name }
+
+    /**
+     * Changes when the list the car shows would change: a channel opens, closes, moves or is renamed,
+     * another one is tuned in, or its time block changes. The service then asks the car to reload.
+     */
+    fun signature(lineup: RadioLineup, nowMs: Long, selected: String, tunedIn: Boolean): String =
+        ordered(lineup).joinToString("|") { c ->
+            listOf(c.id, title(c), c.tagline ?: "", lineup.blockAt(c.id, nowMs)?.id ?: "", if (tunedIn && c.id == selected) "on" else "").joinToString("~")
+        }
+}
+
 /** Media ids of the rows that tune in to one channel (the car's Radio tab): "channel:<id>". */
 object ChannelRows {
     const val PREFIX = "channel:"
