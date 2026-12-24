@@ -23,6 +23,9 @@ const InboxPage = lazy(() => import("./pages/Inbox"));
 const ThreadPage = lazy(() => import("./pages/Thread"));
 const SettingsPage = lazy(() => import("./pages/Settings"));
 const AuthPage = lazy(() => import("./pages/Auth"));
+const AuthCallbackPage = lazy(() => import("./pages/AuthCallback"));
+const AuthAppReturnPage = lazy(() => import("./pages/AuthAppReturn"));
+const AuthWelcomePage = lazy(() => import("./pages/AuthWelcome"));
 const ResetPage = lazy(() => import("./pages/Reset"));
 const TermsPage = lazy(() => import("./pages/Terms"));
 const PrivacyPage = lazy(() => import("./pages/Privacy"));
@@ -365,6 +368,10 @@ export function App() {
             }
           />
           <Route path="auth" element={<AuthPage />} />
+          {/* The way back from Google, GitHub and the others: on the web, from the phone's browser to the app, and picking a handle. */}
+          <Route path="auth/callback" element={<AuthCallbackPage />} />
+          <Route path="auth/app" element={<AuthAppReturnPage />} />
+          <Route path="auth/welcome" element={<AuthWelcomePage />} />
           <Route path="reset" element={<ResetPage />} />
           <Route path="terms" element={<TermsPage />} />
           <Route path="privacy" element={<PrivacyPage />} />
