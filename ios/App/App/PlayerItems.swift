@@ -64,3 +64,6 @@ enum OnusSettings {
     static let radioAudio = "https://onus-2rv.pages.dev/radio/audio/"
     static let site = "https://onus-2rv.pages.dev"
 }
+
+/// Nothing, in the words the page understands (null).
+func orNull(_ value: Any?) -> Any { value ?? NSNull() }

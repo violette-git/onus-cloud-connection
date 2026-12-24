@@ -88,17 +88,17 @@ final class PlayerEngine {
             "playing": isPlaying,
             "position": positionMs.rounded(),
             "duration": durationMs.rounded(),
-            "currentId": tuning ? "radio" : (t?.id ?? NSNull()),
-            "songId": t?.songId ?? NSNull(),
+            "currentId": orNull(tuning ? "radio" : t?.id),
+            "songId": orNull(t?.songId),
             "index": source == .songs ? (current?.index ?? 0) : 0,
             "count": source == .songs ? queue.count : (source == .none ? 0 : 1),
             "repeat": repeatMode.rawValue,
-            "title": tuning ? air.name : (t?.title ?? NSNull()),
-            "artist": t?.plainArtist ?? NSNull(),
+            "title": orNull(tuning ? air.name : t?.title),
+            "artist": orNull(t?.plainArtist),
             "radio": onAir,
-            "channel": onAir ? air.id : NSNull(),
-            "channelName": onAir ? air.name : NSNull(),
-            "block": onAir ? (air.block?.name ?? NSNull()) : NSNull()
+            "channel": orNull(onAir ? air.id : nil),
+            "channelName": orNull(onAir ? air.name : nil),
+            "block": orNull(onAir ? air.block?.name : nil)
         ]
     }
 

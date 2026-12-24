@@ -115,8 +115,8 @@ final class OnusPlayerPlugin: CAPPlugin, CAPBridgedPlugin {
             "channel": id,
             "name": Station.name(of: id),
             "live": id == Station.liveId,
-            "onAir": engine.onAir ? air.id : NSNull(),
-            "block": engine.onAir ? (air.block?.name ?? NSNull()) : NSNull(),
+            "onAir": orNull(engine.onAir ? air.id : nil),
+            "block": orNull(engine.onAir ? air.block?.name : nil),
             "playing": engine.onAir && engine.isPlaying
         ]
     }

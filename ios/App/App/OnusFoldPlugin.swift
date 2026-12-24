@@ -20,7 +20,7 @@ final class OnusFoldPlugin: CAPPlugin, CAPBridgedPlugin {
         var json: [String: Any] {
             [
                 "posture": posture,
-                "crease": crease ?? NSNull(),
+                "crease": orNull(crease),
                 // The page's own pixels are the web view's points: nothing zooms the page.
                 "left": Double(frame.minX), "top": Double(frame.minY),
                 "width": Double(frame.width), "height": Double(frame.height)

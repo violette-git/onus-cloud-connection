@@ -77,7 +77,7 @@ struct Lineup {
                 let b = block(on: c.id, at: now)
                 var o: [String: Any] = ["id": c.id, "name": c.name, "live": c.live, "genres": c.genres]
                 if let t = c.tagline { o["tagline"] = t }
-                o["block"] = b.map { ["id": $0.id, "name": $0.name, "startsMs": $0.startsMs, "endsMs": $0.endsMs] as [String: Any] } ?? NSNull()
+                o["block"] = orNull(b.map { ["id": $0.id, "name": $0.name, "startsMs": $0.startsMs, "endsMs": $0.endsMs] as [String: Any] })
                 return o
             }
         ]
