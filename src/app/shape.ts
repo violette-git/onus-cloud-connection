@@ -12,7 +12,7 @@
  *   data-fold   none | flat | half, with data-crease vertical | horizontal
  *   --fold-x, --fold-w, --fold-y, --fold-h   the crease, in px from the window's top left corner
  */
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { NO_FOLD, watchFold, type FoldInfo } from "../native/onusFold";
 import { testAddress } from "./shell";
 
@@ -85,3 +85,65 @@ const listen = (fn: () => void) => {
 };
 /** For the few things styles can't do, like opening the queue beside the player instead of over it. */
 export const useSpace = (): Space => useSyncExternalStore(listen, () => space, () => space);
+
+/** What the reader has at the top of the screen, under the bar with the way back. */
+function topThing(): { el: Element; top: number } | null {
+  const main = document.getElementById("main");
+  if (!main || window.scrollY < 8) return null;
+  const box = main.getBoundingClientRect();
+  for (let y = 72; y < window.innerHeight * 0.6; y += 24) {
+    const el = document.elementFromPoint(box.left + box.width * 0.3, y);
+    // A gap between two things, or something far bigger than the screen, says nothing about the place.
+    if (!el || el === main || !main.contains(el)) continue;
+    const r = el.getBoundingClientRect();
+    if (r.height < window.innerHeight * 0.7) return { el, top: r.top };
+  }
+  return null;
+}
+
+/**
+ * Folding, opening or turning the phone lays a page out again, longer or shorter than before. This puts the
+ * thing the reader had at the top of the screen back at the top.
+ */
+export function useSamePlace(): void {
+  useEffect(() => {
+    let width = window.innerWidth;
+    let place = topThing();
+    let frame = 0;
+    let quiet = 0;
+    const look = () => {
+      if (frame || quiet) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        if (!quiet && window.innerWidth === width) place = topThing();
+      });
+    };
+    const put = () => {
+      if (!place?.el.isConnected) return;
+      const off = place.el.getBoundingClientRect().top - place.top;
+      if (Math.abs(off) > 1) window.scrollBy({ top: off, behavior: "instant" });
+    };
+    const onSize = () => {
+      // The keyboard changes only the height, and moves the page by itself.
+      if (window.innerWidth === width) return;
+      width = window.innerWidth;
+      put();
+      requestAnimationFrame(put);
+      // Unfolding can come in several steps: the same thing is held until they are over.
+      window.clearTimeout(quiet);
+      quiet = window.setTimeout(() => {
+        quiet = 0;
+        put();
+        look();
+      }, 350);
+    };
+    window.addEventListener("scroll", look, { passive: true });
+    window.addEventListener("resize", onSize);
+    return () => {
+      window.removeEventListener("scroll", look);
+      window.removeEventListener("resize", onSize);
+      cancelAnimationFrame(frame);
+      window.clearTimeout(quiet);
+    };
+  }, []);
+}

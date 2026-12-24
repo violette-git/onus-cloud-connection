@@ -15,10 +15,13 @@ import { touchLastActive } from "../lib/features/collabFinding";
 import { AppSheets } from "./AppSheets";
 import { listenFace } from "./Listen";
 import { dialName, inkVar, radioFace } from "./Player";
-import { startShape } from "./shape";
+import { startShape, useSamePlace } from "./shape";
+import { isPlayer } from "./sheets";
 import { SongPlayerProvider, useSongs } from "./SongPlayer";
 import { useVote } from "./useVote";
 import "./app.css";
+import "./shapes.css";
+import "./pages.css";
 
 const TABS = [
   { to: "/", label: "Listen", icon: Headphones },
@@ -40,7 +43,6 @@ const HOME_OF: Array<[RegExp, TabPath]> = [
 export const tabOf = (path: string): TabPath => HOME_OF.find(([re]) => re.test(path))?.[1] ?? "/";
 /** Screens that are a tab or the player itself: they have their own top and need no way back. */
 const isRoot = (path: string, search: string) => TABS.some((t) => t.to === path) && !(path === "/explore" && search.length > 1);
-const isPlayer = (path: string) => path === "/" || path === "/radio" || path === "/player";
 
 function TabBar({ tab }: { tab: TabPath }) {
   const location = useLocation();
@@ -192,6 +194,7 @@ function Frame({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   const path = location.pathname.replace(/\/+$/, "") || "/";
   useScrollMemory();
+  useSamePlace();
   useEffect(() => {
     if (user) void touchLastActive();
   }, [user, path]);

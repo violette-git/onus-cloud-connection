@@ -2,10 +2,11 @@
  * Slide-up sheets. An open sheet is part of the address history (location.state.sheet), so the phone's
  * back button closes it and never leaves the screen underneath.
  */
-import { useCallback, useEffect, useId, useRef, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { useLocation, useNavigate } from "react-router-dom";
 import { X } from "lucide-react";
+import { useSpace } from "./shape";
 
 export type SheetName = "comments" | "next" | "queue" | "more" | "addto" | "make";
 export interface OpenSheet {
@@ -34,9 +35,80 @@ export function useSheet() {
   return { open, show, close, leave };
 }
 
+/** The screens that are the player itself. */
+export const isPlayer = (path: string) => path === "/" || path === "/radio" || path === "/player";
+
+export type BesideView = "list" | "talk";
+export interface BesideState {
+  /** There is room beside the player (an open fold or bigger). */
+  on: boolean;
+  view: BesideView;
+  list: "next" | "queue";
+  /** The song the comments are about, and whether the player has moved on to another one. */
+  talk: string | null;
+  behind: boolean;
+  /** Follows the player again. */
+  catchUp: () => void;
+  /** Shows the queue (or what is next) or the comments: beside the player when there is room, in a sheet when not. */
+  show: (view: BesideView) => void;
+  /** Marks the player's own button for what is showing beside it. */
+  key: (view: BesideView) => { pressed?: boolean; tone?: "acid" };
+  box: RefObject<HTMLElement>;
+}
+
+/** Someone is writing in here: a comment box has the cursor or has words in it. */
+const writing = (el: HTMLElement | null) => Boolean(el && [...el.querySelectorAll("textarea")].some((t) => t === document.activeElement || t.value.trim()));
+
+/**
+ * What sits beside the player on an open fold. The phone's folding turns one into the other: a sheet that
+ * is open when the phone opens shows the same thing beside the player, and is a sheet again when it closes.
+ * (A comment being typed is kept by its draft, so it is there on both sides.)
+ */
+export function useBeside(list: "next" | "queue", songId: string | null): BesideState {
+  const { open, show: showSheet, close } = useSheet();
+  const on = useSpace().shape === "wide";
+  const [view, setView] = useState<BesideView>("list");
+  const [talk, setTalk] = useState(songId);
+  const box = useRef<HTMLElement>(null);
+  /** It was a sheet before the phone opened. */
+  const wasSheet = useRef(false);
+  const was = useRef(false);
+
+  useLayoutEffect(() => {
+    if (was.current === on) return;
+    was.current = on;
+    if (on) {
+      wasSheet.current = open?.name === "comments" || open?.name === list;
+      if (!open || !wasSheet.current) return;
+      setView(open.name === "comments" ? "talk" : "list");
+      if (open.id) setTalk(open.id);
+      // The sheet's own step in the history goes, so back never seems to do nothing.
+      close();
+    } else {
+      if (!open && view === "talk" && talk) showSheet("comments", talk);
+      else if (!open && view === "list" && wasSheet.current) showSheet(list);
+      wasSheet.current = false;
+    }
+  }, [on]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // The comments follow the song, but never away from under someone who is writing one.
+  useLayoutEffect(() => {
+    if (!writing(box.current)) setTalk(songId);
+  }, [songId]);
+
+  const show = (v: BesideView) => {
+    if (!on) return v === "list" ? showSheet(list) : songId ? showSheet("comments", songId) : undefined;
+    wasSheet.current = false;
+    setView(v);
+    if (v === "talk" && !writing(box.current)) setTalk(songId);
+  };
+  return { on, view, list, talk, behind: talk !== songId, catchUp: () => setTalk(songId), show, key: (v) => (on ? { pressed: view === v, tone: "acid" } : {}), box };
+}
+
 const FOCUSABLE = 'button:not([disabled]), a[href], input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-export function Sheet({ title, note, onClose, tall = false, children }: { title: ReactNode; note?: ReactNode; onClose: () => void; tall?: boolean; children: ReactNode }) {
+/** beside: this one has a place next to the player on an open fold (useBeside), so it is not drawn over it there. */
+export function Sheet({ title, note, onClose, tall = false, beside = false, children }: { title: ReactNode; note?: ReactNode; onClose: () => void; tall?: boolean; beside?: boolean; children: ReactNode }) {
   const titleId = useId();
   const box = useRef<HTMLDivElement>(null);
   const closeRef = useRef(onClose);
@@ -88,7 +160,7 @@ export function Sheet({ title, note, onClose, tall = false, children }: { title:
   };
 
   return createPortal(
-    <div className="oa-over">
+    <div className="oa-over" data-beside={beside || undefined}>
       <div className="oa-shade" onClick={onClose} aria-hidden />
       <div ref={box} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} className="oa-sheet" data-tall={tall || undefined}>
         <div
