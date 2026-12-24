@@ -41,8 +41,8 @@ export const LIMITS = {
   customId: 100,
 } as const;
 
-export type PanelKind = "now-playing" | "trending" | "roles";
-export const PANEL_CHANNEL: Record<PanelKind, string> = { "now-playing": "now-playing", trending: "trending", roles: "pick-your-roles" };
+export type PanelKind = "now-playing" | "trending" | "roles" | "app-testers" | "tester-lounge";
+export const PANEL_CHANNEL: Record<PanelKind, string> = { "now-playing": "now-playing", trending: "trending", roles: "pick-your-roles", "app-testers": "app-testers", "tester-lounge": "tester-lounge" };
 
 /** Only these roles can be picked with a button. Never Mod or Curator: those are given by people. */
 export const SELF_ROLES = ["Artist", "Listener"] as const;
@@ -57,6 +57,7 @@ export interface Embed {
   color?: number;
   fields?: Array<{ name: string; value: string; inline?: boolean }>;
   footer?: { text: string };
+  image?: { url: string };
 }
 export interface LinkButton {
   type: 2;
@@ -119,7 +120,7 @@ export function hash(text: string): string {
 }
 
 export const marker = (kind: PanelKind) => `onus-panel:${kind}`;
-const MARK_RE = /onus-panel:(now-playing|trending|roles)(?: v=([0-9a-f]{8}))?/;
+const MARK_RE = /onus-panel:(now-playing|trending|roles|app-testers|tester-lounge)(?: v=([0-9a-f]{8}))?/;
 
 /**
  * Seal a panel: clamp everything to Discord's limits, then put the marker and the content hash in the
@@ -142,6 +143,7 @@ function clampEmbed(e: Embed): Embed {
   const out: Embed = { ...e };
   if (out.title !== undefined) out.title = cut(out.title, LIMITS.title);
   if (out.url !== undefined && !okUrl(out.url)) delete out.url;
+  if (out.image && !okUrl(out.image.url)) delete out.image;
   if (out.description !== undefined) out.description = cut(out.description, LIMITS.description);
   if (out.fields) out.fields = out.fields.slice(0, LIMITS.fields).map((f) => ({ ...f, name: cut(f.name, LIMITS.fieldName) || "\u200b", value: cut(f.value, LIMITS.fieldValue) || "\u200b" }));
   return out;
