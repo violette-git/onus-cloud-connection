@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 import type { Session, User } from "@supabase/supabase-js";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "../lib/supabase";
+import { releasePush, startPushBridge } from "../native/pushBridge";
 import { startSessionBridge } from "../native/sessionBridge";
 import type { Profile } from "../lib/types";
 import { clearAllDrafts } from "../hooks/useDraft";
@@ -30,6 +31,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
 
   useEffect(() => startSessionBridge(), []);
+  useEffect(() => startPushBridge(), []);
 
   useEffect(() => {
     let active = true;
@@ -88,6 +90,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       recovering,
       refreshProfile: () => profileQuery.refetch(),
       signOut: async () => {
+        // First, while the server still knows who this is: this phone stops getting this person's pushes.
+        await releasePush();
         // Try a normal sign out; if the server cannot be reached, still clear this browser.
         const result = await supabase.auth.signOut().catch((e: unknown) => ({ error: e }));
         if (result.error) await supabase.auth.signOut({ scope: "local" }).catch(() => undefined);

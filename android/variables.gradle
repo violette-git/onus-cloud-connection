@@ -17,4 +17,6 @@ ext {
     // Media3 (background playback, lock screen, Android Auto). Bump to the newest stable from Google's Maven when CI can check it.
     media3Version = '1.8.0'
     guavaVersion = '33.4.0-android'
+    // Firebase (push and crash reports). One number sets the version of every Firebase library.
+    firebaseBomVersion = '35.3.0'
 }

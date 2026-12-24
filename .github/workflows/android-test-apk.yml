@@ -40,6 +40,24 @@ jobs:
       - name: Copy the app shell and plugins into the Android project
         run: npx cap sync android
 
+      # Firebase (push, crash reports) is on only when the owner added its config file as a repo secret.
+      - name: Add the Firebase config
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          file=android/app/google-services.json
+          if [ -z "$GOOGLE_SERVICES_JSON" ]; then
+            echo "::notice title=Firebase is off in this build::Add the GOOGLE_SERVICES_JSON repo secret to turn on push notifications and crash reports."
+            exit 0
+          fi
+          printf '%s' "$GOOGLE_SERVICES_JSON" > "$file"
+          # Says only whether the file is right, never what is in it.
+          if ! python3 -c 'import json, sys; sys.exit(not any(c["client_info"]["android_client_info"]["package_name"] == "com.spottventures.onus" for c in json.load(open(sys.argv[1]))["client"]))' "$file" 2>/dev/null; then
+            rm -f "$file"
+            echo "::error title=GOOGLE_SERVICES_JSON::The secret is not a google-services.json file for com.spottventures.onus. Download it again from Firebase and paste the whole file."
+            exit 1
+          fi
+
       - name: Build debug APK
         working-directory: android
         run: |
@@ -55,6 +73,11 @@ jobs:
         continue-on-error: true
         working-directory: android
         run: ./gradlew --no-daemon testDebugUnitTest
+
+      # Kept only while Gradle needs it.
+      - name: Remove the Firebase config
+        if: always()
+        run: rm -f android/app/google-services.json
 
       - name: Name the APK
         id: apk
@@ -81,6 +104,52 @@ jobs:
             --prerelease \
             --title "ONUS Android test ${{ github.run_number }}" \
             --notes "Debug test build from branch ${{ github.ref_name }} at ${{ github.sha }}. Not for the Play Store. Loads the ONUS test site (android-preview)."
+
+  # Its own job, so a problem at Firebase never stops the build or the emulator check.
+  testers:
+    name: Send to testers (Firebase App Distribution)
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    env:
+      HAS_FIREBASE: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' && secrets.FIREBASE_APP_ID != '' }}
+    steps:
+      - name: Not set up yet
+        if: ${{ env.HAS_FIREBASE != 'true' }}
+        run: echo "::notice title=Not sent to testers::Add the FIREBASE_SERVICE_ACCOUNT and FIREBASE_APP_ID repo secrets to send test builds with Firebase App Distribution."
+
+      - uses: actions/download-artifact@v4
+        if: ${{ env.HAS_FIREBASE == 'true' }}
+        with:
+          name: onus-apk
+          path: apk
+
+      - uses: actions/setup-node@v4
+        if: ${{ env.HAS_FIREBASE == 'true' }}
+        with:
+          node-version: 24
+
+      # Installed before the key exists, and without install scripts.
+      - name: Get Google's Firebase tool
+        if: ${{ env.HAS_FIREBASE == 'true' }}
+        run: npm install --global --ignore-scripts --no-audit --no-fund firebase-tools@16.0.1
+
+      - name: Send the APK to the group "testers"
+        if: ${{ env.HAS_FIREBASE == 'true' }}
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          FIREBASE_APP_ID: ${{ secrets.FIREBASE_APP_ID }}
+          APK: apk/${{ needs.build.outputs.apk_name }}
+          NOTES: ONUS Android test ${{ github.run_number }} from ${{ github.ref_name }} at ${{ github.sha }}
+        run: |
+          key="$RUNNER_TEMP/firebase-key.json"
+          trap 'rm -f "$key"' EXIT
+          (umask 077 && printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$key")
+          unset FIREBASE_SERVICE_ACCOUNT
+          GOOGLE_APPLICATION_CREDENTIALS="$key" firebase appdistribution:distribute "$APK" \
+            --app "$FIREBASE_APP_ID" --groups testers --release-notes "$NOTES"
 
   emulator:
     name: Run in emulator and take screenshots

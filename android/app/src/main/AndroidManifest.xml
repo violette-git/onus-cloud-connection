@@ -39,6 +39,17 @@
             </intent-filter>
         </service>
 
+        <!-- Push notifications (Firebase). Nothing registers until the person turns them on in Settings. -->
+        <service
+            android:name=".push.OnusMessagingService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+        <meta-data android:name="firebase_messaging_auto_init_enabled" android:value="false" />
+        <meta-data android:name="firebase_messaging_installation_id_enabled" android:value="true" />
+
         <!-- Lets Android Auto list ONUS as a media app. -->
         <meta-data
             android:name="com.google.android.gms.car.application"

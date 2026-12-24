@@ -12,12 +12,14 @@ import com.getcapacitor.Bridge;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.BridgeWebViewClient;
 import com.spottventures.onus.player.OnusPlayerPlugin;
+import com.spottventures.onus.push.OnusPushPlugin;
 
 public class MainActivity extends BridgeActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         registerPlugin(OnusPlayerPlugin.class);
+        registerPlugin(OnusPushPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         if (bridge != null) {

@@ -64,6 +64,11 @@ dependencies {
     implementation "androidx.media3:media3-exoplayer-hls:${rootProject.ext.media3Version}"
     implementation "androidx.security:security-crypto:1.1.0"
     implementation "com.google.guava:guava:${rootProject.ext.guavaVersion}"
+    // Firebase: push and crash reports. Both stay asleep in a build without google-services.json.
+    implementation platform("com.google.firebase:firebase-bom:${rootProject.ext.firebaseBomVersion}")
+    implementation "com.google.firebase:firebase-messaging"
+    implementation "com.google.firebase:firebase-installations"
+    implementation "com.google.firebase:firebase-crashlytics"
     // Debug builds only: the browser kind Android Auto uses, for the car station test (DebugBrowseReceiver).
     debugImplementation "androidx.media:media:1.7.0"
     testImplementation "junit:junit:$junitVersion"
@@ -75,11 +80,12 @@ dependencies {
 
 apply from: 'capacitor.build.gradle'
 
-try {
-    def servicesJSON = file('google-services.json')
-    if (servicesJSON.text) {
-        apply plugin: 'com.google.gms.google-services'
-    }
-} catch(Exception e) {
-    logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
+// The Firebase plugins need google-services.json (CI writes it from a repo secret, it is never committed).
+// Without the file the app builds and runs with Firebase off.
+def servicesJSON = file('google-services.json')
+if (servicesJSON.exists() && servicesJSON.text.trim()) {
+    apply plugin: 'com.google.gms.google-services'
+    apply plugin: 'com.google.firebase.crashlytics'
+} else {
+    logger.lifecycle("google-services.json not found: Firebase (push, crash reports) is off in this build")
 }
