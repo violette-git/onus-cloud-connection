@@ -1,5 +1,5 @@
 # Builds the iPhone app for the simulator (nothing is signed, no Apple account) and takes pictures of it on an ordinary
-# iPhone and on iPhone Duo. Touches nothing live and uses no secrets. Results go to refs/onus-shots/ios-<run>.
+# iPhone and on iPhone Duo. Touches nothing live and uses no secrets. Results go to refs/onus-shots/ios-<run>-<part>.
 name: iPhone check
 
 on:
@@ -17,9 +17,14 @@ permissions:
 
 jobs:
   simulator:
-    name: Build and run on the iPhone simulator
+    name: ${{ matrix.part }}
     runs-on: xcode-27
-    timeout-minutes: 45
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        # An ordinary iPhone, iPhone Duo, and the build for a real iPhone: each on its own Mac, so none waits for another.
+        part: [phone, duo, device]
     permissions:
       contents: write
     steps:
@@ -54,6 +59,7 @@ jobs:
           plutil -insert NSAppTransportSecurity -json '{"NSAllowsLocalNetworking":true}' ios/App/App/Info.plist
 
       - name: Build for the simulator
+        if: matrix.part != 'device'
         run: |
           mkdir -p out
           xcodebuild -version | tee out/xcode.txt
@@ -67,13 +73,15 @@ jobs:
           grep -E "ios/App/App/.*warning:" out/build.txt | sort -u | tee out/warnings.txt || true
 
       - name: Run it and take pictures
+        if: matrix.part != 'device'
         timeout-minutes: 26
-        run: bash ios/ci/shots.sh /tmp/onus-ios/Build/Products/Debug-iphonesimulator/App.app out
+        run: bash ios/ci/shots.sh /tmp/onus-ios/Build/Products/Debug-iphonesimulator/App.app out ${{ matrix.part }}
 
       # The build Apple would get, only without a signature: proves it also builds for a real iPhone.
       - name: Build for a real iPhone, unsigned
-        if: success() || failure()
+        if: matrix.part == 'device'
         run: |
+          mkdir -p out
           set -o pipefail
           if ! xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
               -destination 'generic/platform=iOS' -derivedDataPath /tmp/onus-ios-device \
@@ -94,4 +102,4 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A && git commit -q --allow-empty -m "ONUS on the iPhone simulator, run ${{ github.run_number }} (${{ github.sha }})"
-          git push -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "HEAD:refs/onus-shots/ios-${{ github.run_number }}"
+          git push -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "HEAD:refs/onus-shots/ios-${{ github.run_number }}-${{ matrix.part }}"

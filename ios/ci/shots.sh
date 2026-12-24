@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# Runs the simulator build on an ordinary iPhone and on iPhone Duo and takes pictures. Usage: shots.sh <App.app> <out folder>
+# Runs the simulator build on an ordinary iPhone and on iPhone Duo and takes pictures. Usage: shots.sh <App.app> <out folder> <phone|duo>
 set -uo pipefail
 app=$1
 out=$2
+which=${3:-phone}
 here=$(cd "$(dirname "$0")" && pwd)
 id=com.spottventures.onus
 mkdir -p "$out"
@@ -50,10 +51,8 @@ logs() { # what the app itself said
 # 1. An ordinary iPhone: a few pages, then the player.
 phone=$(find_device "iPhone 18 Pro")
 [ "$phone" ] || phone=$(find_device "iPhone 17")
-# A first start takes minutes, so the second phone starts while the first one is looked at.
 duo_id=$(find_device "iPhone Duo")
-[ "$duo_id" ] && (xcrun simctl boot "$duo_id" > /dev/null 2>&1 &)
-if boot "$phone"; then
+if [ "$which" = phone ] && boot "$phone"; then
   steps "8;onus://debug/page"
   sleep 2 && shot phone-0-launch
   sleep 18 && shot phone-1-listen
@@ -66,10 +65,9 @@ if boot "$phone"; then
   sleep 52 && shot phone-4-song
   logs phone
 fi
-limit 60 xcrun simctl shutdown "$phone"
 
 # 2. iPhone Duo: closed, open, half-open, turned.
-duo=$duo_id
+duo=; [ "$which" = duo ] && duo=$duo_id
 if [ "$duo" ] && boot "$duo"; then
   limit 30 xcrun simctl io "$duo" enumerate > "$out/duo-screens.txt" 2>&1
   hub=$(find "$(xcode-select -p)/.." -maxdepth 3 -name "Device*Hub.app" 2> /dev/null | head -1)

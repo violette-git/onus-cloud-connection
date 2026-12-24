@@ -65,8 +65,8 @@ typed into App Store Connect. One to decide there: Match my weather sends a roug
 ## How it is checked
 
 `.github/workflows/ios-check.yml` builds the app on one of GitHub's Macs with Xcode 27.1 and nothing signed, opens it on an
-ordinary iPhone and on iPhone Duo, and saves pictures and the app's own notes to `refs/onus-shots/ios-<run number>`
-(`git fetch origin refs/onus-shots/ios-12`). There the pages come from that Mac, not from the internet.
+ordinary iPhone and on iPhone Duo, and saves pictures and the app's own notes to `refs/onus-shots/ios-<run number>-<phone or duo>`
+(`git fetch origin refs/onus-shots/ios-12-duo`). There the pages come from that Mac, not from the internet.
 
 On a Mac: `npm ci`, `npx cap sync ios`, then open `ios/App/App.xcodeproj` in Xcode 27.1 or newer. It has to be 27.1:
 an app built with an older one does not fill iPhone Duo's screen (https://developer.apple.com/iphone-duo/prepare/).
