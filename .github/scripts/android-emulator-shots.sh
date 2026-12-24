@@ -189,6 +189,24 @@ shot 03b-library
 open_path /explore
 sleep 10
 shot 03c-explore
+# A song from a list: tap it, look at the small player, open the full one, then press "next" the way a
+# headset does. The queue lives in the phone's own player, so this is the part a browser cannot show.
+open_path "/explore?tab=trending"
+sleep 12
+timeout 10 adb shell input tap 420 650 >/dev/null 2>&1 || true
+sleep 8
+shot 03g-song-playing
+timeout 15 adb shell dumpsys media_session 2>/dev/null | grep -E "onus|state=|metadata|queueTitle|description" | head -30 > "$OUT/song-session.txt" || true
+timeout 10 adb shell input tap 300 2062 >/dev/null 2>&1 || true
+sleep 4
+shot 03h-player
+timeout 10 adb shell cmd media_session dispatch next >/dev/null 2>&1 || true
+sleep 6
+shot 03i-next
+echo "--- after next ---" >> "$OUT/song-session.txt"
+timeout 15 adb shell dumpsys media_session 2>/dev/null | grep -E "onus|state=|metadata|queueTitle|description" | head -30 >> "$OUT/song-session.txt" || true
+timeout 10 adb shell cmd media_session dispatch pause >/dev/null 2>&1 || true
+sleep 2
 open_path /community
 sleep 10
 shot 03d-community
