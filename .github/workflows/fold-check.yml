@@ -112,6 +112,7 @@ jobs:
           - { name: flip, kind: flip, profile: 6.7in Foldable, api: 34, apk: fold-check }
           - { name: sizes, kind: sizes, profile: pixel_6, api: 34, apk: fold-check }
           - { name: edge, kind: sizes, profile: pixel_6, api: "36.1", apk: fold-check-edge }
+          - { name: newest, kind: sizes, profile: pixel_6, api: "37.2", apk: fold-check }
     steps:
       - uses: actions/checkout@v4
 
@@ -142,6 +143,7 @@ jobs:
           QEMU_AUDIO_DRV: none
         with:
           ram-size: 4096M
+          cores: 4
           api-level: ${{ matrix.api }}
           target: google_apis
           arch: x86_64

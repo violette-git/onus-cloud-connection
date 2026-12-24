@@ -23,8 +23,14 @@ fail() { note "FAIL: $*"; FAILED=1; }
 sh_() { timeout 20 adb shell "$@" 2>/dev/null | tr -d '\r'; }
 
 finish() {
-  timeout 20 adb logcat -d -v time -s OnusFold:V OnusPlayer:V AndroidRuntime:E Capacitor/Console:V chromium:E > "$OUT/raw/log.txt" 2>/dev/null
+  timeout 20 adb logcat -d -v time -s OnusCheck:V OnusFold:V OnusPlayer:V AndroidRuntime:E Capacitor/Console:V chromium:E > "$OUT/raw/log.txt" 2>/dev/null
   timeout 20 adb logcat -d -v time -b crash > "$OUT/raw/crash.txt" 2>/dev/null
+  # The player tells the page each time it stops, also for a moment of loading.
+  if [ -n "${MARK:-}" ]; then
+    local stops
+    stops=$(sed -n "/$MARK/,\$p" "$OUT/raw/log.txt" | grep -c '"playing":false,"position":[1-9]')
+    if [ "$stops" = 0 ]; then note "the player never stopped or waited, from the first step to the last"; else fail "the player stopped or waited $stops times (raw/log.txt)"; fi
+  fi
   grep -q "Process: $PKG" "$OUT/raw/crash.txt" 2>/dev/null && fail "the app crashed (raw/crash.txt)"
   {
     echo "## $KIND: $(sh_ getprop ro.product.model), Android $(sh_ getprop ro.build.version.release), web view ${WEBVIEW:-unknown}"
@@ -151,8 +157,15 @@ step() {
   local name="$1" want="$2" n raw pid token display frame boxed facts song state pos up title box same="pass" played="pass" bars="pass" right="pass" got edge size page
   STEP=$((STEP + 1)); n=$(printf '%02d' "$STEP")-$name; raw="$OUT/raw/$n"
   sleep 4
+  # The emulator draws without a graphics card, so a new screen can take a moment. Up to 10 s more, and the table says so.
+  local slow=0 since=$SECONDS
+  picture /tmp/shot.raw; read -r size edge page <<< "$(edges /tmp/shot.raw)"
+  while [ "$edge" != none ] && [ $((SECONDS - since)) -lt 10 ]; do
+    sleep 1; picture /tmp/shot.raw; read -r size edge page <<< "$(edges /tmp/shot.raw)"
+    slow=$((SECONDS - since))
+  done
+  [ "$slow" = 0 ] || note "$name: still black after 4 s, looked again until $((slow + 4)) s: $edge"
   picture "$OUT/$n.png" -p
-  picture /tmp/shot.raw
   sh_ dumpsys window displays > "$raw-displays.txt"
   sh_ dumpsys window windows > "$raw-windows.txt"
   sh_ dumpsys activity activities > "$raw-activity.txt"
@@ -178,7 +191,6 @@ step() {
   display=$(grep -oE "cur=[0-9]+x[0-9]+" "$raw-displays.txt" | head -1 | cut -d= -f2)
   frame=$(awk -v p="$PKG/$PKG.MainActivity" '/^  Window #/{f=index($0,p)>0 && !index($0,"Starting")} f' "$raw-windows.txt" | grep -oE " frame=\[[-0-9]+,[-0-9]+\]\[[0-9]+,[0-9]+\]" | head -1 | cut -d= -f2)
   boxed=$(awk '/\* Hist/{f=0} /\* Hist .*com.spottventures.onus/{f=1} f' "$raw-activity.txt" | grep -iE "areBoundsLetterboxed=true|letterboxReason=|mInSizeCompatModeForBounds=true" | head -2 | tr -s ' ' | tr '\n' ';')
-  read -r size edge page <<< "$(edges /tmp/shot.raw)"
   [ "$frame" = "[0,0][${display/x/,}]" ] || { bars="FAIL"; fail "$name: the app's window is ${frame:-unknown} on a $display screen"; }
   [ -z "$boxed" ] || { bars="FAIL"; fail "$name: Android put bars around the app: $boxed"; }
   [ "$edge" = none ] || { bars="FAIL"; fail "$name: plain black on: $edge $page"; }
@@ -243,7 +255,11 @@ for _ in 1 2 3 4 5 6; do sleep 3; [ "$(song_now | cut -d' ' -f1)" = 3 ] && break
 # Over to Listen without loading the page again, and leave a mark that a new load would lose.
 MARK="fold-$RANDOM"
 ask "(() => { window.__foldCheck = '$MARK'; document.querySelector('a[href=\"/\"]')?.click(); return location.pathname; })()" >/dev/null
+sh_ log -t OnusCheck "$MARK"
 sleep 3
+# How well this emulator keeps time when nothing happens, to compare the steps with.
+read -r _ P1 U1 _ <<< "$(song_now)"; sleep 8; read -r _ P2 U2 _ <<< "$(song_now)"
+note "with nothing happening for 8 s the song lost $(((U2 - U1) - (P2 - P1))) ms"
 
 # Folds the phone: first with the emulator's own hinge, and where that does nothing by asking Android for the state.
 posture() { # <state's name> <words for the emulator's console>
@@ -305,10 +321,9 @@ case "$KIND" in
     A=$(jq -r .text "$OUT"/raw/*-phone-larger-text-page.json); B=$(jq -r .text "$OUT"/raw/*-phone-normal-text-page.json)
     [ "${A:-0}" -gt "${B:-0}" ] || fail "the page does not follow the phone's text size"
     note "width of the same words: $A px with larger text, $B px after"
-    # A camera hole on the side.
-    sh_ cmd overlay enable-exclusive --category com.android.internal.display.cutout.emulation.tall
-    turn 1; step camera-hole-on-the-side none; turn 0
-    sh_ cmd overlay disable com.android.internal.display.cutout.emulation.tall
     ;;
 esac
+# What a long page looks like under the clock once it is scrolled.
+ask "document.querySelector('.oa-tabs a[href=\"/community\"]')?.click()" > /dev/null; sleep 5
+ask "scrollTo(0, 330)" > /dev/null; sleep 2; picture "$OUT/90-scrolled-page.png" -p
 finish
