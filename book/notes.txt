@@ -1,0 +1,7 @@
+what this phone can be: Supported states: [   DeviceState{identifier=0, name='CLOSED', app_accessible=true, cancel_when_requester_not_on_top=false},   DeviceState{identifier=1, name='HALF_OPENED', app_accessible=true, cancel_when_requester_not_on_top=false},   DeviceState{identifier=2, name='OPENED', app_accessible=true, cancel_when_requester_not_on_top=false},   DeviceState{identifier=3, name='REAR_DISPLAY_MODE', app_accessible=true, cancel_when_requester_not_on_top=false}, ] 
+the console did not get to HALF_OPENED, asked Android for state 1
+FAIL: open-again: the page has fold half-vertical, should be flat-vertical
+the console did not get to CLOSED, asked Android for state 0
+the console did not get to OPENED, asked Android for state 2
+the console did not get to HALF_OPENED, asked Android for state 1
+the console did not get to OPENED, asked Android for state 2

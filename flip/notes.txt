@@ -1,0 +1,8 @@
+what this phone can be: Supported states: [   DeviceState{identifier=1, name='CLOSED', app_accessible=true, cancel_when_requester_not_on_top=false},   DeviceState{identifier=2, name='HALF_OPENED', app_accessible=true, cancel_when_requester_not_on_top=false},   DeviceState{identifier=3, name='OPENED', app_accessible=true, cancel_when_requester_not_on_top=false}, ] 
+FAIL: open: the page has fold none, should be flat-horizontal
+the console did not get to HALF_OPENED, asked Android for state 2
+FAIL: half-folded: the page has fold flat-horizontal, should be half-horizontal
+FAIL: half-on-its-side: the page has fold flat-vertical, should be half-vertical
+the console did not get to OPENED, asked Android for state 3
+FAIL: open-again: the page has fold none, should be flat-horizontal
+FAIL: on-its-side: the page has fold none, should be flat-vertical
