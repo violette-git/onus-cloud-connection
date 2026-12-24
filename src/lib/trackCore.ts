@@ -34,7 +34,7 @@ const MAX_PROPS_BYTES = 1000;
 const STATIC_WORDS = new Set([
   "explore", "songs", "new", "family", "posts", "playlists", "forum", "chat", "notifications", "recipes", "relays",
   "make", "requests", "collabs", "edit", "find", "rooms", "play", "radio", "me", "song-files", "admin", "lineups",
-  "vault", "detective", "seals", "sealed", "u", "followers", "following", "inbox", "settings", "auth", "reset",
+  "vault", "detective", "seals", "sealed", "u", "followers", "following", "inbox", "settings", "auth", "callback", "app", "welcome", "reset",
   "terms", "privacy", "help", "challenges", "curators", "analytics", "listeners", "moderation", "provenance",
   "users", "errors", "health", "flags", "team", "audit",
 ]);
