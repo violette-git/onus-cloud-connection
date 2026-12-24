@@ -10,6 +10,7 @@ export const GENRE_PRESETS = [
   "Electronic",
   "House",
   "Lo-fi",
+  "Experimental",
   "Jazz",
   "Soul",
   "Gospel",

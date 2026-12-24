@@ -12,7 +12,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "../supabase";
 import { fetchRadioSettings, fetchStreamNow, setRadioStream, type RadioSettings, type StreamNow } from "./radioStream";
-import { inWindow, memberMatches, type WindowFilter } from "./adminLogic";
+import { genreSetArgs, inWindow, memberMatches, type GenreMode, type PreviousGenres, type WindowFilter } from "./adminLogic";
 
 export const ADMIN_DEMO: boolean = import.meta.env.VITE_ADMIN_DEMO === "1";
 
@@ -745,9 +745,9 @@ export const useRoleSet = () => useAdminWrite(roleSet);
 export const useFlagSet = () => useAdminWrite(flagSet, [adminKeys.flags, ["flags"]]);
 export const useStreamSwitch = () => useAdminWrite(setStreamSwitch, [adminKeys.streamSettings, ["radio", "stream"]]);
 
-/* ---------------- bulk labels (model version and AI label) ---------------- */
+/* ---------------- bulk labels (genres, style, model version and AI label) ---------------- */
 
-export type LabelMissing = "any" | "ai_level" | "model" | "either";
+export type LabelMissing = "any" | "ai_level" | "model" | "either" | "genres";
 export interface AdminLabelRow {
   id: string;
   title: string;
@@ -756,11 +756,14 @@ export interface AdminLabelRow {
   made_with: string | null;
   model_version: string | null;
   ai_level: string | null;
+  genres: string[];
+  style: string | null;
+  has_file: boolean;
 }
 
 export async function fetchSongLabels(p: { query: string; missing: LabelMissing; offset: number; limit?: number }): Promise<{ total: number; rows: AdminLabelRow[] }> {
   const d = await rpc<{ total?: unknown; rows?: unknown }>("admin_song_labels", { p_query: p.query || null, p_missing: p.missing, p_limit: p.limit ?? 100, p_offset: p.offset });
-  return { total: num(d?.total), rows: arr<AdminLabelRow>(d?.rows) };
+  return { total: num(d?.total), rows: arr<AdminLabelRow>(d?.rows).map((r) => ({ ...r, genres: arr<string>(r.genres), style: r.style ?? null, has_file: r.has_file === true })) };
 }
 
 /**
@@ -770,4 +773,23 @@ export async function fetchSongLabels(p: { query: string; missing: LabelMissing;
 export async function setSongLabels(p: { songs: string[]; aiLevel: string | null; model: string | null }): Promise<{ songs: number; labeled: number; modelSet: number }> {
   const d = await rpc<{ songs?: unknown; labeled?: unknown; model_set?: unknown }>("admin_song_labels_set", { p_songs: p.songs, p_ai_level: p.aiLevel, p_model: p.model });
   return { songs: num(d?.songs), labeled: num(d?.labeled), modelSet: num(d?.model_set) };
+}
+
+export interface GenresSaved {
+  songs: number;
+  changed: number;
+  /** Songs already at the genre limit, which kept their first ones. */
+  capped: number;
+  /** Each changed song as it was before (style only when the style was set). */
+  previous: PreviousGenres[];
+}
+
+/** Genres and style on up to 200 songs. style: null leaves it as it is, "" clears it. */
+export async function setSongGenres(p: { songs: string[]; mode: GenreMode; genres: string[]; clearAll?: boolean; style: string | null }): Promise<GenresSaved> {
+  const d = await rpc<{ songs?: unknown; changed?: unknown; capped?: unknown; previous?: unknown }>("admin_song_genres_set", {
+    p_songs: p.songs,
+    ...genreSetArgs(p.mode, p.genres, p.clearAll),
+    p_style: p.style,
+  });
+  return { songs: num(d?.songs), changed: num(d?.changed), capped: num(d?.capped), previous: arr<PreviousGenres>(d?.previous) };
 }

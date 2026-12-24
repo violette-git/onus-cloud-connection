@@ -88,7 +88,7 @@ function ToastView({ item, onDismiss }: { item: ToastItem; onDismiss: () => void
             item.action?.onClick();
             onDismiss();
           }}
-          className="-my-1 inline-flex min-h-[32px] shrink-0 items-center rounded-md px-2.5 text-sm font-semibold text-accent-text hover:bg-ink-700"
+          className="-my-1 inline-flex min-h-[32px] shrink-0 items-center rounded-md px-2.5 max-[859px]:-my-2.5 max-[859px]:min-h-11 text-sm font-semibold text-accent-text hover:bg-ink-700"
         >
           {item.action.label}
         </button>
@@ -96,7 +96,7 @@ function ToastView({ item, onDismiss }: { item: ToastItem; onDismiss: () => void
       <button
         type="button"
         onClick={onDismiss}
-        className="-my-1 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-fg-subtle hover:bg-ink-700 hover:text-fg"
+        className="-my-1 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-fg-subtle max-[859px]:-my-2.5 max-[859px]:h-11 max-[859px]:w-11 hover:bg-ink-700 hover:text-fg"
         aria-label="Close message"
         data-tip="Close"
         data-tip-pos="top"

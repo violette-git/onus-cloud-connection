@@ -32,6 +32,7 @@
     "test:conversation": "node --experimental-strip-types --no-warnings scripts/conversation-test.mjs",
     "test:profile-db": "bash scripts/profile-extras-db-test.sh",
     "test:song-files-db": "bash scripts/song-files-db-test.sh",
+    "test:song-genres-db": "bash scripts/song-genres-db-test.sh",
     "test:account-db": "bash scripts/account-delete-db-test.sh",
     "test:account": "node --experimental-strip-types --no-warnings --test src/lib/features/accountLogic.test.mjs",
     "test:file-match": "node --experimental-strip-types --no-warnings scripts/file-match-test.mjs",

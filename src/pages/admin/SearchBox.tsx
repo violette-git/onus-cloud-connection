@@ -28,7 +28,7 @@ export function SearchBox({ placeholder, label }: { placeholder: string; label: 
         {label}
       </label>
       <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-fg-subtle" aria-hidden />
-      <input id={id} type="search" className="input py-2 pl-9 text-sm" placeholder={placeholder} value={text} onChange={(e) => setText(e.target.value)} />
+      <input id={id} type="search" className="input py-2 pl-9 text-sm max-[859px]:min-h-11" placeholder={placeholder} value={text} onChange={(e) => setText(e.target.value)} />
     </div>
   );
 }

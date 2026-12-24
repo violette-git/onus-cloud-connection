@@ -23,7 +23,7 @@ const STATUS_OPTIONS: Array<{ key: StatusFilter; label: string }> = [
   { key: "all", label: "All" },
 ];
 const PAGE = 24;
-const GENRE_FILTERS = GENRE_PRESETS.slice(0, 14);
+const GENRE_FILTERS = GENRE_PRESETS.slice(0, 15);
 
 function escapeLike(v: string) {
   return v.replace(/[\\%_]/g, (m) => `\\${m}`);
