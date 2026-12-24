@@ -43,7 +43,7 @@ const typing = () => document.activeElement?.matches("input, textarea, select, [
 /** Only a Duo has so wide a strip at its side, or so tall a one in so wide a window. An iPad's is low, with its clock at the left. */
 function clockOf(el: HTMLElement, shape: Shape): "side" | "right" | null {
   if (Capacitor.getPlatform() !== "ios") return null;
-  const [top, right] = getComputedStyle(el).getPropertyValue("--oa-clock").trim().split(" ").map(parseFloat);
+  const [top = 0, right = 0] = getComputedStyle(el).getPropertyValue("--oa-clock").trim().split(" ").map(parseFloat);
   if (right >= 60 && (shape === "phone" || shape === "wide")) return "side";
   return shape === "wide" && top >= 60 ? "right" : null;
 }
