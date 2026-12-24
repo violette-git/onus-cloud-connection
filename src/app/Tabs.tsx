@@ -30,6 +30,7 @@ import { PlayAll } from "./Listen";
 import { Lead, Note, RowsLoading, Section, SongRows, TabHead } from "./parts";
 import { fetchSongsByIds, readPlayed, useLikedSongs } from "./songs";
 import { useSongs } from "./SongPlayer";
+import "./pages.css";
 
 const inkFor = (word: string) => PLATE_INKS[cyrb53(word) % PLATE_INKS.length]!;
 
@@ -88,7 +89,7 @@ export function AppExplore() {
       </Link>
       {!hot.data?.fallback && (
         <Section title="Trending" to="/explore?tab=trending">
-          {hot.isLoading ? <RowsLoading rows={3} /> : hot.isError ? <ErrorState compact className="mx-4" error={hot.error} onRetry={() => void hot.refetch()} /> : <SongRows songs={hotSongs.slice(0, 5)} from="Trending" numbered />}
+          {hot.isLoading ? <RowsLoading rows={3} /> : hot.isError ? <ErrorState compact className="mx-4" error={hot.error} onRetry={() => void hot.refetch()} /> : <div className="oa-peek"><SongRows songs={hotSongs.slice(0, 6)} from="Trending" numbered /></div>}
         </Section>
       )}
       <Link to="/guess" className="oa-guess">
@@ -283,7 +284,7 @@ export function LibraryPage() {
       ) : (
         <>
           {lists.isError && <ErrorState compact className="mx-4 mt-4" error={lists.error} onRetry={() => void lists.refetch()} />}
-          <ul>
+          <ul className="oa-rows">
             {(lists.data ?? []).map((p) => {
               const songs = covers.data?.get(p.id) ?? [];
               return (
@@ -332,10 +333,10 @@ function ListPage({ title, songs, numbered, loading, error, retry, empty, foot }
   const player = useSongs();
   const play = usePlayList();
   return (
-    <div className="pb-6">
+    <div className="oa-list pb-6">
       <h1 className="oa-title">{title}</h1>
       {songs.length > 0 && (
-        <div className="flex flex-wrap gap-3 px-4 pb-3">
+        <div className="oa-listkeys flex flex-wrap gap-3 px-4 pb-3">
           <PlayAll onClick={() => void play(songs, title)} />
           <button type="button" className="oa-btn" data-line aria-pressed={player.shuffled} onClick={() => player.setShuffled(!player.shuffled)}>
             <Shuffle className="h-5 w-5" aria-hidden /> Shuffle {player.shuffled ? "on" : "off"}
@@ -390,7 +391,7 @@ export function MySongsPage() {
       retry={() => void q.refetch()}
       empty={<Note>Nothing here yet. Add a song with a link or a file, from any AI music tool.</Note>}
       foot={
-        <div className="mt-4">
+        <div className="oa-pairs mt-4">
           <Lead icon={<Plus aria-hidden />} title="Add a song" to="/songs/new" />
           <Lead icon={<FileAudio aria-hidden />} title="Add song files in bulk" note="A file is what lets a song play in the app and the car" to="/me/song-files" />
         </div>
@@ -439,7 +440,7 @@ const WALL: Array<[string, string, string]> = [
 export function CommunityPage() {
   const discordOn = useFlag("discord_link");
   return (
-    <div className="pb-6">
+    <div className="oa-two pb-6">
       <TabHead title="Community" />
       <Section title="Chat rooms">
         <Rooms />
@@ -476,7 +477,7 @@ export function YouPage() {
   const notes = useNotificationCount().data ?? 0;
   const mail = useUnreadCount().data ?? 0;
   return (
-    <div className="pb-6">
+    <div className="oa-pairs pb-6">
       <TabHead title="You" />
       {!user ? (
         <SignInCard>Listening needs no account. Sign in to like, comment, keep playlists and put your own songs on the air.</SignInCard>

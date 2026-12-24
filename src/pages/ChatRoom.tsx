@@ -201,7 +201,7 @@ export default function ChatRoomPage() {
     <div className="container-onus py-6 sm:py-10">
       <div className="mx-auto flex max-w-3xl flex-col">
         {back}
-        <div className="card mt-4 flex h-[calc(100dvh-11rem)] min-h-[360px] flex-col overflow-hidden sm:h-[calc(100dvh-13rem)]">
+        <div data-chatbox="" className="card mt-4 flex h-[calc(100dvh-11rem)] min-h-[360px] flex-col overflow-hidden sm:h-[calc(100dvh-13rem)]">
           <header className="border-b border-ink-600 px-4 py-3 sm:px-5">
             <h1 className="flex items-center gap-2 text-lg font-bold">
               <Hash className="h-5 w-5 text-fg-subtle" aria-hidden /> {room.name}
