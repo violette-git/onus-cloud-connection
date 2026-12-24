@@ -2,9 +2,7 @@ package com.spottventures.onus.fold
 
 import android.util.Log
 import android.view.ViewTreeObserver
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
 import androidx.window.layout.FoldingFeature
 import androidx.window.layout.WindowInfoTracker
 import com.getcapacitor.JSObject
@@ -12,6 +10,7 @@ import com.getcapacitor.Plugin
 import com.getcapacitor.PluginCall
 import com.getcapacitor.PluginMethod
 import com.getcapacitor.annotation.CapacitorPlugin
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 /**
@@ -28,20 +27,29 @@ class OnusFoldPlugin : Plugin() {
     // every layout. tell() stays quiet when nothing moved.
     private val afterLayout = ViewTreeObserver.OnGlobalLayoutListener { tell() }
 
+    private var watching: Job? = null
+
     override fun load() {
+        activity.runOnUiThread { bridge.webView.viewTreeObserver.addOnGlobalLayoutListener(afterLayout) }
+    }
+
+    /** Watches while the app is on the screen, starting with the fold as it is when the app comes back. */
+    override fun handleOnStart() {
         val screen = activity
-        screen.runOnUiThread { bridge.webView.viewTreeObserver.addOnGlobalLayoutListener(afterLayout) }
-        screen.lifecycleScope.launch {
-            // Stops while the app is off the screen, and starts with the fold as it is when it comes back.
-            screen.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                WindowInfoTracker.getOrCreate(screen).windowLayoutInfo(screen).collect { info ->
-                    val folds = info.displayFeatures.filterIsInstance<FoldingFeature>()
-                    // A phone that folds twice has two. The page works with one: the one that is bent, else the first.
-                    fold = folds.firstOrNull { it.state == FoldingFeature.State.HALF_OPENED } ?: folds.firstOrNull()
-                    tell()
-                }
+        watching?.cancel()
+        watching = screen.lifecycleScope.launch {
+            WindowInfoTracker.getOrCreate(screen).windowLayoutInfo(screen).collect { info ->
+                val folds = info.displayFeatures.filterIsInstance<FoldingFeature>()
+                // A phone that folds twice has two. The page works with one: the one that is bent, else the first.
+                fold = folds.firstOrNull { it.state == FoldingFeature.State.HALF_OPENED } ?: folds.firstOrNull()
+                tell()
             }
         }
+    }
+
+    override fun handleOnStop() {
+        watching?.cancel()
+        watching = null
     }
 
     override fun handleOnDestroy() {

@@ -72,11 +72,14 @@ FACTS='(() => {
   document.body.append(el);
   const c = getComputedStyle(el), d = document.documentElement;
   const safe = [c.paddingTop, c.paddingRight, c.paddingBottom, c.paddingLeft].map(parseFloat);
+  el.style.cssText = "position:fixed;visibility:hidden;font-size:16px;white-space:nowrap";
+  el.textContent = "ONUS SOCIAL ONUS SOCIAL";
+  const text = Math.round(el.getBoundingClientRect().width);
   el.remove();
   return { w: innerWidth, h: innerHeight, dpr: devicePixelRatio, safe, mark: window.__foldCheck ?? null, path: location.pathname,
     shape: d.dataset.shape, tabs: d.dataset.tabs, fold: d.dataset.fold, crease: d.dataset.crease ?? null,
     at: ["x", "y", "w", "h"].map((k) => d.style.getPropertyValue("--fold-" + k)), meta: [...document.querySelectorAll("meta[name=viewport]")].pop()?.content,
-    root: getComputedStyle(d).fontSize, text: getComputedStyle(document.querySelector(".oa-tabs a, a") ?? d).fontSize, web: navigator.userAgent.match(/Chrome\/([\d.]+)/)?.[1] };
+    text, web: navigator.userAgent.match(/Chrome\/([\d.]+)/)?.[1] };
 })()'
 
 # The app's own media session: state, place in the song in ms worked out to now, and the song.
@@ -252,7 +255,8 @@ case "$KIND" in
     sh_ settings put system font_scale 1.3; step phone-larger-text none
     sh_ settings put system font_scale 1.0; step phone-normal-text none
     A=$(jq -r .text "$OUT"/raw/*-phone-larger-text-page.json); B=$(jq -r .text "$OUT"/raw/*-phone-normal-text-page.json)
-    note "text size of a tab name: $A with larger text, $B after"
+    [ "${A:-0}" -gt "${B:-0}" ] || fail "the page does not follow the phone's text size"
+    note "width of the same words: $A px with larger text, $B px after"
     # A camera hole on the side.
     sh_ cmd overlay enable-exclusive --category com.android.internal.display.cutout.emulation.tall
     turn 1; step camera-hole-on-the-side none; turn 0
