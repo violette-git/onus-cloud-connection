@@ -203,8 +203,8 @@ html:is([data-shape="wide"], [data-shape="side"])[data-crease="vertical"] .oa-be
 /* What you press at the top of the player stays beside it; the colors and the cover run on under it */
 html:is([data-shape="phone"], [data-shape="mini"]) .oa-head { padding-left: calc(16px + var(--oa-l)); padding-right: calc(8px + var(--oa-r)); }
 html:is([data-shape="phone"], [data-shape="mini"]) .oa-from { padding-left: calc(16px + var(--oa-l)); padding-right: calc(16px + var(--oa-r)); }
-html:is([data-shape="phone"], [data-shape="mini"]) .oa-dial { clip-path: inset(0 var(--oa-r) 0 var(--oa-l)); }
-html:is([data-shape="phone"], [data-shape="mini"]) :is(.oa-scale, .oa-dial::after) { left: calc(50% + (var(--oa-l) - var(--oa-r)) / 2); }
+/* The dial's color runs on under the strip, its stations and marks stop before it */
+html:is([data-shape="phone"], [data-shape="mini"]) .oa-dial { border: solid transparent; border-width: 0 var(--oa-r) 0 var(--oa-l); }
 html:is([data-shape="phone"], [data-shape="mini"]) .oa-info { padding-left: calc(16px + var(--oa-l)); }
 html[data-shape="mini"] :is(.oa-status, .oa-name, .oa-by) { padding-right: calc(12px + var(--oa-r)); }
 html[data-shape="mini"] .oa-run { padding-left: calc(12px + var(--oa-l)); padding-right: calc(12px + var(--oa-r)); }
@@ -214,3 +214,13 @@ html:is([data-shape="phone"], [data-shape="mini"]) .oa-app:not([data-player]) > 
 html:is([data-shape="phone"], [data-shape="mini"]) .oa-app:not([data-player]) > main :is(.oa-guess, .oa-liked, .oa-who, .oa-flyer > *) { padding-left: calc(16px + var(--oa-l)); padding-right: calc(16px + var(--oa-r)); }
 /* The strip is only at the top: the small player at the bottom gets the whole width */
 html[data-shape="phone"] .oa-mini { margin-left: 8px; margin-right: 8px; }
+/* Open, the strip is at the top right too: a colored band runs on to the edge there as well */
+html:is([data-shape="wide"], [data-shape="side"]) .oa-app:not([data-player]) > main :is(.oa-guess, .oa-liked, .oa-who) { margin-right: calc(0px - var(--oa-r)); padding-right: calc(20px + var(--oa-r)); }
+/* Turned upright, its strip lies on top with the clock at the right end: the player's own colors go up to the edge */
+html[data-onus-app] { --oa-clock: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px); }
+html[data-clock="right"] .oa-app[data-player]::before { background: none; }
+html[data-clock="right"] .oa-app[data-player] :is(.oa-head, .oa-beside) { position: relative; }
+html[data-clock="right"] .oa-app[data-player] :is(.oa-head, .oa-beside)::before { content: ""; position: absolute; inset: auto 0 100%; height: env(safe-area-inset-top, 0px); background: inherit; }
+/* At the side, the clock is white on whatever cover is playing: a night pill under it and the camera keeps it readable */
+html[data-clock="side"] .oa-app::after { content: ""; position: fixed; z-index: 46; top: 14px; right: 15px; width: 66px; height: 98px; border-radius: 33px; background: var(--night); pointer-events: none; }
+html[data-clock="side"][data-shape="phone"] .oa-app::after { height: 150px; }
