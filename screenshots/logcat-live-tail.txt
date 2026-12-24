@@ -1,0 +1,1500 @@
+12-24 17:57:16.849 W/MediaControlGattService( 1030): Feature PLAYER_NAME(BIT 1) support: true
+12-24 17:57:16.849 W/MediaControlGattService( 1030): Feature PLAYER_NAME_NOTIFY support: true
+12-24 17:57:16.851 W/MediaControlGattService( 1030): Feature MEDIA_CONTROL_POINT_OPCODES_SUPPORTED(BIT 19) support: true
+12-24 17:57:16.851 W/MediaControlGattService( 1030): Feature PLAYING_ORDER_SUPPORTED(BIT 16) support: true
+12-24 17:57:16.851 W/MediaControlGattService( 1030): Feature PLAYING_ORDER(BIT 15) support: true
+12-24 17:57:16.851 W/MediaControlGattService( 1030): Feature PLAYER_ICON_OBJ_ID(BIT 2) support: false
+12-24 17:57:16.851 W/MediaControlGattService( 1030): Feature PLAYER_ICON_URL(BIT 3) support: false
+12-24 17:57:16.851 W/MediaControlGattService( 1030): Feature MEDIA_STATE(BIT 17) support: true
+12-24 17:57:16.851 W/MediaControlGattService( 1030): Feature PLAYING_ORDER_SUPPORTED(BIT 16) support: true
+12-24 17:57:16.851 W/MediaControlGattService( 1030): Feature PLAYING_ORDER(BIT 15) support: true
+12-24 17:57:16.851 W/MediaControlGattService( 1030): Feature PLAYING_ORDER_NOTIFY support: true
+12-24 17:57:16.851 W/MediaControlGattService( 1030): Feature TRACK_DURATION(BIT 6) support: true
+12-24 17:57:16.851 W/MediaControlGattService( 1030): Feature MEDIA_STATE(BIT 17) support: true
+12-24 17:57:16.851 V/MediaPlayerList( 1030): onActiveSessionsChanged: number of controllers: 0
+12-24 17:57:16.851 V/MediaPlayerList( 1030): onActiveSessionsChanged: number of controllers: 0
+12-24 17:57:16.851 D/AvrcpTargetJni( 1030): sendPlayerSettingsNative
+12-24 17:57:16.851 I/bt_stack( 1030): [INFO:avrcp_service.cc(551)] virtual void bluetooth::avrcp::AvrcpService::SendPlayerSettingsChanged(std::vector<PlayerAttribute>, std::vector<uint8_t>)
+12-24 17:57:16.851 I/bt_stack( 1030): [INFO:avrcp_service.cc(565)] attribute=PlayerAttribute::REPEAT : value=PlayerRepeatValue::OFF
+12-24 17:57:16.851 I/bt_stack( 1030): attribute=PlayerAttribute::SHUFFLE : value=PlayerShuffleValue::OFF
+12-24 17:57:16.851 I/bt_stack( 1030): 
+12-24 17:57:16.851 V/AudioMediaPlayerWrapper( 1030): onQueueChanged(): com.spottventures.onus tried to update with no queue
+12-24 17:57:16.855 V/AudioMediaPlayerWrapper( 1030): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=483966, actions=7339653, custom actions=[], active item id=0, error=null}
+12-24 17:57:16.855 V/AudioMediaPlayerWrapper( 1030): Waiting to send update as controller has no playback state
+12-24 17:57:16.855 V/AudioMediaPlayerWrapper( 1030): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=483966, actions=7339653, custom actions=[], active item id=0, error=null}
+12-24 17:57:16.855 V/AudioMediaPlayerWrapper( 1030): Waiting to send update as controller has no playback state
+12-24 17:57:16.855 V/MediaPlayerList( 1030): onActiveSessionsChanged: number of controllers: 1
+12-24 17:57:16.855 D/MediaPlayerList( 1030): onActiveSessionsChanged: controller: com.spottventures.onus
+12-24 17:57:16.856 I/MediaPlayerList( 1030): sendMediaUpdate: Creating a one item queue for a player with no queue
+12-24 17:57:16.856 D/MediaPlayerList( 1030): sendMediaUpdate state=PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=483968, actions=7339653, custom actions=[], active item id=0, error=null}
+12-24 17:57:16.856 D/AvrcpTargetJni( 1030): sendMediaUpdateNative
+12-24 17:57:16.856 I/bt_stack( 1030): [INFO:avrcp_service.cc(515)] virtual void bluetooth::avrcp::AvrcpService::SendMediaUpdate(bool, bool, bool) track_changed=0 :  play_state=1 :  queue=0
+12-24 17:57:16.856 V/MediaPlayerList( 1030): onActiveSessionsChanged: number of controllers: 1
+12-24 17:57:16.856 D/MediaPlayerList( 1030): onActiveSessionsChanged: controller: com.spottventures.onus
+12-24 17:57:16.856 I/MediaPlayerList( 1030): sendMediaUpdate: Creating a one item queue for a player with no queue
+12-24 17:57:16.856 D/MediaPlayerList( 1030): sendMediaUpdate state=PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=483968, actions=7339653, custom actions=[], active item id=0, error=null}
+12-24 17:57:16.857 D/MediaControlGattService( 1030): updatePlayerState: playbackState= INACTIVE
+12-24 17:57:16.857 D/MediaControlGattService( 1030): updateMediaStateChar
+12-24 17:57:16.857 W/MediaControlGattService( 1030): Feature MEDIA_STATE(BIT 17) support: true
+12-24 17:57:16.857 D/MediaControlGattService( 1030): updateMediaStateChar setting to state= 0
+12-24 17:57:16.857 W/MediaControlGattService( 1030): Feature PLAYER_NAME(BIT 1) support: true
+12-24 17:57:16.857 W/MediaControlGattService( 1030): Feature PLAYER_ICON_URL(BIT 3) support: false
+12-24 17:57:16.857 D/MediaControlGattService( 1030): updateObjectID
+12-24 17:57:16.857 W/MediaControlGattService( 1030): Feature PLAYER_ICON_OBJ_ID(BIT 2) support: false
+12-24 17:57:16.857 D/MediaControlGattService( 1030): updateObjectID
+12-24 17:57:16.857 W/MediaControlGattService( 1030): Feature CURRENT_TRACK_SEGMENT_OBJ_ID(BIT 10) support: false
+12-24 17:57:16.857 D/MediaControlGattService( 1030): updateObjectID
+12-24 17:57:16.857 W/MediaControlGattService( 1030): Feature CURRENT_TRACK_OBJ_ID(BIT 11) support: false
+12-24 17:57:16.857 D/MediaControlGattService( 1030): updateObjectID
+12-24 17:57:16.857 W/MediaControlGattService( 1030): Feature NEXT_TRACK_OBJ_ID(BIT 12) support: false
+12-24 17:57:16.857 D/MediaControlGattService( 1030): updateObjectID
+12-24 17:57:16.857 W/MediaControlGattService( 1030): Feature CURRENT_GROUP_OBJ_ID(BIT 13) support: false
+12-24 17:57:16.857 D/MediaControlGattService( 1030): updateObjectID
+12-24 17:57:16.857 W/MediaControlGattService( 1030): Feature PARENT_GROUP_OBJ_ID(BIT 14) support: false
+12-24 17:57:16.857 D/MediaControlGattService( 1030): updateObjectID
+12-24 17:57:16.857 W/MediaControlGattService( 1030): Feature SEARCH_RESULT_OBJ_ID(BIT 20) support: false
+12-24 17:57:16.857 W/MediaControlGattService( 1030): Feature TRACK_TITLE(BIT 5) support: true
+12-24 17:57:16.857 W/MediaControlGattService( 1030): Feature TRACK_DURATION(BIT 6) support: true
+12-24 17:57:16.857 W/MediaControlGattService( 1030): Feature TRACK_POSITION(BIT 7) support: true
+12-24 17:57:16.857 W/MediaControlGattService( 1030): Feature TRACK_POSITION_NOTIFY support: true
+12-24 17:57:16.857 W/MediaControlGattService( 1030): Feature MEDIA_STATE(BIT 17) support: true
+12-24 17:57:16.857 W/MediaControlGattService( 1030): Feature MEDIA_STATE(BIT 17) support: true
+12-24 17:57:16.857 W/MediaControlGattService( 1030): Feature PLAYBACK_SPEED(BIT 8) support: true
+12-24 17:57:16.857 W/MediaControlGattService( 1030): Feature PLAYBACK_SPEED(BIT 8) support: true
+12-24 17:57:16.857 W/MediaControlGattService( 1030): Feature PLAYBACK_SPEED(BIT 8) support: true
+12-24 17:57:16.857 W/MediaControlGattService( 1030): Feature SEEKING_SPEED(BIT 9) support: true
+12-24 17:57:16.857 W/MediaControlGattService( 1030): Feature SEEKING_SPEED(BIT 9) support: true
+12-24 17:57:16.857 W/MediaControlGattService( 1030): Feature SEEKING_SPEED(BIT 9) support: true
+12-24 17:57:16.857 W/MediaControlGattService( 1030): Feature PLAYING_ORDER_SUPPORTED(BIT 16) support: true
+12-24 17:57:16.857 W/MediaControlGattService( 1030): Feature PLAYING_ORDER(BIT 15) support: true
+12-24 17:57:16.857 W/MediaControlGattService( 1030): Feature MEDIA_CONTROL_POINT_OPCODES_SUPPORTED(BIT 19) support: true
+12-24 17:57:16.857 W/MediaControlGattService( 1030): Feature PLAYER_NAME(BIT 1) support: true
+12-24 17:57:16.857 W/MediaControlGattService( 1030): Feature PLAYER_NAME(BIT 1) support: true
+12-24 17:57:16.857 W/MediaControlGattService( 1030): Feature PLAYER_NAME(BIT 1) support: true
+12-24 17:57:16.857 W/MediaControlGattService( 1030): Feature PLAYER_NAME_NOTIFY support: true
+12-24 17:57:16.857 W/MediaControlGattService( 1030): Feature MEDIA_CONTROL_POINT_OPCODES_SUPPORTED(BIT 19) support: true
+12-24 17:57:16.857 W/MediaControlGattService( 1030): Feature PLAYING_ORDER_SUPPORTED(BIT 16) support: true
+12-24 17:57:16.857 W/MediaControlGattService( 1030): Feature PLAYING_ORDER(BIT 15) support: true
+12-24 17:57:16.857 W/MediaControlGattService( 1030): Feature PLAYER_ICON_OBJ_ID(BIT 2) support: false
+12-24 17:57:16.857 W/MediaControlGattService( 1030): Feature PLAYER_ICON_URL(BIT 3) support: false
+12-24 17:57:16.857 W/MediaControlGattService( 1030): Feature MEDIA_CONTROL_POINT_OPCODES_SUPPORTED(BIT 19) support: true
+12-24 17:57:16.857 W/MediaControlGattService( 1030): Feature MEDIA_CONTROL_POINT_OPCODES_SUPPORTED_NOTIFY support: true
+12-24 17:57:16.857 W/MediaControlGattService( 1030): Feature MEDIA_STATE(BIT 17) support: true
+12-24 17:57:16.858 W/MediaControlGattService( 1030): Feature PLAYING_ORDER_SUPPORTED(BIT 16) support: true
+12-24 17:57:16.858 W/MediaControlGattService( 1030): Feature PLAYING_ORDER(BIT 15) support: true
+12-24 17:57:16.858 D/ConnectivityService(  521): requestNetwork for uid/pid:10192/7307 activeRequest: null callbackRequest: 164 [NetworkRequest [ REQUEST id=165, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.spottventures.onus UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-24 17:57:16.861 D/ConnectivityService(  521): NetReassign [165 : null → 103] [c 0] [a 2] [i 0]
+12-24 17:57:16.861 D/WifiNetworkFactory(  521): got request NetworkRequest [ REQUEST id=165, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.spottventures.onus UnderlyingNetworks: Null] ]
+12-24 17:57:16.861 D/UntrustedWifiNetworkFactory(  521): got request NetworkRequest [ REQUEST id=165, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.spottventures.onus UnderlyingNetworks: Null] ]
+12-24 17:57:16.861 D/OemPaidWifiNetworkFactory(  521): got request NetworkRequest [ REQUEST id=165, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.spottventures.onus UnderlyingNetworks: Null] ]
+12-24 17:57:16.861 D/MultiInternetWifiNetworkFactory(  521): got request NetworkRequest [ REQUEST id=165, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.spottventures.onus UnderlyingNetworks: Null] ]
+12-24 17:57:16.862 W/MediaControlGattService( 1030): Feature PLAYING_ORDER_NOTIFY support: true
+12-24 17:57:16.862 W/MediaControlGattService( 1030): Feature TRACK_DURATION(BIT 6) support: true
+12-24 17:57:16.862 W/MediaControlGattService( 1030): Feature TRACK_DURATION(BIT 6) support: true
+12-24 17:57:16.862 W/MediaControlGattService( 1030): Feature TRACK_DURATION_NOTIFY support: true
+12-24 17:57:16.863 W/MediaControlGattService( 1030): Feature MEDIA_STATE(BIT 17) support: true
+12-24 17:57:16.863 W/MediaControlGattService( 1030): Feature TRACK_CHANGED(BIT 4) support: true
+12-24 17:57:16.867 I/OnusPlayer( 7307): car autoplay setting: default=on now=on
+12-24 17:57:17.212 W/RankedDispatcher( 3065): The requested voice is not available for this app identifier
+12-24 17:57:17.213 I/GoogleTTSServiceImpl( 3065): currentLocale = en-US
+12-24 17:57:17.214 W/RankedDispatcher( 3065): The requested voice is not available for this app identifier
+12-24 17:57:17.215 I/GoogleTTSServiceImpl( 3065): currentLocale = en-US
+12-24 17:57:17.215 W/RankedDispatcher( 3065): The requested voice is not available for this app identifier
+12-24 17:57:17.216 I/GoogleTTSServiceImpl( 3065): For default lang en-us is name en-US-language (en-us-x-iog-server)
+12-24 17:57:17.217 W/RankedDispatcher( 3065): The requested voice is not available for this app identifier
+12-24 17:57:17.218 I/GoogleTTSServiceImpl( 3065): currentLocale = en-US
+12-24 17:57:17.219 I/PipelineReaderImpl( 3065): Initializing en-us-x-hol-lstm-embedded from disk
+12-24 17:57:17.493 E/tflite  ( 3065): third_party/tensorflow/lite/core/subgraph.cc:903 tensor.data.raw != nullptr was not true.
+12-24 17:57:17.620 I/ControllerWrapperImpl( 3065): Done initializing en-us-x-hol-lstm-embedded
+12-24 17:57:17.854 I/OnusVesper( 7307): tts ready, 421 voices
+12-24 17:57:17.859 I/MediaController( 7307): Init 96caf4e [AndroidXMedia3/1.8.0] [emu64xa, sdk_gphone64_x86_64, Google, 34]
+12-24 17:57:17.862 V/AudioMediaPlayerWrapper( 1030): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=484974, actions=7339653, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-24 17:57:17.862 W/AudioMediaPlayerWrapper( 1030): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-24 17:57:17.862 V/AudioMediaPlayerWrapper( 1030): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=484974, actions=7339653, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-24 17:57:17.862 W/AudioMediaPlayerWrapper( 1030): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-24 17:57:17.865 I/OnusPlayer( 7307): car connect: starting radio (com.spottventures.onus)
+12-24 17:57:17.876 I/OnusRadio( 7307): radio channel: onus
+12-24 17:57:17.876 I/OnusDebugPlay( 7307): debug car connected
+12-24 17:57:17.884 I/resolv  (  334): GetAddrInfoHandler::run: {103 103 103 983143 10192 0}
+12-24 17:57:17.885 I/resolv  (  334): GetAddrInfoHandler::run: {103 103 103 983143 10192 0}
+12-24 17:57:17.885 I/resolv  (  334): res_nmkquery: (QUERY, IN, AAAA)
+12-24 17:57:17.885 I/resolv  (  334): res_nmkquery: (QUERY, IN, AAAA)
+12-24 17:57:17.886 I/resolv  (  334): res_nmkquery: (QUERY, IN, A)
+12-24 17:57:17.886 I/resolv  (  334): resolv_cache_lookup: FOUND IN CACHE entry=0x71020dceb2d0
+12-24 17:57:17.886 I/resolv  (  334): res_nmkquery: (QUERY, IN, A)
+12-24 17:57:17.887 I/resolv  (  334): doQuery: rcode=0, ancount=2, return value=82
+12-24 17:57:17.887 I/resolv  (  334): resolv_cache_lookup: FOUND IN CACHE entry=0x71020dceb2d0
+12-24 17:57:17.887 I/resolv  (  334): doQuery: rcode=0, ancount=2, return value=82
+12-24 17:57:17.894 I/resolv  (  334): res_nsend: used send_dg 117 terrno: 0
+12-24 17:57:17.894 I/resolv  (  334): res_nsend: used send_dg 117 terrno: 0
+12-24 17:57:17.894 I/resolv  (  334): doQuery: rcode=0, ancount=0, return value=117
+12-24 17:57:17.895 D/TrafficStats( 7307): tagSocket(87) with statsTag=0xffffffff, statsUid=-1
+12-24 17:57:17.896 I/resolv  (  334): resolv_cache_add: ALREADY IN CACHE (0x71020dce8a50) ? IGNORING ADD
+12-24 17:57:17.896 I/resolv  (  334): doQuery: rcode=0, ancount=0, return value=117
+12-24 17:57:17.897 D/TrafficStats( 7307): tagSocket(88) with statsTag=0xffffffff, statsUid=-1
+12-24 17:57:18.000 E/TaskPersister(  521): File error accessing recents directory (directory doesn't exist?).
+12-24 17:57:18.112 I/OnusRadio( 7307): radio lineup: onus, experimental, heavy, beats, drift, indie, country
+12-24 17:57:18.229 I/OnusRadio( 7307): radio lineup: onus, experimental, heavy, beats, drift, indie, country
+12-24 17:57:18.231 I/resolv  (  334): GetAddrInfoHandler::run: {103 103 103 983143 10192 0}
+12-24 17:57:18.231 I/resolv  (  334): res_nmkquery: (QUERY, IN, A)
+12-24 17:57:18.231 I/resolv  (  334): resolv_cache_lookup: FOUND IN CACHE entry=0x7102edce9070
+12-24 17:57:18.231 I/resolv  (  334): doQuery: rcode=0, ancount=2, return value=67
+12-24 17:57:18.231 I/resolv  (  334): res_nmkquery: (QUERY, IN, AAAA)
+12-24 17:57:18.231 I/resolv  (  334): resolv_cache_lookup: FOUND IN CACHE entry=0x7102edce8270
+12-24 17:57:18.231 I/resolv  (  334): doQuery: rcode=0, ancount=2, return value=91
+12-24 17:57:18.232 D/TrafficStats( 7307): tagSocket(95) with statsTag=0xffffffff, statsUid=-1
+12-24 17:57:19.302 D/BufferPoolAccessor2.0(  475): evictor expired: 1, evicted: 0
+12-24 17:57:19.378 I/MediaController( 7307): Release a206d25 [AndroidXMedia3/1.8.0] [emu64xa, sdk_gphone64_x86_64, Google, 34] [media3.common, media3.session, media3.exoplayer, media3.decoder]
+12-24 17:57:19.380 I/OnusDebugPlay( 7307): debug controller released
+12-24 17:57:19.380 I/ActivityManager(  521): Broadcast completed: result=0
+12-24 17:57:19.381 D/OomAdjuster(  521): Not killing cached processes
+12-24 17:57:19.385 I/ExoPlayerImpl( 7307): Release b297f08 [AndroidXMedia3/1.8.0] [emu64xa, sdk_gphone64_x86_64, Google, 34] [media3.common, media3.session, media3.exoplayer, media3.decoder]
+12-24 17:57:19.387 I/MediaSessionImpl( 7307): Release e7fe995 [AndroidXMedia3/1.8.0] [emu64xa, sdk_gphone64_x86_64, Google, 34] [media3.common, media3.session, media3.exoplayer, media3.decoder]
+12-24 17:57:19.387 I/MediaSessionStack(  521): removeSession | record: com.spottventures.onus/androidx.media3.session.id. (userId=0)
+12-24 17:57:19.387 D/MediaSessionService(  521): Media button session is changed to null
+12-24 17:57:19.395 W/AudioMediaPlayerWrapper( 1030): The session was destroyed com.spottventures.onus
+12-24 17:57:19.395 D/MediaPlayerList( 1030): sessionUpdatedCallback(): packageName: com.spottventures.onus
+12-24 17:57:19.395 D/MediaPlayerList( 1030): sendMediaUpdate state=null
+12-24 17:57:19.395 D/MediaControlGattService( 1030): updatePlayerState: playbackState= INACTIVE
+12-24 17:57:19.395 D/MediaControlGattService( 1030): updateMediaStateChar
+12-24 17:57:19.395 W/MediaControlGattService( 1030): Feature MEDIA_STATE(BIT 17) support: true
+12-24 17:57:19.395 D/MediaControlGattService( 1030): updateMediaStateChar setting to state= 0
+12-24 17:57:19.395 I/MediaController( 7307): Release 96caf4e [AndroidXMedia3/1.8.0] [emu64xa, sdk_gphone64_x86_64, Google, 34] [media3.common, media3.session, media3.exoplayer, media3.decoder]
+12-24 17:57:19.395 W/MediaControlGattService( 1030): Feature PLAYER_NAME(BIT 1) support: true
+12-24 17:57:19.396 W/MediaControlGattService( 1030): Feature PLAYER_ICON_URL(BIT 3) support: false
+12-24 17:57:19.396 D/MediaControlGattService( 1030): updateObjectID
+12-24 17:57:19.396 W/MediaControlGattService( 1030): Feature PLAYER_ICON_OBJ_ID(BIT 2) support: false
+12-24 17:57:19.396 D/MediaControlGattService( 1030): updateObjectID
+12-24 17:57:19.396 W/MediaControlGattService( 1030): Feature CURRENT_TRACK_SEGMENT_OBJ_ID(BIT 10) support: false
+12-24 17:57:19.396 D/MediaControlGattService( 1030): updateObjectID
+12-24 17:57:19.396 W/MediaControlGattService( 1030): Feature CURRENT_TRACK_OBJ_ID(BIT 11) support: false
+12-24 17:57:19.396 D/MediaControlGattService( 1030): updateObjectID
+12-24 17:57:19.396 W/MediaControlGattService( 1030): Feature NEXT_TRACK_OBJ_ID(BIT 12) support: false
+12-24 17:57:19.396 D/MediaControlGattService( 1030): updateObjectID
+12-24 17:57:19.396 W/MediaControlGattService( 1030): Feature CURRENT_GROUP_OBJ_ID(BIT 13) support: false
+12-24 17:57:19.396 D/MediaControlGattService( 1030): updateObjectID
+12-24 17:57:19.396 W/MediaControlGattService( 1030): Feature PARENT_GROUP_OBJ_ID(BIT 14) support: false
+12-24 17:57:19.396 D/MediaControlGattService( 1030): updateObjectID
+12-24 17:57:19.396 W/MediaControlGattService( 1030): Feature SEARCH_RESULT_OBJ_ID(BIT 20) support: false
+12-24 17:57:19.396 W/MediaControlGattService( 1030): Feature TRACK_TITLE(BIT 5) support: true
+12-24 17:57:19.396 W/MediaControlGattService( 1030): Feature TRACK_DURATION(BIT 6) support: true
+12-24 17:57:19.396 W/MediaControlGattService( 1030): Feature TRACK_POSITION(BIT 7) support: true
+12-24 17:57:19.396 W/MediaControlGattService( 1030): Feature TRACK_POSITION_NOTIFY support: true
+12-24 17:57:19.396 W/MediaControlGattService( 1030): Feature MEDIA_STATE(BIT 17) support: true
+12-24 17:57:19.396 W/MediaControlGattService( 1030): Feature MEDIA_STATE(BIT 17) support: true
+12-24 17:57:19.396 W/MediaControlGattService( 1030): Feature PLAYBACK_SPEED(BIT 8) support: true
+12-24 17:57:19.396 W/MediaControlGattService( 1030): Feature PLAYBACK_SPEED(BIT 8) support: true
+12-24 17:57:19.396 W/MediaControlGattService( 1030): Feature PLAYBACK_SPEED(BIT 8) support: true
+12-24 17:57:19.396 W/MediaControlGattService( 1030): Feature SEEKING_SPEED(BIT 9) support: true
+12-24 17:57:19.397 W/MediaControlGattService( 1030): Feature SEEKING_SPEED(BIT 9) support: true
+12-24 17:57:19.397 W/MediaControlGattService( 1030): Feature SEEKING_SPEED(BIT 9) support: true
+12-24 17:57:19.397 W/MediaControlGattService( 1030): Feature PLAYING_ORDER_SUPPORTED(BIT 16) support: true
+12-24 17:57:19.397 W/MediaControlGattService( 1030): Feature PLAYING_ORDER(BIT 15) support: true
+12-24 17:57:19.397 W/MediaControlGattService( 1030): Feature MEDIA_CONTROL_POINT_OPCODES_SUPPORTED(BIT 19) support: true
+12-24 17:57:19.397 W/MediaControlGattService( 1030): Feature MEDIA_STATE(BIT 17) support: true
+12-24 17:57:19.397 W/AudioMediaPlayerWrapper( 1030): The session was destroyed com.spottventures.onus
+12-24 17:57:19.397 D/MediaPlayerList( 1030): sessionUpdatedCallback(): packageName: com.spottventures.onus
+12-24 17:57:19.397 D/MediaPlayerList( 1030): sendMediaUpdate state=null
+12-24 17:57:19.397 D/AvrcpTargetJni( 1030): sendMediaUpdateNative
+12-24 17:57:19.397 I/bt_stack( 1030): [INFO:avrcp_service.cc(515)] virtual void bluetooth::avrcp::AvrcpService::SendMediaUpdate(bool, bool, bool) track_changed=0 :  play_state=1 :  queue=0
+12-24 17:57:19.397 V/MediaPlayerList( 1030): onActiveSessionsChanged: number of controllers: 0
+12-24 17:57:19.397 D/AvrcpTargetJni( 1030): sendPlayerSettingsNative
+12-24 17:57:19.397 I/bt_stack( 1030): [INFO:avrcp_service.cc(551)] virtual void bluetooth::avrcp::AvrcpService::SendPlayerSettingsChanged(std::vector<PlayerAttribute>, std::vector<uint8_t>)
+12-24 17:57:19.397 I/bt_stack( 1030): [INFO:avrcp_service.cc(565)] attribute=PlayerAttribute::REPEAT : value=PlayerRepeatValue::OFF
+12-24 17:57:19.397 I/bt_stack( 1030): attribute=PlayerAttribute::SHUFFLE : value=PlayerShuffleValue::OFF
+12-24 17:57:19.397 I/bt_stack( 1030): 
+12-24 17:57:19.397 V/MediaPlayerList( 1030): onActiveSessionsChanged: number of controllers: 0
+12-24 17:57:19.397 D/AvrcpTargetJni( 1030): sendPlayerSettingsNative
+12-24 17:57:19.397 I/bt_stack( 1030): [INFO:avrcp_service.cc(551)] virtual void bluetooth::avrcp::AvrcpService::SendPlayerSettingsChanged(std::vector<PlayerAttribute>, std::vector<uint8_t>)
+12-24 17:57:19.397 I/bt_stack( 1030): [INFO:avrcp_service.cc(565)] attribute=PlayerAttribute::REPEAT : value=PlayerRepeatValue::OFF
+12-24 17:57:19.397 I/bt_stack( 1030): attribute=PlayerAttribute::SHUFFLE : value=PlayerShuffleValue::OFF
+12-24 17:57:19.397 I/bt_stack( 1030): 
+12-24 17:57:19.397 V/MediaPlayerList( 1030): onActiveSessionsChanged: number of controllers: 0
+12-24 17:57:19.397 V/MediaPlayerList( 1030): onActiveSessionsChanged: number of controllers: 0
+12-24 17:57:19.571 I/OnusRadio( 7307): stream not fresh, using the clock
+12-24 17:57:19.730 I/OnusRadio( 7307): radio mode: clock
+12-24 17:57:19.730 I/OnusRadio( 7307): radio start: a fragile existence at 702525 ms, offset 245 ms
+12-24 17:57:19.730 I/OnusRadio( 7307): radio on air: ONUS Radio, Daytime
+12-24 17:57:19.730 I/OnusRadio( 7307): host voice ready: true
+12-24 17:57:19.732 I/AppsFilter(  521): interaction: PackageSetting{545e132 com.spottventures.onus/10192} -> PackageSetting{af36f89 com.google.android.projection.gearhead/10123} BLOCKED
+12-24 17:57:20.062 W/RankedDispatcher( 3065): The requested voice is not available for this app identifier
+12-24 17:57:20.063 I/GoogleTTSServiceImpl( 3065): currentLocale = en-US
+12-24 17:57:20.064 W/RankedDispatcher( 3065): The requested voice is not available for this app identifier
+12-24 17:57:20.064 I/GoogleTTSServiceImpl( 3065): currentLocale = en-US
+12-24 17:57:20.064 W/RankedDispatcher( 3065): The requested voice is not available for this app identifier
+12-24 17:57:20.065 I/GoogleTTSServiceImpl( 3065): For default lang en-us is name en-US-language (en-us-x-iog-server)
+12-24 17:57:20.066 W/RankedDispatcher( 3065): The requested voice is not available for this app identifier
+12-24 17:57:20.067 I/GoogleTTSServiceImpl( 3065): currentLocale = en-US
+12-24 17:57:20.386 I/GoogleTTSServiceImpl( 3065): Synthesis request for locale eng-USA and name en-US-language
+12-24 17:57:20.387 I/GoogleTTSServiceImpl( 3065): TTS dispatch: en-us-x-iog-lstm-embedded
+12-24 17:57:20.394 W/MessageQueue( 7307): Handler (android.os.Handler) {58ec3c2} sending message to a Handler on a dead thread
+12-24 17:57:20.394 W/MessageQueue( 7307): java.lang.IllegalStateException: Handler (android.os.Handler) {58ec3c2} sending message to a Handler on a dead thread
+12-24 17:57:20.394 W/MessageQueue( 7307): 	at android.os.MessageQueue.enqueueMessage(MessageQueue.java:560)
+12-24 17:57:20.394 W/MessageQueue( 7307): 	at android.os.Handler.enqueueMessage(Handler.java:786)
+12-24 17:57:20.394 W/MessageQueue( 7307): 	at android.os.Handler.sendMessageAtTime(Handler.java:735)
+12-24 17:57:20.394 W/MessageQueue( 7307): 	at android.os.Handler.sendMessageDelayed(Handler.java:705)
+12-24 17:57:20.394 W/MessageQueue( 7307): 	at android.os.Handler.sendMessage(Handler.java:643)
+12-24 17:57:20.394 W/MessageQueue( 7307): 	at android.os.Message.sendToTarget(Message.java:468)
+12-24 17:57:20.394 W/MessageQueue( 7307): 	at androidx.media3.common.util.SystemHandlerWrapper$SystemMessage.sendToTarget(SystemHandlerWrapper.java:160)
+12-24 17:57:20.394 W/MessageQueue( 7307): 	at androidx.media3.exoplayer.ExoPlayerImplInternal.setMediaSources(ExoPlayerImplInternal.java:456)
+12-24 17:57:20.394 W/MessageQueue( 7307): 	at androidx.media3.exoplayer.ExoPlayerImpl.setMediaSourcesInternal(ExoPlayerImpl.java:2453)
+12-24 17:57:20.394 W/MessageQueue( 7307): 	at androidx.media3.exoplayer.ExoPlayerImpl.setMediaSources(ExoPlayerImpl.java:620)
+12-24 17:57:20.394 W/MessageQueue( 7307): 	at androidx.media3.exoplayer.ExoPlayerImpl.setMediaItems(ExoPlayerImpl.java:578)
+12-24 17:57:20.394 W/MessageQueue( 7307): 	at com.spottventures.onus.player.PlaybackService.autoStartRadioForCar$lambda$7(PlaybackService.kt:175)
+12-24 17:57:20.394 W/MessageQueue( 7307): 	at com.spottventures.onus.player.PlaybackService$$ExternalSyntheticLambda14.run(D8$$SyntheticClass:0)
+12-24 17:57:20.394 W/MessageQueue( 7307): 	at android.os.Handler.handleCallback(Handler.java:958)
+12-24 17:57:20.394 W/MessageQueue( 7307): 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-24 17:57:20.394 W/MessageQueue( 7307): 	at android.os.Looper.loopOnce(Looper.java:205)
+12-24 17:57:20.394 W/MessageQueue( 7307): 	at android.os.Looper.loop(Looper.java:294)
+12-24 17:57:20.394 W/MessageQueue( 7307): 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-24 17:57:20.394 W/MessageQueue( 7307): 	at java.lang.reflect.Method.invoke(Native Method)
+12-24 17:57:20.394 W/MessageQueue( 7307): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-24 17:57:20.394 W/MessageQueue( 7307): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-24 17:57:20.399 W/MessageQueue( 7307): Handler (android.os.Handler) {58ec3c2} sending message to a Handler on a dead thread
+12-24 17:57:20.399 W/MessageQueue( 7307): java.lang.IllegalStateException: Handler (android.os.Handler) {58ec3c2} sending message to a Handler on a dead thread
+12-24 17:57:20.399 W/MessageQueue( 7307): 	at android.os.MessageQueue.enqueueMessage(MessageQueue.java:560)
+12-24 17:57:20.399 W/MessageQueue( 7307): 	at android.os.Handler.enqueueMessage(Handler.java:786)
+12-24 17:57:20.399 W/MessageQueue( 7307): 	at android.os.Handler.sendMessageAtTime(Handler.java:735)
+12-24 17:57:20.399 W/MessageQueue( 7307): 	at android.os.Handler.sendMessageDelayed(Handler.java:705)
+12-24 17:57:20.399 W/MessageQueue( 7307): 	at android.os.Handler.sendMessage(Handler.java:643)
+12-24 17:57:20.399 W/MessageQueue( 7307): 	at android.os.Message.sendToTarget(Message.java:468)
+12-24 17:57:20.399 W/MessageQueue( 7307): 	at androidx.media3.common.util.SystemHandlerWrapper$SystemMessage.sendToTarget(SystemHandlerWrapper.java:160)
+12-24 17:57:20.399 W/MessageQueue( 7307): 	at androidx.media3.exoplayer.ExoPlayerImplInternal.prepare(ExoPlayerImplInternal.java:388)
+12-24 17:57:20.399 W/MessageQueue( 7307): 	at androidx.media3.exoplayer.ExoPlayerImpl.prepare(ExoPlayerImpl.java:542)
+12-24 17:57:20.399 W/MessageQueue( 7307): 	at com.spottventures.onus.player.PlaybackService.autoStartRadioForCar$lambda$7(PlaybackService.kt:176)
+12-24 17:57:20.399 W/MessageQueue( 7307): 	at com.spottventures.onus.player.PlaybackService$$ExternalSyntheticLambda14.run(D8$$SyntheticClass:0)
+12-24 17:57:20.399 W/MessageQueue( 7307): 	at android.os.Handler.handleCallback(Handler.java:958)
+12-24 17:57:20.399 W/MessageQueue( 7307): 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-24 17:57:20.399 W/MessageQueue( 7307): 	at android.os.Looper.loopOnce(Looper.java:205)
+12-24 17:57:20.399 W/MessageQueue( 7307): 	at android.os.Looper.loop(Looper.java:294)
+12-24 17:57:20.399 W/MessageQueue( 7307): 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-24 17:57:20.399 W/MessageQueue( 7307): 	at java.lang.reflect.Method.invoke(Native Method)
+12-24 17:57:20.399 W/MessageQueue( 7307): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-24 17:57:20.399 W/MessageQueue( 7307): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-24 17:57:20.400 I/OnusUserPlay( 7307): user wants playing: true (car autoplay)
+12-24 17:57:20.402 W/MessageQueue( 7307): Handler (android.os.Handler) {58ec3c2} sending message to a Handler on a dead thread
+12-24 17:57:20.402 W/MessageQueue( 7307): java.lang.IllegalStateException: Handler (android.os.Handler) {58ec3c2} sending message to a Handler on a dead thread
+12-24 17:57:20.402 W/MessageQueue( 7307): 	at android.os.MessageQueue.enqueueMessage(MessageQueue.java:560)
+12-24 17:57:20.402 W/MessageQueue( 7307): 	at android.os.Handler.enqueueMessage(Handler.java:786)
+12-24 17:57:20.402 W/MessageQueue( 7307): 	at android.os.Handler.sendMessageAtTime(Handler.java:735)
+12-24 17:57:20.402 W/MessageQueue( 7307): 	at android.os.Handler.sendMessageDelayed(Handler.java:705)
+12-24 17:57:20.402 W/MessageQueue( 7307): 	at android.os.Handler.sendMessage(Handler.java:643)
+12-24 17:57:20.402 W/MessageQueue( 7307): 	at android.os.Message.sendToTarget(Message.java:468)
+12-24 17:57:20.402 W/MessageQueue( 7307): 	at androidx.media3.common.util.SystemHandlerWrapper$SystemMessage.sendToTarget(SystemHandlerWrapper.java:160)
+12-24 17:57:20.402 W/MessageQueue( 7307): 	at androidx.media3.exoplayer.ExoPlayerImplInternal.setPlayWhenReady(ExoPlayerImplInternal.java:398)
+12-24 17:57:20.402 W/MessageQueue( 7307): 	at androidx.media3.exoplayer.ExoPlayerImpl.updatePlayWhenReady(ExoPlayerImpl.java:2858)
+12-24 17:57:20.402 W/MessageQueue( 7307): 	at androidx.media3.exoplayer.ExoPlayerImpl.setPlayWhenReady(ExoPlayerImpl.java:814)
+12-24 17:57:20.402 W/MessageQueue( 7307): 	at androidx.media3.common.BasePlayer.play(BasePlayer.java:113)
+12-24 17:57:20.402 W/MessageQueue( 7307): 	at com.spottventures.onus.player.PlaybackService.autoStartRadioForCar$lambda$7(PlaybackService.kt:178)
+12-24 17:57:20.402 W/MessageQueue( 7307): 	at com.spottventures.onus.player.PlaybackService$$ExternalSyntheticLambda14.run(D8$$SyntheticClass:0)
+12-24 17:57:20.402 W/MessageQueue( 7307): 	at android.os.Handler.handleCallback(Handler.java:958)
+12-24 17:57:20.402 W/MessageQueue( 7307): 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-24 17:57:20.402 W/MessageQueue( 7307): 	at android.os.Looper.loopOnce(Looper.java:205)
+12-24 17:57:20.402 W/MessageQueue( 7307): 	at android.os.Looper.loop(Looper.java:294)
+12-24 17:57:20.402 W/MessageQueue( 7307): 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-24 17:57:20.402 W/MessageQueue( 7307): 	at java.lang.reflect.Method.invoke(Native Method)
+12-24 17:57:20.402 W/MessageQueue( 7307): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-24 17:57:20.402 W/MessageQueue( 7307): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-24 17:57:20.404 W/MessageQueue( 7307): Handler (android.os.Handler) {a895a0e} sending message to a Handler on a dead thread
+12-24 17:57:20.404 W/MessageQueue( 7307): java.lang.IllegalStateException: Handler (android.os.Handler) {a895a0e} sending message to a Handler on a dead thread
+12-24 17:57:20.404 W/MessageQueue( 7307): 	at android.os.MessageQueue.enqueueMessage(MessageQueue.java:560)
+12-24 17:57:20.404 W/MessageQueue( 7307): 	at android.os.Handler.enqueueMessage(Handler.java:786)
+12-24 17:57:20.404 W/MessageQueue( 7307): 	at android.os.Handler.sendMessageAtTime(Handler.java:735)
+12-24 17:57:20.404 W/MessageQueue( 7307): 	at android.os.Handler.sendMessageDelayed(Handler.java:705)
+12-24 17:57:20.404 W/MessageQueue( 7307): 	at android.os.Handler.post(Handler.java:435)
+12-24 17:57:20.404 W/MessageQueue( 7307): 	at androidx.media3.common.util.SystemHandlerWrapper.post(SystemHandlerWrapper.java:111)
+12-24 17:57:20.404 W/MessageQueue( 7307): 	at androidx.media3.exoplayer.WakeLockManager.setStayAwake(WakeLockManager.java:91)
+12-24 17:57:20.404 W/MessageQueue( 7307): 	at androidx.media3.exoplayer.ExoPlayerImpl.updateWakeAndWifiLock(ExoPlayerImpl.java:2892)
+12-24 17:57:20.404 W/MessageQueue( 7307): 	at androidx.media3.exoplayer.ExoPlayerImpl.updatePlaybackInfo(ExoPlayerImpl.java:2141)
+12-24 17:57:20.404 W/MessageQueue( 7307): 	at androidx.media3.exoplayer.ExoPlayerImpl.updatePlayWhenReady(ExoPlayerImpl.java:2860)
+12-24 17:57:20.404 W/MessageQueue( 7307): 	at androidx.media3.exoplayer.ExoPlayerImpl.setPlayWhenReady(ExoPlayerImpl.java:814)
+12-24 17:57:20.404 W/MessageQueue( 7307): 	at androidx.media3.common.BasePlayer.play(BasePlayer.java:113)
+12-24 17:57:20.404 W/MessageQueue( 7307): 	at com.spottventures.onus.player.PlaybackService.autoStartRadioForCar$lambda$7(PlaybackService.kt:178)
+12-24 17:57:20.404 W/MessageQueue( 7307): 	at com.spottventures.onus.player.PlaybackService$$ExternalSyntheticLambda14.run(D8$$SyntheticClass:0)
+12-24 17:57:20.404 W/MessageQueue( 7307): 	at android.os.Handler.handleCallback(Handler.java:958)
+12-24 17:57:20.404 W/MessageQueue( 7307): 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-24 17:57:20.404 W/MessageQueue( 7307): 	at android.os.Looper.loopOnce(Looper.java:205)
+12-24 17:57:20.404 W/MessageQueue( 7307): 	at android.os.Looper.loop(Looper.java:294)
+12-24 17:57:20.404 W/MessageQueue( 7307): 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-24 17:57:20.404 W/MessageQueue( 7307): 	at java.lang.reflect.Method.invoke(Native Method)
+12-24 17:57:20.404 W/MessageQueue( 7307): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-24 17:57:20.404 W/MessageQueue( 7307): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-24 17:57:20.406 W/MessageQueue( 7307): Handler (android.os.Handler) {f3a723c} sending message to a Handler on a dead thread
+12-24 17:57:20.406 W/MessageQueue( 7307): java.lang.IllegalStateException: Handler (android.os.Handler) {f3a723c} sending message to a Handler on a dead thread
+12-24 17:57:20.406 W/MessageQueue( 7307): 	at android.os.MessageQueue.enqueueMessage(MessageQueue.java:560)
+12-24 17:57:20.406 W/MessageQueue( 7307): 	at android.os.Handler.enqueueMessage(Handler.java:786)
+12-24 17:57:20.406 W/MessageQueue( 7307): 	at android.os.Handler.sendMessageAtTime(Handler.java:735)
+12-24 17:57:20.406 W/MessageQueue( 7307): 	at android.os.Handler.sendMessageDelayed(Handler.java:705)
+12-24 17:57:20.406 W/MessageQueue( 7307): 	at android.os.Handler.post(Handler.java:435)
+12-24 17:57:20.406 W/MessageQueue( 7307): 	at androidx.media3.common.util.SystemHandlerWrapper.post(SystemHandlerWrapper.java:111)
+12-24 17:57:20.406 W/MessageQueue( 7307): 	at androidx.media3.exoplayer.WifiLockManager.setStayAwake(WifiLockManager.java:90)
+12-24 17:57:20.406 W/MessageQueue( 7307): 	at androidx.media3.exoplayer.ExoPlayerImpl.updateWakeAndWifiLock(ExoPlayerImpl.java:2894)
+12-24 17:57:20.406 W/MessageQueue( 7307): 	at androidx.media3.exoplayer.ExoPlayerImpl.updatePlaybackInfo(ExoPlayerImpl.java:2141)
+12-24 17:57:20.406 W/MessageQueue( 7307): 	at androidx.media3.exoplayer.ExoPlayerImpl.updatePlayWhenReady(ExoPlayerImpl.java:2860)
+12-24 17:57:20.406 W/MessageQueue( 7307): 	at androidx.media3.exoplayer.ExoPlayerImpl.setPlayWhenReady(ExoPlayerImpl.java:814)
+12-24 17:57:20.406 W/MessageQueue( 7307): 	at androidx.media3.common.BasePlayer.play(BasePlayer.java:113)
+12-24 17:57:20.406 W/MessageQueue( 7307): 	at com.spottventures.onus.player.PlaybackService.autoStartRadioForCar$lambda$7(PlaybackService.kt:178)
+12-24 17:57:20.406 W/MessageQueue( 7307): 	at com.spottventures.onus.player.PlaybackService$$ExternalSyntheticLambda14.run(D8$$SyntheticClass:0)
+12-24 17:57:20.406 W/MessageQueue( 7307): 	at android.os.Handler.handleCallback(Handler.java:958)
+12-24 17:57:20.406 W/MessageQueue( 7307): 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-24 17:57:20.406 W/MessageQueue( 7307): 	at android.os.Looper.loopOnce(Looper.java:205)
+12-24 17:57:20.406 W/MessageQueue( 7307): 	at android.os.Looper.loop(Looper.java:294)
+12-24 17:57:20.406 W/MessageQueue( 7307): 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-24 17:57:20.406 W/MessageQueue( 7307): 	at java.lang.reflect.Method.invoke(Native Method)
+12-24 17:57:20.406 W/MessageQueue( 7307): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-24 17:57:20.406 W/MessageQueue( 7307): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-24 17:57:20.406 I/OnusPlayer( 7307): car connect: radio started
+12-24 17:57:20.589 I/OnusVesper( 7307): host line ready ahead
+12-24 17:57:20.730 D/StatusBarIconController(  843): ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-24 17:57:21.080 I/netd    (  334): setProcSysNet(4, 2, wlan0, retrans_time_ms, 750) <0.06ms>
+12-24 17:57:21.080 I/netd    (  334): setProcSysNet(4, 2, wlan0, ucast_solicit, 10) <0.02ms>
+12-24 17:57:21.080 I/netd    (  334): setProcSysNet(6, 2, wlan0, retrans_time_ms, 750) <0.03ms>
+12-24 17:57:21.081 I/netd    (  334): setProcSysNet(6, 2, wlan0, ucast_solicit, 10) <0.02ms>
+12-24 17:57:22.033 D/ActivityManager(  521): freezing 4507 com.google.android.apps.messaging
+12-24 17:57:22.155 D/ProfileInstaller( 7307): Installing profile for com.spottventures.onus
+12-24 17:57:23.541 W/healthd (    0): battery l=100 v=5000 t=25.0 h=2 st=2 c=900000 fc=3000000 cc=10 chg=a
+12-24 17:57:24.239 D/ActivityManager(  521): freezing 1517 android.process.acore
+12-24 17:57:24.240 D/ActivityManager(  521): freezing 1832 com.google.process.gservices
+12-24 17:57:24.393 D/StatusBarIconController(  843): ignoring old pipeline callback because the new wifi icon is enabled
+12-24 17:57:26.845 D/OomAdjuster(  521): Not killing cached processes
+12-24 17:57:26.846 W/ProcessStats(  521): Tracking association SourceState{dc1e35b com.google.android.googlequicksearchbox:search/10132 BTop #14124} whose proc state 2 is better than process ProcessState{1019a82 com.google.android.gms/10131 pkg=com.google.android.gms} proc state 14 (35 skipped)
+12-24 17:57:27.396 D/StatusBarIconController(  843): ignoring old pipeline callback because the new wifi icon is enabled
+12-24 17:57:30.314 D/WifiNl80211Manager(  521): Scan result ready event
+12-24 17:57:30.314 D/WifiNative(  521): Scan result ready event
+12-24 17:57:30.398 D/StatusBarIconController(  843): ignoring old pipeline callback because the new wifi icon is enabled
+12-24 17:57:30.730 D/StatusBarIconController(  843): ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-24 17:57:33.401 D/StatusBarIconController(  843): ignoring old pipeline callback because the new wifi icon is enabled
+12-24 17:57:35.639 D/OomAdjuster(  521): Not killing cached processes
+12-24 17:57:36.406 D/StatusBarIconController(  843): ignoring old pipeline callback because the new wifi icon is enabled
+12-24 17:57:36.888 D/ActivityManager(  521): freezing 7307 com.spottventures.onus
+12-24 17:57:40.730 D/StatusBarIconController(  843): ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-24 17:57:40.736 D/EGL_emulation(  843): app_time_stats: avg=25076.84ms min=25076.84ms max=25076.84ms count=1
+12-24 17:57:47.860 I/logd    (    0): logdr: UID=2000 GID=2000 PID=7375 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-24 17:57:47.735 I/WifiService(  521): setWifiEnabled package=com.android.shell uid=2000 enable=false isPrivileged=true
+12-24 17:57:47.736 D/WifiActiveModeWarden(  521): Switching all client mode managers
+12-24 17:57:47.737 D/WifiP2pService(  521): Wifi enabled=false, P2P disallowed by admin=false
+12-24 17:57:47.738 D/WifiClientModeManager[27995:wlan0](  521): IMS not registered over IWLAN for subId: 1
+12-24 17:57:47.738 D/WifiClientModeManager[27995:wlan0](  521): The target role change info Role: ROLE_CLIENT_SCAN_ONLY, RequestorWs: WorkSource{1010}, ModeListener: null
+12-24 17:57:47.739 D/WifiP2pService(  521): Wifi enabled=false, P2P disallowed by admin=false
+12-24 17:57:47.742 I/wpa_supplicant( 6948): p2p-dev-wlan0: CTRL-EVENT-DSCP-POLICY clear_all
+12-24 17:57:47.742 I/wpa_supplicant( 6948): Deinit sm=0x79749b871b50
+12-24 17:57:47.742 I/wpa_supplicant( 6948): p2p-dev-wlan0: CTRL-EVENT-DSCP-POLICY clear_all
+12-24 17:57:47.742 I/wpa_supplicant( 6948): nl80211: deinit ifname=p2p-dev-wlan0 disabled_11b_rates=0
+12-24 17:57:47.947 I/servicemanager(    0): Found android.hardware.wifi.IWifi/default in device VINTF manifest.
+12-24 17:57:47.753 D/EGL_emulation(  843): app_time_stats: avg=7016.86ms min=7016.86ms max=7016.86ms count=1
+12-24 17:57:47.769 I/Telecom (  521): : isInEmergencyCall: false: TSI.iIEC@Ahk🔒
+12-24 17:57:47.770 I/Telecom (  521): : isInEmergencyCall: false: TSI.iIEC@Aho🔒
+12-24 17:57:47.771 W/ContextImpl(  521): Calling a method in the system process without a qualified user: android.app.ContextImpl.sendBroadcastMultiplePermissions:1303 android.content.Context.sendBroadcastMultiplePermissions:2422 android.content.Context.sendBroadcastMultiplePermissions:2410 com.android.server.TelephonyRegistry.broadcastDataConnectionStateChanged:3767 com.android.server.TelephonyRegistry.notifyDataConnectionForSubscriber:2159 
+12-24 17:57:47.776 D/StatusBarIconController(  843): ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-24 17:57:47.777 D/StatusBarIconController(  843): ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-24 17:57:47.843 D/ActivityManager(  521): sync unfroze 2095 com.android.carrierdefaultapp for 3
+12-24 17:57:47.844 D/OomAdjuster(  521): Not killing cached processes
+12-24 17:57:47.849 D/IpClient/wlan0( 1008): interfaceLinkStateChanged: ifindex 16 down
+12-24 17:57:47.890 I/wpa_supplicant( 6948): wlan0: CTRL-EVENT-DISCONNECTED bssid=02:15:b2:00:00:01 reason=3 locally_generated=1
+12-24 17:57:47.890 I/wpa_supplicant( 6948): assoc key_mgmt 0x4 network key_mgmt 0x4
+12-24 17:57:47.890 I/wpa_supplicant( 6948): wlan0: CTRL-EVENT-DSCP-POLICY clear_all
+12-24 17:57:47.890 I/wificond(  472): Regulatory domain changed to country: 00 on wiphy_index: 1
+12-24 17:57:47.890 I/wificond(  472): UpdateBandInfo
+12-24 17:57:47.893 I/wificond(  472): 2.4Ghz frequencies: 2412 2417 2422 2427 2432 2437 2442 2447 2452 2457 2462 2467 2472 2484
+12-24 17:57:47.893 I/wificond(  472): 5Ghz non-DFS frequencies:
+12-24 17:57:47.893 I/wificond(  472): 5Ghz DFS frequencies: 5180 5200 5220 5240 5260 5280 5300 5320 5500 5520 5540 5560 5580 5600 5620 5640 5660 5680 5700 5745 5765 5785 5805 5825
+12-24 17:57:47.893 I/wificond(  472): 6Ghz frequencies:
+12-24 17:57:47.893 I/wificond(  472): 60Ghz frequencies:
+12-24 17:57:47.894 D/WifiNl80211Manager(  521): OnRegDomainChanged 00
+12-24 17:57:47.894 D/WifiNative(  521): onCountryCodeChanged: 00
+12-24 17:57:47.894 I/WifiCountryCode(  521): Receive onDriverCountryCodeChanged 00
+12-24 17:57:48.050 I/wlan0   (    0): deauthenticating from 02:15:b2:00:00:01 by local choice (Reason: 3=DEAUTH_LEAVING)
+12-24 17:57:47.906 I/BpBinder( 6948): onLastStrongRef automatically unlinking death recipients: android.hardware.wifi.supplicant.ISupplicantStaNetworkCallback
+12-24 17:57:47.906 I/wpa_supplicant( 6948): Deinit sm=0x79749b86ec10
+12-24 17:57:47.907 W/ContextImpl(  521): Calling a method in the system process without a qualified user: android.app.ContextImpl.sendBroadcastMultiplePermissions:1303 android.content.Context.sendBroadcastMultiplePermissions:2422 android.content.Context.sendBroadcastMultiplePermissions:2410 com.android.server.TelephonyRegistry.broadcastDataConnectionStateChanged:3767 com.android.server.TelephonyRegistry.notifyDataConnectionForSubscriber:2159 
+12-24 17:57:47.908 D/ConnectivityService(  521): [102 CELLULAR] EVENT_NETWORK_INFO_CHANGED, going from CONNECTED to DISCONNECTED
+12-24 17:57:47.908 D/ConnectivityService(  521): [102 CELLULAR] disconnected, was satisfying 16
+12-24 17:57:47.910 D/StatusBarIconController(  843): ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-24 17:57:47.911 D/CarrierDefaultBroadcastReceiver( 2095): onReceive intent: android.telephony.action.CARRIER_SIGNAL_RESET
+12-24 17:57:47.912 D/CarrierDefaultBroadcastReceiver( 2095): apply carrier action idx: 6
+12-24 17:57:47.912 D/CarrierActionUtils( 2095): onCancelAllNotifications
+12-24 17:57:47.912 D/CarrierDefaultBroadcastReceiver( 2095): apply carrier action idx: 8
+12-24 17:57:47.912 D/CarrierActionUtils( 2095): onDisableDefaultURLHandler
+12-24 17:57:47.924 I/wpa_supplicant( 6948): wlan0: CTRL-EVENT-DSCP-POLICY clear_all
+12-24 17:57:47.924 I/wpa_supplicant( 6948): nl80211: deinit ifname=wlan0 disabled_11b_rates=0
+12-24 17:57:47.924 I/BpBinder( 6948): onLastStrongRef automatically unlinking death recipients: android.hardware.wifi.supplicant.ISupplicantStaIfaceCallback
+12-24 17:57:47.925 I/netd    (  334): tetherGetStats() -> {[]} <0.45ms>
+12-24 17:57:47.929 D/IpClient/wlan0( 1008): interfaceLinkStateChanged: ifindex 16 down
+12-24 17:57:47.929 I/SupplicantStaIfaceHalAidlImpl(  521): Terminate supplicant service
+12-24 17:57:47.929 I/wpa_supplicant( 6948): Terminating...
+12-24 17:57:48.151 I/init    (    0): Service 'wpa_supplicant' (pid 6948) exited with status 0 oneshot service took 177.927002 seconds in background
+12-24 17:57:48.160 I/init    (    0): Sending signal 9 to service 'wpa_supplicant' (pid 6948) process group...
+12-24 17:57:48.166 I/libprocessgroup(    0): Successfully killed process cgroup uid 0 pid 6948 in 0ms
+12-24 17:57:47.963 W/SupplicantStaIfaceHalAidlImpl(  521): ISupplicant binder died. who=android.os.BinderProxy@3112719, service=android.os.BinderProxy@3112719
+12-24 17:57:47.963 W/SupplicantStaIfaceHalAidlImpl(  521): Handle supplicant death
+12-24 17:57:47.963 I/SupplicantStaIfaceHalAidlImpl(  521): Clearing internal state
+12-24 17:57:47.963 D/SupplicantStaIfaceHalAidlImpl(  521): Got service death confirmation
+12-24 17:57:47.963 E/SupplicantStaIfaceHalAidlImpl(  521): Can't call getKeyMgmtCapabilities, ISupplicantStaIface is null for iface=wlan0
+12-24 17:57:47.969 E/SupplicantStaIfaceHalAidlImpl(  521): Can't call getWpaDriverCapabilities, ISupplicantStaIface is null for iface=wlan0
+12-24 17:57:48.172 I/servicemanager(    0): Found android.hardware.wifi.IWifi/default in device VINTF manifest.
+12-24 17:57:47.969 E/WifiChipAidlImpl(  521): getUsableChannels failed with service-specific exception: android.os.ServiceSpecificException:  (code 4)
+12-24 17:57:47.978 I/WifiNative(  521): Successfully switched to scan mode on iface=Iface:{Name=wlan0,Id=0,Type=STA_SCAN}
+12-24 17:57:47.979 E/WifiDataStall(  521): onDataConnectionStateChanged unexpected State: 4
+12-24 17:57:47.979 E/MboOceController(  521): onDataConnectionStateChanged unexpected State: 4
+12-24 17:57:47.979 E/SupplicantStaIfaceHalAidlImpl(  521): Can't call setMboCellularDataStatus, ISupplicantStaIface is null for iface=wlan0
+12-24 17:57:47.980 W/LastMileLogger(  521): Failed to read event trace: /sys/kernel/debug/tracing/instances/wifi/trace
+12-24 17:57:47.980 I/ActivityManager(  521): Force stopping com.spottventures.onus appid=10192 user=0: from pid 7394
+12-24 17:57:47.980 D/DisplayManagerService(  521): Drop pending events for gone uid 10192
+12-24 17:57:47.985 I/ActivityManager(  521): Killing 7307:com.spottventures.onus/u0a192 (adj 905): stop com.spottventures.onus due to from pid 7394
+12-24 17:57:47.991 E/WifiStaIfaceAidlImpl(  521): stopRssiMonitoring failed with service-specific exception: android.os.ServiceSpecificException:  (code 5)
+12-24 17:57:47.991 E/SupplicantStaIfaceHalAidlImpl(  521): Can't call setPowerSave, ISupplicantStaIface is null for iface=wlan0
+12-24 17:57:47.991 E/SupplicantStaIfaceHalAidlImpl(  521): Can't call setBtCoexistenceMode, ISupplicantStaIface is null for iface=wlan0
+12-24 17:57:47.991 W/ContextImpl(  521): Calling a method in the system process without a qualified user: android.app.ContextImpl.sendStickyBroadcast:1626 com.android.server.wifi.ClientModeImpl.sendNetworkChangeBroadcast:3008 com.android.server.wifi.ClientModeImpl.lambda$sendNetworkChangeBroadcastWithCurrentState$14:2985 com.android.server.wifi.ClientModeImpl.$r8$lambda$q-j88Pjw4gROgoJFr8wBlBVbuJI:0 com.android.server.wifi.ClientModeImpl$$ExternalSyntheticLambda4.send:0 
+12-24 17:57:47.991 W/ProcessStats(  521): Tracking association SourceState{dc1e35b com.google.android.googlequicksearchbox:search/10132 BTop #14129} whose proc state 2 is better than process ProcessState{1019a82 com.google.android.gms/10131 pkg=com.google.android.gms} proc state 14 (8 skipped)
+12-24 17:57:48.009 D/ApfFilter( 1008): (wlan0): shutting down
+12-24 17:57:48.009 D/CarrierSvcBindHelper( 1054): onHandleForceStop: [com.spottventures.onus]
+12-24 17:57:48.009 D/CarrierSvcBindHelper( 1054): No carrier app for: 0
+12-24 17:57:48.011 D/DhcpClient( 1008): doQuit
+12-24 17:57:48.029 D/WifiClientModeImpl[337318:wlan0](  521): ClientModeImpl: Leaving Connected state
+12-24 17:57:48.029 D/WifiCountryCode(  521): evaluateAllCmmStateAndApplyIfAllReady: {ConcreteClientModeManager{id=27995 iface=wlan0 role=ROLE_CLIENT_PRIMARY}=true}
+12-24 17:57:48.029 D/WifiCountryCode(  521): updateCountryCode to US
+12-24 17:57:48.029 D/WifiCountryCode(  521): setCountryCodeNative: US, isClientModeOnly: true mDriverCountryCode: US
+12-24 17:57:48.029 E/SupplicantStaIfaceHalAidlImpl(  521): Can't call setCountryCode, ISupplicantStaIface is null for iface=wlan0
+12-24 17:57:48.029 D/WifiCountryCode(  521): Failed to set country code (ConcreteClientModeManager) to US
+12-24 17:57:48.030 E/SupplicantStaIfaceHalAidlImpl(  521): Can't call disableCurrentNetwork, SupplicantStaNetwork for iface=wlan0 is null.
+12-24 17:57:48.030 I/WifiClientModeImpl[337318:wlan0](  521): disconnectedstate enter
+12-24 17:57:48.030 E/WifiScoringParams(  521): Invalid frequency(-1), using 5G as default rssi array
+12-24 17:57:48.042 D/WifiClientModeManager[27995:wlan0](  521): ConnectModeState.exit(): Stopping ClientModeImpl
+12-24 17:57:48.044 D/WifiClientModeManager[27995:wlan0](  521): entering ScanOnlyModeState
+12-24 17:57:48.050 D/com.android.ons.ONSProfileActivator( 1054): Internet connection lost
+12-24 17:57:48.052 I/GnssNetworkConnectivityHandler(  521): Network connection lost. Available networks count: 1
+12-24 17:57:48.052 I/GnssNetworkConnectivityHandler(  521): updateNetworkState, state=CLOSED, connected=false, network=102, capabilities=[ Transports: CELLULAR Capabilities: MMS&SUPL&DUN&FOTA&IMS&CBS&INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN&VALIDATED&NOT_ROAMING&FOREGROUND&NOT_CONGESTED&NOT_SUSPENDED&NOT_VCN_MANAGED LinkUpBandwidth>=14Kbps LinkDnBandwidth>=14Kbps Specifier: <TelephonyNetworkSpecifier [mSubId = 1]> SubscriptionIds: {1} UnderlyingNetworks: Null], availableNetworkCount: 1
+12-24 17:57:48.052 D/WifiScanRequestProxy(  521): Sending scan available broadcast: true
+12-24 17:57:48.052 I/WifiScanRequestProxy(  521): Scanning is enabled
+12-24 17:57:48.052 I/WifiScanRequestProxy(  521): Scanning for hidden networks is disabled
+12-24 17:57:48.053 I/netd    (  334): wakeupDelInterface(eth0, 441492361229:eth0, -2147483648, -2147483648) <0.76ms>
+12-24 17:57:48.053 I/netd    (  334): setNetworkAllowlist([NativeUidRangeConfig{netId: 103, uidRanges: [UidRangeParcel{start: 0, stop: 99999}], subPriority: 0}]) <0.00ms>
+12-24 17:57:48.053 E/WifiChipAidlImpl(  521): setMultiStaUseCase failed with service-specific exception: android.os.ServiceSpecificException:  (code 4)
+12-24 17:57:48.054 D/WakeupController(  521): start()
+12-24 17:57:48.054 D/WakeupController(  521): Setting active to true
+12-24 17:57:48.056 D/ConnectivityService(  521): NetReassign [no changes] [c 0] [a 0] [i 1]
+12-24 17:57:48.056 D/WakeupLock(  521): Lock set. Number of networks: 1
+12-24 17:57:48.057 I/netd    (  334): networkDestroy(102) <1.07ms>
+12-24 17:57:48.057 E/WifiStaIfaceAidlImpl(  521): setScanMode failed with service-specific exception: android.os.ServiceSpecificException:  (code 4)
+12-24 17:57:48.057 I/resolv  (  334): DNS cache flushed
+12-24 17:57:48.057 W/resolv  (  334): resolv_stats_set_addrs: Network 102 not found for PROTO_DOT
+12-24 17:57:48.057 W/resolv  (  334): resolv_stats_set_addrs: Network 102 not found for PROTO_DOH
+12-24 17:57:48.057 I/netd    (  334): destroyNetworkCache(102) <0.15ms>
+12-24 17:57:48.057 W/WifiConnectivityManager(  521): Ignoring call from non primary Mode Manager ConcreteClientModeManager{id=27995 iface=wlan0 role=ROLE_CLIENT_SCAN_ONLY}
+12-24 17:57:48.057 W/WifiConnectivityManager(  521): java.lang.Throwable
+12-24 17:57:48.057 W/WifiConnectivityManager(  521): 	at com.android.server.wifi.WifiConnectivityManager.handleConnectionStateChanged(WifiConnectivityManager.java:2955)
+12-24 17:57:48.057 W/WifiConnectivityManager(  521): 	at com.android.server.wifi.ClientModeImpl$DisconnectedState.exitImpl(ClientModeImpl.java:7342)
+12-24 17:57:48.057 W/WifiConnectivityManager(  521): 	at com.android.server.wifi.RunnerState.exit(RunnerState.java:88)
+12-24 17:57:48.057 W/WifiConnectivityManager(  521): 	at com.android.wifi.x.com.android.internal.util.StateMachine$SmHandler.invokeExitMethods(StateMachine.java:1022)
+12-24 17:57:48.057 W/WifiConnectivityManager(  521): 	at com.android.wifi.x.com.android.internal.util.StateMachine$SmHandler.performTransitions(StateMachine.java:878)
+12-24 17:57:48.057 W/WifiConnectivityManager(  521): 	at com.android.wifi.x.com.android.internal.util.StateMachine$SmHandler.handleMessage(StateMachine.java:820)
+12-24 17:57:48.057 W/WifiConnectivityManager(  521): 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-24 17:57:48.057 W/WifiConnectivityManager(  521): 	at android.os.Looper.loopOnce(Looper.java:205)
+12-24 17:57:48.057 W/WifiConnectivityManager(  521): 	at android.os.Looper.loop(Looper.java:294)
+12-24 17:57:48.057 W/WifiConnectivityManager(  521): 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-24 17:57:48.057 E/SupplicantStaIfaceHalAidlImpl(  521): Can't call listNetworks, ISupplicantStaIface is null for iface=wlan0
+12-24 17:57:48.057 E/SupplicantStaIfaceHalAidlImpl(  521): removeAllNetworks failed, got null networks
+12-24 17:57:48.057 E/WifiClientModeImpl[337318:wlan0](  521): Failed to remove networks on exiting connect mode
+12-24 17:57:48.057 E/SupplicantStaIfaceHalAidlImpl(  521): Can't call setPowerSave, ISupplicantStaIface is null for iface=wlan0
+12-24 17:57:48.058 E/SupplicantStaIfaceHalAidlImpl(  521): Can't call setBtCoexistenceMode, ISupplicantStaIface is null for iface=wlan0
+12-24 17:57:48.058 D/WifiDiags(  521): stopLogging() iface list is {} after removing wlan0
+12-24 17:57:48.059 I/WifiScanningService(  521): Received a request to enable scanning, UID = 1000
+12-24 17:57:48.059 I/WifiScanningService(  521): scanner impls already exists
+12-24 17:57:48.060 E/WifiScanningService(  521): wifi driver loaded received while already loaded
+12-24 17:57:48.062 I/netd    (  334): bandwidthRemoveInterfaceQuota(eth0) <0.42ms>
+12-24 17:57:48.062 E/WifiChipAidlImpl(  521): stopLoggingToDebugRingBuffer failed with service-specific exception: android.os.ServiceSpecificException:  (code 5)
+12-24 17:57:48.062 W/WifiDiags(  521): Fail to reset log handler
+12-24 17:57:48.062 I/netd    (  334): bandwidthSetInterfaceQuota(eth0, 9223372036854775807) <0.56ms>
+12-24 17:57:48.064 D/DhcpClient( 1008): DHCP Packet Handler stopped
+12-24 17:57:48.064 D/DhcpClient( 1008): onQuitting
+12-24 17:57:48.066 I/netd    (  334): interfaceSetCfg(InterfaceConfigurationParcel{ifName: wlan0, hwAddr: , ipv4Addr: 0.0.0.0, prefixLength: 0, flags: []}) <0.18ms>
+12-24 17:57:48.067 I/Netd    (  334): Destroyed 6 sockets on 10.0.2.16 in 504us
+12-24 17:57:48.067 V/NativeCrypto( 5636): Read error: ssl=0x714aaccc9158: I/O error during system call, Software caused connection abort
+12-24 17:57:48.069 V/NativeCrypto( 5636): Read error: ssl=0x714aaccc4a18: I/O error during system call, Software caused connection abort
+12-24 17:57:48.072 D/NetworkStatsObservers(  521): Unregistering RequestInfo from pid/uid:521/1000(android) for DataUsageRequest [ requestId=16, networkTemplate=NetworkTemplate: matchRule=MOBILE, matchSubscriberIds=[310260...], matchWifiNetworkKeys=[], metered=YES, defaultNetwork=NO, thresholdInBytes=3383393 ] accessLevel:3
+12-24 17:57:48.073 I/netd    (  334): bandwidthRemoveInterfaceQuota(eth0) <0.40ms>
+12-24 17:57:48.075 I/netd    (  334): bandwidthSetInterfaceQuota(eth0, 9223372036854775807) <0.38ms>
+12-24 17:57:48.076 I/netd    (  334): interfaceSetEnableIPv6(wlan0, false) <0.30ms>
+12-24 17:57:48.077 I/netd    (  334): interfaceClearAddrs(wlan0) <0.09ms>
+12-24 17:57:48.080 D/ConnectivityService(  521): [103 WIFI] EVENT_NETWORK_INFO_CHANGED, going from CONNECTED to DISCONNECTED
+12-24 17:57:48.080 D/ConnectivityService(  521): [103 WIFI] disconnected, was satisfying 66
+12-24 17:57:48.081 V/ActivityManager(  521): Got obituary of 7307:com.spottventures.onus
+12-24 17:57:48.081 D/TextToSpeechManagerPerUserService(  521): Unbinding TTS engine: com.google.android.tts. Reason: client process death is reported
+12-24 17:57:48.081 I/Zygote  (  335): Process 7307 exited due to signal 9 (Killed)
+12-24 17:57:48.090 I/resolv  (  334): GetAddrInfoHandler::run: {103 786535 103 983143 10131 0}
+12-24 17:57:48.091 W/TextToSpeechManagerPerUserService(  521): Disconnected from TTS engine
+12-24 17:57:48.091 I/TextToSpeechManagerPerUserService(  521): Failed running callback method: android.os.DeadObjectException
+12-24 17:57:48.091 W/ServiceConnector.Impl(  521): mayInterruptIfRunning not supported - ignoring
+12-24 17:57:48.091 V/NativeCrypto( 5636): Write error: ssl=0x714aaccc9158: I/O error during system call, Broken pipe
+12-24 17:57:48.092 V/NativeCrypto( 5636): SSL shutdown failed: ssl=0x714aaccc9158: I/O error during system call, Success
+12-24 17:57:48.092 W/enyb    ( 5636): [{0}] Failed to resolve name. status={1}
+12-24 17:57:48.095 I/netd    (  334): interfaceGetCfg(wlan0) -> {InterfaceConfigurationParcel{ifName: wlan0, hwAddr: 02:15:b2:00:00:00, ipv4Addr: 0.0.0.0, prefixLength: 0, flags: [up, broadcast, multicast]}} <0.07ms>
+12-24 17:57:48.096 I/netd    (  334): interfaceGetCfg(wlan0) -> {InterfaceConfigurationParcel{ifName: wlan0, hwAddr: 02:15:b2:00:00:00, ipv4Addr: 0.0.0.0, prefixLength: 0, flags: [up, broadcast, multicast]}} <0.05ms>
+12-24 17:57:48.096 D/WifiNetworkAgent(  521): NetworkAgent: NetworkAgent channel lost
+12-24 17:57:48.097 V/NativeCrypto( 5636): SSL shutdown failed: ssl=0x714aaccc4a18: I/O error during system call, Broken pipe
+12-24 17:57:48.098 E/WakeLock( 5636): GCM_HB_ALARM release without a matched acquire!
+12-24 17:57:48.098 W/WakeLock( 5636): GCM_HB_ALARM counter does not exist
+12-24 17:57:48.100 D/WifiMemoryStoreImpl(  521): Set cluster G25e1527cdac16cd4 for Waa462115c85d2f20: SUCCESS
+12-24 17:57:48.100 I/AlarmManager( 5636): setExactAndAllowWhileIdle [name: GCM_CONN_ALARM type: 2 triggerAtMillis: 515545]
+12-24 17:57:48.101 E/WakeLock( 5636): GCM_CONN_ALARM release without a matched acquire!
+12-24 17:57:48.101 W/WakeLock( 5636): GCM_CONN_ALARM counter does not exist
+12-24 17:57:48.104 I/netd    (  334): tetherGetStats() -> {[]} <0.35ms>
+12-24 17:57:48.110 I/GnssNetworkConnectivityHandler(  521): Network connection lost. Available networks count: 0
+12-24 17:57:48.110 I/GnssNetworkConnectivityHandler(  521): updateNetworkState, state=CLOSED, connected=false, network=103, capabilities=[ Transports: WIFI Capabilities: NOT_METERED&INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN&VALIDATED&NOT_ROAMING&FOREGROUND&NOT_CONGESTED&NOT_SUSPENDED&NOT_VCN_MANAGED LinkUpBandwidth>=12000Kbps LinkDnBandwidth>=30000Kbps TransportInfo: <SSID: <unknown ssid>, BSSID: 02:00:00:00:00:00, MAC: 02:00:00:00:00:00, IP: /10.0.2.16, Security type: 0, Supplicant state: COMPLETED, Wi-Fi standard: 1, RSSI: -50, Link speed: 1Mbps, Tx Link speed: 1Mbps, Max Supported Tx Link speed: 54Mbps, Rx Link speed: -1Mbps, Max Supported Rx Link speed: 54Mbps, Frequency: 2437MHz, Net ID: -1, Metered hint: false, score: 60, isUsable: true, CarrierMerged: false, SubscriptionId: -1, IsPrimary: 1, Trusted: true, Restricted: false, Ephemeral: false, OEM paid: false, OEM private: false, OSU AP: false, FQDN: <none>, Provider friendly name: <none>, Requesting package name: <none><none>MLO Information: , Is TID-To-Link negotiation supported by the AP: false, AP MLD Address: <none>, AP MLO Link Id: <none>, AP MLO Affiliated links: <none>> SignalStrength: -50 AdminUids: [10158] SSID: "AndroidWifi" UnderlyingNetworks: Null], availableNetworkCount: 0
+12-24 17:57:48.113 D/com.android.ons.ONSProfileActivator( 1054): Internet connection lost
+12-24 17:57:48.114 D/UpstreamNetworkMonitor( 1008): Lost default Internet network: 103
+12-24 17:57:48.114 D/WifiMemoryStoreImpl(  521): Set cluster G25e1527cdac16cd4 for W25e1527cdac16cd4: SUCCESS
+12-24 17:57:48.117 I/netd    (  334): wakeupDelInterface(wlan0, 445787328525:wlan0, -2147483648, -2147483648) <0.60ms>
+12-24 17:57:48.127 I/netd    (  334): setNetworkAllowlist([]) <0.01ms>
+12-24 17:57:48.128 I/Telecom (  521): : isInEmergencyCall: false: TSI.iIEC@Ahs🔒
+12-24 17:57:48.129 I/netd    (  334): idletimerRemoveInterface(wlan0, 15, 1) <0.40ms>
+12-24 17:57:48.131 I/BugleRcsEngine( 4902): [83] brqh.handleMessage: RcsEngineImpl[DUAL_REG]:[c524772d-6098]>Handler: handleMessage processing message:[NOTIFY_UPTIME_IGNORE_STATE_CHANGED] with [non-null]:RcsEngineImpl reference
+12-24 17:57:48.131 I/BugleRcsEngine( 4902): [66] bqvv.c: Connected state: [2], networkType: [null]
+12-24 17:57:48.132 I/Telecom (  521): : isInEmergencyCall: false: TSI.iIEC@Ahw🔒
+12-24 17:57:48.133 I/Telecom (  521): : isInEmergencyCall: false: TSI.iIEC@Ah0🔒
+12-24 17:57:48.135 I/Telecom (  521): : isInEmergencyCall: false: TSI.iIEC@Ah4🔒
+12-24 17:57:48.135 D/ActivityManager(  521): sync unfroze 4507 com.google.android.apps.messaging for 7
+12-24 17:57:48.137 D/CompatibilityChangeReporter(  521): Compat change id reported: 161252188; UID 10192; state: DISABLED
+12-24 17:57:48.137 W/ActivityTaskManager(  521): callingPackage for (uid=2000, pid=7404) has no WPC
+12-24 17:57:48.138 D/CompatibilityChangeReporter(  521): Compat change id reported: 265464455; UID 10192; state: DISABLED
+12-24 17:57:48.138 D/CompatibilityChangeReporter(  521): Compat change id reported: 265452344; UID 10192; state: DISABLED
+12-24 17:57:48.138 D/CompatibilityChangeReporter(  521): Compat change id reported: 266124927; UID 10192; state: DISABLED
+12-24 17:57:48.138 D/CompatibilityChangeReporter(  521): Compat change id reported: 265451093; UID 10192; state: DISABLED
+12-24 17:57:48.138 D/CompatibilityChangeReporter(  521): Compat change id reported: 265456536; UID 10192; state: DISABLED
+12-24 17:57:48.138 D/CompatibilityChangeReporter(  521): Compat change id reported: 255940284; UID 10192; state: DISABLED
+12-24 17:57:48.138 D/CompatibilityChangeReporter(  521): Compat change id reported: 236283604; UID 10192; state: DISABLED
+12-24 17:57:48.138 D/CompatibilityChangeReporter(  521): Compat change id reported: 263959004; UID 10192; state: DISABLED
+12-24 17:57:48.138 D/CompatibilityChangeReporter(  521): Compat change id reported: 264304459; UID 10192; state: DISABLED
+12-24 17:57:48.138 D/CompatibilityChangeReporter(  521): Compat change id reported: 264301586; UID 10192; state: DISABLED
+12-24 17:57:48.138 D/CompatibilityChangeReporter(  521): Compat change id reported: 254631730; UID 10192; state: DISABLED
+12-24 17:57:48.138 D/CompatibilityChangeReporter(  521): Compat change id reported: 273509367; UID 10192; state: DISABLED
+12-24 17:57:48.138 D/CompatibilityChangeReporter(  521): Compat change id reported: 263259275; UID 10192; state: DISABLED
+12-24 17:57:48.138 D/CompatibilityChangeReporter(  521): Compat change id reported: 174042980; UID 10192; state: DISABLED
+12-24 17:57:48.138 D/CompatibilityChangeReporter(  521): Compat change id reported: 174042936; UID 10192; state: DISABLED
+12-24 17:57:48.138 D/CompatibilityChangeReporter(  521): Compat change id reported: 181136395; UID 10192; state: DISABLED
+12-24 17:57:48.138 D/CompatibilityChangeReporter(  521): Compat change id reported: 194480991; UID 10192; state: ENABLED
+12-24 17:57:48.142 D/CompatibilityChangeReporter(  521): Compat change id reported: 184838306; UID 10192; state: DISABLED
+12-24 17:57:48.142 D/CompatibilityChangeReporter(  521): Compat change id reported: 185004937; UID 10192; state: DISABLED
+12-24 17:57:48.143 D/CompatibilityChangeReporter(  521): Compat change id reported: 197654537; UID 10192; state: ENABLED
+12-24 17:57:48.144 D/CompatibilityChangeReporter(  521): Compat change id reported: 205907456; UID 10192; state: ENABLED
+12-24 17:57:48.146 V/WindowManagerShell(  843): Transition requested: android.os.BinderProxy@648f334 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=10 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.spottventures.onus/.MainActivity } baseActivity=ComponentInfo{com.spottventures.onus/com.spottventures.onus.MainActivity} topActivity=ComponentInfo{com.spottventures.onus/com.spottventures.onus.MainActivity} origActivity=null realActivity=ComponentInfo{com.spottventures.onus/com.spottventures.onus.MainActivity} numActivities=1 lastActiveTime=515259 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@561955d} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{8fd1ed2 com.spottventures.onus.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-24 17:57:48.147 I/ActivityTaskManager(  521): START u0 {flg=0x10000000 cmp=com.spottventures.onus/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-24 17:57:48.147 D/CompatibilityChangeReporter(  521): Compat change id reported: 135634846; UID 10192; state: DISABLED
+12-24 17:57:48.157 D/CompatibilityChangeReporter(  521): Compat change id reported: 143937733; UID 10192; state: ENABLED
+12-24 17:57:48.174 D/Zygote  (  335): Forked child process 7408
+12-24 17:57:48.182 I/ActivityManager(  521): Start proc 7408:com.spottventures.onus/u0a192 for next-top-activity {com.spottventures.onus/com.spottventures.onus.MainActivity}
+12-24 17:57:48.187 W/Looper  (  843): Slow dispatch took 42ms wmshell.main h=android.os.Handler c=com.android.wm.shell.transition.Transitions$TransitionPlayerImpl$$ExternalSyntheticLambda1@b964ba3 m=0
+12-24 17:57:48.187 W/Looper  (  843): Slow delivery took 41ms wmshell.main h=android.os.Handler c=android.window.TaskOrganizer$1$$ExternalSyntheticLambda3@d1c0ea0 m=0
+12-24 17:57:48.187 W/Looper  (  843): Drained
+12-24 17:57:48.193 I/ttventures.onus( 7408): Late-enabling -Xcheck:jni
+12-24 17:57:48.197 I/BugleRcsEngine( 4902): [83] brnl.h: No RCS Configuration was found in Bugle for simID: redacted-pii:sim_id[chars:20,last3:897]
+12-24 17:57:48.234 I/Telecom (  521): : isInEmergencyCall: false: TSI.iIEC@Ah8🔒
+12-24 17:57:48.238 D/ConnectivityService(  521): Sending DISCONNECTED broadcast for type 1 [103 WIFI] isDefaultNetwork=true
+12-24 17:57:48.238 W/ContextImpl(  521): Calling a method in the system process without a qualified user: android.app.ContextImpl.sendStickyBroadcast:1626 android.net.connectivity.com.android.server.ConnectivityService.sendStickyBroadcast:3278 android.net.connectivity.com.android.server.ConnectivityService.sendLegacyNetworkBroadcast:10154 android.net.connectivity.com.android.server.ConnectivityService$LegacyTypeTracker.remove:1165 android.net.connectivity.com.android.server.ConnectivityService$LegacyTypeTracker.remove:1182 
+12-24 17:57:48.245 I/ttventures.onus( 7408): Using CollectorTypeCC GC.
+12-24 17:57:48.246 W/ttventures.onus( 7408): Unexpected CPU variant for x86: x86_64.
+12-24 17:57:48.246 W/ttventures.onus( 7408): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-24 17:57:48.250 W/ndroid.systemui(  843): Long monitor contention with owner SysUiBg (921) at boolean android.os.MessageQueue.enqueueMessage(android.os.Message, long)(MessageQueue.java:600) waiters=0 in android.os.Message android.os.MessageQueue.next() for 133ms
+12-24 17:57:48.250 D/StatusBarIconController(  843): ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-24 17:57:48.256 D/ConnectivityService(  521): NetReassign [no changes] [c 0] [a 0] [i 4]
+12-24 17:57:48.257 I/netd    (  334): networkDestroy(103) <1.10ms>
+12-24 17:57:48.264 I/Telecom (  521): : isInEmergencyCall: false: TSI.iIEC@AiA🔒
+12-24 17:57:48.264 I/resolv  (  334): DNS cache flushed
+12-24 17:57:48.264 W/resolv  (  334): resolv_stats_set_addrs: Network 103 not found for PROTO_DOT
+12-24 17:57:48.264 W/resolv  (  334): resolv_stats_set_addrs: Network 103 not found for PROTO_DOH
+12-24 17:57:48.264 I/netd    (  334): destroyNetworkCache(103) <0.20ms>
+12-24 17:57:48.265 I/Telecom (  521): : isInEmergencyCall: false: TSI.iIEC@AiE🔒
+12-24 17:57:48.266 I/Telecom (  521): : isInEmergencyCall: false: TSI.iIEC@AiI🔒
+12-24 17:57:48.267 I/Telecom (  521): : isInEmergencyCall: false: TSI.iIEC@AiM🔒
+12-24 17:57:48.267 I/Telecom (  521): : isInEmergencyCall: false: TSI.iIEC@AiQ🔒
+12-24 17:57:48.268 I/Telecom (  521): : isInEmergencyCall: false: TSI.iIEC@AiU🔒
+12-24 17:57:48.268 I/Telecom (  521): : isInEmergencyCall: false: TSI.iIEC@AiY🔒
+12-24 17:57:48.269 I/Telecom (  521): : isInEmergencyCall: false: TSI.iIEC@Aic🔒
+12-24 17:57:48.270 I/Telecom (  521): : isInEmergencyCall: false: TSI.iIEC@Aig🔒
+12-24 17:57:48.274 I/adbd    (  414): jdwp connection from 7408
+12-24 17:57:48.277 D/SplashScreenView(  843): Build android.window.SplashScreenView{ab7feff V.E...... ......ID 0,0-0,0}
+12-24 17:57:48.277 D/SplashScreenView(  843): Icon: view: android.widget.ImageView{84374cc V.ED..... ......I. 0,0-0,0 #10204f0 android:id/splashscreen_icon_view} drawable: com.android.wm.shell.startingsurface.SplashscreenIconDrawableFactory$ImmobileIconDrawable@4171315 size: 504
+12-24 17:57:48.277 D/SplashScreenView(  843): Branding: view: android.view.View{ce1b62a G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-24 17:57:48.279 I/Telecom (  521): : isInEmergencyCall: false: TSI.iIEC@Aik🔒
+12-24 17:57:48.281 I/CastDatabase( 5636): Saving the database
+12-24 17:57:48.282 D/CompatibilityChangeReporter(  521): Compat change id reported: 168419799; UID 10192; state: DISABLED
+12-24 17:57:48.282 I/Telecom (  521): : isInEmergencyCall: false: TSI.iIEC@Aio🔒
+12-24 17:57:48.283 D/CompatibilityChangeReporter(  521): Compat change id reported: 273564678; UID 10192; state: DISABLED
+12-24 17:57:48.283 I/Telecom (  521): : isInEmergencyCall: false: TSI.iIEC@Ais🔒
+12-24 17:57:48.284 I/BpBinder(  399): onLastStrongRef automatically unlinking death recipients: 
+12-24 17:57:48.285 I/Telecom (  521): : isInEmergencyCall: false: TSI.iIEC@Aiw🔒
+12-24 17:57:48.289 I/Telecom (  521): : isInEmergencyCall: false: TSI.iIEC@Ai0🔒
+12-24 17:57:48.289 I/Telecom (  521): : isInEmergencyCall: false: TSI.iIEC@Ai4🔒
+12-24 17:57:48.290 I/Telecom (  521): : isInEmergencyCall: false: TSI.iIEC@Ai8🔒
+12-24 17:57:48.293 I/Telecom (  521): : isInEmergencyCall: false: TSI.iIEC@AjA🔒
+12-24 17:57:48.294 I/Telecom (  521): : isInEmergencyCall: false: TSI.iIEC@AjE🔒
+12-24 17:57:48.295 I/Telecom (  521): : isInEmergencyCall: false: TSI.iIEC@AjI🔒
+12-24 17:57:48.295 I/Telecom (  521): : isInEmergencyCall: false: TSI.iIEC@AjM🔒
+12-24 17:57:48.303 I/SQLiteCastStore( 5636): [CastNetworkInfo] saved: 0, skipped: 0, [CastDeviceInfo]: saved 0, skipped 0, [Paired Guest Mode DeviceInfo] saved: 0, skipped: 0. [ProbedNetworks]: saved 0, skipped: 0, [ProbedSocketAddress]: saved 0, skipped: 0, [Network-Device pairs]: saved: 0
+12-24 17:57:48.303 I/Telecom (  521): : isInEmergencyCall: false: TSI.iIEC@AjQ🔒
+12-24 17:57:48.304 I/Telecom (  521): : isInEmergencyCall: false: TSI.iIEC@AjU🔒
+12-24 17:57:48.304 I/Telecom (  521): : isInEmergencyCall: false: TSI.iIEC@AjY🔒
+12-24 17:57:48.305 I/Telecom (  521): : isInEmergencyCall: false: TSI.iIEC@Ajc🔒
+12-24 17:57:48.316 I/Telecom (  521): : isInEmergencyCall: false: TSI.iIEC@Ajg🔒
+12-24 17:57:48.321 W/Settings( 5636): Setting airplane_mode_on has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-24 17:57:48.323 I/Telecom (  521): : isInEmergencyCall: false: TSI.iIEC@Ajk🔒
+12-24 17:57:48.327 I/Telecom (  521): : isInEmergencyCall: false: TSI.iIEC@Ajo🔒
+12-24 17:57:48.328 I/Telecom (  521): : isInEmergencyCall: false: TSI.iIEC@Ajs🔒
+12-24 17:57:48.328 I/Telecom (  521): : isInEmergencyCall: false: TSI.iIEC@Ajw🔒
+12-24 17:57:48.329 I/Telecom (  521): : isInEmergencyCall: false: TSI.iIEC@Aj0🔒
+12-24 17:57:48.333 I/Telecom (  521): : isInEmergencyCall: false: TSI.iIEC@Aj4🔒
+12-24 17:57:48.334 I/Telecom (  521): : isInEmergencyCall: false: TSI.iIEC@Aj8🔒
+12-24 17:57:48.399 W/Looper  (  843): Slow delivery took 38ms wmshell.main h=android.os.Handler c=com.android.wm.shell.common.ShellExecutor$$ExternalSyntheticLambda1@918cef7 m=0
+12-24 17:57:48.401 W/ActivityManager(  521): Slow operation: 121ms so far, now at attachApplicationLocked: immediately before bindApplication
+12-24 17:57:48.405 D/CoreBackPreview(  521): Window{1103fc1 u0 Splash Screen com.spottventures.onus}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@40256a7, mPriority=0, mIsAnimationCallback=false}
+12-24 17:57:48.417 W/ActivityManager(  521): Slow operation: 137ms so far, now at attachApplicationLocked: immediately after bindApplication
+12-24 17:57:48.418 W/ActivityManager(  521): Slow operation: 139ms so far, now at attachApplicationLocked: after updateLruProcessLocked
+12-24 17:57:48.418 W/ActivityTaskManager(  521): takeTaskSnapshot: taskId=10 not found or not visible
+12-24 17:57:48.422 E/OpenGLRenderer(  843): Unable to match the desired swap behavior.
+12-24 17:57:48.427 W/Looper  (  843): Drained
+12-24 17:57:48.429 I/Telecom (  521): : isInEmergencyCall: false: TSI.iIEC@AkA🔒
+12-24 17:57:48.433 W/system_server(  521): Long monitor contention with owner binder:521_E (1715) at void com.android.server.am.ActivityManagerService.finishAttachApplicationInner(long, int, int)(ActivityManagerService.java:4940) waiters=1 in void com.android.server.am.ActivityManagerService.setHasTopUi(boolean) for 117ms
+12-24 17:57:48.434 D/CompatibilityChangeReporter( 7408): Compat change id reported: 171979766; UID 10192; state: ENABLED
+12-24 17:57:48.435 D/CompatibilityChangeReporter( 7408): Compat change id reported: 242716250; UID 10192; state: ENABLED
+12-24 17:57:48.439 D/StatusBarIconController(  843): ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-24 17:57:48.452 I/GsaVoiceInteractionSrv( 1660): Handling ACTION_STOP_HOTWORD
+12-24 17:57:48.452 E/HwDetectorWithState( 1660): a: 3
+12-24 17:57:48.454 D/CompatibilityChangeReporter(  521): Compat change id reported: 170503758; UID 10192; state: ENABLED
+12-24 17:57:48.464 I/Telecom (  521): : isInEmergencyCall: false: TSI.iIEC@AkE🔒
+12-24 17:57:48.465 I/Telecom (  521): : isInEmergencyCall: false: TSI.iIEC@AkI🔒
+12-24 17:57:48.466 I/Telecom (  521): : isInEmergencyCall: false: TSI.iIEC@AkM🔒
+12-24 17:57:48.537 I/netd    (  334): bandwidthRemoveInterfaceQuota(eth0) <29.57ms>
+12-24 17:57:48.551 I/Telecom (  521): : isInEmergencyCall: false: TSI.iIEC@AkQ🔒
+12-24 17:57:48.556 D/ApplicationLoaders( 7408): Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+12-24 17:57:48.562 D/ApplicationLoaders( 7408): Returning zygote-cached class loader: /system_ext/framework/androidx.window.sidecar.jar
+12-24 17:57:48.563 W/ziparchive( 7408): Unable to open '/data/app/~~TEqVJ_ScGhH19Zzutv3c0A==/com.spottventures.onus-pUHJ7FCnkye8H8F9lxaQCQ==/base.dm': No such file or directory
+12-24 17:57:48.563 W/ziparchive( 7408): Unable to open '/data/app/~~TEqVJ_ScGhH19Zzutv3c0A==/com.spottventures.onus-pUHJ7FCnkye8H8F9lxaQCQ==/base.dm': No such file or directory
+12-24 17:57:48.568 I/Telecom (  521): : isInEmergencyCall: false: TSI.iIEC@AkU🔒
+12-24 17:57:48.614 D/EGL_emulation( 1096): app_time_stats: avg=4819.79ms min=24.93ms max=32807.04ms count=7
+12-24 17:57:48.650 V/WindowManagerShell(  843): onTransitionReady android.os.BinderProxy@648f334: {id=21 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@d6682ce} m=OPEN f=NONE leash=Surface(name=Task=10)/@0xb816393 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@9d4a5ef} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x9205fd0 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-24 17:57:48.654 V/WindowManagerShell(  843): Playing animation for (#21)android.os.BinderProxy@648f334@0
+12-24 17:57:48.654 V/WindowManagerShell(  843):  try handler com.android.wm.shell.transition.DefaultMixedHandler@f8f370e
+12-24 17:57:48.655 V/WindowManagerShell(  843):  try handler com.android.wm.shell.keyguard.KeyguardTransitionHandler@594e52f
+12-24 17:57:48.655 V/WindowManagerShell(  843):  try handler com.android.wm.shell.activityembedding.ActivityEmbeddingController@f94173c
+12-24 17:57:48.655 V/WindowManagerShell(  843):  try handler com.android.wm.shell.recents.RecentsTransitionHandler@58a5cc5
+12-24 17:57:48.655 V/ShellRecents(  843): RecentsTransitionHandler.startAnimation: no controller found
+12-24 17:57:48.655 V/WindowManagerShell(  843):  try handler com.android.wm.shell.pip.PipTransition@98bb61a
+12-24 17:57:48.655 V/WindowManagerShell(  843):  try handler com.android.wm.shell.splitscreen.StageCoordinator@414a54b
+12-24 17:57:48.655 V/WindowManagerShell(  843):  try handler com.android.wm.shell.transition.RemoteTransitionHandler@a296b28
+12-24 17:57:48.656 V/WindowManagerShell(  843): Transition doesn't have explicit remote, search filters for match for {id=21 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@d6682ce} m=OPEN f=NONE leash=Surface(name=Task=10)/@0xb816393 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@9d4a5ef} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x9205fd0 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-24 17:57:48.659 V/WindowManager(  521): Sent Transition #21 createdAt=12-24 17:57:48.139 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=10 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.spottventures.onus/.MainActivity } baseActivity=ComponentInfo{com.spottventures.onus/com.spottventures.onus.MainActivity} topActivity=ComponentInfo{com.spottventures.onus/com.spottventures.onus.MainActivity} origActivity=null realActivity=ComponentInfo{com.spottventures.onus/com.spottventures.onus.MainActivity} numActivities=1 lastActiveTime=515259 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{211739f Task{9d0889 #10 type=standard A=10192:com.spottventures.onus}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{ea2dcec com.spottventures.onus.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-24 17:57:48.660 V/WindowManager(  521):     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+12-24 17:57:48.660 V/WindowManager(  521):     info={id=21 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{211739f Task{9d0889 #10 type=standard A=10192:com.spottventures.onus}}} m=OPEN f=NONE leash=Surface(name=Task=10)/@0x5c25f9 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{19fa84e Task{7e34a35 #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x4752f6f sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-24 17:57:48.662 V/WindowManagerShell(  843):  Checking filter Pair{{types=[] flags=0x0] notFlags=0x0 checks=[{atype=dream independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=ANY topActivity=null},{atype=home independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@b590996, appThread = android.app.IApplicationThread$Stub$Proxy@5d8f917, debugName = LauncherToDream }}
+12-24 17:57:48.663 V/WindowManagerShell(  843):  Checking filter Pair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@8114104, appThread = android.app.IApplicationThread$Stub$Proxy@e4016ed, debugName = QuickstepLaunchHome }}
+12-24 17:57:48.663 V/WindowManagerShell(  843):  Delegate animation for #21 to null
+12-24 17:57:48.666 V/WindowManagerShell(  843):  try handler com.android.wm.shell.transition.DefaultTransitionHandler@b390041
+12-24 17:57:48.666 V/WindowManagerShell(  843): start default transition animation, info = {id=21 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@d6682ce} m=OPEN f=NONE leash=Surface(name=Task=10)/@0xb816393 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@9d4a5ef} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x9205fd0 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-24 17:57:48.667 V/WindowManagerShell(  843): loadAnimation: anim=android.view.animation.AnimationSet@723eb85 animAttr=0x13 type=OPEN isEntrance=false
+12-24 17:57:48.668 V/WindowManagerShell(  843): loadAnimation: anim=android.view.animation.AnimationSet@cbcbb01 animAttr=0x12 type=OPEN isEntrance=true
+12-24 17:57:48.674 V/WindowManagerShell(  843):  animated by com.android.wm.shell.transition.DefaultTransitionHandler@b390041
+12-24 17:57:48.692 V/WindowManagerShell(  843): Transition animation finished (aborted=false), notifying core (#21)android.os.BinderProxy@648f334@0
+12-24 17:57:48.693 V/WindowManager(  521): Finish Transition #21: created at 12-24 17:57:48.139 collect-started=0.034ms request-sent=6.971ms started=48.65ms ready=282.512ms sent=474.621ms finished=554.275ms
+12-24 17:57:48.700 V/WindowManagerShell(  843): Track 0 became idle
+12-24 17:57:48.700 V/WindowManagerShell(  843): All active transition animations finished
+12-24 17:57:48.750 I/DeviceStatusMonitor( 1550): DeviceStatusMonitor.handleBroadcast():122 onReceive() : Action = android.net.conn.CONNECTIVITY_CHANGE
+12-24 17:57:48.754 I/DeviceStatusMonitor( 1550): DeviceStatusMonitor.getCurrentNetworkState():194 getCurrentNetworkState(): no networks
+12-24 17:57:48.755 I/DeviceStatusMonitor( 1550): DeviceStatusMonitor.notifyIfNetworkChanged():179 notifyIfNetworkChanged: newState = NO_CONNECTION, airplaneModeOn = false, notifyAnyway = false
+12-24 17:57:48.755 I/NetworkInfoNotification( 1550): NetworkInfoNotification$Listener.onReceive():98 onNetworkLost: networkState = NO_CONNECTION, isAirplaneModeOn = false
+12-24 17:57:48.757 W/BugleRcsEngine( 4507): [41] brcu.d: [SR]: Single Registration is disabled. Skipping Single Registration capability check for subId: 1, OS.isAtLeastS:[true], enableSingleRegistrationProvisioning:[false]
+12-24 17:57:48.796 W/BugleRcsEngine( 4507): [41] brcu.d: [SR]: Single Registration is disabled. Skipping Single Registration capability check for subId: 1, OS.isAtLeastS:[true], enableSingleRegistrationProvisioning:[false]
+12-24 17:57:48.798 I/NetworkInfoNotification( 1550): NetworkInfoNotification$Listener.onReceive():98 onNetworkLost: networkState = NO_CONNECTION, isAirplaneModeOn = false
+12-24 17:57:48.799 I/NetworkInfoNotification( 1550): NetworkInfoNotification$Listener.onReceive():98 onNetworkLost: networkState = NO_CONNECTION, isAirplaneModeOn = false
+12-24 17:57:48.800 D/ActivityManager(  521): sync unfroze 5233 com.google.android.settings.intelligence for 3
+12-24 17:57:48.882 I/BugleRcsEngine( 4507): [127] brnl.h: No RCS Configuration was found in Bugle for simID: redacted-pii:sim_id[chars:20,last3:897]
+12-24 17:57:48.890 W/Looper  (  843): Slow delivery took 57ms wmshell.main h=android.os.Handler c=com.android.wm.shell.bubbles.BubbleController$BubblesImpl$$ExternalSyntheticLambda5@1335d00 m=0
+12-24 17:57:48.903 I/BugleTransport( 4507): RCS Configuration is empty. Enabled transport is Dual Reg [CONTEXT ratelimit_period="5 SECONDS" skipped=2 ]
+12-24 17:57:48.919 I/NearbySharing( 5654): SharingTileService created. [CONTEXT service_id=194 ]
+12-24 17:57:48.930 I/NearbySharing( 5654): Create pesudo logger. [CONTEXT service_id=194 ]
+12-24 17:57:48.943 W/enyb    ( 5636): [{0}] Failed to resolve name. status={1}
+12-24 17:57:49.024 I/NearbySharing( 5636): A new client has bound to the NearbySharingService ClientBridge for calling package com.google.android.gms [CONTEXT service_id=194 ]
+12-24 17:57:49.067 D/nativeloader( 7408): Configuring clns-6 for other apk /data/app/~~TEqVJ_ScGhH19Zzutv3c0A==/com.spottventures.onus-pUHJ7FCnkye8H8F9lxaQCQ==/base.apk. target_sdk_version=37, uses_libraries=, library_path=/data/app/~~TEqVJ_ScGhH19Zzutv3c0A==/com.spottventures.onus-pUHJ7FCnkye8H8F9lxaQCQ==/lib/x86_64:/data/app/~~TEqVJ_ScGhH19Zzutv3c0A==/com.spottventures.onus-pUHJ7FCnkye8H8F9lxaQCQ==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.spottventures.onus
+12-24 17:57:49.075 V/GraphicsEnvironment( 7408): Currently set values for:
+12-24 17:57:49.075 V/GraphicsEnvironment( 7408):   angle_gl_driver_selection_pkgs=[]
+12-24 17:57:49.075 V/GraphicsEnvironment( 7408):   angle_gl_driver_selection_values=[]
+12-24 17:57:49.076 V/GraphicsEnvironment( 7408): ANGLE GameManagerService for com.spottventures.onus: false
+12-24 17:57:49.076 V/GraphicsEnvironment( 7408): com.spottventures.onus is not listed in per-application setting
+12-24 17:57:49.076 V/GraphicsEnvironment( 7408): Neither updatable production driver nor prerelease driver is supported.
+12-24 17:57:49.085 W/FirebaseApp( 7408): Default FirebaseApp failed to initialize because no default options were found. This usually means that com.google.gms:google-services was not applied to your gradle project.
+12-24 17:57:49.085 I/FirebaseInitProvider( 7408): FirebaseApp initialization unsuccessful
+12-24 17:57:49.107 I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 10192. pid: 7408
+12-24 17:57:49.131 D/libEGL  ( 7408): loaded /vendor/lib64/egl/libEGL_emulation.so
+12-24 17:57:49.133 D/libEGL  ( 7408): loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-24 17:57:49.135 D/libEGL  ( 7408): loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-24 17:57:49.138 D/AppCompatDelegate( 7408): Checking for metadata for AppLocalesMetadataHolderService : Service not found
+12-24 17:57:49.143 W/Looper  (  843): Drained
+12-24 17:57:49.184 W/ttventures.onus( 7408): Accessing hidden method Landroid/view/ViewGroup;->makeOptionalFitsSystemWindows()V (unsupported, reflection, allowed)
+12-24 17:57:49.191 I/WebViewFactory( 7408): Loading com.google.android.webview version 113.0.5672.136 (code 567263637)
+12-24 17:57:49.193 W/ziparchive( 7408): Unable to open '/data/app/~~qs4VPiLK6sjt7moj4kX_8w==/com.google.android.trichromelibrary_567263637-yivckL89WdO-bK2moRIOtw==/TrichromeLibrary.dm': No such file or directory
+12-24 17:57:49.193 W/ziparchive( 7408): Unable to open '/data/app/~~qs4VPiLK6sjt7moj4kX_8w==/com.google.android.trichromelibrary_567263637-yivckL89WdO-bK2moRIOtw==/TrichromeLibrary.dm': No such file or directory
+12-24 17:57:49.193 W/ttventures.onus( 7408): Entry not found
+12-24 17:57:49.194 D/nativeloader( 7408): Configuring clns-7 for other apk /data/app/~~qs4VPiLK6sjt7moj4kX_8w==/com.google.android.trichromelibrary_567263637-yivckL89WdO-bK2moRIOtw==/TrichromeLibrary.apk. target_sdk_version=34, uses_libraries=ALL, library_path=/data/app/~~Ff-zX1kAI5MQNXgpgB1vMg==/com.google.android.webview-4s6FM41XkSenaPh_Hw73mg==/lib/x86_64:/data/app/~~Ff-zX1kAI5MQNXgpgB1vMg==/com.google.android.webview-4s6FM41XkSenaPh_Hw73mg==/WebViewGoogle.apk!/lib/x86_64:/data/app/~~qs4VPiLK6sjt7moj4kX_8w==/com.google.android.trichromelibrary_567263637-yivckL89WdO-bK2moRIOtw==/TrichromeLibrary.apk!/lib/x86_64, permitted_path=/data:/mnt/expand
+12-24 17:57:49.196 D/nativeloader( 7408): Configuring clns-8 for other apk /data/app/~~Ff-zX1kAI5MQNXgpgB1vMg==/com.google.android.webview-4s6FM41XkSenaPh_Hw73mg==/WebViewGoogle.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~Ff-zX1kAI5MQNXgpgB1vMg==/com.google.android.webview-4s6FM41XkSenaPh_Hw73mg==/lib/x86_64:/data/app/~~Ff-zX1kAI5MQNXgpgB1vMg==/com.google.android.webview-4s6FM41XkSenaPh_Hw73mg==/WebViewGoogle.apk!/lib/x86_64:/data/app/~~qs4VPiLK6sjt7moj4kX_8w==/com.google.android.trichromelibrary_567263637-yivckL89WdO-bK2moRIOtw==/TrichromeLibrary.apk!/lib/x86_64, permitted_path=/data:/mnt/expand
+12-24 17:57:49.196 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{5b7d95b com.android.cts.priv.ctsshim/10189} BLOCKED
+12-24 17:57:49.196 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{7211e8b com.google.android.youtube/10139} BLOCKED
+12-24 17:57:49.196 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{70ea936 com.android.internal.display.cutout.emulation.corner/10032} BLOCKED
+12-24 17:57:49.196 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{e90b037 com.android.internal.display.cutout.emulation.double/10048} BLOCKED
+12-24 17:57:49.196 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{b5d881d com.google.android.googlequicksearchbox/10132} BLOCKED
+12-24 17:57:49.196 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{8b618d3 com.google.android.onetimeinitializer/10125} BLOCKED
+12-24 17:57:49.196 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{74b0c10 com.google.android.ext.shared/10100} BLOCKED
+12-24 17:57:49.196 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{d013309 com.android.internal.systemui.navbar.gestural_wide_back/10015} BLOCKED
+12-24 17:57:49.196 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{905a90e com.android.virtualmachine.res/10179} BLOCKED
+12-24 17:57:49.196 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{fbf6f2f com.google.android.federatedcompute/10180} BLOCKED
+12-24 17:57:49.196 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{5bcd93c com.android.managedprovisioning.auto_generated_rro_product__/10021} BLOCKED
+12-24 17:57:49.196 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{c00f6c5 com.android.carrierconfig.auto_generated_rro_vendor__/10075} BLOCKED
+12-24 17:57:49.196 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{8f7481a com.android.systemui.emulation.pixel_3_xl/10034} BLOCKED
+12-24 17:57:49.196 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{75dcf4b com.android.systemui.emulation.pixel_4_xl/10059} BLOCKED
+12-24 17:57:49.196 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{71c4d28 com.android.systemui.emulation.pixel_fold/10007} BLOCKED
+12-24 17:57:49.196 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{b7f3a41 com.android.simappdialog.auto_generated_rro_product__/10027} BLOCKED
+12-24 17:57:49.196 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{831cbe6 com.android.htmlviewer/10114} BLOCKED
+12-24 17:57:49.196 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{3381527 com.google.android.health.connect.backuprestore/10185} BLOCKED
+12-24 17:57:49.196 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{87d13d4 com.android.systemui.auto_generated_rro_product__/10028} BLOCKED
+12-24 17:57:49.196 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{1f98bae com.google.android.apps.messaging/10129} BLOCKED
+12-24 17:57:49.196 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{13ec072 com.google.android.soundpicker/10137} BLOCKED
+12-24 17:57:49.196 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{86dcc3 com.google.android.marvin.talkbackoverlay/10076} BLOCKED
+12-24 17:57:49.196 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{2819940 com.google.android.configupdater/10130} BLOCKED
+12-24 17:57:49.196 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{55ff079 com.android.internal.emulation.pixel_3a_xl/10044} BLOCKED
+12-24 17:57:49.196 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{bb471be com.android.internal.emulation.pixel_6_pro/10017} BLOCKED
+12-24 17:57:49.196 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{d70821f com.android.internal.emulation.pixel_7_pro/10004} BLOCKED
+12-24 17:57:49.196 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{387096c com.android.internal.emulation.pixel_8_pro/10058} BLOCKED
+12-24 17:57:49.196 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{ae61b35 com.android.internal.emulation.pixel_3a/10053} BLOCKED
+12-24 17:57:49.196 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{41ebca com.android.internal.emulation.pixel_4a/10008} BLOCKED
+12-24 17:57:49.196 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{a25213b com.android.internal.emulation.pixel_6a/10020} BLOCKED
+12-24 17:57:49.196 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{915058 com.android.internal.emulation.pixel_7a/10031} BLOCKED
+12-24 17:57:49.196 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{6a35b1 com.google.android.overlay.googlewebview/10049} BLOCKED
+12-24 17:57:49.196 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{17afa96 com.google.android.hotspot2.osulogin/10173} BLOCKED
+12-24 17:57:49.196 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{fba9617 com.android.simappdialog/10111} BLOCKED
+12-24 17:57:49.196 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{8f71a04 com.android.internal.display.cutout.emulation.hole/10073} BLOCKED
+12-24 17:57:49.196 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{e3b7bed com.android.internal.display.cutout.emulation.tall/10065} BLOCKED
+12-24 17:57:49.196 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{5642a22 com.android.internal.systemui.navbar.threebutton/10068} BLOCKED
+12-24 17:57:49.196 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{7c4310f com.android.camera2/10144} BLOCKED
+12-24 17:57:49.196 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{615a59c com.android.systemui.auto_generated_rro_vendor__/10081} BLOCKED
+12-24 17:57:49.196 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{d14db7a com.google.android.deskclock/10152} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{71ccf2b com.android.internal.systemui.navbar.twobutton/10030} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{82db3c7 com.google.android.as/10127} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{450ff81 com.google.android.gm/10141} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{e853546 com.android.internal.systemui.navbar.gestural_extra_wide_back/10045} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{f173307 com.android.systemui.emulation.pixel_3/10013} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{cd70c34 com.android.systemui.emulation.pixel_4/10035} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{1803a5d com.android.systemui.emulation.pixel_5/10071} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{d1fa71e com.android.systemui.emulation.pixel_6/10074} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{d5badcc com.android.systemui.emulation.pixel_7/10072} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{f6fea64 com.android.systemui.emulation.pixel_8/10070} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{96974cd com.android.nfc.auto_generated_rro_product__/10024} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{a2590c9 com.android.printspooler/10104} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{89213ce com.android.emergency.auto_generated_rro_product__/10041} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{78f62ef com.google.android.connectivity.resources.goldfish.overlay/10080} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{c0c21fc com.android.dreams.basic/10103} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{86d7085 com.google.android.networkstack.tethering.emulator/10019} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{c993f0b com.android.providers.settings.auto_generated_rro_product__/10002} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{9999001 com.google.android.as.oss/10121} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{208cea6 com.android.traceur.auto_generated_rro_product__/10006} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{6386fec com.google.android.devicelockcontroller/10191} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{6d4b494 com.google.android.dialer/10128} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{60e2b3d com.android.internal.emulation.pixel_3/10046} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{c488483 com.android.internal.emulation.pixel_4/10060} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{3928600 com.android.internal.emulation.pixel_5/10009} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{e373e39 com.android.internal.emulation.pixel_6/10037} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{b910c7e com.android.internal.emulation.pixel_7/10067} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{604e5df com.android.internal.emulation.pixel_8/10039} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{79a022c com.google.android.captiveportallogin/10115} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{34484f5 com.android.musicfx/10088} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{f2d728a com.google.android.apps.docs/10153} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{2e00bf9 com.google.android.apps.maps/10155} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{ffc00fb com.google.android.modulemetadata/10147} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{3bb1518 com.google.android.markup/10135} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{f782d56 com.android.providers.settings.auto_generated_rro_vendor__/10077} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{31c4826 com.google.android.rkpdapp/10176} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{606a325 com.google.android.contacts/10154} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{b455dad com.android.server.telecom.auto_generated_rro_product__/10029} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{fe1c8e2 com.google.android.overlay.googleconfig/10055} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{f239473 com.android.chrome/10149} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{78727a9 com.android.bips.auto_generated_rro_product__/10038} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{857912e com.google.android.apps.customization.pixel/10146} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{31904cf com.google.android.tag/10083} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{8384e5c com.google.android.overlay.permissioncontroller/10003} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{f019565 com.google.android.partnersetup/10124} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{34b1eeb com.google.android.apps.wallpaper.nexus/10142} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{f29f448 com.google.android.apps.nexuslauncher/10169} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{4fb22e1 com.google.android.nearby.halfsheet/10178} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{e949806 com.android.theme.font.notoserifsource/10066} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{63abec7 com.google.android.safetycenter.resources/10174} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{20e0cf4 com.android.internal.display.cutout.emulation.waterfall/10040} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{9d22e92 com.android.internal.systemui.navbar.transparent/10026} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{f9a8063 com.google.android.connectivity.resources/10177} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{1c4d19 com.android.providers.contacts.auto_generated_rro_product__/10023} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{5e0a1de com.google.android.feedback/10163} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{1aabfbf com.google.android.printservice.recommendation/10109} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{8da068c com.google.android.apps.photos/10145} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{c6e5dff com.google.android.calendar/10143} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{f1ba1d5 com.google.android.documentsui/10099} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{9d0fdea com.android.systemui.emulation.pixel_3a_xl/10018} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{85598db com.android.systemui.emulation.pixel_6_pro/10063} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{566ff78 com.android.systemui.emulation.pixel_7_pro/10054} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{d818651 com.android.systemui.emulation.pixel_8_pro/10001} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{ab90eb6 com.google.mainline.telemetry/10151} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{187368d com.android.carrierconfig.auto_generated_rro_product__/10064} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{73f6042 com.android.providers.partnerbookmarks/10101} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{a864590 com.android.wallpaper.livepicker/10089} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{1bdae89 com.android.providers.telephony.auto_generated_rro_product__/10062} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{fe73e8e com.android.phone.auto_generated_rro_vendor__/10079} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{a5916af com.google.mainline.adservices/10136} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{7322abc com.android.imsserviceentitlement/10117} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{2c9aa45 com.google.android.healthconnect.controller/10184} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{81cb59a com.android.internal.emulation.pixel_2_xl/10016} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{2aa6ecb com.android.internal.emulation.pixel_3_xl/10056} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{c5536a8 com.android.internal.emulation.pixel_4_xl/10047} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{4dfa5c1 com.android.internal.emulation.pixel_fold/10005} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{c009166 com.android.bookmarkprovider/10113} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{36f2ca7 com.google.android.overlay.pixelconfigcommon/10011} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{61b1554 com.android.systemui.accessibility.accessibilitymenu.auto_generated_rro_product__/10050} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{cffdcfd com.android.systemui.emulation.pixel_3a/10010} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{6f45df2 com.android.systemui.emulation.pixel_4a/10000} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{5d7ec43 com.android.systemui.emulation.pixel_6a/10042} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{5be32c0 com.android.systemui.emulation.pixel_7a/10022} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{775ea0d com.google.android.settings.intelligence/10118} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{af36f89 com.google.android.projection.gearhead/10123} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{6e6673e com.google.android.uwb.resources/10188} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{ff2c7df com.android.cts.ctsshim/10190} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{b83099f com.google.android.wifi.resources/10171} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{3b3baec com.google.android.wifi.dialog/10172} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{502aeb5 com.google.android.apps.wallpaper/10159} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{85db94a com.google.android.odad/10122} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{798a0bb com.android.settings.auto_generated_rro_product__/10025} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{89799d8 com.android.internal.systemui.navbar.gestural/10051} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{e7c8131 com.google.android.apps.youtube.music/10156} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{7462016 com.android.bluetoothmidiservice/10106} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{da68d97 com.android.storagemanager.auto_generated_rro_product__/10036} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{8d87b84 com.google.android.cellbroadcastreceiver/10182} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{5e6ff6d com.android.phone.auto_generated_rro_product__/10061} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{7c27a2 android.auto_generated_rro_product__/10069} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{23c6c33 com.android.internal.systemui.navbar.gestural_narrow_back/10052} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{f23cbf0 com.google.android.inputmethod.latin/10140} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{6012569 android.auto_generated_rro_vendor__/10078} BLOCKED
+12-24 17:57:49.197 I/AppsFilter(  521): interaction: PackageSetting{c242595 com.spottventures.onus/10192} -> PackageSetting{191bee com.google.android.apps.restore/10120} BLOCKED
+12-24 17:57:49.211 W/ttventures.onus( 7408): Accessing hidden method Landroid/os/Trace;->isTagEnabled(J)Z (unsupported, reflection, allowed)
+12-24 17:57:49.211 W/ttventures.onus( 7408): Accessing hidden method Landroid/os/Trace;->traceBegin(JLjava/lang/String;)V (unsupported, reflection, allowed)
+12-24 17:57:49.211 W/ttventures.onus( 7408): Accessing hidden method Landroid/os/Trace;->traceEnd(J)V (unsupported, reflection, allowed)
+12-24 17:57:49.211 W/ttventures.onus( 7408): Accessing hidden method Landroid/os/Trace;->asyncTraceBegin(JLjava/lang/String;I)V (unsupported, reflection, allowed)
+12-24 17:57:49.211 W/ttventures.onus( 7408): Accessing hidden method Landroid/os/Trace;->asyncTraceEnd(JLjava/lang/String;I)V (unsupported, reflection, allowed)
+12-24 17:57:49.213 I/cr_WVCFactoryProvider( 7408): Loaded version=113.0.5672.136 minSdkVersion=29 isBundle=false multiprocess=true packageId=2
+12-24 17:57:49.220 I/cr_VariationsUtils( 7408): Failed reading seed file "/data/user/0/com.spottventures.onus/app_webview/variations_seed_new"
+12-24 17:57:49.227 I/cr_LibraryLoader( 7408): Successfully loaded native library
+12-24 17:57:49.227 I/cr_CachingUmaRecorder( 7408): Flushed 8 samples from 8 histograms.
+12-24 17:57:49.230 I/cr_VariationsUtils( 7408): Loaded seed with age 468s
+12-24 17:57:49.232 D/CompatibilityChangeReporter(  521): Compat change id reported: 161145287; UID 10192; state: ENABLED
+12-24 17:57:49.235 D/CompatibilityChangeReporter(  521): Compat change id reported: 135634846; UID 99002; state: DISABLED
+12-24 17:57:49.236 D/CompatibilityChangeReporter(  521): Compat change id reported: 143937733; UID 10192; state: ENABLED
+12-24 17:57:49.239 D/CompatibilityChangeReporter( 7408): Compat change id reported: 183155436; UID 10192; state: ENABLED
+12-24 17:57:49.241 D/Zygote  (  993): Forked child process 7441
+12-24 17:57:49.244 I/ocessService0:0( 7441): Using CollectorTypeCC GC.
+12-24 17:57:49.244 W/ocessService0:0( 7441): Unexpected CPU variant for x86: x86_64.
+12-24 17:57:49.244 W/ocessService0:0( 7441): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-24 17:57:49.248 D/CompatibilityChangeReporter(  521): Compat change id reported: 261072174; UID 10192; state: ENABLED
+12-24 17:57:49.249 E/ocessService0:0( 7441): Not starting debugger since process cannot load the jdwp agent.
+12-24 17:57:49.254 I/ActivityManager(  521): Start proc 7441:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i2 for  {com.spottventures.onus/org.chromium.content.app.SandboxedProcessService0:0}
+12-24 17:57:49.272 D/CompatibilityChangeReporter( 7441): Compat change id reported: 171979766; UID 99002; state: ENABLED
+12-24 17:57:49.272 D/CompatibilityChangeReporter( 7441): Compat change id reported: 242716250; UID 99002; state: ENABLED
+12-24 17:57:49.276 I/LoadedApk( 7441): No resource references to update in package com.google.android.trichromelibrary
+12-24 17:57:49.277 I/cr_WebViewApkApp( 7441): Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-24 17:57:49.278 I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 99002. pid: 7441
+12-24 17:57:49.278 V/Binder  (  521): BinderProxy map growth! bucket size = 20 total = 3204
+12-24 17:57:49.279 W/chromium( 7408): [WARNING:dns_config_service_android.cc(115)] Failed to read DnsConfig.
+12-24 17:57:49.280 W/SystemServiceRegistry( 7441): No service published for: virtualdevice
+12-24 17:57:49.280 I/cr_ChildProcessService( 7441): Creating new ChildProcessService pid=7441
+12-24 17:57:49.330 D/ActivityManager(  521): sync unfroze 2752 com.google.android.webview:webview_service for 6
+12-24 17:57:49.334 D/CompatibilityChangeReporter( 7408): Compat change id reported: 214741472; UID 10192; state: ENABLED
+12-24 17:57:49.336 D/CompatibilityChangeReporter( 7408): Compat change id reported: 171228096; UID 10192; state: ENABLED
+12-24 17:57:49.339 D/ConnectivityService(  521): requestNetwork for uid/pid:10192/7408 activeRequest: null callbackRequest: 166 [NetworkRequest [ REQUEST id=167, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.spottventures.onus UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-24 17:57:49.341 D/WifiNetworkFactory(  521): got request NetworkRequest [ REQUEST id=167, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.spottventures.onus UnderlyingNetworks: Null] ]
+12-24 17:57:49.341 D/UntrustedWifiNetworkFactory(  521): got request NetworkRequest [ REQUEST id=167, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.spottventures.onus UnderlyingNetworks: Null] ]
+12-24 17:57:49.342 D/OemPaidWifiNetworkFactory(  521): got request NetworkRequest [ REQUEST id=167, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.spottventures.onus UnderlyingNetworks: Null] ]
+12-24 17:57:49.342 D/MultiInternetWifiNetworkFactory(  521): got request NetworkRequest [ REQUEST id=167, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.spottventures.onus UnderlyingNetworks: Null] ]
+12-24 17:57:49.343 I/Telecom (  521): : isInEmergencyCall: false: TSI.iIEC@AkY🔒
+12-24 17:57:49.343 D/ConnectivityService(  521): NetReassign [no changes] [c 0] [a 0] [i 3]
+12-24 17:57:49.344 D/ConnectivityService(  521): NetReassign [no changes] [c 1] [a 0] [i 0]
+12-24 17:57:49.352 D/AutofillManager( 7408): Fill dialog is enabled:false, hints=[password, passwordAuto, creditCardNumber, creditCardSecurityCode, creditCardExpirationDate]
+12-24 17:57:49.360 D/Capacitor( 7408): Starting BridgeActivity
+12-24 17:57:49.372 D/Capacitor( 7408): Registering plugin instance: CapacitorCookies
+12-24 17:57:49.375 D/Capacitor( 7408): Registering plugin instance: WebView
+12-24 17:57:49.377 D/Capacitor( 7408): Registering plugin instance: CapacitorHttp
+12-24 17:57:49.379 D/Capacitor( 7408): Registering plugin instance: SystemBars
+12-24 17:57:49.381 D/Capacitor( 7408): Registering plugin instance: OnusPlayer
+12-24 17:57:49.391 I/MediaController( 7408): Init 804758f [AndroidXMedia3/1.8.0] [emu64xa, sdk_gphone64_x86_64, Google, 34]
+12-24 17:57:49.409 D/Capacitor( 7408): Registering plugin instance: OnusPush
+12-24 17:57:49.412 D/Capacitor( 7408): Registering plugin instance: OnusFold
+12-24 17:57:49.414 D/Capacitor( 7408): Registering plugin instance: App
+12-24 17:57:49.416 D/Capacitor( 7408): Registering plugin instance: SplashScreen
+12-24 17:57:49.447 W/Capacitor( 7408): Unable to read file at path public/plugins
+12-24 17:57:49.464 D/Capacitor( 7408): Loading app at https://android-preview.onus-2rv.pages.dev
+12-24 17:57:49.472 W/cr_media( 7408): BLUETOOTH_CONNECT permission is missing.
+12-24 17:57:49.473 W/cr_media( 7408): registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+12-24 17:57:49.479 I/cr_LibraryLoader( 7441): Successfully loaded native library
+12-24 17:57:49.480 I/cr_CachingUmaRecorder( 7441): Flushed 2 samples from 2 histograms.
+12-24 17:57:49.484 W/SystemServiceRegistry( 7441): No service published for: uimode
+12-24 17:57:49.504 I/FontLog ( 5636): Received query name=Google Sans&weight=700&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-24 17:57:49.504 I/FontLog ( 5636): Query [name=Google Sans&weight=700&besteffort=false] resolved to {Google Sans, wdth 100.0, wght 700, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+12-24 17:57:49.504 D/Capacitor( 7408): App started
+12-24 17:57:49.505 I/FontLog ( 5636): Fetch {Google Sans, wdth 100.0, wght 700, ital 0.0, bestEffort false} end status Status{statusCode=SUCCESS, resolution=null} [CONTEXT service_id=132 ]
+12-24 17:57:49.507 W/WindowOnBackDispatcher( 7408): OnBackInvokedCallback is not enabled for the application.
+12-24 17:57:49.507 W/WindowOnBackDispatcher( 7408): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-24 17:57:49.510 D/Capacitor/AppPlugin( 7408): Firing change: true
+12-24 17:57:49.511 V/Capacitor/AppPlugin( 7408): Notifying listeners for event appStateChange
+12-24 17:57:49.511 D/Capacitor/AppPlugin( 7408): No listeners found for event appStateChange
+12-24 17:57:49.511 D/Capacitor( 7408): App resumed
+12-24 17:57:49.515 D/CompatibilityChangeReporter( 7408): Compat change id reported: 237531167; UID 10192; state: DISABLED
+12-24 17:57:49.516 I/FontLog ( 5636): Pulling font file for id = 6, cache size = 5 [CONTEXT service_id=132 ]
+12-24 17:57:49.517 W/OpenGLRenderer( 7408): Unknown dataspace 0
+12-24 17:57:49.520 I/FontLog ( 5636): Received query name=Noto Color Emoji Compat&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-24 17:57:49.521 I/FontLog ( 5636): Query [name=Noto Color Emoji Compat&weight=400&besteffort=false] resolved to {Noto Color Emoji Compat, wdth 100.0, wght 400, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+12-24 17:57:49.522 I/FontLog ( 5636): Fetch {Noto Color Emoji Compat, wdth 100.0, wght 400, ital 0.0, bestEffort false} end status Status{statusCode=SUCCESS, resolution=null} [CONTEXT service_id=132 ]
+12-24 17:57:49.528 I/FontLog ( 5636): Pulling font file for id = 7, cache size = 6 [CONTEXT service_id=132 ]
+12-24 17:57:49.551 I/FontLog ( 5636): Received query name=Google Sans&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-24 17:57:49.551 I/FontLog ( 5636): Query [name=Google Sans&weight=400&besteffort=false] resolved to {Google Sans, wdth 100.0, wght 400, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+12-24 17:57:49.595 I/FontLog ( 5636): Font PFD returned from cache for {Google Sans, wdth 100.0, wght 400, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+12-24 17:57:49.596 I/FontLog ( 5636): Fetch {Google Sans, wdth 100.0, wght 400, ital 0.0, bestEffort false} end status Status{statusCode=SUCCESS, resolution=null} [CONTEXT service_id=132 ]
+12-24 17:57:49.603 I/FontLog ( 5636): Pulling font file for id = 8, cache size = 7 [CONTEXT service_id=132 ]
+12-24 17:57:49.609 I/FontLog ( 5636): Received query name=Google Sans&weight=500&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-24 17:57:49.610 I/FontLog ( 5636): Query [name=Google Sans&weight=500&besteffort=false] resolved to {Google Sans, wdth 100.0, wght 500, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+12-24 17:57:49.610 I/FontLog ( 5636): Font PFD returned from cache for {Google Sans, wdth 100.0, wght 500, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+12-24 17:57:49.610 I/FontLog ( 5636): Fetch {Google Sans, wdth 100.0, wght 500, ital 0.0, bestEffort false} end status Status{statusCode=SUCCESS, resolution=null} [CONTEXT service_id=132 ]
+12-24 17:57:49.615 I/FontLog ( 5636): Pulling font file for id = 9, cache size = 6 [CONTEXT service_id=132 ]
+12-24 17:57:49.622 I/SQLiteConnectionPool( 5636): The connection pool for /data/user/0/com.google.android.gms/databases/metadata.db has been closed but there are still 1 connections in use.  They will be closed as they are released back to the pool.
+12-24 17:57:49.628 I/Choreographer( 7408): Skipped 31 frames!  The application may be doing too much work on its main thread.
+12-24 17:57:49.667 D/CompatibilityChangeReporter( 7408): Compat change id reported: 193247900; UID 10192; state: ENABLED
+12-24 17:57:49.668 W/FontLog ( 5636): Error updating last accessed time for {Google Sans, wdth 100.0, wght 500, ital 0.0, bestEffort false}. [CONTEXT service_id=132 ]
+12-24 17:57:49.668 W/FontLog ( 5636): java.lang.IllegalStateException: Cannot perform this operation because the connection pool has been closed.
+12-24 17:57:49.668 W/FontLog ( 5636): 	at android.database.sqlite.SQLiteConnectionPool.throwIfClosedLocked(SQLiteConnectionPool.java:1096)
+12-24 17:57:49.668 W/FontLog ( 5636): 	at android.database.sqlite.SQLiteConnectionPool.waitForConnection(SQLiteConnectionPool.java:787)
+12-24 17:57:49.668 W/FontLog ( 5636): 	at android.database.sqlite.SQLiteConnectionPool.acquireConnection(SQLiteConnectionPool.java:392)
+12-24 17:57:49.668 W/FontLog ( 5636): 	at android.database.sqlite.SQLiteSession.acquireConnection(SQLiteSession.java:896)
+12-24 17:57:49.668 W/FontLog ( 5636): 	at android.database.sqlite.SQLiteSession.executeForChangedRowCount(SQLiteSession.java:754)
+12-24 17:57:49.668 W/FontLog ( 5636): 	at android.database.sqlite.SQLiteStatement.executeUpdateDelete(SQLiteStatement.java:67)
+12-24 17:57:49.668 W/FontLog ( 5636): 	at android.database.sqlite.SQLiteDatabase.executeSql(SQLiteDatabase.java:2089)
+12-24 17:57:49.668 W/FontLog ( 5636): 	at android.database.sqlite.SQLiteDatabase.execSQL(SQLiteDatabase.java:2066)
+12-24 17:57:49.668 W/FontLog ( 5636): 	at anyn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-24 17:57:49.668 W/FontLog ( 5636): 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-24 17:57:49.668 W/FontLog ( 5636): 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-24 17:57:49.668 W/FontLog ( 5636): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-24 17:57:49.668 W/FontLog ( 5636): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-24 17:57:49.668 W/FontLog ( 5636): 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-24 17:57:49.668 W/FontLog ( 5636): 	at java.lang.Thread.run(Thread.java:1012)
+12-24 17:57:49.675 D/CoreBackPreview(  521): Window{6a1951a u0 com.spottventures.onus/com.spottventures.onus.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@2518179, mPriority=0, mIsAnimationCallback=false}
+12-24 17:57:49.678 I/resolv  (  334): GetAddrInfoHandler::run: {0 0 0 983040 10192 0}
+12-24 17:57:49.723 I/ExoPlayerImpl( 7408): Init b5e7d99 [AndroidXMedia3/1.8.0] [emu64xa, sdk_gphone64_x86_64, Google, 34]
+12-24 17:57:49.782 W/OpenGLRenderer( 7408): Failed to choose config with EGL_SWAP_BEHAVIOR_PRESERVED, retrying without...
+12-24 17:57:49.788 W/OpenGLRenderer( 7408): Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-24 17:57:49.810 W/ttventures.onus( 7408): Accessing hidden method Landroid/media/AudioTrack;->getLatency()I (unsupported, reflection, allowed)
+12-24 17:57:49.854 D/CompatibilityChangeReporter( 7408): Compat change id reported: 160794467; UID 10192; state: ENABLED
+12-24 17:57:49.882 D/TextToSpeechManagerPerUserService(  521): Trying to start connection to TTS engine: com.google.android.tts
+12-24 17:57:49.886 I/TextToSpeech( 7408): Sucessfully bound to com.google.android.tts
+12-24 17:57:49.886 I/GoogleTtsServicePeer( 3065): Creating Google TTS service, version googletts.google-speech-apk_20230123.02_p3.506463867
+12-24 17:57:49.891 D/TextToSpeechManagerPerUserService(  521): Connected successfully to TTS engine: com.google.android.tts
+12-24 17:57:49.892 I/TextToSpeech( 7408): Connected to TTS engine
+12-24 17:57:49.913 I/MediaSessionImpl( 7408): Init aed0536 [AndroidXMedia3/1.8.0] [emu64xa, sdk_gphone64_x86_64, Google, 34]
+12-24 17:57:49.944 I/MediaSessionCompat( 7408): Couldn't find a unique registered media button receiver in the given context.
+12-24 17:57:49.947 I/MediaSessionStack(  521): addSession to bottom of stack | record: com.spottventures.onus/androidx.media3.session.id. (userId=0)
+12-24 17:57:49.947 D/MediaSessionService(  521): Media button session is changed to com.spottventures.onus/androidx.media3.session.id. (userId=0)
+12-24 17:57:49.949 W/MediaPlayerList( 1030): onMediaKeyEventSessionChanged(Token): Addressed Player changed to a player we didn't have a session for
+12-24 17:57:49.950 I/MediaPlayerList( 1030): Adding wrapped media player: com.spottventures.onus at key: 1
+12-24 17:57:49.950 I/MediaPlayerList( 1030): onMediaKeyEventSessionChanged: token=com.spottventures.onus
+12-24 17:57:49.950 D/MediaPlayerList( 1030): setActivePlayer(): setting player to com.spottventures.onus
+12-24 17:57:49.951 I/MediaSessionService(  521): tempAllowlistTargetPkgIfPossible callingPackage:com.google.android.bluetooth targetPackage:com.spottventures.onus reason:MediaSessionRecord:android.support.v4.media.session.command.GET_EXTRA_BINDER [WIU] [FGS]
+12-24 17:57:49.956 I/MediaPlayerList( 1030): sendMediaUpdate: Creating a one item queue for a player with no queue
+12-24 17:57:49.956 D/MediaPlayerList( 1030): sendMediaUpdate state=null
+12-24 17:57:49.956 D/AvrcpTargetJni( 1030): sendMediaUpdateNative
+12-24 17:57:49.956 I/bt_stack( 1030): [INFO:avrcp_service.cc(515)] virtual void bluetooth::avrcp::AvrcpService::SendMediaUpdate(bool, bool, bool) track_changed=0 :  play_state=0 :  queue=0
+12-24 17:57:49.956 V/MediaPlayerList( 1030): onActiveSessionsChanged: number of controllers: 0
+12-24 17:57:49.956 D/AvrcpTargetJni( 1030): sendPlayerSettingsNative
+12-24 17:57:49.956 I/bt_stack( 1030): [INFO:avrcp_service.cc(551)] virtual void bluetooth::avrcp::AvrcpService::SendPlayerSettingsChanged(std::vector<PlayerAttribute>, std::vector<uint8_t>)
+12-24 17:57:49.956 I/bt_stack( 1030): [INFO:avrcp_service.cc(565)] attribute=PlayerAttribute::REPEAT : value=PlayerRepeatValue::OFF
+12-24 17:57:49.956 I/bt_stack( 1030): attribute=PlayerAttribute::SHUFFLE : value=PlayerShuffleValue::OFF
+12-24 17:57:49.956 I/bt_stack( 1030): 
+12-24 17:57:49.956 V/MediaPlayerList( 1030): onActiveSessionsChanged: number of controllers: 0
+12-24 17:57:49.957 W/MediaPlayerList( 1030): onMediaKeyEventSessionChanged(Token): Addressed Player changed to a player we didn't have a session for
+12-24 17:57:49.957 I/MediaPlayerList( 1030): Adding wrapped media player: com.spottventures.onus at key: 2
+12-24 17:57:49.957 I/MediaPlayerList( 1030): onMediaKeyEventSessionChanged: token=com.spottventures.onus
+12-24 17:57:49.957 D/MediaPlayerList( 1030): setActivePlayer(): setting player to com.spottventures.onus
+12-24 17:57:49.958 I/MediaPlayerList( 1030): sendMediaUpdate: Creating a one item queue for a player with no queue
+12-24 17:57:49.958 D/MediaPlayerList( 1030): sendMediaUpdate state=null
+12-24 17:57:49.958 W/MediaControlGattService( 1030): Feature PLAYER_NAME(BIT 1) support: true
+12-24 17:57:49.962 W/MediaControlGattService( 1030): Feature PLAYER_NAME(BIT 1) support: true
+12-24 17:57:49.962 W/MediaControlGattService( 1030): Feature PLAYER_NAME(BIT 1) support: true
+12-24 17:57:49.962 W/MediaControlGattService( 1030): Feature PLAYER_NAME_NOTIFY support: true
+12-24 17:57:49.965 W/MediaControlGattService( 1030): Feature MEDIA_CONTROL_POINT_OPCODES_SUPPORTED(BIT 19) support: true
+12-24 17:57:49.965 W/MediaControlGattService( 1030): Feature PLAYING_ORDER_SUPPORTED(BIT 16) support: true
+12-24 17:57:49.965 W/MediaControlGattService( 1030): Feature PLAYING_ORDER(BIT 15) support: true
+12-24 17:57:49.965 W/MediaControlGattService( 1030): Feature PLAYER_ICON_OBJ_ID(BIT 2) support: false
+12-24 17:57:49.965 W/MediaControlGattService( 1030): Feature PLAYER_ICON_URL(BIT 3) support: false
+12-24 17:57:49.965 W/MediaControlGattService( 1030): Feature MEDIA_STATE(BIT 17) support: true
+12-24 17:57:49.965 W/MediaControlGattService( 1030): Feature PLAYING_ORDER_SUPPORTED(BIT 16) support: true
+12-24 17:57:49.965 W/MediaControlGattService( 1030): Feature PLAYING_ORDER(BIT 15) support: true
+12-24 17:57:49.965 W/MediaControlGattService( 1030): Feature PLAYING_ORDER_NOTIFY support: true
+12-24 17:57:49.965 W/MediaControlGattService( 1030): Feature TRACK_DURATION(BIT 6) support: true
+12-24 17:57:49.965 W/MediaControlGattService( 1030): Feature TRACK_DURATION(BIT 6) support: true
+12-24 17:57:49.965 W/MediaControlGattService( 1030): Feature TRACK_DURATION_NOTIFY support: true
+12-24 17:57:49.965 W/MediaControlGattService( 1030): Feature MEDIA_STATE(BIT 17) support: true
+12-24 17:57:49.965 W/MediaControlGattService( 1030): Feature TRACK_CHANGED(BIT 4) support: true
+12-24 17:57:49.966 V/AudioMediaPlayerWrapper( 1030): onQueueChanged(): com.spottventures.onus tried to update with no queue
+12-24 17:57:49.968 I/hwservicemanager(  136): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-24 17:57:49.968 I/Gralloc4( 7408): mapper 4.x is not supported
+12-24 17:57:49.969 V/AudioMediaPlayerWrapper( 1030): onQueueChanged(): com.spottventures.onus tried to update with no queue
+12-24 17:57:50.172 I/servicemanager(    0): Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-24 17:57:49.972 V/AudioMediaPlayerWrapper( 1030): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=517085, actions=7339653, custom actions=[], active item id=0, error=null}
+12-24 17:57:49.972 V/AudioMediaPlayerWrapper( 1030): Waiting to send update as controller has no playback state
+12-24 17:57:49.973 V/AudioMediaPlayerWrapper( 1030): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=517085, actions=7339653, custom actions=[], active item id=0, error=null}
+12-24 17:57:49.974 V/AudioMediaPlayerWrapper( 1030): Waiting to send update as controller has no playback state
+12-24 17:57:49.974 V/MediaPlayerList( 1030): onActiveSessionsChanged: number of controllers: 1
+12-24 17:57:49.975 D/MediaPlayerList( 1030): onActiveSessionsChanged: controller: com.spottventures.onus
+12-24 17:57:49.983 I/MediaPlayerList( 1030): sendMediaUpdate: Creating a one item queue for a player with no queue
+12-24 17:57:49.983 D/MediaPlayerList( 1030): sendMediaUpdate state=PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=517087, actions=7339653, custom actions=[], active item id=0, error=null}
+12-24 17:57:49.984 D/MediaControlGattService( 1030): updatePlayerState: playbackState= INACTIVE
+12-24 17:57:49.984 D/MediaControlGattService( 1030): updateMediaStateChar
+12-24 17:57:49.984 W/MediaControlGattService( 1030): Feature MEDIA_STATE(BIT 17) support: true
+12-24 17:57:49.984 D/MediaControlGattService( 1030): updateMediaStateChar setting to state= 0
+12-24 17:57:49.984 E/OpenGLRenderer( 7408): Unable to match the desired swap behavior.
+12-24 17:57:49.986 W/MediaControlGattService( 1030): Feature PLAYER_NAME(BIT 1) support: true
+12-24 17:57:49.986 W/MediaControlGattService( 1030): Feature PLAYER_ICON_URL(BIT 3) support: false
+12-24 17:57:49.986 D/MediaControlGattService( 1030): updateObjectID
+12-24 17:57:49.986 W/MediaControlGattService( 1030): Feature PLAYER_ICON_OBJ_ID(BIT 2) support: false
+12-24 17:57:49.986 D/MediaControlGattService( 1030): updateObjectID
+12-24 17:57:49.986 W/MediaControlGattService( 1030): Feature CURRENT_TRACK_SEGMENT_OBJ_ID(BIT 10) support: false
+12-24 17:57:49.986 D/MediaControlGattService( 1030): updateObjectID
+12-24 17:57:49.986 W/MediaControlGattService( 1030): Feature CURRENT_TRACK_OBJ_ID(BIT 11) support: false
+12-24 17:57:49.986 D/MediaControlGattService( 1030): updateObjectID
+12-24 17:57:49.986 W/MediaControlGattService( 1030): Feature NEXT_TRACK_OBJ_ID(BIT 12) support: false
+12-24 17:57:49.986 D/MediaControlGattService( 1030): updateObjectID
+12-24 17:57:49.986 W/MediaControlGattService( 1030): Feature CURRENT_GROUP_OBJ_ID(BIT 13) support: false
+12-24 17:57:49.986 D/MediaControlGattService( 1030): updateObjectID
+12-24 17:57:49.986 W/MediaControlGattService( 1030): Feature PARENT_GROUP_OBJ_ID(BIT 14) support: false
+12-24 17:57:49.986 D/MediaControlGattService( 1030): updateObjectID
+12-24 17:57:49.986 W/MediaControlGattService( 1030): Feature SEARCH_RESULT_OBJ_ID(BIT 20) support: false
+12-24 17:57:49.986 W/MediaControlGattService( 1030): Feature TRACK_TITLE(BIT 5) support: true
+12-24 17:57:49.986 W/MediaControlGattService( 1030): Feature TRACK_DURATION(BIT 6) support: true
+12-24 17:57:49.986 W/MediaControlGattService( 1030): Feature TRACK_POSITION(BIT 7) support: true
+12-24 17:57:49.986 W/MediaControlGattService( 1030): Feature TRACK_POSITION_NOTIFY support: true
+12-24 17:57:49.986 W/MediaControlGattService( 1030): Feature MEDIA_STATE(BIT 17) support: true
+12-24 17:57:49.986 W/MediaControlGattService( 1030): Feature MEDIA_STATE(BIT 17) support: true
+12-24 17:57:49.986 W/MediaControlGattService( 1030): Feature PLAYBACK_SPEED(BIT 8) support: true
+12-24 17:57:49.986 W/MediaControlGattService( 1030): Feature PLAYBACK_SPEED(BIT 8) support: true
+12-24 17:57:49.986 W/MediaControlGattService( 1030): Feature PLAYBACK_SPEED(BIT 8) support: true
+12-24 17:57:49.986 W/MediaControlGattService( 1030): Feature SEEKING_SPEED(BIT 9) support: true
+12-24 17:57:49.986 W/MediaControlGattService( 1030): Feature SEEKING_SPEED(BIT 9) support: true
+12-24 17:57:49.986 W/MediaControlGattService( 1030): Feature SEEKING_SPEED(BIT 9) support: true
+12-24 17:57:49.986 W/MediaControlGattService( 1030): Feature PLAYING_ORDER_SUPPORTED(BIT 16) support: true
+12-24 17:57:49.986 W/MediaControlGattService( 1030): Feature PLAYING_ORDER(BIT 15) support: true
+12-24 17:57:49.986 W/MediaControlGattService( 1030): Feature MEDIA_CONTROL_POINT_OPCODES_SUPPORTED(BIT 19) support: true
+12-24 17:57:49.986 W/MediaControlGattService( 1030): Feature PLAYER_NAME(BIT 1) support: true
+12-24 17:57:49.986 W/MediaControlGattService( 1030): Feature PLAYER_NAME(BIT 1) support: true
+12-24 17:57:49.986 W/MediaControlGattService( 1030): Feature PLAYER_NAME(BIT 1) support: true
+12-24 17:57:49.986 W/MediaControlGattService( 1030): Feature PLAYER_NAME_NOTIFY support: true
+12-24 17:57:49.987 W/MediaControlGattService( 1030): Feature MEDIA_CONTROL_POINT_OPCODES_SUPPORTED(BIT 19) support: true
+12-24 17:57:49.987 W/MediaControlGattService( 1030): Feature PLAYING_ORDER_SUPPORTED(BIT 16) support: true
+12-24 17:57:49.987 W/MediaControlGattService( 1030): Feature PLAYING_ORDER(BIT 15) support: true
+12-24 17:57:49.987 W/MediaControlGattService( 1030): Feature PLAYER_ICON_OBJ_ID(BIT 2) support: false
+12-24 17:57:49.987 W/MediaControlGattService( 1030): Feature PLAYER_ICON_URL(BIT 3) support: false
+12-24 17:57:49.987 W/MediaControlGattService( 1030): Feature MEDIA_CONTROL_POINT_OPCODES_SUPPORTED(BIT 19) support: true
+12-24 17:57:49.987 W/MediaControlGattService( 1030): Feature MEDIA_CONTROL_POINT_OPCODES_SUPPORTED_NOTIFY support: true
+12-24 17:57:49.988 W/MediaControlGattService( 1030): Feature MEDIA_STATE(BIT 17) support: true
+12-24 17:57:49.988 W/MediaControlGattService( 1030): Feature PLAYING_ORDER_SUPPORTED(BIT 16) support: true
+12-24 17:57:49.988 W/MediaControlGattService( 1030): Feature PLAYING_ORDER(BIT 15) support: true
+12-24 17:57:49.988 W/MediaControlGattService( 1030): Feature PLAYING_ORDER_NOTIFY support: true
+12-24 17:57:49.988 W/MediaControlGattService( 1030): Feature TRACK_DURATION(BIT 6) support: true
+12-24 17:57:49.988 W/MediaControlGattService( 1030): Feature TRACK_DURATION(BIT 6) support: true
+12-24 17:57:49.988 W/MediaControlGattService( 1030): Feature TRACK_DURATION_NOTIFY support: true
+12-24 17:57:49.989 W/MediaControlGattService( 1030): Feature MEDIA_STATE(BIT 17) support: true
+12-24 17:57:49.989 W/MediaControlGattService( 1030): Feature TRACK_CHANGED(BIT 4) support: true
+12-24 17:57:49.989 V/MediaPlayerList( 1030): onActiveSessionsChanged: number of controllers: 1
+12-24 17:57:49.989 D/MediaPlayerList( 1030): onActiveSessionsChanged: controller: com.spottventures.onus
+12-24 17:57:49.990 I/MediaPlayerList( 1030): sendMediaUpdate: Creating a one item queue for a player with no queue
+12-24 17:57:49.990 D/MediaPlayerList( 1030): sendMediaUpdate state=PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=517087, actions=7339653, custom actions=[], active item id=0, error=null}
+12-24 17:57:49.990 D/AvrcpTargetJni( 1030): sendMediaUpdateNative
+12-24 17:57:49.990 I/bt_stack( 1030): [INFO:avrcp_service.cc(515)] virtual void bluetooth::avrcp::AvrcpService::SendMediaUpdate(bool, bool, bool) track_changed=0 :  play_state=1 :  queue=0
+12-24 17:57:49.994 W/RankedDispatcher( 3065): The requested voice is not available for this app identifier
+12-24 17:57:49.994 D/ConnectivityService(  521): requestNetwork for uid/pid:10192/7408 activeRequest: null callbackRequest: 169 [NetworkRequest [ REQUEST id=170, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.spottventures.onus UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-24 17:57:49.994 D/WifiNetworkFactory(  521): got request NetworkRequest [ REQUEST id=170, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.spottventures.onus UnderlyingNetworks: Null] ]
+12-24 17:57:49.994 D/UntrustedWifiNetworkFactory(  521): got request NetworkRequest [ REQUEST id=170, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.spottventures.onus UnderlyingNetworks: Null] ]
+12-24 17:57:49.995 D/OemPaidWifiNetworkFactory(  521): got request NetworkRequest [ REQUEST id=170, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.spottventures.onus UnderlyingNetworks: Null] ]
+12-24 17:57:49.995 D/MultiInternetWifiNetworkFactory(  521): got request NetworkRequest [ REQUEST id=170, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.spottventures.onus UnderlyingNetworks: Null] ]
+12-24 17:57:49.995 D/ConnectivityService(  521): NetReassign [no changes] [c 0] [a 0] [i 1]
+12-24 17:57:49.995 I/GoogleTTSServiceImpl( 3065): currentLocale = en-US
+12-24 17:57:49.996 I/Telecom (  521): : isInEmergencyCall: false: TSI.iIEC@Akc🔒
+12-24 17:57:49.997 I/OnusPlayer( 7408): car autoplay setting: default=on now=on
+12-24 17:57:49.998 W/RankedDispatcher( 3065): The requested voice is not available for this app identifier
+12-24 17:57:49.999 I/GoogleTTSServiceImpl( 3065): For default lang en-us is name en-US-language (en-us-x-iog-server)
+12-24 17:57:49.999 I/TextToSpeech( 7408): Setting up the connection to TTS engine...
+12-24 17:57:50.003 I/chromium( 7408): [INFO:CONSOLE(0)] "The FetchEvent for "https://android-preview.onus-2rv.pages.dev/" resulted in a network error response: a redirected response was used for a request whose redirect mode is not "follow".", source:  (0)
+12-24 17:57:50.038 D/Capacitor( 7408): Handling local request: https://localhost/offline.html
+12-24 17:57:50.094 E/chromium( 7441): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-24 17:57:50.095 E/chromium( 7441): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-24 17:57:50.268 I/resolv  (  334): GetAddrInfoHandler::run: {0 786432 0 983040 10131 0}
+12-24 17:57:50.269 W/enyb    ( 5636): [{0}] Failed to resolve name. status={1}
+12-24 17:57:50.415 W/RankedDispatcher( 3065): The requested voice is not available for this app identifier
+12-24 17:57:50.415 I/GoogleTTSServiceImpl( 3065): currentLocale = en-US
+12-24 17:57:50.416 W/RankedDispatcher( 3065): The requested voice is not available for this app identifier
+12-24 17:57:50.417 I/GoogleTTSServiceImpl( 3065): currentLocale = en-US
+12-24 17:57:50.418 W/RankedDispatcher( 3065): The requested voice is not available for this app identifier
+12-24 17:57:50.418 I/GoogleTTSServiceImpl( 3065): For default lang en-us is name en-US-language (en-us-x-iog-server)
+12-24 17:57:50.419 W/RankedDispatcher( 3065): The requested voice is not available for this app identifier
+12-24 17:57:50.420 I/GoogleTTSServiceImpl( 3065): currentLocale = en-US
+12-24 17:57:50.420 I/PipelineReaderImpl( 3065): Initializing en-us-x-hol-lstm-embedded from disk
+12-24 17:57:50.688 E/tflite  ( 3065): third_party/tensorflow/lite/core/subgraph.cc:903 tensor.data.raw != nullptr was not true.
+12-24 17:57:50.730 D/StatusBarIconController(  843): ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-24 17:57:50.826 I/ControllerWrapperImpl( 3065): Done initializing en-us-x-hol-lstm-embedded
+12-24 17:57:50.911 I/Telecom (  521): : isInEmergencyCall: false: TSI.iIEC@Akg🔒
+12-24 17:57:50.912 I/Telecom (  521): : isInEmergencyCall: false: TSI.iIEC@Akk🔒
+12-24 17:57:51.049 I/OnusVesper( 7408): tts ready, 421 voices
+12-24 17:57:51.054 I/Choreographer( 7408): Skipped 60 frames!  The application may be doing too much work on its main thread.
+12-24 17:57:51.057 I/resolv  (  334): GetAddrInfoHandler::run: {0 0 0 983040 10192 0}
+12-24 17:57:51.062 I/FontLog ( 5636): Received query Noto Color Emoji Compat, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-24 17:57:51.063 I/FontLog ( 5636): Query [emojicompat-emoji-font] resolved to {Noto Color Emoji Compat, wdth 100.0, wght 400, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+12-24 17:57:51.063 I/FontLog ( 5636): Fetch {Noto Color Emoji Compat, wdth 100.0, wght 400, ital 0.0, bestEffort false} end status Status{statusCode=SUCCESS, resolution=null} [CONTEXT service_id=132 ]
+12-24 17:57:51.067 I/FontLog ( 5636): Pulling font file for id = 10, cache size = 7 [CONTEXT service_id=132 ]
+12-24 17:57:51.070 I/FontLog ( 5636): Pulling font file for id = 10, cache size = 7 [CONTEXT service_id=132 ]
+12-24 17:57:51.072 I/MediaController( 7408): Init 995456c [AndroidXMedia3/1.8.0] [emu64xa, sdk_gphone64_x86_64, Google, 34]
+12-24 17:57:51.074 V/AudioMediaPlayerWrapper( 1030): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=518186, actions=7339653, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-24 17:57:51.074 W/AudioMediaPlayerWrapper( 1030): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-24 17:57:51.075 V/AudioMediaPlayerWrapper( 1030): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=518186, actions=7339653, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-24 17:57:51.075 W/AudioMediaPlayerWrapper( 1030): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-24 17:57:51.155 W/ziparchive(  521): Unable to open '/data/app/~~TEqVJ_ScGhH19Zzutv3c0A==/com.spottventures.onus-pUHJ7FCnkye8H8F9lxaQCQ==/base.dm': No such file or directory
+12-24 17:57:51.162 I/ActivityTaskManager(  521): Displayed com.spottventures.onus/.MainActivity for user 0: +3s12ms
+12-24 17:57:51.238 D/CompatibilityChangeReporter(  521): Compat change id reported: 214016041; UID 10192; state: ENABLED
+12-24 17:57:51.239 I/ImeTracker(  521): com.spottventures.onus:aa5e4d2e: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-24 17:57:51.239 I/ImeTracker(  521): com.spottventures.onus:aa5e4d2e: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-24 17:57:51.290 I/GoogleInputMethodService( 1550): GoogleInputMethodService.onFinishInput():3227 
+12-24 17:57:51.301 I/GoogleInputMethodService( 1550): GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-24 17:57:51.303 I/GoogleInputMethodService( 1550): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.spottventures.onus fieldId=0 fieldName=null extras=null}, false)
+12-24 17:57:51.310 I/GoogleInputMethodService( 1550): GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-24 17:57:51.320 I/GoogleInputMethodService( 1550): GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-24 17:57:51.375 W/WindowOnBackDispatcher(  843): sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@6e2cb91
+12-24 17:57:51.376 D/CoreBackPreview(  521): Window{1103fc1 u0 Splash Screen com.spottventures.onus EXITING}: Setting back callback null
+12-24 17:57:51.376 W/InputManager-JNI(  521): Input channel object '1103fc1 Splash Screen com.spottventures.onus (client)' was disposed without first being removed with the input manager!
+12-24 17:57:51.459 I/ImeTracker( 1096): com.google.android.apps.nexuslauncher:68fa6d0a: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-24 17:57:51.459 I/ImeTracker( 1096): com.google.android.apps.nexuslauncher:68fa6d0a: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-24 17:57:51.459 D/OneSearchSuggestProvider( 1096): Shut down the binder channel
+12-24 17:57:51.461 I/IPCThreadState( 1096): oneway function results for code 2 on binder at 0x714a3cd31160 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-24 17:57:51.723 E/TaskPersister(  521): File error accessing recents directory (directory doesn't exist?).
+12-24 17:57:51.771 I/Choreographer( 7408): Skipped 30 frames!  The application may be doing too much work on its main thread.
+12-24 17:57:51.914 D/WifiNl80211Manager(  521): Scan result ready event
+12-24 17:57:51.914 D/WifiNative(  521): Scan result ready event
+12-24 17:57:52.607 I/resolv  (  334): GetAddrInfoHandler::run: {0 786432 0 983040 10131 0}
+12-24 17:57:52.608 W/enyb    ( 5636): [{0}] Failed to resolve name. status={1}
+12-24 17:57:53.101 D/OomAdjuster(  521): Not killing cached processes
+12-24 17:57:53.104 I/resolv  (  334): GetAddrInfoHandler::run: {0 786432 0 983040 10131 0}
+12-24 17:57:53.106 E/WakeLock( 5636): GCM_HB_ALARM release without a matched acquire!
+12-24 17:57:53.106 W/WakeLock( 5636): GCM_HB_ALARM counter does not exist
+12-24 17:57:53.106 I/AlarmManager( 5636): setExactAndAllowWhileIdle [name: GCM_CONN_ALARM type: 2 triggerAtMillis: 530220]
+12-24 17:57:53.107 E/WakeLock( 5636): GCM_CONN_ALARM release without a matched acquire!
+12-24 17:57:53.786 W/rules.WifiRx( 5233): FenceState currentState is not true
+12-24 17:57:55.398 D/ProfileInstaller( 7408): Installing profile for com.spottventures.onus
+12-24 17:57:56.630 I/resolv  (  334): GetAddrInfoHandler::run: {0 786432 0 983040 10131 0}
+12-24 17:57:56.631 W/enyb    ( 5636): [{0}] Failed to resolve name. status={1}
+12-24 17:57:57.325 D/ActivityManager(  521): sync unfroze 1055 com.android.settings for 10
+12-24 17:57:57.325 D/ActivityManager(  521): sync unfroze 3691 com.android.dynsystem:dynsystem for 10
+12-24 17:57:57.325 D/ActivityManager(  521): sync unfroze 3599 com.android.dynsystem for 10
+12-24 17:57:57.325 D/ActivityManager(  521): sync unfroze 2389 com.android.localtransport for 10
+12-24 17:57:57.325 D/ActivityManager(  521): sync unfroze 1885 com.android.keychain for 10
+12-24 17:57:57.914 D/ActivityManager(  521): freezing 2095 com.android.carrierdefaultapp
+12-24 17:57:57.986 D/ActivityManager(  521): freezing 1737 com.google.process.gapps
+12-24 17:57:59.956 D/OomAdjuster(  521): Not killing cached processes
+12-24 17:57:59.956 W/ProcessStats(  521): Tracking association SourceState{7f45edf com.spottventures.onus/10192 BTop #14192} whose proc state 2 is better than process ProcessState{1019a82 com.google.android.gms/10131 pkg=com.google.android.gms} proc state 14 (72 skipped)
+12-24 17:58:00.039 I/AiAiEcho( 1736): Predicting[0]: 
+12-24 17:58:00.039 I/AiAiEcho( 1736): EchoTargets: 
+12-24 17:58:00.039 I/AiAiEcho( 1736): Filtered by AiAi flag check: 
+12-24 17:58:00.039 I/AiAiEcho( 1736): Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-24 17:58:00.040 I/AiAiEcho( 1736): #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-24 17:58:00.041 D/EGL_emulation(  843): app_time_stats: avg=6144.12ms min=142.54ms max=12145.70ms count=2
+12-24 17:58:00.051 W/PageIndicator(  843): Total number of pages invalid: 0. Assuming 1 page.
+12-24 17:58:00.054 D/ActivityManager(  521): freezing 2752 com.google.android.webview:webview_service
+12-24 17:58:00.730 D/StatusBarIconController(  843): ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-24 17:58:03.110 I/resolv  (  334): GetAddrInfoHandler::run: {0 786432 0 983040 10131 0}
+12-24 17:58:03.112 E/WakeLock( 5636): GCM_HB_ALARM release without a matched acquire!
+12-24 17:58:03.112 W/WakeLock( 5636): GCM_HB_ALARM counter does not exist
+12-24 17:58:03.113 I/AlarmManager( 5636): setExactAndAllowWhileIdle [name: GCM_CONN_ALARM type: 2 triggerAtMillis: 550226]
+12-24 17:58:03.113 E/WakeLock( 5636): GCM_CONN_ALARM release without a matched acquire!
+12-24 17:58:03.307 I/ActivityManager(  521): Broadcasting: Intent { act=android.intent.action.CLOSE_SYSTEM_DIALOGS flg=0x400000 }
+12-24 17:58:03.308 D/AutofillManagerService(  521): Close system dialogs
+12-24 17:58:03.308 I/ActivityManager(  521): Enqueued broadcast Intent { act=android.intent.action.CLOSE_SYSTEM_DIALOGS flg=0x400000 }: 0
+12-24 17:58:03.310 I/vol.VolumeDialogImpl(  843): mDialog.dismiss() reason: volume_controller from: com.android.systemui.volume.VolumeDialogImpl$7.onDismissRequested:3
+12-24 17:58:03.311 I/ActivityManager(  521): Broadcast completed: result=0
+12-24 17:58:03.386 I/resolv  (  334): GetAddrInfoHandler::run: {0 786432 0 983040 10131 0}
+12-24 17:58:03.387 W/enyb    ( 5636): [{0}] Failed to resolve name. status={1}
+12-24 17:58:04.074 D/CompatibilityChangeReporter(  521): Compat change id reported: 261072174; UID 10192; state: ENABLED
+12-24 17:58:04.386 W/BpBinder( 7538): Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-24 17:58:04.387 W/ProcessState( 7538): Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-24 17:58:04.421 I/hwservicemanager(  136): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-24 17:58:04.628 I/servicemanager(    0): Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-24 17:58:04.422 I/Gralloc4( 7538): mapper 4.x is not supported
+12-24 17:58:04.629 I/WifiService(  521): setWifiEnabled package=com.android.shell uid=2000 enable=true isPrivileged=true
+12-24 17:58:04.629 D/WifiActiveModeWarden(  521): Switching all client mode managers
+12-24 17:58:04.840 I/servicemanager(    0): Found android.hardware.wifi.IWifi/default in device VINTF manifest.
+12-24 17:58:04.634 I/SupplicantStaIfaceHalAidlImpl(  521): Clearing internal state
+12-24 17:58:04.844 I/servicemanager(    0): Found android.hardware.wifi.supplicant.ISupplicant/default in device VINTF manifest.
+12-24 17:58:04.846 I/servicemanager(    0): Since 'android.hardware.wifi.supplicant.ISupplicant/default' could not be found, trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+12-24 17:58:04.851 I/init    (    0): starting service 'wpa_supplicant'...
+12-24 17:58:04.852 I/init    (    0): Created socket '/dev/socket/wpa_wlan0', mode 660, user 1010, group 1010
+12-24 17:58:04.666 D/StatusBarIconController(  843): ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-24 17:58:04.671 D/ConnectivityService(  521): registerNetworkAgent NetworkAgentInfo{network{104}  handle{450082295821}  ni{MOBILE[HSPA] CONNECTING extra: epc.tmobile.com} created=2026-12-24T17:58:04.671Z Score(Policies :  ; KeepConnected : 0)   lp{{LinkAddresses: [ ] DnsAddresses: [ ] Domains: null MTU: 0 Routes: [ ]}}  nc{[ Transports: CELLULAR Capabilities: MMS&SUPL&DUN&FOTA&IMS&CBS&INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN&NOT_ROAMING&NOT_CONGESTED&NOT_SUSPENDED&NOT_VCN_MANAGED LinkUpBandwidth>=14Kbps LinkDnBandwidth>=14Kbps Specifier: <TelephonyNetworkSpecifier [mSubId = 1]> SubscriptionIds: {1} UnderlyingNetworks: Null]}  factorySerialNumber=4}
+12-24 17:58:04.672 I/netd    (  334): getFwmarkForNetwork(104) -> {MarkMaskParcel{mark: 104, mask: 65535}} <0.01ms>
+12-24 17:58:04.675 W/ContextImpl(  521): Calling a method in the system process without a qualified user: android.app.ContextImpl.sendBroadcastMultiplePermissions:1303 android.content.Context.sendBroadcastMultiplePermissions:2422 android.content.Context.sendBroadcastMultiplePermissions:2410 com.android.server.TelephonyRegistry.broadcastDataConnectionStateChanged:3767 com.android.server.TelephonyRegistry.notifyDataConnectionForSubscriber:2159 
+12-24 17:58:04.879 I/init    (    0): ... started service 'wpa_supplicant' has pid 7546
+12-24 17:58:04.880 I/init    (    0): Control message: Processed ctl.interface_start for 'aidl/android.hardware.wifi.supplicant.ISupplicant/default' from pid: 135 (/system/bin/servicemanager)
+12-24 17:58:04.692 I/wpa_supplicant( 7546): Processing aidl events on FD 3
+12-24 17:58:04.692 I/wpa_supplicant( 7546): Starting AIDL supplicant
+12-24 17:58:04.692 I/wpa_supplicant( 7546): Interface version: 2
+12-24 17:58:04.695 D/ConnectivityService(  521): [104 CELLULAR] EVENT_NETWORK_INFO_CHANGED, going from CONNECTING to CONNECTING
+12-24 17:58:04.695 D/StatusBarIconController(  843): ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-24 17:58:04.698 I/wpa_supplicant( 7546): Successfully initialized wpa_supplicant
+12-24 17:58:04.904 I/servicemanager(    0): Found android.hardware.wifi.supplicant.ISupplicant/default in device VINTF manifest.
+12-24 17:58:04.908 I/BpBinder(    0): onLastStrongRef automatically unlinking death recipients:
+12-24 17:58:04.702 I/SupplicantStaIfaceHalAidlImpl(  521): Obtained ISupplicant binder.
+12-24 17:58:04.703 I/SupplicantStaIfaceHalAidlImpl(  521): Local Version: 2
+12-24 17:58:04.703 I/SupplicantStaIfaceHalAidlImpl(  521): Remote Version: 2
+12-24 17:58:04.703 I/wpa_supplicant( 7546): rfkill: Cannot open RFKILL control device
+12-24 17:58:04.707 D/EGL_emulation(  843): app_time_stats: avg=4665.39ms min=4665.39ms max=4665.39ms count=1
+12-24 17:58:04.710 D/NetworkMonitor/104( 1008): checkAndRenewResourceConfig: update captive portal https urls to [https://www.google.com/generate_204]
+12-24 17:58:04.711 D/NetworkMonitor/104( 1008): checkAndRenewResourceConfig: update captive portal http urls to [http://connectivitycheck.gstatic.com/generate_204]
+12-24 17:58:04.711 D/NetworkMonitor/104( 1008): checkAndRenewResourceConfig: update captive portal fallback urls to[http://www.google.com/gen_204, http://play.googleapis.com/generate_204]
+12-24 17:58:04.711 D/NetworkMonitor( 1008): Starting on network 104 with capport HTTPS URL [https://www.google.com/generate_204] and HTTP URL [http://connectivitycheck.gstatic.com/generate_204]
+12-24 17:58:04.713 W/ContextImpl(  521): Calling a method in the system process without a qualified user: android.app.ContextImpl.sendBroadcastMultiplePermissions:1303 android.content.Context.sendBroadcastMultiplePermissions:2422 android.content.Context.sendBroadcastMultiplePermissions:2410 com.android.server.TelephonyRegistry.broadcastDataConnectionStateChanged:3767 com.android.server.TelephonyRegistry.notifyDataConnectionForSubscriber:2159 
+12-24 17:58:04.714 D/ConnectivityService(  521): Adding iface eth0 to network 104
+12-24 17:58:04.714 E/Netd    (  334): no such netId 104
+12-24 17:58:04.714 I/netd    (  334): networkAddInterface(104, eth0) -> ServiceSpecificException(64, "Machine is not on the network") <0.03ms>
+12-24 17:58:04.715 W/ConnectivityService(  521): Exception adding interface: android.os.ServiceSpecificException: Machine is not on the network (code 64)
+12-24 17:58:04.715 I/netd    (  334): interfaceSetMtu(eth0, 1500) <0.12ms>
+12-24 17:58:04.715 E/Netd    (  334): no such netId 104
+12-24 17:58:04.715 I/netd    (  334): networkAddRouteParcel(104, RouteInfoParcel{destination: 10.0.2.0/24, ifName: eth0, nextHop: , mtu: 0}) -> ServiceSpecificException(64, "Machine is not on the network") <0.02ms>
+12-24 17:58:04.716 E/ConnectivityService(  521): Exception in networkAddRouteParcel for non-gateway: android.os.ServiceSpecificException: Machine is not on the network (code 64)
+12-24 17:58:04.716 D/StatusBarIconController(  843): ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-24 17:58:04.716 E/Netd    (  334): no such netId 104
+12-24 17:58:04.716 I/netd    (  334): networkAddRouteParcel(104, RouteInfoParcel{destination: 0.0.0.0/0, ifName: eth0, nextHop: 10.0.2.2, mtu: 1500}) -> ServiceSpecificException(64, "Machine is not on the network") <0.02ms>
+12-24 17:58:04.717 E/ConnectivityService(  521): Exception in networkAddRouteParcel for gateway: android.os.ServiceSpecificException: Machine is not on the network (code 64)
+12-24 17:58:04.717 D/ConnectivityService(  521): Setting DNS servers for network 104 to [/10.0.2.3]
+12-24 17:58:04.724 I/wpa_supplicant( 7546): Init sm=0x723dde67f890
+12-24 17:58:04.786 I/wpa_supplicant( 7546): rfkill: Cannot get wiphy information
+12-24 17:58:04.787 I/wpa_supplicant( 7546): Init sm=0x723dde683950
+12-24 17:58:04.793 I/SupplicantStaIfaceHalAidlImpl(  521): Non-standard cert callback was registered
+12-24 17:58:04.793 I/wpa_supplicant( 7546): Iface already exists, return existing
+12-24 17:58:04.797 E/WifiChipAidlImpl(  521): getUsableChannels failed with service-specific exception: android.os.ServiceSpecificException:  (code 4)
+12-24 17:58:05.003 I/servicemanager(    0): Found android.hardware.wifi.IWifi/default in device VINTF manifest.
+12-24 17:58:04.799 I/WifiNative(  521): Successfully switched to connectivity mode on iface=Iface:{Name=wlan0,Id=0,Type=STA_CONNECTIVITY}
+12-24 17:58:04.799 D/WakeupController(  521): stop()
+12-24 17:58:04.800 E/WifiStaIfaceAidlImpl(  521): setScanMode failed with service-specific exception: android.os.ServiceSpecificException:  (code 4)
+12-24 17:58:04.800 D/WifiClientModeManager[27995:wlan0](  521): entering ConnectModeState, starting ClientModeImpl
+12-24 17:58:04.801 D/WifiNative(  521): enableVerboseLogging false hal false
+12-24 17:58:04.801 D/WifiScoreReport(  521): setShouldReduceNetworkScore=false mNetworkAgent is null? true
+12-24 17:58:04.801 D/WifiScoreReport(  521): setShouldReduceNetworkScore=false mNetworkAgent is null? true
+12-24 17:58:04.801 D/WifiScanRequestProxy(  521): Sending scan available broadcast: true
+12-24 17:58:04.801 I/WifiScanRequestProxy(  521): Scanning is enabled
+12-24 17:58:04.801 I/WifiScanRequestProxy(  521): Scanning for hidden networks is enabled
+12-24 17:58:04.802 E/WifiChipAidlImpl(  521): setMultiStaUseCase failed with service-specific exception: android.os.ServiceSpecificException:  (code 4)
+12-24 17:58:04.802 E/WifiChipAidlImpl(  521): setMultiStaPrimaryConnection failed with service-specific exception: android.os.ServiceSpecificException:  (code 4)
+12-24 17:58:04.803 D/WifiConnectivityHelper(  521): Firmware supported feature set: 19d81c8b8000019
+12-24 17:58:04.803 D/WifiConnectivityHelper(  521): Firmware roaming is not supported
+12-24 17:58:04.803 D/WifiCountryCode(  521): evaluateAllCmmStateAndApplyIfAllReady: {ConcreteClientModeManager{id=27995 iface=wlan0 role=ROLE_CLIENT_PRIMARY}=true}
+12-24 17:58:04.803 D/WifiCountryCode(  521): updateCountryCode to US
+12-24 17:58:04.803 D/WifiCountryCode(  521): setCountryCodeNative: US, isClientModeOnly: true mDriverCountryCode: US
+12-24 17:58:04.803 D/WifiNative(  521): onSetCountryCodeSucceeded: US
+12-24 17:58:04.803 I/WifiCountryCode(  521): Receive onSetCountryCodeSucceeded US
+12-24 17:58:04.803 I/WifiNl80211Manager(  521): Receive country code change to US
+12-24 17:58:04.803 D/WakeupController(  521): onWifiEnabled()
+12-24 17:58:04.803 D/WakeupController(  521): Setting active to false
+12-24 17:58:04.804 I/wificond(  472): Receive notifyCountryCodeChanged
+12-24 17:58:04.804 I/wificond(  472): UpdateBandInfo
+12-24 17:58:04.804 D/WifiP2pService(  521): Wifi enabled=true, P2P disallowed by admin=false
+12-24 17:58:04.805 D/WifiClientModeImpl[531913:wlan0](  521): entering ConnectableState: ifaceName = wlan0
+12-24 17:58:04.807 I/wificond(  472): 2.4Ghz frequencies: 2412 2417 2422 2427 2432 2437 2442 2447 2452 2457 2462 2467 2472 2484
+12-24 17:58:04.807 I/wificond(  472): 5Ghz non-DFS frequencies:
+12-24 17:58:04.807 I/wificond(  472): 5Ghz DFS frequencies: 5180 5200 5220 5240 5260 5280 5300 5320 5500 5520 5540 5560 5580 5600 5620 5640 5660 5680 5700 5745 5765 5785 5805 5825
+12-24 17:58:04.807 I/wificond(  472): 6Ghz frequencies:
+12-24 17:58:04.807 I/wificond(  472): 60Ghz frequencies:
+12-24 17:58:04.807 I/WifiScanningService(  521): Received a request to enable scanning, UID = 1000
+12-24 17:58:04.807 I/WifiScanningService(  521): scanner impls already exists
+12-24 17:58:04.807 E/WifiScanningService(  521): wifi driver loaded received while already loaded
+12-24 17:58:04.808 I/WifiClientModeImpl[531913:wlan0](  521): disconnectedstate enter
+12-24 17:58:04.809 E/WifiScoringParams(  521): Invalid frequency(-1), using 5G as default rssi array
+12-24 17:58:04.810 D/WifiClientModeImpl[531913:wlan0](  521): setupClientMode() ifacename = wlan0
+12-24 17:58:04.811 I/netd    (  334): tetherGetStats() -> {[]} <0.31ms>
+12-24 17:58:04.813 D/WifiDiags(  521): startLogging() iface list is {wlan0} after adding wlan0
+12-24 17:58:04.815 D/ConnectivityService(  521): [104 CELLULAR] EVENT_NETWORK_INFO_CHANGED, going from CONNECTING to CONNECTED
+12-24 17:58:04.816 I/netd    (  334): networkCreate(NativeNetworkConfig{netId: 104, networkType: PHYSICAL, permission: 0, secure: false, vpnType: -1, excludeLocalRoutes: false}) <0.02ms>
+12-24 17:58:04.817 I/netd    (  334): createNetworkCache(104) <0.05ms>
+12-24 17:58:04.817 D/DnsManager(  521): sendDnsConfigurationForNetwork(104, [10.0.2.3], [], 1800, 25, 8, 64, 0, 0, , [])
+12-24 17:58:04.818 I/resolv  (  334): resolv_set_nameservers: netid = 104, addr = 10.0.2.3
+12-24 17:58:04.818 I/netd    (  334): DnsResolverService::setResolverConfiguration(104, [10.0.2.3], [], 1800, 25, 8, 64, 0, 0, "", []) -> (0) (0.09ms)
+12-24 17:58:04.818 I/netd    (  334): setResolverConfiguration(ResolverParamsParcel{netId: 104, sampleValiditySeconds: 1800, successThreshold: 25, minSamples: 8, maxSamples: 64, baseTimeoutMsec: 0, retryCount: 0, servers: [10.0.2.3], domains: [], tlsName: , tlsServers: [], tlsFingerprints: [], caCertificate: , tlsConnectTimeoutMs: 0, resolverOptions: (null), transportTypes: [0]}) <0.11ms>
+12-24 17:58:04.818 I/netd    (  334): setNetworkAllowlist([NativeUidRangeConfig{netId: 104, uidRanges: [UidRangeParcel{start: 0, stop: 99999}], subPriority: 0}]) <0.00ms>
+12-24 17:58:04.819 W/DnsManager(  521): updatePrivateDns(104, PrivateDnsConfig{true:/[]})
+12-24 17:58:04.819 D/ConnectivityService(  521): Setting DNS servers for network 104 to [/10.0.2.3]
+12-24 17:58:04.819 D/DnsManager(  521): sendDnsConfigurationForNetwork(104, [10.0.2.3], [], 1800, 25, 8, 64, 0, 0, , [10.0.2.3])
+12-24 17:58:04.819 I/resolv  (  334): setDoh: No suitable DoH server found
+12-24 17:58:04.819 I/netd    (  334): DnsResolverService::setResolverConfiguration(104, [10.0.2.3], [], 1800, 25, 8, 64, 0, 0, "", [10.0.2.3]) -> (0) (0.1ms)
+12-24 17:58:04.819 I/netd    (  334): setResolverConfiguration(ResolverParamsParcel{netId: 104, sampleValiditySeconds: 1800, successThreshold: 25, minSamples: 8, maxSamples: 64, baseTimeoutMsec: 0, retryCount: 0, servers: [10.0.2.3], domains: [], tlsName: , tlsServers: [10.0.2.3], tlsFingerprints: [], caCertificate: , tlsConnectTimeoutMs: 0, resolverOptions: (null), transportTypes: [0]}) <0.12ms>
+12-24 17:58:04.821 I/netd    (  334): interfaceGetCfg(wlan0) -> {InterfaceConfigurationParcel{ifName: wlan0, hwAddr: 02:15:b2:00:00:00, ipv4Addr: 0.0.0.0, prefixLength: 0, flags: [up, broadcast, multicast]}} <0.09ms>
+12-24 17:58:04.821 D/ConnectivityService(  521): Adding iface eth0 to network 104
+12-24 17:58:04.823 I/netd    (  334): interfaceSetEnableIPv6(wlan0, false) <0.03ms>
+12-24 17:58:04.823 I/netd    (  334): interfaceClearAddrs(wlan0) <0.20ms>
+12-24 17:58:04.824 I/netd    (  334): networkAddInterface(104, eth0) <2.08ms>
+12-24 17:58:04.824 I/netd    (  334): wakeupAddInterface(eth0, 450082295821:eth0, -2147483648, -2147483648) <0.44ms>
+12-24 17:58:04.825 I/netd    (  334): interfaceSetMtu(eth0, 1500) <0.03ms>
+12-24 17:58:04.825 I/netd    (  334): networkAddRouteParcel(104, RouteInfoParcel{destination: 10.0.2.0/24, ifName: eth0, nextHop: , mtu: 0}) <0.06ms>
+12-24 17:58:04.825 I/netd    (  334): networkAddRouteParcel(104, RouteInfoParcel{destination: 0.0.0.0/0, ifName: eth0, nextHop: 10.0.2.2, mtu: 1500}) <0.05ms>
+12-24 17:58:04.826 D/ConnectivityService(  521): Setting DNS servers for network 104 to [/10.0.2.3]
+12-24 17:58:04.826 D/DnsManager(  521): sendDnsConfigurationForNetwork(104, [10.0.2.3], [], 1800, 25, 8, 64, 0, 0, , [10.0.2.3])
+12-24 17:58:04.826 I/resolv  (  334): setDoh: No suitable DoH server found
+12-24 17:58:04.826 I/netd    (  334): DnsResolverService::setResolverConfiguration(104, [10.0.2.3], [], 1800, 25, 8, 64, 0, 0, "", [10.0.2.3]) -> (0) (0.06ms)
+12-24 17:58:04.826 I/netd    (  334): setResolverConfiguration(ResolverParamsParcel{netId: 104, sampleValiditySeconds: 1800, successThreshold: 25, minSamples: 8, maxSamples: 64, baseTimeoutMsec: 0, retryCount: 0, servers: [10.0.2.3], domains: [], tlsName: , tlsServers: [10.0.2.3], tlsFingerprints: [], caCertificate: , tlsConnectTimeoutMs: 0, resolverOptions: (null), transportTypes: [0]}) <0.13ms>
+12-24 17:58:04.828 W/resolv  (  334): Validating DnsTlsServer 10.0.2.3 with mark 0xf0068
+12-24 17:58:04.829 W/resolv  (  334): SSL_connect ssl error =5, mark 0xf0068: Connection refused
+12-24 17:58:04.829 W/resolv  (  334): TLS Handshake failed
+12-24 17:58:04.829 W/resolv  (  334): query failed
+12-24 17:58:04.829 W/resolv  (  334): validateDnsTlsServer returned 0 for 10.0.2.3
+12-24 17:58:04.829 W/resolv  (  334): Validation failed
+12-24 17:58:05.045 I/servicemanager(    0): Since 'artd' could not be found, trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+12-24 17:58:05.048 I/init    (    0): starting service 'artd'...
+12-24 17:58:04.843 I/netd    (  334): tetherGetStats() -> {[]} <0.23ms>
+12-24 17:58:04.844 D/ConnectivityService(  521): Switching to new default network for: uid/pid:1000/521 activeRequest: 1 callbackRequest: 1 [NetworkRequest [ REQUEST id=1, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN&NOT_VCN_MANAGED RequestorUid: 1000 RequestorPkg: android UnderlyingNetworks: Null] ]] callback flags: 1 order: 2147483647 using NetworkAgentInfo{network{104}  handle{450082295821}  ni{MOBILE[HSPA] CONNECTED extra: epc.tmobile.com} created=2026-12-24T17:58:04.671Z Score(Policies :  ; KeepConnected : 0)  created 531931  lp{{InterfaceName: eth0 LinkAddresses: [ 10.0.2.15/24 ] DnsAddresses: [ /10.0.2.3 ] Domains: null MTU: 1500 TcpBufferSizes: 2097152,6291456,16777216,512000,2097152,8388608 Routes: [ 0.0.0.0/0 -> 10.0.2.2 eth0 mtu 1500,10.0.2.0/24 -> 0.0.0.0 eth0 mtu 0 ]}}  nc{[ Transports: CELLULAR Capabilities: MMS&SUPL&DUN&FOTA&IMS&CBS&INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN&NOT_ROAMING&FOREGROUND&NOT_CONGESTED&NOT_SUSPENDED&NOT_VCN_MANAGED LinkUpBandwidth>=14Kbps LinkDnBandwidth>=14Kbps Specifier: <TelephonyNetworkSpecifier [mSubId = 1]> SubscriptionIds: {1} UnderlyingNetworks: Null]}  factorySerialNumber=4}
+12-24 17:58:04.845 I/netd    (  334): networkSetDefault(104) <0.06ms>
+12-24 17:58:04.846 D/TrafficStats( 1008): tagSocket(98) with statsTag=0xffffff81, statsUid=-1
+12-24 17:58:04.846 E/NetlinkEvent(  334): NetlinkEvent::FindParam(): Parameter 'INTERFACE' not found
+12-24 17:58:04.846 E/NetlinkEvent(  334): NetlinkEvent::FindParam(): Parameter 'STATE' not found
+12-24 17:58:04.846 E/NetlinkEvent(  334): NetlinkEvent::FindParam(): Parameter 'TIME_NS' not found
+12-24 17:58:04.846 E/NetlinkEvent(  334): NetlinkEvent::FindParam(): Parameter 'UID' not found
+12-24 17:58:04.847 I/netd    (  334): idletimerAddInterface(eth0, 10, 0) <1.07ms>
+12-24 17:58:04.847 I/netd    (  334): setTcpRWmemorySize(2097152 6291456 16777216, 512000 2097152 8388608) <0.04ms>
+12-24 17:58:04.848 D/TrafficStats( 1008): tagSocket(101) with statsTag=0xffffff81, statsUid=-1
+12-24 17:58:04.849 D/TrafficStats( 1008): tagSocket(102) with statsTag=0xffffff81, statsUid=-1
+12-24 17:58:04.849 D/TrafficStats( 1008): tagSocket(101) with statsTag=0xffffff81, statsUid=-1
+12-24 17:58:04.853 I/resolv  (  334): ResNSendHandler::run: 0 / {104 983144 104 983144 1073 1}
+12-24 17:58:04.853 I/resolv  (  334): ResNSendHandler::run: 0 / {104 983144 104 983144 1073 1}
+12-24 17:58:04.854 I/resolv  (  334): res_nsend: used send_dg 160 terrno: 0
+12-24 17:58:04.855 D/TrafficStats( 1008): tagSocket(98) with statsTag=0xffffffff, statsUid=-1
+12-24 17:58:04.855 I/resolv  (  334): res_nsend: used send_dg 63 terrno: 0
+12-24 17:58:04.856 D/TrafficStats( 1008): tagSocket(98) with statsTag=0xffffffff, statsUid=-1
+12-24 17:58:04.856 D/TrafficStats( 1008): tagSocket(98) with statsTag=0xffffffff, statsUid=-1
+12-24 17:58:04.857 D/TrafficStats( 1008): tagSocket(98) with statsTag=0xffffffff, statsUid=-1
+12-24 17:58:04.858 D/TrafficStats( 1008): tagSocket(98) with statsTag=0xffffffff, statsUid=-1
+12-24 17:58:04.861 D/TrafficStats( 1008): tagSocket(98) with statsTag=0xffffffff, statsUid=-1
+12-24 17:58:04.861 D/TrafficStats( 1008): tagSocket(98) with statsTag=0xffffffff, statsUid=-1
+12-24 17:58:04.861 D/TrafficStats( 1008): tagSocket(98) with statsTag=0xffffffff, statsUid=-1
+12-24 17:58:05.067 I/init    (    0): ... started service 'artd' has pid 7567
+12-24 17:58:05.068 I/init    (    0): Control message: Processed ctl.interface_start for 'aidl/artd' from pid: 135 (/system/bin/servicemanager)
+12-24 17:58:04.866 D/TrafficStats( 1008): tagSocket(98) with statsTag=0xffffffff, statsUid=-1
+12-24 17:58:04.866 I/netd    (  334): tetherGetStats() -> {[]} <0.23ms>
+12-24 17:58:04.867 D/NetworkMonitor/104( 1008): PROBE_DNS www.google.com 20ms OK 142.251.156.119,142.251.155.119,142.251.150.119,142.251.153.119,142.251.151.119,142.251.152.119,142.251.154.119,142.251.157.119
+12-24 17:58:04.868 D/NetworkMonitor/104( 1008): PROBE_DNS connectivitycheck.gstatic.com 21ms OK 142.251.150.120
+12-24 17:58:04.873 D/NetworkTimeUpdateService(  521): New default network 104; checking time.
+12-24 17:58:04.873 I/resolv  (  334): GetAddrInfoHandler::run: {104 983144 104 983144 1073 1}
+12-24 17:58:04.876 I/resolv  (  334): res_nmkquery: (QUERY, IN, A)
+12-24 17:58:04.876 I/resolv  (  334): resolv_cache_lookup: FOUND IN CACHE entry=0x7102edce7b70
+12-24 17:58:04.876 I/resolv  (  334): doQuery: rcode=0, ancount=1, return value=63
+12-24 17:58:04.877 D/TrafficStats( 1008): tagSocket(98) with statsTag=0xffffff81, statsUid=-1
+12-24 17:58:04.878 D/ConnectivityService(  521): Sending CONNECTED broadcast for type 0 [104 CELLULAR] isDefaultNetwork=true
+12-24 17:58:04.879 W/ContextImpl(  521): Calling a method in the system process without a qualified user: android.app.ContextImpl.sendStickyBroadcast:1626 android.net.connectivity.com.android.server.ConnectivityService.sendStickyBroadcast:3278 android.net.connectivity.com.android.server.ConnectivityService.sendGeneralBroadcast:3248 android.net.connectivity.com.android.server.ConnectivityService.sendConnectedBroadcast:3221 android.net.connectivity.com.android.server.ConnectivityService.sendLegacyNetworkBroadcast:10126 
+12-24 17:58:04.880 D/ConnectivityService(  521): NetReassign [49 : null → 104, 106 : null → 104, 37 : null → 104, 94 : null → 104, 142 : null → 104, 56 : null → 104, 60 : null → 104, 31 : null → 104, 167 : null → 104, 58 : null → 104, 140 : null → 104, 1 : null → 104, 24 : null → 104, 66 : null → 104, 149 : null → 104, 74 : null → 104, 47 : null → 104, 7 : null → 104, 102 : null → 104, 2 : null → 104, 64 : null → 104, 84 : null → 104, 78 : null → 104, 19 : null → 104, 51 : null → 104, 42 : null → 104, 111 : null → 104, 69 : null → 104, 113 : null → 104, 170 : null → 104, 115 : null → 104, 35 : null → 104, 45 : null → 104, 89 : null → 104, 22 : null → 104, 86 : null → 104, 117 : null → 104, 40 : null → 104, 27 : null → 104, 126 : null → 104, 120 : null → 104, 15 : null → 104, 76 : null → 104, 131 : null → 104, 17 : null → 104, 109 : null → 104, 33 : null → 104] [c 0] [a 35] [i 1]
+12-24 17:58:04.882 I/resolv  (  334): GetAddrInfoHandler::run: {104 983144 104 983144 1073 1}
+12-24 17:58:04.883 I/resolv  (  334): res_nmkquery: (QUERY, IN, A)
+12-24 17:58:04.883 I/resolv  (  334): resolv_cache_lookup: FOUND IN CACHE entry=0x71020dce50f0
+12-24 17:58:04.883 I/resolv  (  334): doQuery: rcode=0, ancount=8, return value=160
+12-24 17:58:04.885 D/StatusBarIconController(  843): ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-24 17:58:04.889 I/artd    ( 7567): Starting artd
+12-24 17:58:04.882 D/UpstreamNetworkMonitor( 1008): New default Internet network: 104
+12-24 17:58:04.893 D/TrafficStats( 1008): tagSocket(101) with statsTag=0xffffff81, statsUid=-1
+12-24 17:58:04.895 I/BugleRcsEngine( 4902): [83] brqh.handleMessage: RcsEngineImpl[DUAL_REG]:[c524772d-6098]>Handler: handleMessage processing message:[NOTIFY_UPTIME_IGNORE_STATE_CHANGED] with [non-null]:RcsEngineImpl reference
+12-24 17:58:04.896 D/NetworkMonitor/104( 1008): PROBE_HTTP http://connectivitycheck.gstatic.com/generate_204 time=28ms ret=204 request={Connection=[close], User-Agent=[Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.32 Safari/537.36]} headers={null=[HTTP/1.1 204 No Content], Connection=[close], Content-Length=[0], Cross-Origin-Resource-Policy=[cross-origin], Date=[Thu, 24 Dec 2026 17:58:05 GMT], X-Android-Received-Millis=[1798135084896], X-Android-Response-Source=[NETWORK 204], X-Android-Selected-Protocol=[http/1.1], X-Android-Sent-Millis=[1798135084892]}
+12-24 17:58:04.897 I/AidlLazyServiceRegistrar( 7567): Registering service artd
+12-24 17:58:04.901 D/TelephonyManager( 1054): requestModemActivityInfo: Sending result to app: ModemActivityInfo{ mTimestamp=532007 mSleepTimeMs=0 mIdleTimeMs=231253 mActivityStatsTechSpecificInfo=[{mRat=UNKNOWN,mFrequencyRange=UNKNOWN,mTxTimeMs[]=[0, 0, 0, 0, 0],mRxTimeMs=0}]}
+12-24 17:58:04.902 I/BugleRcsEngine( 4902): [66] bqvv.c: Connected state: [1], networkType: [MOBILE]
+12-24 17:58:05.109 I/BpBinder(    0): onLastStrongRef automatically unlinking death recipients:
+12-24 17:58:04.907 I/BugleRcsEngine( 4902): [66] bqvv.c: Connected state: [1], networkType: [MOBILE]
+12-24 17:58:04.912 I/BugleRcsEngine( 4902): [83] brnl.h: No RCS Configuration was found in Bugle for simID: redacted-pii:sim_id[chars:20,last3:897]
+12-24 17:58:04.912 I/BugleRcsEngine( 4902): [83] brqh.handleMessage: RcsEngineImpl[DUAL_REG]:[c524772d-6098]>Handler: handleMessage processing message:[NOTIFY_UPTIME_IGNORE_STATE_CHANGED] with [non-null]:RcsEngineImpl reference
+12-24 17:58:04.916 D/NetworkStatsObservers(  521): Registering observer for RequestInfo from pid/uid:521/1000(android) for DataUsageRequest [ requestId=17, networkTemplate=NetworkTemplate: matchRule=MOBILE, matchSubscriberIds=[310260...], matchWifiNetworkKeys=[], metered=YES, defaultNetwork=NO, thresholdInBytes=3379510 ] accessLevel:3
+12-24 17:58:04.922 D/StatusBarIconController(  843): ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-24 17:58:04.922 D/StatusBarIconController(  843): ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-24 17:58:04.931 W/ziparchive( 7567): Unable to open '/data/app/~~TEqVJ_ScGhH19Zzutv3c0A==/com.spottventures.onus-pUHJ7FCnkye8H8F9lxaQCQ==/base.dm': No such file or directory
+12-24 17:58:04.932 W/ziparchive( 7567): Unable to open '/data/app/~~TEqVJ_ScGhH19Zzutv3c0A==/com.spottventures.onus-pUHJ7FCnkye8H8F9lxaQCQ==/base.dm': No such file or directory
+12-24 17:58:04.951 I/BugleRcsEngine( 4902): [83] brnl.h: No RCS Configuration was found in Bugle for simID: redacted-pii:sim_id[chars:20,last3:897]
+12-24 17:58:04.968 I/netd    (  334): tetherGetStats() -> {[]} <1.32ms>
+12-24 17:58:04.979 I/netd    (  334): bandwidthSetInterfaceQuota(eth0, 9223372036854775807) <1.58ms>
+12-24 17:58:04.980 I/netd    (  334): bandwidthRemoveInterfaceQuota(eth0) <0.32ms>
+12-24 17:58:04.980 I/netd    (  334): bandwidthSetInterfaceQuota(eth0, 9223372036854775807) <0.34ms>
+12-24 17:58:04.984 I/netd    (  334): bandwidthRemoveInterfaceQuota(eth0) <3.05ms>
+12-24 17:58:04.984 I/netd    (  334): bandwidthSetInterfaceQuota(eth0, 9223372036854775807) <0.37ms>
+12-24 17:58:04.987 I/netd    (  334): bandwidthRemoveInterfaceQuota(eth0) <0.24ms>
+12-24 17:58:04.987 I/netd    (  334): bandwidthSetInterfaceQuota(eth0, 9223372036854775807) <0.29ms>
+12-24 17:58:04.990 I/resolv  (  334): GetAddrInfoHandler::run: {104 104 104 983144 10192 0}
+12-24 17:58:04.990 I/resolv  (  334): res_nmkquery: (QUERY, IN, A)
+12-24 17:58:04.995 D/NetworkMonitor/104( 1008): PROBE_HTTPS https://www.google.com/generate_204 time=126ms ret=204 request={Connection=[close], User-Agent=[Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.32 Safari/537.36]} headers={null=[HTTP/1.1 204 No Content], Alt-Svc=[h3=":443"; ma=2592000,h3-29=":443"; ma=2592000], Connection=[close], Content-Length=[0], Cross-Origin-Resource-Policy=[cross-origin], Date=[Thu, 24 Dec 2026 17:58:05 GMT], X-Android-Received-Millis=[1798135084994], X-Android-Response-Source=[NETWORK 204], X-Android-Selected-Protocol=[http/1.1], X-Android-Sent-Millis=[1798135084991]}
+12-24 17:58:04.996 D/NetworkMonitor/104( 1008): isCaptivePortal: isSuccessful()=true isPortal()=false RedirectUrl=null isPartialConnectivity()=false Time=150ms
+12-24 17:58:04.997 I/ConnectivityService(  521): Update score for net 104 : +EVER_EVALUATED
+12-24 17:58:04.997 D/ConnectivityService(  521): [104 CELLULAR] validation passed
+12-24 17:58:04.997 I/ConnectivityService(  521): Update capabilities for net 104 : +VALIDATED
+12-24 17:58:04.997 I/ConnectivityService(  521): Update score for net 104 : +EVER_VALIDATED+IS_VALIDATED
+12-24 17:58:05.000 D/com.android.ons.ONSProfileActivator( 1054): Internet connection available
+12-24 17:58:05.000 D/ConnectivityService(  521): NetReassign [no changes] [c 1] [a 1] [i 1]
+12-24 17:58:05.002 I/resolv  (  334): res_nsend: used send_dg 84 terrno: 0
+12-24 17:58:05.002 I/resolv  (  334): doQuery: rcode=0, ancount=2, return value=84
+12-24 17:58:05.004 I/GnssNetworkConnectivityHandler(  521): updateNetworkState, state=CLOSED, connected=true, network=104, capabilities=[ Transports: CELLULAR Capabilities: MMS&SUPL&DUN&FOTA&IMS&CBS&INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN&VALIDATED&NOT_ROAMING&FOREGROUND&NOT_CONGESTED&NOT_SUSPENDED&NOT_VCN_MANAGED LinkUpBandwidth>=14Kbps LinkDnBandwidth>=14Kbps Specifier: <TelephonyNetworkSpecifier [mSubId = 1]> SubscriptionIds: {1} UnderlyingNetworks: Null], availableNetworkCount: 1
+12-24 17:58:05.009 D/ConnectivityService(  521): Setting DNS servers for network 104 to [/10.0.2.3]
+12-24 17:58:05.009 D/DnsManager(  521): sendDnsConfigurationForNetwork(104, [10.0.2.3], [], 1800, 25, 8, 64, 0, 0, , [10.0.2.3])
+12-24 17:58:05.010 I/resolv  (  334): setDoh: No suitable DoH server found
+12-24 17:58:05.010 I/netd    (  334): DnsResolverService::setResolverConfiguration(104, [10.0.2.3], [], 1800, 25, 8, 64, 0, 0, "", [10.0.2.3]) -> (0) (0.1ms)
+12-24 17:58:05.010 I/netd    (  334): setResolverConfiguration(ResolverParamsParcel{netId: 104, sampleValiditySeconds: 1800, successThreshold: 25, minSamples: 8, maxSamples: 64, baseTimeoutMsec: 0, retryCount: 0, servers: [10.0.2.3], domains: [], tlsName: , tlsServers: [10.0.2.3], tlsFingerprints: [], caCertificate: , tlsConnectTimeoutMs: 0, resolverOptions: (null), transportTypes: [0]}) <0.18ms>
+12-24 17:58:05.012 W/resolv  (  334): Validating DnsTlsServer 10.0.2.3 with mark 0xf0068
+12-24 17:58:05.012 I/BugleRcsEngine( 4902): [83] brqh.handleMessage: RcsEngineImpl[DUAL_REG]:[c524772d-6098]>Handler: handleMessage processing message:[NOTIFY_UPTIME_IGNORE_STATE_CHANGED] with [non-null]:RcsEngineImpl reference
+12-24 17:58:05.013 W/resolv  (  334): SSL_connect ssl error =5, mark 0xf0068: Connection refused
+12-24 17:58:05.013 W/resolv  (  334): TLS Handshake failed
+12-24 17:58:05.013 W/resolv  (  334): query failed
+12-24 17:58:05.013 W/resolv  (  334): validateDnsTlsServer returned 0 for 10.0.2.3
+12-24 17:58:05.014 W/resolv  (  334): Validation failed
+12-24 17:58:05.015 I/BugleRcsEngine( 4902): [66] bqvv.c: Connected state: [1], networkType: [MOBILE]
+12-24 17:58:05.020 D/StatusBarIconController(  843): ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-24 17:58:05.022 I/BugleRcsEngine( 4902): [83] brnl.h: No RCS Configuration was found in Bugle for simID: redacted-pii:sim_id[chars:20,last3:897]
+12-24 17:58:05.044 D/ActivityManager(  521): sync unfroze 2802 com.google.android.dialer for 6
+12-24 17:58:05.044 D/OomAdjuster(  521): Not killing cached processes
+12-24 17:58:05.054 D/CompatibilityChangeReporter(  521): Compat change id reported: 161145287; UID 10192; state: ENABLED
+12-24 17:58:05.059 D/ConnectivityService(  521): requestNetwork for uid/pid:10128/2802 activeRequest: null callbackRequest: 171 [NetworkRequest [ REQUEST id=172, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10128 RequestorUid: 10128 RequestorPkg: com.google.android.dialer UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-24 17:58:05.066 W/ContextImpl(  521): Calling a method in the system process without a qualified user: android.app.ContextImpl.sendStickyBroadcast:1626 android.net.connectivity.com.android.server.ConnectivityService.sendStickyBroadcast:3278 android.net.connectivity.com.android.server.ConnectivityService.sendGeneralBroadcast:3248 android.net.connectivity.com.android.server.ConnectivityService.sendInetConditionBroadcast:3225 android.net.connectivity.com.android.server.ConnectivityService.updateInetCondition:9807 
+12-24 17:58:05.103 D/WifiNetworkFactory(  521): got request NetworkRequest [ REQUEST id=172, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10128 RequestorUid: 10128 RequestorPkg: com.google.android.dialer UnderlyingNetworks: Null] ]
+12-24 17:58:05.104 D/UntrustedWifiNetworkFactory(  521): got request NetworkRequest [ REQUEST id=172, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10128 RequestorUid: 10128 RequestorPkg: com.google.android.dialer UnderlyingNetworks: Null] ]
+12-24 17:58:05.104 D/OemPaidWifiNetworkFactory(  521): got request NetworkRequest [ REQUEST id=172, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10128 RequestorUid: 10128 RequestorPkg: com.google.android.dialer UnderlyingNetworks: Null] ]
+12-24 17:58:05.104 D/MultiInternetWifiNetworkFactory(  521): got request NetworkRequest [ REQUEST id=172, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10128 RequestorUid: 10128 RequestorPkg: com.google.android.dialer UnderlyingNetworks: Null] ]
+12-24 17:58:05.104 D/ConnectivityService(  521): NetReassign [172 : null → 104] [c 0] [a 1] [i 7]
+12-24 17:58:05.120 I/DialerConstellationSyncWorker( 2802): com.android.dialer.businessvoice.control.worker.ConstellationSyncWorker.startWork:66 starting work
+12-24 17:58:05.121 I/DialerCountryCodeProvider( 2802): com.android.dialer.businessvoice.verifiedcall.impl.i18n.CountryCodeProvider.getSimCountryCodeInternal:85 returning Redacted-2-chars
+12-24 17:58:05.122 I/DialerCachedVerifiedNumberProvider( 2802): com.android.dialer.businessvoice.verifiedcall.impl.constellation.CachedVerifiedNumberProvider.refreshConstellationInfo:190 Retrieving constellation info and refreshing the cache.
+12-24 17:58:05.160 D/BoundBrokerSvc( 5654): onBind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-24 17:58:05.160 D/BoundBrokerSvc( 5654): Loading bound service for intent: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-24 17:58:05.162 D/BoundBrokerSvc( 5654): onUnbind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-24 17:58:05.162 I/resolv  (  334): GetAddrInfoHandler::run: {104 786536 104 983144 10131 0}
+12-24 17:58:05.163 E/constellation( 5654): [api_verify_phone_operation] Failed to generate Client Signature
+12-24 17:58:05.163 E/constellation( 5654): acwp: Stored private key deleted
+12-24 17:58:05.163 E/constellation( 5654): 	at acos.e(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-24 17:58:05.163 E/constellation( 5654): 	at acos.d(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-24 17:58:05.163 E/constellation( 5654): 	at acoa.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):22)
+12-24 17:58:05.163 E/constellation( 5654): 	at acoa.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):12)
+12-24 17:58:05.163 E/constellation( 5654): 	at avsy.eo(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-24 17:58:05.163 E/constellation( 5654): 	at avtf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):14)
+12-24 17:58:05.163 E/constellation( 5654): 	at dfhf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-24 17:58:05.163 E/constellation( 5654): 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-24 17:58:05.163 E/constellation( 5654): 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-24 17:58:05.163 E/constellation( 5654): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-24 17:58:05.163 E/constellation( 5654): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-24 17:58:05.163 E/constellation( 5654): 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-24 17:58:05.163 E/constellation( 5654): 	at java.lang.Thread.run(Thread.java:1012)
+12-24 17:58:05.163 W/DialerVerifiedNumberProvider( 2802): com.android.dialer.businessvoice.verifiedcall.impl.constellation.VerifiedNumberProvider.lambda$getConstellationResponse$1:155 Failed to get constellation token.
+12-24 17:58:05.163 W/DialerVerifiedNumberProvider( 2802): nkq: 5004: 
+12-24 17:58:05.163 W/DialerVerifiedNumberProvider( 2802): 	at nov.au(PG:1)
+12-24 17:58:05.163 W/DialerVerifiedNumberProvider( 2802): 	at nnf.g(PG:2)
+12-24 17:58:05.163 W/DialerVerifiedNumberProvider( 2802): 	at npo.a(Unknown Source:2)
+12-24 17:58:05.163 W/DialerVerifiedNumberProvider( 2802): 	at npy.dm(PG:9)
+12-24 17:58:05.163 W/DialerVerifiedNumberProvider( 2802): 	at ncz.onTransact(PG:4)
+12-24 17:58:05.163 W/DialerVerifiedNumberProvider( 2802): 	at android.os.Binder.execTransactInternal(Binder.java:1344)
+12-24 17:58:05.163 W/DialerVerifiedNumberProvider( 2802): 	at android.os.Binder.execTransact(Binder.java:1275)
+12-24 17:58:05.164 I/NearbySharing( 5636): A new client has bound to the NearbySharingService ClientBridge for calling package com.google.android.gms [CONTEXT service_id=194 ]
