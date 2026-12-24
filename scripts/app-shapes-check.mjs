@@ -110,7 +110,10 @@ function look(o) {
   const seen = (el) => {
     if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || el.closest(".sr-only, [inert]")) return false;
     const r = el.getBoundingClientRect();
-    return r.width > 2 && r.height > 2;
+    if (r.width <= 2 || r.height <= 2) return false;
+    // Words for screen readers only sit in a box of 1 px, whatever the class is called.
+    for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) if (p.offsetWidth <= 2 && p.offsetHeight <= 2 && /hidden|clip/.test(style(p).overflowX)) return false;
+    return true;
   };
   const sideScroller = (el) => {
     for (let p = el.parentElement; p && p !== document.body; p = p.parentElement)
@@ -132,7 +135,7 @@ function look(o) {
   if (root.scrollWidth > W || innerWidth > W) {
     const wide = [...scope.querySelectorAll("*")].filter((el) => {
       const r = el.getBoundingClientRect();
-      if (!(r.right > W + 1) || !el.checkVisibility() || sideScroller(el)) return false;
+      if (!(r.right > W + 1) || !el.checkVisibility() || sideScroller(el) || style(el).position === "fixed") return false;
       for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) if (/hidden|clip/.test(style(p).overflowX) && p.getBoundingClientRect().right <= W + 1) return false;
       return true;
     });
@@ -153,7 +156,12 @@ function look(o) {
     if (!n.textContent.trim() || !el || !seen(el) || offDial(el) || el.closest('.cover-plate, svg, [aria-hidden="true"], select, textarea, script, style')) continue;
     const range = document.createRange();
     range.selectNodeContents(n);
-    for (const r of range.getClientRects()) if (r.width > 1 && r.height > 1) lines.push({ el, r });
+    const own = [...range.getClientRects()].filter((r) => r.width > 1 && r.height > 1);
+    own.forEach((r) => lines.push({ el, r }));
+    const rows = new Set(own.map((r) => Math.round(r.top))).size;
+    const count = n.textContent.trim().split(/\s+/).length;
+    const widest = Math.max(0, ...own.map((r) => r.width));
+    if ((rows > count + 1 && count > 1) || (rows > 6 && widest < 64)) add("text-broken", el, `${count} words over ${rows} lines, ${px(widest)} px wide`);
   }
   const told = new Set();
   for (const { el, r } of lines) {
@@ -193,13 +201,21 @@ function look(o) {
   /* buttons, links and fields cut by the sides */
   for (const el of controls) {
     if (sideScroller(el)) continue;
-    const r = el.getBoundingClientRect();
+    const { top, bottom, ...own } = el.getBoundingClientRect().toJSON();
+    const r = { left: own.left, right: own.right, top, bottom };
     let left = 0;
     let right = W;
     let by = null;
     for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
-      if (!/hidden|clip/.test(style(p).overflowX)) continue;
+      const s = style(p);
+      if (!/hidden|clip/.test(s.overflowX)) continue;
       const b = p.getBoundingClientRect();
+      // A link in a line that ends in dots is only as long as that line.
+      if (s.textOverflow === "ellipsis" || s.webkitLineClamp !== "none") {
+        r.left = Math.max(r.left, b.left);
+        r.right = Math.min(r.right, b.right);
+        continue;
+      }
       if (b.left > left) (left = b.left), (by = p);
       if (b.right < right) (right = b.right), (by = p);
     }
@@ -316,6 +332,14 @@ const WAV = (() => {
   return b;
 })();
 
+/** The demo song files have no address in them, and the app needs one to play them. */
+function withAudio(url, body) {
+  if (!body || !new URL(url).pathname.endsWith("/rest/v1/radio_tracks")) return body;
+  const fill = (row) => row && { ...row, r2_key: row.r2_key ?? `radio/${"1".repeat(32)}.mp3` };
+  const rows = JSON.parse(body);
+  return JSON.stringify(Array.isArray(rows) ? rows.map(fill) : fill(rows));
+}
+
 // A long trending list for the folding test: forty songs with files, copied from one demo song.
 const LONG = Array.from({ length: 40 }, (_, i) => uuid(9100 + i));
 function longList(url) {
@@ -324,7 +348,7 @@ function longList(url) {
   if (u.pathname.endsWith("/rpc/hot_songs")) return LONG.map((song_id, i) => ({ song_id, score: String(90 - i), like_count: 3, dislike_count: 0, comment_count: 1, heat_count: 0 }));
   for (const [table, key] of [["songs", "id"], ["radio_tracks", "song_id"]]) {
     if (!u.pathname.endsWith(`/rest/v1/${table}`) || !ids(key).length) continue;
-    const one = JSON.parse(mockRest("GET", `${SUPABASE}/rest/v1/${table}?${key}=eq.${uuid(702)}`).body)[0];
+    const one = JSON.parse(withAudio(url, mockRest("GET", `${SUPABASE}/rest/v1/${table}?${key}=eq.${uuid(702)}`).body))[0];
     return ids(key).map((id) => ({ ...one, id: table === "songs" ? id : one.id, song_id: id, title: `Demo song: Number ${LONG.indexOf(id) + 1}` }));
   }
   return null;
@@ -353,7 +377,7 @@ async function openContext(browser, { w, h, prefs, long }) {
     const more = long && req.method() !== "OPTIONS" ? longList(req.url()) : null;
     if (more) return route.fulfill({ json: more, headers: { "access-control-allow-origin": "*", "access-control-expose-headers": "content-range", "content-range": `0-${more.length - 1}/${more.length}` } });
     const res = mockRest(req.method(), req.url(), req.headers()["accept"] ?? "", fakeSession().user, req.postData() ?? null);
-    return route.fulfill({ status: res.status, headers: res.headers, body: res.body ?? undefined });
+    return route.fulfill({ status: res.status, headers: res.headers, body: withAudio(req.url(), res.body) ?? undefined });
   });
   await context.route("**/radio/status", (route) => route.fulfill({ json: { on: true, uploads: true } }));
   await context.route("https://radio.onus.social/**", (route) => route.fulfill({ status: 503, json: {} }));
@@ -395,7 +419,7 @@ async function openPage(context, unit) {
   const shoot = async (name, folder) => {
     const file = join(folder, sizeName(unit), `${name}.jpg`);
     mkdirSync(join(OUT, folder, sizeName(unit)), { recursive: true });
-    await page.screenshot({ path: join(OUT, file), type: "jpeg", quality: 62 });
+    await page.screenshot({ path: join(OUT, file), type: "jpeg", quality: 50 });
     return file;
   };
   /** A picture, then the look. `keep` puts the picture itself in the results, not only on a contact sheet. */
@@ -490,8 +514,13 @@ async function runJourney(browser, unit) {
     await go("/explore?tab=trending");
     await press(page.locator('.oa-row button[aria-label^="Play "]').first(), "Song in Trending");
     const plays = await page.waitForFunction(() => [...document.querySelectorAll("audio")].some((a) => !a.paused && a.currentTime > 0), null, { timeout: 6000 }).catch(() => null);
-    if (!plays) results.push({ group: "journey", page: "Trending, song on", size: sizeName(unit), shot: null, faults: [{ kind: "song", warn: false, sel: "", text: "", msg: "The song tapped in the list did not start" }] });
     await t.check("Trending, song on");
+    if (!plays) {
+      // The rest of the walk is about a song that plays, so its looks would only mislead.
+      const why = await page.evaluate(() => [...document.querySelectorAll("audio")].map((a) => `${a.paused ? "paused" : "on"} at ${a.currentTime}, ready ${a.readyState}, ${a.error?.message ?? "no error"}, ${a.currentSrc}`).join("; "));
+      results.push({ group: "journey", page: "Trending, song on", size: sizeName(unit), shot: null, faults: [{ kind: "song", warn: false, sel: "", text: "", msg: `The song tapped in the list did not start (${why})` }] });
+      return;
+    }
     await press(page.locator(".oa-mini .oa-open").first(), "Small player");
     await t.check("Player, song", { player: true, keep: true });
     await sheet(/^Queue$/, "Player, song, queue");
@@ -507,8 +536,9 @@ async function runJourney(browser, unit) {
     }
   } catch (e) {
     results.push({ group: "journey", page: "Walk through the app", size: sizeName(unit), shot: null, faults: [...t.errors.splice(0), { kind: "crash", warn: false, sel: "", text: "", msg: `Stopped halfway: ${e.message.slice(0, 250)}` }] });
+  } finally {
+    await context.close();
   }
-  await context.close();
 }
 
 /** The phone is folded, unfolded and turned while a song plays: nothing may start over. */
@@ -647,6 +677,7 @@ const KINDS = {
   press: "Could not be pressed",
   song: "A song did not start",
   "text-cut": "Text cut off",
+  "text-broken": "Text squeezed into a narrow strip",
   "fold-reload": "Folding: the page loaded again",
   "fold-sound": "Folding: the song stopped or started over",
   "fold-text": "Folding: typed text was lost",
@@ -656,6 +687,8 @@ const KINDS = {
   "text-spills": "Words wider than their button",
   "crease-tab": "Tab on the crease of a half-folded phone",
 };
+
+const short = (page) => page.replace(/0{8}-0000-4000-8000-0*/g, "");
 
 /** Pictures side by side with their names. Under 2 MB each, and small enough on screen to read. */
 async function contactSheet(browser, title, shots, out, dir) {
@@ -672,7 +705,7 @@ async function contactSheet(browser, title, shots, out, dir) {
   writeFileSync(html, `<!doctype html><meta charset="utf-8"><style>body{margin:0;padding:5px;background:#55606b;font:600 12px/15px system-ui;color:#fff}h1{font-size:18px;margin:6px 5px 8px}div{display:grid;grid-template-columns:repeat(${cols},${cell}px);gap:10px;padding:0 5px}figure{margin:0}figcaption{height:30px;overflow:hidden;overflow-wrap:anywhere}.bad{color:#ffd23f}img{display:block}</style><h1>${esc(title)}</h1><div>${cells.join("")}</div>`);
   await page.goto(pathToFileURL(html).href);
   await page.evaluate(() => Promise.all([...document.images].map((i) => i.decode().catch(() => undefined))));
-  for (const quality of [74, 60, 45, 30]) {
+  for (const quality of [60, 45, 30]) {
     await page.screenshot({ path: out, type: "jpeg", quality, fullPage: true });
     if (statSync(out).size < 1_900_000) break;
   }
@@ -694,14 +727,22 @@ async function merge(dir) {
   mkdirSync(join(OUT, "contact"), { recursive: true });
   for (const keep of ["screens", "folding"]) if (existsSync(join(dir, keep))) cpSync(join(dir, keep), join(OUT, keep), { recursive: true });
 
-  // The same fault on the same page at several sizes is one line with its sizes behind it.
+  // The same fault on the same page at several sizes is one line with its sizes behind it, and one thing
+  // that goes wrong on many pages (the app's frame, a button they share) is one line with its pages.
+  const shared = new Map();
+  for (const r of all) for (const f of r.faults) if (f.sel) shared.set(`${f.kind}|${f.sel}`, (shared.get(`${f.kind}|${f.sel}`) ?? new Set()).add(r.page));
   const groups = new Map();
   let places = 0;
   for (const r of all)
     for (const f of r.faults) {
-      const key = [f.kind, r.page, f.sel, f.text, f.sel ? "" : f.msg].join("|");
-      const g = groups.get(key) ?? { kind: f.kind, warn: f.warn, page: r.page, sel: f.sel, text: f.text, seen: new Map() };
+      const pages = shared.get(`${f.kind}|${f.sel}`);
+      const many = pages?.size > 5 ? `${pages.size} pages: ${[...pages].slice(0, 5).map(short).join(", ")} and more` : null;
+      // Of a row of small buttons one is enough, and of the frame its name says nothing.
+      const text = f.warn || f.kind === "bars" ? "" : f.text;
+      const key = [f.kind, many ?? r.page, f.sel, text, f.sel ? "" : f.msg].join("|");
+      const g = groups.get(key) ?? { kind: f.kind, warn: f.warn, page: many ?? short(r.page), sel: f.sel, text: f.kind === "bars" ? "" : f.text, pages: new Set(), seen: new Map() };
       if (!g.seen.has(r.size)) g.seen.set(r.size, f.msg);
+      g.pages.add(r.page);
       groups.set(key, g);
       if (!f.warn) places++;
     }
@@ -713,7 +754,7 @@ async function merge(dir) {
   const clean = all.filter((r) => !r.faults.some((f) => !f.warn)).length;
   const missing = expected - parts.length;
 
-  const count = (gs) => order.filter((k) => gs.some((g) => g.kind === k)).map((k) => `| ${KINDS[k]} | ${gs.filter((g) => g.kind === k).length} | ${new Set(gs.filter((g) => g.kind === k).map((g) => g.page)).size} |`);
+  const count = (gs) => order.filter((k) => gs.some((g) => g.kind === k)).map((k) => `| ${KINDS[k]} | ${gs.filter((g) => g.kind === k).length} | ${new Set(gs.filter((g) => g.kind === k).flatMap((g) => [...g.pages])).size} |`);
   const line = (g) => {
     const [size, msg] = [...g.seen][0];
     const others = [...g.seen.keys()].slice(1);
@@ -732,13 +773,13 @@ async function merge(dir) {
         return out;
       });
   const head = [
-    `# App shapes check ${process.env.GITHUB_RUN_NUMBER ? `, run ${process.env.GITHUB_RUN_NUMBER}` : ""}`.replace(" ,", ","),
+    `# App shapes check ${process.env.GITHUB_RUN_NUMBER ? `, run ${process.env.GITHUB_RUN_NUMBER}` : ""}`.replace(" , ", ", "),
     "",
     process.env.GITHUB_SHA ? `Commit ${process.env.GITHUB_SHA.slice(0, 8)} on ${process.env.GITHUB_REF_NAME}.` : "",
     `**${faults.length} faults** (${places} counting every size) and ${warnings.length} warnings. ${clean} of ${all.length} looks were clean: ${screens} screens over ${new Set(all.map((r) => r.size)).size} shapes, ${seconds}s in the slowest part.`,
     missing > 0 ? `\n**${missing} of ${expected} parts did not finish, so this report has holes.**` : "",
     "",
-    "How to read this: one line is one thing on one page, with the first size it went wrong at and the other sizes behind it. Sizes are width x height, then the fold or the display setting. Positions are px from the window's top left. `contact/` has every screen side by side (yellow names have faults), `screens/` has the player and the tabs at full size, `folding/` has the folding test. Faults fail the check. Warnings don't.",
+    "How to read this: one line is one thing on one page (or on many pages that share it), with the first size it went wrong at and the other sizes behind it. Sizes are width x height, then the fold or the display setting. Positions are px from the window's top left. `contact/` has every screen side by side (yellow names have faults), `screens/` has the player and the tabs at full size, `folding/` has the folding test. Faults fail the check. Warnings don't.",
     "",
     "| Faults | Lines | Pages |",
     "|---|---|---|",
@@ -751,7 +792,7 @@ async function merge(dir) {
   const unseen = [...new Set(notes)].sort();
   const md = [...head, "", "## Faults", ...byKind(faults, 12), "", "## Warnings", ...byKind(warnings, 5), ...(unseen.length ? ["", "## Not opened", "", ...unseen.map((s) => `- ${s}`)] : []), ""].join("\n");
   writeFileSync(join(OUT, "report.md"), md);
-  writeFileSync(join(OUT, "report.json"), JSON.stringify({ faults: faults.length, places, warnings: warnings.length, looks: all.length, clean, missing, list: list.map((g) => ({ ...g, seen: Object.fromEntries(g.seen) })) }, null, 1));
+  writeFileSync(join(OUT, "report.json"), JSON.stringify({ faults: faults.length, places, warnings: warnings.length, looks: all.length, clean, missing, list: list.map((g) => ({ ...g, pages: [...g.pages], seen: Object.fromEntries(g.seen) })) }, null, 1));
   if (process.env.GITHUB_STEP_SUMMARY) writeFileSync(process.env.GITHUB_STEP_SUMMARY, head.join("\n"));
   console.log(head.join("\n"));
 
@@ -763,7 +804,7 @@ async function merge(dir) {
       const seen = new Set();
       const mine = shots
         .filter((s) => s.size === size && !seen.has(s.shot) && seen.add(s.shot))
-        .map((s) => ({ ...s, label: s.page.replace(/0{8}-0000-4000-8000-0*/g, "") }));
+        .map((s) => ({ ...s, label: short(s.page) }));
       if (group === "route") mine.sort((a, b) => ROUTES.indexOf(a.page) - ROUTES.indexOf(b.page));
       const [w, h] = size.split(/[x-]/).map(Number);
       const per = w > h * 1.3 ? 50 : 48;
