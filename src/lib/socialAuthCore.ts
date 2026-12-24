@@ -31,12 +31,17 @@ export function enabledProviders(settings: unknown): SocialProvider[] {
 
 /** The two addresses Supabase sends people back to. Both must be allowed there (Site URL or Redirect URLs). */
 export const CALLBACK_PATH = "/auth/callback";
-/** The Android app signs in through the phone's own browser; this page there hands the result to the app. */
+/** The app signs in through the phone's own browser; this page there hands the result to the app. */
 export const APP_RETURN_PATH = "/auth/app";
 
-/** The Android app adds "ONUS-Android" to its user agent (capacitor.config.json on the app branch). */
+/** The app adds "ONUS-Android" or "ONUS-iOS" to its user agent (capacitor.config.json on the app branch). */
 export function isOnusApp(userAgent: string): boolean {
-  return /\bONUS-Android\b/.test(userAgent);
+  return /\bONUS-(?:Android|iOS)\b/.test(userAgent);
+}
+
+/** An iPhone's or iPad's browser. A big or unfolded one says it is a Mac, but no Mac has a touch screen. */
+export function isAppleTouch(userAgent: string, touchPoints: number): boolean {
+  return /\b(?:iPhone|iPad|iPod)\b/.test(userAgent) || (/\bMacintosh\b/.test(userAgent) && touchPoints > 1);
 }
 
 const APP_ID = "com.spottventures.onus";
@@ -60,6 +65,19 @@ function passOn(search: string): string {
 export function appReturnIntent(search: string): string {
   const q = passOn(search);
   return `intent://open${CALLBACK_PATH}${q ? `?${q}` : ""}#Intent;scheme=onus;package=${APP_ID};end`;
+}
+
+/** The same on an iPhone. There the sign-in window that the app itself opened catches this address, no other app does. */
+export function appReturnLink(search: string): string {
+  const q = passOn(search);
+  return `onus://open${CALLBACK_PATH}${q ? `?${q}` : ""}`;
+}
+
+/** The page inside the iPhone app that finishes the sign-in, from the address its sign-in window ended on. */
+export function callbackPageFor(link: string): string {
+  const prefix = `onus://open${CALLBACK_PATH}`;
+  const q = link === prefix || link.startsWith(`${prefix}?`) ? passOn(link.slice(prefix.length).replace(/#.*$/s, "")) : "";
+  return `${CALLBACK_PATH}?${q || "error=server_error"}`;
 }
 
 export interface CallbackResult {

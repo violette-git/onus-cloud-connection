@@ -6,6 +6,7 @@
  * stop each other through the play lock, and `source` says which one the listener used last.
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Capacitor } from "@capacitor/core";
 import { useRadioPlayer } from "../components/radio-player/RadioPlayerProvider";
 import { useToast } from "../components/Toast";
 import { playLock } from "../lib/playLock";
@@ -221,7 +222,8 @@ export function SongPlayerProvider({ children }: { children: ReactNode }) {
       setQueue(q);
       if (!native || !loaded.current) return;
       nativePlayer.replaceQueue(q.list.map(toNative), q.index).catch(() => {
-        toast.error("The phone kept its old queue. Install the newest ONUS test build to change it.");
+        // Only Android has older test builds that can't do this.
+        toast.error(Capacitor.getPlatform() === "ios" ? "The phone kept its old queue. Play a song again to change it." : "The phone kept its old queue. Install the newest ONUS test build to change it.");
       });
     },
     [native, setQueue, toast],

@@ -1,6 +1,6 @@
 /**
  * Signing in with Google, GitHub, Facebook, Discord or Apple through Supabase, on the website and in the
- * Android app, and connecting those accounts to an ONUS account that already exists.
+ * phone app, and connecting those accounts to an ONUS account that already exists.
  *
  * Which buttons show comes from Supabase itself: a provider the owner has not switched on is not listed in
  * /auth/v1/settings, so its button is not drawn. No ONUS update is needed after a key goes in.
@@ -9,12 +9,14 @@
  * (or the app) kept. It runs on its own small client, because the site's main client must keep handling email
  * links that people may open on another device.
  */
+import { Capacitor, registerPlugin } from "@capacitor/core";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "./supabase";
 import {
   APP_RETURN_PATH,
   CALLBACK_PATH,
+  callbackPageFor,
   enabledProviders,
   isOnusApp,
   isSocialProvider,
@@ -111,11 +113,23 @@ function returnAddress(): string {
 
 /**
  * Leaves for the service's own sign-in page. In the app this address is outside ONUS, so Android opens it in
- * the phone's browser (Google refuses to sign anyone in inside an app's own window).
+ * the phone's browser (Google refuses to sign anyone in inside an app's own window). An iPhone has a sign-in window
+ * for this, which hands the answer straight back.
  */
-function leaveFor(address: string | null | undefined): void {
+async function leaveFor(address: string | null | undefined): Promise<void> {
   if (!address) throw new Error("ONUS could not open that sign-in page. Please try again.");
-  window.location.assign(address);
+  window.location.assign(Capacitor.getPlatform() === "ios" && Capacitor.isPluginAvailable("OnusSignIn") ? await iphoneSignIn(address) : address);
+}
+
+const OnusSignIn = registerPlugin<{ open(options: { url: string }): Promise<{ url: string }> }>("OnusSignIn");
+
+/** Opens the iPhone's sign-in window and gives the page to go to when it closes. Closing it early reads as leaving. */
+async function iphoneSignIn(address: string): Promise<string> {
+  try {
+    return callbackPageFor((await OnusSignIn.open({ url: address })).url);
+  } catch (err) {
+    return `${CALLBACK_PATH}?error=${(err as { code?: string } | null)?.code === "CANCELLED" ? "access_denied" : "server_error"}`;
+  }
 }
 
 export async function startSocialSignIn(provider: SocialProvider, next: string): Promise<void> {
@@ -125,7 +139,7 @@ export async function startSocialSignIn(provider: SocialProvider, next: string):
     clearPending();
     throw error;
   }
-  leaveFor(data.url);
+  await leaveFor(data.url);
 }
 
 /** Connects a service to the account that is signed in now. */
@@ -142,7 +156,7 @@ export async function startSocialConnect(provider: SocialProvider): Promise<void
     clearPending();
     throw error;
   }
-  leaveFor(data.url);
+  await leaveFor(data.url);
 }
 
 export type SocialFinish =

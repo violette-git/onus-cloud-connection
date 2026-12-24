@@ -1,0 +1,97 @@
+# Builds the iPhone app for the simulator (nothing is signed, no Apple account) and takes pictures of it on an ordinary
+# iPhone and on iPhone Duo. Touches nothing live and uses no secrets. Results go to refs/onus-shots/ios-<run>.
+name: iPhone check
+
+on:
+  push:
+    branches: [app-fold-ios, app-fold]
+    paths: ["ios/**", "src/**", "package.json", "package-lock.json", "capacitor.config.json", ".github/workflows/ios-check.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: ios-check-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  simulator:
+    name: Build and run on the iPhone simulator
+    runs-on: xcode-27
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install packages
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Build the web app and serve it on this machine
+        run: |
+          npx vite build > web-build.txt 2>&1 || { tail -30 web-build.txt; exit 1; }
+          nohup npx vite preview --port 4173 --strictPort > preview.txt 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://localhost:4173 > /dev/null && exit 0; sleep 0.5; done
+          cat preview.txt; exit 1
+
+      # Only in this copy: the app opens the pages from this machine, and iOS is told that plain http to it is fine.
+      - name: Point this copy at the local pages
+        run: |
+          node -e '
+            const fs = require("fs"), f = "capacitor.config.json", c = JSON.parse(fs.readFileSync(f));
+            c.server = { ...c.server, url: "http://localhost:4173", cleartext: true };
+            fs.writeFileSync(f, JSON.stringify(c, null, 2));'
+          npx cap sync ios
+          git diff --stat -- ios
+          plutil -insert NSAppTransportSecurity -json '{"NSAllowsLocalNetworking":true}' ios/App/App/Info.plist
+
+      - name: Build for the simulator
+        run: |
+          mkdir -p out
+          xcodebuild -version | tee out/xcode.txt
+          set -o pipefail
+          if ! xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
+              -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/onus-ios \
+              ARCHS=arm64 CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO build > out/build.txt 2>&1; then
+            grep -E "error:|BUILD FAILED" out/build.txt | sort -u | head -40 | while IFS= read -r line; do echo "::error title=xcodebuild::$line"; done
+            exit 1
+          fi
+          grep -E "ios/App/App/.*warning:" out/build.txt | sort -u | tee out/warnings.txt || true
+
+      - name: Run it and take pictures
+        timeout-minutes: 26
+        run: bash ios/ci/shots.sh /tmp/onus-ios/Build/Products/Debug-iphonesimulator/App.app out
+
+      # The build Apple would get, only without a signature: proves it also builds for a real iPhone.
+      - name: Build for a real iPhone, unsigned
+        if: success() || failure()
+        run: |
+          set -o pipefail
+          if ! xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+              -destination 'generic/platform=iOS' -derivedDataPath /tmp/onus-ios-device \
+              CODE_SIGNING_ALLOWED=NO build > out/device-build.txt 2>&1; then
+            grep -E "error:|BUILD FAILED" out/device-build.txt | sort -u | head -20 | while IFS= read -r line; do echo "::error title=xcodebuild::$line"; done
+            exit 1
+          fi
+          tail -3 out/device-build.txt
+
+      - name: Save results to a git ref
+        if: always()
+        run: |
+          [ -d out ] || exit 0
+          tail -c 200000 out/build.txt > out/build-end.txt 2>/dev/null; rm -f out/build.txt
+          [ -f out/device-build.txt ] && tail -c 20000 out/device-build.txt > out/device-build-end.txt && rm -f out/device-build.txt
+          tmp=$(mktemp -d); cp -r out/. "$tmp/"; cd "$tmp"
+          git init -q
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -q --allow-empty -m "ONUS on the iPhone simulator, run ${{ github.run_number }} (${{ github.sha }})"
+          git push -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "HEAD:refs/onus-shots/ios-${{ github.run_number }}"
