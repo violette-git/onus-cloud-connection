@@ -33,7 +33,7 @@ finish() {
   fi
   grep -q "Process: $PKG" "$OUT/raw/crash.txt" 2>/dev/null && fail "the app crashed (raw/crash.txt)"
   {
-    echo "## $KIND: $(sh_ getprop ro.product.model), Android $(sh_ getprop ro.build.version.release), web view ${WEBVIEW:-unknown}"
+    echo "## $(basename "$OUT"): $(sh_ getprop ro.product.model), Android $(sh_ getprop ro.build.version.release), web view ${WEBVIEW:-unknown}"
     echo
     echo "| Step | Page (CSS px) | Shape, tabs | Fold the page has | Safe areas top right bottom left | Web view in the window (px) | Same app | Song | No bars | Fold right |"
     echo "|---|---|---|---|---|---|---|---|---|---|"
@@ -218,7 +218,7 @@ sh_ svc power stayon true
 sh_ settings put global hide_error_dialogs 1
 sh_ settings put system accelerometer_rotation 0
 WEBVIEW=$(sh_ dumpsys webviewupdate | grep -oE "Current WebView package.*" | grep -oE "[0-9]+\.[0-9.]+" | head -1)
-note "what this phone can be: $(sh_ cmd device_state print-states | tr '\n' ' ')"
+sh_ cmd device_state print-states > "$OUT/raw/states.txt"
 timeout 20 adb emu help 2>/dev/null | grep -iE "fold|posture" | tr '\n' ';' >> "$OUT/raw/console.txt"
 grep -iE "hinge|posture|displayRegion|lcd|device.name" "${ANDROID_AVD_HOME:-$HOME/.android/avd}"/test.avd/config.ini > "$OUT/raw/avd.txt" 2>/dev/null
 
