@@ -1,0 +1,27 @@
+# A throwaway local Supabase for scripts/social-login-e2e (GitHub Actions only). Nothing here is a real key.
+project_id = "onus-social-login"
+
+[api]
+port = 54321
+schemas = ["public"]
+
+[db]
+port = 54322
+major_version = 17
+
+[auth]
+site_url = "http://localhost:4173"
+additional_redirect_urls = ["http://127.0.0.1:4173/auth/app"]
+enable_signup = true
+enable_manual_linking = true
+
+[auth.email]
+enable_signup = true
+enable_confirmations = true
+
+# GitHub sign-in answered by mock-github.mjs on this machine.
+[auth.external.github]
+enabled = true
+client_id = "mock-client"
+secret = "mock-secret"
+url = "http://host.docker.internal:9999"

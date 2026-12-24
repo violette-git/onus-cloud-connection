@@ -606,6 +606,7 @@ export function mockRest(method, urlString, accept = "", user = ME, body = null)
   const json = (status, data, extra = {}) => ({ status, headers: { ...CORS, "content-type": "application/json", ...extra }, body: JSON.stringify(data) });
   if (method === "OPTIONS") return { status: 204, headers: CORS, body: null };
   if (url.pathname.startsWith("/auth/v1/user")) return json(200, user);
+  if (url.pathname === "/auth/v1/settings") return json(200, { external: { email: true, google: true, github: true, facebook: true, discord: true, apple: true } });
   if (url.pathname.startsWith("/auth/v1/")) return json(200, {});
   if (url.pathname.startsWith("/rest/v1/rpc/")) {
     const name = url.pathname.replace("/rest/v1/rpc/", "");
@@ -688,7 +689,8 @@ export const MOCK_ROUTES = [
   ["collab-detail", `/collabs/${uuid(401)}`, "Demo reply. I can try a hook."],
   ["inbox", "/inbox", "Demo unread message."],
   ["inbox-thread", `/inbox/${P2.handle}`, "can you make the chorus a bit longer"],
-  ["auth", "/auth", "ONUS"],
+  ["auth", "/auth", "Continue with Google"],
+  ["auth-app-return", "/auth/app?code=demo", "Open the ONUS app"],
   ["reset", "/reset", "ONUS"],
   ["terms", "/terms", "Terms"],
   ["privacy", "/privacy", "Privacy"],
@@ -802,6 +804,7 @@ export const LIVE_ROUTES = [
   ["settings", "/settings"],
   ["auth", "/auth"],
   ["auth-signup", "/auth?mode=signup"],
+  ["auth-app-return", "/auth/app"],
   ["reset", "/reset"],
   ["terms", "/terms"],
   ["privacy", "/privacy"],

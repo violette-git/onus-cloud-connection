@@ -1,0 +1,63 @@
+# Tries social sign-in end to end: a throwaway Supabase on the runner, a stand-in GitHub and real Chrome.
+# Touches nothing live and uses no secrets. Screenshots go to refs/onus-shots/social-login-<run>.
+name: Social login check
+on:
+  push:
+    branches: [social-login, social-login-app]
+  workflow_dispatch:
+concurrency:
+  group: social-login-check-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - run: npm ci --no-audit --no-fund
+      - name: Site checks (types, build, unit tests, every page drawn once)
+        id: site
+        continue-on-error: true
+        run: |
+          mkdir -p out
+          set -o pipefail
+          { npm run build:pages && npm run test:social-login && npm run test:safe-next && npm run test:track && npm run test:errors && npm run check:ssr; } 2>&1 | tee out/site-checks.txt | tail -60
+      - name: Start the throwaway Supabase
+        working-directory: scripts/social-login-e2e
+        run: |
+          echo "127.0.0.1 host.docker.internal" | sudo tee -a /etc/hosts
+          supabase start -x studio,imgproxy,realtime,storage-api,edge-runtime,logflare,vector,postgres-meta,supavisor
+          supabase status -o env > /tmp/sb.env
+      - name: Build the site against it and run the sign-in tests
+        run: |
+          set -a; . /tmp/sb.env; set +a
+          export SB_URL="http://127.0.0.1:54321" SB_ANON="$ANON_KEY" SB_SERVICE="$SERVICE_ROLE_KEY"
+          export VITE_SUPABASE_URL="$SB_URL" VITE_SUPABASE_PUBLISHABLE_KEY="$SB_ANON"
+          npx vite build --outDir /tmp/e2e-dist --emptyOutDir > out/e2e-build.txt 2>&1
+          npx vite preview --outDir /tmp/e2e-dist --host 0.0.0.0 --port 4173 --strictPort > out/preview.txt 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://localhost:4173 >/dev/null && break; sleep 0.5; done
+          set -o pipefail
+          OUT_DIR=out/shots node scripts/social-login-e2e/run.mjs 2>&1 | tee out/e2e.txt
+      - name: Auth server log
+        if: failure()
+        run: docker logs supabase_auth_onus-social-login 2>&1 | tail -80 > out/auth-log.txt || true
+      - name: Save results to a git ref
+        if: always()
+        run: |
+          tmp=$(mktemp -d); cp -r out/. "$tmp/"; cd "$tmp"
+          git init -q
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -q -m "Social login check, run ${{ github.run_number }} (${{ github.sha }})"
+          git push -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "HEAD:refs/onus-shots/social-login-${{ github.run_number }}"
+      - if: steps.site.outcome == 'failure'
+        run: exit 1
