@@ -195,3 +195,6 @@ html:is([data-shape="wide"], [data-shape="side"])[data-crease="vertical"] .oa-be
 
 /* A station's name on a small panel stays inside it */
 .oa-panel > .oa-big { font-size: min(2.3rem, 20cqw); }
+
+/* The play button and its shadow stay clear of the row under it */
+.oa-keys.oa-slim + .oa-acts { margin-top: 5px; }
