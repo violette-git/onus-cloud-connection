@@ -10,6 +10,8 @@ test("only services that are switched on show, in a fixed order", () => {
 test("the app is told apart by its user agent", () => {
   assert.equal(c.isOnusApp("Mozilla/5.0 (Linux; Android 14; wv) AppleWebKit/537.36 Chrome/143 Mobile Safari/537.36 ONUS-Android"), true);
   assert.equal(c.isOnusApp("Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/143 Mobile Safari/537.36"), false);
+  assert.equal(c.isOnusApp("Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 ONUS-iOS"), true);
+  assert.equal(c.isOnusApp("Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.1 Mobile/15E148 Safari/604.1"), false);
 });
 
 test("the way back to the app names the app and passes on only the sign-in answer", () => {
@@ -18,6 +20,25 @@ test("the way back to the app names the app and passes on only the sign-in answe
   const tricky = c.appReturnIntent("?code=" + encodeURIComponent("a#Intent;package=evil;end"));
   assert.equal(tricky.split("#").length, 2);
   assert.ok(tricky.endsWith("#Intent;scheme=onus;package=com.spottventures.onus;end"));
+});
+
+test("iPhones and iPads are known, a Mac is not one", () => {
+  assert.equal(c.isAppleTouch("Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X)", 5), true);
+  assert.equal(c.isAppleTouch("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)", 5), true);
+  assert.equal(c.isAppleTouch("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)", 0), false);
+  assert.equal(c.isAppleTouch("Mozilla/5.0 (Linux; Android 14) Mobile", 5), false);
+});
+
+test("on an iPhone the way back is an onus:// address with only the sign-in answer", () => {
+  assert.equal(c.appReturnLink("?code=abc-1&evil=1&next=//x"), "onus://open/auth/callback?code=abc-1");
+  assert.equal(c.appReturnLink(""), "onus://open/auth/callback");
+});
+
+test("the iPhone app finishes on its own callback page, whatever address comes back", () => {
+  assert.equal(c.callbackPageFor("onus://open/auth/callback?code=abc-1&sb_flow_id=f&evil=1"), "/auth/callback?code=abc-1&sb_flow_id=f");
+  assert.equal(c.callbackPageFor("onus://open/auth/callback?error=access_denied#x"), "/auth/callback?error=access_denied");
+  for (const odd of ["onus://open/auth/callback", "onus://open/auth/callbackx?code=1", "https://evil.example/auth/callback?code=1", ""])
+    assert.equal(c.callbackPageFor(odd), "/auth/callback?error=server_error");
 });
 
 test("the answer is read from the query or the # part, and an error wins over a code", () => {
