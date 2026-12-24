@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
 import { friendlyError } from "../lib/errors";
 import { disconnectSocial, fetchIdentities, startSocialConnect, startSocialSignIn, useSocialProviders } from "../lib/socialAuth";
 import { canDisconnect, isSocialProvider, providerLabel, SOCIAL_PROVIDERS, type SocialProvider } from "../lib/socialAuthCore";
@@ -11,7 +10,7 @@ import { ConfirmDialog } from "./Dialog";
 import { FormError } from "./Field";
 import { LoginMark } from "./LoginMarks";
 import { useToast } from "./Toast";
-import { Button } from "./ui";
+import { Button, cx } from "./ui";
 
 /** Coming back with the Back button (or from the phone's browser to the app) must not leave a spinner behind. */
 function useResetOnReturn(reset: () => void) {
@@ -29,34 +28,13 @@ function useResetOnReturn(reset: () => void) {
   }, []);
 }
 
-function SocialButton({ provider, busy, disabled, onClick }: { provider: SocialProvider; busy: boolean; disabled: boolean; onClick: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      aria-busy={busy || undefined}
-      className="relative flex h-12 w-full items-stretch overflow-hidden rounded border-[1.5px] border-line text-left font-display text-sm font-semibold text-fg transition-colors hover:border-fg hover:bg-ink-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950 disabled:opacity-60"
-    >
-      <span className="flex w-10 shrink-0 items-center justify-center bg-white min-[360px]:w-12">
-        <LoginMark provider={provider} className="h-5 w-5" />
-      </span>
-      <span className="flex flex-1 items-center whitespace-nowrap pl-3 min-[360px]:justify-center min-[360px]:pl-0 min-[360px]:pr-12">Continue with {providerLabel(provider)}</span>
-      {busy && (
-        <span className="absolute inset-y-0 right-0 flex w-10 items-center justify-center">
-          <Loader2 className="h-4 w-4 moving:animate-spin" aria-hidden />
-        </span>
-      )}
-    </button>
-  );
-}
-
-/** The block above the email form. Draws nothing until at least one service is switched on. */
+/** Logo tiles in one row, each with its name under it, so five services take the height of one button. */
 export function SocialSignIn({ next }: { next: string }) {
   const providers = useSocialProviders();
   const [busy, setBusy] = useState<SocialProvider | null>(null);
   const [error, setError] = useState<string | null>(null);
   useResetOnReturn(() => setBusy(null));
+  // Draws nothing until at least one service is switched on.
   if (!providers.length) return null;
 
   const go = async (p: SocialProvider) => {
@@ -70,30 +48,34 @@ export function SocialSignIn({ next }: { next: string }) {
     }
   };
 
+  const few = providers.length < 3;
   return (
-    <div className="mt-7">
-      <div className="space-y-3">
+    <div className="mt-4">
+      <p className="pass-label" aria-hidden>
+        Continue with
+      </p>
+      <div className={cx("mt-2 grid gap-2", few && "pass-social-few")} style={{ gridTemplateColumns: `repeat(${providers.length}, minmax(0, 1fr))` }}>
         {providers.map((p) => (
-          <SocialButton key={p} provider={p} busy={busy === p} disabled={busy !== null} onClick={() => void go(p)} />
+          <button
+            key={p}
+            type="button"
+            onClick={() => void go(p)}
+            disabled={busy !== null}
+            aria-busy={busy === p || undefined}
+            aria-label={`Continue with ${providerLabel(p)}`}
+            className="pass-social"
+          >
+            {busy === p ? <Loader2 className="h-6 w-6 moving:animate-spin" aria-hidden /> : <LoginMark provider={p} className="h-6 w-6" />}
+            <span>{providerLabel(p)}</span>
+          </button>
         ))}
       </div>
-      <FormError message={error} />
-      <p className="mt-3 text-center text-xs text-fg-subtle">
-        New here? This makes your account, and you agree to the{" "}
-        <Link to="/terms" className="link">
-          Terms
-        </Link>{" "}
-        and{" "}
-        <Link to="/privacy" className="link">
-          Privacy notice
-        </Link>
-        .
-      </p>
-      <div className="mt-6 flex items-center gap-3 text-xs text-fg-subtle" aria-hidden>
-        <span className="h-px flex-1 bg-ink-600" />
-        or use your email
-        <span className="h-px flex-1 bg-ink-600" />
-      </div>
+      {error && (
+        <div className="mt-3">
+          <FormError message={error} />
+        </div>
+      )}
+      <p className="pass-or">or use your email</p>
     </div>
   );
 }

@@ -9,11 +9,28 @@ concurrency:
   group: social-login-check-${{ github.ref }}
   cancel-in-progress: true
 permissions:
-  contents: write
+  contents: read
 jobs:
-  check:
+  site:
+    name: Types, build, unit tests, every page drawn once
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build:pages
+      - run: npm run test:social-login && npm run test:safe-next && npm run test:track && npm run test:errors
+      - run: npm run check:ssr 2>&1 | tail -40; exit ${PIPESTATUS[0]}
+  logins:
+    name: Every login path in Chrome
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -24,16 +41,10 @@ jobs:
         with:
           version: latest
       - run: npm ci --no-audit --no-fund
-      - name: Site checks (types, build, unit tests, every page drawn once)
-        id: site
-        continue-on-error: true
-        run: |
-          mkdir -p out
-          set -o pipefail
-          { npm run build:pages && npm run test:social-login && npm run test:safe-next && npm run test:track && npm run test:errors && npm run check:ssr; } 2>&1 | tee out/site-checks.txt | tail -60
       - name: Start the throwaway Supabase
         working-directory: scripts/social-login-e2e
         run: |
+          mkdir -p ../../out
           echo "127.0.0.1 host.docker.internal" | sudo tee -a /etc/hosts
           supabase start -x studio,imgproxy,realtime,storage-api,edge-runtime,logflare,vector,postgres-meta,supavisor
           supabase status -o env > /tmp/sb.env
@@ -42,7 +53,7 @@ jobs:
           set -a; . /tmp/sb.env; set +a
           export SB_URL="http://127.0.0.1:24321" SB_ANON="$ANON_KEY" SB_SERVICE="$SERVICE_ROLE_KEY"
           export VITE_SUPABASE_URL="$SB_URL" VITE_SUPABASE_PUBLISHABLE_KEY="$SB_ANON"
-          npx vite build --outDir /tmp/e2e-dist --emptyOutDir > out/e2e-build.txt 2>&1
+          npx vite build --outDir /tmp/e2e-dist --emptyOutDir > out/e2e-build.txt 2>&1 || { tail -30 out/e2e-build.txt; exit 1; }
           npx vite preview --outDir /tmp/e2e-dist --host 0.0.0.0 --port 4173 --strictPort > out/preview.txt 2>&1 &
           for i in $(seq 1 60); do curl -sf http://localhost:4173 >/dev/null && break; sleep 0.5; done
           set -o pipefail
@@ -57,7 +68,5 @@ jobs:
           git init -q
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A && git commit -q -m "Social login check, run ${{ github.run_number }} (${{ github.sha }})"
+          git add -A && git commit -q --allow-empty -m "Social login check, run ${{ github.run_number }} (${{ github.sha }})"
           git push -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "HEAD:refs/onus-shots/social-login-${{ github.run_number }}"
-      - if: steps.site.outcome == 'failure'
-        run: exit 1

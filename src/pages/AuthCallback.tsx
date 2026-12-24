@@ -1,10 +1,9 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { AlertTriangle } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
+import { Pass, PassPage } from "../components/AuthPass";
 import { PageLoading } from "../components/States";
 import { useToast } from "../components/Toast";
-import { Button, ButtonLink } from "../components/ui";
 import { useAuth } from "../auth/AuthProvider";
 import { finishSocial, type SocialFinish } from "../lib/socialAuth";
 import { hasStarterHandle, isFreshAccount, providerLabel, socialErrorText } from "../lib/socialAuthCore";
@@ -52,27 +51,22 @@ export default function AuthCallbackPage() {
 
   const linking = failed.linking && Boolean(user);
   return (
-    <div className="container-onus py-12 sm:py-20">
-      <div className="card mx-auto max-w-md p-6 text-center sm:p-8">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center border-[1.5px] border-line text-fg-soft">
-          <AlertTriangle className="h-6 w-6" aria-hidden />
+    <PassPage radio={false}>
+      <Pass>
+        <div className="text-center">
+          <h1>{linking ? "Not connected" : "You're not signed in yet"}</h1>
+          <p className="mt-3 text-sm" role="alert">
+            {socialErrorText(failed.error, failed.provider, failed.linking)}
+          </p>
+          <button
+            type="button"
+            className="pass-go mt-5"
+            onClick={() => navigate(linking ? "/settings" : `/auth?next=${encodeURIComponent(failed.next)}`, { replace: true })}
+          >
+            {linking ? "Back to Settings" : "Back to sign in"}
+          </button>
         </div>
-        <h1 className="mt-5 text-2xl font-extrabold">{linking ? "Not connected" : "You're not signed in yet"}</h1>
-        <p className="mt-2 text-sm text-fg-muted" role="alert">
-          {socialErrorText(failed.error, failed.provider, failed.linking)}
-        </p>
-        <div className="mt-6 flex flex-col gap-2">
-          {linking ? (
-            <ButtonLink to="/settings" className="w-full">
-              Back to Settings
-            </ButtonLink>
-          ) : (
-            <Button className="w-full" onClick={() => navigate(`/auth?next=${encodeURIComponent(failed.next)}`, { replace: true })}>
-              Back to sign in
-            </Button>
-          )}
-        </div>
-      </div>
-    </div>
+      </Pass>
+    </PassPage>
   );
 }

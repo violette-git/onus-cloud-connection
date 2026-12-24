@@ -526,7 +526,8 @@ export function Layout() {
             <Outlet />
           </Suspense>
         </main>
-        <Footer />
+        {/* Signing in is one short screen: the pass has its own Terms and Privacy links. */}
+        {!/^\/auth(\/|$)/.test(location.pathname) && <Footer />}
         <MiniPlayer />
       </div>
     </RadioPlayerProvider>

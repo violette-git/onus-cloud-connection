@@ -1,17 +1,15 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { MailCheck } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { supabase } from "../lib/supabase";
 import { LIMITS } from "../lib/constants";
 import { friendlyError } from "../lib/errors";
 import { safeNext } from "../lib/safeNext";
 import type { Profile } from "../lib/types";
-import { LogoLockup } from "../components/Logo";
+import { Pass, PassName, PassPage, PassTabs } from "../components/AuthPass";
 import { FormError, PasswordField, TextField, focusFirstInvalid } from "../components/Field";
-import { Segmented } from "../components/Filters";
 import { SocialSignIn } from "../components/SocialLogins";
-import { Button } from "../components/ui";
 import { useTitle } from "../hooks/useDocumentTitle";
 import { useFlag } from "../lib/flags";
 import { track } from "../lib/track";
@@ -39,11 +37,12 @@ export default function AuthPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [handle, setHandle] = useState("");
-  const [name, setName] = useState("");
+  // Creating an account takes two short steps: email and password, then the handle.
+  const [step, setStep] = useState<1 | 2>(1);
   // "How did you find ONUS?" (optional, nothing picked by default).
   const [foundVia, setFoundVia] = useState("");
   const [foundViaOther, setFoundViaOther] = useState("");
-  const [errors, setErrors] = useState<{ email?: string; password?: string; handle?: string; name?: string }>({});
+  const [errors, setErrors] = useState<{ email?: string; password?: string; handle?: string }>({});
   const [serverError, setServerError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState<null | { title: string; body: string }>(null);
@@ -57,6 +56,7 @@ export default function AuthPage() {
 
   const switchMode = (m: Mode) => {
     setMode(m);
+    setStep(1);
     setErrors({});
     setServerError(null);
     const p = new URLSearchParams(params);
@@ -75,15 +75,20 @@ export default function AuthPage() {
     if (!/^\S+@\S+\.\S+$/.test(em)) errs.email = em ? "Check the email address. It should look like you@example.com." : "Enter your email address.";
     if ((mode === "signin" || mode === "signup") && password.length < (mode === "signup" ? 8 : 1))
       errs.password = mode === "signup" ? "Use at least 8 characters." : "Enter your password.";
-    if (mode === "signup") {
+    if (mode === "signup" && step === 2) {
       if (!LIMITS.handle.pattern.test(handle.trim()))
         errs.handle = handle.trim().length < 3 ? "Use at least 3 characters." : "Use only letters, numbers and underscores (_), up to 24.";
-      if (name.trim().length > LIMITS.displayName) errs.name = `Keep it under ${LIMITS.displayName} characters.`;
     }
     if (signupPaused) return;
     setErrors(errs);
     if (Object.keys(errs).length) {
+      if (errs.email || errs.password) setStep(1);
       focusFirstInvalid(form);
+      return;
+    }
+    if (mode === "signup" && step === 1) {
+      setServerError(null);
+      setStep(2);
       return;
     }
 
@@ -95,12 +100,19 @@ export default function AuthPage() {
         if (error) throw error;
         navigate(next, { replace: true });
       } else if (mode === "signup") {
+        // Say a handle is taken now, instead of quietly adding numbers to it. If this can't be read, sign-up still works.
+        const { data: taken } = await supabase.from("profiles").select("id").eq("handle", handle.trim()).maybeSingle();
+        if (taken) {
+          setErrors({ handle: "That handle is taken. Try another one." });
+          focusFirstInvalid(form);
+          return;
+        }
         const { data, error } = await supabase.auth.signUp({
           email: em,
           password,
           options: {
             emailRedirectTo: redirect,
-            data: { handle: handle.trim(), display_name: name.trim() || handle.trim(), ...foundViaMetadata(foundVia, foundViaOther) },
+            data: { handle: handle.trim(), display_name: handle.trim(), ...foundViaMetadata(foundVia, foundViaOther) },
           },
         });
         if (error) throw error;
@@ -133,196 +145,179 @@ export default function AuthPage() {
     }
   };
 
-  const headings: Record<Mode, { title: string; sub: string; cta: string }> = {
-    signin: { title: "Welcome back", sub: "Sign in to send songs to the radio, find collaborators and message people.", cta: "Sign in" },
-    signup: { title: "Create your account", sub: "Free to join. Send your songs to the 24/7 radio, find collaborators and talk with other AI musicians.", cta: "Create account" },
-    link: { title: "Sign in with a link", sub: "We will email you a one-time sign-in link. No password needed.", cta: "Email me a link" },
-    forgot: { title: "Reset your password", sub: "Enter your email and we will send you a reset link.", cta: "Send reset link" },
+  const words: Record<Mode, { title: string; cta: string; sub?: string }> = {
+    signin: { title: "Welcome back", cta: "Sign in" },
+    signup: step === 1 ? { title: "Get on the air", cta: "Next: pick your handle" } : { title: "Put your name on it", cta: "Create account" },
+    link: { title: "Skip the password", cta: "Email me a link", sub: "We'll email you a link that signs you in. It works once." },
+    forgot: { title: "Reset your password", cta: "Send reset link", sub: "We'll email you a link to choose a new one." },
   };
-  const h = headings[mode];
+  const w = words[mode];
+  const main = mode === "signin" || (mode === "signup" && step === 1);
+  const picking = mode === "signup" && step === 2;
+
+  // Start typing right away on the handle step.
+  const handleRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (picking) handleRef.current?.querySelector("input")?.focus();
+  }, [picking]);
+
+  const small = (
+    <>
+      {mode === "signup" ? "By creating an account you agree to the " : "New accounts agree to the "}
+      <Link to="/terms" className="link">
+        Terms
+      </Link>{" "}
+      and{" "}
+      <Link to="/privacy" className="link">
+        Privacy notice
+      </Link>
+      .
+    </>
+  );
+
+  if (sent)
+    return (
+      <PassPage>
+        <Pass>
+          <div className="text-center">
+            <h1>{sent.title}</h1>
+            <p className="mt-3 text-sm" role="status">
+              {sent.body}
+            </p>
+            {user ? (
+              <button type="button" className="pass-go mt-5" onClick={() => navigate("/settings")}>
+                Set up your profile
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="pass-go mt-5"
+                onClick={() => {
+                  setSent(null);
+                  switchMode("signin");
+                }}
+              >
+                Back to sign in
+              </button>
+            )}
+          </div>
+        </Pass>
+      </PassPage>
+    );
 
   return (
-    <div className="container-onus py-12 sm:py-20">
-      <div className="mx-auto max-w-md">
-        <div className="flex justify-center">
-          <LogoLockup size="md" />
-        </div>
-        <div className="card mt-8 p-6 sm:p-8">
-          {sent ? (
-            <div className="text-center">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center border-[1.5px] border-line text-fg-soft">
-                <MailCheck className="h-6 w-6" aria-hidden />
-              </div>
-              <h1 className="mt-5 text-2xl font-extrabold">{sent.title}</h1>
-              <p className="mt-2 text-sm text-fg-muted">{sent.body}</p>
-              <div className="mt-6 flex flex-col gap-2">
-                {user ? (
-                  <Button onClick={() => navigate("/settings")}>Set up your profile</Button>
-                ) : (
-                  <Button
-                    variant="secondary"
-                    onClick={() => {
-                      setSent(null);
-                      switchMode("signin");
-                    }}
-                  >
-                    Back to sign in
-                  </Button>
+    <PassPage below={small}>
+      <Pass
+        tabs={
+          <PassTabs<"signin" | "signup">
+            tabs={[
+              { key: "signin", label: "Sign in" },
+              { key: "signup", label: "Create account" },
+            ]}
+            value={mode === "signup" ? "signup" : "signin"}
+            onChange={switchMode}
+          />
+        }
+      >
+        {signupPaused ? (
+          <>
+            <h1>Back soon</h1>
+            <p className="mt-3 text-sm">New sign-ups are paused for now. You can still sign in.</p>
+            <button type="button" className="pass-go mt-5" onClick={() => switchMode("signin")}>
+              Go to sign in
+            </button>
+          </>
+        ) : (
+          <>
+            <h1>{w.title}</h1>
+            {w.sub && <p className="mt-2 text-sm">{w.sub}</p>}
+            {main && <SocialSignIn next={next} />}
+
+            <form onSubmit={submit} noValidate className="mt-4 space-y-3.5">
+              {picking && (
+                <div ref={handleRef} className="space-y-3.5">
+                  <PassName handle={handle} />
+                  <TextField
+                    label="Handle"
+                    prefix="@"
+                    value={handle}
+                    onChange={(e) => setHandle(e.target.value.replace(/\s/g, ""))}
+                    maxLength={LIMITS.handle.max}
+                    autoComplete="off"
+                    autoCapitalize="off"
+                    spellCheck={false}
+                    placeholder="your_name"
+                    hint="3 to 24 letters, numbers or _. You can change it later."
+                    error={errors.handle}
+                  />
+                  <div>
+                    <label htmlFor="found-via" className="field-label">
+                      How did you find ONUS? <span className="font-normal">(optional)</span>
+                    </label>
+                    <select id="found-via" className="input" value={foundVia} onChange={(e) => setFoundVia(e.target.value)}>
+                      <option value="">Pick one</option>
+                      {FOUND_VIA_OPTIONS.map((o) => (
+                        <option key={o.key} value={o.key}>
+                          {o.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  {foundVia === "other" && (
+                    <TextField label="Where?" optional value={foundViaOther} onChange={(e) => setFoundViaOther(e.target.value)} maxLength={FOUND_VIA_OTHER_MAX} placeholder="A podcast, a forum, a playlist" />
+                  )}
+                </div>
+              )}
+              {/* Kept in the form on the handle step too, so a password manager saves the right email and password. */}
+              <div className="space-y-3.5" hidden={picking}>
+                <TextField
+                  label="Email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  autoComplete={mode === "signup" ? "email" : "username"}
+                  inputMode="email"
+                  placeholder="you@example.com"
+                  error={errors.email}
+                />
+                {(mode === "signin" || mode === "signup") && (
+                  <PasswordField
+                    label="Password"
+                    value={password}
+                    onChange={setPassword}
+                    autoComplete={mode === "signup" ? "new-password" : "current-password"}
+                    hint={mode === "signup" ? "At least 8 characters." : undefined}
+                    error={errors.password}
+                  />
                 )}
               </div>
-            </div>
-          ) : (
-            <>
-              {(mode === "signin" || mode === "signup") && (
-                <div className="mb-6 flex justify-center">
-                  <Segmented<Mode>
-                    label="Account"
-                    options={[
-                      { key: "signin", label: "Sign in" },
-                      { key: "signup", label: "Create account" },
-                    ]}
-                    value={mode}
-                    onChange={switchMode}
-                  />
-                </div>
-              )}
-              {signupPaused ? (
-                <div className="text-center">
-                  <h1 className="text-2xl font-extrabold">{h.title}</h1>
-                  <p className="mt-3 text-sm text-fg-muted">New sign-ups are paused for now. You can still sign in.</p>
-                  <Button variant="secondary" className="mt-6" onClick={() => switchMode("signin")}>
-                    Go to sign in
-                  </Button>
-                </div>
-              ) : (
-                <>
-                  <h1 className="text-center text-2xl font-extrabold">{h.title}</h1>
-                  <p className="mt-2 text-center text-sm text-fg-muted">{h.sub}</p>
-                  {(mode === "signin" || mode === "signup") && <SocialSignIn next={next} />}
+              <FormError message={serverError} />
+              <button type="submit" className="pass-go" disabled={busy} aria-busy={busy || undefined}>
+                {busy && <Loader2 className="h-4 w-4 moving:animate-spin" aria-hidden />}
+                {w.cta}
+              </button>
+            </form>
 
-                  <form onSubmit={submit} noValidate className="mt-7 space-y-5">
-                    {mode === "signup" && (
-                      <>
-                        <TextField
-                          label="Handle"
-                          prefix="@"
-                          value={handle}
-                          onChange={(e) => setHandle(e.target.value.replace(/\s/g, ""))}
-                          maxLength={LIMITS.handle.max}
-                          autoComplete="username"
-                          placeholder="your_name"
-                          hint="Your public name, used in your page link (/u/your_name). 3 to 24 letters, numbers or underscores. You can change it later."
-                          error={errors.handle}
-                        />
-                        <TextField
-                          label="Display name"
-                          optional
-                          value={name}
-                          onChange={(e) => setName(e.target.value)}
-                          maxLength={LIMITS.displayName}
-                          autoComplete="nickname"
-                          hint="The name people see on your posts. Leave it empty to use your handle."
-                          error={errors.name}
-                        />
-                      </>
-                    )}
-                    <TextField
-                      label="Email"
-                      type="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      autoComplete="email"
-                      inputMode="email"
-                      placeholder="you@example.com"
-                      error={errors.email}
-                    />
-                    {(mode === "signin" || mode === "signup") && (
-                      <div>
-                        <PasswordField
-                          label="Password"
-                          value={password}
-                          onChange={setPassword}
-                          autoComplete={mode === "signup" ? "new-password" : "current-password"}
-                          hint={mode === "signup" ? "At least 8 characters. A password manager can make and remember one for you." : undefined}
-                          error={errors.password}
-                        />
-                        {mode === "signin" && (
-                          <div className="mt-2 text-right">
-                            <button type="button" onClick={() => switchMode("forgot")} className="btn-quiet -mr-2.5 text-sm">
-                              Forgot password?
-                            </button>
-                          </div>
-                        )}
-                      </div>
-                    )}
-                    {mode === "signup" && (
-                      <div className="space-y-3">
-                        <div>
-                          <label htmlFor="found-via" className="field-label">
-                            How did you find ONUS?
-                            <span className="ml-1.5 font-normal text-fg-subtle">(optional)</span>
-                          </label>
-                          <select id="found-via" className="input h-10 py-0" value={foundVia} onChange={(e) => setFoundVia(e.target.value)}>
-                            <option value="">Pick one</option>
-                            {FOUND_VIA_OPTIONS.map((o) => (
-                              <option key={o.key} value={o.key}>
-                                {o.label}
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-                        {foundVia === "other" && (
-                          <TextField
-                            label="Where?"
-                            optional
-                            value={foundViaOther}
-                            onChange={(e) => setFoundViaOther(e.target.value)}
-                            maxLength={FOUND_VIA_OTHER_MAX}
-                            placeholder="A podcast, a forum, a playlist"
-                          />
-                        )}
-                      </div>
-                    )}
-                    <FormError message={serverError} />
-                    <Button type="submit" size="lg" className="w-full" loading={busy}>
-                      {h.cta}
-                    </Button>
-                  </form>
-
-                  <div className="mt-6 border-t border-ink-600 pt-5 text-center text-sm text-fg-muted">
-                    {mode === "signin" && (
-                      <>
-                        <p className="mb-2 text-xs text-fg-subtle">Hard to remember passwords? Skip it:</p>
-                        <button type="button" onClick={() => switchMode("link")} className="link inline-flex min-h-[32px] items-center">
-                          Email me a sign-in link instead
-                        </button>
-                      </>
-                    )}
-                    {mode === "signup" && (
-                      <p className="text-xs text-fg-subtle">
-                        By creating an account you agree to the{" "}
-                        <Link to="/terms" className="link">
-                          Terms
-                        </Link>{" "}
-                        and{" "}
-                        <Link to="/privacy" className="link">
-                          Privacy notice
-                        </Link>
-                        .
-                      </p>
-                    )}
-                    {(mode === "link" || mode === "forgot") && (
-                      <button type="button" onClick={() => switchMode("signin")} className="link inline-flex min-h-[32px] items-center">
-                        Back to sign in with a password
-                      </button>
-                    )}
-                  </div>
-                </>
-              )}
-            </>
-          )}
-        </div>
-      </div>
-    </div>
+            {mode === "signin" && (
+              <div className="-mb-2 mt-1 flex justify-between gap-4">
+                <button type="button" onClick={() => switchMode("forgot")} className="pass-quiet">
+                  Forgot password?
+                </button>
+                <button type="button" onClick={() => switchMode("link")} className="pass-quiet">
+                  Email me a link
+                </button>
+              </div>
+            )}
+            {(picking || mode === "link" || mode === "forgot") && (
+              <div className="-mb-2 mt-1 text-center">
+                <button type="button" onClick={() => (picking ? setStep(1) : switchMode("signin"))} className="pass-quiet">
+                  {picking ? "Back to email and password" : "Back to sign in"}
+                </button>
+              </div>
+            )}
+          </>
+        )}
+      </Pass>
+    </PassPage>
   );
 }

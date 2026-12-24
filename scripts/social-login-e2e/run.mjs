@@ -57,7 +57,7 @@ test("no service switched on: the page looks like today, with no button and no d
   await page.route("**/auth/v1/settings", (r) => r.fulfill({ json: { external: { email: true, github: false } } }));
   await page.goto(`${BASE}/auth`);
   await page.getByRole("button", { name: "Sign in", exact: true }).last().waitFor();
-  await page.waitForLoadState("networkidle");
+  await page.waitForTimeout(1500);
   assert.equal(await page.getByRole("button", { name: /Continue with/ }).count(), 0);
   assert.equal(await page.getByText("or use your email").count(), 0);
   await page.screenshot({ path: `${OUT}/01-none-on.png`, fullPage: true });
@@ -71,22 +71,124 @@ test("settings can't be read: no dead button", async () => {
   assert.equal(await page.getByRole("button", { name: /Continue with/ }).count(), 0);
 });
 
-test("all five on: how the sign-in and sign-up pages look", async () => {
-  const all = { external: { email: true, google: true, github: true, facebook: true, discord: true, apple: true } };
-  for (const [name, opts] of [["phone", {}], ["desktop", { viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 }], ["narrow", { viewport: { width: 320, height: 640 } }]]) {
+const ALL = { external: { email: true, google: true, github: true, facebook: true, discord: true, apple: true } };
+const only = (n) => ({ external: Object.fromEntries(Object.keys(ALL.external).slice(0, n + 1).map((k) => [k, true])) });
+
+/** WCAG contrast of every visible piece of text on the pass against the nearest solid color behind it. */
+const lowContrast = (page) =>
+  page.evaluate(() => {
+    const lum = ([r, g, b]) => {
+      const f = (v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+      return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+    };
+    const nums = (c) => (c.match(/[\d.]+/g) ?? []).map(Number);
+    const bad = [];
+    for (const el of document.querySelectorAll("main *")) {
+      const own = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+      if (!own || !el.offsetParent || el.closest("[aria-hidden=true] svg") || el.classList.contains("sr-only")) continue;
+      let at = el;
+      let bg = null;
+      while (at && !bg) {
+        const c = nums(getComputedStyle(at).backgroundColor);
+        if (c.length === 3 || c[3] === 1) bg = c;
+        at = at.parentElement;
+      }
+      const fg = nums(getComputedStyle(el).color);
+      const [a, b] = [lum(fg), lum(bg ?? [14, 13, 11])].sort((x, y) => y - x);
+      const ratio = (a + 0.05) / (b + 0.05);
+      if (ratio < 4.5) bad.push(`${el.textContent.trim().slice(0, 30)}: ${ratio.toFixed(2)}`);
+    }
+    return bad;
+  });
+
+const LOOKS = [
+  ["phone", {}],
+  ["small", { viewport: { width: 360, height: 640 } }],
+  ["narrow", { viewport: { width: 320, height: 640 } }],
+  ["desktop", { viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 }],
+];
+const PREFS = { simple: { simple: true }, large: { largeText: true } };
+
+test("all five on: sign in fits one phone screen, nothing sideways, text is readable", async () => {
+  for (const [name, opts] of LOOKS) {
     const page = await newPage(opts);
-    await page.route("**/auth/v1/settings", (r) => r.fulfill({ json: all }));
+    await page.route("**/auth/v1/settings", (r) => r.fulfill({ json: ALL }));
     await page.goto(`${BASE}/auth`);
     await page.getByRole("button", { name: "Continue with Apple" }).waitFor();
+    await page.evaluate(() => document.fonts.ready);
     assert.equal(await page.getByRole("button", { name: /Continue with/ }).count(), 5);
+    await page.screenshot({ path: `${OUT}/02-signin-${name}.png` });
+    await page.screenshot({ path: `${OUT}/02-signin-${name}-full.png`, fullPage: true });
     assert.ok((await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0, `${name} scrolls sideways`);
-    await page.screenshot({ path: `${OUT}/02-all-on-${name}.png`, fullPage: true });
-    if (name === "phone") {
-      await page.goto(`${BASE}/auth?mode=signup`);
-      await page.getByRole("button", { name: "Continue with Apple" }).waitFor();
-      await page.screenshot({ path: `${OUT}/03-signup-phone.png`, fullPage: true });
-    }
+    const box = await page.locator(".pass-go").boundingBox();
+    assert.ok(box.y + box.height <= page.viewportSize().height, `${name}: the Sign in button is below the screen (${Math.round(box.y + box.height)})`);
+    const tall = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+    console.log(`    ${name}: ${tall <= 0 ? "no scrolling" : `${tall}px of scrolling`}`);
+    if (name === "phone" || name === "desktop") assert.ok(tall <= 0, `${name} scrolls ${tall}px`);
+    assert.deepEqual(await lowContrast(page), [], `${name} contrast`);
   }
+});
+
+test("sign-up steps, link, reset, one to four services, Simpler look and Larger text", async () => {
+  const page = await newPage();
+  await page.route("**/auth/v1/settings", (r) => r.fulfill({ json: ALL }));
+  await page.goto(`${BASE}/auth?mode=signup`);
+  await page.getByRole("button", { name: "Continue with Apple" }).waitFor();
+  await page.screenshot({ path: `${OUT}/03-signup-1.png` });
+  await page.getByRole("button", { name: "Next: pick your handle" }).click();
+  await page.getByText("Enter your email address.").waitFor();
+  await page.screenshot({ path: `${OUT}/03-signup-1-errors.png` });
+  assert.deepEqual(await lowContrast(page), []);
+  await page.getByLabel("Email").fill("handle@example.com");
+  await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
+  await page.getByRole("button", { name: "Next: pick your handle" }).click();
+  await page.getByLabel("Handle", { exact: true }).fill("night_static");
+  await page.screenshot({ path: `${OUT}/03-signup-2.png` });
+  assert.ok((await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)) <= 0, "the handle step scrolls");
+  assert.deepEqual(await lowContrast(page), []);
+  for (const m of ["link", "forgot"]) {
+    await page.goto(`${BASE}/auth?mode=${m}`);
+    await page.locator(".pass-go").waitFor();
+    await page.screenshot({ path: `${OUT}/03-${m}.png` });
+  }
+  for (const n of [1, 2, 3, 4]) {
+    const p = await newPage();
+    await p.route("**/auth/v1/settings", (r) => r.fulfill({ json: only(n) }));
+    await p.goto(`${BASE}/auth`);
+    await p.getByRole("button", { name: "Continue with Google" }).waitFor();
+    assert.equal(await p.getByRole("button", { name: /Continue with/ }).count(), n);
+    await p.screenshot({ path: `${OUT}/03-services-${n}.png` });
+  }
+  for (const [name, prefs] of Object.entries(PREFS)) {
+    const p = await newPage();
+    await p.addInitScript((v) => localStorage.setItem("onus:display", JSON.stringify(v)), prefs);
+    await p.route("**/auth/v1/settings", (r) => r.fulfill({ json: ALL }));
+    await p.goto(`${BASE}/auth`);
+    await p.getByRole("button", { name: "Continue with Apple" }).waitFor();
+    await p.screenshot({ path: `${OUT}/03-look-${name}.png` });
+    assert.ok((await p.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0, `${name} scrolls sideways`);
+    assert.deepEqual(await lowContrast(p), [], `${name} contrast`);
+  }
+});
+
+test("making an account with an email: a taken handle is said at once, then the email goes out", async () => {
+  await emailUser("holder@example.com", "taken_one");
+  const page = await newPage();
+  await page.goto(`${BASE}/auth?mode=signup`);
+  await page.getByLabel("Email").fill("fresh@example.com");
+  await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
+  await page.getByRole("button", { name: "Next: pick your handle" }).click();
+  await page.getByLabel("Handle", { exact: true }).fill("Taken_One");
+  await page.getByRole("button", { name: "Create account" }).last().click();
+  await page.getByText("That handle is taken").waitFor();
+  assert.equal((await byEmail("fresh@example.com")).length, 0);
+  await page.getByLabel("Handle", { exact: true }).fill("fresh_one");
+  await page.getByLabel(/How did you find ONUS/).selectOption("friend");
+  await page.locator(".pass-go").click();
+  await page.getByRole("heading", { name: "Check your email" }).waitFor();
+  await page.screenshot({ path: `${OUT}/03-check-email.png` });
+  const [u] = await byEmail("fresh@example.com");
+  assert.equal((await profile(u.id)).handle, "fresh_one");
 });
 
 test("same email as an existing account: same account, songs still there, next page kept", async () => {
@@ -132,12 +234,12 @@ test("a new person: picks a handle, real name from GitHub is not shown, then goe
   await waitPath(page, "/auth/welcome");
   const [u] = await byEmail("new@example.com");
   assert.doesNotMatch((await profile(u.id)).display_name, /Demo Person/);
-  await page.getByRole("heading", { name: "Pick your handle" }).waitFor();
-  await page.screenshot({ path: `${OUT}/06-welcome.png`, fullPage: true });
-  await page.getByLabel("Handle").first().fill("samey");
+  await page.getByRole("heading", { name: "Put your name on it" }).waitFor();
+  await page.screenshot({ path: `${OUT}/06-welcome.png` });
+  await page.getByLabel("Handle", { exact: true }).fill("samey");
   await page.getByRole("button", { name: "Save and continue" }).click();
   await page.getByText("That handle is taken").waitFor();
-  await page.getByLabel("Handle").first().fill("newbie_1");
+  await page.getByLabel("Handle", { exact: true }).fill("newbie_1");
   await page.getByRole("button", { name: "Save and continue" }).click();
   await waitPath(page, "/help");
   assert.equal((await profile(u.id)).handle, "newbie_1");
