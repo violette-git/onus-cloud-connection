@@ -1,11 +1,12 @@
 import { lazy, Suspense, useEffect } from "react";
-import { Route, Routes } from "react-router-dom";
+import { Route, Routes, useLocation } from "react-router-dom";
 import { Layout } from "./components/Layout";
 import { RequireAuth } from "./components/RequireAuth";
 import { PageLoading } from "./components/States";
 import { useDocumentTitle } from "./hooks/useDocumentTitle";
 import { usePageViews } from "./hooks/usePageViews";
 import { useAuth } from "./auth/AuthProvider";
+import { isAppShell } from "./app/shell";
 import Landing from "./pages/Landing";
 
 const RequestsBoard = lazy(() => import("./pages/RequestsBoard"));
@@ -98,6 +99,59 @@ const AdminFlags = lazy(() => import("./pages/admin/Flags"));
 const AdminTeam = lazy(() => import("./pages/admin/Team"));
 const AdminAudit = lazy(() => import("./pages/admin/Audit"));
 
+/* The phone app's own frame and screens (src/app). The website never loads them. */
+const AppLayout = lazy(() => import("./app/AppLayout"));
+const ListenPage = lazy(() => import("./app/Listen").then((m) => ({ default: m.ListenPage })));
+const PlayerPage = lazy(() => import("./app/Listen").then((m) => ({ default: m.PlayerPage })));
+const appTab = (name: "AppExplore" | "SearchPage" | "LibraryPage" | "LikedPage" | "PlayedPage" | "TrendingPage" | "MySongsPage" | "CommunityPage" | "YouPage") =>
+  lazy(() => import("./app/Tabs").then((m) => ({ default: m[name] })));
+const AppExplore = appTab("AppExplore");
+const SearchPage = appTab("SearchPage");
+const LibraryPage = appTab("LibraryPage");
+const LikedPage = appTab("LikedPage");
+const PlayedPage = appTab("PlayedPage");
+const TrendingPage = appTab("TrendingPage");
+const MySongsPage = appTab("MySongsPage");
+const CommunityPage = appTab("CommunityPage");
+const YouPage = appTab("YouPage");
+
+/** Screens only the app has. */
+const APP_ROUTES = (
+  <>
+    <Route path="player" element={<PlayerPage />} />
+    <Route path="radio/station" element={<RadioPage />} />
+    <Route path="search" element={<SearchPage />} />
+    <Route path="library" element={<LibraryPage />} />
+    <Route path="liked" element={<LikedPage />} />
+    <Route path="played" element={<PlayedPage />} />
+    <Route
+      path="my-songs"
+      element={
+        <RequireAuth>
+          <MySongsPage />
+        </RequireAuth>
+      }
+    />
+    <Route path="community" element={<CommunityPage />} />
+    <Route
+      path="feed"
+      element={
+        <RequireAuth>
+          <Home />
+        </RequireAuth>
+      }
+    />
+    <Route path="you" element={<YouPage />} />
+  </>
+);
+
+/** In the app, Explore opens on its own first screen; "See all" and genres open the site's full lists. */
+function AppExploreRoute() {
+  const { search } = useLocation();
+  if (search.length < 2) return <AppExplore />;
+  return new URLSearchParams(search).get("tab") === "trending" ? <TrendingPage /> : <Explore />;
+}
+
 /** Signed out: the landing page. Signed in: the home feed. */
 function IndexRoute() {
   const { user, loading } = useAuth();
@@ -146,6 +200,7 @@ export function App() {
   useDocumentTitle();
   usePageViews();
   useWarmMainPages();
+  const app = isAppShell();
   return (
     <Suspense fallback={<Fallback />}>
       <Routes>
@@ -182,9 +237,10 @@ export function App() {
           <Route path="audit" element={<AdminAudit />} />
           <Route path="*" element={<AdminNotFound />} />
         </Route>
-        <Route element={<Layout />}>
-          <Route index element={<IndexRoute />} />
-          <Route path="explore" element={<Explore />} />
+        <Route element={app ? <AppLayout /> : <Layout />}>
+          {app && APP_ROUTES}
+          <Route index element={app ? <ListenPage /> : <IndexRoute />} />
+          <Route path="explore" element={app ? <AppExploreRoute /> : <Explore />} />
           <Route
             path="songs/new"
             element={
@@ -280,7 +336,7 @@ export function App() {
           <Route path="rooms/:id" element={<RoomDetail />} />
           {/* ideas-c routes: Take Lineup, Happy Accident Vault, Prompt Detective */}
           <Route path="play" element={<Play />} />
-          <Route path="radio" element={<RadioPage />} />
+          <Route path="radio" element={app ? <ListenPage only="radio" /> : <RadioPage />} />
           <Route
             path="me/song-files"
             element={

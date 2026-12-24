@@ -110,6 +110,7 @@ class PlaybackService : MediaLibraryService() {
             }
 
             override fun onTimelineChanged(timeline: androidx.media3.common.Timeline, reason: Int) {
+                if (reason == Player.TIMELINE_CHANGE_REASON_PLAYLIST_CHANGED) skippedInARow = 0
                 applyRadioCommands()
             }
 
@@ -124,6 +125,7 @@ class PlaybackService : MediaLibraryService() {
             }
 
             override fun onIsPlayingChanged(isPlaying: Boolean) {
+                if (isPlaying) skippedInARow = 0
                 applyRadioCommands()
             }
 
@@ -226,6 +228,9 @@ class PlaybackService : MediaLibraryService() {
     /** A queue song stopped on a lost connection: start it again when the network is back. */
     private var waitingForNetwork = false
 
+    /** Songs skipped in a row because they would not play: with repeat all on, a queue of broken files must not go round forever. */
+    private var skippedInARow = 0
+
     /** Never stay in the error state: radio goes back to the live spot, a queue skips the song. */
     private fun recover(player: ExoPlayer, clock: RadioClock, error: PlaybackException) {
         if (clock.active) { clock.onPlayerError(error); return }
@@ -239,11 +244,13 @@ class PlaybackService : MediaLibraryService() {
             return
         }
         Log.w(TAG, "could not play $id (${error.errorCodeName}, http $code), skipping to the next song")
-        if (player.hasNextMediaItem()) {
+        if (player.hasNextMediaItem() && skippedInARow < player.mediaItemCount) {
+            skippedInARow++
             player.seekToNextMediaItem()
             player.prepare()
             if (UserPlay.wants) player.play()
         } else {
+            skippedInARow = 0
             player.stop()
         }
     }
@@ -388,10 +395,13 @@ class PlaybackService : MediaLibraryService() {
     /**
      * Radio on: every connected controller (the car, the notification, the lock screen, the app)
      * gets play and pause only, no seek bar, no next or previous. Radio off: normal controls.
+     * Repeat left on from a song queue is turned off, however the radio was started.
      */
     private fun applyRadioCommands() {
         val s = session ?: return
         val on = radio?.active == true
+        val p = exo
+        if (on && p != null && p.repeatMode != Player.REPEAT_MODE_OFF) p.repeatMode = Player.REPEAT_MODE_OFF
         if (radioCommandsOn == on) return
         radioCommandsOn = on
         for (c in s.connectedControllers) {
@@ -930,6 +940,9 @@ class RadioGuardPlayer(
         UserPlay.set(false, "stop")
         super.stop()
     }
+
+    /** The radio moves on by its schedule: repeat can only be turned off while it plays. */
+    override fun setRepeatMode(repeatMode: Int) { if (!radioOn() || repeatMode == Player.REPEAT_MODE_OFF) super.setRepeatMode(repeatMode) }
 
     override fun seekTo(positionMs: Long) { if (!radioOn()) super.seekTo(positionMs) }
     override fun seekTo(mediaItemIndex: Int, positionMs: Long) { if (!radioOn()) super.seekTo(mediaItemIndex, positionMs) }

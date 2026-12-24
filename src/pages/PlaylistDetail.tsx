@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowDown, ArrowUp, ListMusic, Pencil, Trash2, X } from "lucide-react";
+import { ArrowDown, ArrowUp, ListMusic, ListOrdered, Pencil, Play, Trash2, X } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { supabase } from "../lib/supabase";
 import { PLAYLIST_SELECT, PLAYLIST_SONG_SELECT } from "../lib/selects";
@@ -21,6 +21,7 @@ import { EmptyState, ErrorState, PageLoading } from "../components/States";
 import { useToast } from "../components/Toast";
 import { Button, ButtonLink } from "../components/ui";
 import { Breadcrumbs } from "../components/Breadcrumbs";
+import { SongListContext, useSongPlayer } from "../app/context";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -73,6 +74,9 @@ export default function PlaylistDetail() {
   const qc = useQueryClient();
   const navigate = useNavigate();
   const toast = useToast();
+  // The phone app: tap-to-play rows, with a switch to the rows that move and remove songs.
+  const app = useSongPlayer();
+  const [sorting, setSorting] = useState(false);
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -204,6 +208,16 @@ export default function PlaylistDetail() {
         </header>
         {playlist.description && <p className="mt-5 max-w-2xl whitespace-pre-line break-words text-fg-soft">{playlist.description}</p>}
         <div className="mt-6 flex flex-wrap gap-2">
+          {app && rows.length > 0 && (
+            <Button size="sm" onClick={() => void app.playSongs(rows.map((r) => r.song), null, playlist.title)}>
+              <Play className="h-4 w-4 fill-current" aria-hidden /> Play
+            </Button>
+          )}
+          {app && isOwner && rows.length > 0 && (
+            <Button variant="secondary" size="sm" onClick={() => setSorting((v) => !v)} aria-pressed={sorting}>
+              <ListOrdered className="h-4 w-4" aria-hidden /> {sorting ? "Done" : "Move or remove"}
+            </Button>
+          )}
           <ShareButton path={`/playlists/${playlist.id}`} />
           {isOwner && (
             <>
@@ -233,7 +247,10 @@ export default function PlaylistDetail() {
               body={isOwner ? "Open any song on ONUS and choose Add to playlist." : undefined}
               action={isOwner ? <ButtonLink to="/explore">Explore songs</ButtonLink> : undefined}
             />
+          ) : app && !sorting ? (
+            <app.Rows songs={rows.map((r) => r.song)} from={playlist.title} />
           ) : (
+            <SongListContext.Provider value={{ songs: rows.map((r) => r.song), from: playlist.title }}>
             <ol className="space-y-3">
               {rows.map((r, i) => (
                 <li key={r.song_id}>
@@ -269,6 +286,7 @@ export default function PlaylistDetail() {
                 </li>
               ))}
             </ol>
+            </SongListContext.Provider>
           )}
         </div>
       </div>

@@ -128,7 +128,7 @@ function ProfileSongs({ profileId, isMe }: { profileId: string; isMe: boolean })
           tabs={isMe ? [{ label: "Post your first song", to: "/songs/new" }] : undefined}
         />
       ) : (
-        <SongList songs={q.data} showOwner={false} />
+        <SongList songs={q.data} showOwner={false} from={q.data[0]?.owner ? `@${q.data[0].owner.handle}` : "their songs"} />
       )}
     </div>
   );

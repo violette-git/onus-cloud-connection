@@ -18,9 +18,9 @@ export interface RadioNowInfo {
 
 export const NOTHING_ON: RadioNowInfo = { songId: null, title: null, artist: null, playing: false };
 
-/** True on the Radio page itself (/radio, with or without a trailing slash). */
+/** True on the Radio page itself (/radio, with or without a trailing slash), and on the app's station page. */
 export function isRadioPath(pathname: string): boolean {
-  return pathname.replace(/\/+$/, "") === "/radio";
+  return /^\/radio(\/station)?$/.test(pathname.replace(/\/+$/, ""));
 }
 
 /** The title shown for a stream item without one. */

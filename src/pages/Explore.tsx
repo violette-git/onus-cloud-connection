@@ -71,7 +71,7 @@ function TrendingTab() {
           <p className="flex items-center gap-2 text-sm text-fg-muted">
             <Sparkles className="h-4 w-4 text-accent-text" aria-hidden /> Nothing is trending yet, so here are the newest songs. Like, comment or give your heat to get one moving.
           </p>
-          <SongList songs={items.map((t) => t.song)} />
+          <SongList songs={items.map((t) => t.song)} from="Trending" />
         </>
       ) : (
         <TrendingList items={items} />
@@ -242,7 +242,7 @@ function NewSongsTab() {
           )
         ) : (
           <>
-            <SongList songs={songs} />
+            <SongList songs={songs} from="New songs" />
             {(q.data?.length ?? 0) > limit && (
               <div className="mt-8 flex justify-center">
                 <Button variant="secondary" onClick={() => setLimit((l) => l + PAGE)} loading={q.isFetching}>
@@ -435,7 +435,7 @@ function GenreDetail({ genre }: { genre: string }) {
             }
           />
         ) : (
-          <SongList songs={songs.data!} />
+          <SongList songs={songs.data!} from={genre} />
         )}
       </section>
       <section>

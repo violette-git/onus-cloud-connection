@@ -182,6 +182,23 @@ fi
 sleep 18
 shot 03-song
 
+# The app shell's own pages: one shot each.
+open_path /library
+sleep 10
+shot 03b-library
+open_path /explore
+sleep 10
+shot 03c-explore
+open_path /community
+sleep 10
+shot 03d-community
+open_path /you
+sleep 10
+shot 03e-you
+open_path /radio/station
+sleep 10
+shot 03f-station
+
 # Playback test through the debug-only hook (src/debug, absent from release builds).
 AUDIO=""
 if [ -n "$URL" ] && [ -n "$KEY" ]; then

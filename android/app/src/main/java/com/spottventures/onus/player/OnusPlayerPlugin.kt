@@ -13,6 +13,7 @@ import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
+import com.getcapacitor.JSArray
 import com.getcapacitor.JSObject
 import com.getcapacitor.PermissionState
 import com.getcapacitor.Plugin
@@ -27,7 +28,8 @@ import com.google.common.util.concurrent.ListenableFuture
  * OnusPlayer: lets the ONUS web pages hand playback to the phone's own media player,
  * so music keeps going with the screen off and shows on the lock screen and in the car.
  * The web side calls play({ queue, index }), pause(), resume(), next(), previous(), stop()
- * and listens for "state" events. Radio channels: startRadio({ channel? }), setRadioChannel,
+ * and listens for "state" events. Song queue: replaceQueue({ queue, index }), jump({ index }),
+ * seek({ position }), setRepeat({ mode }). Radio channels: startRadio({ channel? }), setRadioChannel,
  * getRadioChannel, getRadioLineup (contract: onus-radio-channels/ANDROID-BRIDGE.md).
  */
 @CapacitorPlugin(
@@ -109,14 +111,7 @@ class OnusPlayerPlugin : Plugin() {
             call.reject("queue is empty")
             return
         }
-        val items = ArrayList<MediaItem>()
-        for (i in 0 until queue.length()) {
-            val o = queue.optJSONObject(i) ?: continue
-            val id = o.optString("id")
-            val audio = o.optString("audioUrl")
-            if (id.isEmpty() || audio.isEmpty()) continue
-            items.add(toMediaItem(id, o.optString("title"), o.optString("artist"), o.optString("artUrl"), audio, o.optBoolean("explicit", false)))
-        }
+        val items = queueItems(queue, 0, queue.length())
         if (items.isEmpty()) {
             call.reject("no playable songs in queue")
             return
@@ -128,6 +123,19 @@ class OnusPlayerPlugin : Plugin() {
             c.play()
             call.resolve()
         }
+    }
+
+    /** The playable songs of the page's queue from one spot up to (not including) another. Songs without an id or audio are left out. */
+    private fun queueItems(queue: JSArray, from: Int, end: Int): List<MediaItem> {
+        val items = ArrayList<MediaItem>()
+        for (i in from until end) {
+            val o = queue.optJSONObject(i) ?: continue
+            val id = o.optString("id")
+            val audio = o.optString("audioUrl")
+            if (id.isEmpty() || audio.isEmpty()) continue
+            items.add(toMediaItem(id, o.optString("title"), o.optString("artist"), o.optString("artUrl"), audio, o.optBoolean("explicit", false)))
+        }
+        return items
     }
 
     /**
@@ -264,6 +272,110 @@ class OnusPlayerPlugin : Plugin() {
     @PluginMethod
     fun previous(call: PluginCall) = control(call) { it.seekToPreviousMediaItem() }
 
+    /**
+     * Swaps the songs around the one playing without touching it (a reorder, an add, a remove).
+     * queue is the whole new queue and index is where the current song sits in it. The two sides are
+     * built apart, so a skipped song (no id or audio) never shifts the current one's place.
+     */
+    @PluginMethod
+    fun replaceQueue(call: PluginCall) {
+        val queue = call.getArray("queue")
+        if (queue == null || queue.length() == 0) {
+            call.reject("queue is empty")
+            return
+        }
+        val index = call.getInt("index") ?: -1
+        val id = queue.optJSONObject(index)?.optString("id") ?: ""
+        val before: List<MediaItem> = if (id.isEmpty()) emptyList() else queueItems(queue, 0, index)
+        val after: List<MediaItem> = if (id.isEmpty()) emptyList() else queueItems(queue, index + 1, queue.length())
+        withController { c ->
+            if (id.isEmpty() || radioLoaded(c) || c.currentMediaItem?.mediaId != id) {
+                call.reject("not the current song")
+                return@withController
+            }
+            val at = c.currentMediaItemIndex
+            if (at + 1 < c.mediaItemCount) c.removeMediaItems(at + 1, c.mediaItemCount)
+            if (at > 0) c.removeMediaItems(0, at)
+            if (before.isNotEmpty()) c.addMediaItems(0, before)
+            if (after.isNotEmpty()) c.addMediaItems(after)
+            call.resolve()
+        }
+    }
+
+    /** Plays the song at { index } in the queue from its start. Not on the radio, which is live. */
+    @PluginMethod
+    fun jump(call: PluginCall) {
+        val index = call.getInt("index") ?: -1
+        withController { c ->
+            if (radioLoaded(c)) {
+                call.reject("the radio is on")
+                return@withController
+            }
+            if (index < 0 || index >= c.mediaItemCount) {
+                call.reject("no song at that index")
+                return@withController
+            }
+            // For a moment after the radio the seek commands are still off, and a seek would be dropped in silence.
+            if (!c.isCommandAvailable(Player.COMMAND_SEEK_TO_MEDIA_ITEM)) {
+                call.reject("player is not ready")
+                return@withController
+            }
+            c.seekTo(index, 0L)
+            // A stopped player, or one that gave up on a song, has to load again first.
+            if (c.playbackState == Player.STATE_IDLE) c.prepare()
+            c.play()
+            call.resolve()
+        }
+    }
+
+    /** Moves to { position } (ms) in the current song. Does nothing on the radio, which is live. */
+    @PluginMethod
+    fun seek(call: PluginCall) {
+        val position = call.getDouble("position")
+        if (position == null) {
+            call.reject("position is missing")
+            return
+        }
+        withController { c ->
+            if (radioLoaded(c)) {
+                call.resolve()
+                return@withController
+            }
+            // Off while nothing is loaded and until a new song has opened.
+            if (!c.isCommandAvailable(Player.COMMAND_SEEK_IN_CURRENT_MEDIA_ITEM)) {
+                call.reject("player is not ready")
+                return@withController
+            }
+            c.seekTo(position.toLong().coerceAtLeast(0L))
+            call.resolve()
+        }
+    }
+
+    /** Repeat { mode }: "off", "one" or "all". Does nothing on the radio; tuning in turns repeat off (PlaybackService). */
+    @PluginMethod
+    fun setRepeat(call: PluginCall) {
+        val mode = when (call.getString("mode")) {
+            "off" -> Player.REPEAT_MODE_OFF
+            "one" -> Player.REPEAT_MODE_ONE
+            "all" -> Player.REPEAT_MODE_ALL
+            else -> {
+                call.reject("unknown repeat mode")
+                return
+            }
+        }
+        withController { c ->
+            if (!radioLoaded(c)) c.repeatMode = mode
+            call.resolve()
+        }
+    }
+
+    /** True for a radio song, stream or host line, and for the row that is still tuning in. */
+    private fun radioLoaded(c: Player): Boolean {
+        val id = c.currentMediaItem?.mediaId ?: return false
+        return id.startsWith("radio:") || id.startsWith(HostVoice.HOST_PREFIX) ||
+            id == BrowseTree.RADIO || id.startsWith(BrowseTree.CHANNEL_PREFIX)
+    }
+
     @PluginMethod
     fun stop(call: PluginCall) = control(call) {
         it.stop()
@@ -363,7 +475,15 @@ class OnusPlayerPlugin : Plugin() {
         s.put("position", c.currentPosition)
         s.put("duration", if (c.duration > 0) c.duration else 0L)
         s.put("currentId", c.currentMediaItem?.mediaId)
+        // The ONUS song id, also for songs the car started (their media id is the file's, not the song's).
+        s.put("songId", c.currentMediaItem?.mediaMetadata?.extras?.getString("song_id"))
         s.put("index", c.currentMediaItemIndex)
+        s.put("count", c.mediaItemCount)
+        s.put("repeat", when (c.repeatMode) {
+            Player.REPEAT_MODE_ONE -> "one"
+            Player.REPEAT_MODE_ALL -> "all"
+            else -> "off"
+        })
         s.put("title", c.mediaMetadata.title?.toString())
         // Radio items carry "@handle · ONUS Radio, Late Night" as the artist for the car and the
         // lock screen; the page gets the plain artist and the channel fields on their own.
@@ -385,6 +505,8 @@ class OnusPlayerPlugin : Plugin() {
 
     private fun toMediaItem(id: String, title: String, artist: String, art: String, audio: String, explicit: Boolean): MediaItem {
         val extras = Bundle()
+        // The page's id is the ONUS song id: the heart and the thumbs down (lock screen, car) read it here.
+        extras.putString("song_id", id)
         // Android Auto shows an explicit badge for this key.
         if (explicit) extras.putLong("android.media.IS_EXPLICIT", 1L)
         val meta = MediaMetadata.Builder()

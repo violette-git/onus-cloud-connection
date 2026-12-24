@@ -2,15 +2,17 @@ import { MusicLinkPlayer, OpenOnSite } from "./MusicLinkPlayer";
 import { parseMusicLink } from "../lib/musicLinks";
 import { useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Music2 } from "lucide-react";
+import { Music2, Pause, Play } from "lucide-react";
 import { supabase } from "../lib/supabase";
+import { SONG_SELECT } from "../lib/selects";
 import { audioUrl } from "../lib/features/radio";
 import { toolInfo } from "../lib/tools";
 import { track } from "../lib/track";
 import type { Song } from "../lib/types";
 import type { OnAirSong } from "../lib/onAir";
 import { SunoMedia } from "./SunoEmbed";
-import { cx } from "./ui";
+import { useSongPlayer } from "../app/context";
+import { Button, cx } from "./ui";
 
 type MediaSong = Pick<Song, "id" | "title" | "suno_url" | "suno_song_id"> & Partial<Pick<Song, "made_with" | "source_url" | "ai_level">>;
 
@@ -50,14 +52,17 @@ async function fetchPlayable(songId: string): Promise<PlayableFile | null> {
 export function SongMedia({ song, onAir, className }: { song: MediaSong; onAir?: OnAirSong; className?: string }) {
   const tool = toolInfo(song.made_with);
   const isSuno = (song.made_with ?? "suno") === "suno" && !!song.suno_url;
+  const app = useSongPlayer();
   const file = useQuery({
     queryKey: ["song-media", song.id],
     queryFn: () => fetchPlayable(song.id),
-    enabled: !isSuno && !tool.linkOnly,
+    // The app plays a Suno song's own file when it has one, so it also plays with the screen off.
+    enabled: (!isSuno || Boolean(app)) && !tool.linkOnly,
     staleTime: 60_000,
   });
   // One play counted per player on the page (the first time it starts), not every resume.
   const counted = useRef(false);
+  if (app && file.data && fileCleared(file.data)) return <AppSongButton id={song.id} title={song.title} className={className} />;
   if (isSuno) return <SunoMedia url={song.suno_url as string} songId={song.suno_song_id} title={song.title} onAir={onAir} playCountId={song.id} />;
 
   const f = file.data;
@@ -100,6 +105,25 @@ export function SongMedia({ song, onAir, className }: { song: MediaSong; onAir?:
         <span className="truncate text-xs text-fg-subtle">{tag}</span>
         {song.source_url && <OpenOnSite url={song.source_url} fallback={tool.id === "other" ? "its site" : tool.label} />}
       </div>
+    </div>
+  );
+}
+
+/** The phone app: one button that hands the song to the app's player. */
+function AppSongButton({ id, title, className }: { id: string; title: string; className?: string }) {
+  const app = useSongPlayer()!;
+  const here = app.source === "song" && app.song?.id === id;
+  const on = here && app.playing;
+  const press = async () => {
+    if (here) return app.toggle();
+    const { data } = await supabase.from("songs").select(SONG_SELECT).eq("id", id).maybeSingle();
+    if (data) await app.playSongs([data as Song], id, "One song");
+  };
+  return (
+    <div className={className}>
+      <Button size="lg" className="w-full" onClick={() => void press()} aria-label={`${on ? "Pause" : "Play"} ${title}`}>
+        {on ? <Pause className="h-5 w-5 fill-current" aria-hidden /> : <Play className="h-5 w-5 fill-current" aria-hidden />} {on ? "Pause" : "Play"}
+      </Button>
     </div>
   );
 }

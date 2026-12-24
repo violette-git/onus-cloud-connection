@@ -25,7 +25,14 @@ export interface NativePlayerState {
   channel?: string | null;
   channelName?: string | null;
   block?: string | null;
+  /** The ONUS song id of what is loaded, also for songs the car started (builds from Dec 2026 on). */
+  songId?: string | null;
+  repeat?: NativeRepeat;
+  /** Songs in the phone's queue. */
+  count?: number;
 }
+
+export type NativeRepeat = 'off' | 'one' | 'all';
 
 /** The radio channel the phone has selected, and what it has on air. */
 export interface NativeRadioChannel {
@@ -88,6 +95,10 @@ interface OnusPlayerPlugin {
   next(): Promise<void>;
   previous(): Promise<void>;
   stop(): Promise<void>;
+  replaceQueue(options: { queue: NativeTrack[]; index: number }): Promise<void>;
+  jump(options: { index: number }): Promise<void>;
+  seek(options: { position: number }): Promise<void>;
+  setRepeat(options: { mode: NativeRepeat }): Promise<void>;
   startRadio(options?: { channel?: string }): Promise<void>;
   setRadioChannel(options: { channel: string; tune?: boolean }): Promise<NativeRadioChannel>;
   getRadioChannel(): Promise<NativeRadioChannel>;
@@ -109,6 +120,16 @@ const OnusPlayer = registerPlugin<OnusPlayerPlugin>('OnusPlayer');
 export const hasNativePlayer = (): boolean =>
   Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('OnusPlayer');
 
+/** What the phone's player said last, kept before anyone else hears it (see songLoaded). */
+let last: NativePlayerState | null = null;
+
+/** The radio, a host line, or the row that is still tuning in. */
+export const isRadioItem = (st: NativePlayerState): boolean =>
+  st.radio === true || st.currentId === 'radio' || Boolean(st.currentId?.startsWith('channel:'));
+
+/** The phone has songs loaded, not the radio: stopping "the radio" now would take the songs away. */
+export const songLoaded = (): boolean => Boolean(last?.currentId) && !isRadioItem(last!);
+
 const skip = async (): Promise<void> => undefined;
 
 export const nativePlayer = {
@@ -118,6 +139,12 @@ export const nativePlayer = {
   next: () => (hasNativePlayer() ? OnusPlayer.next() : skip()),
   previous: () => (hasNativePlayer() ? OnusPlayer.previous() : skip()),
   stop: () => (hasNativePlayer() ? OnusPlayer.stop() : skip()),
+  /** Swaps the songs around the one playing without interrupting it. Rejects when queue[index] is not that song. */
+  replaceQueue: (queue: NativeTrack[], index: number) => (hasNativePlayer() ? OnusPlayer.replaceQueue({ queue, index }) : skip()),
+  jump: (index: number) => (hasNativePlayer() ? OnusPlayer.jump({ index }) : skip()),
+  /** Position in milliseconds. Does nothing on the radio, which is live. */
+  seek: (position: number) => (hasNativePlayer() ? OnusPlayer.seek({ position }) : skip()),
+  setRepeat: (mode: NativeRepeat) => (hasNativePlayer() ? OnusPlayer.setRepeat({ mode }) : skip()),
   /**
    * Tunes in to ONUS Radio in the phone's player, in step with everyone listening. With a channel
    * id it saves and plays that channel; without, the saved one.
@@ -147,7 +174,10 @@ export const nativePlayer = {
   /** Calls fn with playing, position and current song id. Returns a function that stops listening. */
   onState: async (fn: (state: NativePlayerState) => void): Promise<() => void> => {
     if (!hasNativePlayer()) return () => undefined;
-    const handle = await OnusPlayer.addListener('state', fn);
+    const handle = await OnusPlayer.addListener('state', (st) => {
+      last = st;
+      fn(st);
+    });
     return () => void handle.remove();
   },
 };

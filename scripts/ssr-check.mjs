@@ -111,16 +111,38 @@ const text = (html) => html.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<
 
 const signedIn = entry.makeAuth({ id: ME.id, email: "demo@example.com" }, fullMe);
 const signedOut = entry.makeAuth(null, null);
+const APP_ROUTES = [
+  ["listen", "/", "Up next"],
+  ["radio", "/radio", "Up next"],
+  ["player", "/player", "On the radio"],
+  ["station", "/radio/station", "Send a song to the radio"],
+  ["explore", "/explore", "Flip the crate"],
+  ["trending", "/explore?tab=trending", "How trending works"],
+  ["genre", "/explore?tab=genres&genre=Pop", "Pop"],
+  ["search", "/search?q=demo", "Songs"],
+  ["library", "/library", "Demo playlist: late night"],
+  ["liked", "/liked", "it can't be deleted"],
+  ["played", "/played", "This list stays on this phone"],
+  ["my-songs", "/my-songs", "Add a song"],
+  ["community", "/community", "Also on the wall"],
+  ["feed", "/feed", ""],
+  ["you", "/you", "Notifications"],
+];
 const passes = [
   { name: "mock-in", mode: "mock", auth: signedIn, routes: MOCK_ROUTES },
   { name: "live-out", mode: "live", auth: signedOut, routes: LIVE_ROUTES },
   { name: "live-in", mode: "live", auth: signedIn, routes: LIVE_ROUTES },
+  // The phone app's frame (src/app): its own screens, and a few of the site's pages inside it.
+  { name: "app-in", mode: "mock", auth: signedIn, routes: APP_ROUTES, app: true },
+  { name: "app-site", mode: "mock", auth: signedIn, routes: MOCK_ROUTES.filter(([slug, url]) => !["reset", "not-found"].includes(slug) && !url.startsWith("/admin") && !/^\/(\?|$)|^\/radio(\?|$)|^\/explore/.test(url)), app: true },
+  { name: "app-out", mode: "live", auth: signedOut, routes: APP_ROUTES, app: true },
 ];
 
 let count = 0;
 for (const pass of passes) {
   if (process.env.PASS && process.env.PASS !== pass.name) continue;
   mode = pass.mode;
+  globalThis.__ONUS_APP_SHELL__ = pass.app === true;
   for (const [slug, url, expect] of pass.routes) {
     if (process.env.ONLY && !process.env.ONLY.split(",").includes(slug)) continue;
     current = `${pass.name} ${url}`;

@@ -1,0 +1,511 @@
+/** The four tabs beside Listen, and the app's own list pages: search, Liked songs, played lately. */
+import { useMemo, useState, type ReactNode } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { Bell, BookOpen, CircleHelp, FileAudio, Flag, Flame, Gift, Heart, History, Inbox, ListMusic, Mic, Music2, Play, Plus, Radio, Scale, Search, Settings, Shuffle, Sparkles, Trophy, Users, Vote } from "lucide-react";
+import { useAuth } from "../auth/AuthProvider";
+import { Avatar } from "../components/Avatar";
+import { CoverPlate } from "../components/CoverPlate";
+import { NewPlaylistButton, useMyPlaylists } from "../components/Playlists";
+import { ErrorState } from "../components/States";
+import { HowTrendingWorks } from "../components/Trending";
+import { useToast } from "../components/Toast";
+import { ButtonLink } from "../components/ui";
+import { useDebounced } from "../hooks/useDebounced";
+import { useTrendingSongs, useWhoToFollow } from "../hooks/useDiscovery";
+import { useMySongs, useNotificationCount } from "../hooks/useSocial";
+import { useUnreadCount } from "../hooks/useUnread";
+import { GENRE_PRESETS } from "../lib/constants";
+import { chatKeys, lastMessages, listChatRooms } from "../lib/features/chat";
+import { messageAuthor, snippet } from "../lib/features/chatLogic";
+import { DISCORD_INVITE } from "../lib/features/discordWidget";
+import { useFlag } from "../lib/flags";
+import { displayName, timeAgo } from "../lib/format";
+import { cyrb53 } from "../lib/hash";
+import { PLATE_INKS } from "../lib/plate";
+import { PLAYLIST_SONG_SELECT, PROFILE_CARD, SONG_SELECT } from "../lib/selects";
+import { supabase } from "../lib/supabase";
+import type { Playlist, PlaylistSong, ProfileMini, Song } from "../lib/types";
+import { PlayAll } from "./Listen";
+import { Lead, Note, RowsLoading, Section, SongRows, TabHead } from "./parts";
+import { fetchSongsByIds, readPlayed, useLikedSongs } from "./songs";
+import { useSongs } from "./SongPlayer";
+
+const inkFor = (word: string) => PLATE_INKS[cyrb53(word) % PLATE_INKS.length]!;
+
+/* ------------------------------------------------------------------ Explore */
+
+function useNewSongs(limit: number) {
+  return useQuery({
+    queryKey: ["app-new-songs", limit],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("songs").select(SONG_SELECT).order("created_at", { ascending: false }).limit(limit);
+      if (error) throw error;
+      return (data ?? []) as Song[];
+    },
+  });
+}
+
+function People() {
+  const { user } = useAuth();
+  const follow = useWhoToFollow(8);
+  const anyone = useQuery({
+    queryKey: ["app-people"],
+    enabled: !user,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("profiles").select(PROFILE_CARD).order("created_at", { ascending: false }).limit(8);
+      if (error) throw error;
+      return (data ?? []) as unknown as Array<ProfileMini & { id: string }>;
+    },
+  });
+  const people = (user ? follow.data : anyone.data) ?? [];
+  if (!people.length) return null;
+  return (
+    <Section title="People to hear" to="/explore?tab=musicians">
+      <ul className="oa-faces">
+        {people.map((p) => (
+          <li key={p.id}>
+            <Link to={`/u/${p.handle}`}>
+              <Avatar profile={p} size="lg" />
+              <span className="mt-1.5 block truncate">{displayName(p)}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </Section>
+  );
+}
+
+export function AppExplore() {
+  const hot = useTrendingSongs(12);
+  const fresh = useNewSongs(4);
+  const hotSongs = (hot.data?.items ?? []).map((x) => x.song);
+  return (
+    <div className="pb-6">
+      <TabHead title="Explore" />
+      <Link to="/search" className="oa-find">
+        <Search className="h-5 w-5" aria-hidden /> Songs, people, genres
+      </Link>
+      {!hot.data?.fallback && (
+        <Section title="Trending" to="/explore?tab=trending">
+          {hot.isLoading ? <RowsLoading rows={3} /> : hot.isError ? <ErrorState compact className="mx-4" error={hot.error} onRetry={() => void hot.refetch()} /> : <SongRows songs={hotSongs.slice(0, 5)} from="Trending" numbered />}
+        </Section>
+      )}
+      <Link to="/guess" className="oa-guess">
+        <span>
+          <span className="oa-big">Guess who made it</span>
+          <small>Five clips a day. Call the label, keep your streak.</small>
+        </span>
+        <span className="oa-blob" aria-hidden>
+          <Play className="fill-current" />
+        </span>
+      </Link>
+      <Section title="Flip the crate" to="/explore?tab=genres" link="All genres">
+        <ul className="oa-crate">
+          {GENRE_PRESETS.map((g) => (
+            <li key={g}>
+              <Link to={`/explore?tab=genres&genre=${encodeURIComponent(g)}`} className="oa-spine" style={{ background: inkFor(g) }}>
+                {g}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </Section>
+      <Section title="New songs" to="/explore?tab=new">
+        {fresh.isLoading ? <RowsLoading /> : fresh.isError ? <ErrorState compact className="mx-4" error={fresh.error} onRetry={() => void fresh.refetch()} /> : <SongRows songs={fresh.data ?? []} from="New songs" />}
+      </Section>
+      <People />
+      <Section title="More to do with your ears">
+        <Lead icon={<Trophy aria-hidden />} title="Weekly challenge" note="One theme, one week, everyone hears the entries" to="/challenges" />
+        <Lead icon={<Mic aria-hidden />} title="Curators" note="Listeners who pick songs for everyone" to="/curators" />
+        <Lead icon={<Vote aria-hidden />} title="Take Lineups" note="Hear the takes blind, vote for the keeper" to="/lineups" />
+        <Lead icon={<Search aria-hidden />} title="Prompt Detective" note="Guess the style tags behind a song" to="/detective" />
+        <Lead icon={<Sparkles aria-hidden />} title="Happy Accident Vault" note="Moments nobody asked the AI for" to="/vault" />
+      </Section>
+    </div>
+  );
+}
+
+/** Trending, all of it, as songs to tap. */
+export function TrendingPage() {
+  const q = useTrendingSongs(20);
+  return (
+    <ListPage
+      title={q.data?.fallback ? "New songs" : "Trending"}
+      songs={(q.data?.items ?? []).map((x) => x.song)}
+      numbered={!q.data?.fallback}
+      loading={q.isLoading}
+      error={q.isError ? q.error : undefined}
+      retry={() => void q.refetch()}
+      empty={<Note>No songs yet.</Note>}
+      foot={
+        <div className="oa-embed px-4 pt-5">
+          <HowTrendingWorks source={q.data?.source} />
+        </div>
+      }
+    />
+  );
+}
+
+/* ------------------------------------------------------------------ Search */
+
+/** Letters a filter pattern would read as commands are taken out, so a search can only ever be a search. */
+export const searchWords = (raw: string): string => raw.replace(/[%_\\,()"'*:]/g, " ").replace(/\s+/g, " ").trim().slice(0, 60);
+
+export function SearchPage() {
+  const [params, setParams] = useSearchParams();
+  const [text, setText] = useState(params.get("q") ?? "");
+  const words = searchWords(useDebounced(text, 250));
+  const q = useQuery({
+    queryKey: ["app-search", words],
+    enabled: words.length > 1,
+    placeholderData: keepPreviousData,
+    queryFn: async () => {
+      const like = `%${words}%`;
+      const [songs, people] = await Promise.all([
+        supabase.from("songs").select(SONG_SELECT).ilike("title", like).order("created_at", { ascending: false }).limit(25),
+        supabase.from("profiles").select(PROFILE_CARD).or(`handle.ilike.${like},display_name.ilike.${like}`).limit(8),
+      ]);
+      if (songs.error) throw songs.error;
+      if (people.error) throw people.error;
+      return { songs: (songs.data ?? []) as Song[], people: (people.data ?? []) as unknown as Array<ProfileMini & { id: string }> };
+    },
+  });
+  const genres = words ? GENRE_PRESETS.filter((g) => g.toLowerCase().includes(words.toLowerCase())) : GENRE_PRESETS;
+  const none = words.length > 1 && q.data && !q.data.songs.length && !q.data.people.length && !genres.length;
+  return (
+    <div className="pb-6">
+      <h1 className="sr-only">Search</h1>
+      <form
+        className="oa-find"
+        role="search"
+        onSubmit={(e) => {
+          e.preventDefault();
+          (document.activeElement as HTMLElement | null)?.blur();
+        }}
+      >
+        <Search className="h-5 w-5" aria-hidden />
+        <input
+          type="search"
+          autoFocus
+          value={text}
+          onChange={(e) => {
+            setText(e.target.value);
+            // Kept in the address, so coming back from a song shows the same search.
+            setParams(e.target.value ? { q: e.target.value } : {}, { replace: true });
+          }}
+          placeholder="Songs, people, genres"
+          aria-label="Search songs, people and genres"
+          enterKeyHint="search"
+        />
+      </form>
+      {genres.length > 0 && (
+        <ul className="oa-chips">
+          {genres.map((g) => (
+            <li key={g}>
+              <Link to={`/explore?tab=genres&genre=${encodeURIComponent(g)}`} className="oa-chip">
+                {g}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+      {q.isError && <ErrorState compact className="mx-4 mt-4" error={q.error} onRetry={() => void q.refetch()} />}
+      {words.length > 1 && q.data && q.data.people.length > 0 && (
+        <Section title="People">
+          {q.data.people.map((p) => (
+            <Lead key={p.id} icon={<Avatar profile={p} size="md" />} title={displayName(p)} note={`@${p.handle}`} to={`/u/${p.handle}`} />
+          ))}
+        </Section>
+      )}
+      {words.length > 1 && q.data && q.data.songs.length > 0 && (
+        <Section title="Songs">
+          <SongRows songs={q.data.songs} from={`Search: ${words}`} />
+        </Section>
+      )}
+      {none && <Note>Nothing called "{words}" on ONUS yet.</Note>}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ Library */
+
+function SignInCard({ children }: { children: ReactNode }) {
+  return (
+    <div className="px-4 py-4">
+      <p className="text-fg-soft">{children}</p>
+      <div className="mt-4 flex flex-wrap gap-3">
+        <ButtonLink to="/auth?mode=signup">Create an account</ButtonLink>
+        <ButtonLink to="/auth" variant="secondary">
+          Sign in
+        </ButtonLink>
+      </div>
+    </div>
+  );
+}
+
+/** The first covers of each playlist, for its little four-square picture. */
+function usePlaylistCovers(lists: Playlist[]) {
+  const ids = lists.map((p) => p.id);
+  return useQuery({
+    queryKey: ["app-playlist-covers", ids.join()],
+    enabled: ids.length > 0,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("playlist_songs").select(PLAYLIST_SONG_SELECT).in("playlist_id", ids).order("position", { ascending: true }).limit(1000);
+      if (error) throw error;
+      const out = new Map<string, Song[]>();
+      for (const r of (data ?? []) as unknown as PlaylistSong[]) if (r.song) out.set(r.playlist_id, [...(out.get(r.playlist_id) ?? []), r.song as Song]);
+      return out;
+    },
+  });
+}
+
+export function LibraryPage() {
+  const { user } = useAuth();
+  const liked = useLikedSongs();
+  const lists = useMyPlaylists();
+  const covers = usePlaylistCovers(lists.data ?? []);
+  const play = usePlayList();
+  const n = liked.data?.length ?? 0;
+  return (
+    <div className="pb-6">
+      <TabHead title="Library" />
+      {/* Liked songs is always here and always first. It cannot be deleted. */}
+      <Link to="/liked" className="oa-liked">
+        <Heart className="fill-current" aria-hidden />
+        <span>
+          <span className="oa-big">Liked songs</span>
+          <small>{user ? (liked.isLoading ? "Every like lands here" : n === 1 ? "1 song. Every like lands here." : `${n} songs. Every like lands here.`) : "Sign in and every like lands here"}</small>
+        </span>
+      </Link>
+      {!user ? (
+        <SignInCard>Your likes and playlists live on your account, so they are the same here, on the website and in the car.</SignInCard>
+      ) : (
+        <>
+          {lists.isError && <ErrorState compact className="mx-4 mt-4" error={lists.error} onRetry={() => void lists.refetch()} />}
+          <ul>
+            {(lists.data ?? []).map((p) => {
+              const songs = covers.data?.get(p.id) ?? [];
+              return (
+                <li key={p.id} className="oa-row">
+                  <Link to={`/playlists/${p.id}`} className="oa-main">
+                    <span className="oa-quad" aria-hidden>
+                      {songs.length ? songs.slice(0, 4).map((s) => <CoverPlate key={s.id} seed={s.id} title={s.title} coverUrl={null} />) : <ListMusic className="h-6 w-6" />}
+                    </span>
+                    <span className="oa-txt">
+                      <b>{p.title}</b>
+                      <small>{covers.isLoading ? "Playlist" : songs.length === 1 ? "1 song" : `${songs.length} songs`}</small>
+                    </span>
+                  </Link>
+                  {songs.length > 0 && (
+                    <button type="button" className="oa-tap" aria-label={`Play ${p.title}`} onClick={() => void play(songs, p.title)}>
+                      <Play className="h-6 w-6" aria-hidden />
+                    </button>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+          <div className="px-4 py-3">
+            <NewPlaylistButton />
+          </div>
+        </>
+      )}
+      <Section title="Also yours">
+        <Lead icon={<Music2 aria-hidden />} title="Your songs" note="What you made, with files and radio" to="/my-songs" />
+        <Lead icon={<History aria-hidden />} title="Played lately" note="So you can find that one again" to="/played" />
+        <Lead icon={<Gift aria-hidden />} title="Sealed songs" note="Songs given as gifts" to="/seals" />
+      </Section>
+    </div>
+  );
+}
+
+function usePlayList() {
+  const player = useSongs();
+  const toast = useToast();
+  return async (songs: Song[], from: string) => {
+    if (!(await player.playSongs(songs, null, from))) toast.show("None of these songs have a file on ONUS yet. Tap one to open its page.");
+  };
+}
+
+function ListPage({ title, songs, numbered, loading, error, retry, empty, foot }: { title: string; songs: Song[]; numbered?: boolean; loading: boolean; error?: unknown; retry?: () => void; empty: ReactNode; foot?: ReactNode }) {
+  const player = useSongs();
+  const play = usePlayList();
+  return (
+    <div className="pb-6">
+      <h1 className="oa-title">{title}</h1>
+      {songs.length > 0 && (
+        <div className="flex flex-wrap gap-3 px-4 pb-3">
+          <PlayAll onClick={() => void play(songs, title)} />
+          <button type="button" className="oa-btn" data-line aria-pressed={player.shuffled} onClick={() => player.setShuffled(!player.shuffled)}>
+            <Shuffle className="h-5 w-5" aria-hidden /> Shuffle {player.shuffled ? "on" : "off"}
+          </button>
+        </div>
+      )}
+      {error ? <ErrorState compact className="mx-4" error={error} onRetry={retry} /> : loading ? <RowsLoading rows={6} /> : songs.length ? <SongRows songs={songs} from={title} numbered={numbered} /> : empty}
+      {foot}
+    </div>
+  );
+}
+
+export function LikedPage() {
+  const { user } = useAuth();
+  const q = useLikedSongs();
+  return (
+    <ListPage
+      title="Liked songs"
+      songs={q.data ?? []}
+      loading={Boolean(user) && q.isLoading}
+      error={q.isError ? q.error : undefined}
+      retry={() => void q.refetch()}
+      empty={user ? <Note>No likes yet. Press the heart on anything you hear, the radio included, and it lands here.</Note> : <SignInCard>Sign in and every heart you press lands here, from the radio too.</SignInCard>}
+      foot={user ? <Note>Liked songs is always first in your library, and it can't be deleted.</Note> : null}
+    />
+  );
+}
+
+export function PlayedPage() {
+  const ids = useMemo(() => readPlayed(), []);
+  const q = useQuery({ queryKey: ["app-played", ids.join()], enabled: ids.length > 0, queryFn: () => fetchSongsByIds(ids) });
+  return (
+    <ListPage
+      title="Played lately"
+      songs={q.data ?? []}
+      loading={ids.length > 0 && q.isLoading}
+      error={q.isError ? q.error : undefined}
+      retry={() => void q.refetch()}
+      empty={<Note>Nothing yet. Play a song and it shows up here. This list stays on this phone.</Note>}
+    />
+  );
+}
+
+export function MySongsPage() {
+  const q = useMySongs();
+  return (
+    <ListPage
+      title="Your songs"
+      songs={q.data ?? []}
+      loading={q.isLoading}
+      error={q.isError ? q.error : undefined}
+      retry={() => void q.refetch()}
+      empty={<Note>Nothing here yet. Add a song with a link or a file, from any AI music tool.</Note>}
+      foot={
+        <div className="mt-4">
+          <Lead icon={<Plus aria-hidden />} title="Add a song" to="/songs/new" />
+          <Lead icon={<FileAudio aria-hidden />} title="Add song files in bulk" note="A file is what lets a song play in the app and the car" to="/me/song-files" />
+        </div>
+      }
+    />
+  );
+}
+
+/* ------------------------------------------------------------------ Community */
+
+function Rooms() {
+  const roomsQ = useQuery({ queryKey: chatKeys.rooms(), queryFn: listChatRooms });
+  const rooms = (roomsQ.data ?? []).filter((r) => r.enabled);
+  const lastQ = useQuery({ queryKey: chatKeys.last(rooms.map((r) => r.id).join(",")), enabled: rooms.length > 0, refetchInterval: 20_000, queryFn: () => lastMessages(rooms) });
+  if (roomsQ.isError) return <ErrorState compact className="mx-4" error={roomsQ.error} onRetry={() => void roomsQ.refetch()} />;
+  return (
+    <ul>
+      {rooms.map((r) => {
+        const last = lastQ.data?.[r.id] ?? null;
+        const who = last ? messageAuthor(last) : null;
+        return (
+          <li key={r.id}>
+            <Link to={`/chat/${r.slug}`} className="oa-talk">
+              <b>{r.name}</b>
+              <small>{last ? timeAgo(last.created_at) : ""}</small>
+              <p>{last && who ? `${who.name}: ${snippet(last.body, 120)}` : (r.about ?? "No messages yet. Say hi.")}</p>
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+const WALL: Array<[string, string, string]> = [
+  ["Feed", "Posts from people you follow", "/feed"],
+  ["Forum", "Longer talks, by topic", "/forum"],
+  ["Find people", "Who is open to work together", "/find"],
+  ["Collabs", "Songs that need a hand", "/collabs"],
+  ["Rooms", "Songs being made out loud", "/rooms"],
+  ["Requests", "Songs people want made", "/requests"],
+  ["Recipes", "Prompts to copy or fork", "/recipes"],
+  ["Relays", "One prompt, passed around", "/relays"],
+];
+
+export function CommunityPage() {
+  const discordOn = useFlag("discord_link");
+  return (
+    <div className="pb-6">
+      <TabHead title="Community" />
+      <Section title="Chat rooms">
+        <Rooms />
+      </Section>
+      <section className="oa-flyer" aria-label="Also on the wall">
+        <h2>Also on the wall</h2>
+        <ul>
+          {WALL.map(([name, note, to]) => (
+            <li key={to}>
+              <Link to={to}>
+                <span className="oa-big">{name}</span>
+                <small>{note}</small>
+              </Link>
+            </li>
+          ))}
+          {discordOn && (
+            <li>
+              <a href={DISCORD_INVITE} target="_blank" rel="noopener noreferrer">
+                <span className="oa-big">Discord</span>
+                <small>The ONUS server, opens Discord</small>
+              </a>
+            </li>
+          )}
+        </ul>
+      </section>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ You */
+
+export function YouPage() {
+  const { user, profile } = useAuth();
+  const notes = useNotificationCount().data ?? 0;
+  const mail = useUnreadCount().data ?? 0;
+  return (
+    <div className="pb-6">
+      <TabHead title="You" />
+      {!user ? (
+        <SignInCard>Listening needs no account. Sign in to like, comment, keep playlists and put your own songs on the air.</SignInCard>
+      ) : (
+        <>
+          {profile && (
+            <Link to={`/u/${profile.handle}`} className="oa-who" style={{ background: inkFor(profile.handle) }}>
+              <Avatar profile={profile} size="lg" />
+              <span className="min-w-0">
+                <span className="oa-big block truncate">{displayName(profile)}</span>
+                <small>See your page the way others do</small>
+              </span>
+            </Link>
+          )}
+          <Lead icon={<Bell aria-hidden />} title="Notifications" note={notes ? `${notes} new` : "All caught up"} to="/notifications" />
+          <Lead icon={<Inbox aria-hidden />} title="Messages" note={mail ? `${mail} unread` : undefined} to="/inbox" />
+          <Lead icon={<Music2 aria-hidden />} title="Your songs" to="/my-songs" />
+          <Lead icon={<Plus aria-hidden />} title="Add a song" note="A link or a file, from any AI music tool" to="/songs/new" />
+          <Lead icon={<FileAudio aria-hidden />} title="Add song files in bulk" note="Put audio on songs you already added" to="/me/song-files" />
+          <Lead icon={<Radio aria-hidden />} title="Send a song to the radio" note="It joins the shuffle for everyone" to="/radio/station#send-h" />
+        </>
+      )}
+      <Lead icon={<Settings aria-hidden />} title="Settings" note={user ? "Profile, availability, text size, motion, car" : "Text size, motion, simpler look"} to={user ? "/settings" : "/help#display"} />
+      <Lead icon={<Flame aria-hidden />} title="Every way to make something" to="/make" />
+      <Lead icon={<Users aria-hidden />} title="Every game and listening room" to="/play" />
+      <Lead icon={<CircleHelp aria-hidden />} title="Help and glossary" to="/help" />
+      <Lead icon={<Scale aria-hidden />} title="Terms" to="/terms" />
+      <Lead icon={<BookOpen aria-hidden />} title="Privacy" to="/privacy" />
+      <Lead icon={<Flag aria-hidden />} title="Copyright" to="/copyright" />
+    </div>
+  );
+}

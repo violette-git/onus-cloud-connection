@@ -1,0 +1,142 @@
+/** Rows, headings and lists the app's own screens are made of. */
+import type { ReactNode } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { ArrowUpRight, Bell, ChevronRight, Ellipsis, Plus, Search } from "lucide-react";
+import { useAuth } from "../auth/AuthProvider";
+import { SongCoverPlate } from "../components/CoverPlate";
+import { MadeTagsView } from "../components/MadeTags";
+import { useNotificationCount } from "../hooks/useSocial";
+import type { Song } from "../lib/types";
+import { useSheet } from "./sheets";
+import { usePlayables } from "./songs";
+import { useSongs } from "./SongPlayer";
+
+export function Section({ title, to, link = "See all", children }: { title: string; to?: string; link?: string; children?: ReactNode }) {
+  return (
+    <section>
+      <div className="oa-sec">
+        <h2>{title}</h2>
+        {to && (
+          <Link to={to}>
+            {link}
+            <span className="sr-only">: {title}</span>
+          </Link>
+        )}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+/** One line that opens something: an icon, a name and a few words. */
+export function Lead({ icon, title, note, to, onClick, end, pressed }: { icon?: ReactNode; title: ReactNode; note?: ReactNode; to?: string; onClick?: () => void; end?: ReactNode; pressed?: boolean }) {
+  const inside = (
+    <>
+      {icon}
+      <span className="oa-leadtext">
+        <b>{title}</b>
+        {note ? <small>{note}</small> : null}
+      </span>
+      {end === undefined ? <ChevronRight className="oa-leadend" aria-hidden /> : end}
+    </>
+  );
+  return to ? (
+    <Link to={to} className="oa-lead">
+      {inside}
+    </Link>
+  ) : (
+    <button type="button" className="oa-lead" onClick={onClick} aria-pressed={pressed}>
+      {inside}
+    </button>
+  );
+}
+
+/** The top of a tab: its name, search, notifications and the + that makes things. */
+export function TabHead({ title }: { title: string }) {
+  const { user } = useAuth();
+  const notes = useNotificationCount().data ?? 0;
+  const waiting = user ? notes : 0;
+  const sheet = useSheet();
+  return (
+    <header className="oa-bar">
+      <h1>{title}</h1>
+      <Link to="/search" className="oa-tap" aria-label="Search songs, people and genres">
+        <Search className="h-6 w-6" aria-hidden />
+      </Link>
+      <Link to="/notifications" className="oa-tap" data-dot={waiting > 0 || undefined} aria-label={waiting ? `Notifications, ${waiting} new` : "Notifications"}>
+        <Bell className="h-6 w-6" aria-hidden />
+      </Link>
+      <button type="button" className="oa-tap" onClick={() => sheet.show("make")} aria-label="Add or make something">
+        <Plus className="h-7 w-7" aria-hidden />
+      </button>
+    </header>
+  );
+}
+
+/**
+ * Songs you tap to hear. The tapped one starts and the rest of the list becomes the queue. A song with
+ * no file on ONUS opens its page instead (its own player is there), and says so with an arrow.
+ */
+export function SongRows({ songs, from, numbered = false }: { songs: Song[]; from: string; numbered?: boolean }) {
+  const player = useSongs();
+  const navigate = useNavigate();
+  const sheet = useSheet();
+  const files = usePlayables(songs.map((s) => s.id));
+  const on = player.source === "song" ? player.song?.id : null;
+  const tap = async (s: Song) => {
+    if (on === s.id) return player.toggle();
+    if (files.data && !files.data.has(s.id)) return navigate(`/songs/${s.id}`);
+    if (!(await player.playSongs(songs, s.id, from))) navigate(`/songs/${s.id}`);
+  };
+  return (
+    <ul>
+      {songs.map((s, i) => {
+        const noFile = files.data ? !files.data.has(s.id) : false;
+        const cur = on === s.id;
+        return (
+          <li key={s.id} className="oa-row" data-on={cur || undefined}>
+            <button type="button" className="oa-main" onClick={() => void tap(s)} aria-label={noFile ? `Open ${s.title}` : `${cur && player.playing ? "Pause" : "Play"} ${s.title}${s.owner ? ` by ${s.owner.handle}` : ""}`}>
+              {numbered && (
+                <span className="oa-num" aria-hidden>
+                  {i + 1}
+                </span>
+              )}
+              <SongCoverPlate song={s} title={s.title} tags={false} className="oa-th" />
+              <span className="oa-txt">
+                <b>{s.title}</b>
+                <small>
+                  <MadeTagsView song={s} />
+                  {s.owner && <span className="truncate">@{s.owner.handle}</span>}
+                </small>
+              </span>
+              {noFile && <ArrowUpRight className="h-5 w-5 shrink-0 text-fg-muted" aria-hidden />}
+            </button>
+            <button type="button" className="oa-tap" onClick={() => sheet.show("more", s.id)} aria-label={`More for ${s.title}`}>
+              <Ellipsis className="h-6 w-6" aria-hidden />
+            </button>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+export function RowsLoading({ rows = 4 }: { rows?: number }) {
+  return (
+    <div aria-busy="true" aria-label="Loading songs">
+      {Array.from({ length: rows }, (_, i) => (
+        <div key={i} className="oa-row px-4">
+          <div className="skeleton h-[52px] w-[52px]" />
+          <div className="ml-3 flex-1">
+            <div className="skeleton h-4 w-1/2" />
+            <div className="skeleton mt-2 h-3 w-1/3" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function Note({ children }: { children: ReactNode }) {
+  return <p className="oa-note px-4 py-2">{children}</p>;
+}

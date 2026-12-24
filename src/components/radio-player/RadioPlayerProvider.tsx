@@ -64,7 +64,7 @@ import { useSongCover } from "../../lib/cover";
 import { installMediaLock, playLock } from "../../lib/playLock";
 import { StreamPlayer } from "../StreamPlayer";
 import { useResolvedShowing } from "./resolveStreamSong";
-import { hasNativePlayer, nativePlayer, type NativePlayerState } from "../../native/onusPlayer";
+import { hasNativePlayer, nativePlayer, songLoaded, type NativePlayerState } from "../../native/onusPlayer";
 import { HostDucker, hostBreakUrl, readHostsPref, saveHostsPref, shouldAsk, shouldPlay } from "./hostBreak";
 import { useFlag } from "../../lib/flags";
 import { track } from "../../lib/track";
@@ -598,14 +598,16 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
     setEngaged(true);
   };
   const resume = () => (useStream ? tuneInStream() : tuneIn());
-  const pause = () => {
+  /** Goes quiet. leavePhone: the phone already plays something else, so its player is not to be cleared. */
+  const quiet = (leavePhone: boolean) => {
     playLock.release(RADIO_LOCK_ID);
     setTunedIn(false);
-    if (native) void nativePlayer.stopRadio();
+    if (native && !leavePhone) void nativePlayer.stopRadio();
     audioRef.current?.pause();
     loadedFor.current = null;
     hushHost();
   };
+  const pause = () => quiet(false);
   const stop = () => {
     pause();
     setBlocked(false);
@@ -739,11 +741,14 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
   tunedRef.current = tunedIn;
   const pauseRef = useRef(pause);
   pauseRef.current = pause;
+  const quietRef = useRef(quiet);
+  quietRef.current = quiet;
   useEffect(() => installMediaLock(document), []);
   useEffect(
     () =>
       playLock.register(RADIO_LOCK_ID, () => {
-        if (tunedRef.current) pauseRef.current();
+        // Songs started from the car reach the page after the phone switched to them: leave them playing.
+        if (tunedRef.current) quietRef.current(songLoaded());
       }),
     [],
   );

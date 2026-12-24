@@ -1,7 +1,7 @@
-import { useId, useState, type ReactNode } from "react";
+import { useContext, useId, useState, type ReactNode } from "react";
 import { SongMedia } from "./SongMedia";
 import { Link } from "react-router-dom";
-import { ChevronDown, Play } from "lucide-react";
+import { ChevronDown, Pause, Play } from "lucide-react";
 import type { Song, SongStats } from "../lib/types";
 import { displayName, timeAgo } from "../lib/format";
 import { useLikedSet, useSongStats } from "../hooks/useSocial";
@@ -12,6 +12,7 @@ import { useIsOnAir } from "../lib/onAir";
 import { CommentCount, LikeButton } from "./Social";
 import { Tag, cx } from "./ui";
 import { MadeTags, MadeTagsView } from "./MadeTags";
+import { SongListContext, useSongPlayer } from "../app/context";
 
 /**
  * A song as a compact row. The Suno player stays collapsed until opened, so long
@@ -39,6 +40,17 @@ export function SongRow({
   const [open, setOpen] = useState(defaultOpen);
   const panelId = useId();
   const onAir = useIsOnAir(song.id);
+  // In the phone app, play means play: the song goes to the app's player, with its list as the queue.
+  // Only a song with no file there opens the box under the row, like the website.
+  const app = useSongPlayer();
+  const list = useContext(SongListContext);
+  const here = Boolean(app && app.source === "song" && app.song?.id === song.id);
+  const sounding = here && app!.playing;
+  const press = async () => {
+    if (!app || open) return setOpen((o) => !o);
+    if (here) return app.toggle();
+    if (!(await app.playSongs(list?.songs ?? [song], song.id, list?.from ?? "One song"))) setOpen(true);
+  };
   return (
     <div className="card card-hover">
       <div className="flex items-center gap-3 p-3 sm:gap-4 sm:p-4">
@@ -64,18 +76,18 @@ export function SongRow({
         </Link>
         <button
           type="button"
-          onClick={() => setOpen((o) => !o)}
-          aria-expanded={open}
-          aria-controls={panelId}
-          aria-label={open ? `Hide player for ${song.title}` : `Play ${song.title}`}
-          data-tip={open ? "Hide player" : "Show player"}
+          onClick={() => void press()}
+          aria-expanded={app ? undefined : open}
+          aria-controls={app ? undefined : panelId}
+          aria-label={open ? `Hide player for ${song.title}` : `${sounding ? "Pause" : "Play"} ${song.title}`}
+          data-tip={open ? "Hide player" : app ? undefined : "Show player"}
           data-tip-align="start"
           className={cx(
             "flex h-11 w-11 shrink-0 items-center justify-center rounded-cut-sm border-[1.5px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring focus-visible:ring-offset-2 focus-visible:ring-offset-ink-850",
-            open ? "border-accent bg-accent text-accent-fg" : "border-line bg-ink-900 text-fg-soft hover:border-fg hover:text-fg",
+            open || here ? "border-accent bg-accent text-accent-fg" : "border-line bg-ink-900 text-fg-soft hover:border-fg hover:text-fg",
           )}
         >
-          {open ? <ChevronDown className="h-4 w-4" aria-hidden /> : <Play className="ml-0.5 h-4 w-4" aria-hidden />}
+          {open ? <ChevronDown className="h-4 w-4" aria-hidden /> : sounding ? <Pause className="h-4 w-4" aria-hidden /> : <Play className="ml-0.5 h-4 w-4" aria-hidden />}
         </button>
         <div className="min-w-0 flex-1">
           <Link to={`/songs/${song.id}`} className="block truncate font-display text-[1.0625rem] font-bold stretch-87 text-fg hover:text-accent-text">
@@ -117,7 +129,12 @@ export function SongRow({
 }
 
 /** A list of song rows with their stats and the viewer's likes loaded in one go. */
-export function SongList({ songs, ranked = false, showOwner = true }: { songs: Song[]; ranked?: boolean; showOwner?: boolean }) {
+export function SongList({ songs, ranked = false, showOwner = true, from = "This list" }: { songs: Song[]; ranked?: boolean; showOwner?: boolean; from?: string }) {
+  const app = useSongPlayer();
+  return app ? <app.Rows songs={songs} from={from} numbered={ranked} /> : <SongCards songs={songs} ranked={ranked} showOwner={showOwner} />;
+}
+
+function SongCards({ songs, ranked, showOwner }: { songs: Song[]; ranked: boolean; showOwner: boolean }) {
   const ids = songs.map((s) => s.id);
   const stats = useSongStats(ids);
   const liked = useLikedSet("song", ids);

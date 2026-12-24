@@ -1,0 +1,309 @@
+/** What is inside each slide-up sheet. */
+import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { ArrowDown, ArrowUp, AudioLines, Check, Disc3, FileAudio, Gift, HandHeart, Heart, ListEnd, ListMusic, ListPlus, MessageSquareText, Mic, Plus, Radio, ScrollText, Share2, User, Users, Waypoints, X } from "lucide-react";
+import { useAuth } from "../auth/AuthProvider";
+import { SongCoverPlate } from "../components/CoverPlate";
+import { CommentTree } from "../components/conversation/CommentTree";
+import { SongVoteBar } from "../components/conversation/SongVoteBar";
+import { MadeTags, MadeTagsView } from "../components/MadeTags";
+import { PlaylistForm, addSongToPlaylist, useMyPlaylists } from "../components/Playlists";
+import { BlockSchedule } from "../components/radio-player/ChannelPicker";
+import { useRadioPlayer } from "../components/radio-player/RadioPlayerProvider";
+import { ReportButton } from "../components/ReportButton";
+import { ErrorState, PageLoading } from "../components/States";
+import { useToast } from "../components/Toast";
+import { Button, cx } from "../components/ui";
+import { useSignInRedirect } from "../hooks/useSocial";
+import { friendlyError } from "../lib/errors";
+import { startsIn } from "../lib/features/radio";
+import { supabase } from "../lib/supabase";
+import { track } from "../lib/track";
+import type { Playlist } from "../lib/types";
+import { Lead, Note } from "./parts";
+import { Sheet, useSheet } from "./sheets";
+import { usePlayables, useSongById } from "./songs";
+import { useSongs } from "./SongPlayer";
+import { useVote } from "./useVote";
+
+export function AppSheets() {
+  const { open, close } = useSheet();
+  if (!open) return null;
+  const key = `${open.name}:${open.id ?? ""}`;
+  switch (open.name) {
+    case "comments":
+      return open.id ? <CommentsSheet key={key} id={open.id} onClose={close} /> : null;
+    case "more":
+      return <MoreSheet key={key} id={open.id ?? null} onClose={close} />;
+    case "addto":
+      return open.id ? <AddToSheet key={key} id={open.id} onClose={close} /> : null;
+    case "next":
+      return <NextSheet key={key} onClose={close} />;
+    case "queue":
+      return <QueueSheet key={key} onClose={close} />;
+    case "make":
+      return <MakeSheet key={key} onClose={close} />;
+    default:
+      return null;
+  }
+}
+
+const byLine = (title: string, handle: string | null | undefined) => (handle ? `${title} by @${handle}` : title);
+
+function CommentsSheet({ id, onClose }: { id: string; onClose: () => void }) {
+  const q = useSongById(id);
+  return (
+    <Sheet title="Talk about this song" note={q.data ? byLine(q.data.title, q.data.owner?.handle) : undefined} onClose={onClose} tall>
+      <div className="px-4 pb-4">
+        {q.data ? <CommentTree songId={id} ownerId={q.data.owner_id} compact /> : q.isError ? <ErrorState compact error={q.error} onRetry={() => void q.refetch()} /> : q.isSuccess ? <p className="oa-note">This song is not on ONUS any more.</p> : <PageLoading />}
+      </div>
+    </Sheet>
+  );
+}
+
+function MoreSheet({ id, onClose }: { id: string | null; onClose: () => void }) {
+  const q = useSongById(id);
+  const song = q.data;
+  const s = useSongs();
+  const sheet = useSheet();
+  const toast = useToast();
+  const files = usePlayables(id ? [id] : []);
+  const hasFile = Boolean(id && files.data?.has(id));
+  const share = async () => {
+    if (!song) return;
+    // Links always open the public website, whichever address the app itself runs on.
+    const url = `https://onus.social/songs/${song.id}`;
+    try {
+      if (navigator.share) await navigator.share({ title: song.title, url });
+      else {
+        await navigator.clipboard.writeText(url);
+        toast.success("Link copied.");
+      }
+      track("share", { props: { via: "link" } });
+    } catch (err) {
+      if ((err as { name?: string })?.name === "AbortError") return;
+      try {
+        await navigator.clipboard.writeText(url);
+        toast.success("Link copied.");
+      } catch {
+        toast.error(`Copy did not work here. The link is ${url}`);
+      }
+    }
+  };
+  return (
+    <Sheet title={song?.title ?? (id ? "This song" : "ONUS Radio")} note={song?.owner ? `@${song.owner.handle}` : undefined} onClose={onClose}>
+      {id && (
+        <div className="px-4 pb-4 pt-1">
+          <SongVoteBar songId={id} ownerId={song?.owner_id} compact />
+        </div>
+      )}
+      {id && (
+        <>
+          {hasFile && song && <Lead icon={<ListMusic aria-hidden />} title="Play next" end={null} onClick={() => void s.add(song, "next").then(onClose)} />}
+          {hasFile && song && <Lead icon={<ListEnd aria-hidden />} title="Add to the end of the queue" end={null} onClick={() => void s.add(song, "last").then(onClose)} />}
+          <Lead icon={<ListPlus aria-hidden />} title="Add to a playlist" onClick={() => sheet.show("addto", id)} />
+          <Lead icon={<Disc3 aria-hidden />} title="Song page" note="Credits, style, lyrics, family tree" onClick={() => sheet.leave(`/songs/${id}`)} />
+          {song?.owner && <Lead icon={<User aria-hidden />} title={`@${song.owner.handle}`} note="Their songs, posts and playlists" onClick={() => sheet.leave(`/u/${song.owner!.handle}`)} />}
+          <Lead icon={<Share2 aria-hidden />} title="Share this song" end={null} onClick={() => void share()} />
+        </>
+      )}
+      <Lead icon={<Radio aria-hidden />} title="Station, schedule and host voice" note="Also where you send a song to the radio" onClick={() => sheet.leave("/radio/station")} />
+      {id && (
+        <div className="border-t border-ink-600 px-4 pt-3">
+          <ReportButton targetType="song" targetId={id} label="Report this song" />
+        </div>
+      )}
+    </Sheet>
+  );
+}
+
+function AddToSheet({ id, onClose }: { id: string; onClose: () => void }) {
+  const { user } = useAuth();
+  const toSignIn = useSignInRedirect();
+  const toast = useToast();
+  const qc = useQueryClient();
+  const vote = useVote(id);
+  const lists = useMyPlaylists();
+  const inside = useQuery({
+    queryKey: ["app-in-playlists", user?.id, id, (lists.data ?? []).map((p) => p.id).join()],
+    enabled: Boolean(user) && (lists.data?.length ?? 0) > 0,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("playlist_songs")
+        .select("playlist_id")
+        .eq("song_id", id)
+        .in("playlist_id", (lists.data ?? []).map((p) => p.id));
+      if (error) throw error;
+      return new Set(((data ?? []) as Array<{ playlist_id: string }>).map((r) => r.playlist_id));
+    },
+  });
+  const [busy, setBusy] = useState<string | null>(null);
+  const [making, setMaking] = useState(false);
+
+  const add = async (p: Pick<Playlist, "id" | "title">) => {
+    setBusy(p.id);
+    const err = await addSongToPlaylist(p.id, id);
+    setBusy(null);
+    if (err && err.code !== "23505") return toast.error(friendlyError(err));
+    toast.show(err ? `Already in ${p.title}.` : `Added to ${p.title}.`);
+    await Promise.all([qc.invalidateQueries({ queryKey: ["playlist-songs", p.id] }), qc.invalidateQueries({ queryKey: ["app-in-playlists"] }), qc.invalidateQueries({ queryKey: ["app-playlist-covers"] })]);
+  };
+
+  return (
+    <Sheet title="Add to a playlist" onClose={onClose}>
+      {!user ? (
+        <div className="px-4 pb-4">
+          <p className="oa-note">Sign in to keep songs. Your likes and playlists follow you to the website and the car.</p>
+          <Button className="mt-4" onClick={toSignIn}>
+            Sign in
+          </Button>
+        </div>
+      ) : making ? (
+        <div className="px-4 pb-4">
+          <PlaylistForm
+            submitLabel="Make it and add this song"
+            onCreated={(pid) => {
+              setMaking(false);
+              void add({ id: pid, title: "your new playlist" });
+            }}
+          />
+        </div>
+      ) : (
+        <>
+          <Lead icon={<Heart className={cx(vote.liked && "fill-current text-flare")} aria-hidden />} title="Liked songs" note="Same as pressing the heart" pressed={vote.liked} end={vote.liked ? <Check aria-hidden /> : null} onClick={() => void vote.press(1)} />
+          {(lists.data ?? []).map((p) => {
+            const there = inside.data?.has(p.id) ?? false;
+            return <Lead key={p.id} icon={<ListMusic aria-hidden />} title={p.title} note={busy === p.id ? "Adding" : undefined} pressed={there} end={there ? <Check aria-label="Already in it" /> : null} onClick={() => !there && !busy && void add(p)} />;
+          })}
+          {lists.isError && <Note>Your playlists could not load right now.</Note>}
+          <Lead icon={<Plus aria-hidden />} title="New playlist" end={null} onClick={() => setMaking(true)} />
+        </>
+      )}
+    </Sheet>
+  );
+}
+
+function NextSheet({ onClose }: { onClose: () => void }) {
+  const p = useRadioPlayer();
+  const sheet = useSheet();
+  const next = p.items
+    .slice((p.at?.index ?? 0) + 1)
+    .filter((x) => x.kind === "song" && x.id !== p.song?.id)
+    .slice(0, 6);
+  return (
+    <Sheet title={`Up next on ${p.channelName}`} onClose={onClose} tall>
+      {p.useStream ? (
+        <Note>The station is coming live from the ONUS tape deck, so what plays next is up to the deck.</Note>
+      ) : next.length ? (
+        <ul>
+          {next.map((x) => (
+            <li key={x.id} className="oa-row">
+              <button type="button" className="oa-main" onClick={() => sheet.leave(`/songs/${x.track.song_id}`)}>
+                <SongCoverPlate song={{ id: x.track.song_id, cover_url: x.track.cover_url ?? null }} title={x.track.title} tags={false} className="oa-th" />
+                <span className="oa-txt">
+                  <b>{x.track.title}</b>
+                  <small>
+                    <MadeTags id={x.track.song_id} />
+                    {x.track.handle && <span className="truncate">@{x.track.handle}</span>}
+                  </small>
+                </span>
+              </button>
+              <span className="oa-end">{startsIn(x.starts_ms - p.t).replace("in about ", "")}</span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <Note>Nothing is lined up yet.</Note>
+      )}
+      <Note>Everyone hears the same second, so there is no skipping here.</Note>
+      <Lead icon={<Mic aria-hidden />} title="Send a song to the radio" onClick={() => sheet.leave("/radio/station#send-h")} />
+      <div className="oa-embed px-4">
+        <BlockSchedule />
+      </div>
+    </Sheet>
+  );
+}
+
+function QueueSheet({ onClose }: { onClose: () => void }) {
+  const s = useSongs();
+  const { list, index, from } = s.queue;
+  // Opens at the song that is on, not at the top of a long list.
+  const here = useRef<HTMLLIElement>(null);
+  useEffect(() => here.current?.scrollIntoView({ block: "center" }), []);
+  return (
+    <Sheet title="Your queue" note={list.length ? `${from || "Your queue"}, ${list.length} ${list.length === 1 ? "song" : "songs"}` : undefined} onClose={onClose} tall>
+      {s.borrowed ? (
+        <Note>Your car started these songs, so the queue lives there. Play any song here to make your own.</Note>
+      ) : !list.length ? (
+        <Note>Nothing here yet. Play any song, or press the three dots beside one and choose Play next.</Note>
+      ) : (
+        <ul>
+          {list.map((t, i) => {
+            const cur = i === index;
+            return (
+              <li key={t.id} ref={cur ? here : undefined} className="oa-row" data-on={cur || undefined} data-past={i < index || undefined}>
+                <button type="button" className="oa-main" onClick={() => (cur ? s.toggle() : s.jump(t.id))} aria-current={cur || undefined} aria-label={`${cur && s.playing ? "Pause" : "Play"} ${t.title}`}>
+                  <SongCoverPlate song={{ id: t.id, cover_url: t.cover_url }} title={t.title} tags={false} className="oa-th" />
+                  <span className="oa-txt">
+                    <b>{t.title}</b>
+                    <small>
+                      <MadeTagsView song={t} />
+                      {t.handle && <span className="truncate">@{t.handle}</span>}
+                    </small>
+                  </span>
+                </button>
+                {cur ? (
+                  <span className="oa-end">
+                    <AudioLines className="h-5 w-5 text-accent-text" aria-label="Playing now" />
+                  </span>
+                ) : (
+                  <>
+                    <button type="button" className="oa-tap oa-thin" onClick={() => s.move(t.id, -1)} disabled={i === 0} aria-label={`Move ${t.title} up`}>
+                      <ArrowUp className="h-5 w-5" aria-hidden />
+                    </button>
+                    <button type="button" className="oa-tap oa-thin" onClick={() => s.move(t.id, 1)} disabled={i === list.length - 1} aria-label={`Move ${t.title} down`}>
+                      <ArrowDown className="h-5 w-5" aria-hidden />
+                    </button>
+                    <button type="button" className="oa-tap oa-thin" onClick={() => s.remove(t.id)} aria-label={`Take ${t.title} out of the queue`}>
+                      <X className="h-5 w-5" aria-hidden />
+                    </button>
+                  </>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </Sheet>
+  );
+}
+
+/** Everything a person can add or make, one tap from the + on every tab. */
+export const MAKE: Array<{ to: string; title: string; note?: string; icon: typeof Plus }> = [
+  { to: "/songs/new", title: "Add a song", note: "A link or a file, from any AI music tool", icon: Plus },
+  { to: "/me/song-files", title: "Add song files in bulk", icon: FileAudio },
+  { to: "/radio/station#send-h", title: "Send a song to the radio", icon: Radio },
+  { to: "/feed", title: "Write a post", icon: MessageSquareText },
+  { to: "/forum/new", title: "Start a forum topic", icon: ScrollText },
+  { to: "/collabs/new", title: "Ask for a collab", icon: Users },
+  { to: "/rooms/new", title: "Open a room", icon: HandHeart },
+  { to: "/requests/new", title: "Request a song", icon: Mic },
+  { to: "/recipes/new", title: "Share a prompt recipe", icon: ScrollText },
+  { to: "/relays/new", title: "Start a prompt relay", icon: Waypoints },
+  { to: "/seals/new", title: "Seal a song as a gift", icon: Gift },
+];
+
+function MakeSheet({ onClose }: { onClose: () => void }) {
+  const sheet = useSheet();
+  return (
+    <Sheet title="Add or make" onClose={onClose}>
+      {MAKE.map((m) => (
+        <Lead key={m.to} icon={<m.icon aria-hidden />} title={m.title} note={m.note} onClick={() => sheet.leave(m.to)} />
+      ))}
+      <p className="px-4 pt-3 text-sm text-fg-muted">
+        Not sure? <Link to="/make" replace className="link">See what each one does</Link>
+      </p>
+    </Sheet>
+  );
+}
