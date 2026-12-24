@@ -1,15 +1,18 @@
 # ONUS on iPhone
 
 The iPhone app is the same app as the Android one: the same screens (`src/app`), with the phone's own parts written again
-for iPhone in `ios/`. Checked December 24, 2026 on Apple's iPhone simulator, which GitHub runs for us (see "How it is
-checked"). It has never been on a real iPhone.
+for iPhone in `ios/`. On December 24, 2026 it was built and run on Apple's simulator of an ordinary iPhone, which GitHub
+runs for us (see "How it is checked"). It has never been on a real iPhone, and nobody has seen it on iPhone Duo yet.
 
-## Ready now
+## Built
+
+Seen working on the simulator: the screens, songs (play, next, moving around) and the radio on two channels (play, pause,
+back on the live spot). The rest of this list is written but not seen working yet.
 
 - **The app itself**: project, name, icon, start screen, every way of holding the phone, the ONUS links (`onus://open/...`).
 - **The player**: songs with a queue, repeat and moving around in a song; the radio, every channel, in step with everyone else. It goes on with the screen off, shows on the lock screen and in Control Center, and answers headset buttons. The radio has no skip and no moving around there either. A call or pulled-out headphones stop it.
-- **iPhone Duo**: the app fills both screens to the edge, and the phone tells it where the fold is.
-- **Signing in** with Google and the others opens iPhone's own sign-in window and comes back to the app.
+- **iPhone Duo**: made to fill both screens to the edge, and to be told by the phone where the fold is.
+- **Signing in** with Google and the others through iPhone's own sign-in window, and back to the app.
 - **The privacy file** Apple asks for, as a draft.
 
 ## Not built yet on iPhone
