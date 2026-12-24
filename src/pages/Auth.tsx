@@ -10,6 +10,7 @@ import type { Profile } from "../lib/types";
 import { LogoLockup } from "../components/Logo";
 import { FormError, PasswordField, TextField, focusFirstInvalid } from "../components/Field";
 import { Segmented } from "../components/Filters";
+import { SocialSignIn } from "../components/SocialLogins";
 import { Button } from "../components/ui";
 import { useTitle } from "../hooks/useDocumentTitle";
 import { useFlag } from "../lib/flags";
@@ -197,6 +198,7 @@ export default function AuthPage() {
                 <>
                   <h1 className="text-center text-2xl font-extrabold">{h.title}</h1>
                   <p className="mt-2 text-center text-sm text-fg-muted">{h.sub}</p>
+                  {(mode === "signin" || mode === "signup") && <SocialSignIn next={next} />}
 
                   <form onSubmit={submit} noValidate className="mt-7 space-y-5">
                     {mode === "signup" && (

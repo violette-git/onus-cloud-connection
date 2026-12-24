@@ -17,6 +17,7 @@ import { ChipInput } from "../components/ChipInput";
 import { FormError, TextArea, TextField, Toggle, focusFirstInvalid } from "../components/Field";
 import { DisplaySettings } from "../components/DisplaySettings";
 import { FeaturedEditor } from "../components/Featured";
+import { ConnectedLoginsCard } from "../components/SocialLogins";
 import { ErrorState, PageLoading } from "../components/States";
 import { Button, ButtonLink, Chip, cx } from "../components/ui";
 import { fetchIsRadioAdmin, streamKeys } from "../lib/features/radioStream";
@@ -604,6 +605,7 @@ export default function SettingsPage() {
           )}
         </div>
         <RadioAdminLink />
+        {user && <ConnectedLoginsCard uid={user.id} />}
         <section className="card mt-8 p-6 sm:p-8" aria-labelledby="display-h">
           <h2 id="display-h" className="text-lg font-[750]">
             Display

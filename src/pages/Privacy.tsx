@@ -18,6 +18,10 @@ export default function PrivacyPage() {
         <h2>What we store</h2>
         <ul>
           <li>Your email address and a secure hash of your password, used only to sign you in.</li>
+          <li>
+            If you sign in with an account from another service (Google, GitHub, Facebook, Discord or Apple): your email address, your id there, and the name and
+            picture link that service sends. ONUS uses them to sign you in, never shows them on your page, and never sees your password there or posts for you.
+          </li>
           <li>Your public profile: handle, display name, bio, avatar link, Suno handle, genres and skills.</li>
           <li>What you post: requests, pitches, deliveries, collab posts, replies and messages.</li>
           <li>Reports you send, so we can review them.</li>
@@ -113,7 +117,7 @@ export default function PrivacyPage() {
           Go to Settings, scroll to Delete my account and type your handle to confirm. It happens right away and can't be undone. This is deleted:
         </p>
         <ul>
-          <li>Your sign-in (email address and password), profile, handle and settings.</li>
+          <li>Your sign-in (email address, password and any connected accounts), profile, handle and settings.</li>
           <li>Your songs, the song files you uploaded (from ONUS Radio and from storage), covers, lyrics and style words.</li>
           <li>Your posts, comments, likes, reactions, votes, playlists, follows and messages, and comments others left on your songs and posts.</li>
           <li>Your requests, pitches, deliveries, collab posts, collab rooms and takes, chat messages and challenge entries.</li>
