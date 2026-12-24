@@ -340,6 +340,8 @@ case "$KIND" in
       local i page size edge first black=0 again
       for i in $(seq "$2"); do
         posture CLOSED fold > /dev/null; wake; sleep 2
+        # Turned on its side, and opened while it is still turning back: plain opening never went black (0 of 40).
+        turn 1; sleep 4; turn 0
         posture OPENED unfold > /dev/null; wake; sleep 5
         picture /tmp/shot.raw; read -r size edge page <<< "$(edges /tmp/shot.raw)"; first=$edge
         if [ "$edge" != none ]; then
