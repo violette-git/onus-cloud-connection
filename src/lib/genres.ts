@@ -15,6 +15,7 @@ const SYNONYMS: Record<string, string[]> = {
   "electronic": ["electronic", "electronica", "edm", "electro", "techno", "trance", "dubstep", "drum and bass", "drum n bass", "drum & bass", "dnb", "d&b", "jungle", "breakbeat", "synthwave", "retrowave", "idm", "glitch", "future bass", "hardstyle", "garage", "uk garage", "2 step", "electroclash", "chiptune", "industrial", "darkwave", "vaporwave", "big room", "dance"],
   "house": ["house", "deep house", "tech house", "progressive house", "future house", "acid house", "afro house", "chicago house", "tropical house", "electro house", "disco house", "amapiano"],
   "lo-fi": ["lo-fi", "lofi", "lo fi", "low fi", "chillhop", "lofi hip hop", "lo fi hip hop", "bedroom"],
+  "experimental": ["experimental", "avant garde", "noise", "noise music", "glitch", "musique concrete", "musique concr\u00e8te", "sound collage", "plunderphonics", "plunderphonic", "aleatoric", "atonal", "free improvisation", "deconstructed club", "microtonal"],
   "jazz": ["jazz", "smooth jazz", "bebop", "swing", "big band", "jazz fusion", "acid jazz", "nu jazz", "bossa nova", "cool jazz", "free jazz", "jazz hop"],
   "soul": ["soul", "neo soul", "motown", "northern soul", "funk", "funky", "disco", "southern soul", "blue eyed soul"],
   "gospel": ["gospel", "christian", "worship", "praise", "hymn", "spiritual", "ccm", "choir"],

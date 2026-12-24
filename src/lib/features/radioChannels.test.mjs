@@ -192,3 +192,13 @@ if (failures.length) {
   process.exit(1);
 }
 console.log(`radio channels: ${passed} passed`);
+
+test("eight channels: order by sort, extra keys ignored, a channel off the dial plays the main station", () => {
+  const ids = [["onus", 0], ["human", 36], ["country", 34], ["experimental", 5], ["heavy", 10], ["indie", 32], ["drift", 30], ["beats", 20]];
+  const l = parseLineup({ version: 1, station: "ONUS Radio", tz: "America/Chicago", host: { name: "Vesper" },
+    channels: ids.map(([id, sort]) => ({ id, name: `Demo ${id}`, tagline: null, genres: [], live: id === "onus", sort, track_count: 5, min_songs: 5, freeform: false, blocks: [] })) });
+  assert.deepEqual(l.channels.map((c) => c.id), ["onus", "experimental", "heavy", "beats", "drift", "indie", "country", "human"]);
+  assert.equal(resolveChannelId("human", l.channels), "human");
+  assert.equal(resolveChannelId("human", l.channels.filter((c) => c.id !== "human")), "onus");
+  assert.equal(resolveChannelId("picks", l.channels), "onus");
+});

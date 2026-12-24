@@ -1,7 +1,7 @@
 // Genre picking from a Suno style prompt (src/lib/genres.ts). Local only, no network.
 //   npm run test:genres
 import assert from "node:assert/strict";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { dirname, join } from "node:path";
 import { build } from "rolldown";
@@ -77,6 +77,20 @@ test("max can be lowered", () => {
 });
 test("realistic Suno prompt", () => {
   assert.deepEqual(pickGenres("dark synthwave, female vocals, cinematic, 120 bpm, reverb", K), ["Electronic", "Cinematic"]);
+});
+test("experimental words", () => {
+  for (const w of ["experimental", "Avant-Garde", "noise", "noise music", "musique concr\u00e8te", "musique concrete", "sound collage", "plunderphonics", "plunderphonic", "aleatoric", "atonal", "free improvisation", "deconstructed club", "microtonal"]) {
+    assert.deepEqual(pickGenres(w, K), ["Experimental"], w);
+  }
+  assert.deepEqual(pickGenres("noisemaker", K), []);
+});
+test("glitch is Electronic and Experimental", () => {
+  assert.deepEqual(pickGenres("glitch", K), ["Electronic", "Experimental"]);
+});
+test("the database's genre spelling list matches the site's", () => {
+  const sql = readFileSync(join(root, "supabase/migrations/20261224010000_onus_admin_song_genres.sql"), "utf8");
+  const list = /unnest\(array\[([\s\S]*?)\]\) g/.exec(sql)[1];
+  assert.deepEqual([...list.matchAll(/'((?:[^']|'')*)'/g)].map((m) => m[1].replace(/''/g, "'")), K);
 });
 
 if (failures.length) { console.error(failures.join("\n\n")); console.error(`${failures.length} failed, ${passed} passed`); process.exit(1); }
