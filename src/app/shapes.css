@@ -212,3 +212,5 @@ html[data-shape="mini"] .oa-controls { margin-left: var(--oa-l); margin-right: v
 /* Colored bands on a page reach both edges, with their words kept clear */
 html:is([data-shape="phone"], [data-shape="mini"]) .oa-app:not([data-player]) > main :is(.oa-guess, .oa-liked, .oa-who, .oa-flyer) { margin-left: calc(0px - var(--oa-l)); margin-right: calc(0px - var(--oa-r)); }
 html:is([data-shape="phone"], [data-shape="mini"]) .oa-app:not([data-player]) > main :is(.oa-guess, .oa-liked, .oa-who, .oa-flyer > *) { padding-left: calc(16px + var(--oa-l)); padding-right: calc(16px + var(--oa-r)); }
+/* The strip is only at the top: the small player at the bottom gets the whole width */
+html[data-shape="phone"] .oa-mini { margin-left: 8px; margin-right: 8px; }
