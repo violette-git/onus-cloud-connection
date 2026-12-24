@@ -102,7 +102,8 @@ export default function RadioPage() {
 
   /* ---------------- what to show ---------------- */
   const featureMissing = now.isError && isFeatureMissing(now.error);
-  const loading = status.isLoading || (now.isLoading && !now.isError);
+  // Pending also covers the moment before the channel list answers, when the schedule has not been asked for yet.
+  const loading = status.isLoading || (now.isPending && now.fetchStatus !== "paused");
   const upNext = items
     .slice((at?.index ?? 0) + 1)
     .filter((x) => x.kind === "song" && x.id !== song?.id)
