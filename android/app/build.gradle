@@ -64,6 +64,8 @@ dependencies {
     implementation "androidx.media3:media3-exoplayer-hls:${rootProject.ext.media3Version}"
     implementation "androidx.security:security-crypto:1.1.0"
     implementation "com.google.guava:guava:${rootProject.ext.guavaVersion}"
+    // Debug builds only: the browser kind Android Auto uses, for the car station test (DebugBrowseReceiver).
+    debugImplementation "androidx.media:media:1.7.0"
     testImplementation "junit:junit:$junitVersion"
     // The real org.json for plain JVM unit tests (the Android stub throws "not mocked").
     testImplementation "org.json:json:20240303"
