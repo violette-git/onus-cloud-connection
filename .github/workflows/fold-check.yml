@@ -74,13 +74,22 @@ jobs:
           mkdir -p check
           sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
           "$sdk/avdmanager" list device -c > check/devices.txt || true
-          "$sdk/sdkmanager" --list 2>/dev/null | grep -oE "system-images;android-3[3-9][^ ]*;google_apis[^ ]*;x86_64" | sort -u > check/images.txt || true
+          "$sdk/sdkmanager" --list 2>/dev/null | grep -oE "system-images;android-(3[4-9]|4|[A-Z])[^ ]*;google_apis;x86_64" | sort -u > check/images.txt || true
           grep -iE "fold|flip|pixel_6$|trifold|rollable" check/devices.txt || true
           cat check/images.txt
 
-      - name: Pack
+      # Most phones have web view 140 or newer, where Capacitor lets the page run behind the clock and the camera
+      # hole. No emulator image has one yet, so a second app, for this check only, takes that road on an older one.
+      - name: Build the app that runs edge to edge on an older web view
         run: |
           cp android/app/build/outputs/apk/debug/app-debug.apk check/fold-check.apk
+          sed -i 's/WEBVIEW_VERSION_WITH_SAFE_AREA_FIX = 140/WEBVIEW_VERSION_WITH_SAFE_AREA_FIX = 100/' node_modules/@capacitor/android/capacitor/src/main/java/com/getcapacitor/plugin/SystemBars.java
+          grep -q "SAFE_AREA_FIX = 100" node_modules/@capacitor/android/capacitor/src/main/java/com/getcapacitor/plugin/SystemBars.java
+          cd android && ./gradlew --no-daemon -q assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../check/fold-check-edge.apk
+
+      - name: Pack
+        run: |
           cp -r dist check/dist
 
       - uses: actions/upload-artifact@v4
@@ -99,10 +108,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: book, kind: book, profile: pixel_fold, api: 34 }
-          - { name: flip, kind: flip, profile: 6.7in Foldable, api: 34 }
-          - { name: sizes, kind: sizes, profile: pixel_6, api: 34 }
-          - { name: newest, kind: sizes, profile: pixel_6, api: "36.1" }
+          - { name: book, kind: book, profile: pixel_fold, api: 34, apk: fold-check }
+          - { name: flip, kind: flip, profile: 6.7in Foldable, api: 34, apk: fold-check }
+          - { name: sizes, kind: sizes, profile: pixel_6, api: 34, apk: fold-check }
+          - { name: edge, kind: sizes, profile: pixel_6, api: "36.1", apk: fold-check-edge }
     steps:
       - uses: actions/checkout@v4
 
@@ -140,7 +149,7 @@ jobs:
           force-avd-creation: true
           emulator-options: -no-snapshot -no-window -gpu swangle_indirect -no-boot-anim -camera-back none
           disable-animations: true
-          script: bash .github/scripts/android-fold-shots.sh check/fold-check.apk check/dist "results/${{ matrix.name }}" ${{ matrix.kind }}
+          script: bash .github/scripts/android-fold-shots.sh "check/${{ matrix.apk }}.apk" check/dist "results/${{ matrix.name }}" ${{ matrix.kind }}
 
       - uses: actions/upload-artifact@v4
         if: always()

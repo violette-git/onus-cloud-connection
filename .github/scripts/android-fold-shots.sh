@@ -29,8 +29,8 @@ finish() {
   {
     echo "## $KIND: $(sh_ getprop ro.product.model), Android $(sh_ getprop ro.build.version.release), web view ${WEBVIEW:-unknown}"
     echo
-    echo "| Step | Page (CSS px) | Shape, tabs | Fold the page has | Safe areas top right bottom left | Same app | Song | No bars | Fold right |"
-    echo "|---|---|---|---|---|---|---|---|---|"
+    echo "| Step | Page (CSS px) | Shape, tabs | Fold the page has | Safe areas top right bottom left | Web view in the window (px) | Same app | Song | No bars | Fold right |"
+    echo "|---|---|---|---|---|---|---|---|---|---|"
     cat "$OUT/rows.txt"
     echo
     echo "Notes:"
@@ -100,6 +100,26 @@ else:
 PY
 }
 
+# Where the web view sits in the app's window, in screen pixels: left top right bottom.
+web_box() {
+  sh_ dumpsys activity "$PKG/.MainActivity" > /tmp/views.txt
+  python3 - <<'PY'
+import re
+trail = []
+for line in open("/tmp/views.txt"):
+    m = re.match(r"(\s+)\S+\{\S+ \S+ \S+ (-?\d+),(-?\d+)-(-?\d+),(-?\d+)", line)
+    if not m: continue
+    deep, l, t, r, b = len(m[1]), *map(int, m.groups()[1:])
+    trail = [x for x in trail if x[0] < deep]
+    x, y = (trail[-1][1] + l, trail[-1][2] + t) if trail else (l, t)
+    trail.append((deep, x, y))
+    if "id/webview" in line:
+        print(x, y, x + r - l, y + b - t)
+        break
+else: print("0 0 0 0")
+PY
+}
+
 # Any edge of the screen that is plain black (#000000)? ONUS night is #0E0D0B, so black means nobody drew there.
 edges() {
   python3 - "$1" <<'PY'
@@ -128,7 +148,7 @@ picture() { # <file> [-p]
 START_PID=""; START_TOKEN=""; LAST_POS=""; LAST_UP=""; LAST_SONG=""
 # step <name> <fold the page should have, like half-vertical, none, or any>
 step() {
-  local name="$1" want="$2" n raw pid token display frame boxed facts song state pos up title same="pass" played="pass" bars="pass" right="pass" got edge size page
+  local name="$1" want="$2" n raw pid token display frame boxed facts song state pos up title box same="pass" played="pass" bars="pass" right="pass" got edge size page
   STEP=$((STEP + 1)); n=$(printf '%02d' "$STEP")-$name; raw="$OUT/raw/$n"
   sleep 4
   picture "$OUT/$n.png" -p
@@ -163,9 +183,19 @@ step() {
   [ -z "$boxed" ] || { bars="FAIL"; fail "$name: Android put bars around the app: $boxed"; }
   [ "$edge" = none ] || { bars="FAIL"; fail "$name: plain black on: $edge $page"; }
 
+  box=$(web_box)
+  # Every pixel of the web view belongs to the page.
+  python3 - "$box" "$facts" <<'PY' || { bars="FAIL"; fail "$name: the page does not fill its web view ($box)"; }
+import json, sys
+l, t, r, b = map(int, sys.argv[1].split())
+f = json.loads(sys.argv[2])
+sys.exit(not (abs(f["w"] * f["dpr"] - (r - l)) <= f["dpr"] + 1 and abs(f["h"] * f["dpr"] - (b - t)) <= f["dpr"] + 1))
+PY
+  case "$facts" in *viewport-fit=cover*) ;; *) bars="FAIL"; fail "$name: the page did not get viewport-fit=cover" ;; esac
+
   got=$(echo "$facts" | jq -r 'if .fold == "none" then "none" else "\(.fold)-\(.crease)" end' 2>/dev/null)
   if [ "$want" = any ]; then right="not checked"; elif [ "$got" != "$want" ]; then right="FAIL"; fail "$name: the page has fold ${got:-unknown}, should be $want"; fi
-  echo "| $name | $(echo "$facts" | jq -r '"\(.w) x \(.h) at \(.dpr)"') | $(echo "$facts" | jq -r '"\(.shape), \(.tabs)"') | $got $(echo "$facts" | jq -r 'if .fold == "none" then "" else (.at | join(" ")) end') | $(echo "$facts" | jq -r '.safe | map(round | tostring) | join(" ")') | $same | $played | $bars ($display) | $right |" >> "$OUT/rows.txt"
+  echo "| $name | $(echo "$facts" | jq -r '"\(.w) x \(.h) at \(.dpr)"') | $(echo "$facts" | jq -r '"\(.shape), \(.tabs)"') | $got $(echo "$facts" | jq -r 'if .fold == "none" then "" else (.at | join(" ")) end') | $(echo "$facts" | jq -r '.safe | map(round | tostring) | join(" ")') | $box | $same | $played | $bars ($display) | $right |" >> "$OUT/rows.txt"
   echo "step $n: frame $frame display $display picture $size edges $page fold $got"
 }
 
@@ -199,14 +229,15 @@ timeout 15 adb logcat -c
 sh_ am start -W -n "$PKG/.MainActivity" >> "$OUT/raw/install.txt"
 sleep 15
 sh_ "am start -a android.intent.action.VIEW -d 'onus://open/explore?tab=trending' $PKG" >> "$OUT/raw/install.txt"
-ROW='(() => { const b = [...document.querySelectorAll(".oa-row .oa-main")].find((x) => /^Play /.test(x.getAttribute("aria-label") ?? "")); if (!b) return null; b.scrollIntoView({ block: "center" }); const r = b.getBoundingClientRect(); return [Math.round((r.x + r.width / 2 + screenX) * devicePixelRatio), Math.round((r.y + r.height / 2 + screenY) * devicePixelRatio)]; })()'
+ROW='(() => { const b = [...document.querySelectorAll(".oa-row .oa-main")].find((x) => /^Play /.test(x.getAttribute("aria-label") ?? "")); if (!b) return null; b.scrollIntoView({ block: "center" }); const r = b.getBoundingClientRect(); return [Math.round((r.x + r.width / 2) * devicePixelRatio), Math.round((r.y + r.height / 2) * devicePixelRatio)]; })()'
 SPOT=null
 for _ in 1 2 3 4 5 6 7 8 9 10 11 12; do
   SPOT=$(ask "$ROW"); [ -n "$SPOT" ] && [ "$SPOT" != null ] && break; sleep 3
 done
 picture "$OUT/00-list.png" -p
 [ -n "$SPOT" ] && [ "$SPOT" != null ] || { fail "no song to tap in the list"; finish; }
-sh_ input tap "$(echo "$SPOT" | jq -r '.[0]')" "$(echo "$SPOT" | jq -r '.[1]')"
+read -r BX BY _ <<< "$(web_box)"
+sh_ input tap $(($(echo "$SPOT" | jq -r '.[0]') + BX)) $(($(echo "$SPOT" | jq -r '.[1]') + BY))
 for _ in 1 2 3 4 5 6; do sleep 3; [ "$(song_now | cut -d' ' -f1)" = 3 ] && break; done
 [ "$(song_now | cut -d' ' -f1)" = 3 ] || { fail "the tapped song did not start"; picture "$OUT/00-no-song.png" -p; finish; }
 # Over to Listen without loading the page again, and leave a mark that a new load would lose.
@@ -214,42 +245,48 @@ MARK="fold-$RANDOM"
 ask "(() => { window.__foldCheck = '$MARK'; document.querySelector('a[href=\"/\"]')?.click(); return location.pathname; })()" >/dev/null
 sleep 3
 
-# Which of the ways to fold this emulator answers to: its console first, then Android's own device states.
-posture() { # <console words> <device state name>
-  local id
-  timeout 10 adb emu "$@" >> "$OUT/raw/console.txt" 2>&1
+# Folds the phone: first with the emulator's own hinge, and where that does nothing by asking Android for the state.
+posture() { # <state's name> <words for the emulator's console>
+  local name="$1" want now
+  shift
+  want=$(sh_ cmd device_state print-states | grep -F "name='$name'" | grep -oE "identifier=[0-9]+" | cut -d= -f2)
+  sh_ cmd device_state state reset > /dev/null
+  timeout 10 adb emu "$@" > /dev/null 2>&1
+  sleep 3
+  now=$(sh_ cmd device_state print-state | grep -oE "[0-9]+" | head -1)
+  if [ "$now" = "$want" ]; then note "folded with the emulator's hinge: $* gave $name"; return; fi
+  sh_ cmd device_state state "$want" > /dev/null
+  note "the emulator's $* gave state ${now:-none}, so Android was asked for $name ($want)"
 }
-state() { # <part of the state's name>: only if the console did not get there
-  local id
-  sleep 2
-  sh_ cmd device_state print-state >> "$OUT/raw/console.txt"
-  sh_ cmd device_state print-states | grep -q "$(sh_ cmd device_state print-state | grep -oE '[0-9]+' | head -1).*$1" && return
-  id=$(sh_ cmd device_state print-states | grep "'$1'" | grep -oE "identifier=[0-9]+" | cut -d= -f2)
-  note "the console did not get to $1, asked Android for state ${id:-none}"
-  [ -n "$id" ] && sh_ cmd device_state state "$id" >> "$OUT/raw/console.txt"
-}
+# The flip image counts its own states one off (open reads as no fold), so its crease is set the way Android's
+# own tests do, with the setting its fold library reads.
+crease() { sh_ "settings put global display_features '$1'"; }
 wake() { sh_ input keyevent KEYCODE_WAKEUP; sh_ wm dismiss-keyguard; }
 
 case "$KIND" in
   book)
     step open flat-vertical
-    posture posture 2; state HALF_OPENED; step half-folded half-vertical
-    posture unfold; state OPENED; step open-again flat-vertical
-    posture fold; state CLOSED; wake; step closed none
+    posture HALF_OPENED posture 2; step half-folded half-vertical
+    posture OPENED unfold; step open-again flat-vertical
+    posture CLOSED fold; wake; step closed none
     turn 1; step closed-on-its-side none
     turn 0
-    posture unfold; state OPENED; wake; step opened-while-playing flat-vertical
+    posture OPENED unfold; wake; step opened-while-playing flat-vertical
     turn 1; step open-turned any
-    posture posture 2; state HALF_OPENED; step half-turned any
-    turn 0; posture unfold; state OPENED
+    posture HALF_OPENED posture 2; step half-turned any
+    turn 0; posture OPENED unfold
+    # A phone that folds twice: the page gets the crease that is bent.
+    crease 'fold-[736,0,736,1840]-flat;fold-[1472,0,1472,1840]-half-opened'; step two-folds half-vertical
+    crease ''
     ;;
   flip)
-    step open flat-horizontal
-    posture posture 2; state HALF_OPENED; step half-folded half-horizontal
-    turn 1; step half-on-its-side half-vertical
-    turn 0; posture unfold; state OPENED; step open-again flat-horizontal
-    turn 1; step on-its-side flat-vertical
-    turn 0
+    crease 'fold-[0,1318,1080,1318]-flat'; step open flat-horizontal
+    crease 'fold-[0,1318,1080,1318]-half-opened'; step half-folded half-horizontal
+    turn 1; step half-on-its-side half-vertical; turn 0
+    # Closed: the size and density of a Flip7's outside screen, the crease is not on it.
+    crease ''; sh_ wm size 948x1048; sh_ wm density 320; step closed-outside-screen none
+    sh_ wm size reset; sh_ wm density reset; crease 'fold-[0,1318,1080,1318]-flat'; step open-again flat-horizontal
+    turn 1; step on-its-side flat-vertical; turn 0
     ;;
   sizes)
     step phone none
