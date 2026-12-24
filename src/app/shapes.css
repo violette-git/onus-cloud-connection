@@ -182,3 +182,7 @@ html[data-shape="mini"] .oa-sheet { max-height: calc(100dvh - 8px - env(safe-are
 html[data-shape="mini"] .oa-sheet[data-tall] { height: calc(100dvh - 8px - env(safe-area-inset-top, 0px)); }
 html[data-shape="mini"] .oa-grab { padding-block: 12px 4px; }
 html[data-shape="mini"] .oa-grab h2 { font-size: 1.3rem; -webkit-line-clamp: 1; }
+
+/* The app paints its own night color to every edge: no paper grain beside it, and nothing scrolls under the clock. */
+html[data-onus-app], html[data-onus-app] body { background: var(--night, #0e0d0b); }
+.oa-app::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 45; background: var(--night); pointer-events: none; }
