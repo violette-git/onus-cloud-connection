@@ -3,7 +3,7 @@
  * admin_song_genres_set, migration 20261224010000; admin_song_labels_set, migration 20261222130000).
  * Genres steer what each radio channel plays. The model and AI label are the tags on covers and cards.
  */
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChevronDown, ExternalLink } from "lucide-react";
@@ -32,7 +32,10 @@ const MODES: Array<{ id: GenreMode; label: string }> = [
   { id: "replace", label: "Replace" },
   { id: "remove", label: "Remove" },
 ];
-const CHECK = "h-5 w-5 accent-[#D7FF3F]";
+// The scroll margin keeps a focused row clear of the sticky "Set labels" bar.
+const CHECK = "h-5 w-5 scroll-mt-32 accent-[#D7FF3F]";
+/** A 44px press area around a table checkbox. */
+const CHECK_AREA = "-m-3 flex w-fit cursor-pointer p-3";
 
 export default function AdminLabels() {
   return (
@@ -58,10 +61,13 @@ function LabelsBody() {
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<GenreMode>("add");
   const [genres, setGenres] = useState<string[]>([]);
+  const [genreDraft, setGenreDraft] = useState("");
   const [clearGenres, setClearGenres] = useState(false);
   const [style, setStyle] = useState("");
   const [clearStyle, setClearStyle] = useState(false);
   const [saving, setSaving] = useState(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const applyRef = useRef<HTMLButtonElement>(null);
   const rows = q.data?.rows ?? [];
   const pageIds = useMemo(() => rows.map((r) => r.id), [rows]);
   const allOnPage = pageIds.length > 0 && pageIds.every((id) => picked.has(id));
@@ -76,7 +82,9 @@ function LabelsBody() {
   const setsStyle = styleValue !== null;
   const setsLabels = levelValue !== null || modelValue !== null;
   const setsAny = setsGenres || setsStyle || setsLabels;
-  const ready = picked.size > 0 && !badModel && setsAny;
+  // A genre typed but not added yet would be left out of the save without a word.
+  const typing = !everyGenre && genreDraft.trim() !== "";
+  const ready = picked.size > 0 && !badModel && !typing && setsAny;
 
   // A page can empty out after a save (the songs no longer match the filter): go back to the first one.
   const pastEnd = !!q.data && !q.isPlaceholderData && q.data.rows.length === 0 && q.data.total > 0 && offset > 0;
@@ -98,10 +106,18 @@ function LabelsBody() {
       return n;
     });
 
+  // When the focused button goes away (Clear, Apply, Undo), focus goes here, not to the top of the page.
+  const keepFocus = (to: { current: HTMLButtonElement | null } = toggleRef) =>
+    window.setTimeout(() => {
+      const now = document.activeElement;
+      if (!now || now === document.body || !now.getClientRects().length) to.current?.focus({ preventScroll: true });
+    }, 60);
+
   const refresh = () =>
     Promise.all([["admin"], ["song-tags"], ["song"], ["explore"]].map((queryKey) => qc.invalidateQueries({ queryKey })));
 
   const undo = async (previous: PreviousGenres[]) => {
+    keepFocus();
     try {
       for (const g of undoGroups(previous)) {
         await setSongGenres({ songs: g.songs, mode: "replace", genres: g.genres, clearAll: g.genres.length === 0, style: g.style });
@@ -117,6 +133,7 @@ function LabelsBody() {
   const apply = async () => {
     if (!ready) return;
     setSaving(true);
+    let saved = false;
     const ids = [...picked];
     const previous: PreviousGenres[] = [];
     const undoAction = () => (previous.length ? { label: setsLabels ? `Undo ${setsGenres ? "genres" : "style"}` : "Undo", onClick: () => void undo(previous) } : undefined);
@@ -146,18 +163,25 @@ function LabelsBody() {
         parts.length ? `Saved the ${parts.join(" and the ")}.` : null,
       ].filter(Boolean);
       toast.success(lines.join(" "), undoAction());
+      // Everything goes back to "leave as it is": the fields fold away, so a kept choice would be out of sight.
       setPicked(new Set());
+      setMode("add");
+      setLevel(KEEP);
+      setModel("");
+      setClearModel(false);
       setGenres([]);
       setClearGenres(false);
       setStyle("");
       setClearStyle(false);
       setOpen(false);
+      saved = true;
     } catch (err) {
       // Part of a big batch may be saved already, so Undo stays on offer.
       toast.show(friendlyError(err, "ONUS could not save that just now. Try again."), "error", undoAction());
     } finally {
       await refresh();
       setSaving(false);
+      keepFocus(saved ? toggleRef : applyRef);
     }
   };
 
@@ -195,11 +219,20 @@ function LabelsBody() {
             {fmt(picked.size)} picked
           </p>
           {picked.size > 0 && (
-            <button type="button" onClick={() => setPicked(new Set())} disabled={saving} className="btn-quiet min-h-11 px-3">
+            <button
+              type="button"
+              onClick={() => {
+                setPicked(new Set());
+                keepFocus();
+              }}
+              disabled={saving}
+              className="btn-quiet min-h-11 px-3"
+            >
               Clear
             </button>
           )}
           <button
+            ref={toggleRef}
             type="button"
             aria-expanded={open}
             aria-controls="label-fields"
@@ -215,7 +248,7 @@ function LabelsBody() {
         </div>
 
         <div id="label-fields" hidden={!open}>
-          <div className="max-h-[52dvh] space-y-5 overflow-y-auto overscroll-contain border-t border-ink-600 px-3 py-4 sm:px-4">
+          <div className="max-h-[min(52dvh,calc(100dvh-15rem))] space-y-5 overflow-y-auto overscroll-contain border-t border-ink-600 px-3 py-4 sm:px-4">
             <div className="space-y-3">
               <div role="group" aria-label="What to do with the genres" className="grid grid-cols-3 gap-1 rounded-card border border-ink-600 p-1 sm:max-w-sm">
                 {MODES.map((m) => (
@@ -244,6 +277,7 @@ function LabelsBody() {
                   label={mode === "add" ? "Genres to add" : mode === "replace" ? "Genres to use instead" : "Genres to remove"}
                   value={genres}
                   onChange={setGenres}
+                  onDraft={setGenreDraft}
                   presets={GENRE_PRESETS}
                   max={LIMITS.songGenres}
                   maxLength={LIMITS.tagLength}
@@ -309,9 +343,12 @@ function LabelsBody() {
             {badModel ? <p className="text-sm text-danger">A model version is up to 40 letters, numbers, spaces and . _ + -</p> : null}
             {modelValue && tools.size > 1 ? <p className="text-sm text-warn">The picked songs were made with different tools. Check that this model fits all of them.</p> : null}
           </div>
-          <div className="flex flex-col gap-2 border-t border-ink-600 px-3 py-3 sm:flex-row sm:items-center sm:justify-end sm:gap-4 sm:px-4">
-            {!ready && !saving && !badModel ? <p className="text-sm text-fg-muted">{picked.size === 0 ? "Pick songs from the list." : "Pick a genre or fill in a field."}</p> : null}
-            <Button onClick={() => void apply()} disabled={!ready} loading={saving} className="w-full sm:w-auto">
+          {/* Apply sits on the left on wide screens: saved messages with their Undo come up bottom right. */}
+          <div className="flex flex-col gap-2 border-t border-ink-600 px-3 py-3 sm:flex-row-reverse sm:items-center sm:justify-end sm:gap-4 sm:px-4">
+            {!ready && !saving && !badModel ? (
+              <p className="text-sm text-fg-muted">{picked.size === 0 ? "Pick songs from the list." : typing ? "Press Add to use the genre you typed, or clear it." : "Pick a genre or fill in a field."}</p>
+            ) : null}
+            <Button ref={applyRef} onClick={() => void apply()} disabled={!ready} loading={saving} className="w-full sm:w-auto">
               {saving ? "Saving" : `Apply to ${songCount(picked.size)}`}
             </Button>
           </div>
@@ -358,7 +395,9 @@ function LabelsBody() {
                     <thead>
                       <tr>
                         <Th className="w-10">
-                          <input type="checkbox" className={CHECK} checked={allOnPage} onChange={togglePage} aria-label="Pick every song on this page" />
+                          <label className={CHECK_AREA}>
+                            <input type="checkbox" className={CHECK} checked={allOnPage} onChange={togglePage} aria-label="Pick every song on this page" />
+                          </label>
                         </Th>
                         <Th>Song</Th>
                         <Th>Genres and style</Th>
@@ -371,7 +410,9 @@ function LabelsBody() {
                       {d.rows.map((s) => (
                         <tr key={s.id} className={cx("border-t border-ink-600", picked.has(s.id) && "bg-accent/10")}>
                           <Td>
-                            <input type="checkbox" className={CHECK} checked={picked.has(s.id)} onChange={() => toggle(s.id)} aria-label={`Pick ${s.title}`} />
+                            <label className={CHECK_AREA}>
+                              <input type="checkbox" className={CHECK} checked={picked.has(s.id)} onChange={() => toggle(s.id)} aria-label={`Pick ${s.title}`} />
+                            </label>
                           </Td>
                           <Td>
                             <ListenLink song={s} />
@@ -416,7 +457,7 @@ function ListenLink({ song }: { song: AdminLabelRow }) {
       href={`/songs/${song.id}`}
       target="_blank"
       rel="noopener noreferrer"
-      className="flex min-h-11 max-w-full items-center gap-1.5 font-medium text-fg hover:text-accent-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring xl:min-h-8"
+      className="flex min-h-11 max-w-full scroll-mt-32 items-center gap-1.5 font-medium text-fg hover:text-accent-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring xl:min-h-8"
     >
       <span className="min-w-0 break-words">{song.title}</span>
       <ExternalLink className="h-3.5 w-3.5 shrink-0 text-fg-subtle" aria-hidden />

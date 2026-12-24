@@ -1,4 +1,4 @@
-import { useId, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { AlertCircle, Plus, X } from "lucide-react";
 import { Chip, cx } from "./ui";
 
@@ -16,6 +16,8 @@ interface ChipInputProps {
   allowCustom?: boolean;
   /** Taller chips, box and button on phones, for picking many in a row. */
   roomy?: boolean;
+  /** Hears what is typed in the box but not added yet. */
+  onDraft?: (draft: string) => void;
 }
 
 /** Pick from a preset list, or type a custom value and press Enter. */
@@ -31,10 +33,13 @@ export function ChipInput({
   error,
   allowCustom = true,
   roomy = false,
+  onDraft,
 }: ChipInputProps) {
   const id = useId();
   const tall = roomy ? "max-[859px]:min-h-11" : undefined;
   const [draft, setDraft] = useState("");
+  const box = useRef<HTMLInputElement>(null);
+  useEffect(() => onDraft?.(draft), [draft, onDraft]);
   const [note, setNote] = useState<string | null>(null);
   const lower = value.map((v) => v.toLowerCase());
   const atMax = value.length >= max;
@@ -110,8 +115,9 @@ export function ChipInput({
             Add your own
           </label>
           <input
+            ref={box}
             id={id}
-            className={cx("input h-10 max-w-xs py-0", tall)}
+            className={cx("input h-10 max-w-xs scroll-my-4 py-0", tall)}
             placeholder="Type your own, then Add"
             value={draft}
             maxLength={maxLength}
@@ -122,7 +128,11 @@ export function ChipInput({
           />
           <button
             type="button"
-            onClick={addDraft}
+            onClick={() => {
+              addDraft();
+              // Add turns off once the box is empty, so focus goes back to the box for the next one.
+              box.current?.focus();
+            }}
             disabled={!draft.trim()}
             className={cx(
               "inline-flex h-10 items-center gap-1 rounded border-[1.5px] border-line px-3 font-display text-sm font-semibold uppercase tracking-[0.04em] stretch-87 text-fg transition-colors hover:border-fg hover:bg-ink-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring disabled:opacity-50 simple:normal-case simple:tracking-normal simple:stretch-100",
@@ -139,7 +149,7 @@ export function ChipInput({
         </p>
       ) : null}
       {note || error ? (
-        <p id={`${id}-error`} className="field-error flex items-start gap-1.5" role="alert">
+        <p id={`${id}-error`} className={cx("field-error flex items-start gap-1.5", roomy && "sticky -bottom-4 bg-ink-900 py-2")} role="alert">
           <AlertCircle className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden />
           <span>{note ?? error}</span>
         </p>
