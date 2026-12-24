@@ -35,6 +35,9 @@ const ROUTES = [
   ...new Set([...APP_ROUTES.map((r) => r[1]), ...MOCK_ROUTES.map((r) => r[1]).filter((p) => !p.startsWith("/admin")), ...EXTRA]),
 ].filter((p) => !process.env.PAGES || process.env.PAGES.split(",").includes(p));
 
+// The sign-in pages send someone who is signed in home, so these are opened signed out.
+const OUT_ROUTES = ["/auth", "/auth?mode=signup", "/", "/library", "/community", "/you", "/my-songs"];
+
 const ROUTE_SIZES = [[323, 792], [360, 374], [474, 524], [656, 728], [752, 835], [832, 384], [951, 669]];
 const ALL_SIZES = [...new Map(SCREENS.map(([, w, h]) => [`${w}x${h}`, [w, h]])).values()];
 const FOLDS = [
@@ -49,6 +52,7 @@ function plan() {
   const units = [];
   for (const [w, h] of ROUTE_SIZES)
     for (let i = 0; i < ROUTES.length; i += 12) units.push({ kind: "route", w, h, paths: ROUTES.slice(i, i + 12), weight: 12 });
+  for (const [w, h] of ROUTE_SIZES) units.push({ kind: "route", w, h, paths: OUT_ROUTES, signedOut: true, weight: 7 });
   for (const [w, h] of ALL_SIZES) units.push({ kind: "journey", w, h, weight: 22 });
   for (const [w, h, fold] of FOLDS) units.push({ kind: "journey", w, h, fold, weight: 22 });
   for (const [w, h] of LOOK_SIZES) for (const [look, prefs] of LOOKS) units.push({ kind: "journey", w, h, look, prefs, weight: 23 });
@@ -354,20 +358,20 @@ function longList(url) {
   return null;
 }
 
-async function openContext(browser, { w, h, prefs, long }) {
+async function openContext(browser, { w, h, prefs, long, signedOut }) {
   const context = await browser.newContext({ viewport: { width: w, height: h }, screen: { width: w, height: h }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, colorScheme: "dark", reducedMotion: "reduce", serviceWorkers: "block", timezoneId: "America/Chicago" });
   context.setDefaultTimeout(8000);
   await context.addInitScript(
     ([key, session, prefs]) => {
       globalThis.__ONUS_APP_SHELL__ = true;
       try {
-        localStorage.setItem(key, session);
+        if (session) localStorage.setItem(key, session);
         if (prefs) localStorage.setItem("onus:display", prefs);
       } catch {
         /* a frame without storage */
       }
     },
-    [STORAGE_KEY, JSON.stringify(fakeSession()), prefs ? JSON.stringify(prefs) : null],
+    [STORAGE_KEY, signedOut ? null : JSON.stringify(fakeSession()), prefs ? JSON.stringify(prefs) : null],
   );
   // Playwright asks the newest rule first, so the one that lets nothing out comes first here.
   await context.route((url) => url.host !== `localhost:${PORT}`, (route) => route.abort());
@@ -449,13 +453,14 @@ async function openPage(context, unit) {
 async function runRoutes(browser, unit) {
   const context = await openContext(browser, unit);
   for (const path of unit.paths) {
+    const name = unit.signedOut ? `Signed out: ${path}` : path;
     const t = await openPage(context, unit);
     try {
       await t.page.goto(BASE + path, { waitUntil: "domcontentloaded" });
       await t.settle();
-      await t.check(path, { player: ["/", "/radio", "/player"].includes(path) });
+      await t.check(name, { player: ["/", "/radio", "/player"].includes(path) });
     } catch (e) {
-      if (e.message !== CRASHED) results.push({ group: "route", page: path, size: sizeName(unit), shot: null, faults: [{ kind: "crash", warn: false, sel: "", text: "", msg: `Did not open: ${e.message.slice(0, 200)}` }] });
+      if (e.message !== CRASHED) results.push({ group: "route", page: name, size: sizeName(unit), shot: null, faults: [{ kind: "crash", warn: false, sel: "", text: "", msg: `Did not open: ${e.message.slice(0, 200)}` }] });
     }
     await t.page.close();
   }
@@ -813,7 +818,7 @@ async function merge(dir) {
       const mine = shots
         .filter((s) => s.size === size && !seen.has(s.shot) && seen.add(s.shot))
         .map((s) => ({ ...s, label: short(s.page) }));
-      if (group === "route") mine.sort((a, b) => ROUTES.indexOf(a.page) - ROUTES.indexOf(b.page));
+      if (group === "route") mine.sort((a, b) => (ROUTES.indexOf(a.page) + 1 || 999) - (ROUTES.indexOf(b.page) + 1 || 999));
       const [w, h] = size.split(/[x-]/).map(Number);
       const per = w > h * 1.3 ? 50 : 48;
       for (let i = 0; i < mine.length; i += per)
