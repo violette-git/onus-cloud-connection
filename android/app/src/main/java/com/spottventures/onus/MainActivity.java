@@ -48,6 +48,11 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
+        // A fold hands the window a new size in steps. The page is drawn again once it has settled, so no old or empty
+        // picture stays up.
+        if (bridge != null) {
+            for (long wait : new long[] { 250, 1000 }) bridge.getWebView().postDelayed(bridge.getWebView()::invalidate, wait);
+        }
         if (newConfig.fontScale == fontScale) return;
         fontScale = newConfig.fontScale;
         if (bridge != null) bridge.getWebView().getSettings().setTextZoom(Math.round(100 * fontScale));

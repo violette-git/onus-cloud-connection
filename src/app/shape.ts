@@ -69,10 +69,24 @@ export function startShape(): () => void {
   const pretended = pretend();
   read(pretended ?? space.fold);
   const onSize = () => read(pretended ? (pretend() ?? pretended) : space.fold);
-  window.addEventListener("resize", onSize);
-  const stop = pretended ? () => undefined : watchFold((f) => read(f));
+  // A fold can change the window in several steps, and an older web view can miss telling the last one: look again after.
+  let later: number[] = [];
+  const onMove = () => {
+    onSize();
+    later.forEach((t) => window.clearTimeout(t));
+    later = [80, 300, 900].map((ms) => window.setTimeout(onSize, ms));
+  };
+  window.addEventListener("resize", onMove);
+  const box = new ResizeObserver(onMove);
+  box.observe(document.documentElement);
+  const stop = pretended ? () => undefined : watchFold((f) => {
+    read(f);
+    onMove();
+  });
   return () => {
-    window.removeEventListener("resize", onSize);
+    window.removeEventListener("resize", onMove);
+    box.disconnect();
+    later.forEach((t) => window.clearTimeout(t));
     stop();
     const el = document.documentElement;
     for (const k of ["shape", "tabs", "fold", "crease"]) delete el.dataset[k];

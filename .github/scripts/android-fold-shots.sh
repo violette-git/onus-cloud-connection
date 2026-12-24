@@ -85,7 +85,7 @@ FACTS='(() => {
   return { w: innerWidth, h: innerHeight, dpr: devicePixelRatio, safe, mark: window.__foldCheck ?? null, path: location.pathname,
     shape: d.dataset.shape, tabs: d.dataset.tabs, fold: d.dataset.fold, crease: d.dataset.crease ?? null,
     at: ["x", "y", "w", "h"].map((k) => d.style.getPropertyValue("--fold-" + k)), meta: [...document.querySelectorAll("meta[name=viewport]")].pop()?.content,
-    text, web: navigator.userAgent.match(/Chrome\/([\d.]+)/)?.[1] };
+    text, zoom: Math.round(100 * (visualViewport?.scale ?? 1)) / 100, web: navigator.userAgent.match(/Chrome\/([\d.]+)/)?.[1] };
 })()'
 
 # The app's own media session: state, place in the song in ms worked out to now, and the song.
@@ -203,6 +203,17 @@ l, t, r, b = map(int, sys.argv[1].split())
 f = json.loads(sys.argv[2])
 sys.exit(not (abs(f["w"] * f["dpr"] - (r - l)) <= f["dpr"] + 1 and abs(f["h"] * f["dpr"] - (b - t)) <= f["dpr"] + 1))
 PY
+  # The page is laid out for the window it is in now (not the one before the fold), and it is not zoomed in.
+  why=$(python3 - "$facts" <<'PY'
+import json, sys
+f = json.loads(sys.argv[1])
+w, h = f["w"], f["h"]
+want = "wide" if w >= 600 and h >= 480 else "side" if w >= 600 else "mini" if h < 600 and h < w * 1.35 else "phone"
+if f["shape"] != want: print(f"laid out as {f['shape']} in {w} x {h}, should be {want}")
+elif f.get("zoom", 1) != 1: print(f"zoomed to {f['zoom']}")
+PY
+  )
+  [ -z "$why" ] || { bars="FAIL"; fail "$name: $why"; }
   case "$facts" in *viewport-fit=cover*) ;; *) bars="FAIL"; fail "$name: the page did not get viewport-fit=cover" ;; esac
 
   got=$(echo "$facts" | jq -r 'if .fold == "none" then "none" else "\(.fold)-\(.crease)" end' 2>/dev/null)
