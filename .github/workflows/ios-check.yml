@@ -24,7 +24,8 @@ jobs:
       fail-fast: false
       matrix:
         # An ordinary iPhone, iPhone Duo, and the build for a real iPhone: each on its own Mac, so none waits for another.
-        part: [phone, duo, device]
+        # The branch app-fold-ios is for trying things on iPhone Duo alone.
+        part: ${{ fromJSON(github.ref_name == 'app-fold-ios' && '["duo"]' || '["phone", "duo", "device"]') }}
     permissions:
       contents: write
     steps:

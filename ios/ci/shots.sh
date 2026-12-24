@@ -42,7 +42,15 @@ boot() {
   limit 120 xcrun simctl boot "$dev" 2>> "$out/errors.txt"
   limit 240 xcrun simctl bootstatus "$dev" -b > /dev/null 2>&1
   say booted
-  limit 120 xcrun simctl install "$dev" "$app" || { echo "::error title=install::the app did not install"; return 1; }
+  # Right after a first start the simulator is still setting itself up, and an install can hang until it is done.
+  for try in 1 2 3 4; do
+    limit 150 xcrun simctl install "$dev" "$app" 2>> "$out/errors.txt" && say "installed, try $try" && return 0
+    say "no install yet, try $try"
+    sleep 15
+  done
+  echo "::error title=install::the app did not install"
+  failed=1
+  return 1
 }
 
 logs() { # what the app itself said
@@ -101,3 +109,4 @@ if [ "$duo" ] && boot "$duo"; then
   logs duo
 fi
 ls -la "$out"
+exit "${failed:-0}"
