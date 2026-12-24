@@ -1,0 +1,16 @@
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 1970-01-01 00:00:00.000
+  package: com.spottventures.onus
+    Historical Process Exit for uid=10192
+        ApplicationExitInfo #0:
+          timestamp=2026-12-24 05:06:21.624 pid=7084 realUid=10192 packageUid=10192 definingUid=10192 user=0
+          process=com.spottventures.onus reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=0.00 rss=0.00 description=stop com.spottventures.onus due to from pid 7169 state=empty trace=null
+        ApplicationExitInfo #1:
+          timestamp=2026-12-24 05:05:47.526 pid=3877 realUid=99000 packageUid=10192 definingUid=10134 user=0
+          process=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=1 (EXIT_SELF) subreason=17 (ISOLATED NOT NEEDED) status=0
+          importance=300 pss=71MB rss=189MB description=isolated not needed state=empty trace=null
+        ApplicationExitInfo #2:
+          timestamp=2026-12-24 05:05:47.522 pid=3711 realUid=10192 packageUid=10192 definingUid=10192 user=0
+          process=com.spottventures.onus reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=154MB rss=311MB description=stop com.spottventures.onus due to from pid 7051 state=empty trace=null
