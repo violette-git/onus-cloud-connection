@@ -5,7 +5,7 @@
  * Times show in the listener's own zone and clock (12 or 24 hour, from their language). When their
  * clock reads differently from the station's (Central Time), a short note says so.
  */
-import { useMemo, useRef, type KeyboardEvent } from "react";
+import { useEffect, useMemo, useRef, type KeyboardEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Clock3, Radio as RadioIcon } from "lucide-react";
 import { fetchChannelNow, itemAt, radioKeys } from "../../lib/features/radio";
@@ -25,11 +25,28 @@ import {
 import { cx } from "../ui";
 import { useRadioPlayer } from "./RadioPlayerProvider";
 
-/** The row of channels. Arrow keys move between them; Enter or Space (or a tap) switches. */
+/** Whole rows where the count allows it: 3 across for 5, 6 or 9 channels, 4 across for 4, 7, 8 and more. */
+const deskColumns = (n: number) => (n < 4 ? "lg:grid-cols-[repeat(auto-fit,minmax(13rem,1fr))]" : n === 5 || n === 6 || n === 9 ? "lg:grid-cols-3" : "lg:grid-cols-4");
+
+/**
+ * The channels. Arrow keys move between them; Enter or Space (or a tap) switches. On a phone they sit in a
+ * sideways strip (two rows once there are more than 4); on a wide screen they all show at once.
+ */
 export function ChannelPicker() {
   const p = useRadioPlayer();
   const row = useRef<HTMLDivElement>(null);
-  if (p.channels.length < 2) return null;
+  const count = p.channels.length;
+  // Bring the chosen channel into the strip's view (from a link, or the last choice). Sideways only, never the page.
+  useEffect(() => {
+    const strip = row.current;
+    const card = strip?.querySelector<HTMLElement>('button[data-channel][aria-pressed="true"]');
+    if (!strip || !card) return;
+    const s = strip.getBoundingClientRect();
+    const c = card.getBoundingClientRect();
+    if (c.left >= s.left && c.right <= s.right) return;
+    strip.scrollLeft += c.left - s.left - (parseFloat(getComputedStyle(strip).paddingLeft) || 0);
+  }, [p.channelId, count]);
+  if (count < 2) return null;
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     const keys = ["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp", "Home", "End"];
@@ -53,7 +70,12 @@ export function ChannelPicker() {
         role="group"
         aria-labelledby="channels-h"
         onKeyDown={onKeyDown}
-        className="radio-channels -mx-4 mt-3 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 pt-1 sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-[repeat(auto-fit,minmax(13rem,1fr))] lg:overflow-visible lg:px-0"
+        className={cx(
+          "radio-channels -mx-6 mt-3 grid snap-x snap-mandatory auto-cols-[15.5rem] grid-flow-col scroll-px-6 gap-3 overflow-x-auto px-6 pb-2 pt-1",
+          "lg:mx-0 lg:auto-cols-auto lg:grid-flow-row lg:grid-rows-none lg:overflow-visible lg:px-0",
+          count > 4 && "grid-rows-2",
+          deskColumns(count),
+        )}
       >
         {p.channels.map((c) => (
           <ChannelCard key={c.id} channel={c} selected={c.id === p.channelId} />
@@ -79,7 +101,7 @@ function ChannelCard({ channel, selected }: { channel: RadioChannel; selected: b
       aria-pressed={selected}
       onClick={() => p.selectChannel(channel.id)}
       className={cx(
-        "radio-channel group relative flex w-[15.5rem] shrink-0 snap-start flex-col gap-1.5 rounded-cut-sm border-[1.5px] p-4 text-left transition-colors lg:w-auto",
+        "radio-channel group relative flex snap-start flex-col gap-1.5 rounded-cut-sm border-[1.5px] p-4 text-left transition-colors",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950",
         selected ? "border-accent bg-ink-850" : "border-ink-600 bg-ink-900 hover:border-line hover:bg-ink-850",
       )}
@@ -127,7 +149,8 @@ function OtherChannelNow({ channel, fallback }: { channel: RadioChannel; fallbac
   });
   const sync = q.data;
   // t is the chosen channel's station time; every channel shares the server clock, so it holds here too.
-  const hit = sync ? itemAt(sync.now.items, t) : null;
+  // An answer for another channel (this one just left the dial) is not what is on here.
+  const hit = sync && (sync.now.channel?.id ?? channel.id) === channel.id ? itemAt(sync.now.items, t) : null;
   if (!hit) return <>{fallback}</>;
   return <OnNow text={`${hit.item.track.title}${hit.item.track.handle ? `, @${hit.item.track.handle}` : ""}`} />;
 }

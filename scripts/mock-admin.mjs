@@ -137,9 +137,13 @@ const audit = (action, target_type, target_id, detail = {}) => {
 /* ---------------- radio ---------------- */
 const CHANNELS = [
   { channel_id: "onus", name: "ONUS Radio" },
+  { channel_id: "experimental", name: "ONUS Experimental" },
   { channel_id: "heavy", name: "ONUS Heavy" },
   { channel_id: "beats", name: "ONUS Beats" },
   { channel_id: "drift", name: "ONUS Drift" },
+  { channel_id: "indie", name: "ONUS Indie" },
+  { channel_id: "country", name: "ONUS Backroads" },
+  { channel_id: "human", name: "ONUS Human" },
   { channel_id: "picks", name: "Curator Picks" },
 ];
 const radioSettings = { id: 1, stream_enabled: true, updated_at: iso(60 * 6), updated_by: uuid(1) };
@@ -283,14 +287,14 @@ function analytics(args) {
 }
 
 function listeners() {
-  const now = [11, 5, 4, 2, 1];
+  const now = [11, 6, 5, 4, 2, 3, 2, 2, 0];
   const channels = CHANNELS.map((c, i) => ({
     ...c,
     listeners_now: now[i],
-    minutes_today: [1840, 610, 520, 230, 60][i],
-    sessions_7d: [912, 260, 240, 118, 22][i],
-    avg_session_min_7d: [24.6, 18.2, 31.5, 41.0, 9.4][i],
-    peak_7d: [38, 12, 9, 6, 3][i],
+    minutes_today: [1840, 700, 610, 520, 230, 310, 180, 140, 0][i],
+    sessions_7d: [912, 300, 260, 240, 118, 150, 84, 61, 0][i],
+    avg_session_min_7d: [24.6, 22.1, 18.2, 31.5, 41.0, 19.8, 16.4, 20.3, 0][i],
+    peak_7d: [38, 14, 12, 9, 6, 7, 5, 4, 0][i],
   }));
   const hourStart = Math.floor(NOW / 3600_000) * 3600_000;
   return {

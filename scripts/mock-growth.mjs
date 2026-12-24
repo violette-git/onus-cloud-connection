@@ -110,7 +110,7 @@ export function mock_growth({ uuid, iso, mini, byId, songs, videos, ME, P2, P3, 
     home_features: homeRows,
   };
 
-  // Curator Picks radio channel, empty for now (enabled in the demo so /radio?ch=picks shows its empty state).
+  // Curator Picks radio channel: no picks yet, so it is not on the dial and /radio?ch=picks plays the main station.
   const radioChannel = { id: "picks", name: "Curator Picks", tagline: "Demo tagline: songs ONUS curators picked, and challenge winners.", genres: [], live: false, sort: 40, track_count: 0, blocks: [], block_now: null, block_next: null };
 
   const missing = "11111111-2222-4333-8444-555555555555";
@@ -145,8 +145,6 @@ export function mock_growth({ uuid, iso, mini, byId, songs, videos, ME, P2, P3, 
       ["home-winners", "/", "Challenge winners"],
       ["requests-challenge", "/requests", "This week's challenge"],
       ["request-challenge-banner", `/requests/${uuid(102)}`, "This request is a weekly challenge"],
-      ["radio-picks-empty", "/radio?ch=picks", "First picks coming soon"],
-      ["radio-picks-card", "/radio", "Curator Picks"],
     ],
     liveRoutes: [
       ["challenges", "/challenges"],
