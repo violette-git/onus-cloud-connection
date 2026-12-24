@@ -24,7 +24,7 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run build:pages
       - run: npm run test:social-login && npm run test:safe-next && npm run test:track && npm run test:errors
-      - run: npm run check:ssr 2>&1 | tail -40; exit ${PIPESTATUS[0]}
+      - run: code=0; npm run check:ssr > ssr.log 2>&1 || code=$?; grep -A4 "^!!" ssr.log || true; tail -5 ssr.log; exit $code
   # The built site with its Cloudflare Pages file list, on branch social-login-dist, ready to upload.
   dist:
     name: Built site for upload

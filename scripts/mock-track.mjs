@@ -18,7 +18,7 @@ export function mock_track() {
     mockRoutes: [
       ["privacy-counts", "/privacy", "What ONUS counts"],
       ["settings-usage-counts", "/settings", "Share anonymous usage counts"],
-      ["auth-signup-open", "/auth?mode=signup", "Create your account"],
+      ["auth-signup-open", "/auth?mode=signup", "Get on the air"],
     ],
     liveRoutes: [],
   };
