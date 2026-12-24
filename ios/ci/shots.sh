@@ -66,7 +66,7 @@ if [ "$which" = phone ] && boot "$phone"; then
   steps "8;onus://debug/page"
   sleep 2 && shot phone-0-launch
   sleep 18 && shot phone-1-listen
-  for page in explore community you login; do
+  for page in explore community you auth; do
     steps "onus://open/$page;8;onus://debug/page"
     sleep 12 && shot "phone-2-$page"
   done
@@ -97,9 +97,9 @@ if [ "$duo" ] && boot "$duo"; then
   pose Open
   screen=3
   shot duo-open-explore
-  for page in radio library login; do steps "onus://open/$page;8;onus://debug/page"; sleep 11; shot "duo-open-$page"; done
+  for page in radio library auth; do steps "onus://open/$page;8;onus://debug/page"; sleep 11; shot "duo-open-$page"; done
   pose "Partially Open"
-  shot duo-half-login
+  shot duo-half-auth
   steps "onus://open/radio;8;onus://debug/page"; sleep 11; shot duo-half-radio
   limit 40 osascript -l JavaScript "$here/device-hub.js" press "Rotate Left" >> "$out/device-hub.txt" 2>&1
   sleep 6; shot duo-half-turned-radio
