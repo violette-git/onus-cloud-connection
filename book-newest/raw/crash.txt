@@ -1,0 +1,17 @@
+--------- beginning of crash
+12-24 11:32:31.949 E/AndroidRuntime( 1494): FATAL EXCEPTION: UiThreadHelper
+12-24 11:32:31.949 E/AndroidRuntime( 1494): Process: com.google.android.apps.nexuslauncher, PID: 1494
+12-24 11:32:31.949 E/AndroidRuntime( 1494): java.lang.NullPointerException: Attempt to read from field 'int android.view.SurfaceControl.mWidth' on a null object reference in method 'void android.view.SurfaceControl.copyFrom(android.view.SurfaceControl, java.lang.String)'
+12-24 11:32:31.949 E/AndroidRuntime( 1494): 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3382)
+12-24 11:32:31.949 E/AndroidRuntime( 1494): 	at android.os.Parcel.createException(Parcel.java:3360)
+12-24 11:32:31.949 E/AndroidRuntime( 1494): 	at android.os.Parcel.readException(Parcel.java:3343)
+12-24 11:32:31.949 E/AndroidRuntime( 1494): 	at android.os.Parcel.readException(Parcel.java:3287)
+12-24 11:32:31.949 E/AndroidRuntime( 1494): 	at com.android.wm.shell.shared.IShellTransitions$Stub$Proxy.getHomeTaskOverlayContainer(go/retraceme 1b3b45cbb7a2f09b333ada9d4d6794082317939646b15af2cb0f9b59ffaa3c9f:22)
+12-24 11:32:31.949 E/AndroidRuntime( 1494): 	at com.android.quickstep.SystemUiProxy.getHomeTaskOverlayContainer(go/retraceme 1b3b45cbb7a2f09b333ada9d4d6794082317939646b15af2cb0f9b59ffaa3c9f:7)
+12-24 11:32:31.949 E/AndroidRuntime( 1494): 	at com.android.launcher3.overlay.InputMonitorManager$1$1.run(go/retraceme 1b3b45cbb7a2f09b333ada9d4d6794082317939646b15af2cb0f9b59ffaa3c9f:29)
+12-24 11:32:31.949 E/AndroidRuntime( 1494): 	at android.os.Handler.handleCallback(Handler.java:1080)
+12-24 11:32:31.949 E/AndroidRuntime( 1494): 	at android.os.Handler.dispatchMessageImpl(Handler.java:135)
+12-24 11:32:31.949 E/AndroidRuntime( 1494): 	at android.os.Handler.dispatchMessage(Handler.java:126)
+12-24 11:32:31.949 E/AndroidRuntime( 1494): 	at android.os.Looper.loopOnce(Looper.java:285)
+12-24 11:32:31.949 E/AndroidRuntime( 1494): 	at android.os.Looper.loop(Looper.java:390)
+12-24 11:32:31.949 E/AndroidRuntime( 1494): 	at android.os.HandlerThread.run(HandlerThread.java:143)
