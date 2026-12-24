@@ -1,5 +1,5 @@
 /** Rows, headings and lists the app's own screens are made of. */
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowUpRight, Bell, ChevronRight, Ellipsis, Plus, Search } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
@@ -89,7 +89,8 @@ export function SongRows({ songs, from, numbered = false }: { songs: Song[]; fro
     if (!(await player.playSongs(songs, s.id, from))) navigate(`/songs/${s.id}`);
   };
   return (
-    <ul>
+    // --half: with room for two columns, a ranked list runs down the first one and then the second (pages.css).
+    <ul className="oa-rows" data-ranked={numbered || undefined} style={numbered ? ({ "--half": Math.ceil(songs.length / 2) } as CSSProperties) : undefined}>
       {songs.map((s, i) => {
         const noFile = files.data ? !files.data.has(s.id) : false;
         const cur = on === s.id;
@@ -123,7 +124,7 @@ export function SongRows({ songs, from, numbered = false }: { songs: Song[]; fro
 
 export function RowsLoading({ rows = 4 }: { rows?: number }) {
   return (
-    <div aria-busy="true" aria-label="Loading songs">
+    <div className="oa-rows" aria-busy="true" aria-label="Loading songs">
       {Array.from({ length: rows }, (_, i) => (
         <div key={i} className="oa-row px-4">
           <div className="skeleton h-[52px] w-[52px]" />
