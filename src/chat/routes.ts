@@ -2,7 +2,8 @@
  * POST /api/chat/sync?room=<slug>: one round of the ONUS chat <-> Discord bridge for one room.
  *
  * The chat screen calls it when a room opens, every ~10 s while the room is on screen, and after a new
- * message. Without DISCORD_BOT_TOKEN, CHAT_BRIDGE=1 and RADIO_UPLOAD_SECRET it answers {relay:"off"} and the
+ * message. The app's address has no Discord settings of its own, so its chat calls onus.social's. While
+ * nobody has a room open, the 5-minute timer runs a round for every room (syncAllRooms). Without DISCORD_BOT_TOKEN, CHAT_BRIDGE=1 and RADIO_UPLOAD_SECRET it answers {relay:"off"} and the
  * chat still works inside ONUS. The database lets one round through per room every 5 seconds.
  *
  * A round:
@@ -67,6 +68,36 @@ export async function handleChat(request: Request, env: ChatEnv, cfg: ChatConfig
   } catch {
     return json(200, { relay: "on", error: "sync" });
   }
+}
+
+/**
+ * One round for every room people can open, for the 5-minute timer (/api/discord/tick), so messages keep
+ * moving while nobody has a chat room on screen. One room failing never stops the others; nothing throws.
+ */
+export async function syncAllRooms(env: ChatEnv, cfg: ChatConfig, fetcher: typeof fetch = fetch): Promise<Array<{ room: string; ok: boolean }>> {
+  if (!relayOn(env)) return [];
+  let slugs: string[] = [];
+  try {
+    const res = await fetcher(`${cfg.supabaseUrl}/rest/v1/chat_rooms?enabled=is.true&select=slug&order=sort&limit=10`, {
+      headers: { apikey: cfg.supabaseKey, authorization: `Bearer ${cfg.supabaseKey}`, accept: "application/json" },
+      signal: AbortSignal.timeout(6000),
+    });
+    const rows = res.ok ? ((await res.json()) as Array<{ slug?: unknown }>) : [];
+    slugs = (Array.isArray(rows) ? rows : []).map((r) => r?.slug).filter((s): s is string => typeof s === "string" && ROOM_SLUG.test(s));
+  } catch {
+    return [];
+  }
+  const out: Array<{ room: string; ok: boolean }> = [];
+  for (const room of slugs) {
+    try {
+      const round = await syncRoom(room, env as Required<ChatEnv>, cfg, fetcher);
+      out.push({ room, ok: !round.linked || round.busy === true || Boolean(round.in) });
+      if (round.wait !== undefined) break; // Discord asked for a pause: the next tick carries on
+    } catch {
+      out.push({ room, ok: false });
+    }
+  }
+  return out;
 }
 
 interface Round {

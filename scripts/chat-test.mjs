@@ -287,8 +287,42 @@ await test("a broken database answer never throws", async () => {
   assert.equal(out.relay, "on");
 });
 
+/** Adds the list of rooms people can open to a world. */
+const withRooms = (w, slugs, broken = []) => async (input, init = {}) => {
+  const url = String(input);
+  if (url.includes("/rest/v1/chat_rooms?")) {
+    assert.match(url, /enabled=is\.true/);
+    return new Response(JSON.stringify(slugs.map((slug) => ({ slug }))), { status: 200 });
+  }
+  if (init.body && url.includes("/rpc/") && broken.includes(JSON.parse(init.body).p_room)) return new Response("nope", { status: 500 });
+  return w.fetcher(input, init);
+};
+
+await test("the timer syncs every room, and one broken room does not stop the rest", async () => {
+  const w = world();
+  assert.deepEqual(await R.syncAllRooms(ENV, CFG, withRooms(w, ["general", "collabs", "feedback"], ["collabs"])), [
+    { room: "general", ok: true },
+    { room: "collabs", ok: false },
+    { room: "feedback", ok: true },
+  ]);
+  assert.equal(w.calls.filter((c) => c.url.endsWith("/chat_bridge_ingest")).length, 2);
+});
+
+await test("the timer: bridge off does nothing, a 429 stops the run, a dead database never throws", async () => {
+  const off = world();
+  assert.deepEqual(await R.syncAllRooms({ ...ENV, CHAT_BRIDGE: "0" }, CFG, withRooms(off, ["general"])), []);
+  assert.equal(off.calls.length, 0);
+  const slow = world({ rate: true });
+  assert.deepEqual(await R.syncAllRooms(ENV, CFG, withRooms(slow, ["general", "collabs"])), [{ room: "general", ok: false }]);
+  assert.deepEqual(await R.syncAllRooms(ENV, CFG, async () => { throw new Error("down"); }), []);
+});
 
 /* ------------------------------------------------------------------ chat screen logic */
+
+await test("the app's address asks onus.social to sync; the website and local copies ask themselves", () => {
+  assert.deepEqual(L.chatSyncUrl("general", "android-preview.onus-2rv.pages.dev"), { url: "https://onus.social/api/chat/sync?room=general", cross: true });
+  for (const h of ["onus.social", "www.onus.social", "localhost", "evil-onus-2rv.pages.dev"]) assert.deepEqual(L.chatSyncUrl("general", h), { url: "/api/chat/sync?room=general", cross: false });
+});
 
 const cm = (n, extra = {}) => ({ id: `m${n}`, room_id: "r", source: "onus", author_id: "u1", discord_author_name: null, discord_author_avatar_url: null, body: `Demo ${n}`, reply_to: null, created_at: `2026-12-21T08:0${n}:00Z`, edited_at: null, author: { handle: "demo_you", display_name: "Demo You", avatar_url: null }, ...extra });
 
