@@ -64,16 +64,29 @@ jobs:
             grep -E "error:|BUILD FAILED" out/build.txt | sort -u | head -40 | while IFS= read -r line; do echo "::error title=xcodebuild::$line"; done
             exit 1
           fi
-          grep -E "ios/App/App/.*warning:" out/build.txt | sort -u | tee out/warnings.txt
+          grep -E "ios/App/App/.*warning:" out/build.txt | sort -u | tee out/warnings.txt || true
 
       - name: Run it and take pictures
         run: bash ios/ci/shots.sh /tmp/onus-ios/Build/Products/Debug-iphonesimulator/App.app out
+
+      # The build Apple would get, only without a signature: proves it also builds for a real iPhone.
+      - name: Build for a real iPhone, unsigned
+        run: |
+          set -o pipefail
+          if ! xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+              -destination 'generic/platform=iOS' -derivedDataPath /tmp/onus-ios-device \
+              CODE_SIGNING_ALLOWED=NO build > out/device-build.txt 2>&1; then
+            grep -E "error:|BUILD FAILED" out/device-build.txt | sort -u | head -20 | while IFS= read -r line; do echo "::error title=xcodebuild::$line"; done
+            exit 1
+          fi
+          tail -3 out/device-build.txt
 
       - name: Save results to a git ref
         if: always()
         run: |
           [ -d out ] || exit 0
           tail -c 200000 out/build.txt > out/build-end.txt 2>/dev/null; rm -f out/build.txt
+          [ -f out/device-build.txt ] && tail -c 20000 out/device-build.txt > out/device-build-end.txt && rm -f out/device-build.txt
           tmp=$(mktemp -d); cp -r out/. "$tmp/"; cd "$tmp"
           git init -q
           git config user.name "github-actions[bot]"
