@@ -1,0 +1,78 @@
+Command line invocation:
+    /Applications/Xcode_27.1.app/Contents/Developer/usr/bin/xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -destination "generic/platform=iOS Simulator" -derivedDataPath /tmp/onus-ios ARCHS=arm64 CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO build
+
+Build settings from command line:
+    ARCHS = arm64
+    CODE_SIGN_IDENTITY = -
+    CODE_SIGNING_REQUIRED = NO
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  CapacitorSplashScreen: /Users/runner/work/onus-cloud-connection/onus-cloud-connection/node_modules/@capacitor/splash-screen @ local
+  Capacitor: /Users/runner/work/onus-cloud-connection/onus-cloud-connection/ios/App/CapApp-SPM/symlinks/capacitor-ios @ local
+  CapApp-SPM: /Users/runner/work/onus-cloud-connection/onus-cloud-connection/ios/App/CapApp-SPM @ local
+  CapacitorApp: /Users/runner/work/onus-cloud-connection/onus-cloud-connection/node_modules/@capacitor/app @ local
+
+2026-12-24 08:42:42.287 xcodebuild[1802:8636] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+note: Using codesigning identity override: -
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (12 targets)
+    Target 'App' in project 'App'
+        ➜ Explicit dependency on target 'CapApp-SPM-product' in project 'CapApp-SPM'
+    Target 'CapApp-SPM-product' in project 'CapApp-SPM'
+        ➜ Explicit dependency on target 'CapApp-SPM' in project 'CapApp-SPM'
+        ➜ Explicit dependency on target 'Capacitor-product' in project 'Capacitor'
+        ➜ Explicit dependency on target 'CapacitorApp-product' in project 'CapacitorApp'
+        ➜ Explicit dependency on target 'CapacitorSplashScreen-product' in project 'CapacitorSplashScreen'
+    Target 'CapApp-SPM' in project 'CapApp-SPM'
+        ➜ Explicit dependency on target 'Capacitor-product' in project 'Capacitor'
+        ➜ Explicit dependency on target 'CapacitorApp-product' in project 'CapacitorApp'
+        ➜ Explicit dependency on target 'CapacitorSplashScreen-product' in project 'CapacitorSplashScreen'
+    Target 'CapacitorSplashScreen-product' in project 'CapacitorSplashScreen'
+        ➜ Explicit dependency on target 'SplashScreenPlugin' in project 'CapacitorSplashScreen'
+        ➜ Explicit dependency on target 'Capacitor-product' in project 'Capacitor'
+    Target 'SplashScreenPlugin' in project 'CapacitorSplashScreen'
+        ➜ Explicit dependency on target 'Capacitor-product' in project 'Capacitor'
+    Target 'CapacitorApp-product' in project 'CapacitorApp'
+        ➜ Explicit dependency on target 'AppPlugin' in project 'CapacitorApp'
+        ➜ Explicit dependency on target 'Capacitor-product' in project 'Capacitor'
+    Target 'AppPlugin' in project 'CapacitorApp'
+        ➜ Explicit dependency on target 'Capacitor-product' in project 'Capacitor'
+    Target 'Capacitor-product' in project 'Capacitor'
+        ➜ Explicit dependency on target 'Capacitor' in project 'Capacitor'
+        ➜ Explicit dependency on target 'CapacitorObjC' in project 'Capacitor'
+        ➜ Explicit dependency on target 'CapacitorObjCShims' in project 'Capacitor'
+        ➜ Explicit dependency on target 'Capacitor_Capacitor' in project 'Capacitor'
+    Target 'CapacitorObjCShims' in project 'Capacitor'
+        ➜ Explicit dependency on target 'CapacitorObjC' in project 'Capacitor'
+        ➜ Explicit dependency on target 'Capacitor' in project 'Capacitor'
+    Target 'Capacitor' in project 'Capacitor'
+        ➜ Explicit dependency on target 'Capacitor_Capacitor' in project 'Capacitor'
+        ➜ Explicit dependency on target 'CapacitorObjC' in project 'Capacitor'
+    Target 'CapacitorObjC' in project 'Capacitor' (no dependencies)
+    Target 'Capacitor_Capacitor' in project 'Capacitor' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -arch arm64 -isysroot /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -x objective-c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode_27.1.app/Contents/Developer/usr/bin/ibtool --version --output-format xml1
