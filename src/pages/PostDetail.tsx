@@ -116,7 +116,7 @@ export default function PostDetail() {
 
   return (
     <div className="container-onus py-10 sm:py-14">
-      <div className="mx-auto max-w-2xl">
+      <div data-pair="" className="mx-auto max-w-2xl">
         <BackLink author={post.author} />
         <div className="mt-6">
           <PostCard post={post} stats={stats.data?.get(post.id)} liked={liked.data?.has(post.id)} linkToPage={false} />

@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState, type Dispatch, type SetStateA
 import { useAuth } from "../auth/AuthProvider";
 
 const PREFIX = "onus:draft:";
+/** What open forms hold right now: a form that takes another's place (a phone unfolds) starts before the old one can save. */
+const open = new Map<string, unknown>();
 
 function storage(): Storage | null {
   try {
@@ -13,6 +15,7 @@ function storage(): Storage | null {
 
 /** Removes every saved draft on this device (used on sign out). */
 export function clearAllDrafts() {
+  open.clear();
   const s = storage();
   if (!s) return;
   for (let i = s.length - 1; i >= 0; i--) {
@@ -61,6 +64,8 @@ export function useDraft<T>(name: string | null, initial: T): [T, Dispatch<SetSt
 
   useEffect(() => {
     if (!key) return;
+    if (JSON.stringify(value) === initialJson.current) open.delete(key);
+    else open.set(key, value);
     const s = storage();
     if (!s) return;
     if (JSON.stringify(value) === initialJson.current) {
@@ -79,9 +84,29 @@ export function useDraft<T>(name: string | null, initial: T): [T, Dispatch<SetSt
     return () => window.clearTimeout(t);
   }, [key, value]);
 
+  // The form can go away right after a letter (a phone unfolds, a page changes): what was typed is kept then too.
+  const keyRef = useRef(key);
+  keyRef.current = key;
+  useEffect(
+    () => () => {
+      if (keyRef.current) open.delete(keyRef.current);
+      if (!keyRef.current || JSON.stringify(valueRef.current) === initialJson.current) return;
+      try {
+        storage()?.setItem(keyRef.current, JSON.stringify({ v: valueRef.current, at: Date.now() }));
+      } catch {
+        // Storage full or blocked, as above.
+      }
+    },
+    [],
+  );
+
   const clear = useCallback(() => {
     const before = valueRef.current;
-    if (key) storage()?.removeItem(key);
+    valueRef.current = initialRef.current;
+    if (key) {
+      open.delete(key);
+      storage()?.removeItem(key);
+    }
     setState({ key, value: initialRef.current, restored: false, saved: false });
     return before;
   }, [key]);
@@ -93,6 +118,7 @@ export function useDraft<T>(name: string | null, initial: T): [T, Dispatch<SetSt
 
 function load<T>(key: string | null, initial: T): { key: string | null; value: T; restored: boolean; saved: boolean } {
   if (key) {
+    if (open.has(key)) return { key, value: open.get(key) as T, restored: true, saved: true };
     const raw = storage()?.getItem(key);
     if (raw) {
       try {

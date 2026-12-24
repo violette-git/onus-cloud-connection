@@ -59,6 +59,8 @@ dependencies {
     implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     implementation project(':capacitor-android')
+    // Tells the app where a foldable's crease is and how far it is folded (OnusFoldPlugin).
+    implementation "androidx.window:window:${rootProject.ext.androidxWindowVersion}"
     implementation "androidx.media3:media3-session:${rootProject.ext.media3Version}"
     implementation "androidx.media3:media3-exoplayer:${rootProject.ext.media3Version}"
     implementation "androidx.media3:media3-exoplayer-hls:${rootProject.ext.media3Version}"

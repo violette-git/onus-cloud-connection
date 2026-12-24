@@ -1,17 +1,20 @@
 /**
  * Car settings, shown only inside the ONUS Android app. Renders nothing on the website.
  * The switch is kept on the phone: test builds start with it on, the Play Store build with it off.
+ * Not on iPhone: there is no Android Auto there, and CarPlay needs Apple's permission first.
  */
 import { useEffect, useState } from "react";
 import { Capacitor } from "@capacitor/core";
 import { Toggle } from "./Field";
 import { hasNativePlayer, nativePlayer } from "../native/onusPlayer";
 
+const hasCar = () => Capacitor.getPlatform() === "android";
+
 export function CarSettingsPanel() {
   const [autoplay, setAutoplay] = useState<boolean | null>(null);
 
   useEffect(() => {
-    if (!Capacitor.isNativePlatform() || !hasNativePlayer()) return;
+    if (!hasCar() || !hasNativePlayer()) return;
     let live = true;
     void nativePlayer.getCarSettings().then((s) => {
       if (live && s) setAutoplay(s.autoplay);
@@ -21,7 +24,7 @@ export function CarSettingsPanel() {
     };
   }, []);
 
-  if (!Capacitor.isNativePlatform() || autoplay === null) return null;
+  if (!hasCar() || autoplay === null) return null;
 
   const change = (on: boolean) => {
     setAutoplay(on);

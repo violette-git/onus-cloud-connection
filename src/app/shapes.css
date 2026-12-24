@@ -1,0 +1,226 @@
+/*
+ * The frame and the player at every shape but a phone held upright (docs/app-shapes.md, shape.ts).
+ * Only styles: the same parts are placed differently, so folding never draws a screen again.
+ *   --oa-col  the tabs' column on the side, with the safe area under it
+ *   --oa-l/r  what a safe area takes from the left and right of the content
+ *   --oa-b    what a safe area takes from the bottom, where no tabs stand on it
+ *   --oa-a    the width of the player's own half; the crease of the phone is its right edge
+ */
+.oa-app { --oa-col: 0px; --oa-l: env(safe-area-inset-left, 0px); --oa-r: env(safe-area-inset-right, 0px); --oa-b: 0px; --oa-seam: 0px; --oa-a: calc((100vw - var(--oa-col)) / 2); padding-left: var(--oa-col); }
+.oa-app:not([data-player]) > main { padding-left: var(--oa-l); padding-right: var(--oa-r); }
+.oa-sub { padding-left: var(--oa-l); padding-right: var(--oa-r); }
+.oa-mini { margin-left: calc(8px + var(--oa-l)); margin-right: calc(8px + var(--oa-r)); }
+.oa-pick > :not(.oa-field) { margin-left: var(--oa-l); margin-right: var(--oa-r); }
+html .oa-app .oa-pick > .oa-field { padding-left: calc(16px + var(--oa-l)); padding-right: calc(8px + var(--oa-r)); }
+html[data-crease="vertical"] .oa-app { --oa-seam: var(--fold-w, 0px); --oa-a: clamp(280px, calc(var(--fold-x, 50vw) - var(--oa-col)), calc(100vw - var(--oa-col) - 280px)); }
+
+/* ---------------------------------------------------------------- the tabs in a column on the side */
+html[data-tabs="side"] .oa-app:not([data-full]) { --oa-col: calc(76px + env(safe-area-inset-left, 0px)); --oa-l: 0px; }
+/* Nothing stands on the bottom safe area here, so pictures and colors run under it and only words stay out. */
+html:is([data-tabs="side"], [data-shape="wide"], [data-shape="mini"]) .oa-app[data-full], html[data-tabs="side"] .oa-app { --oa-under: 0px; --oa-b: env(safe-area-inset-bottom, 0px); }
+html[data-tabs="side"] { scroll-padding-bottom: 96px; }
+html[data-tabs="side"] .oa-tabs { position: fixed; left: 0; top: 0; bottom: 0; width: var(--oa-col); grid-template: repeat(5, minmax(46px, 68px)) / 1fr; align-content: safe center; padding: max(6px, env(safe-area-inset-top)) 3px max(6px, env(safe-area-inset-bottom)) calc(3px + env(safe-area-inset-left, 0px)); border-top: 0; border-right: 1px solid var(--raise); }
+html[data-tabs="side"] .oa-tabs a { min-height: 46px; font-stretch: 78%; }
+html[data-tabs="side"] .oa-mini { margin-bottom: calc(6px + env(safe-area-inset-bottom, 0px)); }
+html[data-tabs="side"] .oa-app[data-player]:has(.oa-mini) { --oa-minih: calc(70px + env(safe-area-inset-bottom, 0px)); --oa-b: 0px; }
+
+/* ---------------------------------------------------------------- the player: what the new shapes share */
+html:is([data-shape="wide"], [data-shape="side"], [data-shape="mini"]) .oa-now { height: auto; min-height: var(--oa-h); }
+html:is([data-shape="wide"], [data-shape="side"]) .oa-now { grid-template-columns: var(--oa-a) minmax(0, 1fr); column-gap: var(--oa-seam); }
+html:is([data-shape="wide"], [data-shape="side"]) .oa-head { padding-left: calc(14px + var(--oa-l)); padding-right: 6px; gap: 6px; }
+html:is([data-shape="wide"], [data-shape="side"]) .oa-info { container-type: inline-size; padding-left: calc(16px + var(--oa-l)); }
+html:is([data-shape="wide"], [data-shape="side"]) .oa-controls { container: oa-controls / inline-size; }
+.oa-controls:not(.oa-keys) { padding-bottom: var(--oa-b); }
+html[data-shape="wide"] .oa-controls.oa-keys { padding-bottom: calc(14px + var(--oa-b)); }
+/* Half a small fold is narrower than any phone. */
+@container oa-controls (max-width: 356px) {
+  .oa-key { min-width: 44px; }
+  .oa-go { width: 80px; margin-inline: 4px; }
+}
+
+/* ---------------------------------------------------------------- wide: the player, and beside it the queue or the talk */
+html[data-shape="wide"] .oa-now { grid-template-rows: auto auto minmax(170px, 1fr) auto auto; }
+html[data-shape="wide"] .oa-now > * { grid-column: 1; min-width: 0; }
+html[data-shape="wide"] .oa-now > .oa-beside { grid-area: 1 / 2 / -1 / 3; }
+html[data-shape="wide"] .oa-name { font-size: clamp(1.8rem, 11.5cqw, 3.15rem); }
+html[data-shape="wide"] .oa-name[data-size="mid"] { font-size: clamp(1.6rem, 8.8cqw, 2.45rem); }
+html[data-shape="wide"] .oa-name[data-size="long"] { font-size: clamp(1.4rem, 7cqw, 1.95rem); }
+@media (max-width: 720px) {
+  html[data-shape="wide"] .oa-seg button { padding-inline: 9px; }
+  html[data-shape="wide"][data-text="large"] .oa-seg button { padding-inline: 7px; font-stretch: 72%; }
+}
+/* contain: a long queue scrolls in its own half and never makes the player taller. */
+.oa-beside { contain: size; display: flex; flex-direction: column; min-height: 0; background: var(--panel); }
+.oa-besidehead { flex: none; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 6px calc(16px + var(--oa-r)) 6px 16px; border-bottom: 1px solid var(--edge); }
+.oa-besidehead .oa-seg { flex: none; border-color: var(--paper); --ink: var(--night); }
+.oa-besidehead .oa-seg [aria-pressed="true"] { background: var(--paper); }
+.oa-besidehead .oa-note { flex: 1; min-width: 0; }
+.oa-beside .oa-scroll { padding: 8px var(--oa-r) calc(22px + var(--oa-b)) 0; }
+.oa-beside .oa-lead { border-color: var(--edge); }
+.oa-beside .oa-caught { margin-bottom: 14px; border-top: 0; background: var(--raise); }
+/* The site's schedule spreads out on a wide window, but here it has half of one. */
+:is(.oa-beside, .oa-sheet) .radio-block-row { grid-template-columns: 7.5rem minmax(0, 1fr); }
+:is(.oa-beside, .oa-sheet) .radio-block-row > .tape { grid-column-start: 2; align-self: start; }
+/* Low open folds (turned, or nearly square): the name takes one line so the cover stays big. */
+@media (max-height: 760px) {
+  html[data-shape="wide"] .oa-name, html[data-shape="wide"] .oa-name[data-size] { font-size: clamp(1.6rem, 9cqw, 2.1rem); -webkit-line-clamp: 1; margin-block: 3px 6px; }
+  html[data-shape="wide"] .oa-info { padding-top: 9px; }
+  html[data-shape="wide"] .oa-keys { padding-top: 4px; padding-bottom: 8px; }
+  html[data-shape="wide"] .oa-keys.oa-slim { padding-bottom: 0; }
+  html[data-shape="wide"] .oa-controls.oa-keys { padding-bottom: calc(8px + var(--oa-b)); }
+  html[data-shape="wide"] .oa-go { height: 58px; }
+  html[data-shape="wide"] .oa-key { min-height: 50px; }
+}
+
+/* ---------------------------------------------------------------- side: a phone on its side */
+/* One band of ink across the top (the switch, then the dial), the cover under its left half, the rest on the right. */
+html[data-shape="side"] .oa-now { grid-template-rows: auto 1fr auto; }
+html[data-shape="side"] .oa-head { grid-area: 1 / 1; min-height: 52px; padding-block: 4px; }
+html[data-shape="side"] .oa-dial { grid-area: 1 / 2; height: auto; min-height: 52px; }
+html[data-shape="side"] .oa-dial button { height: 100%; padding-bottom: 12px; }
+html[data-shape="side"] .oa-from { grid-area: 1 / 2; align-items: center; padding: 0 calc(16px + var(--oa-r)) 0 16px; }
+html[data-shape="side"] .oa-wall { grid-area: 2 / 1 / 4 / 2; min-height: 120px; }
+html[data-shape="side"] .oa-info { grid-area: 2 / 2; align-self: center; padding: 6px calc(16px + var(--oa-r)) 0 16px; }
+html[data-shape="side"] .oa-controls { grid-area: 3 / 2; padding-right: var(--oa-r); }
+html[data-shape="side"] .oa-name, html[data-shape="side"] .oa-name[data-size] { font-size: clamp(1.5rem, 8.5cqw, 2.3rem); margin-block: 2px 4px; -webkit-line-clamp: 1; }
+html[data-shape="side"] .oa-run { margin-top: 2px; }
+html[data-shape="side"] .oa-keys { padding-block: 2px 4px; }
+html[data-shape="side"] .oa-controls.oa-keys { padding-bottom: calc(6px + var(--oa-b)); }
+html[data-shape="side"] .oa-keys.oa-slim, html[data-shape="side"] .oa-acts { padding-bottom: 0; }
+html[data-shape="side"] .oa-key { min-height: 48px; }
+html[data-shape="side"] .oa-go { height: 52px; border-radius: 18px 4px 18px 4px; }
+@media (min-height: 380px) {
+  html[data-shape="side"] .oa-name, html[data-shape="side"] .oa-name[data-size] { -webkit-line-clamp: 2; }
+  html[data-shape="side"] .oa-go { height: 58px; }
+}
+/* The other player's small bar stands under the cover, so the right half keeps its height. */
+html[data-shape="side"] .oa-app[data-player]:has(.oa-mini) { --oa-minih: 0px; --oa-b: env(safe-area-inset-bottom, 0px); }
+html[data-shape="side"] .oa-app[data-player]:has(.oa-mini) .oa-wall { margin-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+html[data-shape="side"] .oa-app[data-player] .oa-mini { position: fixed; left: calc(8px + var(--oa-col)); bottom: calc(6px + env(safe-area-inset-bottom, 0px)); width: calc(var(--oa-a) - 16px); margin: 0; }
+
+/* ---------------------------------------------------------------- mini: a flip phone's outside screen */
+html[data-shape="mini"][data-onus-app] { --oa-tabs: 50px; }
+html[data-shape="mini"] .oa-tabs { padding: 2px 4px max(3px, env(safe-area-inset-bottom)); }
+html[data-shape="mini"] .oa-tabs a { min-height: 44px; }
+html[data-shape="mini"] .oa-tabs a > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+html[data-shape="mini"] .oa-tabs a[data-dot]::after { top: 5px; }
+/* Switching to the other player is one tap on Radio or Songs here, so its small bar gives its place to this one. */
+html[data-shape="mini"] .oa-app[data-player] { --oa-minih: 0px; }
+html[data-shape="mini"] .oa-app[data-player] .oa-mini { display: none; }
+html[data-shape="mini"] .oa-now { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr); grid-template-rows: auto auto auto minmax(49px, 1fr) auto auto auto; }
+html[data-shape="mini"] .oa-now > :is(.oa-head, .oa-dial, .oa-from, .oa-controls) { grid-column: 1 / -1; }
+html[data-shape="mini"] .oa-head { grid-row: 1; min-height: 48px; padding-block: 2px; }
+html[data-shape="mini"] .oa-dial { grid-row: 2; height: 44px; }
+html[data-shape="mini"] .oa-dial button { height: 44px; padding-bottom: 12px; font-size: 1.2rem; }
+html[data-shape="mini"] .oa-from { grid-row: 2; padding-bottom: 6px; }
+html[data-shape="mini"] .oa-wall { grid-area: 3 / 1 / 6 / 2; }
+/* The words sit beside the cover, and the bar gets the whole width under both. */
+html[data-shape="mini"] .oa-info { display: contents; }
+html[data-shape="mini"] .oa-status { grid-area: 3 / 2; min-width: 0; padding: 4px 12px 0; }
+html[data-shape="mini"] .oa-name, html[data-shape="mini"] .oa-name[data-size] { grid-area: 4 / 2; align-self: center; margin: 0; padding: 4px 12px; font-size: clamp(1.4rem, 7vw, 2.2rem); -webkit-line-clamp: 2; }
+html[data-shape="mini"] .oa-by { grid-area: 5 / 2; min-width: 0; padding: 0 12px; }
+html[data-shape="mini"] .oa-run { grid-area: 6 / 1 / 7 / 3; margin: 0; padding: 0 12px; min-height: 26px; }
+html[data-shape="mini"] .oa-controls { grid-row: 7; }
+html[data-shape="mini"] .oa-keys { padding: 0 8px; }
+html[data-shape="mini"] .oa-controls.oa-keys { padding-bottom: calc(6px + var(--oa-b)); }
+html[data-shape="mini"] .oa-acts { padding-bottom: 0; }
+html[data-shape="mini"] .oa-key { min-height: 46px; gap: 0; }
+html[data-shape="mini"] .oa-key svg { width: 24px; height: 24px; }
+html[data-shape="mini"] .oa-go { height: 48px; border-radius: 17px 4px 17px 4px; }
+@media (max-height: 420px) {
+  html[data-shape="mini"] .oa-from { display: none; }
+  html[data-shape="mini"] .oa-name, html[data-shape="mini"] .oa-name[data-size] { font-size: 1.25rem; }
+}
+@media (min-height: 450px) {
+  html[data-shape="mini"] .oa-now { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  html[data-shape="mini"] .oa-name, html[data-shape="mini"] .oa-name[data-size] { -webkit-line-clamp: 4; }
+  html[data-shape="mini"] .oa-go { height: 58px; }
+  html[data-shape="mini"] .oa-controls.oa-keys { padding-bottom: calc(10px + var(--oa-b)); }
+}
+
+/* ---------------------------------------------------------------- half-folded like a laptop: the cover above the crease, everything pressed below */
+html[data-fold="half"][data-crease="horizontal"]:is([data-shape="phone"], [data-shape="wide"]) .oa-now { --oa-lid: calc(var(--fold-y) - env(safe-area-inset-top, 0px)); --oa-second: 34px; height: auto; min-height: var(--oa-h); grid-template-rows: 56px var(--oa-second) max(80px, calc(var(--oa-lid) - 56px - var(--oa-second))) minmax(min-content, 1fr) auto; }
+html[data-fold="half"][data-crease="horizontal"]:is([data-shape="phone"], [data-shape="wide"]) .oa-now:has(.oa-dial) { --oa-second: 58px; }
+html[data-fold="half"][data-crease="horizontal"] .oa-from { align-items: center; padding-block: 0; overflow: hidden; }
+html[data-fold="half"][data-crease="horizontal"]:is([data-shape="phone"], [data-shape="wide"]) .oa-info { padding-top: calc(var(--fold-h) + 12px); }
+html[data-fold="half"][data-crease="horizontal"]:is([data-shape="phone"], [data-shape="wide"]) .oa-name, html[data-fold="half"][data-crease="horizontal"]:is([data-shape="phone"], [data-shape="wide"]) .oa-name[data-size] { font-size: 1.95rem; -webkit-line-clamp: 2; }
+html[data-fold="half"][data-crease="horizontal"][data-shape="phone"] .oa-app:has(.oa-mini) .oa-name { -webkit-line-clamp: 1; }
+html[data-fold="half"][data-crease="horizontal"][data-shape="phone"] .oa-go { height: 58px; }
+html[data-fold="half"][data-crease="horizontal"][data-shape="phone"] .oa-keys { padding-top: 2px; }
+/* An open fold as a laptop: the cover and the list share the upper half, the words and the buttons the lower one. */
+html[data-fold="half"][data-crease="horizontal"][data-shape="wide"] .oa-now > .oa-beside { grid-area: 1 / 2 / 4 / 3; }
+html[data-fold="half"][data-crease="horizontal"][data-shape="wide"] .oa-now > .oa-info { grid-area: 4 / 1 / 6 / 2; align-self: center; }
+html[data-fold="half"][data-crease="horizontal"][data-shape="wide"] .oa-now > .oa-controls { grid-area: 4 / 2 / 6 / 3; align-self: center; padding-top: calc(var(--fold-h) + 8px); padding-right: var(--oa-r); }
+/* The five tabs on the side all stand below the crease. */
+html[data-fold="half"][data-crease="horizontal"][data-tabs="side"][data-shape="wide"] .oa-tabs { padding-top: calc(var(--fold-y) + var(--fold-h) + 10px); }
+
+/* ---------------------------------------------------------------- half-folded like a book: no tab and no name across the crease */
+html[data-fold="half"][data-crease="vertical"][data-tabs="bottom"] .oa-tabs { grid-template-columns: repeat(3, calc((var(--fold-x) - 10px) / 3)) repeat(2, minmax(0, 1fr)); }
+html[data-fold="half"][data-crease="vertical"][data-tabs="bottom"] .oa-tabs a:nth-child(4) { margin-left: calc(var(--fold-w) + 20px); }
+html[data-fold="half"][data-crease="vertical"] .oa-app:not([data-player]) .oa-open, html[data-fold="half"][data-crease="vertical"][data-shape="wide"] .oa-open { flex: 0 0 calc(var(--fold-x) - var(--oa-col) - 16px); }
+html[data-fold="half"][data-crease="vertical"] .oa-open + .oa-tap { margin-left: auto; }
+
+/* ---------------------------------------------------------------- sheets */
+.oa-scroll, .oa-grab { margin-left: env(safe-area-inset-left, 0px); margin-right: env(safe-area-inset-right, 0px); }
+.oa-beside .oa-scroll { margin-inline: 0; }
+/* On its way to its place beside the player. */
+html[data-shape="wide"] body:has(.oa-beside) .oa-over[data-beside] { display: none; }
+html[data-shape="wide"] .oa-sheet { inset: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); margin: auto; width: min(480px, calc(100% - 48px)); height: fit-content; max-height: min(760px, calc(100% - 40px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))); border-radius: 26px 6px 26px 6px; box-shadow: 0 0 0 1px var(--edge); }
+html[data-shape="wide"] .oa-sheet[data-tall], html[data-shape="wide"] .oa-sheet[data-tall][data-full] { height: 78dvh; }
+html:is([data-shape="wide"], [data-shape="side"]) .oa-grab { cursor: auto; }
+html:is([data-shape="wide"], [data-shape="side"]) .oa-grab::before { display: none; }
+html[data-shape="wide"] :is(.oa-scroll, .oa-grab) { margin-inline: 0; }
+html[data-shape="wide"] .oa-scroll { padding-bottom: 22px; }
+/* On the right half of a fold, so it is not cut by the crease; below it when the phone stands like a laptop. */
+html[data-shape="wide"][data-crease="vertical"] .oa-sheet { left: calc(var(--fold-x) + var(--fold-w)); width: min(480px, calc(100% - var(--fold-x) - var(--fold-w) - 24px)); }
+html[data-shape="wide"][data-fold="half"][data-crease="horizontal"] .oa-sheet { top: calc(var(--fold-y) + var(--fold-h)); max-height: calc(100% - var(--fold-y) - var(--fold-h) - 16px - env(safe-area-inset-bottom, 0px)); }
+html[data-shape="phone"][data-fold="half"][data-crease="horizontal"] .oa-sheet:not([data-full]) { max-height: calc(100dvh - var(--fold-y) - var(--fold-h) - 4px); }
+html[data-shape="side"] .oa-sheet, html[data-shape="side"] .oa-sheet[data-tall], html[data-shape="side"] .oa-sheet[data-tall][data-full] { inset: 0 0 0 auto; width: max(50%, min(440px, 100%)); height: 100%; max-height: none; padding-top: env(safe-area-inset-top, 0px); border-radius: 20px 0 0 4px; box-shadow: -1px 0 0 var(--edge); }
+html[data-shape="side"] .oa-sheet :is(.oa-scroll, .oa-grab) { margin-left: 0; }
+html[data-shape="side"][data-crease="vertical"] .oa-sheet { width: calc(100% - var(--fold-x) - var(--fold-w)); }
+html[data-shape="mini"] .oa-sheet { max-height: calc(100dvh - 8px - env(safe-area-inset-top, 0px)); }
+html[data-shape="mini"] .oa-sheet[data-tall] { height: calc(100dvh - 8px - env(safe-area-inset-top, 0px)); }
+html[data-shape="mini"] .oa-grab { padding-block: 12px 4px; }
+html[data-shape="mini"] .oa-grab h2 { font-size: 1.3rem; -webkit-line-clamp: 1; }
+
+/* The app paints its own night color to every edge: no paper grain beside it, and nothing scrolls under the clock. */
+html[data-onus-app], html[data-onus-app] body { background: var(--night, #0e0d0b); }
+.oa-app::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 45; background: var(--night); pointer-events: none; }
+/* Half a small window: the logo, the switch and the plus fit side by side, a finger's width off the crease */
+@media (max-width: 720px) {
+  html[data-shape="side"] .oa-seg button { padding-inline: 8px; font-stretch: 75%; }
+}
+html:is([data-shape="wide"], [data-shape="side"])[data-crease="vertical"] .oa-head { padding-right: 14px; }
+html:is([data-shape="wide"], [data-shape="side"])[data-crease="vertical"] .oa-beside .oa-scroll { padding-left: 9px; }
+
+/* A station's name on a small panel stays inside it */
+.oa-panel > .oa-big { font-size: min(2.3rem, 20cqw); }
+
+/* The play button and its shadow stay clear of the row under it */
+.oa-keys.oa-slim + .oa-acts { margin-top: 5px; }
+
+/* ---------- A strip at the side for the clock and the camera (a closed iPhone Duo has it on the right) ---------- */
+/* What you press at the top of the player stays beside it; the colors and the cover run on under it */
+html:is([data-shape="phone"], [data-shape="mini"]) .oa-head { padding-left: calc(16px + var(--oa-l)); padding-right: calc(8px + var(--oa-r)); }
+html:is([data-shape="phone"], [data-shape="mini"]) .oa-from { padding-left: calc(16px + var(--oa-l)); padding-right: calc(16px + var(--oa-r)); }
+/* The dial's color runs on under the strip, its stations and marks stop before it */
+html:is([data-shape="phone"], [data-shape="mini"]) .oa-dial { border: solid transparent; border-width: 0 var(--oa-r) 0 var(--oa-l); }
+html:is([data-shape="phone"], [data-shape="mini"]) .oa-info { padding-left: calc(16px + var(--oa-l)); }
+html[data-shape="mini"] :is(.oa-status, .oa-name, .oa-by) { padding-right: calc(12px + var(--oa-r)); }
+html[data-shape="mini"] .oa-run { padding-left: calc(12px + var(--oa-l)); padding-right: calc(12px + var(--oa-r)); }
+html[data-shape="mini"] .oa-controls { margin-left: var(--oa-l); margin-right: var(--oa-r); }
+/* Colored bands on a page reach both edges, with their words kept clear */
+html:is([data-shape="phone"], [data-shape="mini"]) .oa-app:not([data-player]) > main :is(.oa-guess, .oa-liked, .oa-who, .oa-flyer) { margin-left: calc(0px - var(--oa-l)); margin-right: calc(0px - var(--oa-r)); }
+html:is([data-shape="phone"], [data-shape="mini"]) .oa-app:not([data-player]) > main :is(.oa-guess, .oa-liked, .oa-who, .oa-flyer > *) { padding-left: calc(16px + var(--oa-l)); padding-right: calc(16px + var(--oa-r)); }
+/* The strip is only at the top: the small player at the bottom gets the whole width */
+html[data-shape="phone"] .oa-mini { margin-left: 8px; margin-right: 8px; }
+/* Open, the strip is at the top right too: a colored band runs on to the edge there as well */
+html:is([data-shape="wide"], [data-shape="side"]) .oa-app:not([data-player]) > main :is(.oa-guess, .oa-liked, .oa-who) { margin-right: calc(0px - var(--oa-r)); padding-right: calc(20px + var(--oa-r)); }
+/* Turned upright, its strip lies on top with the clock at the right end: the player's own colors go up to the edge */
+html[data-onus-app] { --oa-clock: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px); }
+html[data-clock="right"] .oa-app[data-player]::before { background: none; }
+html[data-clock="right"] .oa-app[data-player] :is(.oa-head, .oa-beside) { position: relative; }
+html[data-clock="right"] .oa-app[data-player] :is(.oa-head, .oa-beside)::before { content: ""; position: absolute; inset: auto 0 100%; height: env(safe-area-inset-top, 0px); background: inherit; }
+/* At the side, the clock is white on whatever cover is playing: a night pill under it and the camera keeps it readable */
+html[data-clock="side"] .oa-app::after { content: ""; position: fixed; z-index: 46; top: 14px; right: 15px; width: 66px; height: 98px; border-radius: 33px; background: var(--night); pointer-events: none; }
+html[data-clock="side"][data-shape="phone"] .oa-app::after { height: 150px; }

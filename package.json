@@ -51,7 +51,9 @@
     "test:models": "node --test src/lib/models.test.mjs",
     "test:pwa": "node --experimental-strip-types --no-warnings --test scripts/pwa-test.mjs",
     "test:guess": "node --experimental-strip-types --no-warnings --test src/lib/features/guessLogic.test.mjs",
+    "test:app-shape": "node --test src/app/shape.test.mjs",
     "test:app-queue": "node --experimental-strip-types --no-warnings --test src/app/queue.test.mjs",
+    "test:social-login": "node --experimental-strip-types --no-warnings --test src/lib/socialAuthCore.test.mjs",
     "test:chunk-reload": "node --test src/lib/chunkReload.test.mjs"
   },
   "dependencies": {
@@ -59,6 +61,7 @@
     "@capacitor/android": "^9.2.0",
     "@capacitor/app": "^9.0.2",
     "@capacitor/core": "^9.2.0",
+    "@capacitor/ios": "^9.2.1",
     "@capacitor/splash-screen": "^9.0.2",
     "@fontsource-variable/archivo": "^5.3.1",
     "@fontsource-variable/jetbrains-mono": "^5.3.1",

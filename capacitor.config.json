@@ -13,9 +13,16 @@
     "allowMixedContent": false,
     "appendUserAgent": "ONUS-Android"
   },
+  "ios": {
+    "backgroundColor": "#0E0D0B",
+    "contentInset": "never",
+    "preferredContentMode": "mobile",
+    "appendUserAgent": "ONUS-iOS"
+  },
   "plugins": {
     "SystemBars": {
-      "style": "DARK"
+      "style": "DARK",
+      "initialViewportFitValueHint": "cover"
     },
     "SplashScreen": {
       "launchShowDuration": 600,

@@ -139,7 +139,7 @@ export default function ThreadPage() {
     <div className="container-onus py-8 sm:py-12">
       <div className="mx-auto flex max-w-3xl flex-col">
         {back}
-        <div className="card mt-4 flex h-[calc(100dvh-13rem)] min-h-[420px] flex-col overflow-hidden">
+        <div data-chatbox="" className="card mt-4 flex h-[calc(100dvh-13rem)] min-h-[420px] flex-col overflow-hidden">
           <header className="flex items-center justify-between gap-3 border-b border-ink-600 px-4 py-3 sm:px-5">
             <Link to={`/u/${other.handle}`} className="flex min-w-0 items-center gap-3 rounded-md hover:opacity-90">
               <Avatar profile={other} size="md" />

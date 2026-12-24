@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowDown, ArrowUp, AudioLines, Check, Disc3, FileAudio, Gift, HandHeart, Heart, ListEnd, ListMusic, ListPlus, MessageSquareText, Mic, Plus, Radio, ScrollText, Share2, User, Users, Waypoints, X } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUp, AudioLines, Check, Disc3, FileAudio, Gift, HandHeart, Heart, ListEnd, ListMusic, ListPlus, MessageSquareText, Mic, Plus, Radio, ScrollText, Share2, User, Users, Waypoints, X } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { SongCoverPlate } from "../components/CoverPlate";
 import { CommentTree } from "../components/conversation/CommentTree";
@@ -22,7 +22,7 @@ import { supabase } from "../lib/supabase";
 import { track } from "../lib/track";
 import type { Playlist } from "../lib/types";
 import { Lead, Note } from "./parts";
-import { Sheet, useSheet } from "./sheets";
+import { Sheet, useSheet, type BesideState } from "./sheets";
 import { usePlayables, useSongById } from "./songs";
 import { useSongs } from "./SongPlayer";
 import { useVote } from "./useVote";
@@ -54,11 +54,63 @@ const byLine = (title: string, handle: string | null | undefined) => (handle ? `
 function CommentsSheet({ id, onClose }: { id: string; onClose: () => void }) {
   const q = useSongById(id);
   return (
-    <Sheet title="Talk about this song" note={q.data ? byLine(q.data.title, q.data.owner?.handle) : undefined} onClose={onClose} tall>
-      <div className="px-4 pb-4">
-        {q.data ? <CommentTree songId={id} ownerId={q.data.owner_id} compact /> : q.isError ? <ErrorState compact error={q.error} onRetry={() => void q.refetch()} /> : q.isSuccess ? <p className="oa-note">This song is not on ONUS any more.</p> : <PageLoading />}
-      </div>
+    <Sheet title="Talk about this song" note={q.data ? byLine(q.data.title, q.data.owner?.handle) : undefined} onClose={onClose} tall beside>
+      <Talk id={id} />
     </Sheet>
+  );
+}
+/** The comments on a song, in a sheet or beside the player. */
+function Talk({ id }: { id: string }) {
+  const q = useSongById(id);
+  return (
+    <div className="px-4 pb-4">
+      {q.data ? <CommentTree songId={id} ownerId={q.data.owner_id} compact /> : q.isError ? <ErrorState compact error={q.error} onRetry={() => void q.refetch()} /> : q.isSuccess ? <p className="oa-note">This song is not on ONUS any more.</p> : <PageLoading />}
+    </div>
+  );
+}
+
+/** The other half of an open fold: what is next or the queue, or the comments on the song that is on. */
+export function Beside({ beside: b }: { beside: BesideState }) {
+  const p = useRadioPlayer();
+  const s = useSongs();
+  const q = useSongById(b.view === "talk" ? b.talk : null);
+  const note = b.view === "talk" ? (q.data ? byLine(q.data.title, q.data.owner?.handle) : "") : b.list === "next" ? `On ${p.channelName}` : queueNote(s);
+  return (
+    <aside className="oa-beside" aria-label="Beside the player" ref={b.box}>
+      <div className="oa-besidehead">
+        <span className="oa-seg" role="group" aria-label="What to show here">
+          <button type="button" aria-pressed={b.view === "list"} onClick={() => b.show("list")}>
+            {b.list === "next" ? "Up next" : "Queue"}
+          </button>
+          <button type="button" aria-pressed={b.view === "talk"} onClick={() => b.show("talk")}>
+            Talk
+          </button>
+        </span>
+        <p className="oa-note truncate">{note}</p>
+      </div>
+      <div className="oa-scroll" key={b.view}>
+        {b.view === "list" ? (
+          b.list === "next" ? (
+            <UpNext />
+          ) : (
+            <Queue />
+          )
+        ) : (
+          <>
+            {b.behind && (
+              <button type="button" className="oa-lead oa-caught" onClick={b.catchUp}>
+                <ArrowRight aria-hidden />
+                <span className="oa-leadtext">
+                  <b>A new song is on. Talk about that one</b>
+                  <small>What you typed here stays with this song.</small>
+                </span>
+              </button>
+            )}
+            {b.talk ? <Talk key={b.talk} id={b.talk} /> : <Note>Comments open here when an ONUS song is on.</Note>}
+          </>
+        )}
+      </div>
+    </aside>
   );
 }
 
@@ -186,13 +238,22 @@ function AddToSheet({ id, onClose }: { id: string; onClose: () => void }) {
 
 function NextSheet({ onClose }: { onClose: () => void }) {
   const p = useRadioPlayer();
+  return (
+    <Sheet title={`Up next on ${p.channelName}`} onClose={onClose} tall beside>
+      <UpNext />
+    </Sheet>
+  );
+}
+/** What the station plays next, in a sheet or beside the player. */
+function UpNext() {
+  const p = useRadioPlayer();
   const sheet = useSheet();
   const next = p.items
     .slice((p.at?.index ?? 0) + 1)
     .filter((x) => x.kind === "song" && x.id !== p.song?.id)
     .slice(0, 6);
   return (
-    <Sheet title={`Up next on ${p.channelName}`} onClose={onClose} tall>
+    <>
       {p.useStream ? (
         <Note>The station is coming live from the ONUS tape deck, so what plays next is up to the deck.</Note>
       ) : next.length ? (
@@ -221,18 +282,37 @@ function NextSheet({ onClose }: { onClose: () => void }) {
       <div className="oa-embed px-4">
         <BlockSchedule />
       </div>
-    </Sheet>
+    </>
   );
 }
 
+const queueNote = ({ queue: { list, from } }: ReturnType<typeof useSongs>) => (list.length ? `${from || "Your queue"}, ${list.length} ${list.length === 1 ? "song" : "songs"}` : undefined);
+
 function QueueSheet({ onClose }: { onClose: () => void }) {
-  const s = useSongs();
-  const { list, index, from } = s.queue;
-  // Opens at the song that is on, not at the top of a long list.
-  const here = useRef<HTMLLIElement>(null);
-  useEffect(() => here.current?.scrollIntoView({ block: "center" }), []);
   return (
-    <Sheet title="Your queue" note={list.length ? `${from || "Your queue"}, ${list.length} ${list.length === 1 ? "song" : "songs"}` : undefined} onClose={onClose} tall>
+    <Sheet title="Your queue" note={queueNote(useSongs())} onClose={onClose} tall beside>
+      <Queue />
+    </Sheet>
+  );
+}
+/** The queue, in a sheet or beside the player. */
+function Queue() {
+  const s = useSongs();
+  const { list, index } = s.queue;
+  // Opens at the song that is on, not at the top of a long list. Beside the player it stays open while songs
+  // change, and then it only follows when the listener has not scrolled away from the song that is on.
+  const here = useRef<HTMLLIElement>(null);
+  const opened = useRef(false);
+  useEffect(() => {
+    const row = here.current?.getBoundingClientRect();
+    const box = here.current?.closest(".oa-scroll");
+    if (!row || !box) return;
+    const b = box.getBoundingClientRect();
+    if (!opened.current || (row.bottom > b.top - 100 && row.top < b.bottom + 100)) box.scrollTop += row.top - b.top - (b.height - row.height) / 2;
+    opened.current = true;
+  }, [index]);
+  return (
+    <>
       {s.borrowed ? (
         <Note>Your car started these songs, so the queue lives there. Play any song here to make your own.</Note>
       ) : !list.length ? (
@@ -275,7 +355,7 @@ function QueueSheet({ onClose }: { onClose: () => void }) {
           })}
         </ul>
       )}
-    </Sheet>
+    </>
   );
 }
 

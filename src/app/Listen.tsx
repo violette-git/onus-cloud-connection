@@ -58,7 +58,7 @@ function PickFirst({ head }: { head: ReactNode }) {
   const t = useTrendingSongs(8);
   const songs = (t.data?.items ?? []).map((x) => x.song);
   return (
-    <div className="pb-6">
+    <div className="oa-pick pb-6">
       <div className="oa-field oa-head oa-paper">{head}</div>
       <div className="oa-field oa-paper px-4 pb-5 pt-2">
         <p className="oa-big">Pick a song and it starts here</p>

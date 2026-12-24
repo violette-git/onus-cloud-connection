@@ -11,12 +11,12 @@ import { MadeTags } from "../components/MadeTags";
 import { formatCount } from "../components/Social";
 import { ExplicitBadge } from "../components/SongFile";
 import { useRadioPlayer, type RadioPlayer } from "../components/radio-player/RadioPlayerProvider";
-import { cx } from "../components/ui";
 import { clockText, fetchChannelNow, itemAt, offsetSeconds, radioKeys } from "../lib/features/radio";
 import type { RadioChannel } from "../lib/features/radioChannels";
 import { plateSpec } from "../lib/plate";
 import type { QueueTrack } from "./queue";
-import { useSheet } from "./sheets";
+import { Beside } from "./AppSheets";
+import { useBeside, useSheet } from "./sheets";
 import { useSongs, type Repeat as RepeatMode } from "./SongPlayer";
 import { useVote } from "./useVote";
 
@@ -168,14 +168,22 @@ function Dial({ channels, channelId, onPick, art }: { channels: RadioChannel[]; 
     const f = requestAnimationFrame(put);
     return () => cancelAnimationFrame(f);
   }, [index, channels.length, turn]);
+  // Folding, turning or a crease changes how wide a cover is: stay on the same station. This watches the
+  // covers themselves, because the space can change while the window does not.
   useEffect(() => {
-    const onSize = () => {
-      if (reel.current) reel.current.scrollLeft = indexRef.current * reel.current.clientWidth;
+    const r = reel.current;
+    if (!r) return;
+    let width = r.clientWidth;
+    const watch = new ResizeObserver(() => {
+      if (r.clientWidth === width) return;
+      width = r.clientWidth;
+      window.clearTimeout(timer.current);
+      r.scrollLeft = indexRef.current * width;
       turn();
-    };
-    window.addEventListener("resize", onSize);
+    });
+    watch.observe(r);
     return () => {
-      window.removeEventListener("resize", onSize);
+      watch.disconnect();
       window.clearTimeout(timer.current);
     };
   }, [turn]);
@@ -239,6 +247,7 @@ export function RadioFaceView({ head }: { head: ReactNode }) {
   const sheet = useSheet();
   const f = radioFace(p);
   const vote = useVote(f.songId);
+  const beside = useBeside("next", f.songId);
   // Load and tick the station while this face is on screen.
   const { watch } = p;
   useEffect(() => watch(), [watch]);
@@ -279,18 +288,19 @@ export function RadioFaceView({ head }: { head: ReactNode }) {
           ) : null}
         </div>
       </div>
-      <div className="oa-keys">
+      <div className="oa-controls oa-keys">
         <Key icon={<Heart aria-hidden />} label={vote.likes ? formatCount(vote.likes) : "Like"} name={`${vote.liked ? "Liked" : "Like"}, ${vote.likes} ${vote.likes === 1 ? "like" : "likes"}`} pressed={vote.liked} onClick={() => void vote.press(1)} disabled={!f.songId} />
-        <Key icon={<MessageCircle aria-hidden />} label={vote.comments ? formatCount(vote.comments) : "Talk"} name={`Comments on this song, ${vote.comments}`} onClick={() => f.songId && sheet.show("comments", f.songId)} disabled={!f.songId} />
+        <Key icon={<MessageCircle aria-hidden />} label={vote.comments ? formatCount(vote.comments) : "Talk"} name={`Comments on this song, ${vote.comments}`} onClick={() => beside.show("talk")} disabled={!f.songId} {...beside.key("talk")} />
         <button type="button" className="oa-go" onClick={p.tunedIn ? p.pause : p.resume} aria-label={p.tunedIn ? "Pause the radio" : "Tune in"} disabled={f.offAir && !p.tunedIn}>
           {p.tunedIn ? <Pause aria-hidden /> : <Play aria-hidden />}
         </button>
-        <Key icon={<ListMusic aria-hidden />} label="Up next" onClick={() => sheet.show("next")} />
+        <Key icon={<ListMusic aria-hidden />} label="Up next" onClick={() => beside.show("list")} {...beside.key("list")} />
         <Key icon={<Ellipsis aria-hidden />} label="More" onClick={() => sheet.show("more", f.songId ?? undefined)} />
       </div>
       <p className="sr-only" aria-live="polite">
         {p.tunedIn && f.songId ? `Now playing on ${p.channelName}: ${f.title}${f.handle ? ` by @${f.handle}` : ""}` : ""}
       </p>
+      {beside.on && <Beside beside={beside} />}
     </div>
   );
 }
@@ -302,6 +312,7 @@ export function SongFaceView({ head, song }: { head: ReactNode; song: QueueTrack
   const s = useSongs();
   const sheet = useSheet();
   const vote = useVote(song.id);
+  const beside = useBeside("queue", song.id);
   // While the listener drags the bar it follows the finger, and the song jumps when they let go.
   const [drag, setDrag] = useState<number | null>(null);
   const at = drag ?? Math.min(s.position, s.duration || s.position);
@@ -350,7 +361,7 @@ export function SongFaceView({ head, song }: { head: ReactNode; song: QueueTrack
           <span>{clockText(s.duration)}</span>
         </div>
       </div>
-      <div>
+      <div className="oa-controls">
         <div className="oa-keys oa-slim">
           <Key tone="acid" icon={<Shuffle aria-hidden />} label="" name="Shuffle" pressed={s.shuffled} onClick={() => s.setShuffled(!s.shuffled)} disabled={s.borrowed} />
           <Key icon={<SkipBack aria-hidden />} label="" name="Previous song" onClick={s.previous} />
@@ -360,14 +371,15 @@ export function SongFaceView({ head, song }: { head: ReactNode; song: QueueTrack
           <Key icon={<SkipForward aria-hidden />} label="" name="Next song" onClick={s.next} />
           <Key tone="acid" icon={<RepeatIcon aria-hidden />} label="" name={repeatWords[s.repeat]} pressed={s.repeat !== "off"} onClick={() => s.setRepeat(nextRepeat[s.repeat])} />
         </div>
-        <div className={cx("oa-acts")}>
+        <div className="oa-acts">
           <Key icon={<Heart aria-hidden />} label={vote.likes ? formatCount(vote.likes) : "Like"} name={`${vote.liked ? "Liked" : "Like"}, ${vote.likes} ${vote.likes === 1 ? "like" : "likes"}`} pressed={vote.liked} onClick={() => void vote.press(1)} />
-          <Key icon={<MessageCircle aria-hidden />} label={vote.comments ? formatCount(vote.comments) : "Talk"} name={`Comments on this song, ${vote.comments}`} onClick={() => sheet.show("comments", song.id)} />
-          <Key icon={<ListMusic aria-hidden />} label="Queue" onClick={() => sheet.show("queue")} />
+          <Key icon={<MessageCircle aria-hidden />} label={vote.comments ? formatCount(vote.comments) : "Talk"} name={`Comments on this song, ${vote.comments}`} onClick={() => beside.show("talk")} {...beside.key("talk")} />
+          <Key icon={<ListMusic aria-hidden />} label="Queue" onClick={() => beside.show("list")} {...beside.key("list")} />
           <Key icon={<ListPlus aria-hidden />} label="Playlist" name="Add to a playlist" onClick={() => sheet.show("addto", song.id)} />
           <Key icon={<Ellipsis aria-hidden />} label="More" onClick={() => sheet.show("more", song.id)} />
         </div>
       </div>
+      {beside.on && <Beside beside={beside} />}
     </div>
   );
 }

@@ -1,0 +1,278 @@
+/*
+ * Every screen but the player and the frame, in the shapes of docs/app-shapes.md: the four tabs, the app's lists
+ * and the website's pages inside the app. A phone held upright keeps its look, so nearly everything here asks
+ * for a data-shape, which only the app's frame sets (the website never has one).
+ *
+ *   --pg-a, --pg-gap   first column and gap of a page with side margins (the website's pages)
+ *   --pg-b, --pg-bgap  the same for the app's own screens, whose rows run from edge to edge
+ * With an upright crease the gap lies on the crease. The tabs column is the 76px of shapes.css.
+ */
+html[data-shape] { --pg-pad: 16px; --pg-left: env(safe-area-inset-left, 0px); --pg-gap: 28px; --pg-bgap: 8px; --pg-a: minmax(0, 1fr); --pg-b: minmax(0, 1fr); --pg-main: minmax(0, 1.55fr); }
+html[data-shape="wide"] { --pg-pad: 24px; }
+html[data-shape][data-tabs="side"] { --pg-left: calc(76px + env(safe-area-inset-left, 0px)); }
+html:is([data-shape="wide"], [data-shape="side"])[data-crease="vertical"]:is([data-fold="flat"], [data-fold="half"]) {
+  --pg-gap: max(28px, calc(var(--fold-w, 0px) + 20px));
+  --pg-bgap: var(--fold-w, 0px);
+  --pg-a: clamp(40%, calc(var(--fold-x) + var(--fold-w) / 2 - var(--pg-gap) / 2 - var(--pg-left) - var(--pg-pad)), 62%);
+  --pg-b: clamp(40%, calc(var(--fold-x) - var(--pg-left)), 62%);
+  --pg-main: var(--pg-a);
+}
+
+/* ---------- The app's own tabs and lists ---------- */
+/* Trending keeps a sixth song ready, so two columns end level. */
+html:not([data-shape="wide"], [data-shape="side"]) .oa-peek .oa-rows > :nth-child(n + 6) { display: none; }
+
+html:is([data-shape="wide"], [data-shape="side"]) .oa-app:not([data-player]) main :is(.oa-rows, .oa-two, .oa-pairs, section:has(> .oa-lead)) { display: grid; grid-template-columns: var(--pg-b) minmax(0, 1fr); column-gap: var(--pg-bgap); }
+html:is([data-shape="wide"], [data-shape="side"]) .oa-rows > * { min-width: 0; }
+html:is([data-shape="wide"], [data-shape="side"]) .oa-app:not([data-player]) main .oa-rows[data-ranked] { grid-auto-flow: column; grid-template-rows: repeat(var(--half, 1), auto); }
+html:is([data-shape="wide"], [data-shape="side"]) .oa-app:not([data-player]) main.oa-page .oa-rows { grid-template-columns: var(--pg-a) minmax(0, 1fr); column-gap: var(--pg-gap); }
+html:is([data-shape="wide"], [data-shape="side"]) .oa-two { align-items: start; }
+html:is([data-shape="wide"], [data-shape="side"]) .oa-two > header { grid-column: 1 / -1; }
+html:is([data-shape="wide"], [data-shape="side"]) .oa-two > .oa-flyer { margin: 18px 16px 0 8px; }
+html:is([data-shape="wide"], [data-shape="side"]) .oa-app:not([data-player]) main :is(.oa-pairs, section:has(> .oa-lead)) > :not(.oa-lead) { grid-column: 1 / -1; }
+html:is([data-shape="wide"], [data-shape="side"]) .oa-who { margin-bottom: 8px; }
+/* A list's name and its Play and Shuffle share a line */
+html:is([data-shape="wide"], [data-shape="side"]) .oa-list { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+html:is([data-shape="wide"], [data-shape="side"]) .oa-list > :not(.oa-title, .oa-listkeys) { grid-column: 1 / -1; min-width: 0; }
+html:is([data-shape="wide"], [data-shape="side"]) .oa-list > .oa-title:not(:has(+ .oa-listkeys)) { grid-column: 1 / -1; }
+html:is([data-shape="wide"], [data-shape="side"]) .oa-listkeys { padding-block: 6px; }
+
+html[data-shape="wide"] .oa-guess { padding: 22px 20px; }
+html[data-shape="wide"] .oa-guess .oa-big { font-size: 3.6rem; }
+html[data-shape="wide"] .oa-crate { gap: 4px; }
+html[data-shape="wide"] .oa-spine { width: 58px; line-height: 58px; }
+html[data-shape="wide"] .oa-faces { gap: 18px; }
+html[data-shape="wide"] .oa-faces li { flex-basis: 96px; }
+
+/* Low windows: smaller tops, so the content starts high */
+html:is([data-shape="mini"], [data-shape="side"]) .oa-bar { min-height: 50px; padding-top: 2px; }
+html:is([data-shape="mini"], [data-shape="side"]) :is(.oa-bar h1, .oa-title) { font-size: 1.8rem; }
+html:is([data-shape="mini"], [data-shape="side"]) .oa-title { padding-block: 4px 8px; }
+html:is([data-shape="mini"], [data-shape="side"]) .oa-sec { padding-top: 16px; padding-bottom: 4px; }
+html:is([data-shape="mini"], [data-shape="side"]) .oa-sec h2 { font-size: 1.35rem; }
+html:is([data-shape="mini"], [data-shape="side"]) .oa-find { min-height: 48px; margin-block: 4px; }
+html:is([data-shape="mini"], [data-shape="side"]) .oa-guess { margin-top: 14px; padding-block: 12px; }
+html:is([data-shape="mini"], [data-shape="side"]) .oa-guess .oa-big { font-size: 2.1rem; }
+html:is([data-shape="mini"], [data-shape="side"]) .oa-guess small { margin-top: 4px; font-size: 0.92rem; }
+html:is([data-shape="mini"], [data-shape="side"]) .oa-blob { width: 64px; height: 54px; }
+html:is([data-shape="mini"], [data-shape="side"]) :is(.oa-liked, .oa-who) { padding-block: 10px; margin-top: 4px; }
+html:is([data-shape="mini"], [data-shape="side"]) .oa-crate .oa-spine { height: 142px; padding-block: 8px; font-size: 1.05rem; }
+html:is([data-shape="mini"], [data-shape="side"]) .oa-crate li:nth-child(3n) .oa-spine { height: 134px; }
+html:is([data-shape="mini"], [data-shape="side"]) .oa-crate li:nth-child(4n) .oa-spine { height: 150px; }
+html[data-shape="mini"] .oa-flyer { margin-top: 14px; }
+
+/* ---------- The website's pages inside the app ---------- */
+html[data-shape="wide"] .oa-page .container-onus { padding: 14px var(--pg-pad) 32px; }
+html:is([data-shape="mini"], [data-shape="side"]) .oa-page .container-onus { padding: 4px var(--pg-pad) 16px; }
+
+/* Add song files in bulk is the one page without a container of its own */
+html[data-onus-app] .oa-page > .flex.flex-col.gap-8 { padding: 10px 16px 24px; }
+
+/* The guess buttons and the clip's bars hold "AI+Human" with its tick on the narrowest phones too */
+html[data-onus-app] .oa-page fieldset .grid.grid-cols-2 > button { padding-inline: 10px; }
+html[data-onus-app] .oa-page .min-w-0 > .flex.h-6 { overflow: hidden; }
+@media (max-width: 420px) {
+  html[data-onus-app] .oa-page fieldset .grid.grid-cols-2 > button > span { font-size: 1.05rem; gap: 5px; }
+}
+
+/* Low windows: the tops shrink, cards lose padding, big gaps close up */
+html:is([data-shape="mini"], [data-shape="side"]) .oa-page h1 { font-size: 1.7rem; }
+html:is([data-shape="mini"], [data-shape="side"]) .oa-page .container-onus :is(.eyebrow, .tape-rule) { display: none; }
+html:is([data-shape="mini"], [data-shape="side"]) .oa-page h1 ~ p { margin-top: 6px; }
+html:is([data-shape="mini"], [data-shape="side"]) .oa-page .mt-10 { margin-top: 16px; }
+html:is([data-shape="mini"], [data-shape="side"]) .oa-page .mt-8 { margin-top: 14px; }
+html:is([data-shape="mini"], [data-shape="side"]) .oa-page .mt-6 { margin-top: 12px; }
+html:is([data-shape="mini"], [data-shape="side"]) .oa-page .card:is(.p-5, .p-6) { padding: 14px; }
+html:is([data-shape="mini"], [data-shape="side"]) .oa-page .py-12:not(.container-onus) { padding-block: 20px; }
+/* A profile's banner is a strip here, and the plate of a song or playlist steps back */
+html:is([data-shape="mini"], [data-shape="side"]) .oa-page section.card > .relative.h-32 { height: 64px; }
+html:is([data-shape="mini"], [data-shape="side"]) .oa-page header > .cover-plate { width: 6.5rem; }
+html[data-shape="side"] .oa-page header.flex-col { flex-direction: row; align-items: flex-start; gap: 14px; }
+
+/* A row of filters bleeds to the screen's edge, and not past it */
+html[data-shape="mini"] .oa-page .-mx-6 { margin-inline: -16px; padding-inline: 16px; }
+
+/* Boards: two across from the smallest open fold up (the website starts at 640), the gap on the crease */
+html:is([data-shape="wide"], [data-shape="side"]) .oa-page .grid[class*="sm:grid-cols-2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+html:is([data-shape="wide"], [data-shape="side"])[data-crease="vertical"] .oa-page .grid[class*="sm:grid-cols-2"][class*="lg:grid-cols-3"]:not([class*="xl:"], .grid:has(> aside) *) { grid-template-columns: var(--pg-a) minmax(0, 1fr); column-gap: var(--pg-gap); }
+@media (min-width: 1024px) {
+  html[data-shape="wide"]:not([data-crease="vertical"]) .oa-page .grid[class*="lg:grid-cols-3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+html:is([data-shape="wide"], [data-shape="side"]) .oa-page header[class*="sm:flex-row"] { flex-direction: row; align-items: flex-end; }
+
+/* Pages with a side column (song, request, collab, room, feed, find, curators, challenge, guess).
+   Beside the page once each side is as wide as a small phone; before that its cards share a row below. */
+html:is([data-shape="wide"], [data-shape="side"]) .oa-page .grid:has(> aside) { grid-template-columns: minmax(0, 1fr); column-gap: var(--pg-gap); }
+html:is([data-shape="wide"], [data-shape="side"]) .oa-page .grid > aside { position: static; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; align-items: start; }
+html:is([data-shape="wide"], [data-shape="side"]) .oa-page .grid > aside > * { margin-block: 0; min-width: 0; }
+@media (min-width: 720px) {
+  html:is([data-shape="wide"], [data-shape="side"]) .oa-page .grid:has(> aside) { grid-template-columns: var(--pg-main) minmax(0, 1fr); }
+  html:is([data-shape="wide"], [data-shape="side"]) .oa-page .grid > aside { grid-template-columns: minmax(0, 1fr); align-self: start; }
+  /* Stays in view beside a long talk, and scrolls inside when it is longer than the window */
+  html[data-shape="wide"] .oa-page .grid > aside { position: sticky; top: calc(60px + env(safe-area-inset-top)); max-height: calc(100dvh - 214px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); overflow-y: auto; scrollbar-width: none; }
+}
+/* Half-folded like a book there are two pages at any width */
+html[data-shape="wide"][data-fold="half"][data-crease="vertical"] .oa-page .grid:has(> aside) { grid-template-columns: var(--pg-a) minmax(0, 1fr); }
+html[data-shape="wide"][data-fold="half"][data-crease="vertical"] .oa-page .grid > aside { grid-template-columns: minmax(0, 1fr); }
+
+/* A post or topic with its answers beside it */
+@media (min-width: 720px) {
+  html:is([data-shape="wide"], [data-shape="side"]) .oa-page [data-pair] { display: grid; grid-template-columns: var(--pg-a) minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: var(--pg-gap); align-items: start; max-width: none; }
+  html:is([data-shape="wide"], [data-shape="side"]) .oa-page [data-pair] > * { grid-column: 1; min-width: 0; margin-top: 0; }
+  html:is([data-shape="wide"], [data-shape="side"]) .oa-page [data-pair] > :nth-last-child(2):not(:nth-child(2)) { margin-top: 12px; }
+  html:is([data-shape="wide"], [data-shape="side"]) .oa-page [data-pair] > :last-child { grid-area: 1 / 2 / -1; }
+  html:is([data-shape="wide"], [data-shape="side"]) .oa-page [data-pair] h1 { font-size: 2rem; }
+}
+
+/* Inside those columns there is a phone's room, while the website's sm: styles see the whole window */
+@media (min-width: 720px) {
+  html:is([data-shape="wide"], [data-shape="side"]) .oa-page :is(.grid:has(> aside), [data-pair]) [class*="sm:flex-row"].flex-col { flex-direction: column; align-items: flex-start; }
+  html:is([data-shape="wide"], [data-shape="side"]) .oa-page :is(.grid:has(> aside), [data-pair]) [class*="sm:flex-row"].flex-col-reverse { flex-direction: row; flex-wrap: wrap; align-items: center; }
+  html:is([data-shape="wide"], [data-shape="side"]) .oa-page :is(.grid:has(> aside), [data-pair]) .grid[class*="sm:grid-cols-"] { grid-template-columns: minmax(0, 1fr); }
+  html:is([data-shape="wide"], [data-shape="side"]) .oa-page :is(.grid:has(> aside), [data-pair]) .grid:is(.grid-cols-2, [class*="lg:grid-cols-4"])[class*="sm:grid-cols-"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html:is([data-shape="wide"], [data-shape="side"]) .oa-page :is(.grid:has(> aside), [data-pair]) .card[class*="sm:p-"] { padding: 16px; }
+  html:is([data-shape="wide"], [data-shape="side"]) .oa-page :is(.grid:has(> aside), [data-pair]) [class*="sm:ml-11"] { margin-left: 12px; }
+  html[data-shape="wide"] .oa-page .grid:has(> aside) header > .cover-plate { width: 11rem; }
+  html[data-shape="wide"] .oa-page .grid:has(> aside) h1 { font-size: 2.1rem; }
+  html[data-shape="side"] .oa-page .grid:has(> aside) header.flex-col { flex-direction: row; }
+}
+/* The same for the smaller open folds, half-folded like a book */
+html[data-shape="wide"][data-fold="half"][data-crease="vertical"] .oa-page [data-pair] { display: grid; grid-template-columns: var(--pg-a) minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: var(--pg-gap); align-items: start; max-width: none; }
+html[data-shape="wide"][data-fold="half"][data-crease="vertical"] .oa-page [data-pair] > * { grid-column: 1; min-width: 0; margin-top: 0; }
+html[data-shape="wide"][data-fold="half"][data-crease="vertical"] .oa-page [data-pair] > :last-child { grid-area: 1 / 2 / -1; }
+html[data-shape="wide"][data-fold="half"][data-crease="vertical"] .oa-page :is(.grid:has(> aside), [data-pair]) [class*="sm:flex-row"].flex-col { flex-direction: column; align-items: flex-start; }
+html[data-shape="wide"][data-fold="half"][data-crease="vertical"] .oa-page :is(.grid:has(> aside), [data-pair]) [class*="sm:flex-row"].flex-col-reverse { flex-direction: row; flex-wrap: wrap; align-items: center; }
+html[data-shape="wide"][data-fold="half"][data-crease="vertical"] .oa-page :is(.grid:has(> aside), [data-pair]) .grid[class*="sm:grid-cols-"] { grid-template-columns: minmax(0, 1fr); }
+html[data-shape="wide"][data-fold="half"][data-crease="vertical"] .oa-page :is(.grid:has(> aside), [data-pair]) .grid:is(.grid-cols-2, [class*="lg:grid-cols-4"])[class*="sm:grid-cols-"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+html[data-shape="wide"][data-fold="half"][data-crease="vertical"] .oa-page :is(.grid:has(> aside), [data-pair]) .card[class*="sm:p-"] { padding: 16px; }
+html[data-shape="wide"][data-fold="half"][data-crease="vertical"] .oa-page :is(.grid:has(> aside), [data-pair]) [class*="sm:ml-11"] { margin-left: 12px; }
+html[data-shape="wide"][data-fold="half"][data-crease="vertical"] .oa-page .grid:has(> aside) header > .cover-plate { width: 9rem; }
+html[data-shape="wide"][data-fold="half"][data-crease="vertical"] .oa-page .grid:has(> aside) h1 { font-size: 1.9rem; }
+
+/* Notifications: today beside earlier. A person's posts: two across. */
+@media (min-width: 720px) {
+  html:is([data-shape="wide"], [data-shape="side"]) .oa-page .max-w-2xl:has(section[aria-label="Today"] + section) { max-width: none; }
+  html:is([data-shape="wide"], [data-shape="side"]) .oa-page div:has(> section[aria-label="Today"] + section) { display: grid; grid-template-columns: var(--pg-a) minmax(0, 1fr); column-gap: var(--pg-gap); align-items: start; }
+  html:is([data-shape="wide"], [data-shape="side"]) .oa-page section[aria-label="Today"] + section { margin-top: 0; }
+  html:is([data-shape="wide"], [data-shape="side"]) .oa-page [role="tabpanel"] > ul.max-w-2xl { max-width: none; display: grid; grid-template-columns: var(--pg-a) minmax(0, 1fr); gap: 16px var(--pg-gap); align-items: start; }
+  html:is([data-shape="wide"], [data-shape="side"]) .oa-page [role="tabpanel"] > ul.max-w-2xl > li { margin: 0; min-width: 0; }
+}
+
+/* Reading: 60 to 75 letters a line, and the long pages (help, terms, privacy) set each heading beside its text */
+html:is([data-shape="wide"], [data-shape="side"]) .oa-page p:is(.whitespace-pre-line, .leading-relaxed):not(.max-w-md, .text-center *) { max-width: 36rem; }
+@media (min-width: 720px) {
+  html:is([data-shape="wide"], [data-shape="side"]) .oa-page article.max-w-2xl { max-width: 52rem; }
+  html:is([data-shape="wide"], [data-shape="side"]) .oa-page article.max-w-2xl section:has(> h2) { display: grid; grid-template-columns: 12rem minmax(0, 36rem); column-gap: 28px; }
+  html:is([data-shape="wide"], [data-shape="side"]) .oa-page article.max-w-2xl section > * { grid-column: 2; min-width: 0; }
+  html:is([data-shape="wide"], [data-shape="side"]) .oa-page article.max-w-2xl section > h2 { grid-area: 1 / 1 / span 30; align-self: start; }
+  html[data-shape="wide"][data-fold="half"][data-crease="vertical"] .oa-page article.max-w-2xl { max-width: none; }
+  html[data-shape="wide"][data-fold="half"][data-crease="vertical"] .oa-page article.max-w-2xl section:has(> h2) { grid-template-columns: var(--pg-a) minmax(0, 1fr); column-gap: var(--pg-gap); }
+}
+
+/* Forms on the widest screens: the page's name beside the form, and in Settings each note beside its fields */
+@media (min-width: 800px) {
+  html:is([data-shape="wide"], [data-shape="side"]) .oa-page div.mx-auto:is(.max-w-2xl, .max-w-3xl):not([data-pair]) { max-width: 56rem; }
+  html:is([data-shape="wide"], [data-shape="side"]) .oa-page .max-w-2xl:has(> form.mt-10, > .card.mt-10) { display: grid; grid-template: repeat(4, auto) 1fr / 15rem minmax(0, 1fr); column-gap: 28px; align-items: start; }
+  html:is([data-shape="wide"], [data-shape="side"]) .oa-page .max-w-2xl:has(> form.mt-10, > .card.mt-10) > * { grid-column: 1; min-width: 0; margin-top: 0; }
+  html:is([data-shape="wide"], [data-shape="side"]) .oa-page .max-w-2xl > :is(form.mt-10, .card.mt-10) { grid-area: 1 / 2 / -1; }
+  html:is([data-shape="wide"], [data-shape="side"]) .oa-page .max-w-2xl:has(> form.mt-10, > .card.mt-10) > :not(form, .card) [class*="sm:flex-row"] { flex-direction: column; align-items: flex-start; }
+  html[data-shape="wide"][data-crease="vertical"] .oa-page .max-w-2xl:has(> form.mt-10, > .card.mt-10) { max-width: none; grid-template-columns: var(--pg-a) minmax(0, 1fr); column-gap: var(--pg-gap); }
+  html[data-shape="wide"] .oa-page .max-w-2xl section.card:not(.flex, .max-w-2xl form.mt-10 *):has(> h2 + p) { display: grid; grid-auto-flow: row dense; grid-template-columns: 14rem minmax(0, 1fr); column-gap: 28px; }
+  html[data-shape="wide"] .oa-page .max-w-2xl section.card:not(.flex, .max-w-2xl form.mt-10 *):has(> h2 + p) > * { grid-column: 2; min-width: 0; }
+  html[data-shape="wide"] .oa-page .max-w-2xl section.card:not(.flex, .max-w-2xl form.mt-10 *) > h2:has(+ p) { grid-column: 1 / -1; grid-row: 1; }
+  html[data-shape="wide"] .oa-page .max-w-2xl section.card:not(.flex, .max-w-2xl form.mt-10 *) > h2 + p { grid-area: 2 / 1 / span 12; margin-block: 4px 0; }
+  html[data-shape="wide"] .oa-page .max-w-2xl section.card:not(.flex, .max-w-2xl form.mt-10 *) > h2 + p + * { margin-top: 4px; }
+  html[data-shape="wide"] .oa-page .max-w-2xl section.card > button { justify-self: start; }
+}
+
+/* ---------- Chat rooms and message threads ---------- */
+/* The talk fills what is left between the top and the foot, so the text box is always in view. */
+html:is([data-shape="mini"], [data-shape="side"], [data-shape="wide"], [data-fold="half"][data-crease="horizontal"]) .oa-app:has([data-chatbox]) { height: 100dvh; min-height: 0; }
+html:is([data-shape="mini"], [data-shape="side"], [data-shape="wide"], [data-fold="half"][data-crease="horizontal"]) .oa-app:has([data-chatbox]) main { display: flex; flex-direction: column; min-height: 0; overflow: hidden; padding-top: 0; }
+html:is([data-shape="mini"], [data-shape="side"], [data-shape="wide"], [data-fold="half"][data-crease="horizontal"]) .oa-page .container-onus:has([data-chatbox]) { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 8px var(--pg-pad); }
+html:is([data-shape="mini"], [data-shape="side"], [data-shape="wide"], [data-fold="half"][data-crease="horizontal"]) .oa-page .container-onus > :has(> [data-chatbox]) { flex: 1; min-height: 0; width: 100%; }
+html:is([data-shape="mini"], [data-shape="side"], [data-shape="wide"], [data-fold="half"][data-crease="horizontal"]) .oa-page [data-chatbox] { flex: 1; height: auto; min-height: 0; margin-top: 0; }
+html:is([data-shape="mini"], [data-shape="side"], [data-shape="wide"], [data-fold="half"][data-crease="horizontal"]) .oa-page [data-chatbox] h1 { font-size: 1.4rem; }
+html[data-shape="mini"] .oa-page .container-onus:has([data-chatbox]) { padding: 0 8px 4px; }
+
+html[data-tabs="side"] .oa-app:not(:has(.oa-mini)) .oa-page .container-onus:has([data-chatbox]) { padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
+
+/* Low or half-folded: the room's name and its colors on one line */
+html:is([data-shape="mini"], [data-shape="side"], [data-fold="half"][data-crease="horizontal"]) .oa-page [data-chatbox] > header { flex: none; display: flex; align-items: center; gap: 14px; height: 50px; padding-block: 0; overflow-x: auto; scrollbar-width: none; }
+html:is([data-shape="mini"], [data-shape="side"], [data-fold="half"][data-crease="horizontal"]) .oa-page [data-chatbox] > header > p { display: none; }
+html:is([data-shape="mini"], [data-shape="side"], [data-fold="half"][data-crease="horizontal"]) .oa-page [data-chatbox] > header > h1 { flex: none; }
+html:is([data-shape="mini"], [data-shape="side"], [data-fold="half"][data-crease="horizontal"]) .oa-page [data-chatbox] > header > [role="group"] { flex: none; flex-wrap: nowrap; margin-top: 0; }
+html:is([data-shape="mini"], [data-shape="side"]) .oa-page [data-chatbox] > :last-child { padding: 8px; }
+html:is([data-shape="mini"], [data-shape="side"]) .oa-page [data-chatbox] form > p:last-child { display: none; }
+/* Little height is left over the keyboard: the foot waits until the typing is done */
+html[data-shape="mini"] .oa-app:has([data-chatbox] form:focus-within) .oa-foot,
+html[data-shape="side"] .oa-app:has([data-chatbox] form:focus-within) .oa-mini { display: none; }
+
+/* Half-folded like a laptop: the messages end above the crease and the text box starts below it.
+   52px is the bar with Back, 8px the margin under it and 50px the name. With the keyboard up the messages give way. */
+html[data-fold="half"][data-crease="horizontal"] .oa-page [data-chatbox] > :nth-child(2) { flex: 0 1 calc(var(--fold-y) - max(52px, 48px + env(safe-area-inset-top)) - 8px - 50px - 8px); min-height: 60px; }
+html[data-fold="half"][data-crease="horizontal"] .oa-page [data-chatbox] > :last-child { flex: none; margin-block: calc(var(--fold-h, 0px) + 12px) auto; }
+
+/* ---------- Sign in ---------- */
+html:is([data-shape="wide"], [data-shape="side"]) .oa-page .pass-page > .hidden > div:empty { display: none; }
+@media (min-width: 720px) {
+  html:is([data-shape="wide"], [data-shape="side"]) .oa-page .pass-page:has(> .hidden) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: var(--pg-gap); align-items: center; }
+  html:is([data-shape="wide"], [data-shape="side"]) .oa-page .pass-page > .hidden { display: block; }
+  html[data-shape="wide"][data-crease="vertical"] .oa-page .pass-page:has(> .hidden) { grid-template-columns: var(--pg-a) minmax(0, 1fr); }
+}
+/* On its side the pass is wide instead of tall: email beside password */
+html[data-shape="side"] .oa-page .pass-page:has(> .hidden) { grid-template-columns: minmax(0, 1fr); }
+html[data-shape="side"] .oa-page .pass-page > .hidden { display: none; }
+html[data-shape="side"] .oa-page .pass-page > :last-child { max-width: 640px; }
+html[data-shape="side"] .oa-page .auth-pass form > div:not([hidden]):not([role]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+html[data-shape="side"] .oa-page .auth-pass form > div > * { margin-top: 0; }
+html[data-shape="side"] .oa-page .auth-pass .pass-name { grid-column: 1 / -1; }
+html:is([data-shape="mini"], [data-shape="side"]) .oa-page .pass-body { padding: 14px 16px 16px; }
+html:is([data-shape="mini"], [data-shape="side"]) .oa-page .auth-pass h1 { font-size: 1.6rem; }
+
+/* ---------- Dialogs and messages: drawn outside the frame, so they keep their own distance ---------- */
+html[data-onus-app] .fixed.inset-0:has(> [role="dialog"].max-w-md) { padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+html[data-onus-app] .fixed.inset-0 > [role="dialog"].max-w-md { max-height: 100%; overflow-y: auto; overscroll-behavior: contain; }
+/* The small X is 32px: its edges take taps too, up to 44 */
+html[data-onus-app] .fixed.inset-0 > [role="dialog"].max-w-md > button.absolute::before { content: ""; position: absolute; inset: -6px; }
+html[data-shape="mini"] .fixed.inset-0 > [role="dialog"].max-w-md { padding: 16px; }
+html[data-shape="wide"] .fixed.inset-0 > [role="dialog"].max-w-md { max-width: 30rem; }
+html[data-fold="half"][data-crease="vertical"] .fixed.inset-0:has(> [role="dialog"].max-w-md) { padding-left: calc(var(--fold-x) + var(--fold-w) + 16px); }
+/* The top half: a keyboard takes the lower one */
+html[data-fold="half"][data-crease="horizontal"] .fixed.inset-0:has(> [role="dialog"].max-w-md) { align-items: flex-end; padding-bottom: calc(100dvh - var(--fold-y) + 12px); }
+
+html[data-onus-app][data-shape="mini"] [aria-live="polite"].fixed { bottom: calc(126px + env(safe-area-inset-bottom)); }
+html[data-shape][data-tabs="side"] [aria-live="polite"].fixed { left: var(--pg-left); right: env(safe-area-inset-right); bottom: calc(84px + env(safe-area-inset-bottom)); }
+html[data-fold="half"][data-crease="vertical"] [aria-live="polite"].fixed { left: calc(var(--fold-x) + var(--fold-w)); }
+
+/* ---------- Narrow windows: nothing pushes a page wider than the screen ---------- */
+/* A grid cell or a stacked block may be narrower than its longest word or name, which then shortens or wraps */
+html[data-onus-app] .oa-page :is(.grid, .flex-col) > * { min-width: 0; }
+html[data-onus-app] .oa-page .card > .flex.items-start, html[data-onus-app] .oa-page header .flex.items-center:has(> .btn-quiet) { flex-wrap: wrap; }
+html[data-onus-app] .oa-page .flex.flex-wrap > .flex.items-center:has(> .min-w-0) { min-width: 0; max-width: 100%; }
+/* The margins are 16px here (24px where the website's rows of filters bleed to the edge) */
+html:is([data-shape="phone"], [data-shape="mini"], [data-shape="side"]) .oa-page :is(.-mx-6, .radio-channels) { margin-inline: -16px; padding-inline: 16px; }
+/* A sideways row holds its hidden words too (read aloud only), or they stretch the page */
+html[data-onus-app] .oa-page :is(.no-scrollbar, .radio-channels, .overflow-x-auto) { position: relative; }
+html[data-onus-app] .made-tag { position: relative; }
+/* A song's model and AI tag are never cut: a line that holds them wraps instead */
+html[data-onus-app] .oa-page p.truncate:has(.made-tag) { white-space: normal; }
+@media (max-width: 380px) {
+  html[data-onus-app] .oa-page .card { padding-inline: 14px; }
+  html[data-shape="phone"] main .oa-txt b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; overflow-wrap: anywhere; }
+  html[data-onus-app] .oa-page .made-tag { flex-shrink: 1; min-width: 0; }
+  html[data-onus-app] .oa-page .inline-flex.shrink-0:has(> .made-tag) { flex-shrink: 1; flex-wrap: wrap; }
+  html[data-onus-app] .oa-page li.flex.flex-wrap > span.flex.min-w-0 { flex: 1 1 60%; }
+}
+html[data-shape="side"] .oa-page header.flex-col > h1 { flex: none; }
+/* Half an open fold is narrower than a phone: a song's name takes a second line before it is cut */
+@media (max-width: 860px) {
+  html:is([data-shape="wide"], [data-shape="side"]) :is(main, .oa-beside) .oa-txt b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; overflow-wrap: anywhere; }
+}
+/* A page's name keeps room for whole words; its buttons go under it when both don't fit */
+html:is([data-shape="wide"], [data-shape="side"]) .oa-page header[class*="sm:flex-row"] { flex-wrap: wrap; }
+html:is([data-shape="wide"], [data-shape="side"]) .oa-page header[class*="sm:flex-row"] > :first-child:not(.cover-plate, img, svg, [class*="shrink-0"]) { flex: 1 1 300px; }
+/* Buttons made for a mouse get a finger's height here */
+html[data-onus-app] .oa-page :is(button, a):is(.select-none, .min-h-8, .h-8, .h-9, .btn-quiet) { min-height: 40px; }
+/* A page never slides sideways under a thumb, not even for a hair's width */
+html[data-onus-app] .oa-page { overflow-x: clip; }

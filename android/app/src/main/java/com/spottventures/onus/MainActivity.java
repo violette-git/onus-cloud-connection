@@ -1,6 +1,8 @@
 package com.spottventures.onus;
 
 import android.content.Intent;
+import android.content.res.Configuration;
+import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
@@ -8,24 +10,57 @@ import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
 import androidx.activity.EdgeToEdge;
+import androidx.activity.SystemBarStyle;
 import com.getcapacitor.Bridge;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.BridgeWebViewClient;
+import com.spottventures.onus.fold.HiddenScreenFix;
+import com.spottventures.onus.fold.OnusFoldPlugin;
 import com.spottventures.onus.player.OnusPlayerPlugin;
 import com.spottventures.onus.push.OnusPushPlugin;
 
 public class MainActivity extends BridgeActivity {
 
+    private float fontScale = 1f;
+    private final HiddenScreenFix hiddenScreen = new HiddenScreenFix(this);
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         registerPlugin(OnusPlayerPlugin.class);
         registerPlugin(OnusPushPlugin.class);
+        registerPlugin(OnusFoldPlugin.class);
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
+        // ONUS is always dark. Without saying so, a phone in light mode with buttons at the bottom draws a pale strip there.
+        SystemBarStyle clear = SystemBarStyle.dark(Color.TRANSPARENT);
+        EdgeToEdge.enable(this, clear, clear);
+        fontScale = getResources().getConfiguration().fontScale;
+        hiddenScreen.start();
         if (bridge != null) {
             bridge.setWebViewClient(new OnusWebViewClient(bridge));
         }
-        openDeepLink(getIntent());
+        // Only a fresh start follows the link. When Android brings the screen back by itself, or from the recent
+        // apps list, it hands over the same old link, and a sign-in link only works once.
+        boolean fromHistory = (getIntent().getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0;
+        if (savedInstanceState == null && !fromHistory) openDeepLink(getIntent());
+    }
+
+    @Override
+    public void onDestroy() {
+        hiddenScreen.stop();
+        super.onDestroy();
+    }
+
+    /**
+     * A new text size in the phone's settings (or on a fold's other screen) no longer starts the screen over, see
+     * configChanges in AndroidManifest.xml. The web view only reads that size when it is made, so it is told here.
+     */
+    @Override
+    public void onConfigurationChanged(Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        hiddenScreen.changed(newConfig);
+        if (newConfig.fontScale == fontScale) return;
+        fontScale = newConfig.fontScale;
+        if (bridge != null) bridge.getWebView().getSettings().setTextZoom(Math.round(100 * fontScale));
     }
 
     @Override
@@ -64,6 +99,21 @@ public class MainActivity extends BridgeActivity {
         OnusWebViewClient(Bridge bridge) {
             super(bridge);
             owner = bridge;
+        }
+
+        /**
+         * Lets the page reach every edge, behind the clock and the camera hole, with env(safe-area-inset-*) saying how
+         * much to keep clear on each side. Without "viewport-fit=cover" Capacitor leaves empty strips there instead.
+         * It is added here, before Capacitor looks for it, because index.html is shared with the website.
+         */
+        @Override
+        public void onPageCommitVisible(WebView view, String url) {
+            view.evaluateJavascript(
+                "(() => { const m = [...document.querySelectorAll('meta[name=viewport]')].pop();" +
+                    " if (m && !m.content.includes('viewport-fit')) m.content += ', viewport-fit=cover'; })()",
+                null
+            );
+            super.onPageCommitVisible(view, url);
         }
 
         /**

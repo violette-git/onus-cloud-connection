@@ -35,7 +35,8 @@ export function RadioVoicePanel() {
   const [note, setNote] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!Capacitor.isNativePlatform() || !hasNativePlayer()) return;
+    // The iPhone app has no host voice yet, so it has nothing to set.
+    if (!Capacitor.isNativePlatform() || Capacitor.getPlatform() === "ios" || !hasNativePlayer()) return;
     let live = true;
     void nativePlayer.getVoiceSettings().then((v) => {
       if (live) setInfo(v);

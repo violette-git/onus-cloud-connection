@@ -7,6 +7,7 @@ import { BrowserRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AuthProvider } from "./auth/AuthProvider";
 import { App } from "./App";
+import { isAppShell } from "./app/shell";
 import { ToastProvider } from "./components/Toast";
 import "./index.css";
 import { applyPrefs, readPrefs } from "./lib/displayPrefs";
@@ -15,6 +16,8 @@ import { setUpPwa } from "./lib/pwa";
 
 // Apply saved display choices before the first paint.
 applyPrefs(readPrefs());
+// The app draws to every edge of the phone and keeps its words clear of the camera itself. The website does not ask for this.
+if (isAppShell()) document.querySelector<HTMLMetaElement>("meta[name=viewport]")?.setAttribute("content", "width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, viewport-fit=cover");
 // Site errors go to the owner console (src/lib/errorCapture.tsx); nothing is sent when usage counts are off.
 installErrorCapture();
 // Installable app: catch the install prompt early and, in production on https, register /sw.js after load.
