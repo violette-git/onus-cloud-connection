@@ -1,0 +1,186 @@
+name: Fold check
+
+# Runs this branch's own app screens in fold, flip and odd-size emulators: opens, half-folds, closes and turns
+# them while a song plays. Makes no release and uses no secrets.
+on:
+  push:
+    branches: [app-fold, "app-fold-*"]
+    paths:
+      - "android/**"
+      - "android-shell/**"
+      - "src/**"
+      - "public/**"
+      - "index.html"
+      - "capacitor.config.json"
+      - "package*.json"
+      - ".github/workflows/fold-check.yml"
+      - ".github/scripts/android-fold-shots.sh"
+  workflow_dispatch:
+
+concurrency:
+  group: fold-check-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build this branch's screens and an app that loads them
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Install packages
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Build the web app
+        run: npx vite build
+
+      # Only in this runner's copy, never committed: the app loads the emulator's own port 4173, which leads
+      # to the web app built above, and may use http for it.
+      - name: Point the app at the runner
+        run: |
+          jq '.server.url = "http://localhost:4173" | .server.cleartext = true | .server.allowNavigation = ["localhost"]' capacitor.config.json > config.tmp
+          mv config.tmp capacitor.config.json
+          sed -i 's|<application>|<application android:usesCleartextTraffic="true">|' android/app/src/debug/AndroidManifest.xml
+          grep -q usesCleartextTraffic android/app/src/debug/AndroidManifest.xml
+          npx cap sync android
+
+      - name: Build the debug app and run its unit tests
+        working-directory: android
+        run: |
+          set -o pipefail
+          if ! ./gradlew --no-daemon assembleDebug testDebugUnitTest 2>&1 | tee ../gradle-build.log; then
+            grep -E "error|Error|e: |FAILURE|FAILED|What went wrong|>" ../gradle-build.log | tail -40 | while IFS= read -r line; do echo "::error title=gradle::$line"; done
+            exit 1
+          fi
+
+      - name: What the emulator can be
+        run: |
+          mkdir -p check
+          sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
+          "$sdk/avdmanager" list device -c > check/devices.txt || true
+          "$sdk/sdkmanager" --list 2>/dev/null | grep -oE "system-images;android-3[3-9][^ ]*;google_apis[^ ]*;x86_64" | sort -u > check/images.txt || true
+          grep -iE "fold|flip|pixel_6$|trifold|rollable" check/devices.txt || true
+          cat check/images.txt
+
+      - name: Pack
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk check/fold-check.apk
+          cp -r dist check/dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fold-check-app
+          path: check
+          retention-days: 3
+          if-no-files-found: error
+
+  emulator:
+    name: ${{ matrix.name }}
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: book, kind: book, profile: pixel_fold, api: 34 }
+          - { name: flip, kind: flip, profile: 6.7in Foldable, api: 34 }
+          - { name: sizes, kind: sizes, profile: pixel_6, api: 34 }
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install packages
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: fold-check-app
+          path: check
+
+      - name: Turn on KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Fold, turn and resize while a song plays
+        timeout-minutes: 22
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          # A sound card with a silent host side, as in android-test-apk.yml.
+          QEMU_AUDIO_DRV: none
+        with:
+          ram-size: 4096M
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: ${{ matrix.profile }}
+          force-avd-creation: true
+          emulator-options: -no-snapshot -no-window -gpu swangle_indirect -no-boot-anim -camera-back none
+          disable-animations: true
+          script: bash .github/scripts/android-fold-shots.sh check/fold-check.apk check/dist "results/${{ matrix.name }}" ${{ matrix.kind }}
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fold-${{ matrix.name }}
+          path: results
+          if-no-files-found: warn
+
+  # In its own job, so the jobs that run the app cannot write to the repository.
+  save:
+    name: Save the pictures and the table
+    needs: emulator
+    if: ${{ !cancelled() && needs.emulator.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: fold-*
+          path: all
+
+      # Kept in a git ref (not a branch). Get it with: git fetch origin refs/onus-shots/fold-<run number>
+      - name: Save to a git ref
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.sha }}
+          RUN: ${{ github.run_number }}
+          REPO: ${{ github.repository }}
+        run: |
+          mkdir out
+          cp all/fold-check-app/devices.txt all/fold-check-app/images.txt out/ 2>/dev/null || true
+          for d in all/fold-*/; do [ "$d" = all/fold-check-app/ ] || cp -r "$d". out/; done
+          { echo "# Fold check, run $RUN ($SHA)"; for f in out/*/fold-results.md; do echo; cat "$f"; done; } > fold-results.md
+          mv fold-results.md out/
+          cat out/fold-results.md >> "$GITHUB_STEP_SUMMARY"
+          cd out
+          git init -q
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "ONUS fold check, run $RUN ($SHA)"
+          git push -q "https://x-access-token:$GH_TOKEN@github.com/$REPO.git" "HEAD:refs/onus-shots/fold-$RUN"
