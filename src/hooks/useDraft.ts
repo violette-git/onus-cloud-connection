@@ -79,8 +79,24 @@ export function useDraft<T>(name: string | null, initial: T): [T, Dispatch<SetSt
     return () => window.clearTimeout(t);
   }, [key, value]);
 
+  // The form can go away right after a letter (a phone unfolds, a page changes): what was typed is kept then too.
+  const keyRef = useRef(key);
+  keyRef.current = key;
+  useEffect(
+    () => () => {
+      if (!keyRef.current || JSON.stringify(valueRef.current) === initialJson.current) return;
+      try {
+        storage()?.setItem(keyRef.current, JSON.stringify({ v: valueRef.current, at: Date.now() }));
+      } catch {
+        // Storage full or blocked, as above.
+      }
+    },
+    [],
+  );
+
   const clear = useCallback(() => {
     const before = valueRef.current;
+    valueRef.current = initialRef.current;
     if (key) storage()?.removeItem(key);
     setState({ key, value: initialRef.current, restored: false, saved: false });
     return before;

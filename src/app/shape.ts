@@ -111,11 +111,14 @@ export function useSamePlace(): void {
     let place = topThing();
     let frame = 0;
     let quiet = 0;
+    // After a fold the same thing counts until the reader moves the page, so folding back finds it again.
+    let held = false;
+    const free = () => (held = false);
     const look = () => {
-      if (frame || quiet) return;
+      if (frame || quiet || held) return;
       frame = requestAnimationFrame(() => {
         frame = 0;
-        if (!quiet && window.innerWidth === width) place = topThing();
+        if (!quiet && !held && window.innerWidth === width) place = topThing();
       });
     };
     const put = () => {
@@ -127,6 +130,7 @@ export function useSamePlace(): void {
       // The keyboard changes only the height, and moves the page by itself.
       if (window.innerWidth === width) return;
       width = window.innerWidth;
+      held = true;
       put();
       requestAnimationFrame(put);
       // Unfolding can come in several steps: the same thing is held until they are over.
@@ -134,12 +138,14 @@ export function useSamePlace(): void {
       quiet = window.setTimeout(() => {
         quiet = 0;
         put();
-        look();
       }, 350);
     };
     window.addEventListener("scroll", look, { passive: true });
     window.addEventListener("resize", onSize);
+    const moves = ["touchmove", "wheel", "keydown", "click"] as const;
+    moves.forEach((m) => window.addEventListener(m, free, { passive: true, capture: true }));
     return () => {
+      moves.forEach((m) => window.removeEventListener(m, free, { capture: true }));
       window.removeEventListener("scroll", look);
       window.removeEventListener("resize", onSize);
       cancelAnimationFrame(frame);

@@ -244,3 +244,20 @@ html[data-fold="half"][data-crease="horizontal"] .fixed.inset-0:has(> [role="dia
 html[data-onus-app][data-shape="mini"] [aria-live="polite"].fixed { bottom: calc(126px + env(safe-area-inset-bottom)); }
 html[data-shape][data-tabs="side"] [aria-live="polite"].fixed { left: var(--pg-left); right: env(safe-area-inset-right); bottom: calc(84px + env(safe-area-inset-bottom)); }
 html[data-fold="half"][data-crease="vertical"] [aria-live="polite"].fixed { left: calc(var(--fold-x) + var(--fold-w)); }
+
+/* ---------- Narrow windows: nothing pushes a page wider than the screen ---------- */
+/* A grid cell or a stacked block may be narrower than its longest word or name, which then shortens or wraps */
+html[data-onus-app] .oa-page :is(.grid, .flex-col) > * { min-width: 0; }
+html[data-onus-app] .oa-page .card > .flex.items-start, html[data-onus-app] .oa-page header .flex.items-center:has(> .btn-quiet) { flex-wrap: wrap; }
+html[data-onus-app] .oa-page .flex.flex-wrap > .flex.items-center:has(> .min-w-0) { min-width: 0; max-width: 100%; }
+/* The margins are 16px here (24px where the website's rows of filters bleed to the edge) */
+html:is([data-shape="phone"], [data-shape="mini"]) .oa-page :is(.-mx-6, .radio-channels) { margin-inline: -16px; padding-inline: 16px; }
+@media (max-width: 380px) {
+  html[data-onus-app] .oa-page .card { padding-inline: 14px; }
+  html[data-onus-app] .oa-page li.flex.flex-wrap > span.flex.min-w-0 { flex: 1 1 60%; }
+}
+html[data-shape="side"] .oa-page header.flex-col > h1 { flex: none; }
+/* Half an open fold is narrower than a phone: a song's name takes a second line before it is cut */
+@media (max-width: 860px) {
+  html:is([data-shape="wide"], [data-shape="side"]) :is(main, .oa-beside) .oa-txt b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; overflow-wrap: anywhere; }
+}

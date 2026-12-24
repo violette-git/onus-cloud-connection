@@ -248,15 +248,17 @@ function look(o) {
       const across = crease === "horizontal";
       const at = parseFloat(root.style.getPropertyValue(across ? "--fold-y" : "--fold-x")) || (across ? H : W) / 2;
       const on = (r) => (across ? r.top < at + 8 && r.bottom > at - 8 : r.left < at + 8 && r.right > at - 8);
+      // A list that scrolls in its own half and stops at the crease is cut there, as at any edge.
+      const ends = (el, r) => across && el.closest(".oa-scroll") && el.closest(".oa-scroll").getBoundingClientRect().bottom <= at + 1 && r.bottom > el.closest(".oa-scroll").getBoundingClientRect().bottom - 10;
       const place = `the crease at ${px(at)} from the ${across ? "top" : "left"}`;
       for (const el of controls) {
         const r = el.getBoundingClientRect();
-        if (!on(r) || (across && (r.bottom < 0 || r.top > H))) continue;
+        if (!on(r) || ends(el, r) || (across && (r.bottom < 0 || r.top > H))) continue;
         if (across || el.closest(".oa-now")) add("crease", el, `It sits at ${box(r)}, on ${place}`);
         else if (posture === "half" && el.closest(".oa-tabs")) add("crease-tab", el, `This tab sits on ${place}`, true);
       }
       const once = new Set();
-      if (across) for (const { el, r } of lines) if (on(r) && !el.closest("button, a") && !once.has(el)) (once.add(el), add("crease", el, `Text at ${box(r)} is on ${place}`));
+      if (across) for (const { el, r } of lines) if (on(r) && !ends(el, r) && !el.closest("button, a") && !once.has(el)) (once.add(el), add("crease", el, `Text at ${box(r)} is on ${place}`));
     }
   }
 
@@ -610,8 +612,10 @@ async function runFold(browser, unit) {
       const where = `list, ${m[0]} ${m[1]}x${m[2]}`;
       await steady(where);
       const now = await rowAt(first.name);
+      // In two columns the list can be too short to bring a late row to the top: at its end, on screen is enough.
+      const atEnd = await page.evaluate(() => scrollY + innerHeight >= document.documentElement.scrollHeight - 2);
       // Near the top still: the old first row starts within a row or two of the top of the list.
-      say(where, "fold-place", now && now.y > -now.h && now.y < 52 + now.h * 2.2 ? null : `"${first.name}" was at the top, and now it is ${now ? `${now.y} px from the window's top` : "gone"} (at the top: ${(await topRow())?.name})`, `"${first.name}" is ${now?.y} px from the window's top`);
+      say(where, "fold-place", now && now.y > -now.h && (now.y < 52 + now.h * 2.2 || (atEnd && now.y < m[2] * 0.8)) ? null : `"${first.name}" was at the top, and now it is ${now ? `${now.y} px from the window's top` : "gone"} (at the top: ${(await topRow())?.name})`, `"${first.name}" is ${now?.y} px from the window's top`);
     }
     await move(unit.steps[0]);
     // Writing a comment on the player.

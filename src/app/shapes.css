@@ -152,11 +152,11 @@ html[data-fold="half"][data-crease="horizontal"][data-shape="wide"] .oa-now > .o
 html[data-fold="half"][data-crease="horizontal"][data-shape="wide"] .oa-now > .oa-info { grid-area: 4 / 1 / 6 / 2; align-self: center; }
 html[data-fold="half"][data-crease="horizontal"][data-shape="wide"] .oa-now > .oa-controls { grid-area: 4 / 2 / 6 / 3; align-self: center; padding-top: calc(var(--fold-h) + 8px); padding-right: var(--oa-r); }
 /* The five tabs on the side all stand below the crease. */
-html[data-fold="half"][data-crease="horizontal"][data-tabs="side"][data-shape="wide"] .oa-tabs { padding-top: calc(var(--fold-y) + var(--fold-h) + 4px); }
+html[data-fold="half"][data-crease="horizontal"][data-tabs="side"][data-shape="wide"] .oa-tabs { padding-top: calc(var(--fold-y) + var(--fold-h) + 10px); }
 
 /* ---------------------------------------------------------------- half-folded like a book: no tab and no name across the crease */
-html[data-fold="half"][data-crease="vertical"][data-tabs="bottom"] .oa-tabs { grid-template-columns: repeat(3, calc((var(--fold-x) - 4px) / 3)) repeat(2, minmax(0, 1fr)); }
-html[data-fold="half"][data-crease="vertical"][data-tabs="bottom"] .oa-tabs a:nth-child(4) { margin-left: var(--fold-w); }
+html[data-fold="half"][data-crease="vertical"][data-tabs="bottom"] .oa-tabs { grid-template-columns: repeat(3, calc((var(--fold-x) - 10px) / 3)) repeat(2, minmax(0, 1fr)); }
+html[data-fold="half"][data-crease="vertical"][data-tabs="bottom"] .oa-tabs a:nth-child(4) { margin-left: calc(var(--fold-w) + 20px); }
 html[data-fold="half"][data-crease="vertical"] .oa-app:not([data-player]) .oa-open, html[data-fold="half"][data-crease="vertical"][data-shape="wide"] .oa-open { flex: 0 0 calc(var(--fold-x) - var(--oa-col) - 16px); }
 html[data-fold="half"][data-crease="vertical"] .oa-open + .oa-tap { margin-left: auto; }
 
@@ -186,3 +186,9 @@ html[data-shape="mini"] .oa-grab h2 { font-size: 1.3rem; -webkit-line-clamp: 1; 
 /* The app paints its own night color to every edge: no paper grain beside it, and nothing scrolls under the clock. */
 html[data-onus-app], html[data-onus-app] body { background: var(--night, #0e0d0b); }
 .oa-app::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 45; background: var(--night); pointer-events: none; }
+/* Half a small window: the logo, the switch and the plus fit side by side, a finger's width off the crease */
+@media (max-width: 720px) {
+  html[data-shape="side"] .oa-seg button { padding-inline: 8px; font-stretch: 75%; }
+}
+html:is([data-shape="wide"], [data-shape="side"])[data-crease="vertical"] .oa-head { padding-right: 14px; }
+html:is([data-shape="wide"], [data-shape="side"])[data-crease="vertical"] .oa-beside .oa-scroll { padding-left: 9px; }
