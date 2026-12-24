@@ -1,0 +1,739 @@
+
+> onus@2.0.0 build:pages
+> npm run build && npm run build:worker
+
+
+> onus@2.0.0 build
+> tsc --noEmit && vite build
+
+[36mvite v8.4.4 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 2596 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                                     2.75 kB │ gzip:   0.86 kB
+dist/assets/jetbrains-mono-vietnamese-wght-normal-Bt-aOZkq.woff2    7.50 kB
+dist/assets/jetbrains-mono-greek-wght-normal-Bw9x6K1M.woff2         9.00 kB
+dist/assets/jetbrains-mono-cyrillic-wght-normal-D73BlboJ.woff2     12.10 kB
+dist/assets/jetbrains-mono-latin-ext-wght-normal-DBQx-q_a.woff2    15.19 kB
+dist/assets/archivo-vietnamese-wdth-normal-rJmnGBSt.woff2          34.46 kB
+dist/assets/jetbrains-mono-latin-wght-normal-B9CIFXIH.woff2        40.40 kB
+dist/assets/archivo-latin-ext-wdth-normal-7khWdh9v.woff2           86.24 kB
+dist/assets/archivo-latin-wdth-normal-DY7AcnAa.woff2               90.10 kB
+dist/assets/encode.worker-B3_Q74bf.js                             162.69 kB
+dist/assets/index-Cj51rWlp.css                                     96.53 kB │ gzip:  21.00 kB
+dist/assets/chevron-down-Dt1dCWeq.js                                0.15 kB │ gzip:   0.15 kB
+dist/assets/arrow-up-BBpJZ2dU.js                                    0.19 kB │ gzip:   0.17 kB
+dist/assets/arrow-down-BhXoVod-.js                                  0.19 kB │ gzip:   0.17 kB
+dist/assets/arrow-left-DErJYYjZ.js                                  0.19 kB │ gzip:   0.17 kB
+dist/assets/clock-BJcpYmvr.js                                       0.19 kB │ gzip:   0.18 kB
+dist/assets/search-Cm8c5o6F.js                                      0.20 kB │ gzip:   0.18 kB
+dist/assets/useDebounced-DuFAXE05.js                                0.21 kB │ gzip:   0.18 kB
+dist/assets/corner-down-right-IUIMqE5X.js                           0.21 kB │ gzip:   0.19 kB
+dist/assets/smartphone-C9vwAkfU.js                                  0.22 kB │ gzip:   0.20 kB
+dist/assets/flame-C-BZzHGB.js                                       0.22 kB │ gzip:   0.20 kB
+dist/assets/rotate-ccw-EnOyQIAb.js                                  0.23 kB │ gzip:   0.20 kB
+dist/assets/info-ChjUTny9.js                                        0.23 kB │ gzip:   0.19 kB
+dist/assets/lock-UiWP-9NQ.js                                        0.23 kB │ gzip:   0.21 kB
+dist/assets/mail-DTrxkYQx.js                                        0.24 kB │ gzip:   0.21 kB
+dist/assets/lock-open-CQ3Bo-q3.js                                   0.25 kB │ gzip:   0.22 kB
+dist/assets/upload-slUB6_47.js                                      0.26 kB │ gzip:   0.21 kB
+dist/assets/ear-DJxZ-2rJ.js                                         0.26 kB │ gzip:   0.21 kB
+dist/assets/message-square-BKAu5OVS.js                              0.26 kB │ gzip:   0.22 kB
+dist/assets/copy-1yfr6tTP.js                                        0.26 kB │ gzip:   0.22 kB
+dist/assets/headphones-D_Ve23aa.js                                  0.26 kB │ gzip:   0.20 kB
+dist/assets/message-circle-BNQtr2xR.js                              0.27 kB │ gzip:   0.22 kB
+dist/assets/external-link-BskNf2th.js                               0.28 kB │ gzip:   0.22 kB
+dist/assets/heart-BnRmyNop.js                                       0.28 kB │ gzip:   0.23 kB
+dist/assets/repeat-2-6_gwZn1J.js                                    0.30 kB │ gzip:   0.22 kB
+dist/assets/pencil-oMy7oWIm.js                                      0.30 kB │ gzip:   0.24 kB
+dist/assets/list-music-BGU7KwfG.js                                  0.31 kB │ gzip:   0.22 kB
+dist/assets/eighth-notes-CztbWdqA.js                                0.31 kB │ gzip:   0.24 kB
+dist/assets/hash-2CeAcRgF.js                                        0.32 kB │ gzip:   0.20 kB
+dist/assets/book-open-BHP1S8_n.js                                   0.33 kB │ gzip:   0.24 kB
+dist/assets/user-x-DVblSZyN.js                                      0.33 kB │ gzip:   0.24 kB
+dist/assets/user-plus-Dg7jY_FT.js                                   0.34 kB │ gzip:   0.25 kB
+dist/assets/git-fork-Bq0qOzkg.js                                    0.36 kB │ gzip:   0.24 kB
+dist/assets/badge-check-CgXtY49X.js                                 0.37 kB │ gzip:   0.25 kB
+dist/assets/trash-D7BI8M4-.js                                       0.37 kB │ gzip:   0.24 kB
+dist/assets/gift-CftyDQqW.js                                        0.37 kB │ gzip:   0.26 kB
+dist/assets/door-open-CI4vbwWB.js                                   0.39 kB │ gzip:   0.26 kB
+dist/assets/caseFlyer--zSRxUSc.js                                   0.40 kB │ gzip:   0.27 kB
+dist/assets/tags-a8psv_Ne.js                                        0.44 kB │ gzip:   0.30 kB
+dist/assets/file-headphone-DjB_Fna7.js                              0.45 kB │ gzip:   0.29 kB
+dist/assets/handshake-DU4B0P2g.js                                   0.47 kB │ gzip:   0.30 kB
+dist/assets/star-Bba6AEpT.js                                        0.49 kB │ gzip:   0.30 kB
+dist/assets/trophy-DFU9R1iv.js                                      0.53 kB │ gzip:   0.30 kB
+dist/assets/sparkles-B0XuN-hH.js                                    0.54 kB │ gzip:   0.31 kB
+dist/assets/useOverflowFade-DIqrpcSZ.js                             0.62 kB │ gzip:   0.39 kB
+dist/assets/Prose-B5hPMi_U.js                                       0.63 kB │ gzip:   0.37 kB
+dist/assets/foundVia-BVddpCq1.js                                    0.63 kB │ gzip:   0.35 kB
+dist/assets/NotFound-BVcckeJ-.js                                    0.64 kB │ gzip:   0.43 kB
+dist/assets/lyrics-woB1sHtQ.js                                      0.66 kB │ gzip:   0.37 kB
+dist/assets/account-CpHU92VO.js                                     0.75 kB │ gzip:   0.47 kB
+dist/assets/useGenreFollows-2reqX8n6.js                             0.79 kB │ gzip:   0.44 kB
+dist/assets/suno-mxzSfsDQ.js                                        0.83 kB │ gzip:   0.43 kB
+dist/assets/StreamSwitch-DPOXQ7Gr.js                                0.88 kB │ gzip:   0.55 kB
+dist/assets/Breadcrumbs-BWEJQrBZ.js                                 0.92 kB │ gzip:   0.45 kB
+dist/assets/guessGame-DfJAKrai.js                                   0.92 kB │ gzip:   0.51 kB
+dist/assets/DisplaySettings-x3rVjsAu.js                             0.93 kB │ gzip:   0.54 kB
+dist/assets/RequestNew-DPtbKnTQ.js                                  0.99 kB │ gzip:   0.61 kB
+dist/assets/SearchBox-DdiLs2TB.js                                   1.08 kB │ gzip:   0.65 kB
+dist/assets/useInfiniteQuery-C6i8oF_S.js                            1.11 kB │ gzip:   0.47 kB
+dist/assets/AuthAppReturn-CS5zT2UL.js                               1.15 kB │ gzip:   0.64 kB
+dist/assets/seal-DsnCPrAG.js                                        1.33 kB │ gzip:   0.62 kB
+dist/assets/RecipeNew-BNevPBm3.js                                   1.39 kB │ gzip:   0.79 kB
+dist/assets/SongPicker-Cey79iWq.js                                  1.39 kB │ gzip:   0.75 kB
+dist/assets/Tabs-B3VFi6iS.js                                        1.56 kB │ gzip:   0.89 kB
+dist/assets/ActionDialog-BdSso7wn.js                                1.59 kB │ gzip:   0.83 kB
+dist/assets/ReportButton-ClsYz3cH.js                                1.87 kB │ gzip:   1.10 kB
+dist/assets/Play-B0sPGKy5.js                                        1.87 kB │ gzip:   0.91 kB
+dist/assets/AuthCallback-BqVQkWBE.js                                1.91 kB │ gzip:   1.01 kB
+dist/assets/familyRecipeRelayWords-Dq3W-HdT.js                      1.92 kB │ gzip:   0.90 kB
+dist/assets/guessLogic-ClRkh9Hk.js                                  2.03 kB │ gzip:   0.99 kB
+dist/assets/People-D9XlcOC-.js                                      2.03 kB │ gzip:   0.80 kB
+dist/assets/detective-CqFx6zLk.js                                   2.04 kB │ gzip:   0.80 kB
+dist/assets/Make-B2oDvTKH.js                                        2.09 kB │ gzip:   0.97 kB
+dist/assets/SealEdit-Bn5WE4Op.js                                    2.17 kB │ gzip:   1.06 kB
+dist/assets/relay-n_PcgehC.js                                       2.17 kB │ gzip:   0.83 kB
+dist/assets/Flags-D__ARHsC.js                                       2.26 kB │ gzip:   1.17 kB
+dist/assets/Filters-BW7E8xy1.js                                     2.29 kB │ gzip:   1.07 kB
+dist/assets/ShareButton-ApfGJWSw.js                                 2.30 kB │ gzip:   1.18 kB
+dist/assets/useMutation-B9z4CLD1.js                                 2.30 kB │ gzip:   0.95 kB
+dist/assets/Game-D0NBIG9d.js                                        2.46 kB │ gzip:   0.99 kB
+dist/assets/common-BDJqa-Dm.js                                      2.53 kB │ gzip:   1.36 kB
+dist/assets/lineups-CcYSnYP1.js                                     2.60 kB │ gzip:   1.02 kB
+dist/assets/RoomNew-BrmqXVfH.js                                     2.63 kB │ gzip:   1.41 kB
+dist/assets/Dialog-D_q3UP-4.js                                      2.71 kB │ gzip:   1.26 kB
+dist/assets/usePlayLock-D2q5PcTD.js                                 2.71 kB │ gzip:   1.14 kB
+dist/assets/Relays-B2kHK7G9.js                                      2.75 kB │ gzip:   1.39 kB
+dist/assets/Reset-B8RSiVci.js                                       2.76 kB │ gzip:   1.28 kB
+dist/assets/Inbox-BUeV6VXJ.js                                       2.77 kB │ gzip:   1.30 kB
+dist/assets/chipIn-DpNPxShc.js                                      2.81 kB │ gzip:   1.10 kB
+dist/assets/ForumNew-Cly2-ghO.js                                    2.86 kB │ gzip:   1.43 kB
+dist/assets/curators-BPGkoNSA.js                                    2.86 kB │ gzip:   1.15 kB
+dist/assets/DeckStatus-gKCwQe0N.js                                  2.88 kB │ gzip:   1.25 kB
+dist/assets/ChipInput-sV-hO7QW.js                                   2.90 kB │ gzip:   1.45 kB
+dist/assets/SongForm-PV73_UAa.js                                    2.91 kB │ gzip:   1.38 kB
+dist/assets/FollowList-WnotEkiN.js                                  3.12 kB │ gzip:   1.39 kB
+dist/assets/chatLogic-DFp-uQSr.js                                   3.13 kB │ gzip:   1.34 kB
+dist/assets/musicLinks-CrIjLwQc.js                                  3.14 kB │ gzip:   1.38 kB
+dist/assets/Recipes-DBWtM7TE.js                                     3.16 kB │ gzip:   1.59 kB
+dist/assets/Rooms-PXfdljCJ.js                                       3.21 kB │ gzip:   1.47 kB
+dist/assets/DetectiveBoard-k7dDxYUf.js                              3.24 kB │ gzip:   1.48 kB
+dist/assets/SealNew-DsW0umLR.js                                     3.25 kB │ gzip:   1.52 kB
+dist/assets/LineupsBoard-HS9RP0bt.js                                3.32 kB │ gzip:   1.50 kB
+dist/assets/socialAuthCore-BdQCwy8d.js                              3.40 kB │ gzip:   1.67 kB
+dist/assets/Radio-BGlLDAHo.js                                       3.40 kB │ gzip:   1.47 kB
+dist/assets/StandingRights-BzFUaQjy.js                              3.40 kB │ gzip:   1.63 kB
+dist/assets/Vault-BqCLA8wb.js                                       3.44 kB │ gzip:   1.59 kB
+dist/assets/Forum-BgbVhOwR.js                                       3.48 kB │ gzip:   1.64 kB
+dist/assets/Badges-Yso6gqT2.js                                      3.50 kB │ gzip:   1.41 kB
+dist/assets/RequestForm-DddkWmHF.js                                 3.57 kB │ gzip:   1.59 kB
+dist/assets/RequestsBoard-CXQGlUk-.js                               3.59 kB │ gzip:   1.81 kB
+dist/assets/SongFamily-DI5rM3WJ.js                                  3.67 kB │ gzip:   1.59 kB
+dist/assets/Social-lawnoIsp.js                                      3.67 kB │ gzip:   1.67 kB
+dist/assets/socialAuth-Brq9hNWY.js                                  3.86 kB │ gzip:   1.73 kB
+dist/assets/CollabsBoard-CSgV3wcM.js                                3.90 kB │ gzip:   1.75 kB
+dist/assets/SunoEmbed-0gKbPJqG.js                                   3.99 kB │ gzip:   1.61 kB
+dist/assets/Audit-Cq3An28J.js                                       4.01 kB │ gzip:   1.73 kB
+dist/assets/Relay-B-DUBlHg.js                                       4.03 kB │ gzip:   1.59 kB
+dist/assets/SongMedia-DM31JqW0.js                                   4.07 kB │ gzip:   1.91 kB
+dist/assets/CuratorSend-78p35LGx.js                                 4.11 kB │ gzip:   1.76 kB
+dist/assets/Posts-CAil74Qk.js                                       4.13 kB │ gzip:   1.81 kB
+dist/assets/Copyright-Cd5oN347.js                                   4.15 kB │ gzip:   1.51 kB
+dist/assets/AuthWelcome-ClEJNcCJ.js                                 4.25 kB │ gzip:   2.05 kB
+dist/assets/Users-Bgv31dbj.js                                       4.30 kB │ gzip:   1.74 kB
+dist/assets/Songs-DKOS9FT4.js                                       4.38 kB │ gzip:   1.79 kB
+dist/assets/RelayNew-17mdZoVm.js                                    4.82 kB │ gzip:   2.10 kB
+dist/assets/ChallengeCards-DX_tFjQw.js                              4.84 kB │ gzip:   1.90 kB
+dist/assets/Team-Cvcvh94w.js                                        4.84 kB │ gzip:   2.03 kB
+dist/assets/Songs-B4HOSRbQ.js                                       4.88 kB │ gzip:   1.82 kB
+dist/assets/collabRooms-Dr17L2zK.js                                 5.19 kB │ gzip:   2.01 kB
+dist/assets/Terms-CTUgJd6A.js                                       5.28 kB │ gzip:   1.93 kB
+dist/assets/genres-FcCrtuDr.js                                      5.37 kB │ gzip:   2.47 kB
+dist/assets/Moderation-ZVqV2s7e.js                                  5.84 kB │ gzip:   2.43 kB
+dist/assets/DetectiveNew-DyQxIDva.js                                5.88 kB │ gzip:   2.54 kB
+dist/assets/CollabNew-CyiBWEMU.js                                   5.94 kB │ gzip:   2.62 kB
+dist/assets/Thread-Df1g9WdS.js                                      5.98 kB │ gzip:   2.49 kB
+dist/assets/challenges-DeazAwIF.js                                  6.13 kB │ gzip:   2.42 kB
+dist/assets/Discord-DpWJO-MH.js                                     6.16 kB │ gzip:   2.60 kB
+dist/assets/Chat-D6n7gHl4.js                                        6.20 kB │ gzip:   2.63 kB
+dist/assets/Health-Ba4SjnyX.js                                      6.24 kB │ gzip:   2.42 kB
+dist/assets/Provenance-D0pa82ed.js                                  6.28 kB │ gzip:   2.24 kB
+dist/assets/Listeners-Cvbl5503.js                                   6.32 kB │ gzip:   2.28 kB
+dist/assets/LineupNew-ClRRaLze.js                                   6.33 kB │ gzip:   2.69 kB
+dist/assets/Errors-tg4GAKgI.js                                      6.34 kB │ gzip:   2.53 kB
+dist/assets/Challenges-DEVjqVaM.js                                  6.41 kB │ gzip:   2.61 kB
+dist/assets/Field-CdL13lZC.js                                       6.42 kB │ gzip:   2.46 kB
+dist/assets/Overview-Bcjg1L5H.js                                    6.47 kB │ gzip:   2.28 kB
+dist/assets/Home-lalZ0Y5B.js                                        6.64 kB │ gzip:   2.49 kB
+dist/assets/Find-DD2cqiAF.js                                        6.69 kB │ gzip:   2.80 kB
+dist/assets/songTools-DdRSX49D.js                                   6.69 kB │ gzip:   2.67 kB
+dist/assets/flyer-DkzZb7gE.js                                       6.93 kB │ gzip:   3.15 kB
+dist/assets/SongNew-BYdRbh9A.js                                     7.12 kB │ gzip:   3.01 kB
+dist/assets/UserDetail-D8frDRYe.js                                  7.24 kB │ gzip:   2.79 kB
+dist/assets/Seals-D-8zvzt1.js                                       7.43 kB │ gzip:   3.02 kB
+dist/assets/Privacy-CIyA2skD.js                                     7.64 kB │ gzip:   2.73 kB
+dist/assets/Seals-DDCbRkg3.js                                       8.00 kB │ gzip:   3.18 kB
+dist/assets/PlaylistDetail-DoI6sE68.js                              8.06 kB │ gzip:   3.00 kB
+dist/assets/VideoEmbed-7BpyLJ5z.js                                  8.33 kB │ gzip:   3.11 kB
+dist/assets/Auth-BHq4n7dt.js                                        8.50 kB │ gzip:   3.35 kB
+dist/assets/Videos-Bg4D8Tdt.js                                      8.73 kB │ gzip:   3.24 kB
+dist/assets/ForumTopic-Dh1hdjDn.js                                  8.93 kB │ gzip:   3.21 kB
+dist/assets/PostDetail-DvByEmYr.js                                  9.44 kB │ gzip:   3.54 kB
+dist/assets/Notifications-BTlBTMED.js                               9.96 kB │ gzip:   3.63 kB
+dist/assets/CollabDetail-CYyLgqO8.js                               10.07 kB │ gzip:   3.63 kB
+dist/assets/SocialLogins-DAC3y8gI.js                               10.42 kB │ gzip:   4.79 kB
+dist/assets/Analytics-Dh9eYl0X.js                                  10.72 kB │ gzip:   3.80 kB
+dist/assets/HappyAccidents-WTuFoavp.js                             10.89 kB │ gzip:   4.32 kB
+dist/assets/AdminLayout-Bp2LzQsY.js                                10.96 kB │ gzip:   4.07 kB
+dist/assets/Curators-oti93RhK.js                                   11.00 kB │ gzip:   3.90 kB
+dist/assets/SongDetail-vN8520HW.js                                 11.59 kB │ gzip:   4.06 kB
+dist/assets/Trending-D5HQMFYH.js                                   12.60 kB │ gzip:   4.43 kB
+dist/assets/ChatRoom-B2LtB43v.js                                   12.72 kB │ gzip:   4.84 kB
+dist/assets/Sealed-sH2cFypD.js                                     13.12 kB │ gzip:   4.75 kB
+dist/assets/ChallengeDetail-rhjMSwBT.js                            13.14 kB │ gzip:   4.53 kB
+dist/assets/DetectiveDetail-BeqOAkp8.js                            13.18 kB │ gzip:   4.49 kB
+dist/assets/Recipes-ZRZUTd2h.js                                    13.27 kB │ gzip:   4.62 kB
+dist/assets/Labels-CvlARfXV.js                                     13.30 kB │ gzip:   4.97 kB
+dist/assets/RecipeDetail-BiM7MtsW.js                               13.69 kB │ gzip:   4.77 kB
+dist/assets/Explore-BbY3Sx0a.js                                    13.77 kB │ gzip:   4.70 kB
+dist/assets/RoomDetail-wMe7gH6Q.js                                 14.03 kB │ gzip:   4.83 kB
+dist/assets/SongToolFields-Cs5MoFzi.js                             14.89 kB │ gzip:   4.71 kB
+dist/assets/Guess-Bqf-y8Xe.js                                      15.09 kB │ gzip:   5.36 kB
+dist/assets/Help-p_OvQpy2.js                                       16.66 kB │ gzip:   5.97 kB
+dist/assets/RelayDetail-DHgWA1cl.js                                16.69 kB │ gzip:   5.57 kB
+dist/assets/AiLabelPrompt-wRN9rpG4.js                              17.45 kB │ gzip:   6.26 kB
+dist/assets/LineupDetail-BwKJZv6C.js                               17.81 kB │ gzip:   5.86 kB
+dist/assets/ChipIn-B5LfsZqV.js                                     18.12 kB │ gzip:   6.17 kB
+dist/assets/CollabFinding-NHpli90J.js                              21.31 kB │ gzip:   6.77 kB
+dist/assets/Posts-DYpjGDwT.js                                      21.88 kB │ gzip:   8.33 kB
+dist/assets/FamilyTree-47QBoO0H.js                                 22.01 kB │ gzip:   7.13 kB
+dist/assets/Profile-DXIX12Af.js                                    22.14 kB │ gzip:   6.76 kB
+dist/assets/RequestDetail-C_g7uLld.js                              22.41 kB │ gzip:   7.17 kB
+dist/assets/SongFile-CkqF5CRX.js                                   25.41 kB │ gzip:   8.87 kB
+dist/assets/SongFiles-D_GagBc5.js                                  25.98 kB │ gzip:   9.09 kB
+dist/assets/Settings-DT4QMHTJ.js                                   28.65 kB │ gzip:   8.91 kB
+dist/assets/Radio-DQPJrxhI.js                                      31.79 kB │ gzip:  10.63 kB
+dist/assets/kit-bh7ihc73.js                                        32.36 kB │ gzip:  11.04 kB
+dist/assets/SongDetail-DXIBvINN.js                                 36.01 kB │ gzip:  11.43 kB
+dist/assets/weatherTakes-BFSWbW9m.js                               39.98 kB │ gzip:  13.98 kB
+dist/assets/hls-CvPRXs4x.js                                       578.21 kB │ gzip: 180.22 kB
+dist/assets/index-CcAgCl71.js                                     597.59 kB │ gzip: 177.85 kB
+
+[33m[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+[32m✓ built in 2.22s[39m
+
+> onus@2.0.0 build:worker
+> node scripts/build-worker.mjs
+
+dist/_worker.js   246.4 KiB (gzip 81.5 KiB); Workers limit 64 MiB uncompressed
+dist/_routes.json include /songs/* /u/* /requests/* /collabs/* /og/* /radio/* /api/* /collab/* /sitemap.xml
+
+> onus@2.0.0 test:social-login
+> node --experimental-strip-types --no-warnings --test src/lib/socialAuthCore.test.mjs
+
+✔ only services that are switched on show, in a fixed order (1.529063ms)
+✔ the app is told apart by its user agent (0.255989ms)
+✔ the way back to the app names the app and passes on only the sign-in answer (0.377026ms)
+✔ the answer is read from the query or the # part, and an error wins over a code (0.436698ms)
+✔ problems read as plain sentences (0.935421ms)
+✔ the starter handle matches what the database makes (0.226163ms)
+✔ only an account made in the last hour can be undone (0.224811ms)
+✔ the last way to sign in can't be removed (0.259607ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 118.27929
+
+> onus@2.0.0 test:safe-next
+> node --experimental-strip-types --no-warnings scripts/safe-next-test.mjs
+
+PASS "/songs/x" -> "/songs/x"
+PASS "/radio?x=1" -> "/radio?x=1"
+PASS "/" -> "/"
+PASS "/songs/a%2Fb" -> "/songs/a%2Fb"
+PASS "/explore?q=late%20night#top" -> "/explore?q=late%20night#top"
+PASS "/explore?q=a%5Cb&next=%2F%2Fx" -> "/explore?q=a%5Cb&next=%2F%2Fx"
+PASS "/songs/late%20night" -> "/songs/late%20night"
+PASS "/%20/evil.com" -> "/"
+PASS "/songs/%0A" -> "/"
+PASS "//" -> "/"
+PASS "// x" -> "/"
+PASS "//evil.com" -> "/"
+PASS "/\\evil.com" -> "/"
+PASS "/%5Cevil.com" -> "/"
+PASS "/%5cevil.com" -> "/"
+PASS "/%09/evil.com" -> "/"
+PASS "/%2F/evil.com" -> "/"
+PASS "/%2f/evil.com" -> "/"
+PASS "/%252F/evil.com" -> "/"
+PASS "/\t/evil.com" -> "/"
+PASS "\t/evil.com" -> "/"
+PASS " /evil.com" -> "/"
+PASS "/\n/evil.com" -> "/"
+PASS "/songs/x\\y" -> "/"
+PASS "/%E0%A4%A" -> "/"
+PASS "https://evil.com" -> "/"
+PASS "http:/evil.com" -> "/"
+PASS "javascript:alert(1)" -> "/"
+PASS "/javascript:alert(1)" -> "/javascript:alert(1)"
+PASS "evil.com" -> "/"
+PASS "" -> "/"
+PASS null -> "/"
+PASS undefined -> "/"
+PASS 42 -> "/"
+34/34 passed
+
+> onus@2.0.0 test:track
+> node --experimental-strip-types --no-warnings --test src/lib/trackCore.test.mjs
+
+✔ normalizePath keeps route words and hides ids (1.55869ms)
+✔ normalizePath hides people and tokens (0.249207ms)
+✔ normalizePath keeps chat room slugs, drops query and hash, lowercases, caps length (0.337853ms)
+✔ referrerHost gives the host only, never the path, and skips this site (0.194685ms)
+✔ opt-out: Do Not Track or the Settings switch means nothing is sent (0.16016ms)
+✔ anon id: 22 url-safe characters that the server accepts (0.418113ms)
+✔ cleanFields drops bad song ids and props over 1 KB (0.750555ms)
+✔ queue waits 10 s, then sends what is queued in one batch (0.44911ms)
+✔ queue sends at once at 25 events, in batches of at most 25 (0.244939ms)
+✔ queue flush on hide splits a long queue and never throws on send errors (1.520838ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 122.972537
+
+> onus@2.0.0 test:errors
+> node --experimental-strip-types --no-warnings --test src/lib/errors.test.mjs
+
+✔ not-null database error becomes a plain sentence and is reported (1.164872ms)
+✔ unknown technical messages fall back (0.953345ms)
+✔ our own plain server messages still show (0.26738ms)
+✔ auth messages stay friendly (0.254045ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 116.913784
+
+> onus@2.0.0 check:ssr
+> node scripts/ssr-check.mjs
+
+ok mock-in  home-feed                            3.3k chars
+ok mock-in  explore-trending                     2.2k chars
+ok mock-in  explore-new                          2.3k chars
+ok mock-in  explore-musicians                    1.6k chars
+ok mock-in  explore-genres                       1.3k chars
+ok mock-in  explore-genre-soul                   1.5k chars
+ok mock-in  song-new                             3.2k chars
+ok mock-in  song-new-treblo                      3.1k chars
+ok mock-in  song-new-udio                        2.9k chars
+ok mock-in  song-new-eleven                      3.5k chars
+ok mock-in  song-detail-treblo                   4.8k chars
+ok mock-in  song-detail-udio                     2.4k chars
+ok mock-in  song-detail-eleven                   2.6k chars
+ok mock-in  explore-new-treblo                   1.3k chars
+ok mock-in  settings-ai-label                    7.1k chars
+ok mock-in  song-detail-own                      6.3k chars
+ok mock-in  song-detail-other                    2.8k chars
+ok mock-in  post-detail                          1.3k chars
+ok mock-in  playlist                             1.3k chars
+ok mock-in  playlist-empty                       1.0k chars
+ok mock-in  forum                                1.2k chars
+ok mock-in  forum-feedback                       1.1k chars
+ok mock-in  forum-new                            1.3k chars
+ok mock-in  forum-topic                          1.4k chars
+ok mock-in  notifications                        2.8k chars
+ok mock-in  profile-own                          2.2k chars
+ok mock-in  profile-own-posts                    1.9k chars
+ok mock-in  profile-own-playlists                1.9k chars
+ok mock-in  profile-own-videos                   2.0k chars
+ok mock-in  profile-other                        2.2k chars
+ok mock-in  profile-other-delivered              2.0k chars
+ok mock-in  followers                            1.1k chars
+ok mock-in  following                            1.0k chars
+ok mock-in  settings                             7.1k chars
+ok mock-in  requests                             2.0k chars
+ok mock-in  requests-new                         1.7k chars
+ok mock-in  request-detail-requester-open        2.7k chars
+ok mock-in  request-detail-requester-delivered   2.7k chars
+ok mock-in  request-detail-creator-pitch         2.8k chars
+ok mock-in  collabs                              2.3k chars
+ok mock-in  collabs-new                          2.1k chars
+ok mock-in  collab-detail                        1.4k chars
+ok mock-in  inbox                                1.0k chars
+ok mock-in  inbox-thread                         1.1k chars
+ok mock-in  auth                                 1.2k chars
+ok mock-in  auth-app-return                      0.9k chars
+ok mock-in  reset                                1.0k chars
+ok mock-in  terms                                4.2k chars
+ok mock-in  privacy                              6.4k chars
+ok mock-in  copyright                            3.5k chars
+ok mock-in  help                                 13.0k chars
+ok mock-in  not-found                            0.9k chars
+ok mock-in  song-missing                         0.9k chars
+ok mock-in  song-family                          2.5k chars
+ok mock-in  song-family-add                      3.2k chars
+ok mock-in  song-family-other                    2.0k chars
+ok mock-in  song-detail-family                   6.3k chars
+ok mock-in  song-detail-recipe                   2.8k chars
+ok mock-in  recipes                              1.6k chars
+ok mock-in  recipes-used                         1.6k chars
+ok mock-in  recipes-mine                         1.3k chars
+ok mock-in  recipes-search-none                  1.2k chars
+ok mock-in  recipe-new                           1.7k chars
+ok mock-in  recipe-new-from-song                 1.7k chars
+ok mock-in  recipe-detail                        2.1k chars
+ok mock-in  recipe-detail-fork                   2.0k chars
+ok mock-in  recipe-detail-lyrics                 1.5k chars
+ok mock-in  recipe-edit                          1.7k chars
+ok mock-in  recipe-missing                       0.9k chars
+ok mock-in  relays                               1.5k chars
+ok mock-in  relays-finished                      1.2k chars
+ok mock-in  relays-revealed                      1.2k chars
+ok mock-in  relay-new                            1.7k chars
+ok mock-in  relay-my-turn                        1.8k chars
+ok mock-in  relay-starter-waiting                1.8k chars
+ok mock-in  relay-finish                         2.2k chars
+ok mock-in  relay-revealed                       2.0k chars
+ok mock-in  relay-missing                        0.9k chars
+ok mock-in  make                                 1.8k chars
+ok mock-in  notifications-ideas-b                2.8k chars
+ok mock-in  play                                 1.7k chars
+ok mock-in  lineups                              1.3k chars
+ok mock-in  lineups-closed                       1.2k chars
+ok mock-in  lineup-new                           1.9k chars
+ok mock-in  lineup-vote                          1.8k chars
+ok mock-in  lineup-creator                       1.5k chars
+ok mock-in  lineup-closed                        1.8k chars
+ok mock-in  vault                                1.6k chars
+ok mock-in  vault-kind                           1.4k chars
+ok mock-in  song-accidents-owner                 6.3k chars
+ok mock-in  song-accidents-other                 2.8k chars
+ok mock-in  detective                            1.2k chars
+ok mock-in  detective-revealed                   1.2k chars
+ok mock-in  detective-new                        1.9k chars
+ok mock-in  detective-guess                      1.7k chars
+ok mock-in  detective-creator                    1.3k chars
+ok mock-in  detective-answer                     1.4k chars
+ok mock-in  notifications-ideas-c                2.8k chars
+ok mock-in  help-ideas-c                         13.0k chars
+ok mock-in  lineup-missing                       0.9k chars
+ok mock-in  case-missing                         0.9k chars
+ok mock-in  song-weather-takes                   2.6k chars
+ok mock-in  song-weather-owner-empty             6.3k chars
+ok mock-in  help-weather-takes                   13.0k chars
+ok mock-in  radio                                5.1k chars
+ok mock-in  radio-up-next                        5.1k chars
+ok mock-in  radio-host-caption                   5.1k chars
+ok mock-in  radio-my-tracks                      5.1k chars
+ok mock-in  song-file-owner                      6.3k chars
+ok mock-in  song-file-other                      2.8k chars
+ok mock-in  play-radio                           1.7k chars
+ok mock-in  help-radio                           13.0k chars
+ok mock-in  radio-channels                       5.1k chars
+ok mock-in  radio-schedule                       5.1k chars
+ok mock-in  radio-channel-heavy                  4.6k chars
+ok mock-in  radio-channel-human                  5.7k chars
+ok mock-in  radio-channel-closed                 5.1k chars
+ok mock-in  radio-channel-unknown                5.1k chars
+ok mock-in  profile-featured-own                 2.2k chars
+ok mock-in  profile-featured-other               2.2k chars
+ok mock-in  profile-collaborators                2.3k chars
+ok mock-in  profile-collaborators-other          2.3k chars
+ok mock-in  profile-collaborators-empty          1.2k chars
+ok mock-in  settings-featured                    7.1k chars
+ok mock-in  settings-featured-list               7.1k chars
+ok mock-in  explore-open-collabs                 1.5k chars
+ok mock-in  collabs-find-people                  2.3k chars
+ok mock-in  help-collaborators                   13.0k chars
+ok mock-in  seals                                2.2k chars
+ok mock-in  seals-locked-row                     2.2k chars
+ok mock-in  seals-new                            1.9k chars
+ok mock-in  seals-new-from-song                  2.0k chars
+ok mock-in  seal-edit                            1.8k chars
+ok mock-in  seal-edit-missing                    0.9k chars
+ok mock-in  sealed-open                          1.0k chars
+ok mock-in  sealed-locked                        1.1k chars
+ok mock-in  sealed-missing                       0.9k chars
+ok mock-in  sealed-short                         0.9k chars
+ok mock-in  profile-own-reactions                2.2k chars
+ok mock-in  song-detail-seal                     6.3k chars
+ok mock-in  requests-chip-in-badge               2.0k chars
+ok mock-in  request-chip-in-requester            2.7k chars
+ok mock-in  request-chip-in-memories             2.7k chars
+ok mock-in  request-chip-in-pledge               2.8k chars
+ok mock-in  request-chip-in-mine                 2.3k chars
+ok mock-in  request-made-with                    2.7k chars
+ok mock-in  request-points                       2.7k chars
+ok mock-in  profile-points                       2.2k chars
+ok mock-in  song-made-with                       2.5k chars
+ok mock-in  notifications-gifts-seal             2.8k chars
+ok mock-in  notifications-gifts-pledge           2.8k chars
+ok mock-in  help-gifts                           13.0k chars
+ok mock-in  make-gifts                           1.8k chars
+ok mock-in  song-convo-tree                      6.3k chars
+ok mock-in  song-convo-sort                      6.3k chars
+ok mock-in  song-convo-votebar                   6.3k chars
+ok mock-in  song-convo-heat-elsewhere            6.3k chars
+ok mock-in  song-convo-heat-here                 2.8k chars
+ok mock-in  explore-trending-hot                 2.2k chars
+ok mock-in  home-trending-now                    3.3k chars
+ok mock-in  collabs-looking-for                  2.3k chars
+ok mock-in  collabs-role-filter                  1.9k chars
+ok mock-in  collab-looking-for-author            1.4k chars
+ok mock-in  collab-looking-for-other             1.3k chars
+ok mock-in  collab-edit                          2.2k chars
+ok mock-in  find                                 2.3k chars
+ok mock-in  find-saved                           2.3k chars
+ok mock-in  find-filtered                        1.9k chars
+ok mock-in  rooms                                1.5k chars
+ok mock-in  rooms-new                            1.3k chars
+ok mock-in  room-detail                          2.1k chars
+ok mock-in  room-detail-credits                  2.1k chars
+ok mock-in  room-detail-other                    1.6k chars
+ok mock-in  room-missing                         0.9k chars
+ok mock-in  settings-collab                      7.1k chars
+ok mock-in  profile-collab-strip                 2.2k chars
+ok mock-in  profile-credits                      1.9k chars
+ok mock-in  song-credits                         6.3k chars
+ok mock-in  notifications-collab                 2.8k chars
+ok mock-in  notifications-take                   2.8k chars
+ok mock-in  challenges                           1.8k chars
+ok mock-in  challenges-prize                     1.8k chars
+ok mock-in  challenges-admin                     1.8k chars
+ok mock-in  challenges-admin-draft               1.8k chars
+ok mock-in  challenge-open                       2.3k chars
+ok mock-in  challenge-open-entries               2.3k chars
+ok mock-in  challenge-open-judge                 2.3k chars
+ok mock-in  challenge-open-central               2.3k chars
+ok mock-in  challenge-closed                     2.1k chars
+ok mock-in  challenge-closed-mine                2.1k chars
+ok mock-in  challenge-missing                    0.9k chars
+ok mock-in  curators                             2.1k chars
+ok mock-in  curators-queue-note                  2.1k chars
+ok mock-in  curators-sends                       2.1k chars
+ok mock-in  curators-sends-pick                  2.1k chars
+ok mock-in  song-curators-owner                  6.3k chars
+ok mock-in  song-picked-by                       6.3k chars
+ok mock-in  song-tiktok-video                    6.3k chars
+ok mock-in  song-video-credits                   6.3k chars
+ok mock-in  song-vimeo-video                     2.8k chars
+ok mock-in  profile-badges                       2.2k chars
+ok mock-in  profile-badges-curator               2.2k chars
+ok mock-in  profile-videos-providers             2.0k chars
+ok mock-in  home-winners                         3.3k chars
+ok mock-in  requests-challenge                   2.0k chars
+ok mock-in  request-challenge-banner             2.8k chars
+ok mock-in  privacy-counts                       6.4k chars
+ok mock-in  settings-usage-counts                7.1k chars
+ok mock-in  auth-signup-open                     1.7k chars
+ok mock-in  chat                                 1.5k chars
+ok mock-in  chat-last                            1.5k chars
+ok mock-in  chat-room                            1.4k chars
+ok mock-in  chat-room-discord-note               1.4k chars
+ok mock-in  chat-room-reply                      1.4k chars
+ok mock-in  chat-room-unlinked                   1.0k chars
+ok mock-in  chat-missing                         0.8k chars
+ok mock-in  guess                                1.8k chars
+ok mock-in  guess-progress                       1.8k chars
+ok mock-in  song-new-human                       3.3k chars
+ok mock-in  explore-new-human                    1.4k chars
+ok mock-in  song-detail-human-link               2.5k chars
+ok mock-in  song-detail-human-tag                2.5k chars
+ok mock-in  song-detail-guess-hook               6.3k chars
+ok mock-in  song-detail-fool-rate                2.8k chars
+ok mock-in  admin-game                           0.8k chars
+ok mock-in  play-guess                           1.7k chars
+ok mock-in  admin-overview                       3.4k chars
+ok mock-in  admin-overview-recent                3.4k chars
+ok mock-in  admin-overview-deck                  3.4k chars
+ok mock-in  admin-analytics                      5.2k chars
+ok mock-in  admin-analytics-top                  5.2k chars
+ok mock-in  admin-listeners                      1.5k chars
+ok mock-in  admin-moderation                     1.3k chars
+ok mock-in  admin-provenance                     1.6k chars
+ok mock-in  admin-songs                          4.3k chars
+ok mock-in  admin-labels                         33.7k chars
+ok mock-in  admin-labels-genres                  14.9k chars
+ok mock-in  admin-users                          4.6k chars
+ok mock-in  admin-user-detail                    0.8k chars
+ok mock-in  admin-errors                         0.9k chars
+ok mock-in  admin-health                         1.6k chars
+ok mock-in  admin-radio                          1.6k chars
+ok mock-in  admin-flags                          1.0k chars
+ok mock-in  admin-team                           1.3k chars
+ok mock-in  admin-audit                          10.3k chars
+ok mock-in  admin-audit-target                   1.8k chars
+ok mock-in  admin-song-detail                    3.7k chars
+ok mock-in  admin-song-detail-radio              1.3k chars
+ok mock-in  admin-songs-day                      0.8k chars
+ok mock-in  admin-users-day                      0.8k chars
+ok mock-in  admin-users-since                    2.2k chars
+ok mock-in  admin-users-step                     4.8k chars
+ok mock-in  admin-users-cohort                   0.9k chars
+ok mock-in  admin-user-by-handle                 0.8k chars
+ok mock-in  admin-listeners-channel              1.8k chars
+ok mock-in  admin-analytics-day                  3.9k chars
+ok mock-in  admin-moderation-author              0.8k chars
+ok mock-in  admin-provenance-rights              0.9k chars
+ok mock-in  admin-errors-release                 0.6k chars
+ok mock-in  admin-posts                          10.7k chars
+ok mock-in  admin-posts-bluesky                  2.1k chars
+ok mock-in  admin-posts-reddit                   2.5k chars
+ok live-out landing                              3.5k chars
+ok live-out explore                              1.0k chars
+ok live-out explore-musicians                    1.3k chars
+ok live-out explore-genres                       1.0k chars
+ok live-out song-detail                          0.9k chars
+ok live-out song-new                             0.7k chars
+ok live-out post-detail                          0.9k chars
+ok live-out playlist                             0.8k chars
+ok live-out forum                                1.0k chars
+ok live-out forum-new                            0.7k chars
+ok live-out forum-topic                          0.9k chars
+ok live-out notifications                        0.7k chars
+ok live-out requests                             1.4k chars
+ok live-out requests-new                         0.7k chars
+ok live-out request-detail                       0.9k chars
+ok live-out collabs                              1.7k chars
+ok live-out collabs-new                          0.7k chars
+ok live-out collab-detail                        0.9k chars
+ok live-out profile                              0.8k chars
+ok live-out profile-collaborators                0.8k chars
+ok live-out followers                            0.8k chars
+ok live-out following                            0.8k chars
+ok live-out inbox                                0.7k chars
+ok live-out inbox-thread                         0.7k chars
+ok live-out settings                             0.7k chars
+ok live-out auth                                 1.0k chars
+ok live-out auth-signup                          1.4k chars
+ok live-out auth-app-return                      0.8k chars
+ok live-out reset                                0.9k chars
+ok live-out terms                                4.1k chars
+ok live-out privacy                              6.4k chars
+ok live-out copyright                            3.4k chars
+ok live-out help                                 13.0k chars
+ok live-out not-found                            0.9k chars
+ok live-out song-family                          0.9k chars
+ok live-out recipes                              1.1k chars
+ok live-out recipe-new                           0.7k chars
+ok live-out recipe-detail                        0.9k chars
+ok live-out relays                               1.2k chars
+ok live-out relay-new                            0.7k chars
+ok live-out relay-detail                         0.9k chars
+ok live-out make                                 1.7k chars
+ok live-out play                                 1.7k chars
+ok live-out lineups                              1.1k chars
+ok live-out lineup-new                           0.7k chars
+ok live-out lineup-detail                        0.9k chars
+ok live-out vault                                1.2k chars
+ok live-out detective                            1.1k chars
+ok live-out detective-new                        0.7k chars
+ok live-out detective-detail                     0.9k chars
+ok live-out radio                                1.6k chars
+ok live-out seals                                0.7k chars
+ok live-out seals-new                            0.7k chars
+ok live-out seal-edit                            0.7k chars
+ok live-out sealed                               0.8k chars
+ok live-out find                                 1.6k chars
+ok live-out rooms                                1.1k chars
+ok live-out rooms-new                            0.7k chars
+ok live-out room-detail                          0.8k chars
+ok live-out collab-edit                          0.7k chars
+ok live-out challenges                           1.2k chars
+ok live-out challenge                            0.9k chars
+ok live-out curators                             1.2k chars
+ok live-out chat                                 1.1k chars
+ok live-out chat-room                            0.8k chars
+ok live-out guess                                1.4k chars
+ok live-out admin-overview                       0.0k chars
+ok live-out admin-moderation                     0.0k chars
+ok live-out admin-radio                          0.0k chars
+ok live-in  landing                              1.2k chars
+ok live-in  explore                              1.1k chars
+ok live-in  explore-musicians                    1.3k chars
+ok live-in  explore-genres                       1.1k chars
+ok live-in  song-detail                          0.9k chars
+ok live-in  song-new                             3.2k chars
+ok live-in  post-detail                          0.9k chars
+ok live-in  playlist                             0.9k chars
+ok live-in  forum                                1.0k chars
+ok live-in  forum-new                            1.2k chars
+ok live-in  forum-topic                          0.9k chars
+ok live-in  notifications                        1.0k chars
+ok live-in  requests                             1.4k chars
+ok live-in  requests-new                         1.7k chars
+ok live-in  request-detail                       0.9k chars
+ok live-in  collabs                              1.7k chars
+ok live-in  collabs-new                          2.0k chars
+ok live-in  collab-detail                        0.9k chars
+ok live-in  profile                              0.9k chars
+ok live-in  profile-collaborators                0.9k chars
+ok live-in  followers                            0.9k chars
+ok live-in  following                            0.9k chars
+ok live-in  inbox                                1.0k chars
+ok live-in  inbox-thread                         0.9k chars
+ok live-in  settings                             5.6k chars
+ok live-in  auth                                 1.0k chars
+ok live-in  auth-signup                          1.4k chars
+ok live-in  auth-app-return                      0.9k chars
+ok live-in  reset                                1.0k chars
+ok live-in  terms                                4.1k chars
+ok live-in  privacy                              6.4k chars
+ok live-in  copyright                            3.4k chars
+ok live-in  help                                 13.0k chars
+ok live-in  not-found                            0.9k chars
+ok live-in  song-family                          0.9k chars
+ok live-in  recipes                              1.2k chars
+ok live-in  recipe-new                           1.6k chars
+ok live-in  recipe-detail                        0.9k chars
+ok live-in  relays                               1.2k chars
+ok live-in  relay-new                            1.7k chars
+ok live-in  relay-detail                         0.9k chars
+ok live-in  make                                 1.7k chars
+ok live-in  play                                 1.7k chars
+ok live-in  lineups                              1.1k chars
+ok live-in  lineup-new                           1.8k chars
+ok live-in  lineup-detail                        0.9k chars
+ok live-in  vault                                1.2k chars
+ok live-in  detective                            1.2k chars
+ok live-in  detective-new                        1.8k chars
+ok live-in  detective-detail                     0.9k chars
+ok live-in  radio                                1.7k chars
+ok live-in  seals                                1.5k chars
+ok live-in  seals-new                            1.9k chars
+ok live-in  seal-edit                            0.9k chars
+ok live-in  sealed                               0.9k chars
+ok live-in  find                                 1.7k chars
+ok live-in  rooms                                1.1k chars
+ok live-in  rooms-new                            1.2k chars
+ok live-in  room-detail                          0.9k chars
+ok live-in  collab-edit                          0.9k chars
+ok live-in  challenges                           1.2k chars
+ok live-in  challenge                            0.9k chars
+ok live-in  curators                             1.6k chars
+ok live-in  chat                                 1.1k chars
+ok live-in  chat-room                            0.9k chars
+ok live-in  guess                                1.4k chars
+ok live-in  admin-overview                       0.1k chars
+ok live-in  admin-moderation                     0.1k chars
+ok live-in  admin-radio                          0.1k chars
+
+400 route renders, 0 problems.
