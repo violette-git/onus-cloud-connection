@@ -325,6 +325,12 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
   });
 
   const sync = now.data;
+  // The server answers with the main station when a channel has left the dial: read the lineup again then.
+  const answeredId = channelsOn ? (sync?.now.channel?.id ?? null) : null;
+  const offTheDial = answeredId !== null && answeredId !== channelId;
+  useEffect(() => {
+    if (offTheDial) void qc.invalidateQueries({ queryKey: radioKeys.lineup, exact: true });
+  }, [offTheDial, channelId, qc]);
   const skew = sync?.skewMs ?? 0;
   const skewRef = useRef(skew);
   skewRef.current = skew;

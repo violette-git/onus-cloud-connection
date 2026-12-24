@@ -339,13 +339,16 @@ const radioTracksMine = [
   songFileRow(2, uuid(701), ME.id, "Demo song: Porch Light", 151000, { content_type: "audio/mp4", car_r2_key: `radio/${"2".repeat(32)}.mp3`, car_byte_size: 2_400_000, stream_license_at: null, pro_group: null, stream_license_grace_until: "2027-01-04T06:00:00Z" }),
   songFileRow(1, uuid(702), P2.id, "Demo song: Night Bus Home", 184000, { explicit: true }),
 ];
-/* ONUS Radio channels (format v1): the flagship has time blocks, the genre channels play their own demo clocks.
+/* ONUS Radio channels (format v1): the flagship has time blocks, the other channels play their own demo clocks.
+   Names and taglines are the station's own; the songs on them are demo songs. As on the server, a channel is on
+   the dial once it has enough songs, and asking for one that is not plays the flagship.
    MOCK_NO_LINEUP=1 (node only) leaves radio_lineup out, to check the one-station fallback. */
 const NO_LINEUP = typeof process !== "undefined" && process.env?.MOCK_NO_LINEUP === "1";
 const demoBlock = (id, name, tagline, start, end) => ({ id, name, tagline, start_min: start, end_min: end, days: null, genres: [], lean: 0.7 });
+const demoChannel = (sort, id, name, track_count, tagline, genres) => ({ id, name, tagline, genres, live: false, sort, track_count, blocks: [], block_now: null, block_next: null });
 const RADIO_CHANNELS = [
   {
-    id: "onus", name: "ONUS Radio", tagline: "Demo tagline: everything on ONUS, all day and all night.", genres: [], live: true, sort: 1, track_count: 3,
+    id: "onus", name: "ONUS Radio", tagline: "Everything sent to ONUS, all day. Shows change by the hour.", genres: [], live: true, sort: 0, track_count: 90,
     blocks: [
       demoBlock("late_night", "Late Night", "Demo tagline: low lights and slow songs.", 0, 360),
       demoBlock("first_light", "First Light", "Demo tagline: easing into the day.", 360, 600),
@@ -355,22 +358,26 @@ const RADIO_CHANNELS = [
     ],
     block_now: null, block_next: null,
   },
-  { id: "heavy", name: "ONUS Heavy", tagline: "Demo tagline: metal, rock and punk.", genres: ["Metal", "Rock", "Punk", "Hardcore", "Cinematic"], live: false, sort: 2, track_count: 2, blocks: [], block_now: null, block_next: null },
-  { id: "beats", name: "ONUS Beats", tagline: "Demo tagline: hip hop, R&B and soul.", genres: ["Hip hop", "Rap", "R&B", "Soul", "Funk", "Trap"], live: false, sort: 3, track_count: 3, blocks: [], block_now: null, block_next: null },
-  { id: "drift", name: "ONUS Drift", tagline: "Demo tagline: electronic, lo-fi and ambient.", genres: ["Electronic", "House", "Lo-fi", "Ambient"], live: false, sort: 4, track_count: 0, blocks: [], block_now: null, block_next: null },
+  demoChannel(5, "experimental", "ONUS Experimental", 21, "No format. Glitch, noise and songs that break the rules.", ["Experimental"]),
+  demoChannel(10, "heavy", "ONUS Heavy", 14, "Metal, rock and the loud stuff.", ["Metal", "Rock", "Punk", "Hardcore"]),
+  demoChannel(20, "beats", "ONUS Beats", 18, "Hip hop, R&B and soul.", ["Hip hop", "Rap", "R&B", "Soul", "Funk", "Trap"]),
+  demoChannel(30, "drift", "ONUS Drift", 27, "Electronic, house, lo-fi and ambient.", ["Electronic", "House", "Lo-fi", "Ambient", "Techno", "Dance", "Vaporwave"]),
+  demoChannel(32, "indie", "ONUS Indie", 12, "Indie and its neighbors: folk, dream pop and bedroom songs.", ["Indie", "Alt", "Alternative", "Folk", "Shoegaze"]),
+  demoChannel(34, "country", "ONUS Backroads", 9, "Country and its neighbors: folk, blues and acoustic songs.", ["Country", "Americana", "Folk", "Blues", "Bluegrass"]),
+  demoChannel(36, "human", "ONUS Human", 6, "Songs labeled Human by their artists.", []),
   GROWTH.radioChannel,
 ];
+const openChannels = () => RADIO_CHANNELS.filter((c) => c.live || c.track_count > 0);
 function radioLineup() {
-  return { version: 1, station: "ONUS Radio", tz: "America/Chicago", host: { name: "Vesper" }, channels: RADIO_CHANNELS };
+  return { version: 1, station: "ONUS Radio", tz: "America/Chicago", host: { name: "Vesper" }, channels: openChannels() };
 }
 function radioChannelNow(id) {
-  const ch = RADIO_CHANNELS.find((c) => c.id === id) ?? RADIO_CHANNELS[0];
+  const ch = openChannels().find((c) => c.id === id) ?? RADIO_CHANNELS[0];
   const base = radioNow();
   const channel = { id: ch.id, name: ch.name, live: ch.live };
   if (ch.id === "onus") return { ...base, channel, block: null, next_block: null };
-  if (ch.track_count === 0) return { ...base, on_air: false, track_count: 0, items: [], channel, block: null, next_block: null };
   // The genre channels play the same demo songs in another order, so each shows something different.
-  const order = ch.id === "heavy" ? [2, 0] : [1, 2, 0];
+  const order = [[1, 2, 0], [2, 0, 1], [0, 1, 2]][(ch.sort >> 1) % 3];
   const t = base.server_now_ms;
   const items = [];
   let at = t - 40000;
@@ -382,7 +389,7 @@ function radioChannelNow(id) {
     items.push({ id: n++, kind: "song", starts_ms: at, ends_ms: at + tr.duration_ms, line, track: tr });
     at += tr.duration_ms + 7000;
   }
-  return { ...base, track_count: order.length, items: items.filter((x) => x.ends_ms > t), channel, block: null, next_block: null };
+  return { ...base, track_count: ch.track_count, items: items.filter((x) => x.ends_ms > t), channel, block: null, next_block: null };
 }
 /* end Late Night Radio fixtures */
 
@@ -730,7 +737,8 @@ export const MOCK_ROUTES = [
   ["radio-channels", "/radio", NO_LINEUP ? "One station for everyone" : "ONUS Heavy"],
   ["radio-schedule", "/radio", NO_LINEUP ? "Demo song: Night Bus Home" : "Today on ONUS Radio"],
   ["radio-channel-heavy", "/radio?ch=heavy", NO_LINEUP ? "Demo song: Night Bus Home" : "Coming up on ONUS Heavy"],
-  ["radio-channel-empty", "/radio?ch=drift", NO_LINEUP ? "Demo song: Night Bus Home" : "No songs on ONUS Drift yet"],
+  ["radio-channel-human", "/radio?ch=human", NO_LINEUP ? "Demo song: Night Bus Home" : "Coming up on ONUS Human"],
+  ["radio-channel-closed", "/radio?ch=picks", "Demo song: Night Bus Home"],
   ["radio-channel-unknown", "/radio?ch=nope", "Demo song: Night Bus Home"],
   /* end Late Night Radio routes */
   /* profile extras routes */

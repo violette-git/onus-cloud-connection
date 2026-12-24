@@ -192,3 +192,46 @@ export function auditTargetLink(r: { target_type: string | null; target_id: stri
       return null;
   }
 }
+
+/* ---------------- bulk genres (Labels page) ---------------- */
+
+export type GenreMode = "add" | "replace" | "remove";
+
+/** What admin_song_genres_set takes for a mode and the picked genres. No genres picked leaves them alone. */
+export function genreSetArgs(mode: GenreMode, genres: readonly string[], clearAll = false): { p_add: string[] | null; p_remove: string[] | null; p_replace: string[] | null } {
+  const none = { p_add: null, p_remove: null, p_replace: null };
+  if (clearAll) return { ...none, p_replace: [] };
+  if (!genres.length) return none;
+  return { ...none, [`p_${mode}`]: [...genres] };
+}
+
+/** A song as it was before a bulk change. `style` is there only when the style was part of the change. */
+export interface PreviousGenres {
+  id: string;
+  genres: string[];
+  style?: string | null;
+}
+
+/** Songs that go back to the same genres (and style) together, up to `max` songs per group. */
+export function undoGroups(previous: readonly PreviousGenres[], max = 200): Array<{ songs: string[]; genres: string[]; style: string | null }> {
+  const byKey = new Map<string, { songs: string[]; genres: string[]; style: string | null }>();
+  for (const p of previous) {
+    const style = p.style === undefined ? null : (p.style ?? "");
+    const key = JSON.stringify([p.genres, style]);
+    const g = byKey.get(key);
+    if (g) g.songs.push(p.id);
+    else byKey.set(key, { songs: [p.id], genres: [...p.genres], style });
+  }
+  return [...byKey.values()].flatMap((g) =>
+    Array.from({ length: Math.ceil(g.songs.length / max) }, (_, i) => ({ ...g, songs: g.songs.slice(i * max, (i + 1) * max) })),
+  );
+}
+
+const songsText = (n: number) => `${n.toLocaleString("en-US")} ${n === 1 ? "song" : "songs"}`;
+
+/** The message after a bulk genre or style change. */
+export function genresSavedText(changed: number, capped: number, what: "genres" | "style" | "genres and style", max = 6): string {
+  if (!changed && capped) return `Nothing changed. ${songsText(capped)} already ${capped === 1 ? "has" : "have"} ${max} genres, the most a song can have.`;
+  const main = changed ? `Saved the ${what} on ${songsText(changed)}.` : "Nothing to change: the picked songs already match.";
+  return capped ? `${main} ${songsText(capped)} kept the first ${max} genres, the most a song can have.` : main;
+}

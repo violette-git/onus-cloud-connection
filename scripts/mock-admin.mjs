@@ -18,6 +18,10 @@ export const ADMIN_ALL_CAPS = ["overview", "moderate", "users", "ban", "songs", 
 const HANDLES = ["demo_you", "demo_creator", "demo_listener", "demo_newcomer", "demo_tidewater", "demo_static_bloom", "demo_porchlight", "demo_nightbus", "demo_mira", "demo_kestrel", "demo_lowtide", "demo_fieldnotes"];
 const TITLES = ["Porch Light", "Night Bus Home", "Paper Boats", "Kitchen Radio", "Seventh Floor", "Harbor Lights", "Slow Motor", "Paper Lanterns", "Moon Errand", "Tidewater", "Glass Orchard", "Dry Season", "Second Ferry", "Laundromat Hymn", "Orange Room", "Last Bus Out"];
 const TOOLS = ["suno", "suno", "suno", "treblo", "eleven_music", "flow_music", "udio", "suno"];
+const GENRES = [["Country", "Folk"], [], ["Electronic", "Experimental"], ["Hip hop"], [], ["Indie", "Rock", "Swamp rock"], ["Soul"], []];
+const STYLES = ["dusty porch country, brushed drums, close harmony vocals, slow waltz, late summer", null, "tape loops, broken music box, field recordings", "smoky, half time, deep voice", null, "jangly guitars, group vocals", "warm organ, tight horns", "slow build, wide choir"];
+/** Most genres a song can have, as in the database. */
+const GENRE_MAX = 6;
 const PLANS = ["pro", "premier", "free", "pro", null];
 
 /* ---------------- people ---------------- */
@@ -62,6 +66,8 @@ const songs = Array.from({ length: 132 }, (_, i) => {
     plays_30d: wave(i, 40, 35, 0.37),
     likes: wave(i, 9, 8, 0.53),
     hidden_at: i === 13 ? iso(60 * 5) : null,
+    genres: GENRES[i % GENRES.length],
+    style: STYLES[i % STYLES.length],
   };
 });
 
@@ -137,9 +143,13 @@ const audit = (action, target_type, target_id, detail = {}) => {
 /* ---------------- radio ---------------- */
 const CHANNELS = [
   { channel_id: "onus", name: "ONUS Radio" },
+  { channel_id: "experimental", name: "ONUS Experimental" },
   { channel_id: "heavy", name: "ONUS Heavy" },
   { channel_id: "beats", name: "ONUS Beats" },
   { channel_id: "drift", name: "ONUS Drift" },
+  { channel_id: "indie", name: "ONUS Indie" },
+  { channel_id: "country", name: "ONUS Backroads" },
+  { channel_id: "human", name: "ONUS Human" },
   { channel_id: "picks", name: "Curator Picks" },
 ];
 const radioSettings = { id: 1, stream_enabled: true, updated_at: iso(60 * 6), updated_by: uuid(1) };
@@ -283,14 +293,14 @@ function analytics(args) {
 }
 
 function listeners() {
-  const now = [11, 5, 4, 2, 1];
+  const now = [11, 6, 5, 4, 2, 3, 2, 2, 0];
   const channels = CHANNELS.map((c, i) => ({
     ...c,
     listeners_now: now[i],
-    minutes_today: [1840, 610, 520, 230, 60][i],
-    sessions_7d: [912, 260, 240, 118, 22][i],
-    avg_session_min_7d: [24.6, 18.2, 31.5, 41.0, 9.4][i],
-    peak_7d: [38, 12, 9, 6, 3][i],
+    minutes_today: [1840, 700, 610, 520, 230, 310, 180, 140, 0][i],
+    sessions_7d: [912, 300, 260, 240, 118, 150, 84, 61, 0][i],
+    avg_session_min_7d: [24.6, 22.1, 18.2, 31.5, 41.0, 19.8, 16.4, 20.3, 0][i],
+    peak_7d: [38, 14, 12, 9, 6, 7, 5, 4, 0][i],
   }));
   const hourStart = Math.floor(NOW / 3600_000) * 3600_000;
   return {
@@ -398,13 +408,36 @@ export const ADMIN_RPCS = {
     let rows = search(songs, args.p_query, ["title", "handle"]).map((s, i) => ({
       id: s.id, title: s.title, handle: s.handle, created_at: s.created_at, made_with: s.made_with ?? "suno",
       model_version: s.model_version ?? (i % 3 === 0 ? "v5" : null), ai_level: s.ai_level ?? null,
+      genres: s.genres, style: s.style, has_file: s.file_status === "active",
     }));
+    if (m === "genres") rows = rows.filter((s) => !s.genres.length);
     if (m === "ai_level") rows = rows.filter((s) => !s.ai_level);
     if (m === "model") rows = rows.filter((s) => !s.model_version);
     if (m === "either") rows = rows.filter((s) => !s.ai_level || !s.model_version);
     return page(rows, args);
   },
   admin_song_labels_set: (args) => { const n = Array.isArray(args.p_songs) ? args.p_songs.length : 0; return { songs: n, labeled: args.p_ai_level == null ? 0 : n, model_set: args.p_model == null ? 0 : n }; },
+  admin_song_genres_set: (args) => {
+    const same = (a, b) => a.toLowerCase() === b.toLowerCase();
+    const list = (v) => (Array.isArray(v) ? v : []);
+    const style = args.p_style == null ? null : String(args.p_style).trim();
+    const out = { songs: 0, changed: 0, capped: 0, previous: [] };
+    for (const s of songs.filter((x) => list(args.p_songs).includes(x.id))) {
+      out.songs++;
+      const all = args.p_replace ? list(args.p_replace) : [...s.genres.filter((g) => !list(args.p_remove).some((r) => same(r, g))), ...list(args.p_add)];
+      const full = all.filter((g, i) => all.findIndex((x) => same(x, g)) === i);
+      const next = full.slice(0, GENRE_MAX);
+      const nextStyle = style === null ? s.style : style || null;
+      if (full.length > GENRE_MAX) out.capped++;
+      if (next.join("|") === s.genres.join("|") && nextStyle === s.style) continue;
+      out.changed++;
+      out.previous.push(style === null ? { id: s.id, genres: s.genres } : { id: s.id, genres: s.genres, style: s.style });
+      s.genres = next;
+      s.style = nextStyle;
+    }
+    audit("song.genres", "song", "bulk", { count: out.songs, changed: out.changed, capped: out.capped });
+    return out;
+  },
   admin_users: (args) => page(search(users, args.p_query, ["handle", "display_name", "email"]), args),
   admin_user_detail: userDetail,
   admin_song_detail: songDetail,
@@ -493,6 +526,7 @@ export const ADMIN_MOCK_ROUTES = [
   ["admin-provenance", "/admin/provenance", "Made on Suno's free plan"],
   ["admin-songs", "/admin/songs", "Demo song: Night Bus Home"],
   ["admin-labels", "/admin/labels", "Demo song: Night Bus Home"],
+  ["admin-labels-genres", "/admin/labels?missing=genres", "slow build, wide choir"],
   ["admin-users", "/admin/users", "demo_creator"],
   ["admin-user-detail", `/admin/users/${uuid(2)}`, "Demo Creator"],
   ["admin-errors", "/admin/errors", "Demo error: R2 upload timed out"],

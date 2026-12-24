@@ -409,7 +409,7 @@ export function Pager({ offset, pageSize, total, onChange }: { offset: number; p
       <p className="font-mono text-xs tabular-nums text-fg-muted">
         {fmt(from)} to {fmt(to)} of {fmt(total)}
       </p>
-      <div className="flex gap-2">
+      <div className="flex gap-2 max-[859px]:[&>button]:min-h-11">
         <RowButton onClick={() => onChange(Math.max(0, offset - pageSize))} disabled={offset === 0}>
           Previous
         </RowButton>
