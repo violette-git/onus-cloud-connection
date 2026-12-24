@@ -1,0 +1,90 @@
+## again-4: sdk_gphone64_x86_64, Android 14, web view 113.0.5672.136
+
+| Step | Page (CSS px) | Shape, tabs | Fold the page has | Safe areas top right bottom left | Web view in the window (px) | Same app | Song | No bars | Fold right |
+|---|---|---|---|---|---|---|---|---|---|
+
+Notes:
+
+- with nothing happening for 8 s the song lost -4 ms
+- folded with the emulator's hinge: fold gave CLOSED
+- folded with the emulator's hinge: unfold gave OPENED
+-   apps' place: flags=0x00000000, hidden 0 times, shown again 0 times
+- settings, opening 1: after 5 s none, after 11 s none, 2208x1840
+- folded with the emulator's hinge: fold gave CLOSED
+- folded with the emulator's hinge: unfold gave OPENED
+-   apps' place: flags=0x00000000, hidden 0 times, shown again 0 times
+- settings, opening 2: after 5 s none, after 11 s none, 2208x1840
+- folded with the emulator's hinge: fold gave CLOSED
+- folded with the emulator's hinge: unfold gave OPENED
+-   apps' place: flags=0x00000000, hidden 0 times, shown again 0 times
+- settings, opening 3: after 5 s none, after 11 s none, 2208x1840
+- folded with the emulator's hinge: fold gave CLOSED
+- folded with the emulator's hinge: unfold gave OPENED
+-   apps' place: flags=0x00000000, hidden 0 times, shown again 0 times
+- settings, opening 4: after 5 s none, after 11 s none, 2208x1840
+- folded with the emulator's hinge: fold gave CLOSED
+- folded with the emulator's hinge: unfold gave OPENED
+-   apps' place: flags=0x00000000, hidden 0 times, shown again 1 times
+- settings, opening 5: after 5 s none, after 11 s none, 2208x1840
+- folded with the emulator's hinge: fold gave CLOSED
+- folded with the emulator's hinge: unfold gave OPENED
+-   apps' place: flags=0x00000000, hidden 0 times, shown again 0 times
+- settings, opening 6: after 5 s none, after 11 s none, 2208x1840
+- folded with the emulator's hinge: fold gave CLOSED
+- folded with the emulator's hinge: unfold gave OPENED
+-   apps' place: flags=0x00000000, hidden 0 times, shown again 1 times
+- settings, opening 7: after 5 s none, after 11 s none, 2208x1840
+- folded with the emulator's hinge: fold gave CLOSED
+- folded with the emulator's hinge: unfold gave OPENED
+-   apps' place: flags=0x00000000, hidden 0 times, shown again 0 times
+- settings, opening 8: after 5 s none, after 11 s none, 2208x1840
+- folded with the emulator's hinge: fold gave CLOSED
+- folded with the emulator's hinge: unfold gave OPENED
+-   apps' place: flags=0x00000000, hidden 0 times, shown again 0 times
+- settings, opening 9: after 5 s none, after 11 s none, 2208x1840
+- folded with the emulator's hinge: fold gave CLOSED
+- folded with the emulator's hinge: unfold gave OPENED
+-   apps' place: flags=0x00000000, hidden 0 times, shown again 1 times
+- settings, opening 10: after 5 s none, after 11 s none, 2208x1840
+- folded with the emulator's hinge: fold gave CLOSED
+- folded with the emulator's hinge: unfold gave OPENED
+-   apps' place: flags=0x00000000, hidden 0 times, shown again 1 times
+- settings, opening 11: after 5 s none, after 11 s none, 2208x1840
+- folded with the emulator's hinge: fold gave CLOSED
+- folded with the emulator's hinge: unfold gave OPENED
+-   apps' place: flags=0x00000000, hidden 1 times, shown again 1 times
+- settings, opening 12: after 5 s none, after 11 s none, 2208x1840
+- folded with the emulator's hinge: fold gave CLOSED
+- folded with the emulator's hinge: unfold gave OPENED
+-   apps' place: flags=0x00000000, hidden 0 times, shown again 0 times
+- settings, opening 13: after 5 s none, after 11 s none, 2208x1840
+- folded with the emulator's hinge: fold gave CLOSED
+- folded with the emulator's hinge: unfold gave OPENED
+-   apps' place: flags=0x00000000, hidden 0 times, shown again 0 times
+- settings, opening 14: after 5 s none, after 11 s none, 2208x1840
+- folded with the emulator's hinge: fold gave CLOSED
+- folded with the emulator's hinge: unfold gave OPENED
+-   apps' place: flags=0x00000000, hidden 0 times, shown again 1 times
+- settings, opening 15: after 5 s none, after 11 s none, 2208x1840
+- folded with the emulator's hinge: fold gave CLOSED
+- folded with the emulator's hinge: unfold gave OPENED
+-   apps' place: flags=0x00000000, hidden 0 times, shown again 1 times
+- settings, opening 16: after 5 s none, after 11 s none, 2208x1840
+- folded with the emulator's hinge: fold gave CLOSED
+- folded with the emulator's hinge: unfold gave OPENED
+-   apps' place: flags=0x00000000, hidden 0 times, shown again 1 times
+- settings, opening 17: after 5 s none, after 11 s none, 2208x1840
+- folded with the emulator's hinge: fold gave CLOSED
+- folded with the emulator's hinge: unfold gave OPENED
+-   apps' place: flags=0x00000000, hidden 0 times, shown again 0 times
+- settings, opening 18: after 5 s none, after 11 s none, 2208x1840
+- folded with the emulator's hinge: fold gave CLOSED
+- folded with the emulator's hinge: unfold gave OPENED
+-   apps' place: flags=0x00000000, hidden 1 times, shown again 1 times
+- settings, opening 19: after 5 s none, after 11 s none, 2208x1840
+- folded with the emulator's hinge: fold gave CLOSED
+- folded with the emulator's hinge: unfold gave OPENED
+-   apps' place: flags=0x00000000, hidden 0 times, shown again 0 times
+- settings, opening 20: after 5 s none, after 11 s none, 2208x1840
+- settings: black after 0 of 20 openings
+- the player never stopped or waited, from the first step to the last
