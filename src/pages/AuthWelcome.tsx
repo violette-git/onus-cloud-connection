@@ -1,12 +1,13 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
+import { Loader2 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../auth/AuthProvider";
+import { Pass, PassName, PassPage } from "../components/AuthPass";
 import { ConfirmDialog } from "../components/Dialog";
 import { FormError, TextField, focusFirstInvalid } from "../components/Field";
 import { ErrorState, PageLoading } from "../components/States";
 import { useToast } from "../components/Toast";
-import { Button } from "../components/ui";
 import { LIMITS } from "../lib/constants";
 import { friendlyError } from "../lib/errors";
 import { deleteMyAccount } from "../lib/features/account";
@@ -29,8 +30,7 @@ export default function AuthWelcomePage() {
   const service = isSocialProvider(via) ? providerLabel(via) : null;
 
   const [handle, setHandle] = useState("");
-  const [name, setName] = useState("");
-  const [errors, setErrors] = useState<{ handle?: string; name?: string }>({});
+  const [error, setError] = useState<string | undefined>();
   const [serverError, setServerError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [asking, setAsking] = useState(false);
@@ -57,23 +57,18 @@ export default function AuthWelcomePage() {
     e.preventDefault();
     const form = e.currentTarget;
     const h = handle.trim();
-    const errs: typeof errors = {};
-    if (!LIMITS.handle.pattern.test(h)) errs.handle = h.length < 3 ? "Use at least 3 characters." : "Use only letters, numbers and underscores (_), up to 24.";
-    if (name.trim().length > LIMITS.displayName) errs.name = `Keep it under ${LIMITS.displayName} characters.`;
-    setErrors(errs);
-    if (Object.keys(errs).length) return focusFirstInvalid(form);
+    const bad = LIMITS.handle.pattern.test(h) ? undefined : h.length < 3 ? "Use at least 3 characters." : "Use only letters, numbers and underscores (_), up to 24.";
+    setError(bad);
+    if (bad) return focusFirstInvalid(form);
     setBusy(true);
     setServerError(null);
-    const { error } = await supabase
-      .from("profiles")
-      .update({ handle: h, display_name: name.trim() || h })
-      .eq("id", user.id);
-    if (error) {
+    const saved = await supabase.from("profiles").update({ handle: h, display_name: h }).eq("id", user.id);
+    if (saved.error) {
       setBusy(false);
-      if (error.code === "23505") {
-        setErrors({ handle: "That handle is taken. Try another one." });
+      if (saved.error.code === "23505") {
+        setError("That handle is taken. Try another one.");
         focusFirstInvalid(form);
-      } else setServerError(friendlyError(error));
+      } else setServerError(friendlyError(saved.error));
       return;
     }
     await refreshProfile();
@@ -97,59 +92,50 @@ export default function AuthWelcomePage() {
   };
 
   return (
-    <div className="container-onus py-12 sm:py-20">
-      <div className="mx-auto max-w-md">
-        <div className="card p-6 sm:p-8">
-          <h1 className="text-center text-2xl font-extrabold">Pick your handle</h1>
-          <p className="mt-2 text-center text-sm text-fg-muted">
-            You're in{service ? ` with ${service}` : ""}. This is the name people see on your songs, and it's the only thing left to do.
-          </p>
-          <form onSubmit={submit} noValidate className="mt-7 space-y-5">
-            <TextField
-              label="Handle"
-              prefix="@"
-              value={handle}
-              onChange={(e) => setHandle(e.target.value.replace(/\s/g, ""))}
-              maxLength={LIMITS.handle.max}
-              autoComplete="username"
-              placeholder="your_name"
-              hint="Your public name, used in your page link (/u/your_name). 3 to 24 letters, numbers or underscores. You can change it later."
-              error={errors.handle}
-            />
-            <TextField
-              label="Display name"
-              optional
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              maxLength={LIMITS.displayName}
-              autoComplete="nickname"
-              hint="The name people see on your posts. Leave it empty to use your handle."
-              error={errors.name}
-            />
-            <FormError message={serverError} />
-            <Button type="submit" size="lg" className="w-full" loading={busy}>
-              Save and continue
-            </Button>
-          </form>
-          <div className="mt-3 text-center">
-            <Button variant="ghost" onClick={() => navigate(next, { replace: true })}>
-              Skip for now
-            </Button>
-          </div>
-        </div>
-        {fresh && (
-          <div className="mt-6 rounded-card border border-ink-600 bg-ink-850 p-5 text-sm">
-            <p className="font-semibold">Already have an ONUS account?</p>
-            <p className="mt-1 text-fg-muted">
-              No account here uses {user.email ? <span className="break-all text-fg-soft">{user.email}</span> : "this email"}, so this is a new, empty one. If your songs are on another
-              account, go back to it and connect {service ?? "this sign-in"} there.
-            </p>
-            <Button variant="secondary" size="sm" className="mt-4" onClick={() => setAsking(true)}>
+    <PassPage
+      radio={false}
+      below={
+        fresh && (
+          <>
+            No account here uses {user.email ? <span className="break-all text-fg-soft">{user.email}</span> : "this email"}, so this one is new.
+            <br />
+            <button type="button" className="link mt-1 inline-flex min-h-[44px] items-center text-sm font-semibold" onClick={() => setAsking(true)}>
               Use my other account
-            </Button>
-          </div>
-        )}
-      </div>
+            </button>
+          </>
+        )
+      }
+    >
+      <Pass>
+        <h1>Put your name on it</h1>
+        <p className="mt-2 text-sm">You're in{service ? ` with ${service}` : ""}. Pick the name people see on your songs.</p>
+        <form onSubmit={submit} noValidate className="mt-4 space-y-3.5">
+          <PassName handle={handle} />
+          <TextField
+            label="Handle"
+            prefix="@"
+            value={handle}
+            onChange={(e) => setHandle(e.target.value.replace(/\s/g, ""))}
+            maxLength={LIMITS.handle.max}
+            autoComplete="off"
+            autoCapitalize="off"
+            spellCheck={false}
+            placeholder="your_name"
+            hint="3 to 24 letters, numbers or _. You can change it later."
+            error={error}
+          />
+          <FormError message={serverError} />
+          <button type="submit" className="pass-go" disabled={busy} aria-busy={busy || undefined}>
+            {busy && <Loader2 className="h-4 w-4 moving:animate-spin" aria-hidden />}
+            Save and continue
+          </button>
+        </form>
+        <div className="-mb-2 mt-1 text-center">
+          <button type="button" className="pass-quiet" onClick={() => navigate(next, { replace: true })}>
+            Skip for now
+          </button>
+        </div>
+      </Pass>
       <ConfirmDialog
         open={asking}
         onClose={() => setAsking(false)}
@@ -162,6 +148,6 @@ export default function AuthWelcomePage() {
         loading={undoing}
         error={undoError}
       />
-    </div>
+    </PassPage>
   );
 }
