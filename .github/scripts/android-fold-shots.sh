@@ -118,14 +118,21 @@ print(f"{w}x{h}", ",".join(k for k, v in black.items() if v > 0.5) or "none", bl
 PY
 }
 
+# A fold has two screens: take the picture of the one in use now.
+picture() { # <file> [-p]
+  local id
+  id=$(sh_ dumpsys display | grep -oE "DisplayViewport\{[^}]*displayId=0,[^}]*" | grep -oE "uniqueId='local:[0-9]+" | head -1 | grep -oE "[0-9]+$")
+  timeout 30 adb exec-out screencap ${id:+-d "$id"} ${2:-} > "$1"
+}
+
 START_PID=""; START_TOKEN=""; LAST_POS=""; LAST_UP=""; LAST_SONG=""
 # step <name> <fold the page should have, like half-vertical, none, or any>
 step() {
   local name="$1" want="$2" n raw pid token display frame boxed facts song state pos up title same="pass" played="pass" bars="pass" right="pass" got edge size page
   STEP=$((STEP + 1)); n=$(printf '%02d' "$STEP")-$name; raw="$OUT/raw/$n"
   sleep 4
-  timeout 30 adb exec-out screencap -p > "$OUT/$n.png"
-  timeout 30 adb exec-out screencap > /tmp/shot.raw
+  picture "$OUT/$n.png" -p
+  picture /tmp/shot.raw
   sh_ dumpsys window displays > "$raw-displays.txt"
   sh_ dumpsys window windows > "$raw-windows.txt"
   sh_ dumpsys activity activities > "$raw-activity.txt"
@@ -174,7 +181,11 @@ timeout 20 adb emu help 2>/dev/null | grep -iE "fold|posture" | tr '\n' ';' >> "
 grep -iE "hinge|posture|displayRegion|lcd|device.name" "${ANDROID_AVD_HOME:-$HOME/.android/avd}"/test.avd/config.ini > "$OUT/raw/avd.txt" 2>/dev/null
 
 mv "$DIST" dist 2>/dev/null
-npx vite preview --host 127.0.0.1 --port 4173 --strictPort > "$OUT/raw/web.txt" 2>&1 &
+# The song files are not part of the web app, so those come from the site, the way the app's radio gets them.
+cat > fold-preview.config.mjs <<'JS'
+export default { preview: { proxy: { "/radio/audio": { target: "https://onus-2rv.pages.dev", changeOrigin: true } } } };
+JS
+npx vite preview --config fold-preview.config.mjs --host 127.0.0.1 --port 4173 --strictPort > "$OUT/raw/web.txt" 2>&1 &
 WEB=$!
 for _ in 1 2 3 4 5 6 7 8 9 10; do curl -sf -o /dev/null http://127.0.0.1:4173/ && break; sleep 1; done
 timeout 20 adb reverse tcp:4173 tcp:4173 || fail "no way from the phone to the runner"
@@ -193,11 +204,11 @@ SPOT=null
 for _ in 1 2 3 4 5 6 7 8 9 10 11 12; do
   SPOT=$(ask "$ROW"); [ -n "$SPOT" ] && [ "$SPOT" != null ] && break; sleep 3
 done
-timeout 30 adb exec-out screencap -p > "$OUT/00-list.png"
+picture "$OUT/00-list.png" -p
 [ -n "$SPOT" ] && [ "$SPOT" != null ] || { fail "no song to tap in the list"; finish; }
 sh_ input tap "$(echo "$SPOT" | jq -r '.[0]')" "$(echo "$SPOT" | jq -r '.[1]')"
 for _ in 1 2 3 4 5 6; do sleep 3; [ "$(song_now | cut -d' ' -f1)" = 3 ] && break; done
-[ "$(song_now | cut -d' ' -f1)" = 3 ] || { fail "the tapped song did not start"; timeout 30 adb exec-out screencap -p > "$OUT/00-no-song.png"; finish; }
+[ "$(song_now | cut -d' ' -f1)" = 3 ] || { fail "the tapped song did not start"; picture "$OUT/00-no-song.png" -p; finish; }
 # Over to Listen without loading the page again, and leave a mark that a new load would lose.
 MARK="fold-$RANDOM"
 ask "(() => { window.__foldCheck = '$MARK'; document.querySelector('a[href=\"/\"]')?.click(); return location.pathname; })()" >/dev/null

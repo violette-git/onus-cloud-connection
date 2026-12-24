@@ -102,6 +102,7 @@ jobs:
           - { name: book, kind: book, profile: pixel_fold, api: 34 }
           - { name: flip, kind: flip, profile: 6.7in Foldable, api: 34 }
           - { name: sizes, kind: sizes, profile: pixel_6, api: 34 }
+          - { name: newest, kind: sizes, profile: pixel_6, api: "36.1" }
     steps:
       - uses: actions/checkout@v4
 
