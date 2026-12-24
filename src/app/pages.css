@@ -98,7 +98,7 @@ html:is([data-shape="wide"], [data-shape="side"])[data-crease="vertical"] .oa-pa
 @media (min-width: 1024px) {
   html[data-shape="wide"]:not([data-crease="vertical"]) .oa-page .grid[class*="lg:grid-cols-3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
-html[data-shape="wide"] .oa-page header[class*="sm:flex-row"] { flex-direction: row; align-items: flex-end; }
+html:is([data-shape="wide"], [data-shape="side"]) .oa-page header[class*="sm:flex-row"] { flex-direction: row; align-items: flex-end; }
 
 /* Pages with a side column (song, request, collab, room, feed, find, curators, challenge, guess).
    Beside the page once each side is as wide as a small phone; before that its cards share a row below. */
@@ -256,6 +256,7 @@ html:is([data-shape="phone"], [data-shape="mini"], [data-shape="side"]) .oa-page
 html[data-onus-app] .oa-page :is(.no-scrollbar, .radio-channels, .overflow-x-auto) { position: relative; }
 @media (max-width: 380px) {
   html[data-onus-app] .oa-page .card { padding-inline: 14px; }
+  html[data-shape="phone"] main .oa-txt b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; overflow-wrap: anywhere; }
   html[data-onus-app] .oa-page .made-tag { flex-shrink: 1; min-width: 0; }
   html[data-onus-app] .oa-page .inline-flex.shrink-0:has(> .made-tag) { flex-shrink: 1; flex-wrap: wrap; }
   html[data-onus-app] .oa-page li.flex.flex-wrap > span.flex.min-w-0 { flex: 1 1 60%; }
@@ -266,5 +267,5 @@ html[data-shape="side"] .oa-page header.flex-col > h1 { flex: none; }
   html:is([data-shape="wide"], [data-shape="side"]) :is(main, .oa-beside) .oa-txt b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; overflow-wrap: anywhere; }
 }
 /* A page's name keeps room for whole words; its buttons go under it when both don't fit */
-html[data-shape="wide"] .oa-page header[class*="sm:flex-row"] { flex-wrap: wrap; }
-html[data-shape="wide"] .oa-page header[class*="sm:flex-row"] > :first-child:not(.cover-plate, img, svg, [class*="shrink-0"]) { flex: 1 1 300px; }
+html:is([data-shape="wide"], [data-shape="side"]) .oa-page header[class*="sm:flex-row"] { flex-wrap: wrap; }
+html:is([data-shape="wide"], [data-shape="side"]) .oa-page header[class*="sm:flex-row"] > :first-child:not(.cover-plate, img, svg, [class*="shrink-0"]) { flex: 1 1 300px; }
