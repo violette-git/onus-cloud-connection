@@ -74,6 +74,9 @@ test("settings can't be read: no dead button", async () => {
 const ALL = { external: { email: true, google: true, github: true, facebook: true, discord: true, apple: true } };
 const only = (n) => ({ external: Object.fromEntries(Object.keys(ALL.external).slice(0, n + 1).map((k) => [k, true])) });
 
+/** Names under the logos that are wider than their tile. */
+const spills = (page) => page.evaluate(() => [...document.querySelectorAll(".pass-social")].filter((b) => b.querySelector("span").getBoundingClientRect().width > b.clientWidth).map((b) => b.textContent));
+
 /** WCAG contrast of every visible piece of text on the pass against the nearest solid color behind it. */
 const lowContrast = (page) =>
   page.evaluate(() => {
@@ -125,6 +128,7 @@ test("all five on: sign in fits one phone screen, nothing sideways, text is read
     const tall = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
     console.log(`    ${name}: ${tall <= 0 ? "no scrolling" : `${tall}px of scrolling`}`);
     if (name === "phone" || name === "desktop") assert.ok(tall <= 0, `${name} scrolls ${tall}px`);
+    assert.deepEqual(await spills(page), [], `${name} names`);
     assert.deepEqual(await lowContrast(page), [], `${name} contrast`);
   }
 });
@@ -167,6 +171,7 @@ test("sign-up steps, link, reset, one to four services, Simpler look and Larger 
     await p.getByRole("button", { name: "Continue with Apple" }).waitFor();
     await p.screenshot({ path: `${OUT}/03-look-${name}.png` });
     assert.ok((await p.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0, `${name} scrolls sideways`);
+    assert.deepEqual(await spills(p), [], `${name} names`);
     assert.deepEqual(await lowContrast(p), [], `${name} contrast`);
   }
 });

@@ -163,7 +163,7 @@ export default function AuthPage() {
 
   const small = (
     <>
-      {mode === "signup" ? "By creating an account you agree to the " : "New accounts agree to the "}
+      New accounts agree to the{" "}
       <Link to="/terms" className="link">
         Terms
       </Link>{" "}

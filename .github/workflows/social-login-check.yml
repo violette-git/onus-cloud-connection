@@ -25,6 +25,31 @@ jobs:
       - run: npm run build:pages
       - run: npm run test:social-login && npm run test:safe-next && npm run test:track && npm run test:errors
       - run: npm run check:ssr 2>&1 | tail -40; exit ${PIPESTATUS[0]}
+  # The built site with its Cloudflare Pages file list, on branch social-login-dist, ready to upload.
+  dist:
+    name: Built site for upload
+    if: github.ref == 'refs/heads/social-login'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build:pages
+      - run: python3 -m pip install --quiet blake3
+      - run: python3 scripts/pages-manifest.py dist deploy-manifest.json
+      - run: |
+          tmp=$(mktemp -d); cp -r dist deploy-manifest.json "$tmp/"; cd "$tmp"
+          git init -q
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -f && git commit -q -m "Built site of ${{ github.sha }}"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "HEAD:refs/heads/social-login-dist"
   logins:
     name: Every login path in Chrome
     runs-on: ubuntu-latest

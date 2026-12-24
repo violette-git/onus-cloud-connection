@@ -510,6 +510,21 @@
     @apply h-12 flex-row gap-2.5 text-sm;
     font-stretch: 100%;
   }
+  /* The longest name (Facebook) still fits its tile on the narrowest phones and with Larger text. */
+  html[data-text="large"] .pass-social {
+    font-stretch: 62%;
+  }
+  @media (max-width: 359px) {
+    .pass-body {
+      padding-inline: 14px;
+    }
+    .pass-social {
+      font-stretch: 62%;
+    }
+    .pass-tab {
+      font-stretch: 75%;
+    }
+  }
   .pass-name {
     @apply flex items-center gap-3.5 bg-accent p-3;
     border: 1.5px solid #0e0d0b;
@@ -547,6 +562,9 @@
     height: 46px;
     padding-block: 0;
     border-color: #6b6554;
+  }
+  .auth-pass span + .input {
+    padding-left: 32px;
   }
   .auth-pass .input::placeholder {
     color: #6b6554;
