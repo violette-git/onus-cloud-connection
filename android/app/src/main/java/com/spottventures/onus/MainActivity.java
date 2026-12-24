@@ -25,7 +25,10 @@ public class MainActivity extends BridgeActivity {
         if (bridge != null) {
             bridge.setWebViewClient(new OnusWebViewClient(bridge));
         }
-        openDeepLink(getIntent());
+        // Only a fresh start follows the link. When Android brings the screen back by itself, or from the recent
+        // apps list, it hands over the same old link, and a sign-in link only works once.
+        boolean fromHistory = (getIntent().getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0;
+        if (savedInstanceState == null && !fromHistory) openDeepLink(getIntent());
     }
 
     @Override
