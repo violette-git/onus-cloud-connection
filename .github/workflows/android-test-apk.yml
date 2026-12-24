@@ -58,6 +58,35 @@ jobs:
             exit 1
           fi
 
+      # One key for every test build, so a new one installs over the old one. Installed before the password exists.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Get the tool that makes the signing key
+        run: |
+          python -m venv "$RUNNER_TEMP/signing"
+          "$RUNNER_TEMP/signing/bin/pip" install --quiet --only-binary :all: --require-hashes -r .github/scripts/test-signing-key.txt
+
+      - name: Make the signing key
+        id: key
+        env:
+          ANDROID_TEST_KEY_PASSWORD: ${{ secrets.ANDROID_TEST_KEY_PASSWORD }}
+        run: |
+          if [ -n "$ANDROID_TEST_KEY_PASSWORD" ]; then
+            echo "note=Signed with the shared test key, so it installs over any other build that was." >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice title=One-time signing key::Add the ANDROID_TEST_KEY_PASSWORD repo secret (32 or more random characters) to sign every test build with the same key."
+            echo "note=Signed with a one-time key: uninstall the old test app first." >> "$GITHUB_OUTPUT"
+            export ANDROID_TEST_KEY_PASSWORD="$(openssl rand -hex 32)"
+          fi
+          mkdir -p ~/.android
+          # Gradle signs debug builds with this file when it is there.
+          if ! "$RUNNER_TEMP/signing/bin/python" .github/scripts/test-signing-key.py ~/.android/debug.keystore > "$RUNNER_TEMP/key.txt"; then
+            echo "::error title=ANDROID_TEST_KEY_PASSWORD::The secret has to be random and at least 32 characters long."
+            exit 1
+          fi
+          cat "$RUNNER_TEMP/key.txt" >> "$GITHUB_OUTPUT"
+
       - name: Build debug APK
         working-directory: android
         run: |
@@ -67,6 +96,16 @@ jobs:
             grep -E "error|Error|FAILURE|What went wrong|>" ../gradle-build.log | tail -40 | while IFS= read -r line; do echo "::error title=gradle::$line"; done
             exit 1
           fi
+
+      - name: Remove the signing key
+        if: always()
+        run: rm -f ~/.android/debug.keystore
+
+      - name: Check who signed the APK
+        run: |
+          signer=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner
+          "$signer" verify --print-certs android/app/build/outputs/apk/debug/app-debug.apk | tee signer.txt
+          grep -q "${{ steps.key.outputs.sha256 }}" signer.txt || { echo "::error title=signing::The APK is not signed with the key made for it."; exit 1; }
 
       # Plain JVM tests (radio channel lineup and time blocks). Reported, never blocking the APK.
       - name: Unit tests
@@ -103,7 +142,7 @@ jobs:
             --target "${{ github.sha }}" \
             --prerelease \
             --title "ONUS Android test ${{ github.run_number }}" \
-            --notes "Debug test build from branch ${{ github.ref_name }} at ${{ github.sha }}. Not for the Play Store. Loads the ONUS test site (android-preview)."
+            --notes "Debug test build from branch ${{ github.ref_name }} at ${{ github.sha }}. Not for the Play Store. Loads the ONUS test site (android-preview). ${{ steps.key.outputs.note }} Certificate SHA-1 ${{ steps.key.outputs.sha1 }}"
 
   # Its own job, so a problem at Firebase never stops the build or the emulator check.
   testers:
