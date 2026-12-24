@@ -203,8 +203,8 @@ html:is([data-shape="wide"], [data-shape="side"])[data-crease="vertical"] .oa-be
 /* What you press at the top of the player stays beside it; the colors and the cover run on under it */
 html:is([data-shape="phone"], [data-shape="mini"]) .oa-head { padding-left: calc(16px + var(--oa-l)); padding-right: calc(8px + var(--oa-r)); }
 html:is([data-shape="phone"], [data-shape="mini"]) .oa-from { padding-left: calc(16px + var(--oa-l)); padding-right: calc(16px + var(--oa-r)); }
-html:is([data-shape="phone"], [data-shape="mini"]) .oa-dial { clip-path: inset(0 var(--oa-r) 0 var(--oa-l)); }
-html:is([data-shape="phone"], [data-shape="mini"]) :is(.oa-scale, .oa-dial::after) { left: calc(50% + (var(--oa-l) - var(--oa-r)) / 2); }
+/* The dial's color runs on under the strip, its stations and marks stop before it */
+html:is([data-shape="phone"], [data-shape="mini"]) .oa-dial { border: solid transparent; border-width: 0 var(--oa-r) 0 var(--oa-l); }
 html:is([data-shape="phone"], [data-shape="mini"]) .oa-info { padding-left: calc(16px + var(--oa-l)); }
 html[data-shape="mini"] :is(.oa-status, .oa-name, .oa-by) { padding-right: calc(12px + var(--oa-r)); }
 html[data-shape="mini"] .oa-run { padding-left: calc(12px + var(--oa-l)); padding-right: calc(12px + var(--oa-r)); }
@@ -214,3 +214,5 @@ html:is([data-shape="phone"], [data-shape="mini"]) .oa-app:not([data-player]) > 
 html:is([data-shape="phone"], [data-shape="mini"]) .oa-app:not([data-player]) > main :is(.oa-guess, .oa-liked, .oa-who, .oa-flyer > *) { padding-left: calc(16px + var(--oa-l)); padding-right: calc(16px + var(--oa-r)); }
 /* The strip is only at the top: the small player at the bottom gets the whole width */
 html[data-shape="phone"] .oa-mini { margin-left: 8px; margin-right: 8px; }
+/* Open, the strip is at the top right too: a colored band runs on to the edge there as well */
+html:is([data-shape="wide"], [data-shape="side"]) .oa-app:not([data-player]) > main :is(.oa-guess, .oa-liked, .oa-who) { margin-right: calc(0px - var(--oa-r)); padding-right: calc(20px + var(--oa-r)); }
