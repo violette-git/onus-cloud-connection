@@ -5,7 +5,7 @@
 #   no bars     the app's window is as big as the screen, and no edge of the picture is plain black
 #   fold        the page was told the right fold
 # Saves a picture and the raw facts of each step, writes fold-results.md, and fails when a check fails.
-# Usage: android-fold-shots.sh <apk> <built web app> <out dir> <book|flip|sizes>
+# Usage: android-fold-shots.sh <apk> <built web app> <out dir> <book|flip|sizes|again>
 set -u
 APK="$1"
 DIST="$2"
@@ -247,7 +247,7 @@ for _ in 1 2 3; do timeout 180 adb install -r "$APK" > "$OUT/raw/install.txt" 2>
 sh_ pm path "$PKG" | grep -q package || { fail "the app did not install"; finish; }
 sh_ pm grant "$PKG" android.permission.POST_NOTIFICATIONS
 timeout 15 adb logcat -c
-[ "$KIND" = book ] && { timeout 10 adb emu unfold; sleep 3; } > /dev/null 2>&1
+case "$KIND" in book|again) true ;; *) false ;; esac && { timeout 10 adb emu unfold; sleep 3; } > /dev/null 2>&1
 
 sh_ am start -W -n "$PKG/.MainActivity" >> "$OUT/raw/install.txt"
 sleep 15
@@ -332,6 +332,36 @@ case "$KIND" in
     A=$(jq -r .text "$OUT"/raw/*-phone-larger-text-page.json); B=$(jq -r .text "$OUT"/raw/*-phone-normal-text-page.json)
     [ "${A:-0}" -gt "${B:-0}" ] || fail "the page does not follow the phone's text size"
     note "width of the same words: $A px with larger text, $B px after"
+    ;;
+  again)
+    # Closing and opening over and over, to catch a screen that is only black now and then. Android's own Settings
+    # goes through the same, to tell a fault of the app from one of the emulator.
+    rounds() { # <who> <times>
+      local i page size edge first black=0 again
+      for i in $(seq "$2"); do
+        posture CLOSED fold > /dev/null; wake; sleep 2
+        posture OPENED unfold > /dev/null; wake; sleep 5
+        picture /tmp/shot.raw; read -r size edge page <<< "$(edges /tmp/shot.raw)"; first=$edge
+        if [ "$edge" != none ]; then
+          sleep 6; picture /tmp/shot.raw; read -r size edge page <<< "$(edges /tmp/shot.raw)"
+        fi
+        if [ "$edge" != none ]; then
+          black=$((black + 1)); again="$OUT/raw/$1-black-$i"
+          picture "$OUT/$1-black-$i.png" -p
+          sh_ dumpsys SurfaceFlinger > "$again-layers.txt"
+          sh_ dumpsys gfxinfo "$PKG" framestats > "$again-frames.txt"
+          sh_ dumpsys window windows > "$again-windows.txt"
+          timeout 20 adb logcat -d -v time -t 1500 > "$again-log.txt" 2>/dev/null
+        fi
+        note "$1, opening $i: after 5 s ${first}, after 11 s ${edge}, $size"
+      done
+      note "$1: black after $black of $2 openings"
+      [ "$black" = 0 ] || [ "$1" != onus ] || fail "$1: black after $black of $2 openings"
+    }
+    rounds onus 10
+    sh_ am start -W -a android.settings.SETTINGS > /dev/null; sleep 4
+    rounds settings 10
+    finish
     ;;
 esac
 # What a long page looks like under the clock once it is scrolled.
