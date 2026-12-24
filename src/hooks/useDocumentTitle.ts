@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
+import { isAppShell } from "../app/shell";
 
 const TITLES: Array<[RegExp, string]> = [
   /* owner admin console */
@@ -83,10 +84,31 @@ const TITLES: Array<[RegExp, string]> = [
   [/^\/sealed\/[^/]+$/, "A sealed song · ONUS"],
 ];
 
+/** Screens only the phone app has (src/app). */
+const APP_TITLES: Record<string, string> = {
+  "/": "Listen",
+  "/radio": "Listen",
+  "/player": "Player",
+  "/radio/station": "ONUS Radio",
+  "/search": "Search",
+  "/library": "Library",
+  "/liked": "Liked songs",
+  "/played": "Played lately",
+  "/my-songs": "Your songs",
+  "/community": "Community",
+  "/feed": "Feed",
+  "/you": "You",
+};
+
 /** Default title per route; pages with real content can refine it with useTitle. */
 export function useDocumentTitle() {
   const { pathname } = useLocation();
   useEffect(() => {
+    const own = isAppShell() && APP_TITLES[pathname];
+    if (own) {
+      document.title = `${own} · ONUS`;
+      return;
+    }
     const match = TITLES.find(([re]) => re.test(pathname));
     document.title = match ? match[1] : "Page not found · ONUS";
   }, [pathname]);

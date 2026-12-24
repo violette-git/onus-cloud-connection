@@ -162,7 +162,7 @@ export const nativePlayer = {
   getRadioLineup: async (refresh = false): Promise<NativeRadioLineup | null> =>
     hasNativePlayer() ? OnusPlayer.getRadioLineup({ refresh }) : null,
   stopRadio: () => (hasNativePlayer() ? OnusPlayer.stopRadio() : skip()),
-  getState: async (): Promise<NativePlayerState | null> => (hasNativePlayer() ? OnusPlayer.getState() : null),
+  getState: async (): Promise<NativePlayerState | null> => (hasNativePlayer() ? (last = await OnusPlayer.getState()) : null),
   getVoiceSettings: async (): Promise<VoiceInfo | null> => (hasNativePlayer() ? OnusPlayer.getVoiceSettings() : null),
   setVoiceSettings: (s: Partial<VoiceSettings>) => (hasNativePlayer() ? OnusPlayer.setVoiceSettings(s) : skip()),
   previewVoice: async (line?: string): Promise<boolean> =>

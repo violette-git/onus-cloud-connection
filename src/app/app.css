@@ -57,14 +57,14 @@ html[data-onus-app] body { overflow-x: hidden; overscroll-behavior-y: none; }
 .oa-seg { display: inline-flex; border: 2px solid var(--night); border-radius: 12px 3px 12px 3px; overflow: hidden; }
 .oa-seg button { min-height: 44px; padding: 0 14px; font-weight: 700; font-stretch: 85%; }
 .oa-seg [aria-pressed="true"] { background: var(--night); color: var(--ink); }
-.oa-dial { position: relative; height: 58px; overflow: hidden; }
+.oa-dial { position: relative; height: 58px; overflow: hidden; overflow: clip; }
 .oa-scale { position: absolute; left: 50%; top: 0; height: 100%; will-change: transform; }
 .oa-scale::before { content: ""; position: absolute; left: -900px; width: 3400px; bottom: 0; height: 13px; background: repeating-linear-gradient(90deg, var(--night) 0 2px, transparent 2px 13px); }
 .oa-dial button { position: absolute; top: 0; width: 130px; margin-left: -65px; height: 46px; text-align: center; font-size: 1.32rem; font-stretch: 62%; font-weight: 800; opacity: 0.64; white-space: nowrap; }
 .oa-dial [aria-pressed="true"] { opacity: 1; }
 .oa-dial::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 6px; height: 24px; margin-left: -2px; background: var(--night); }
 .oa-from { display: flex; justify-content: space-between; gap: 14px; padding: 0 16px 10px; font-weight: 600; }
-.oa-wall { position: relative; overflow: hidden; background: var(--ink); }
+.oa-wall { position: relative; overflow: hidden; overflow: clip; background: var(--ink); }
 .oa-reel { position: absolute; inset: 0; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
 .oa-reel::-webkit-scrollbar { display: none; }
 .oa-panel { position: relative; flex: 0 0 100%; height: 100%; scroll-snap-align: center; scroll-snap-stop: always; container-type: size; overflow: hidden; background: var(--ink); color: var(--night); display: grid; place-items: center; }
@@ -197,7 +197,7 @@ html[data-simple] .oa-num { text-shadow: none; }
 .oa-page h1 { font-size: min(2.5rem, 10.5vw); }
 .oa-page :where(h1, h2, h3), .oa-page h1, .oa-page h2 { text-transform: none; }
 .oa-page a[href^="/explore?tab=genres"] { min-height: 40px; }
-.oa-page .oa-row { padding-left: 0; padding-right: 0; }
+.oa-page .container-onus .oa-row { padding-left: 0; padding-right: 0; }
 .oa-embed section { margin-top: 20px; }
 html[data-onus-app] [aria-live="polite"].fixed { bottom: 150px; }
 

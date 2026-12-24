@@ -280,7 +280,7 @@ export function RadioFaceView({ head }: { head: ReactNode }) {
         </div>
       </div>
       <div className="oa-keys">
-        <Key icon={<Heart aria-hidden />} label={vote.likes ? formatCount(vote.likes) : "Like"} name={`${vote.liked ? "Liked" : "Like"}, ${vote.likes} likes`} pressed={vote.liked} onClick={() => void vote.press(1)} disabled={!f.songId} />
+        <Key icon={<Heart aria-hidden />} label={vote.likes ? formatCount(vote.likes) : "Like"} name={`${vote.liked ? "Liked" : "Like"}, ${vote.likes} ${vote.likes === 1 ? "like" : "likes"}`} pressed={vote.liked} onClick={() => void vote.press(1)} disabled={!f.songId} />
         <Key icon={<MessageCircle aria-hidden />} label={vote.comments ? formatCount(vote.comments) : "Talk"} name={`Comments on this song, ${vote.comments}`} onClick={() => f.songId && sheet.show("comments", f.songId)} disabled={!f.songId} />
         <button type="button" className="oa-go" onClick={p.tunedIn ? p.pause : p.resume} aria-label={p.tunedIn ? "Pause the radio" : "Tune in"} disabled={f.offAir && !p.tunedIn}>
           {p.tunedIn ? <Pause aria-hidden /> : <Play aria-hidden />}
@@ -361,7 +361,7 @@ export function SongFaceView({ head, song }: { head: ReactNode; song: QueueTrack
           <Key tone="acid" icon={<RepeatIcon aria-hidden />} label="" name={repeatWords[s.repeat]} pressed={s.repeat !== "off"} onClick={() => s.setRepeat(nextRepeat[s.repeat])} />
         </div>
         <div className={cx("oa-acts")}>
-          <Key icon={<Heart aria-hidden />} label={vote.likes ? formatCount(vote.likes) : "Like"} name={`${vote.liked ? "Liked" : "Like"}, ${vote.likes} likes`} pressed={vote.liked} onClick={() => void vote.press(1)} />
+          <Key icon={<Heart aria-hidden />} label={vote.likes ? formatCount(vote.likes) : "Like"} name={`${vote.liked ? "Liked" : "Like"}, ${vote.likes} ${vote.likes === 1 ? "like" : "likes"}`} pressed={vote.liked} onClick={() => void vote.press(1)} />
           <Key icon={<MessageCircle aria-hidden />} label={vote.comments ? formatCount(vote.comments) : "Talk"} name={`Comments on this song, ${vote.comments}`} onClick={() => sheet.show("comments", song.id)} />
           <Key icon={<ListMusic aria-hidden />} label="Queue" onClick={() => sheet.show("queue")} />
           <Key icon={<ListPlus aria-hidden />} label="Playlist" name="Add to a playlist" onClick={() => sheet.show("addto", song.id)} />
