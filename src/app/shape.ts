@@ -1,0 +1,87 @@
+/**
+ * The shape of the space the app has, from its own window and never from a device name: closed, open, turned,
+ * half-folded, a flip phone's small outside screen, or half of a split screen.
+ *
+ * It is written on <html>, so the styles can follow without drawing any screen again (a song keeps playing and
+ * a page keeps its place):
+ *   data-shape  mini   a small, nearly square space (a flip phone's outside screen)
+ *               phone  a phone held upright
+ *               side   a phone on its side: wide and very low
+ *               wide   an open fold or bigger
+ *   data-tabs   bottom | side   where the five tabs go
+ *   data-fold   none | flat | half, with data-crease vertical | horizontal
+ *   --fold-x, --fold-w, --fold-y, --fold-h   the crease, in px from the window's top left corner
+ */
+import { useSyncExternalStore } from "react";
+import { NO_FOLD, watchFold, type FoldInfo } from "../native/onusFold";
+import { testAddress } from "./shell";
+
+export type Shape = "mini" | "phone" | "side" | "wide";
+
+export function shapeOf(w: number, h: number): Shape {
+  if (w >= 600 && h >= 480) return "wide";
+  if (w >= 600) return "side";
+  return h < 600 && h < w * 1.35 ? "mini" : "phone";
+}
+/** Beside the page when there is more width than height to give away. */
+export const tabsOf = (w: number, h: number): "bottom" | "side" => (w >= 600 && w > h * 1.15 ? "side" : "bottom");
+
+export interface Space {
+  shape: Shape;
+  tabs: "bottom" | "side";
+  fold: FoldInfo;
+}
+let space: Space = { shape: "phone", tabs: "bottom", fold: NO_FOLD };
+const hear = new Set<() => void>();
+let size = { w: 0, h: 0 };
+
+const typing = () => document.activeElement?.matches("input, textarea, select, [contenteditable]") ?? false;
+
+function read(fold = space.fold): void {
+  const { innerWidth: w, innerHeight: h } = window;
+  // The keyboard takes height away while someone types. That is not a new shape.
+  const keyboard = typing() && w === size.w && h < size.h;
+  if (!keyboard) size = { w, h };
+  const next: Space = { shape: shapeOf(size.w, size.h), tabs: tabsOf(size.w, size.h), fold };
+  const el = document.documentElement;
+  el.dataset.shape = next.shape;
+  el.dataset.tabs = next.tabs;
+  el.dataset.fold = fold.posture;
+  if (fold.crease) el.dataset.crease = fold.crease;
+  else delete el.dataset.crease;
+  for (const [k, v] of [["x", fold.left], ["w", fold.width], ["y", fold.top], ["h", fold.height]] as const) el.style.setProperty(`--fold-${k}`, `${v}px`);
+  if (next.shape === space.shape && next.tabs === space.tabs && next.fold === space.fold) return;
+  space = next;
+  hear.forEach((fn) => fn());
+}
+
+/** On a computer, on a test address only: ?fold=half-horizontal (or half-vertical, flat-vertical, none) plays a fold across the middle. */
+function pretend(): FoldInfo | null {
+  if (!testAddress(window.location.hostname)) return null;
+  const [posture, crease] = (new URLSearchParams(window.location.search).get("fold") ?? "").split("-");
+  if ((posture !== "half" && posture !== "flat") || (crease !== "vertical" && crease !== "horizontal")) return null;
+  const across = crease === "vertical";
+  return { posture, crease, left: across ? window.innerWidth / 2 : 0, top: across ? 0 : window.innerHeight / 2, width: across ? 0 : window.innerWidth, height: across ? window.innerHeight : 0 };
+}
+
+/** Starts following the window and the fold. The app's frame calls it once. */
+export function startShape(): () => void {
+  const pretended = pretend();
+  read(pretended ?? space.fold);
+  const onSize = () => read(pretended ? (pretend() ?? pretended) : space.fold);
+  window.addEventListener("resize", onSize);
+  const stop = pretended ? () => undefined : watchFold((f) => read(f));
+  return () => {
+    window.removeEventListener("resize", onSize);
+    stop();
+    const el = document.documentElement;
+    for (const k of ["shape", "tabs", "fold", "crease"]) delete el.dataset[k];
+  };
+}
+
+const listen = (fn: () => void) => {
+  hear.add(fn);
+  return () => void hear.delete(fn);
+};
+/** For the few things styles can't do, like opening the queue beside the player instead of over it. */
+export const useSpace = (): Space => useSyncExternalStore(listen, () => space, () => space);

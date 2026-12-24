@@ -15,6 +15,7 @@ import { touchLastActive } from "../lib/features/collabFinding";
 import { AppSheets } from "./AppSheets";
 import { listenFace } from "./Listen";
 import { dialName, inkVar, radioFace } from "./Player";
+import { startShape } from "./shape";
 import { SongPlayerProvider, useSongs } from "./SongPlayer";
 import { useVote } from "./useVote";
 import "./app.css";
@@ -194,6 +195,7 @@ function Frame({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (user) void touchLastActive();
   }, [user, path]);
+  useLayoutEffect(() => startShape(), []);
   useEffect(() => {
     document.documentElement.setAttribute("data-onus-app", "");
     return () => document.documentElement.removeAttribute("data-onus-app");
