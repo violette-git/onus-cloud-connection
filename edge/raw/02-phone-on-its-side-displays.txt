@@ -1,0 +1,287 @@
+WINDOW MANAGER DISPLAY CONTENTS (dumpsys window displays)
+  Display: mDisplayId=0 (organized)
+    init=1080x2400 420dpi mMinSizeOfResizeableTaskDp=220 cur=2400x1080 app=2400x1080 rng=1080x1080-2400x2400
+    deferred=false mLayoutNeeded=false
+  mLastOrientationSource=WindowedMagnification:0:31@178070199
+  deepestLastOrientationSource=ActivityRecord{106821857 u0 com.spottventures.onus/.MainActivity t8}
+  overrideConfig={1.0 310mcc260mnc [en_US] ldltr sw411dp w914dp h411dp 420dpi nrml long compactNeeded land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2400, 1080) mAppBounds=Rect(0, 0 - 2400, 1080) mMaxBounds=Rect(0, 0 - 2400, 1080) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.3 s.67 fontWeightAdjustment=0}
+  mHasSetIgnoreOrientationRequest=false ignoreOrientationRequest=false
+  mLayoutSeq=117
+  mImeLayeringTarget=Window{608c8d6 u0 com.spottventures.onus/com.spottventures.onus.MainActivity}
+  mImeInputTarget=Window{608c8d6 u0 com.spottventures.onus/com.spottventures.onus.MainActivity}
+  mImeControlTarget=Window{608c8d6 u0 com.spottventures.onus/com.spottventures.onus.MainActivity}
+  mRemoteInsetsControlTarget=RemoteInsetsControlTarget{6bf9157 displayId=0 requestedVisibleTypes=503 animatingTypes=0}
+  mCurrentFocus=Window{608c8d6 u0 com.spottventures.onus/com.spottventures.onus.MainActivity}
+  mFocusedApp=ActivityRecord{106821857 u0 com.spottventures.onus/.MainActivity t8}
+  mFixedRotationLaunchingApp=null
+
+  mHoldScreenWindow=null
+  mObscuringWindow=Window{608c8d6 u0 com.spottventures.onus/com.spottventures.onus.MainActivity}
+  mLastWakeLockHoldingWindow=null
+  mLastWakeLockObscuringWindow=Window{608c8d6 u0 com.spottventures.onus/com.spottventures.onus.MainActivity}
+
+  displayId=0
+  mWallpaperTarget=null
+  mLastWallpaperZoomOut=0.0
+  token WallpaperWindowToken{66ee7aa showWhenLocked=true}:
+    mWallpaperX=NA
+    mWallpaperY=NA
+    mWallpaperXStep=NA
+    mWallpaperYStep=NA
+    mWallpaperDisplayOffsetX=NA
+    mWallpaperDisplayOffsetY=NA
+
+  mSystemGestureExclusion=SkRegion()
+
+  Display areas in top down Z order:
+    * Leaf:36:36
+    * HideDisplayCutout:32:35
+      * OneHanded:34:35
+        * Leaf:34:35
+      * Leaf:33:33
+      * OneHanded:32:32
+        * Leaf:32:32
+    * WindowedMagnification:0:31 (organized)
+      * HideDisplayCutout:26:31
+        * OneHanded:26:31
+          * Leaf:26:31
+      * Leaf:24:25
+      * HideDisplayCutout:18:23
+        * OneHanded:18:23
+          * Leaf:23:23
+          * AppZoomOut:20:22 (organized)
+            * Leaf:20:22
+          * Leaf:18:19
+      * OneHanded:17:17
+        * Leaf:17:17
+      * HideDisplayCutout:16:16
+        * OneHanded:16:16
+          * AppZoomOut:16:16 (organized)
+            * Leaf:16:16
+      * OneHanded:15:15
+        * Leaf:15:15
+      * HideDisplayCutout:0:14
+        * OneHanded:0:14
+          * AppZoomOut:2:14 (organized)
+            * ImePlaceholder:13:14
+              * ImeContainer
+            * Leaf:3:12
+            * DefaultTaskDisplayArea (organized)
+          * Leaf:1:1
+          * AppZoomOut:0:0 (organized)
+            * Leaf:0:0
+
+  Task display areas in top down Z order:
+    TaskDisplayArea DefaultTaskDisplayArea
+      overrideConfig={0.0 ?mcc0mnc ?localeList ?layoutDir ?swdp ?wdp ?hdp ?density ?lsize ?long ?round ?ldr ?wideColorGamut ?orien ?uimode ?night ?touch ?keyb/?/? ?nav/? winConfig={ mBounds=Rect(0, 0 - 0, 0) mAppBounds=null mMaxBounds=Rect(0, 0 - 0, 0) mDisplayRotation=undefined mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=undefined} ?fontWeightAdjustment}
+      mPreferredTopFocusableRootTask=Task{175af4 #8 type=standard A=10226:com.spottventures.onus}
+      mLastFocusedRootTask=Task{175af4 #8 type=standard A=10226:com.spottventures.onus}
+      Application tokens in top down Z order:
+      * Task{175af4 #8 type=standard A=10226:com.spottventures.onus U=0 visible=true visibleRequested=true mode=fullscreen translucent=false sz=1}
+        bounds=[0,0][2400,1080]
+        * ActivityRecord{106821857 u0 com.spottventures.onus/.MainActivity t8}
+      * Task{9cc8951 #1 type=home U=0 visible=false visibleRequested=false mode=fullscreen translucent=false sz=1}
+        bounds=[0,0][2400,1080]
+        * Task{c4f439 #6 type=home I=com.google.android.apps.nexuslauncher/.NexusLauncherActivity U=0 rootTaskId=1 visible=false visibleRequested=false mode=fullscreen translucent=false sz=2}
+          bounds=[0,0][2400,1080]
+          * ActivityRecord{156617347 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t6}
+          * TaskFragment{2ee3c2f mode=multi-window organizerUid=10191 organizerProc=com.google.android.apps.nexuslauncher}
+            bounds=[0,0][2400,1080]
+      * Task{20709cc #2 name=SplitRoot type=undefined U=0 visible=false visibleRequested=false mode=fullscreen translucent=true sz=2}
+        bounds=[0,0][2400,1080]
+        * Task{1c38415 #4 name=side type=undefined U=0 rootTaskId=2 visible=false visibleRequested=false mode=multi-window translucent=true sz=0}
+          bounds=[0,2400][1080,3600]
+        * Task{fbbd32a #3 name=main type=undefined U=0 rootTaskId=2 visible=false visibleRequested=false mode=multi-window translucent=true sz=0}
+          bounds=[0,0][2400,1080]
+
+  rootHomeTask=Task=1
+
+  PinnedTaskController
+    mIsImeShowing=false
+    mImeHeight=0
+    mMinAspectRatio=0.41841003
+    mMaxAspectRatio=2.39
+
+  DisplayFrames w=2400 h=1080 r=1
+
+  DisplayPolicy
+    mCarDockEnablesAccelerometer=true mDeskDockEnablesAccelerometer=true
+    mDockMode=EXTRA_DOCK_STATE_UNDOCKED mLidState=LID_OPEN
+    mAwake=true mScreenOnEarly=true mScreenOnFully=true
+    mKeyguardDrawComplete=true mWindowManagerDrawComplete=true
+    mHdmiPlugged=false
+    mLastBehavior=DEFAULT
+    mShowingDream=false mDreamingLockscreen=false
+    mStatusBar=Window{24536a0 u0 StatusBar}
+    mExpandedPanel=Window{44d2353 u0 NotificationShade}
+    isKeyguardShowing=false
+    mNavigationBar=Window{761163f u0 Taskbar}
+    mNavBarOpacityMode=2
+    mNavigationBarCanMove=false
+    mHasBottomNavigationBar=true
+    mLeftGestureHost=Window{761163f u0 Taskbar}
+    mTopGestureHost=Window{24536a0 u0 StatusBar}
+    mRightGestureHost=Window{761163f u0 Taskbar}
+    mBottomGestureHost=Window{761163f u0 Taskbar}
+    mFocusedWindow=Window{608c8d6 u0 com.spottventures.onus/com.spottventures.onus.MainActivity}
+    mTopFullscreenOpaqueWindowState=Window{608c8d6 u0 com.spottventures.onus/com.spottventures.onus.MainActivity}
+    mSystemUiControllingWindow=Window{608c8d6 u0 com.spottventures.onus/com.spottventures.onus.MainActivity}
+    mSystemBarColorApps={ActivityRecord{106821857 u0 com.spottventures.onus/.MainActivity t8}}
+    mNavBarColorWindowCandidate=Window{608c8d6 u0 com.spottventures.onus/com.spottventures.onus.MainActivity}
+    mNavBarBackgroundWindowCandidate=Window{608c8d6 u0 com.spottventures.onus/com.spottventures.onus.MainActivity}
+    mLastStatusBarAppearanceRegions=
+      AppearanceRegion{ bounds=[0,0][2400,1080]}
+    mLastLetterboxDetails=
+    mStatusBarBackgroundWindows=
+      Window{608c8d6 u0 com.spottventures.onus/com.spottventures.onus.MainActivity}
+    mTopIsFullscreen=false
+    mImeInsetsConsumed=false
+    mForceShowNavigationBarEnabled=false mAllowLockscreenWhenOn=false
+    mRemoteInsetsControllerControlsSystemBars=false
+    mDecorInsetsInfo:
+      ROTATION_0={nonDecorInsets=[0,0][0,0], overrideNonDecorInsets=[0,128][0,63], configInsets=[0,0][0,0], overrideConfigInsets=[0,128][0,63], overrideNonDecorFrame=[0,128][1080,2337], overrideConfigFrame=[0,128][1080,2337]}
+      ROTATION_90={nonDecorInsets=[0,0][0,0], overrideNonDecorInsets=[128,0][0,63], configInsets=[0,0][0,0], overrideConfigInsets=[128,63][0,63], overrideNonDecorFrame=[128,0][2400,1017], overrideConfigFrame=[128,63][2400,1017]}
+      ROTATION_180={nonDecorInsets=[0,0][0,0], overrideNonDecorInsets=[0,0][0,128], configInsets=[0,0][0,0], overrideConfigInsets=[0,63][0,128], overrideNonDecorFrame=[0,0][1080,2272], overrideConfigFrame=[0,63][1080,2272]}
+      ROTATION_270={nonDecorInsets=[0,0][0,0], overrideNonDecorInsets=[0,0][128,63], configInsets=[0,0][0,0], overrideConfigInsets=[0,63][128,63], overrideNonDecorFrame=[0,0][2272,1017], overrideConfigFrame=[0,63][2272,1017]}
+    SystemGestures:
+      mDisplayCutoutTouchableRegionSize=32
+      mSwipeStartThreshold=Rect(160, 63 - 63, 63)
+      mSwipeDistanceThreshold=63
+
+  DisplayRotation
+    mCurrentAppOrientation=SCREEN_ORIENTATION_UNSPECIFIED
+    mLastOrientation=-1
+    mRotation=1 mDeferredRotationPauseCount=0
+    mLandscapeRotation=ROTATION_90 mSeascapeRotation=ROTATION_270
+    mPortraitRotation=ROTATION_0 mUpsideDownRotation=ROTATION_180
+    mSupportAutoRotation=true
+    WindowOrientationListener
+      mEnabled=true
+      mCurrentRotation=ROTATION_90
+      mSensorType=null
+      mSensor={Sensor name="Goldfish 3-axis Accelerometer", vendor="The Android Open Source Project", version=1, type=1, maxRange=39.300102, resolution=2.480159E-4, power=3.0, minDelay=10000}
+      mRate=2
+      AccelSensorJudge
+        mProposedRotation=0
+        mPredictedRotation=0
+        mLastFilteredX=0.0
+        mLastFilteredY=9.776321
+        mLastFilteredZ=0.812345
+        mLastFilteredTimestampNanos=95159696545 (48.77403ms ago)
+        mTiltHistory={last: 5.0}
+        mFlat=false
+        mSwinging=false
+        mAccelerating=false
+        mOverhead=false
+        mTouched=false
+        mTiltToleranceConfig=[[-25, 70], [-25, 65], [-25, 60], [-25, 65]]
+
+    mCarDockRotation=-1 mDeskDockRotation=-1
+    mUserRotationMode=USER_ROTATION_LOCKED mUserRotation=ROTATION_90 mCameraRotationMode=0 mAllowAllRotations=unknown
+    mDemoHdmiRotation=ROTATION_90 mDemoHdmiRotationLock=false mUndockedHdmiRotation=-1
+    mLidOpenRotation=-1
+    mFixedToUserRotation=false
+
+    RotationHistory
+      12-24 07:26:45.674 ROTATION_0 to ROTATION_90
+        source=ActivityRecord{106821857 u0 com.spottventures.onus/.MainActivity t8} SCREEN_ORIENTATION_UNSPECIFIED
+        mode=USER_ROTATION_LOCKED user=ROTATION_90 sensor=ROTATION_0
+      DisplayRotationCompatPolicy{ isTreatmentEnabledForDisplay=false }
+       reversionSlots= NOSENSOR false, CAMERA false HALF_FOLD false
+
+        RotationLockHistory
+          12-24 07:26:45.645: mode=USER_ROTATION_LOCKED, rotation=ROTATION_90, caller=WindowManagerShellCommand#lock
+
+  InputConsumers:
+    name=recents_animation_input_consumer pid=1423 user=UserHandle{0}
+
+  WindowInsetsStateController
+    InsetsState
+      mDisplayFrame=Rect(0, 0 - 2400, 1080)
+      mDisplayCutout=DisplayCutout{insets=Rect(128, 0 - 0, 0) waterfall=Insets{left=0, top=0, right=0, bottom=0} boundingRect={Bounds=[Rect(0, 470 - 128, 588), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0)]} cutoutPathParserInfo={CutoutPathParserInfo{displayWidth=1080 displayHeight=2400 physicalDisplayWidth=1080 physicalDisplayHeight=2400 density={2.625} cutoutSpec={M 507,64 a 33,33 0 1 0 66,0 33,33 0 1 0 -66,0 Z @left} rotation={1} scale={1.0} physicalPixelDisplaySizeRatio={1.0}}} sideOverrides={}}
+      mRoundedCorners=RoundedCorners{[RoundedCorner{position=TopLeft, radius=28, center=Point(28, 28)}, RoundedCorner{position=TopRight, radius=28, center=Point(2372, 28)}, RoundedCorner{position=BottomRight, radius=28, center=Point(2372, 1052)}, RoundedCorner{position=BottomLeft, radius=28, center=Point(28, 1052)}]}
+      mRoundedCornerFrame=Rect(0, 0 - 0, 0)
+      mPrivacyIndicatorBounds=PrivacyIndicatorBounds {static bounds=Rect(2147, 0 - 2363, 63) rotation=1}
+      mDisplayShape=DisplayShape{ spec=-1893857183 displayWidth=1080 displayHeight=2400 physicalPixelDisplaySizeRatio=1.0 rotation=1 offsetX=0 offsetY=0 scale=1.0}
+        InsetsSource id=d5190000 type=statusBars frame=[0,0][2400,63] visible=true flags= sideHint=TOP boundingRects=null
+        InsetsSource id=d5190005 type=mandatorySystemGestures frame=[0,0][2400,63] visible=true flags= sideHint=TOP boundingRects=null
+        InsetsSource id=d5190006 type=tappableElement frame=[0,0][2400,63] visible=true flags= sideHint=TOP boundingRects=null
+        InsetsSource id=3 type=ime frame=[0,0][0,0] visible=false flags=INVALID sideHint=NONE boundingRects=null
+        InsetsSource id=7 type=displayCutout frame=[0,0][128,1080] visible=true flags= sideHint=LEFT boundingRects=null
+        InsetsSource id=4efa0001 type=navigationBars frame=[0,1017][2400,1080] visible=true flags=SUPPRESS_SCRIM|ANIMATE_RESIZING sideHint=BOTTOM boundingRects=null
+        InsetsSource id=4efa0004 type=systemGestures frame=[0,0][78,1080] visible=true flags= sideHint=LEFT boundingRects=null
+        InsetsSource id=4efa0005 type=mandatorySystemGestures frame=[0,996][2400,1080] visible=true flags= sideHint=BOTTOM boundingRects=null
+        InsetsSource id=4efa0006 type=tappableElement frame=[0,0][0,0] visible=true flags= sideHint=NONE boundingRects=null
+        InsetsSource id=4efa0024 type=systemGestures frame=[2322,0][2400,1080] visible=true flags= sideHint=RIGHT boundingRects=null
+    Control map:
+      Window{608c8d6 u0 com.spottventures.onus/com.spottventures.onus.MainActivity}:
+        InsetsSourceControl: {3 mType=ime mSurfacePosition=Point(336, 2274) mInsetsHint=Insets{left=0, top=0, right=0, bottom=0}}
+        InsetsSourceControl: {d5190000 mType=statusBars initiallyVisible mSurfacePosition=Point(0, 0) mInsetsHint=Insets{left=0, top=63, right=0, bottom=0}}
+        InsetsSourceControl: {4efa0001 mType=navigationBars initiallyVisible mSurfacePosition=Point(0, 1017) mInsetsHint=Insets{left=0, top=0, right=0, bottom=63}}
+    InsetsSourceProviders:
+      InsetsSourceProvider
+        mSource=InsetsSource id=4efa0024 type=systemGestures frame=[2322,0][2400,1080] visible=true flags= sideHint=RIGHT boundingRects=null
+        mSourceFrame=Rect(2322, 0 - 2400, 1080)
+        mIsLeashInitialized=false mHasPendingPosition=false
+        mWin=Window{761163f u0 Taskbar}
+      InsetsSourceProvider
+        mSource=InsetsSource id=4efa0006 type=tappableElement frame=[0,0][0,0] visible=true flags= sideHint=NONE boundingRects=null
+        mSourceFrame=Rect(0, 0 - 0, 0)
+        mOverrideFrames={2031=Rect(0, 0 - 0, 0)}
+        mIsLeashInitialized=false mHasPendingPosition=false
+        mWin=Window{761163f u0 Taskbar}
+      InsetsSourceProvider
+        mSource=InsetsSource id=4efa0005 type=mandatorySystemGestures frame=[0,996][2400,1080] visible=true flags= sideHint=BOTTOM boundingRects=null
+        mSourceFrame=Rect(0, 996 - 2400, 1080)
+        mIsLeashInitialized=false mHasPendingPosition=false
+        mWin=Window{761163f u0 Taskbar}
+      InsetsSourceProvider
+        mSource=InsetsSource id=4efa0004 type=systemGestures frame=[0,0][78,1080] visible=true flags= sideHint=LEFT boundingRects=null
+        mSourceFrame=Rect(0, 0 - 78, 1080)
+        mIsLeashInitialized=false mHasPendingPosition=false
+        mWin=Window{761163f u0 Taskbar}
+      InsetsSourceProvider
+        mSource=InsetsSource id=4efa0001 type=navigationBars frame=[0,1017][2400,1080] visible=true flags=SUPPRESS_SCRIM|ANIMATE_RESIZING sideHint=BOTTOM boundingRects=null
+        mSourceFrame=Rect(0, 1017 - 2400, 1080)
+        mControl=InsetsSourceControl mId=4efa0001 mType=navigationBars mLeash=Surface(name=Surface(name=761163f Taskbar#66)/@0xe669107 - animation-leash of insets_animation#121)/@0x2e1ef94 mInitiallyVisible=true mSurfacePosition=Point(0, 1017) mInsetsHint=Insets{left=0, top=0, right=0, bottom=63} mSkipAnimationOnce=false mImeStatsToken=null
+        mInsetsHint=Insets{left=0, top=0, right=0, bottom=63}
+        mIsLeashInitialized=true mHasPendingPosition=false
+        mWin=Window{761163f u0 Taskbar}
+        mAdapter=ControlAdapter mCapturedLeash=Surface(name=Surface(name=761163f Taskbar#66)/@0xe669107 - animation-leash of insets_animation#121)/@0x2e1ef94
+        mControlTarget=Window{608c8d6 u0 com.spottventures.onus/com.spottventures.onus.MainActivity}
+      ImeInsetsSourceProvider
+        mSource=InsetsSource id=3 type=ime frame=[0,0][0,0] visible=false flags=INVALID sideHint=NONE boundingRects=null
+        mSourceFrame=Rect(336, 2274 - 744, 2400)
+        mControl=InsetsSourceControl mId=3 mType=ime mLeash=Surface(name=Surface(name=19ea698 InputMethod#102)/@0xa55dad6 - animation-leash of insets_animation#125)/@0x1aa4a3d mInitiallyVisible=false mSurfacePosition=Point(336, 2274) mInsetsHint=Insets{left=0, top=0, right=0, bottom=0} mSkipAnimationOnce=false mImeStatsToken=null
+        mInsetsHint=Insets{left=0, top=0, right=0, bottom=0} stale
+        mIsLeashInitialized=true mHasPendingPosition=false
+        mWin=Window{19ea698 u0 InputMethod}
+        mAdapter=ControlAdapter mCapturedLeash=Surface(name=Surface(name=19ea698 InputMethod#102)/@0xa55dad6 - animation-leash of insets_animation#125)/@0x1aa4a3d
+        mControlTarget=Window{608c8d6 u0 com.spottventures.onus/com.spottventures.onus.MainActivity}
+        mImeShowing=false mLastDrawn=false
+      InsetsSourceProvider
+        mSource=InsetsSource id=d5190006 type=tappableElement frame=[0,0][2400,63] visible=true flags= sideHint=TOP boundingRects=null
+        mSourceFrame=Rect(0, 0 - 2400, 63)
+        mIsLeashInitialized=false mHasPendingPosition=false
+        mWin=Window{24536a0 u0 StatusBar}
+      InsetsSourceProvider
+        mSource=InsetsSource id=d5190005 type=mandatorySystemGestures frame=[0,0][2400,63] visible=true flags= sideHint=TOP boundingRects=null
+        mSourceFrame=Rect(0, 0 - 2400, 63)
+        mIsLeashInitialized=false mHasPendingPosition=false
+        mWin=Window{24536a0 u0 StatusBar}
+      InsetsSourceProvider
+        mSource=InsetsSource id=d5190000 type=statusBars frame=[0,0][2400,63] visible=true flags= sideHint=TOP boundingRects=null
+        mSourceFrame=Rect(0, 0 - 2400, 63)
+        mControl=InsetsSourceControl mId=d5190000 mType=statusBars mLeash=Surface(name=Surface(name=24536a0 StatusBar#80)/@0x65bbe1e - animation-leash of insets_animation#122)/@0x4e6232 mInitiallyVisible=true mSurfacePosition=Point(0, 0) mInsetsHint=Insets{left=0, top=63, right=0, bottom=0} mSkipAnimationOnce=false mImeStatsToken=null
+        mInsetsHint=Insets{left=0, top=63, right=0, bottom=0}
+        mIsLeashInitialized=true mHasPendingPosition=false
+        mWin=Window{24536a0 u0 StatusBar}
+        mAdapter=ControlAdapter mCapturedLeash=Surface(name=Surface(name=24536a0 StatusBar#80)/@0x65bbe1e - animation-leash of insets_animation#122)/@0x4e6232
+        mControlTarget=Window{608c8d6 u0 com.spottventures.onus/com.spottventures.onus.MainActivity}
+  InsetsPolicy
+    status: WINDOW_STATE_SHOWING
+    nav: WINDOW_STATE_SHOWING
+
+  DisplayWindowSettingsProvider
+    SettingsEntry{mWindowingMode=0, mUserRotationMode=null, mUserRotation=null, mForcedWidth=0, mForcedHeight=0, mForcedDensity=0, mForcedDensityRatio=0.0, mForcedScalingMode=null, mRemoveContentMode=0, mShouldShowWithInsecureKeyguard=null, mShouldShowSystemDecors=null, mIsHomeSupported=null, mShouldShowIme=null, mFixedToUserRotation=null, mIgnoreOrientationRequest=null, mIgnoreDisplayCutout=null, mDontMoveToTop=null, mForceAppsUniversalResizable=null}
+

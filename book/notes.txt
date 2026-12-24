@@ -1,0 +1,8 @@
+what this phone can be: Supported states: [   DeviceState{identifier=0, name='CLOSED', app_accessible=true, cancel_when_requester_not_on_top=false},   DeviceState{identifier=1, name='HALF_OPENED', app_accessible=true, cancel_when_requester_not_on_top=false},   DeviceState{identifier=2, name='OPENED', app_accessible=true, cancel_when_requester_not_on_top=false},   DeviceState{identifier=3, name='REAR_DISPLAY_MODE', app_accessible=true, cancel_when_requester_not_on_top=false}, ] 
+folded with the emulator's hinge: posture 2 gave HALF_OPENED
+folded with the emulator's hinge: unfold gave OPENED
+folded with the emulator's hinge: fold gave CLOSED
+folded with the emulator's hinge: unfold gave OPENED
+FAIL: opened-while-playing: plain black on: left,right,top {'left': 0.92, 'right': 0.92, 'top': 1.0, 'bottom': 0.0}
+folded with the emulator's hinge: posture 2 gave HALF_OPENED
+folded with the emulator's hinge: unfold gave OPENED
