@@ -50,6 +50,9 @@ logs() { # what the app itself said
 # 1. An ordinary iPhone: a few pages, then the player.
 phone=$(find_device "iPhone 18 Pro")
 [ "$phone" ] || phone=$(find_device "iPhone 17")
+# A first start takes minutes, so the second phone starts while the first one is looked at.
+duo_id=$(find_device "iPhone Duo")
+[ "$duo_id" ] && (xcrun simctl boot "$duo_id" > /dev/null 2>&1 &)
 if boot "$phone"; then
   steps "8;onus://debug/page"
   sleep 2 && shot phone-0-launch
@@ -66,7 +69,7 @@ fi
 limit 60 xcrun simctl shutdown "$phone"
 
 # 2. iPhone Duo: closed, open, half-open, turned.
-duo=$(find_device "iPhone Duo")
+duo=$duo_id
 if [ "$duo" ] && boot "$duo"; then
   limit 30 xcrun simctl io "$duo" enumerate > "$out/duo-screens.txt" 2>&1
   hub=$(find "$(xcode-select -p)/.." -maxdepth 3 -name "Device*Hub.app" 2> /dev/null | head -1)
