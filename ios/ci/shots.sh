@@ -51,11 +51,11 @@ logs() { # what the app itself said
 phone=$(find_device "iPhone 18 Pro")
 [ "$phone" ] || phone=$(find_device "iPhone 17")
 if boot "$phone"; then
-  steps ""
+  steps "8;onus://debug/page"
   sleep 2 && shot phone-0-launch
   sleep 18 && shot phone-1-listen
   for page in explore library community you radio login; do
-    steps "onus://open/$page"
+    steps "onus://open/$page;8;onus://debug/page"
     sleep 12 && shot "phone-2-$page"
   done
   steps "3;onus://debug/radio;14;onus://debug/state;6;onus://debug/pause;4;onus://debug/resume;8;onus://debug/state;2;onus://debug/radio?channel=heavy;14;onus://debug/state;2;onus://debug/songs;12;onus://debug/state;1;onus://debug/seek?ms=60000;5;onus://debug/state;1;onus://debug/next;9;onus://debug/state"
@@ -75,21 +75,21 @@ if [ "$duo" ] && boot "$duo"; then
   sleep 15
   limit 45 osascript -l JavaScript "$here/device-hub.js" dump >> "$out/device-hub.txt" 2>&1
   limit 20 screencapture -x "$out/device-hub.png"
-  steps ""
+  steps "8;onus://debug/page"
   sleep 20
   for screen in 1 3; do shot "duo-start-screen$screen"; done
   pose() { limit 45 osascript -l JavaScript "$here/device-hub.js" press "$1" >> "$out/device-hub.txt" 2>&1; sleep 7; }
   pose Closed
   screen=1
   shot duo-closed-listen
-  for page in radio explore; do steps "onus://open/$page"; sleep 11; shot "duo-closed-$page"; done
+  for page in radio explore; do steps "onus://open/$page;8;onus://debug/page"; sleep 11; shot "duo-closed-$page"; done
   pose Open
   screen=3
   shot duo-open-explore
-  for page in radio library login; do steps "onus://open/$page"; sleep 11; shot "duo-open-$page"; done
+  for page in radio library login; do steps "onus://open/$page;8;onus://debug/page"; sleep 11; shot "duo-open-$page"; done
   pose "Partially Open"
   shot duo-half-login
-  steps "onus://open/radio"; sleep 11; shot duo-half-radio
+  steps "onus://open/radio;8;onus://debug/page"; sleep 11; shot duo-half-radio
   limit 40 osascript -l JavaScript "$here/device-hub.js" menu Controls "Rotate Left" >> "$out/device-hub.txt" 2>&1
   sleep 6; shot duo-half-turned-radio
   pose Open

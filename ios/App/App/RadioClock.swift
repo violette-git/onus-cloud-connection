@@ -399,6 +399,7 @@ enum OnusDebug {
         case "/next": engine.next()
         case "/seek": engine.seek(to: Double(q?.first { $0.name == "ms" }?.value ?? "") ?? 0)
         case "/stop": engine.stop()
+        case "/page": OnusLinks.shared.debugPage()
         default: break
         }
         Task {
