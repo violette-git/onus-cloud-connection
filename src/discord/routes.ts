@@ -35,6 +35,7 @@ import {
   type PanelMessage,
   type TrendingRow,
 } from "./panels";
+import { ASK_CHANNEL, LOUNGE_CHANNEL, REQUEST_CHANNEL, TESTER_ROLE, buildAskPanel, buildLoungePanel, parseTester, testerInteraction, type TesterInteraction } from "./testers";
 
 export const DISCORD_API = "https://discord.com/api/v10";
 export const INTERACTIONS_URL = `${SITE}/api/discord/interactions`;
@@ -260,6 +261,8 @@ export async function upsertPanel(api: Api, channelId: string, botId: string, ki
 async function buildPanel(kind: PanelKind, cfg: DiscordConfig, fetcher: typeof fetch): Promise<PanelMessage> {
   if (kind === "now-playing") return buildNowPlaying(await loadNowPlaying(cfg, fetcher));
   if (kind === "trending") return buildTrending(await loadTrending(cfg, fetcher));
+  if (kind === "app-testers") return buildAskPanel();
+  if (kind === "tester-lounge") return buildLoungePanel();
   return buildRolePicker();
 }
 
@@ -371,22 +374,42 @@ async function interactions(request: Request, env: DiscordEnv, ctx: DiscordCtx, 
     }
     return ephemeral("I do not know that command.");
   }
+  if ((it.type === 3 || it.type === 5) && parseTester(it.data?.custom_id)) {
+    return json(
+      200,
+      await testerInteraction(it as TesterInteraction, {
+        api,
+        guild,
+        fetcher,
+        waitUntil: (p) => ctx.waitUntil(p),
+        roleId: (name) => roleIdByName(api, guild, name),
+        botId: () => botUserId(api),
+        edit: (msg) => editOriginal(it, msg, fetcher),
+      }),
+    );
+  }
   if (it.type === 3) return roleButton(it, api, guild);
-  return ephemeral("This bot only answers /onus and the role buttons.");
+  return ephemeral("This bot only answers /onus and its own buttons.");
 }
 
 async function followUp(it: Interaction, build: () => Promise<BotMessage>, fetcher: typeof fetch): Promise<void> {
-  if (!it.application_id || !SNOWFLAKE.test(it.application_id) || !it.token || !/^[A-Za-z0-9._-]{1,500}$/.test(it.token)) return;
   let msg: BotMessage;
   try {
     msg = await build();
   } catch {
     msg = { content: "ONUS did not answer just now. Try again in a minute.", embeds: [], allowed_mentions: NO_PINGS };
   }
+  await editOriginal(it, { ...msg, allowed_mentions: NO_PINGS }, fetcher);
+}
+
+/** Fill in the answer Discord shows as "thinking", or change the message whose button was pressed. */
+async function editOriginal(it: Interaction, msg: unknown, fetcher: typeof fetch): Promise<void> {
+  if (!it.application_id || !SNOWFLAKE.test(it.application_id) || !it.token || !/^[A-Za-z0-9._-]{1,500}$/.test(it.token)) return;
   await fetcher(`${DISCORD_API}/webhooks/${it.application_id}/${it.token}/messages/@original`, {
     method: "PATCH",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ ...msg, allowed_mentions: NO_PINGS }),
+    body: JSON.stringify(msg),
+    signal: AbortSignal.timeout(8000),
   }).catch(() => undefined);
 }
 
@@ -507,6 +530,15 @@ export function readOnlyOverwrites(guild: string, botId: string) {
   ];
 }
 
+/** Hidden from everyone but the bot, server admins and, when given, one role that may read and post. */
+export function privateOverwrites(guild: string, botId: string, roleId: string | null) {
+  return [
+    { id: guild, type: 0, allow: "0", deny: String(PERM.VIEW) },
+    { id: botId, type: 1, allow: String(BOT_ALLOW), deny: "0" },
+    ...(roleId ? [{ id: roleId, type: 0, allow: String(PERM.VIEW | PERM.SEND | PERM.HISTORY | PERM.REACT), deny: "0" }] : []),
+  ];
+}
+
 interface ChannelPlan {
   step: string;
   name: string;
@@ -519,8 +551,37 @@ interface ChannelPlan {
 
 const tags = (names: string[]) => names.map((name) => ({ name }));
 
-function plans(guild: string, botId: string): ChannelPlan[] {
+function plans(guild: string, botId: string, testerRole: string | null): ChannelPlan[] {
   return [
+    {
+      step: `Channel #${ASK_CHANNEL}`,
+      name: ASK_CHANNEL,
+      type: 0,
+      category: "COMMUNITY",
+      match: TEXT_TYPES,
+      body: (parent) => ({ name: ASK_CHANNEL, type: 0, parent_id: parent, topic: "Ask to test the ONUS app. Android is ready, iPhone is on the way.", permission_overwrites: readOnlyOverwrites(guild, botId) }),
+    },
+    // the two private channels only make sense with the role, so they wait for it
+    ...(testerRole
+      ? [
+          {
+            step: `Channel #${REQUEST_CHANNEL}`,
+            name: REQUEST_CHANNEL,
+            type: 0,
+            category: "COMMUNITY",
+            match: TEXT_TYPES,
+            body: (parent: string | null) => ({ name: REQUEST_CHANNEL, type: 0, parent_id: parent, topic: "Only admins see this. Approve or decline people who want to test the app.", permission_overwrites: privateOverwrites(guild, botId, null) }),
+          },
+          {
+            step: `Channel #${LOUNGE_CHANNEL}`,
+            name: LOUNGE_CHANNEL,
+            type: 0,
+            category: "COMMUNITY",
+            match: TEXT_TYPES,
+            body: (parent: string | null) => ({ name: LOUNGE_CHANNEL, type: 0, parent_id: parent, topic: "For approved app testers: the download, and what you found.", permission_overwrites: privateOverwrites(guild, botId, testerRole) }),
+          },
+        ]
+      : []),
     {
       step: "Forum #song-showcase",
       name: "song-showcase",
@@ -636,8 +697,22 @@ async function runSetup(api: Api, guild: string, cfg: DiscordConfig, fetcher: ty
   });
   if (!appId || !botId) return json(200, { ok: false, steps });
 
+  // the Tester role, given only by an admin pressing Approve
+  let testerRole: string | null = null;
+  await step(`Role ${TESTER_ROLE}`, async () => {
+    state.roles = null;
+    testerRole = await roleIdByName(api, guild, TESTER_ROLE);
+    if (testerRole) return { status: "skipped", detail: "already there" };
+    const r = await api("POST", `/guilds/${guild}/roles`, { name: TESTER_ROLE, permissions: "0", mentionable: false, hoist: false });
+    const id = (r.data as { id?: string } | null)?.id;
+    if (!r.ok || !id || !SNOWFLAKE.test(id)) return { status: "failed", detail: `Discord refused it (${r.status}).` };
+    testerRole = id;
+    state.roles = null;
+    return { status: "ok" };
+  });
+
   // a, b: channels
-  for (const p of plans(guild, botId)) {
+  for (const p of plans(guild, botId, testerRole)) {
     await step(p.step, async () => {
       const have = chs.find((c) => p.match.includes(c.type) && norm(c.name) === norm(p.name));
       if (have) return { status: "skipped", detail: "already there" };
@@ -666,7 +741,7 @@ async function runSetup(api: Api, guild: string, cfg: DiscordConfig, fetcher: ty
   });
 
   // c: panels
-  for (const kind of ["now-playing", "trending", "roles"] as PanelKind[]) {
+  for (const kind of ["now-playing", "trending", "roles", "app-testers", "tester-lounge"] as PanelKind[]) {
     await step(`Panel in #${PANEL_CHANNEL[kind]}`, async () => {
       const [res] = await refresh(api, chs, botId, [kind], cfg, fetcher);
       if (!res || res.action === "failed") return { status: "failed", detail: res?.detail ?? "Did not run." };
