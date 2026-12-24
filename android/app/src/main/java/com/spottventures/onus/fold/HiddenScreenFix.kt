@@ -19,7 +19,7 @@ import androidx.lifecycle.Lifecycle
  * off for a moment, and Android hides the place all apps are drawn in without showing it again: only the status bar and
  * the taskbar are left on plain black until the next app starts. ONUS goes on drawing and playing, and its own window
  * looks fine from the inside, so it can't be seen from here (found on the emulator in December 2026: about 1 in 5 such
- * openings, never a plain one, never on Android 17).
+ * openings, never a plain one, never on Android 15, 16 and 17).
  *
  * Starting a screen makes Android show that place again. So after a fold that follows a turn, this opens an empty,
  * see-through screen that takes no touch and no keyboard, and closes it at once.
@@ -88,19 +88,37 @@ class HiddenScreenFix(private val activity: ComponentActivity) {
     }
 }
 
-/** Nothing to see and nothing to touch, gone in a third of a second. See [HiddenScreenFix]. */
+/**
+ * Nothing to see and nothing to touch, closed as soon as Android has shown it. See [HiddenScreenFix]. Closed any
+ * earlier, a busy phone skips it, and the app stays hidden (1 in 13 on the emulator with a fixed 300 ms).
+ */
 class EmptyScreen : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val none = WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
         window.setFlags(none, none)
-        Handler(Looper.getMainLooper()).postDelayed({ if (!isFinishing) finish() }, 300)
+        close(FALLBACK)
+    }
+
+    override fun onEnterAnimationComplete() {
+        super.onEnterAnimationComplete()
+        close(SHOWN)
+    }
+
+    private fun close(wait: Long) {
+        Handler(Looper.getMainLooper()).postDelayed({ if (!isFinishing) finish() }, wait)
     }
 
     @Suppress("DEPRECATION") // Its successor needs Android 14 itself, and this one still works there.
     override fun finish() {
+        Log.i("OnusFold", "the empty screen closes")
         super.finish()
         overridePendingTransition(0, 0)
+    }
+
+    private companion object {
+        const val SHOWN = 100L
+        const val FALLBACK = 4_000L
     }
 }
