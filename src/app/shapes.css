@@ -216,3 +216,8 @@ html:is([data-shape="phone"], [data-shape="mini"]) .oa-app:not([data-player]) > 
 html[data-shape="phone"] .oa-mini { margin-left: 8px; margin-right: 8px; }
 /* Open, the strip is at the top right too: a colored band runs on to the edge there as well */
 html:is([data-shape="wide"], [data-shape="side"]) .oa-app:not([data-player]) > main :is(.oa-guess, .oa-liked, .oa-who) { margin-right: calc(0px - var(--oa-r)); padding-right: calc(20px + var(--oa-r)); }
+/* Turned upright, its strip lies on top with the clock at the right end: the player's own colors go up to the edge */
+html[data-onus-app] { --oa-clock: env(safe-area-inset-top, 0px); }
+html[data-clock="right"] .oa-app[data-player]::before { background: none; }
+html[data-clock="right"] .oa-app[data-player] :is(.oa-head, .oa-beside) { position: relative; }
+html[data-clock="right"] .oa-app[data-player] :is(.oa-head, .oa-beside)::before { content: ""; position: absolute; inset: auto 0 100%; height: env(safe-area-inset-top, 0px); background: inherit; }

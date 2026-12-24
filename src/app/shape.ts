@@ -10,9 +10,11 @@
  *               wide   an open fold or bigger
  *   data-tabs   bottom | side   where the five tabs go
  *   data-fold   none | flat | half, with data-crease vertical | horizontal
+ *   data-clock  right   an iPhone Duo turned upright: a tall strip on top with the clock at its right end only
  *   --fold-x, --fold-w, --fold-y, --fold-h   the crease, in px from the window's top left corner
  */
 import { useEffect, useSyncExternalStore } from "react";
+import { Capacitor } from "@capacitor/core";
 import { NO_FOLD, watchFold, type FoldInfo } from "../native/onusFold";
 import { testAddress } from "./shell";
 
@@ -37,6 +39,10 @@ let size = { w: 0, h: 0 };
 
 const typing = () => document.activeElement?.matches("input, textarea, select, [contenteditable]") ?? false;
 
+/** Only the opened Duo has so tall a strip in so wide a window. An iPad's is low, with its clock at the left. */
+const clockAtRight = (el: HTMLElement, shape: Shape) =>
+  shape === "wide" && Capacitor.getPlatform() === "ios" && parseFloat(getComputedStyle(el).getPropertyValue("--oa-clock")) >= 60;
+
 function read(fold = space.fold): void {
   const { innerWidth: w, innerHeight: h } = window;
   // The keyboard takes height away while someone types. That is not a new shape.
@@ -50,6 +56,8 @@ function read(fold = space.fold): void {
   if (fold.crease) el.dataset.crease = fold.crease;
   else delete el.dataset.crease;
   for (const [k, v] of [["x", fold.left], ["w", fold.width], ["y", fold.top], ["h", fold.height]] as const) el.style.setProperty(`--fold-${k}`, `${v}px`);
+  if (clockAtRight(el, next.shape)) el.dataset.clock = "right";
+  else delete el.dataset.clock;
   if (next.shape === space.shape && next.tabs === space.tabs && next.fold === space.fold) return;
   space = next;
   hear.forEach((fn) => fn());
@@ -89,7 +97,7 @@ export function startShape(): () => void {
     later.forEach((t) => window.clearTimeout(t));
     stop();
     const el = document.documentElement;
-    for (const k of ["shape", "tabs", "fold", "crease"]) delete el.dataset[k];
+    for (const k of ["shape", "tabs", "fold", "crease", "clock"]) delete el.dataset[k];
   };
 }
 
