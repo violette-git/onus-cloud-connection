@@ -14,7 +14,7 @@ import androidx.activity.SystemBarStyle;
 import com.getcapacitor.Bridge;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.BridgeWebViewClient;
-import com.spottventures.onus.fold.BlackScreenWatch;
+import com.spottventures.onus.fold.HiddenScreenFix;
 import com.spottventures.onus.fold.OnusFoldPlugin;
 import com.spottventures.onus.player.OnusPlayerPlugin;
 import com.spottventures.onus.push.OnusPushPlugin;
@@ -22,7 +22,7 @@ import com.spottventures.onus.push.OnusPushPlugin;
 public class MainActivity extends BridgeActivity {
 
     private float fontScale = 1f;
-    private final BlackScreenWatch blackScreen = new BlackScreenWatch(this);
+    private final HiddenScreenFix hiddenScreen = new HiddenScreenFix(this);
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -34,7 +34,7 @@ public class MainActivity extends BridgeActivity {
         SystemBarStyle clear = SystemBarStyle.dark(Color.TRANSPARENT);
         EdgeToEdge.enable(this, clear, clear);
         fontScale = getResources().getConfiguration().fontScale;
-        blackScreen.experiments();
+        hiddenScreen.start();
         if (bridge != null) {
             bridge.setWebViewClient(new OnusWebViewClient(bridge));
         }
@@ -46,7 +46,7 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     public void onDestroy() {
-        blackScreen.stop();
+        hiddenScreen.stop();
         super.onDestroy();
     }
 
@@ -57,7 +57,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
-        blackScreen.changed();
+        hiddenScreen.changed(newConfig);
         if (newConfig.fontScale == fontScale) return;
         fontScale = newConfig.fontScale;
         if (bridge != null) bridge.getWebView().getSettings().setTextZoom(Math.round(100 * fontScale));

@@ -10,7 +10,6 @@
         android:theme="@style/AppTheme">
         <!-- Folding, turning and resizing never start the screen over: every change they bring is listed here.
              No orientation lock and no aspect limits anywhere, so the app always gets the whole window. -->
-        <activity android:name=".fold.NudgeActivity" android:theme="@android:style/Theme.Translucent.NoTitleBar" android:exported="false" />
         <activity
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|layoutDirection|smallestScreenSize|screenLayout|uiMode|navigation|density|fontScale|touchscreen|colorMode"
             android:name=".MainActivity"
@@ -33,6 +32,15 @@
         </activity>
 
         <!-- Background playback: notification, lock screen, audio focus, and Android Auto browsing. -->
+        <!-- Opened for a moment on Android 14 to get the app back on screen after a fold, see HiddenScreenFix.kt. -->
+        <activity
+            android:name=".fold.EmptyScreen"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|layoutDirection|smallestScreenSize|screenLayout|uiMode|navigation|density|fontScale|touchscreen|colorMode"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:screenOrientation="behind"
+            android:theme="@style/EmptyScreen" />
+
         <service
             android:name=".player.PlaybackService"
             android:exported="true"

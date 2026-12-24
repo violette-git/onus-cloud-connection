@@ -249,7 +249,6 @@ sh_ pm grant "$PKG" android.permission.POST_NOTIFICATIONS
 timeout 15 adb logcat -c
 case "$KIND" in book|again*) true ;; *) false ;; esac && { timeout 10 adb emu unfold; sleep 3; } > /dev/null 2>&1
 
-[ "$KIND" = again-jump ] && sh_ settings put global onus_jump 1
 sh_ am start -W -n "$PKG/.MainActivity" >> "$OUT/raw/install.txt"
 sleep 15
 sh_ "am start -a android.intent.action.VIEW -d 'onus://open/explore?tab=trending' $PKG" >> "$OUT/raw/install.txt"
@@ -336,19 +335,20 @@ case "$KIND" in
     ;;
   again*)
     # Closing and opening over and over, to catch a screen that is only black now and then. Android's own Settings
-    # goes through the same, to tell a fault of the app from one of the emulator.
+    # went through the same without a black screen, because it starts over on each fold.
     rounds() { # <who> <times>
       local i page size edge first black=0 again
       for i in $(seq "$2"); do
         local t0; t0=$(sh_ "date '+%m-%d %H:%M:%S.000'")
         posture CLOSED fold > /dev/null; wake; sleep 2
-        # Turned on its side, and opened while it is still turning back: plain opening never went black (0 of 40).
+        # Turned on its side, and opened while it is still turning back: on Android 14 that could lose the app's
+        # screen (1 in 5), plain opening never did (0 of 40). See HiddenScreenFix.kt.
         turn 1; sleep 4; turn 0
         posture OPENED unfold > /dev/null; wake; sleep 5
         picture /tmp/shot.raw; read -r size edge page <<< "$(edges /tmp/shot.raw)"; first=$edge
         # Whether Android itself hid the place all apps are drawn in (flags 1 is hidden), and how often it asked for that.
         timeout 20 adb logcat -d -v time -T "$t0" 2>/dev/null | grep -E "OnusFold|WindowManager\(.*(info=|Transition)" | sed "s/^/$1-$i /" >> "$OUT/raw/openings.txt"
-        note "  apps' place: $(sh_ dumpsys SurfaceFlinger | grep -A8 "^+ Layer (DefaultTaskDisplayArea#" | grep -oE "flags=0x[0-9a-f]+" | head -1), hidden $(grep "^$1-$i " "$OUT/raw/openings.txt" | grep -cE "DefaultTaskDisplayArea@[0-9a-f]+\}\} m=TO_BACK") times, shown again $(grep "^$1-$i " "$OUT/raw/openings.txt" | grep -cE "DefaultTaskDisplayArea@[0-9a-f]+\}\} m=TO_FRONT") times"
+        note "  apps' place: $(sh_ dumpsys SurfaceFlinger | grep -A8 "^+ Layer (DefaultTaskDisplayArea#" | grep -oE "flags=0x[0-9a-f]+" | head -1), hidden $(grep "^$1-$i " "$OUT/raw/openings.txt" | grep -cE "DefaultTaskDisplayArea@[0-9a-f]+\}\} m=TO_BACK") times, shown again $(grep "^$1-$i " "$OUT/raw/openings.txt" | grep -cE "DefaultTaskDisplayArea@[0-9a-f]+\}\} m=TO_FRONT") times, ONUS asked for it $(grep "^$1-$i " "$OUT/raw/openings.txt" | grep -c "asking Android") times"
         if [ "$edge" != none ]; then
           sleep 6; picture /tmp/shot.raw; read -r size edge page <<< "$(edges /tmp/shot.raw)"
         fi
@@ -359,26 +359,13 @@ case "$KIND" in
           sh_ dumpsys gfxinfo "$PKG" framestats > "$again-frames.txt"
           sh_ dumpsys window windows > "$again-windows.txt"
           timeout 20 adb logcat -d -v time -t 1500 > "$again-log.txt" 2>/dev/null
-          if [ "$KIND" = again-cure ] && [ "$1" = onus ]; then
-            local ways=(activity reverse back turn recreate) k way
-            for k in 0 1 2 3 4; do
-              way=${ways[$(((k + CURE_AT) % 4))]}; [ "$k" = 4 ] && way=recreate
-              sh_ settings put global onus_cure "$way:$i-$k"; sleep 4
-              picture /tmp/shot.raw; read -r size edge page <<< "$(edges /tmp/shot.raw)"
-              note "  way $way: ${edge}"
-              [ "$edge" != none ] || break
-            done
-            CURE_AT=$((CURE_AT + 1))
-          fi
         fi
         note "$1, opening $i: after 5 s ${first}, after 11 s ${edge}, $size"
       done
       note "$1: black after $black of $2 openings"
       [ "$black" = 0 ] || [ "$1" != onus ] || fail "$1: black after $black of $2 openings"
     }
-    CURE_AT=0
-    [ "$KIND" = again-anim ] && for k in window_animation_scale transition_animation_scale animator_duration_scale; do sh_ settings put global $k 1; done
-    if [ "$KIND" = again-other ]; then sh_ am start -W -a android.settings.SETTINGS > /dev/null; sleep 4; rounds settings 20; else rounds onus 20; fi
+    rounds onus 20
     finish
     ;;
 esac
