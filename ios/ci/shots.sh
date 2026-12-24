@@ -7,6 +7,8 @@ which=${3:-phone}
 here=$(cd "$(dirname "$0")" && pwd)
 id=com.spottventures.onus
 mkdir -p "$out"
+# A crash report window of one of the simulator's own apps would sit over everything.
+defaults write com.apple.CrashReporter DialogType none
 
 find_device() { # the newest system that has a device with exactly this name
   xcrun simctl list devices available -j | python3 -c '
@@ -79,7 +81,7 @@ if [ "$duo" ] && boot "$duo"; then
   steps "8;onus://debug/page"
   sleep 20
   for screen in 1 3; do shot "duo-start-screen$screen"; done
-  pose() { limit 45 osascript -l JavaScript "$here/device-hub.js" press "$1" >> "$out/device-hub.txt" 2>&1; sleep 7; }
+  pose() { limit 45 osascript -l JavaScript "$here/device-hub.js" press "$1" >> "$out/device-hub.txt" 2>&1; sleep 8; limit 20 screencapture -x "$out/hub-$(echo "$1" | tr 'A-Z ' 'a-z-').png"; }
   pose Closed
   screen=1
   shot duo-closed-listen
@@ -91,7 +93,7 @@ if [ "$duo" ] && boot "$duo"; then
   pose "Partially Open"
   shot duo-half-login
   steps "onus://open/radio;8;onus://debug/page"; sleep 11; shot duo-half-radio
-  limit 40 osascript -l JavaScript "$here/device-hub.js" menu Controls "Rotate Left" >> "$out/device-hub.txt" 2>&1
+  limit 40 osascript -l JavaScript "$here/device-hub.js" press "Rotate Left" >> "$out/device-hub.txt" 2>&1
   sleep 6; shot duo-half-turned-radio
   pose Open
   shot duo-open-turned-radio

@@ -47,6 +47,9 @@ const FOLDS = [
 const LOOKS = [["larger", { largeText: true }], ["simpler", { simple: true }]];
 const LOOK_SIZES = [[360, 374], [656, 728], [832, 384]];
 
+/** A closed iPhone Duo keeps its clock and camera in a strip at the top right (seen on Apple's simulator). */
+const STRIP = { w: 466, h: 678, width: 84, height: 160, bottom: 21 };
+
 /** The work, in pieces: { kind, w, h, fold, look, weight }. */
 function plan() {
   const units = [];
@@ -56,6 +59,7 @@ function plan() {
   for (const [w, h] of ALL_SIZES) units.push({ kind: "journey", w, h, weight: 22 });
   for (const [w, h, fold] of FOLDS) units.push({ kind: "journey", w, h, fold, weight: 22 });
   for (const [w, h] of LOOK_SIZES) for (const [look, prefs] of LOOKS) units.push({ kind: "journey", w, h, look, prefs, weight: 23 });
+  units.push({ kind: "journey", w: STRIP.w, h: STRIP.h, look: "strip", prefs: {}, strip: STRIP, weight: 23 });
   units.push({ kind: "fold", name: "fold", steps: [["closed", 360, 840], ["open", 656, 728], ["closed again", 360, 840], ["on its side", 840, 360]], weight: 14 });
   units.push({ kind: "fold", name: "flip", steps: [["open", 360, 840], ["outside screen", 474, 524], ["open again", 360, 840], ["on its side", 840, 360]], weight: 14 });
   const only = process.env.ONLY?.split(",");
@@ -430,6 +434,21 @@ const skipped = [];
 /** One tab of the browser, with what went wrong in it since the last look. */
 async function openPage(context, unit) {
   const page = await context.newPage();
+  if (unit.strip) {
+    const cdp = await context.newCDPSession(page);
+    await cdp.send("Emulation.setSafeAreaInsetsOverride", { insets: { top: 0, left: 0, right: unit.strip.width, bottom: unit.strip.bottom } });
+    // Something real sits there, so a button under it is found like any other that is covered.
+    await page.addInitScript(({ width, height }) => {
+      const put = () => {
+        const el = document.createElement("div");
+        el.id = "phone-strip";
+        el.style.cssText = `position:fixed;top:0;right:0;width:${width - 14}px;height:${height}px;z-index:2147483647;background:rgb(120 120 120 / 0.5)`;
+        document.documentElement.append(el);
+      };
+      if (document.documentElement && document.readyState !== "loading") put();
+      else document.addEventListener("DOMContentLoaded", put);
+    }, unit.strip);
+  }
   const errors = [];
   page.on("console", (m) => {
     // Requests that get no answer are the mocks' doing, and the screens handle them.

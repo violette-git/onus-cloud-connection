@@ -198,3 +198,17 @@ html:is([data-shape="wide"], [data-shape="side"])[data-crease="vertical"] .oa-be
 
 /* The play button and its shadow stay clear of the row under it */
 .oa-keys.oa-slim + .oa-acts { margin-top: 5px; }
+
+/* ---------- A strip at the side for the clock and the camera (a closed iPhone Duo has it on the right) ---------- */
+/* What you press at the top of the player stays beside it; the colors and the cover run on under it */
+html:is([data-shape="phone"], [data-shape="mini"]) .oa-head { padding-left: calc(16px + var(--oa-l)); padding-right: calc(8px + var(--oa-r)); }
+html:is([data-shape="phone"], [data-shape="mini"]) .oa-from { padding-left: calc(16px + var(--oa-l)); padding-right: calc(16px + var(--oa-r)); }
+html:is([data-shape="phone"], [data-shape="mini"]) .oa-dial { clip-path: inset(0 var(--oa-r) 0 var(--oa-l)); }
+html:is([data-shape="phone"], [data-shape="mini"]) :is(.oa-scale, .oa-dial::after) { left: calc(50% + (var(--oa-l) - var(--oa-r)) / 2); }
+html:is([data-shape="phone"], [data-shape="mini"]) .oa-info { padding-left: calc(16px + var(--oa-l)); }
+html[data-shape="mini"] :is(.oa-status, .oa-name, .oa-by) { padding-right: calc(12px + var(--oa-r)); }
+html[data-shape="mini"] .oa-run { padding-left: calc(12px + var(--oa-l)); padding-right: calc(12px + var(--oa-r)); }
+html[data-shape="mini"] .oa-controls { margin-left: var(--oa-l); margin-right: var(--oa-r); }
+/* Colored bands on a page reach both edges, with their words kept clear */
+html:is([data-shape="phone"], [data-shape="mini"]) .oa-app:not([data-player]) > main :is(.oa-guess, .oa-liked, .oa-who, .oa-flyer) { margin-left: calc(0px - var(--oa-l)); margin-right: calc(0px - var(--oa-r)); }
+html:is([data-shape="phone"], [data-shape="mini"]) .oa-app:not([data-player]) > main :is(.oa-guess, .oa-liked, .oa-who, .oa-flyer > *) { padding-left: calc(16px + var(--oa-l)); padding-right: calc(16px + var(--oa-r)); }
