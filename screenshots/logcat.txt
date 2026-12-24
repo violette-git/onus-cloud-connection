@@ -1,0 +1,352 @@
+12-24 04:05:19.950   520  2298 I ActivityManager: Broadcasting: Intent { act=com.spottventures.onus.DEBUG_CAR flg=0x400000 cmp=com.spottventures.onus/.player.DebugPlayReceiver }
+12-24 04:05:19.950   520  2298 I ActivityManager: Enqueued broadcast Intent { act=com.spottventures.onus.DEBUG_CAR flg=0x400000 cmp=com.spottventures.onus/.player.DebugPlayReceiver }: 0
+12-24 04:05:19.957   520   552 I ActivityManager: Start proc 7271:com.spottventures.onus/u0a192 for broadcast {com.spottventures.onus/com.spottventures.onus.player.DebugPlayReceiver}
+12-24 04:05:19.979  7271  7271 I ttventures.onus: Late-enabling -Xcheck:jni
+12-24 04:05:19.988  7271  7271 I ttventures.onus: Using CollectorTypeCC GC.
+12-24 04:05:19.989  7271  7271 W ttventures.onus: Unexpected CPU variant for x86: x86_64.
+12-24 04:05:19.989  7271  7271 W ttventures.onus: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-24 04:05:20.024  7271  7271 W ziparchive: Unable to open '/data/app/~~2noyPnVLIBgUZZnz9F9GIg==/com.spottventures.onus-iXY1PbIQ7iy8np_CxEZWeA==/base.dm': No such file or directory
+12-24 04:05:20.024  7271  7271 W ziparchive: Unable to open '/data/app/~~2noyPnVLIBgUZZnz9F9GIg==/com.spottventures.onus-iXY1PbIQ7iy8np_CxEZWeA==/base.dm': No such file or directory
+12-24 04:05:20.162  7271  7271 D nativeloader: Configuring clns-6 for other apk /data/app/~~2noyPnVLIBgUZZnz9F9GIg==/com.spottventures.onus-iXY1PbIQ7iy8np_CxEZWeA==/base.apk. target_sdk_version=37, uses_libraries=, library_path=/data/app/~~2noyPnVLIBgUZZnz9F9GIg==/com.spottventures.onus-iXY1PbIQ7iy8np_CxEZWeA==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.spottventures.onus
+12-24 04:05:20.168  7271  7271 V GraphicsEnvironment: ANGLE GameManagerService for com.spottventures.onus: false
+12-24 04:05:20.168  7271  7271 V GraphicsEnvironment: com.spottventures.onus is not listed in per-application setting
+12-24 04:05:20.192  7271  7271 I MediaController: Init b98bd64 [AndroidXMedia3/1.8.0] [emu64xa, sdk_gphone64_x86_64, Google, 34]
+12-24 04:05:20.228  7271  7271 I ExoPlayerImpl: Init eeb7f93 [AndroidXMedia3/1.8.0] [emu64xa, sdk_gphone64_x86_64, Google, 34]
+12-24 04:05:20.237  7271  7271 W ttventures.onus: Accessing hidden method Landroid/media/AudioTrack;->getLatency()I (unsupported, reflection, allowed)
+12-24 04:05:20.266  7271  7271 I MediaSessionImpl: Init 4584794 [AndroidXMedia3/1.8.0] [emu64xa, sdk_gphone64_x86_64, Google, 34]
+12-24 04:05:20.274  7271  7271 I MediaSessionCompat: Couldn't find a unique registered media button receiver in the given context.
+12-24 04:05:20.275   520  1166 I MediaSessionStack: addSession to bottom of stack | record: com.spottventures.onus/androidx.media3.session.id. (userId=0)
+12-24 04:05:20.275   520  1166 D MediaSessionService: Media button session is changed to com.spottventures.onus/androidx.media3.session.id. (userId=0)
+12-24 04:05:20.275  1022  1022 I MediaPlayerList: Adding wrapped media player: com.spottventures.onus at key: 1
+12-24 04:05:20.275  1022  1022 I MediaPlayerList: onMediaKeyEventSessionChanged: token=com.spottventures.onus
+12-24 04:05:20.276  1022  1022 D MediaPlayerList: setActivePlayer(): setting player to com.spottventures.onus
+12-24 04:05:20.278  1022  1022 I MediaPlayerList: Adding wrapped media player: com.spottventures.onus at key: 1
+12-24 04:05:20.278  1022  1022 I MediaPlayerList: onMediaKeyEventSessionChanged: token=com.spottventures.onus
+12-24 04:05:20.279  1022  1022 D MediaPlayerList: setActivePlayer(): setting player to com.spottventures.onus
+12-24 04:05:20.279   520  2276 I MediaSessionService: tempAllowlistTargetPkgIfPossible callingPackage:com.google.android.bluetooth targetPackage:com.spottventures.onus reason:MediaSessionRecord:android.support.v4.media.session.command.GET_EXTRA_BINDER [WIU] [FGS]
+12-24 04:05:20.287  1022  1022 V AudioMediaPlayerWrapper: onQueueChanged(): com.spottventures.onus tried to update with no queue
+12-24 04:05:20.288  1022  1022 V AudioMediaPlayerWrapper: onQueueChanged(): com.spottventures.onus tried to update with no queue
+12-24 04:05:20.290  1022  1022 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=414944, actions=7339653, custom actions=[], active item id=0, error=null}
+12-24 04:05:20.293  1022  1022 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=414944, actions=7339653, custom actions=[], active item id=0, error=null}
+12-24 04:05:20.294  1022  1022 D MediaPlayerList: onActiveSessionsChanged: controller: com.spottventures.onus
+12-24 04:05:20.296  1022  1022 D MediaPlayerList: onActiveSessionsChanged: controller: com.spottventures.onus
+12-24 04:05:20.299   520  1796 D ConnectivityService: requestNetwork for uid/pid:10192/7271 activeRequest: null callbackRequest: 165 [NetworkRequest [ REQUEST id=166, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.spottventures.onus UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-24 04:05:20.300   520   759 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=166, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.spottventures.onus UnderlyingNetworks: Null] ]
+12-24 04:05:20.301   520   759 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=166, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.spottventures.onus UnderlyingNetworks: Null] ]
+12-24 04:05:20.301   520   759 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=166, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.spottventures.onus UnderlyingNetworks: Null] ]
+12-24 04:05:20.301   520   759 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=166, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.spottventures.onus UnderlyingNetworks: Null] ]
+12-24 04:05:20.303  7271  7271 I OnusPlayer: car autoplay setting: default=on now=on
+12-24 04:05:21.018  7271  7271 I OnusVesper: tts ready, 421 voices
+12-24 04:05:21.022  7271  7271 I MediaController: Init 1b16271 [AndroidXMedia3/1.8.0] [emu64xa, sdk_gphone64_x86_64, Google, 34]
+12-24 04:05:21.024  1022  1022 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=415678, actions=7339653, custom actions=[Action:mName='Like, mIcon=2131165301, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165354, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-24 04:05:21.024  1022  1022 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-24 04:05:21.024  1022  1022 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=415678, actions=7339653, custom actions=[Action:mName='Like, mIcon=2131165301, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165354, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-24 04:05:21.024  1022  1022 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-24 04:05:21.026  7271  7271 I OnusPlayer: car connect: starting radio (com.spottventures.onus)
+12-24 04:05:21.034  7271  7271 I OnusRadio: radio channel: onus
+12-24 04:05:21.035  7271  7271 I OnusDebugPlay: debug car connected
+12-24 04:05:21.718  7271  7301 I OnusRadio: radio lineup: onus, experimental, heavy, beats, drift, indie, country
+12-24 04:05:21.953  7271  7300 I OnusRadio: radio lineup: onus, experimental, heavy, beats, drift, indie, country
+12-24 04:05:22.537  7271  7271 I MediaController: Release b98bd64 [AndroidXMedia3/1.8.0] [emu64xa, sdk_gphone64_x86_64, Google, 34] [media3.common, media3.session, media3.exoplayer, media3.decoder]
+12-24 04:05:22.538  7271  7271 I OnusDebugPlay: debug controller released
+12-24 04:05:22.542  7271  7271 I ExoPlayerImpl: Release eeb7f93 [AndroidXMedia3/1.8.0] [emu64xa, sdk_gphone64_x86_64, Google, 34] [media3.common, media3.session, media3.exoplayer, media3.decoder]
+12-24 04:05:22.543  7271  7271 I MediaSessionImpl: Release 4584794 [AndroidXMedia3/1.8.0] [emu64xa, sdk_gphone64_x86_64, Google, 34] [media3.common, media3.session, media3.exoplayer, media3.decoder]
+12-24 04:05:22.544   520  2298 I MediaSessionStack: removeSession | record: com.spottventures.onus/androidx.media3.session.id. (userId=0)
+12-24 04:05:22.544   520  2298 D MediaSessionService: Media button session is changed to null
+12-24 04:05:22.544  1022  1022 W AudioMediaPlayerWrapper: The session was destroyed com.spottventures.onus
+12-24 04:05:22.544  1022  1022 D MediaPlayerList: sessionUpdatedCallback(): packageName: com.spottventures.onus
+12-24 04:05:22.545  7271  7271 I MediaController: Release 1b16271 [AndroidXMedia3/1.8.0] [emu64xa, sdk_gphone64_x86_64, Google, 34] [media3.common, media3.session, media3.exoplayer, media3.decoder]
+12-24 04:05:22.545  1022  1022 W AudioMediaPlayerWrapper: The session was destroyed com.spottventures.onus
+12-24 04:05:22.545  1022  1022 D MediaPlayerList: sessionUpdatedCallback(): packageName: com.spottventures.onus
+12-24 04:05:22.776  7271  7300 I OnusRadio: stream not fresh, using the clock
+12-24 04:05:22.921  7271  7271 I OnusRadio: radio mode: clock
+12-24 04:05:22.921  7271  7271 I OnusRadio: radio start: I Ran at 51246 ms, offset 263 ms
+12-24 04:05:22.922  7271  7271 I OnusRadio: radio on air: ONUS Radio, Prime Time
+12-24 04:05:22.922  7271  7271 I OnusRadio: host voice ready: true
+12-24 04:05:22.922   520  2298 I AppsFilter: interaction: PackageSetting{a1ee0dd com.spottventures.onus/10192} -> PackageSetting{bf9c86b com.google.android.projection.gearhead/10123} BLOCKED
+12-24 04:05:23.401  7271  7271 W MessageQueue: 	at androidx.media3.common.util.SystemHandlerWrapper$SystemMessage.sendToTarget(SystemHandlerWrapper.java:160)
+12-24 04:05:23.401  7271  7271 W MessageQueue: 	at androidx.media3.exoplayer.ExoPlayerImplInternal.setMediaSources(ExoPlayerImplInternal.java:456)
+12-24 04:05:23.401  7271  7271 W MessageQueue: 	at androidx.media3.exoplayer.ExoPlayerImpl.setMediaSourcesInternal(ExoPlayerImpl.java:2453)
+12-24 04:05:23.401  7271  7271 W MessageQueue: 	at androidx.media3.exoplayer.ExoPlayerImpl.setMediaSources(ExoPlayerImpl.java:620)
+12-24 04:05:23.401  7271  7271 W MessageQueue: 	at androidx.media3.exoplayer.ExoPlayerImpl.setMediaItems(ExoPlayerImpl.java:578)
+12-24 04:05:23.401  7271  7271 W MessageQueue: 	at com.spottventures.onus.player.PlaybackService.autoStartRadioForCar$lambda$7(PlaybackService.kt:175)
+12-24 04:05:23.401  7271  7271 W MessageQueue: 	at com.spottventures.onus.player.PlaybackService$$ExternalSyntheticLambda14.run(D8$$SyntheticClass:0)
+12-24 04:05:23.402  7271  7271 W MessageQueue: 	at androidx.media3.common.util.SystemHandlerWrapper$SystemMessage.sendToTarget(SystemHandlerWrapper.java:160)
+12-24 04:05:23.402  7271  7271 W MessageQueue: 	at androidx.media3.exoplayer.ExoPlayerImplInternal.prepare(ExoPlayerImplInternal.java:388)
+12-24 04:05:23.402  7271  7271 W MessageQueue: 	at androidx.media3.exoplayer.ExoPlayerImpl.prepare(ExoPlayerImpl.java:542)
+12-24 04:05:23.402  7271  7271 W MessageQueue: 	at com.spottventures.onus.player.PlaybackService.autoStartRadioForCar$lambda$7(PlaybackService.kt:176)
+12-24 04:05:23.402  7271  7271 W MessageQueue: 	at com.spottventures.onus.player.PlaybackService$$ExternalSyntheticLambda14.run(D8$$SyntheticClass:0)
+12-24 04:05:23.403  7271  7271 I OnusUserPlay: user wants playing: true (car autoplay)
+12-24 04:05:23.404  7271  7271 W MessageQueue: 	at androidx.media3.common.util.SystemHandlerWrapper$SystemMessage.sendToTarget(SystemHandlerWrapper.java:160)
+12-24 04:05:23.404  7271  7271 W MessageQueue: 	at androidx.media3.exoplayer.ExoPlayerImplInternal.setPlayWhenReady(ExoPlayerImplInternal.java:398)
+12-24 04:05:23.404  7271  7271 W MessageQueue: 	at androidx.media3.exoplayer.ExoPlayerImpl.updatePlayWhenReady(ExoPlayerImpl.java:2858)
+12-24 04:05:23.404  7271  7271 W MessageQueue: 	at androidx.media3.exoplayer.ExoPlayerImpl.setPlayWhenReady(ExoPlayerImpl.java:814)
+12-24 04:05:23.404  7271  7271 W MessageQueue: 	at androidx.media3.common.BasePlayer.play(BasePlayer.java:113)
+12-24 04:05:23.404  7271  7271 W MessageQueue: 	at com.spottventures.onus.player.PlaybackService.autoStartRadioForCar$lambda$7(PlaybackService.kt:178)
+12-24 04:05:23.404  7271  7271 W MessageQueue: 	at com.spottventures.onus.player.PlaybackService$$ExternalSyntheticLambda14.run(D8$$SyntheticClass:0)
+12-24 04:05:23.405  7271  7271 W MessageQueue: 	at androidx.media3.common.util.SystemHandlerWrapper.post(SystemHandlerWrapper.java:111)
+12-24 04:05:23.405  7271  7271 W MessageQueue: 	at androidx.media3.exoplayer.WakeLockManager.setStayAwake(WakeLockManager.java:91)
+12-24 04:05:23.405  7271  7271 W MessageQueue: 	at androidx.media3.exoplayer.ExoPlayerImpl.updateWakeAndWifiLock(ExoPlayerImpl.java:2892)
+12-24 04:05:23.405  7271  7271 W MessageQueue: 	at androidx.media3.exoplayer.ExoPlayerImpl.updatePlaybackInfo(ExoPlayerImpl.java:2141)
+12-24 04:05:23.405  7271  7271 W MessageQueue: 	at androidx.media3.exoplayer.ExoPlayerImpl.updatePlayWhenReady(ExoPlayerImpl.java:2860)
+12-24 04:05:23.405  7271  7271 W MessageQueue: 	at androidx.media3.exoplayer.ExoPlayerImpl.setPlayWhenReady(ExoPlayerImpl.java:814)
+12-24 04:05:23.405  7271  7271 W MessageQueue: 	at androidx.media3.common.BasePlayer.play(BasePlayer.java:113)
+12-24 04:05:23.405  7271  7271 W MessageQueue: 	at com.spottventures.onus.player.PlaybackService.autoStartRadioForCar$lambda$7(PlaybackService.kt:178)
+12-24 04:05:23.405  7271  7271 W MessageQueue: 	at com.spottventures.onus.player.PlaybackService$$ExternalSyntheticLambda14.run(D8$$SyntheticClass:0)
+12-24 04:05:23.406  7271  7271 W MessageQueue: 	at androidx.media3.common.util.SystemHandlerWrapper.post(SystemHandlerWrapper.java:111)
+12-24 04:05:23.406  7271  7271 W MessageQueue: 	at androidx.media3.exoplayer.WifiLockManager.setStayAwake(WifiLockManager.java:90)
+12-24 04:05:23.406  7271  7271 W MessageQueue: 	at androidx.media3.exoplayer.ExoPlayerImpl.updateWakeAndWifiLock(ExoPlayerImpl.java:2894)
+12-24 04:05:23.406  7271  7271 W MessageQueue: 	at androidx.media3.exoplayer.ExoPlayerImpl.updatePlaybackInfo(ExoPlayerImpl.java:2141)
+12-24 04:05:23.406  7271  7271 W MessageQueue: 	at androidx.media3.exoplayer.ExoPlayerImpl.updatePlayWhenReady(ExoPlayerImpl.java:2860)
+12-24 04:05:23.406  7271  7271 W MessageQueue: 	at androidx.media3.exoplayer.ExoPlayerImpl.setPlayWhenReady(ExoPlayerImpl.java:814)
+12-24 04:05:23.406  7271  7271 W MessageQueue: 	at androidx.media3.common.BasePlayer.play(BasePlayer.java:113)
+12-24 04:05:23.406  7271  7271 W MessageQueue: 	at com.spottventures.onus.player.PlaybackService.autoStartRadioForCar$lambda$7(PlaybackService.kt:178)
+12-24 04:05:23.406  7271  7271 W MessageQueue: 	at com.spottventures.onus.player.PlaybackService$$ExternalSyntheticLambda14.run(D8$$SyntheticClass:0)
+12-24 04:05:23.406  7271  7271 I OnusPlayer: car connect: radio started
+12-24 04:05:23.582  7271  7271 I OnusVesper: host line ready ahead
+12-24 04:05:25.808  7271  7317 D ProfileInstaller: Installing profile for com.spottventures.onus
+12-24 04:05:29.325   520   574 I AppsFilter: interaction: PackageSetting{a1ee0dd com.spottventures.onus/10192} -> PackageSetting{ab15b99 com.google.android.contacts/10154} BLOCKED
+12-24 04:05:40.311   520   609 D ActivityManager: freezing 7271 com.spottventures.onus
+12-24 04:05:51.016   520   912 I ActivityManager: Force stopping com.spottventures.onus appid=10192 user=0: from pid 7379
+12-24 04:05:51.017   520   912 I ActivityManager: Killing 7271:com.spottventures.onus/u0a192 (adj 905): stop com.spottventures.onus due to from pid 7379
+12-24 04:05:51.036  1046  1046 D CarrierSvcBindHelper: onHandleForceStop: [com.spottventures.onus]
+12-24 04:05:51.143   520   593 V ActivityManager: Got obituary of 7271:com.spottventures.onus
+12-24 04:05:51.251   835   865 V WindowManagerShell: Transition requested: android.os.BinderProxy@a192e64 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=9 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.spottventures.onus/.MainActivity } baseActivity=ComponentInfo{com.spottventures.onus/com.spottventures.onus.MainActivity} topActivity=ComponentInfo{com.spottventures.onus/com.spottventures.onus.MainActivity} origActivity=null realActivity=ComponentInfo{com.spottventures.onus/com.spottventures.onus.MainActivity} numActivities=1 lastActiveTime=445906 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@e3368cd} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{1604582 com.spottventures.onus.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-24 04:05:51.253   520  1166 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.spottventures.onus/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-24 04:05:51.269   520   593 D CoreBackPreview: Window{cc413ed u0 Splash Screen com.spottventures.onus}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@a3ed4b3, mPriority=0, mIsAnimationCallback=false}
+12-24 04:05:51.327   520   552 I ActivityManager: Start proc 7396:com.spottventures.onus/u0a192 for next-top-activity {com.spottventures.onus/com.spottventures.onus.MainActivity}
+12-24 04:05:51.395  7396  7396 I ttventures.onus: Late-enabling -Xcheck:jni
+12-24 04:05:51.415  7396  7396 I ttventures.onus: Using CollectorTypeCC GC.
+12-24 04:05:51.416  7396  7396 W ttventures.onus: Unexpected CPU variant for x86: x86_64.
+12-24 04:05:51.416  7396  7396 W ttventures.onus: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-24 04:05:51.481  7396  7396 W ziparchive: Unable to open '/data/app/~~2noyPnVLIBgUZZnz9F9GIg==/com.spottventures.onus-iXY1PbIQ7iy8np_CxEZWeA==/base.dm': No such file or directory
+12-24 04:05:51.481  7396  7396 W ziparchive: Unable to open '/data/app/~~2noyPnVLIBgUZZnz9F9GIg==/com.spottventures.onus-iXY1PbIQ7iy8np_CxEZWeA==/base.dm': No such file or directory
+12-24 04:05:51.545   520   540 V WindowManager: Sent Transition #17 createdAt=12-24 04:05:51.223 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=9 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.spottventures.onus/.MainActivity } baseActivity=ComponentInfo{com.spottventures.onus/com.spottventures.onus.MainActivity} topActivity=ComponentInfo{com.spottventures.onus/com.spottventures.onus.MainActivity} origActivity=null realActivity=ComponentInfo{com.spottventures.onus/com.spottventures.onus.MainActivity} numActivities=1 lastActiveTime=445906 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{606272b Task{7194db1 #9 type=standard A=10192:com.spottventures.onus}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{6cff788 com.spottventures.onus.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-24 04:05:51.546   520   540 V WindowManager:     info={id=17 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{606272b Task{7194db1 #9 type=standard A=10192:com.spottventures.onus}}} m=OPEN f=NONE leash=Surface(name=Task=9)/@0x658d3a5 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{e70b245 Task{1a53edd #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xeeae52b sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-24 04:05:51.890  7396  7396 D nativeloader: Configuring clns-6 for other apk /data/app/~~2noyPnVLIBgUZZnz9F9GIg==/com.spottventures.onus-iXY1PbIQ7iy8np_CxEZWeA==/base.apk. target_sdk_version=37, uses_libraries=, library_path=/data/app/~~2noyPnVLIBgUZZnz9F9GIg==/com.spottventures.onus-iXY1PbIQ7iy8np_CxEZWeA==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.spottventures.onus
+12-24 04:05:51.896  7396  7396 V GraphicsEnvironment: ANGLE GameManagerService for com.spottventures.onus: false
+12-24 04:05:51.896  7396  7396 V GraphicsEnvironment: com.spottventures.onus is not listed in per-application setting
+12-24 04:05:51.967  7396  7396 W ttventures.onus: Accessing hidden method Landroid/view/ViewGroup;->makeOptionalFitsSystemWindows()V (unsupported, reflection, allowed)
+12-24 04:05:51.974  7396  7396 W ttventures.onus: Entry not found
+12-24 04:05:51.978   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{5707a21 com.android.cts.priv.ctsshim/10172} BLOCKED
+12-24 04:05:51.978   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{52a4919 com.google.android.youtube/10139} BLOCKED
+12-24 04:05:51.978   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{3580807 com.android.internal.display.cutout.emulation.corner/10023} BLOCKED
+12-24 04:05:51.978   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{b57bd34 com.android.internal.display.cutout.emulation.double/10051} BLOCKED
+12-24 04:05:51.978   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{1afdeb9 com.google.android.googlequicksearchbox/10132} BLOCKED
+12-24 04:05:51.978   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{591f8d2 com.google.android.onetimeinitializer/10125} BLOCKED
+12-24 04:05:51.978   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{d631da3 com.google.android.ext.shared/10100} BLOCKED
+12-24 04:05:51.978   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{54d78a0 com.android.internal.systemui.navbar.gestural_wide_back/10004} BLOCKED
+12-24 04:05:51.978   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{87d4c59 com.android.virtualmachine.res/10188} BLOCKED
+12-24 04:05:51.978   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{72d01e com.google.android.federatedcompute/10190} BLOCKED
+12-24 04:05:51.978   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{17ff0ff com.android.managedprovisioning.auto_generated_rro_product__/10025} BLOCKED
+12-24 04:05:51.978   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{3217ecc com.android.carrierconfig.auto_generated_rro_vendor__/10080} BLOCKED
+12-24 04:05:51.978   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{7ad5515 com.android.systemui.emulation.pixel_3_xl/10034} BLOCKED
+12-24 04:05:51.978   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{7f7d02a com.android.systemui.emulation.pixel_4_xl/10059} BLOCKED
+12-24 04:05:51.978   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{6c9e1b com.android.systemui.emulation.pixel_fold/10018} BLOCKED
+12-24 04:05:51.978   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{a4dbbb8 com.android.simappdialog.auto_generated_rro_product__/10027} BLOCKED
+12-24 04:05:51.978   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{a9b2d91 com.android.htmlviewer/10114} BLOCKED
+12-24 04:05:51.978   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{b1ac4f6 com.google.android.health.connect.backuprestore/10176} BLOCKED
+12-24 04:05:51.978   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{ead00f7 com.android.systemui.auto_generated_rro_product__/10030} BLOCKED
+12-24 04:05:51.978   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{9f1ac4e com.google.android.apps.messaging/10131} BLOCKED
+12-24 04:05:51.978   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{5b411cd com.google.android.soundpicker/10137} BLOCKED
+12-24 04:05:51.978   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{ca63a82 com.google.android.marvin.talkbackoverlay/10081} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{b26b593 com.google.android.configupdater/10130} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{d8049d0 com.android.internal.emulation.pixel_3a_xl/10044} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{cfcfdc9 com.android.internal.emulation.pixel_6_pro/10016} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{f817cce com.android.internal.emulation.pixel_7_pro/10002} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{37d17ef com.android.internal.emulation.pixel_8_pro/10058} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{b6832fc com.android.internal.emulation.pixel_3a/10050} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{5cead85 com.android.internal.emulation.pixel_4a/10009} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{bbc97da com.android.internal.emulation.pixel_6a/10022} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{22d440b com.android.internal.emulation.pixel_7a/10033} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{38382e8 com.google.android.overlay.googlewebview/10046} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{8519d01 com.google.android.hotspot2.osulogin/10184} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{85c57a6 com.android.simappdialog/10112} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{26a15e7 com.android.internal.display.cutout.emulation.hole/10074} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{181e594 com.android.internal.display.cutout.emulation.tall/10065} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{cba083d com.android.internal.systemui.navbar.threebutton/10068} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{5e64832 com.android.camera2/10144} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{5b82983 com.android.systemui.auto_generated_rro_vendor__/10075} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{a61c700 com.google.android.deskclock/10152} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{43eb39 com.android.internal.systemui.navbar.twobutton/10020} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{537d276 com.google.android.as/10126} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{749dadf com.google.android.gm/10140} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{29c532c com.android.internal.systemui.navbar.gestural_extra_wide_back/10054} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{def01f5 com.android.systemui.emulation.pixel_3/10013} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{9daab8a com.android.systemui.emulation.pixel_4/10035} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{91b45fb com.android.systemui.emulation.pixel_5/10071} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{b117618 com.android.systemui.emulation.pixel_6/10073} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{6fac871 com.android.systemui.emulation.pixel_7/10072} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{a3ff656 com.android.systemui.emulation.pixel_8/10070} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{6ce46d7 com.android.nfc.auto_generated_rro_product__/10029} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{b3dbc4 com.android.printspooler/10105} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{7227aad com.android.emergency.auto_generated_rro_product__/10041} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{9dd21e2 com.google.android.connectivity.resources.goldfish.overlay/10077} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{a467973 com.android.dreams.basic/10103} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{af4f030 com.google.android.networkstack.tethering.emulator/10024} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{9914a9 com.android.providers.settings.auto_generated_rro_product__/10001} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{92f7a2e com.google.android.as.oss/10121} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{e0539cf com.android.traceur.auto_generated_rro_product__/10003} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{4f0df5c com.google.android.devicelockcontroller/10179} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{bc55265 com.google.android.dialer/10129} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{13d0b3a com.android.internal.emulation.pixel_3/10045} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{945a3eb com.android.internal.emulation.pixel_4/10060} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{d5a9548 com.android.internal.emulation.pixel_5/10010} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{6bdafe1 com.android.internal.emulation.pixel_6/10038} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{360a106 com.android.internal.emulation.pixel_7/10067} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{1d893c7 com.android.internal.emulation.pixel_8/10039} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{927bdf4 com.google.android.captiveportallogin/10113} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{84691d com.android.musicfx/10088} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{9d5c792 com.google.android.apps.docs/10155} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{6ec7a03 com.google.android.apps.maps/10153} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{fc0a563 com.google.android.modulemetadata/10146} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{4fcc560 com.google.android.markup/10135} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{c037a19 com.android.providers.settings.auto_generated_rro_vendor__/10078} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{504cade com.google.android.rkpdapp/10170} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{ab15b99 com.google.android.contacts/10154} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{158d78c com.android.server.telecom.auto_generated_rro_product__/10031} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{6c89ed5 com.google.android.overlay.googleconfig/10055} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{18eb6ea com.android.chrome/10150} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{87b5ddb com.android.bips.auto_generated_rro_product__/10036} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{581e078 com.google.android.apps.customization.pixel/10143} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{f815351 com.google.android.tag/10082} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{31957b6 com.google.android.overlay.permissioncontroller/10000} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{747fcb7 com.google.android.partnersetup/10124} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{5308c24 com.google.android.apps.wallpaper.nexus/10141} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{836d38d com.google.android.apps.nexuslauncher/10169} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{fdb3942 com.google.android.nearby.halfsheet/10178} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{6d5ad53 com.android.theme.font.notoserifsource/10066} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{4fc4690 com.google.android.safetycenter.resources/10180} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{4a1b89 com.android.internal.display.cutout.emulation.waterfall/10040} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{8e7a78e com.android.internal.systemui.navbar.transparent/10026} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{583cbaf com.google.android.connectivity.resources/10177} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{9873bbc com.android.providers.contacts.auto_generated_rro_product__/10017} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{22fe745 com.google.android.feedback/10162} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{b3aae9a com.google.android.printservice.recommendation/10108} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{e4b73cb com.google.android.apps.photos/10149} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{5decd68 com.google.android.calendar/10145} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{d6a57a8 com.google.android.documentsui/10098} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{ecb2c1 com.android.systemui.emulation.pixel_3a_xl/10019} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{5851a66 com.android.systemui.emulation.pixel_6_pro/10063} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{89b81a7 com.android.systemui.emulation.pixel_7_pro/10053} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{9e14654 com.android.systemui.emulation.pixel_8_pro/10007} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{150b9fd com.google.mainline.telemetry/10151} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{eb876f2 com.android.carrierconfig.auto_generated_rro_product__/10064} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{9f49143 com.android.providers.partnerbookmarks/10101} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{e3673c0 com.android.wallpaper.livepicker/10090} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{af3f8f9 com.android.providers.telephony.auto_generated_rro_product__/10062} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{953103e com.android.phone.auto_generated_rro_vendor__/10079} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{544fe9f com.google.mainline.adservices/10136} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{1ef0bec com.android.imsserviceentitlement/10117} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{cf22bb5 com.google.android.healthconnect.controller/10175} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{f6bf24a com.android.internal.emulation.pixel_2_xl/10014} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{404e5bb com.android.internal.emulation.pixel_3_xl/10056} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{db6fad8 com.android.internal.emulation.pixel_4_xl/10047} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{266ce31 com.android.internal.emulation.pixel_fold/10006} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{37ee916 com.android.bookmarkprovider/10115} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{5122297 com.google.android.overlay.pixelconfigcommon/10012} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{70cec84 com.android.systemui.accessibility.accessibilitymenu.auto_generated_rro_product__/10052} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{2a91c6d com.android.systemui.emulation.pixel_3a/10011} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{1f880a2 com.android.systemui.emulation.pixel_4a/10005} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{d4c5133 com.android.systemui.emulation.pixel_6a/10042} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{aae4cf0 com.android.systemui.emulation.pixel_7a/10015} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{5e3a02a com.google.android.settings.intelligence/10118} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{bf9c86b com.google.android.projection.gearhead/10123} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{f8204ee com.google.android.uwb.resources/10171} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{22d1fc8 com.android.cts.ctsshim/10173} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{5f0cd8f com.google.android.wifi.resources/10183} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{1c3481c com.google.android.wifi.dialog/10185} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{1c66c25 com.google.android.apps.wallpaper/10161} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{d81fa com.google.android.odad/10122} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{4b6b3ab com.android.settings.auto_generated_rro_product__/10032} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{dcaca08 com.android.internal.systemui.navbar.gestural/10048} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{316a5a1 com.google.android.apps.youtube.music/10156} BLOCKED
+12-24 04:05:51.979   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{2a1c3c6 com.android.bluetoothmidiservice/10107} BLOCKED
+12-24 04:05:51.980   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{9aadf87 com.android.storagemanager.auto_generated_rro_product__/10028} BLOCKED
+12-24 04:05:51.980   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{7467eb4 com.google.android.cellbroadcastreceiver/10174} BLOCKED
+12-24 04:05:51.980   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{6d6fadd com.android.phone.auto_generated_rro_product__/10061} BLOCKED
+12-24 04:05:51.980   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{de65652 android.auto_generated_rro_product__/10069} BLOCKED
+12-24 04:05:51.980   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{ecbed23 com.android.internal.systemui.navbar.gestural_narrow_back/10049} BLOCKED
+12-24 04:05:51.980   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{b26d220 com.google.android.inputmethod.latin/10142} BLOCKED
+12-24 04:05:51.980   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{84d67d9 android.auto_generated_rro_vendor__/10076} BLOCKED
+12-24 04:05:51.980   520   912 I AppsFilter: interaction: PackageSetting{eaaa801 com.spottventures.onus/10192} -> PackageSetting{96f859e com.google.android.apps.restore/10120} BLOCKED
+12-24 04:05:51.993  7396  7396 W ttventures.onus: Accessing hidden method Landroid/os/Trace;->isTagEnabled(J)Z (unsupported, reflection, allowed)
+12-24 04:05:51.993  7396  7396 W ttventures.onus: Accessing hidden method Landroid/os/Trace;->traceBegin(JLjava/lang/String;)V (unsupported, reflection, allowed)
+12-24 04:05:51.993  7396  7396 W ttventures.onus: Accessing hidden method Landroid/os/Trace;->traceEnd(J)V (unsupported, reflection, allowed)
+12-24 04:05:51.993  7396  7396 W ttventures.onus: Accessing hidden method Landroid/os/Trace;->asyncTraceBegin(JLjava/lang/String;I)V (unsupported, reflection, allowed)
+12-24 04:05:51.993  7396  7396 W ttventures.onus: Accessing hidden method Landroid/os/Trace;->asyncTraceEnd(JLjava/lang/String;I)V (unsupported, reflection, allowed)
+12-24 04:05:52.035   520   552 I ActivityManager: Start proc 7427:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i1 for  {com.spottventures.onus/org.chromium.content.app.SandboxedProcessService0:0}
+12-24 04:05:52.047  7427  7427 I cr_WebViewApkApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-24 04:05:52.048  7396  7440 W chromium: [WARNING:dns_config_service_android.cc(115)] Failed to read DnsConfig.
+12-24 04:05:52.073  7396  7439 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.spottventures.onus/cache/WebView/Default/HTTP Cache/Code Cache/wasm: No such file or directory (2)
+12-24 04:05:52.073  7396  7439 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+12-24 04:05:52.074  7396  7439 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.spottventures.onus/cache/WebView/Default/HTTP Cache/Code Cache/js: No such file or directory (2)
+12-24 04:05:52.074  7396  7439 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+12-24 04:05:52.082   520   912 D ConnectivityService: requestNetwork for uid/pid:10192/7396 activeRequest: null callbackRequest: 167 [NetworkRequest [ REQUEST id=168, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.spottventures.onus UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-24 04:05:52.084   520   759 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=168, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.spottventures.onus UnderlyingNetworks: Null] ]
+12-24 04:05:52.084   520   759 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=168, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.spottventures.onus UnderlyingNetworks: Null] ]
+12-24 04:05:52.084   520   759 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=168, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.spottventures.onus UnderlyingNetworks: Null] ]
+12-24 04:05:52.085   520   759 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=168, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.spottventures.onus UnderlyingNetworks: Null] ]
+12-24 04:05:52.113  7396  7396 D Capacitor: Starting BridgeActivity
+12-24 04:05:52.123  7396  7396 D Capacitor: Registering plugin instance: CapacitorCookies
+12-24 04:05:52.126  7396  7396 D Capacitor: Registering plugin instance: WebView
+12-24 04:05:52.127  7396  7396 D Capacitor: Registering plugin instance: CapacitorHttp
+12-24 04:05:52.129  7396  7396 D Capacitor: Registering plugin instance: SystemBars
+12-24 04:05:52.131  7396  7396 D Capacitor: Registering plugin instance: OnusPlayer
+12-24 04:05:52.140  7396  7396 I MediaController: Init 8bc21f6 [AndroidXMedia3/1.8.0] [emu64xa, sdk_gphone64_x86_64, Google, 34]
+12-24 04:05:52.156  7396  7396 D Capacitor: Registering plugin instance: App
+12-24 04:05:52.158  7396  7396 D Capacitor: Registering plugin instance: SplashScreen
+12-24 04:05:52.183  7396  7396 W Capacitor: Unable to read file at path public/plugins
+12-24 04:05:52.198  7396  7396 D Capacitor: Loading app at https://android-preview.onus-2rv.pages.dev
+12-24 04:05:52.232  7396  7396 D Capacitor: App started
+12-24 04:05:52.242  7396  7396 D Capacitor/AppPlugin: Firing change: true
+12-24 04:05:52.242  7396  7396 V Capacitor/AppPlugin: Notifying listeners for event appStateChange
+12-24 04:05:52.243  7396  7396 D Capacitor/AppPlugin: No listeners found for event appStateChange
+12-24 04:05:52.243  7396  7396 D Capacitor: App resumed
+12-24 04:05:52.332   520   912 D CoreBackPreview: Window{9135816 u0 com.spottventures.onus/com.spottventures.onus.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@b314725, mPriority=0, mIsAnimationCallback=false}
+12-24 04:05:52.429  7396  7396 I ExoPlayerImpl: Init f2a6642 [AndroidXMedia3/1.8.0] [emu64xa, sdk_gphone64_x86_64, Google, 34]
+12-24 04:05:52.479  7396  7396 W ttventures.onus: Accessing hidden method Landroid/media/AudioTrack;->getLatency()I (unsupported, reflection, allowed)
+12-24 04:05:52.593  7396  7396 I MediaSessionImpl: Init dcebafd [AndroidXMedia3/1.8.0] [emu64xa, sdk_gphone64_x86_64, Google, 34]
+12-24 04:05:52.602  7396  7396 I MediaSessionCompat: Couldn't find a unique registered media button receiver in the given context.
+12-24 04:05:52.603   520   537 I MediaSessionStack: addSession to bottom of stack | record: com.spottventures.onus/androidx.media3.session.id. (userId=0)
+12-24 04:05:52.604   520   537 D MediaSessionService: Media button session is changed to com.spottventures.onus/androidx.media3.session.id. (userId=0)
+12-24 04:05:52.605  1022  1022 I MediaPlayerList: Adding wrapped media player: com.spottventures.onus at key: 1
+12-24 04:05:52.605  1022  1022 I MediaPlayerList: onMediaKeyEventSessionChanged: token=com.spottventures.onus
+12-24 04:05:52.605  1022  1022 D MediaPlayerList: setActivePlayer(): setting player to com.spottventures.onus
+12-24 04:05:52.606   520  1919 I MediaSessionService: tempAllowlistTargetPkgIfPossible callingPackage:com.google.android.bluetooth targetPackage:com.spottventures.onus reason:MediaSessionRecord:android.support.v4.media.session.command.GET_EXTRA_BINDER [WIU] [FGS]
+12-24 04:05:52.610  1022  1022 I MediaPlayerList: Adding wrapped media player: com.spottventures.onus at key: 1
+12-24 04:05:52.610  1022  1022 I MediaPlayerList: onMediaKeyEventSessionChanged: token=com.spottventures.onus
+12-24 04:05:52.611  1022  1022 D MediaPlayerList: setActivePlayer(): setting player to com.spottventures.onus
+12-24 04:05:52.615  1022  1022 V AudioMediaPlayerWrapper: onQueueChanged(): com.spottventures.onus tried to update with no queue
+12-24 04:05:52.615  1022  1022 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=447267, actions=7339653, custom actions=[], active item id=0, error=null}
+12-24 04:05:52.616  1022  1022 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=447267, actions=7339653, custom actions=[], active item id=0, error=null}
+12-24 04:05:52.616  1022  1022 D MediaPlayerList: onActiveSessionsChanged: controller: com.spottventures.onus
+12-24 04:05:52.618  1022  1022 D MediaPlayerList: onActiveSessionsChanged: controller: com.spottventures.onus
+12-24 04:05:52.618   520  1919 D ConnectivityService: requestNetwork for uid/pid:10192/7396 activeRequest: null callbackRequest: 170 [NetworkRequest [ REQUEST id=171, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.spottventures.onus UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-24 04:05:52.619   520   759 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=171, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.spottventures.onus UnderlyingNetworks: Null] ]
+12-24 04:05:52.619   520   759 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=171, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.spottventures.onus UnderlyingNetworks: Null] ]
+12-24 04:05:52.619   520   759 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=171, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.spottventures.onus UnderlyingNetworks: Null] ]
+12-24 04:05:52.619   520   759 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=171, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.spottventures.onus UnderlyingNetworks: Null] ]
+12-24 04:05:52.623  7396  7396 I OnusPlayer: car autoplay setting: default=on now=on
+12-24 04:05:52.627  7396  7396 I chromium: [INFO:CONSOLE(0)] "The FetchEvent for "https://android-preview.onus-2rv.pages.dev/" resulted in a network error response: a redirected response was used for a request whose redirect mode is not "follow".", source:  (0)
+12-24 04:05:53.358  7396  7396 I OnusVesper: tts ready, 421 voices
+12-24 04:05:53.362  7396  7439 D Capacitor: Handling local request: https://localhost/offline.html
+12-24 04:05:53.368  7427  7475 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-24 04:05:53.369  7427  7475 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-24 04:05:53.371  7396  7396 I MediaController: Init e622da2 [AndroidXMedia3/1.8.0] [emu64xa, sdk_gphone64_x86_64, Google, 34]
+12-24 04:05:53.373  1022  1022 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=448027, actions=7339653, custom actions=[Action:mName='Like, mIcon=2131165301, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165354, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-24 04:05:53.373  1022  1022 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-24 04:05:53.374  1022  1022 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=448027, actions=7339653, custom actions=[Action:mName='Like, mIcon=2131165301, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165354, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-24 04:05:53.374  1022  1022 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-24 04:05:53.432   520   540 W ziparchive: Unable to open '/data/app/~~2noyPnVLIBgUZZnz9F9GIg==/com.spottventures.onus-iXY1PbIQ7iy8np_CxEZWeA==/base.dm': No such file or directory
+12-24 04:05:53.433   520   540 I ActivityTaskManager: Displayed com.spottventures.onus/.MainActivity for user 0: +2s210ms
+12-24 04:05:53.532   520   912 I ImeTracker: com.spottventures.onus:5e96791e: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-24 04:05:53.532   520   912 I ImeTracker: com.spottventures.onus:5e96791e: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-24 04:05:53.554  1483  1483 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.spottventures.onus fieldId=0 fieldName=null extras=null}, false)
+12-24 04:05:53.662   520  1919 W InputManager-JNI: Input channel object 'cc413ed Splash Screen com.spottventures.onus (client)' was disposed without first being removed with the input manager!
+12-24 04:05:53.666   520  1166 D CoreBackPreview: Window{cc413ed u0 Splash Screen com.spottventures.onus EXITING}: Setting back callback null
+12-24 04:05:56.074   520   551 W ProcessStats: Tracking association SourceState{3f79eae com.spottventures.onus/10192 BTop #14784} whose proc state 2 is better than process ProcessState{a4d151a com.google.android.gms.persistent/10128 pkg=com.google.android.gms} proc state 4 (260 skipped)
+12-24 04:05:57.750  7396  7507 D ProfileInstaller: Installing profile for com.spottventures.onus
+12-24 04:06:06.079   520   551 W ProcessStats: Tracking association SourceState{5dc5f3f com.spottventures.onus/10192 BTop #14791} whose proc state 2 is better than process ProcessState{49fe29 com.google.android.gms/10128 pkg=com.google.android.gms} proc state 14 (40 skipped)
+12-24 04:06:07.166  7564  7568 W ziparchive: Unable to open '/data/app/~~2noyPnVLIBgUZZnz9F9GIg==/com.spottventures.onus-iXY1PbIQ7iy8np_CxEZWeA==/base.dm': No such file or directory
+12-24 04:06:07.166  7564  7568 W ziparchive: Unable to open '/data/app/~~2noyPnVLIBgUZZnz9F9GIg==/com.spottventures.onus-iXY1PbIQ7iy8np_CxEZWeA==/base.dm': No such file or directory
