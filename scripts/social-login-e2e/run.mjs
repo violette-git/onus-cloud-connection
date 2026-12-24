@@ -104,7 +104,7 @@ test("same email as an existing account: same account, songs still there, next p
   const c = createClient(SB_URL, SB_ANON, { auth: { persistSession: false } });
   assert.equal(must(await c.auth.signInWithPassword({ email: "same@example.com", password: PASSWORD })).user.id, u.id);
   await page.getByRole("heading", { name: "Ways to sign in" }).scrollIntoViewIfNeeded();
-  await page.getByRole("button", { name: "Disconnect GitHub" }).waitFor();
+  await page.getByRole("button", { name: "Disconnect GitHub", exact: true }).waitFor();
   await page.screenshot({ path: `${OUT}/04-settings-connected.png` });
 });
 
@@ -114,10 +114,11 @@ test("disconnect asks first, then GitHub is off the account and the account stay
   const page = await newPage();
   await page.goto(`${BASE}/auth?next=/settings`);
   await gitHubButton(page).click();
-  await page.getByRole("button", { name: "Disconnect GitHub" }).click();
+  await page.getByRole("button", { name: "Disconnect GitHub", exact: true }).click();
+  await page.waitForTimeout(500);
   await page.getByRole("dialog").screenshot({ path: `${OUT}/05-disconnect.png` });
-  await page.getByRole("dialog").getByRole("button", { name: "Disconnect" }).click();
-  await page.getByRole("button", { name: "Connect GitHub" }).waitFor();
+  await page.getByRole("dialog").getByRole("button", { name: "Disconnect", exact: true }).click();
+  await page.getByRole("button", { name: "Connect GitHub", exact: true }).waitFor();
   const { user } = must(await admin.auth.admin.getUserById(u.id));
   assert.deepEqual(user.identities.map((i) => i.provider), ["email"]);
   assert.equal(await songsOf(u.id), 1);
@@ -160,12 +161,15 @@ test("different email, has an account: undo the new one, sign in the old way, co
   await page.getByRole("button", { name: "Remove it and go back" }).click();
   await waitPath(page, "/auth");
   assert.equal((await byEmail("relay123@privaterelay.example.com")).length, 0);
+  assert.equal(new URL(page.url()).searchParams.get("next"), "/settings");
+  await page.getByText("The new account is gone").waitFor();
+  await page.screenshot({ path: `${OUT}/07b-after-undo.png` });
   await page.getByLabel("Email").fill("old@example.com");
   await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
   await page.locator("form").getByRole("button", { name: "Sign in", exact: true }).click();
   await waitPath(page, "/settings");
-  await page.getByRole("button", { name: "Connect GitHub" }).click();
-  await page.getByRole("button", { name: "Disconnect GitHub" }).waitFor();
+  await page.getByRole("button", { name: "Connect GitHub", exact: true }).click();
+  await page.getByRole("button", { name: "Disconnect GitHub", exact: true }).waitFor();
   assert.equal(await sessionUser(page), u.id);
   const fresh = await newPage();
   await fresh.goto(`${BASE}/auth?next=/help`);
@@ -187,7 +191,7 @@ test("connecting a GitHub account that belongs to someone else is refused and no
   await page.getByLabel("Email").fill("second@example.com");
   await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
   await page.locator("form").getByRole("button", { name: "Sign in", exact: true }).click();
-  await page.getByRole("button", { name: "Connect GitHub" }).click();
+  await page.getByRole("button", { name: "Connect GitHub", exact: true }).click();
   await page.getByText("already signs in to a different ONUS account").waitFor();
   await page.screenshot({ path: `${OUT}/08-taken.png` });
   assert.equal(await sessionUser(page), u.id);
@@ -207,7 +211,7 @@ test("leaving GitHub halfway: a plain message, still signed out; while connectin
   await page.getByLabel("Email").fill("cancel@example.com");
   await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
   await page.locator("form").getByRole("button", { name: "Sign in", exact: true }).click();
-  await page.getByRole("button", { name: "Connect GitHub" }).click();
+  await page.getByRole("button", { name: "Connect GitHub", exact: true }).click();
   await page.getByText("GitHub wasn't connected").waitFor();
   assert.equal(await sessionUser(page), u.id);
 });

@@ -19,7 +19,7 @@ import { supabase } from "../lib/supabase";
  * who already has an ONUS account under another email, before anything is on the new one.
  */
 export default function AuthWelcomePage() {
-  const { user, profile, profileLoading, profileError, refreshProfile, signOut } = useAuth();
+  const { user, loading, profile, profileLoading, profileError, refreshProfile, signOut } = useAuth();
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -40,8 +40,11 @@ export default function AuthWelcomePage() {
   const [fresh, setFresh] = useState(false);
   useEffect(() => setFresh(isFreshAccount(user?.created_at, Date.now())), [user?.created_at]);
 
-  if (profileLoading) return <PageLoading />;
-  if (profileError || !profile || !user)
+  // The page checks for a signed-in person itself: going back to the other account signs out first and then
+  // picks where to go, and a guard around the page would send people to a different place at that moment.
+  if (loading || profileLoading || (undoing && !user)) return <PageLoading />;
+  if (!user) return <Navigate to="/auth" replace />;
+  if (profileError || !profile)
     return (
       <div className="container-onus py-12">
         <ErrorState error={profileError ?? new Error("Your profile is still being set up. Try again in a moment.")} onRetry={() => void refreshProfile()} />

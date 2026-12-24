@@ -3,7 +3,7 @@ import { Prose } from "../components/Prose";
 
 export default function PrivacyPage() {
   return (
-    <Prose title="Privacy" updated="December 22, 2026">
+    <Prose title="Privacy" updated="December 24, 2026">
       <section>
         <h2>Who we are</h2>
         <p>
@@ -111,7 +111,8 @@ export default function PrivacyPage() {
           .
         </p>
       </section>
-      <section>
+      {/* Facebook and other services link here for how to delete an account: keep this id. */}
+      <section id="deleting-your-account">
         <h2>Deleting your account</h2>
         <p>
           Go to Settings, scroll to Delete my account and type your handle to confirm. It happens right away and can't be undone. This is deleted:

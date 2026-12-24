@@ -371,14 +371,7 @@ export function App() {
           {/* The way back from Google, GitHub and the others: on the web, from the phone's browser to the app, and picking a handle. */}
           <Route path="auth/callback" element={<AuthCallbackPage />} />
           <Route path="auth/app" element={<AuthAppReturnPage />} />
-          <Route
-            path="auth/welcome"
-            element={
-              <RequireAuth>
-                <AuthWelcomePage />
-              </RequireAuth>
-            }
-          />
+          <Route path="auth/welcome" element={<AuthWelcomePage />} />
           <Route path="reset" element={<ResetPage />} />
           <Route path="terms" element={<TermsPage />} />
           <Route path="privacy" element={<PrivacyPage />} />

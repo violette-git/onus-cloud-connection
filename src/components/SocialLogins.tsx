@@ -36,14 +36,14 @@ function SocialButton({ provider, busy, disabled, onClick }: { provider: SocialP
       onClick={onClick}
       disabled={disabled}
       aria-busy={busy || undefined}
-      className="group flex h-12 w-full items-stretch overflow-hidden rounded border-[1.5px] border-line text-left font-display text-sm font-semibold text-fg transition-colors hover:border-fg hover:bg-ink-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950 disabled:opacity-60"
+      className="relative flex h-12 w-full items-stretch overflow-hidden rounded border-[1.5px] border-line text-left font-display text-sm font-semibold text-fg transition-colors hover:border-fg hover:bg-ink-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950 disabled:opacity-60"
     >
-      <span className="flex w-12 shrink-0 items-center justify-center bg-white">
+      <span className="flex w-10 shrink-0 items-center justify-center bg-white min-[360px]:w-12">
         <LoginMark provider={provider} className="h-5 w-5" />
       </span>
-      <span className="flex flex-1 items-center justify-center pr-12">Continue with {providerLabel(provider)}</span>
+      <span className="flex flex-1 items-center whitespace-nowrap pl-3 min-[360px]:justify-center min-[360px]:pl-0 min-[360px]:pr-12">Continue with {providerLabel(provider)}</span>
       {busy && (
-        <span className="-ml-12 flex w-12 shrink-0 items-center justify-center">
+        <span className="absolute inset-y-0 right-0 flex w-10 items-center justify-center">
           <Loader2 className="h-4 w-4 moving:animate-spin" aria-hidden />
         </span>
       )}
