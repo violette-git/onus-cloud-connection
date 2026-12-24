@@ -117,10 +117,14 @@ finish() {
   [ -n "${LOGPID:-}" ] && kill "$LOGPID" 2>/dev/null || true
   # Trim the live log to the lines that matter, keep the end in full.
   if [ -s "$OUT/logcat-live.txt" ]; then
+    grep -iE "FATAL|crash|am_|died|has died|lowmemorykiller|page process gone|Render process|DEBUG  " "$OUT/logcat-live.txt" | cut -c1-300 | tail -300 > "$OUT/deaths.txt" || true
     tail -1500 "$OUT/logcat-live.txt" > "$OUT/logcat-live-tail.txt"
     rm -f "$OUT/logcat-live.txt"
   fi
   timeout 30 adb logcat -d 2>/dev/null | grep -iE "capacitor|chromium|onus|media3|ExoPlayer|MediaSession|AndroidRuntime|FATAL" | tail -400 > "$OUT/logcat.txt" || true
+  # Why the app's process ended, each time it did, and any crash on its own log.
+  timeout 20 adb shell dumpsys activity exit-info "$PKG" > "$OUT/exit-info.txt" 2>/dev/null || true
+  timeout 20 adb logcat -b crash -d 2>/dev/null | tail -200 > "$OUT/crash-log.txt" || true
   if grep -q "FATAL EXCEPTION" "$OUT/logcat.txt" 2>/dev/null; then
     note "logcat has a FATAL EXCEPTION:"
     grep -A12 "FATAL EXCEPTION" "$OUT/logcat.txt" | head -40 | tee -a "$OUT/run-notes.txt"
@@ -186,8 +190,12 @@ shot 03-song
 open_path /library
 sleep 10
 shot 03b-library
-open_path /explore
-sleep 10
+# Explore three times over: in run 54 the app was gone from the screen after this one.
+for n in 1 2 3; do
+  open_path /explore
+  sleep 9
+  note "explore $n: pid $(timeout 10 adb shell pidof "$PKG" 2>/dev/null | tr -d '\r'), $(timeout 10 adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r')"
+done
 shot 03c-explore
 # A song from a list: tap it, look at the small player, open the full one, then press "next" the way a
 # headset does. The queue lives in the phone's own player, so this is the part a browser cannot show.

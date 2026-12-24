@@ -1,13 +1,13 @@
 package com.spottventures.onus;
 
 import android.content.Intent;
-import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
+import android.util.Log;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
 import androidx.activity.EdgeToEdge;
-import androidx.activity.SystemBarStyle;
 import com.getcapacitor.Bridge;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.BridgeWebViewClient;
@@ -19,8 +19,7 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         registerPlugin(OnusPlayerPlugin.class);
         super.onCreate(savedInstanceState);
-        // ONUS is always dark, so the clock and battery stay light even when the phone is in light mode.
-        EdgeToEdge.enable(this, SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT));
+        EdgeToEdge.enable(this);
         if (bridge != null) {
             bridge.setWebViewClient(new OnusWebViewClient(bridge));
         }
@@ -58,8 +57,24 @@ public class MainActivity extends BridgeActivity {
      * ONUS addresses stay in the app, every other site opens in the system browser.
      */
     static class OnusWebViewClient extends BridgeWebViewClient {
+        private final Bridge owner;
+
         OnusWebViewClient(Bridge bridge) {
             super(bridge);
+            owner = bridge;
+        }
+
+        /**
+         * Android can stop the part that draws the pages (often to save memory). Left alone, that closes
+         * the whole app. Here the screen is made again instead, and the music, which plays in its own
+         * service, never stops.
+         */
+        @Override
+        public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+            Log.w("ONUS", "page process gone, crashed=" + detail.didCrash() + ", drawing the screen again");
+            super.onRenderProcessGone(view, detail);
+            owner.getActivity().recreate();
+            return true;
         }
 
         @Override
