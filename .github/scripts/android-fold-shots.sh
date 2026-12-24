@@ -247,8 +247,9 @@ for _ in 1 2 3; do timeout 180 adb install -r "$APK" > "$OUT/raw/install.txt" 2>
 sh_ pm path "$PKG" | grep -q package || { fail "the app did not install"; finish; }
 sh_ pm grant "$PKG" android.permission.POST_NOTIFICATIONS
 timeout 15 adb logcat -c
-case "$KIND" in book|again) true ;; *) false ;; esac && { timeout 10 adb emu unfold; sleep 3; } > /dev/null 2>&1
+case "$KIND" in book|again*) true ;; *) false ;; esac && { timeout 10 adb emu unfold; sleep 3; } > /dev/null 2>&1
 
+[ "$KIND" = again-jump ] && sh_ settings put global onus_jump 1
 sh_ am start -W -n "$PKG/.MainActivity" >> "$OUT/raw/install.txt"
 sleep 15
 sh_ "am start -a android.intent.action.VIEW -d 'onus://open/explore?tab=trending' $PKG" >> "$OUT/raw/install.txt"
@@ -333,7 +334,7 @@ case "$KIND" in
     [ "${A:-0}" -gt "${B:-0}" ] || fail "the page does not follow the phone's text size"
     note "width of the same words: $A px with larger text, $B px after"
     ;;
-  again)
+  again*)
     # Closing and opening over and over, to catch a screen that is only black now and then. Android's own Settings
     # goes through the same, to tell a fault of the app from one of the emulator.
     rounds() { # <who> <times>
@@ -354,15 +355,26 @@ case "$KIND" in
           sh_ dumpsys gfxinfo "$PKG" framestats > "$again-frames.txt"
           sh_ dumpsys window windows > "$again-windows.txt"
           timeout 20 adb logcat -d -v time -t 1500 > "$again-log.txt" 2>/dev/null
+          if [ "$KIND" = again-cure ] && [ "$1" = onus ]; then
+            local ways=(hide format size translucent orientation) k way
+            for k in 0 1 2 3 4; do
+              way=${ways[$(((k + CURE_AT) % 5))]}
+              sh_ settings put global onus_cure "$way:$i-$k"; sleep 4
+              picture /tmp/shot.raw; read -r size edge page <<< "$(edges /tmp/shot.raw)"
+              note "  way $way: ${edge}"
+              [ "$edge" != none ] || break
+            done
+            CURE_AT=$((CURE_AT + 1))
+          fi
         fi
         note "$1, opening $i: after 5 s ${first}, after 11 s ${edge}, $size"
       done
       note "$1: black after $black of $2 openings"
       [ "$black" = 0 ] || [ "$1" != onus ] || fail "$1: black after $black of $2 openings"
     }
-    rounds onus 10
-    sh_ am start -W -a android.settings.SETTINGS > /dev/null; sleep 4
-    rounds settings 10
+    CURE_AT=0
+    [ "$KIND" = again-anim ] && for k in window_animation_scale transition_animation_scale animator_duration_scale; do sh_ settings put global $k 1; done
+    if [ "$KIND" = again-cure ]; then rounds onus 20; else rounds onus 16; fi
     finish
     ;;
 esac

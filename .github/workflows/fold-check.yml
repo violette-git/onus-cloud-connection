@@ -100,7 +100,7 @@ jobs:
       matrix:
         # Android 17 has web view 149. From 140 on the page runs behind the clock and the camera hole, before that it stays clear of them.
         # A branch called fold-black... only opens and closes the fold, many times over.
-        include: ${{ fromJSON(startsWith(github.ref_name, 'fold-black') && '[{"name":"again-1","kind":"again","profile":"pixel_fold","api":34},{"name":"again-2","kind":"again","profile":"pixel_fold","api":34},{"name":"again-3","kind":"again","profile":"pixel_fold","api":34},{"name":"again-newest","kind":"again","profile":"pixel_fold","api":"37.2"}]' || '[{"name":"book","kind":"book","profile":"pixel_fold","api":34},{"name":"flip","kind":"flip","profile":"6.7in Foldable","api":34},{"name":"sizes","kind":"sizes","profile":"pixel_6","api":34},{"name":"book-newest","kind":"book","profile":"pixel_fold","api":"37.2"},{"name":"sizes-newest","kind":"sizes","profile":"pixel_6","api":"37.2"}]') }}
+        include: ${{ fromJSON(startsWith(github.ref_name, 'fold-black') && '[{"name":"again-1","kind":"again-cure","profile":"pixel_fold","api":34},{"name":"again-2","kind":"again-cure","profile":"pixel_fold","api":34},{"name":"again-3","kind":"again-anim","profile":"pixel_fold","api":34},{"name":"again-4","kind":"again-jump","profile":"pixel_fold","api":34}]' || '[{"name":"book","kind":"book","profile":"pixel_fold","api":34},{"name":"flip","kind":"flip","profile":"6.7in Foldable","api":34},{"name":"sizes","kind":"sizes","profile":"pixel_6","api":34},{"name":"book-newest","kind":"book","profile":"pixel_fold","api":"37.2"},{"name":"sizes-newest","kind":"sizes","profile":"pixel_6","api":"37.2"}]') }}
     steps:
       - uses: actions/checkout@v4
 

@@ -34,6 +34,7 @@ public class MainActivity extends BridgeActivity {
         SystemBarStyle clear = SystemBarStyle.dark(Color.TRANSPARENT);
         EdgeToEdge.enable(this, clear, clear);
         fontScale = getResources().getConfiguration().fontScale;
+        blackScreen.experiments();
         if (bridge != null) {
             bridge.setWebViewClient(new OnusWebViewClient(bridge));
         }

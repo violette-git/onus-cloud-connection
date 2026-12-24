@@ -28,6 +28,34 @@ class BlackScreenWatch(private val activity: Activity) {
 
     fun stop() = main.removeCallbacksAndMessages(null)
 
+    // EXPERIMENT (branch fold-black only): the test asks for one way after another to get a black window back.
+    private val lab = Handler(Looper.getMainLooper())
+    fun experiments() {
+        val cr = activity.contentResolver
+        fun global(k: String) = android.provider.Settings.Global.getString(cr, k)
+        if (global("onus_jump") == "1") activity.window.attributes = activity.window.attributes.apply { rotationAnimation = android.view.WindowManager.LayoutParams.ROTATION_ANIMATION_JUMPCUT }
+        var done = global("onus_cure")
+        lab.postDelayed(object : Runnable {
+            override fun run() {
+                val now = global("onus_cure")
+                if (now != done) { done = now; now?.substringBefore(':')?.let { cure(it) } }
+                lab.postDelayed(this, 400)
+            }
+        }, 400)
+    }
+
+    private fun cure(which: String) {
+        Log.i("OnusFold", "cure $which")
+        val w = activity.window; val decor = w.decorView
+        when (which) {
+            "hide" -> { decor.visibility = View.INVISIBLE; lab.postDelayed({ decor.visibility = View.VISIBLE }, 60) }
+            "format" -> { w.setFormat(android.graphics.PixelFormat.TRANSLUCENT); lab.postDelayed({ w.setFormat(android.graphics.PixelFormat.OPAQUE) }, 400) }
+            "size" -> { w.setLayout(-1, decor.height - 2); lab.postDelayed({ w.setLayout(-1, -1) }, 400) }
+            "translucent" -> if (android.os.Build.VERSION.SDK_INT >= 30) { activity.setTranslucent(true); lab.postDelayed({ activity.setTranslucent(false) }, 400) }
+            "orientation" -> { activity.requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LOCKED; lab.postDelayed({ activity.requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED }, 400) }
+        }
+    }
+
     private fun look(after: Long) {
         if (activity.isFinishing) return
         val decor = activity.window?.peekDecorView() ?: return
