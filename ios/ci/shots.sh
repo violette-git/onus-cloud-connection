@@ -57,7 +57,7 @@ if boot "$phone"; then
   steps "8;onus://debug/page"
   sleep 2 && shot phone-0-launch
   sleep 18 && shot phone-1-listen
-  for page in explore library community you radio login; do
+  for page in explore community you login; do
     steps "onus://open/$page;8;onus://debug/page"
     sleep 12 && shot "phone-2-$page"
   done
