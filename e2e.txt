@@ -1,0 +1,30 @@
+ok - no service switched on: the page looks like today, with no button and no divider
+ok - settings can't be read: no dead button
+ok - all five on: how the sign-in and sign-up pages look
+ok - same email as an existing account: same account, songs still there, next page kept
+NOT OK - disconnect asks first, then GitHub is off the account and the account stays
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+        'email',
+    +   'github'
+      ]
+    
+    page: http://localhost:4173/settings
+ok - a new person: picks a handle, real name from GitHub is not shown, then goes on
+NOT OK - different email, has an account: undo the new one, sign in the old way, connect, sign in by GitHub
+    page.waitForURL: Timeout 20000ms exceeded.
+    =========================== logs ===========================
+    waiting for navigation until "load"
+      navigated to "http://localhost:4173/auth/welcome?via=github&next=%2F"
+      navigated to "http://localhost:4173/auth/welcome?via=github&next=%2F"
+      navigated to "http://localhost:4173/"
+    ============================================================
+    page: http://localhost:4173/
+ok - connecting a GitHub account that belongs to someone else is refused and nobody is switched
+ok - leaving GitHub halfway: a plain message, still signed out; while connecting, still signed in
+ok - an email GitHub has not confirmed never opens someone's account
+ok - the Android app: out to the phone's browser, back into the app, signed in only there
+
+9 of 11 passed
