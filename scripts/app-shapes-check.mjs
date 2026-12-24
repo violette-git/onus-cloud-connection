@@ -147,7 +147,22 @@ function look(o) {
     const inner = wide.filter((el) => !wide.some((x) => x !== el && el.contains(x))).slice(0, 3);
     const msg = `The page is ${Math.max(root.scrollWidth, innerWidth)} wide in a window of ${W}`;
     if (inner.length) inner.forEach((el) => add("sideways", el, `${msg}: this reaches ${px(el.getBoundingClientRect().right)}`));
-    else add("sideways", null, msg);
+    else {
+      // Something without a box of its own to see (words for screen readers, a drawn line): take parts away until the page fits.
+      const fits = (el) => {
+        const was = el.style.cssText;
+        el.style.setProperty("display", "none", "important");
+        const ok = root.scrollWidth <= W;
+        el.style.cssText = was;
+        return ok;
+      };
+      let at = document.body;
+      for (let next = at; next; ) {
+        at = next;
+        next = [...at.children].find(fits);
+      }
+      add("sideways", at === document.body ? null : at, msg);
+    }
   }
 
   const controls = [...scope.querySelectorAll('a[href], button, input:not([type="hidden"]), select, textarea, summary, [role="button"], [role="tab"], [role="switch"]')].filter((el) => seen(el) && !offDial(el) && !el.closest('[aria-hidden="true"]'));

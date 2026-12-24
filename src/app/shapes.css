@@ -192,3 +192,6 @@ html[data-onus-app], html[data-onus-app] body { background: var(--night, #0e0d0b
 }
 html:is([data-shape="wide"], [data-shape="side"])[data-crease="vertical"] .oa-head { padding-right: 14px; }
 html:is([data-shape="wide"], [data-shape="side"])[data-crease="vertical"] .oa-beside .oa-scroll { padding-left: 9px; }
+
+/* A station's name on a small panel stays inside it */
+.oa-panel > .oa-big { font-size: min(2.3rem, 20cqw); }
