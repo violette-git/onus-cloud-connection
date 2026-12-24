@@ -236,7 +236,10 @@ test("the Android app: out to the phone's browser, back into the app, signed in 
   const APP = "http://127.0.0.1:4173"; // a second address, like the app's own, so its return page must be allowed on its own
   const androidUa = "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36";
   const app = await newPage({ userAgent: `${androidUa} ONUS-Android` });
-  await app.goto(`${APP}/auth?next=/help`);
+  // ?app=1 shows the app's own frame on the android-app branch; the website branch ignores it.
+  await app.goto(`${APP}/auth?app=1&next=/help`);
+  await gitHubButton(app).waitFor();
+  await app.screenshot({ path: `${OUT}/12-in-the-app.png` });
   // The app hands every address outside ONUS to the phone's browser: catch it instead of following it.
   let out = null;
   await app.route("**/auth/v1/authorize**", (r) => {

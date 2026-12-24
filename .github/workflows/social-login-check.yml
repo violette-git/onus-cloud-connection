@@ -3,10 +3,10 @@
 name: Social login check
 on:
   push:
-    branches: [social-login]
+    branches: [social-login, social-login-app]
   workflow_dispatch:
 concurrency:
-  group: social-login-check
+  group: social-login-check-${{ github.ref }}
   cancel-in-progress: true
 permissions:
   contents: write
