@@ -58,6 +58,12 @@ export function withoutSuffix(s) {
   return rest && rest.trim() ? rest.trim() : null;
 }
 
+/** The clip id of the first suno.com song link in a piece of text (a file's tags), or null. */
+export function sunoIdIn(s) {
+  const m = String(s).match(/suno\.com\/song\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i);
+  return m ? m[1].toLowerCase() : null;
+}
+
 export function uuidsIn(s) {
   return (String(s).match(UUID_RE) ?? []).map((u) => u.toLowerCase());
 }
@@ -124,11 +130,15 @@ export function pickClip(candidates, durationMs) {
 
 /**
  * Matches one file. Returns { kind: "matched", clip, how, tie } or { kind: "none" }.
- * how: "suno-id" (the clip id is in the file name), "title" (normalized name equals the title),
+ * how: "suno-link" (the song's link is in the file's tags), "suno-id" (the clip id is in the file name), "title" (normalized name equals the title),
  * "title-suffix" (equal once a trailing "(Remastered)" style group or " v2" tail is left off one side).
  */
-export function matchFile(fileName, durationMs, index) {
+export function matchFile(fileName, durationMs, index, embeddedId = null) {
   const base = baseName(fileName);
+
+  // 0. the Suno link inside the file itself, which stays right when a song was renamed
+  const own = embeddedId ? index.byId.get(embeddedId) : null;
+  if (own) return { kind: "matched", clip: own, how: "suno-link", tie: null };
 
   // 1. a Suno clip id in the name
   const ids = uuidsIn(base);
@@ -162,12 +172,12 @@ export function matchFile(fileName, durationMs, index) {
 
 /**
  * Matches many files: when two files fit the same clip, the first keeps it and the rest are "taken".
- * files: [{ name, duration_ms }]. claimed: clip ids already used (by an earlier run).
+ * files: [{ name, duration_ms, suno_id? }]. claimed: clip ids already used (by an earlier run).
  */
 export function matchAll(files, index, claimed = []) {
   const used = new Set(claimed);
   return files.map((f) => {
-    const r = matchFile(f.name, f.duration_ms, index);
+    const r = matchFile(f.name, f.duration_ms, index, f.suno_id);
     if (r.kind !== "matched") return r;
     if (used.has(r.clip.id)) return { kind: "taken", clip: r.clip, how: r.how };
     used.add(r.clip.id);
