@@ -3,12 +3,11 @@
  * site loads until the listener presses Play (a click-to-load card), which also stops any other player
  * on the page; when another player starts, this one is taken away again.
  */
-import { ExternalLink, Play } from "lucide-react";
+import { ExternalLink, Play, Square } from "lucide-react";
 import { parseMusicLink } from "../lib/musicLinks";
 import { useClickToLoad } from "../lib/usePlayLock";
 import { useEmbedButton } from "../lib/embedPlayer";
 import { linkEmbed } from "../lib/embedPlay";
-import { PlayCard } from "./PlayCard";
 import { cx } from "./ui";
 
 export function MusicLinkPlayer({ url, title, songId, className }: { url: string; title: string; songId?: string; className?: string }) {
@@ -17,7 +16,6 @@ export function MusicLinkPlayer({ url, title, songId, className }: { url: string
   // It plays in the bar at the bottom, which stays from page to page. Tall players open here instead.
   const bar = useEmbedButton(linkEmbed(url, title, songId ?? null));
   if (!link || !link.embed) return null;
-  if (bar) return <PlayCard title={title} source={link.label} on={bar.on} onPlay={bar.press} className={className} />;
   const boxStyle = link.height === "video" ? { aspectRatio: "16 / 9" } : link.height === "square" ? { height: 560 } : { height: link.height };
   return (
     <div className={cx("bg-ink-850", className)}>
@@ -35,15 +33,15 @@ export function MusicLinkPlayer({ url, title, songId, className }: { url: string
       ) : (
         <button
           type="button"
-          onClick={load}
+          onClick={bar ? bar.press : load}
           className="flex w-full items-center gap-3 px-4 py-4 text-left text-sm text-fg-soft transition hover:bg-ink-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring"
         >
           <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-accent text-accent-fg">
-            <Play className="ml-0.5 h-5 w-5" aria-hidden />
+            {bar?.on ? <Square className="h-5 w-5 fill-current" aria-hidden /> : <Play className="ml-0.5 h-5 w-5" aria-hidden />}
           </span>
           <span>
-            <span className="block font-semibold text-fg">Play on ONUS with {link.label}'s player</span>
-            <span className="block text-xs text-fg-muted">The player loads from {link.label} when you press play.</span>
+            <span className="block font-semibold text-fg">{bar?.on ? "Stop" : `Play on ONUS with ${link.label}'s player`}</span>
+            <span className="block text-xs text-fg-muted">{bar?.on ? `Playing in the ${link.label} player below` : `The player loads from ${link.label} when you press play.`}</span>
           </span>
         </button>
       )}
