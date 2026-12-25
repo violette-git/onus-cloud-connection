@@ -12,6 +12,7 @@ import { OnAirStrip } from "./OnAir";
 import { ButtonLink, cx } from "./ui";
 import { PageLoading } from "./States";
 import { RadioPlayerProvider } from "./radio-player/RadioPlayerProvider";
+import { EmbedBar, EmbedPlayerProvider } from "./EmbedPlayer";
 import { MiniPlayer } from "./radio-player/MiniPlayer";
 import { touchLastActive } from "../lib/features/collabFinding";
 import { useFlag } from "../lib/flags";
@@ -513,23 +514,26 @@ export function Layout() {
     find();
     return () => cancelAnimationFrame(frame);
   }, [location.pathname, location.hash]);
-  // The radio player sits above the routes, so ONUS Radio keeps playing from page to page.
+  // The radio and the bar for songs sit above the routes, so both keep playing from page to page.
   return (
     <RadioPlayerProvider>
-      <div className="flex min-h-screen flex-col">
-        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-sm focus:bg-accent focus:px-3 focus:py-2 focus:font-semibold focus:text-accent-fg">
-          Skip to content
-        </a>
-        <Navbar />
-        <main id="main" className="flex-1">
-          <Suspense fallback={<PageLoading />}>
-            <Outlet />
-          </Suspense>
-        </main>
-        {/* Signing in is one short screen: the pass has its own Terms and Privacy links. */}
-        {!/^\/auth(\/|$)/.test(location.pathname) && <Footer />}
-        <MiniPlayer />
-      </div>
+      <EmbedPlayerProvider>
+        <div className="flex min-h-screen flex-col">
+          <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-sm focus:bg-accent focus:px-3 focus:py-2 focus:font-semibold focus:text-accent-fg">
+            Skip to content
+          </a>
+          <Navbar />
+          <main id="main" className="flex-1">
+            <Suspense fallback={<PageLoading />}>
+              <Outlet />
+            </Suspense>
+          </main>
+          {/* Signing in is one short screen: the pass has its own Terms and Privacy links. */}
+          {!/^\/auth(\/|$)/.test(location.pathname) && <Footer />}
+          <EmbedBar />
+          <MiniPlayer />
+        </div>
+      </EmbedPlayerProvider>
     </RadioPlayerProvider>
   );
 }

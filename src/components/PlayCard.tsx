@@ -1,4 +1,4 @@
-import { Play } from "lucide-react";
+import { Play, Square } from "lucide-react";
 import { cx } from "./ui";
 
 /**
@@ -13,6 +13,7 @@ export function PlayCard({
   onPlay,
   className,
   tall = false,
+  on = false,
 }: {
   title: string;
   /** Whose player loads, like "Suno" or "TikTok". */
@@ -21,12 +22,14 @@ export function PlayCard({
   className?: string;
   /** Fill a tall box (TikTok) instead of a short row. */
   tall?: boolean;
+  /** This one is playing in the bar at the bottom (EmbedPlayer.tsx), and a press stops it. */
+  on?: boolean;
 }) {
   return (
     <button
       type="button"
       onClick={onPlay}
-      aria-label={`Play ${title} (loads the ${source} player)`}
+      aria-label={on ? `Stop ${title}` : `Play ${title} (loads the ${source} player)`}
       className={cx(
         "group flex w-full items-center gap-4 bg-ink-850 px-4 text-left transition-colors hover:bg-ink-800",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-ring",
@@ -35,11 +38,11 @@ export function PlayCard({
       )}
     >
       <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-accent text-accent-fg transition-transform group-hover:scale-105">
-        <Play className="ml-0.5 h-5 w-5" aria-hidden />
+        {on ? <Square className="h-5 w-5 fill-current" aria-hidden /> : <Play className="ml-0.5 h-5 w-5" aria-hidden />}
       </span>
       <span className={cx("min-w-0", tall ? "max-w-full" : "flex-1")}>
         <span className="block truncate text-sm font-medium text-fg">{title}</span>
-        <span className="block text-xs text-fg-subtle">Press play to load the {source} player</span>
+        <span className="block text-xs text-fg-subtle">{on ? `Playing in the ${source} player below` : `Press play to load the ${source} player`}</span>
       </span>
     </button>
   );

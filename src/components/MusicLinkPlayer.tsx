@@ -6,12 +6,18 @@
 import { ExternalLink, Play } from "lucide-react";
 import { parseMusicLink } from "../lib/musicLinks";
 import { useClickToLoad } from "../lib/usePlayLock";
+import { useEmbedButton } from "../lib/embedPlayer";
+import { linkEmbed } from "../lib/embedPlay";
+import { PlayCard } from "./PlayCard";
 import { cx } from "./ui";
 
-export function MusicLinkPlayer({ url, title, className }: { url: string; title: string; className?: string }) {
+export function MusicLinkPlayer({ url, title, songId, className }: { url: string; title: string; songId?: string; className?: string }) {
   const link = parseMusicLink(url);
   const { loaded, load } = useClickToLoad(`link-${link?.site ?? "none"}`);
+  // It plays in the bar at the bottom, which stays from page to page. Tall players open here instead.
+  const bar = useEmbedButton(linkEmbed(url, title, songId ?? null));
   if (!link || !link.embed) return null;
+  if (bar) return <PlayCard title={title} source={link.label} on={bar.on} onPlay={bar.press} className={className} />;
   const boxStyle = link.height === "video" ? { aspectRatio: "16 / 9" } : link.height === "square" ? { height: 560 } : { height: link.height };
   return (
     <div className={cx("bg-ink-850", className)}>

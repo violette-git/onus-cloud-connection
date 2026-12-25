@@ -1,0 +1,74 @@
+# Plays songs on the built website in real browsers: one press starts them, pages don't stop them. No secrets, nothing live is changed.
+name: Song bar check
+on:
+  push:
+    branches: ["site-one-tap-*"]
+  workflow_dispatch:
+concurrency:
+  group: song-bar-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  look:
+    name: ${{ matrix.kind }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { kind: chrome, os: ubuntu-latest }
+          - { kind: phone, os: ubuntu-latest }
+          - { kind: firefox, os: ubuntu-latest }
+          - { kind: mac, os: macos-latest }
+          - { kind: iphone, os: macos-latest }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npx vite build
+      - if: matrix.kind == 'firefox'
+        run: npx playwright install --with-deps firefox
+      - name: Look
+        run: |
+          mkdir -p "out/$KIND"
+          # The radio's song files are not part of the build, so those come from the site.
+          echo 'export default { preview: { proxy: { "/radio/audio": { target: "https://onus-2rv.pages.dev", changeOrigin: true } } } };' > bar-preview.config.mjs
+          npx vite preview --config bar-preview.config.mjs --host localhost --port 4173 --strictPort > "out/$KIND/web.txt" 2>&1 &
+          for _ in 1 2 3 4 5 6 7 8 9 10; do curl -sf -o /dev/null http://localhost:4173/ && break; sleep 1; done
+          case "$KIND" in
+            mac|iphone) sudo safaridriver --enable; node scripts/embed-bar-safari.mjs "$KIND" "out/$KIND" ;;
+            *) node scripts/embed-bar-check.mjs "$KIND" "out/$KIND" ;;
+          esac
+        env:
+          KIND: ${{ matrix.kind }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bar-${{ matrix.kind }}
+          path: out
+          retention-days: 3
+  save:
+    needs: look
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: bar-*
+          path: all
+          merge-multiple: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd all; cat */results.md | tee results.md >> "$GITHUB_STEP_SUMMARY" || true
+          git init -q; git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A; git commit -q -m "Song bar check, run ${{ github.run_number }}"
+          git push -q "https://x-access-token:$GH_TOKEN@github.com/${{ github.repository }}.git" "HEAD:refs/onus-shots/bar-${{ github.run_number }}"

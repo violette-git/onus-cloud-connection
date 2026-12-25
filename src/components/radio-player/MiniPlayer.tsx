@@ -9,6 +9,7 @@ import { Pause, Play, Radio as RadioIcon, X } from "lucide-react";
 import { SongCoverPlate } from "../CoverPlate";
 import { LogoMark } from "../Logo";
 import { cx } from "../ui";
+import { useEmbedPlayer } from "../../lib/embedPlayer";
 import { useRadioPlayer } from "./RadioPlayerProvider";
 import { VolumeControl } from "./VolumeControl";
 import { showMiniPlayer } from "./radioNow";
@@ -20,7 +21,9 @@ const BAR_H = "h-[4.5rem] sm:h-16";
 export function MiniPlayer() {
   const { pathname } = useLocation();
   const p = useRadioPlayer();
-  if (!showMiniPlayer(p.engaged, pathname)) return null;
+  const song = useEmbedPlayer()?.embed;
+  // One bar at a time: a song playing in its own site's player has the place (EmbedPlayer.tsx).
+  if (song || !showMiniPlayer(p.engaged, pathname)) return null;
 
   // What is on, with links when it is an ONUS song or member.
   let songId: string | null = null;

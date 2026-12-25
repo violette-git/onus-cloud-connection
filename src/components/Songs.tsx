@@ -1,13 +1,15 @@
 import { useId, useState, type ReactNode } from "react";
 import { SongMedia } from "./SongMedia";
 import { Link } from "react-router-dom";
-import { ChevronDown, Play } from "lucide-react";
+import { ChevronDown, Play, Square } from "lucide-react";
 import type { Song, SongStats } from "../lib/types";
 import { displayName, timeAgo } from "../lib/format";
 import { useLikedSet, useSongStats } from "../hooks/useSocial";
 import { Avatar } from "./Avatar";
 import { SongCoverPlate } from "./CoverPlate";
 import { ListeningTape, SignalBars } from "./OnAir";
+import { embedOf } from "../lib/embedPlay";
+import { useEmbedButton } from "../lib/embedPlayer";
 import { useIsOnAir } from "../lib/onAir";
 import { CommentCount, LikeButton } from "./Social";
 import { Tag, cx } from "./ui";
@@ -39,6 +41,9 @@ export function SongRow({
   const [open, setOpen] = useState(defaultOpen);
   const panelId = useId();
   const onAir = useIsOnAir(song.id);
+  // Play plays: the song starts in the bar at the bottom. One that can't play there opens the box under its row.
+  const bar = useEmbedButton(embedOf(song));
+  const inBar = Boolean(bar) && !open;
   return (
     <div className="card card-hover">
       <div className="flex items-center gap-3 p-3 sm:gap-4 sm:p-4">
@@ -64,18 +69,18 @@ export function SongRow({
         </Link>
         <button
           type="button"
-          onClick={() => setOpen((o) => !o)}
-          aria-expanded={open}
-          aria-controls={panelId}
-          aria-label={open ? `Hide player for ${song.title}` : `Play ${song.title}`}
-          data-tip={open ? "Hide player" : "Show player"}
+          onClick={inBar ? bar!.press : () => setOpen((o) => !o)}
+          aria-expanded={inBar ? undefined : open}
+          aria-controls={inBar ? undefined : panelId}
+          aria-label={open ? `Hide player for ${song.title}` : `${bar?.on ? "Stop" : "Play"} ${song.title}`}
+          data-tip={open ? "Hide player" : inBar ? (bar!.on ? "Stop" : "Play") : "Show player"}
           data-tip-align="start"
           className={cx(
             "flex h-11 w-11 shrink-0 items-center justify-center rounded-cut-sm border-[1.5px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring focus-visible:ring-offset-2 focus-visible:ring-offset-ink-850",
-            open ? "border-accent bg-accent text-accent-fg" : "border-line bg-ink-900 text-fg-soft hover:border-fg hover:text-fg",
+            open || bar?.on ? "border-accent bg-accent text-accent-fg" : "border-line bg-ink-900 text-fg-soft hover:border-fg hover:text-fg",
           )}
         >
-          {open ? <ChevronDown className="h-4 w-4" aria-hidden /> : <Play className="ml-0.5 h-4 w-4" aria-hidden />}
+          {open ? <ChevronDown className="h-4 w-4" aria-hidden /> : bar?.on ? <Square className="h-4 w-4 fill-current" aria-hidden /> : <Play className="ml-0.5 h-4 w-4" aria-hidden />}
         </button>
         <div className="min-w-0 flex-1">
           <Link to={`/songs/${song.id}`} className="block truncate font-display text-[1.0625rem] font-bold stretch-87 text-fg hover:text-accent-text">
