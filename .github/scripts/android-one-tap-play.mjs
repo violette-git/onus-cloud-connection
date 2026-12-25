@@ -90,8 +90,10 @@ async function plays(name, shot = true) {
   if (shot) picture(name.replace(/\W+/g, "-").toLowerCase());
 }
 async function startsWith(name, press) {
+  const before = (await suno())?.mark;
   const ok = await press(); const t0 = Date.now();
-  const hit = ok && (await until(async () => { const s = await suno(); return s?.on && s.t > 0.2 && s; }, 20000));
+  if (name === "Tap another song") { await sleep(500); picture("opening"); }
+  const hit = ok && (await until(async () => { const s = await suno(); return s?.on && s.t > 0.2 && s.mark !== before && s; }, 20000));
   say(name, Boolean(hit), hit ? `one tap, sound after ${((Date.now() - t0) / 1000).toFixed(1)} s` : "no sound 20 s after the tap");
   last = await suno(); lastAt = Date.now();
   picture(name.replace(/\W+/g, "-").toLowerCase());

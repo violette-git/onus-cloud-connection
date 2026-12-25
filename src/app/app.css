@@ -31,8 +31,9 @@ html[data-onus-app] body { overflow-x: hidden; overscroll-behavior-y: none; }
 .oa-mini .oa-live { background: var(--night); color: var(--ink); }
 .oa-mini .oa-live::before { background: var(--ink); }
 /* Another site's player in the small player's place. The frame sets --oa-dock to its height. */
-.oa-dock { display: flex; height: var(--oa-dock); margin: 0 8px 6px; border-radius: var(--cut); background: var(--raise); overflow: hidden; }
-.oa-dock iframe { flex: 1; min-width: 0; height: 100%; border: 0; background: var(--panel); }
+.oa-dock { position: relative; display: flex; height: var(--oa-dock); margin: 0 8px 6px; border-radius: var(--cut); background: var(--raise); overflow: hidden; }
+.oa-dock iframe { position: relative; flex: 1; min-width: 0; height: 100%; border: 0; }
+.oa-dockwait { position: absolute; left: 18px; top: 0; height: 100%; display: flex; align-items: center; color: var(--soft); font-weight: 600; }
 .oa-docks { flex: none; width: 48px; display: grid; align-content: space-evenly; color: var(--paper); }
 .oa-app[data-player]:has(.oa-dock) { --oa-minih: calc(var(--oa-dock) + 6px); }
 .oa-prog { position: absolute; left: 0; bottom: 0; height: 4px; background: var(--night); }
