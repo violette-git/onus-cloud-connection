@@ -9,7 +9,7 @@ import type { EmbedPlay } from "./embed";
 
 export function EmbedDock({ embed, onClose }: { embed: EmbedPlay; onClose: () => void }) {
   return (
-    <section className="oa-dock" aria-label={`Playing in ${embed.site}'s player: ${embed.title}`}>
+    <section className="oa-dock" tabIndex={-1} aria-label={`${embed.site}'s player: ${embed.title}`}>
       {/* Seen through the frame until the player has drawn itself, which can take a few seconds. */}
       <p className="oa-dockwait" role="status">
         Opening {embed.site}'s player

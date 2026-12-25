@@ -6,7 +6,7 @@
 import { ExternalLink, Play } from "lucide-react";
 import { parseMusicLink } from "../lib/musicLinks";
 import { useClickToLoad } from "../lib/usePlayLock";
-import { useSongPlayer } from "../app/context";
+import { embedState, pressSongOn, useSongPlayer } from "../app/context";
 import { linkEmbed } from "../app/embed";
 import { PlayCard } from "./PlayCard";
 import { cx } from "./ui";
@@ -20,7 +20,7 @@ export function MusicLinkPlayer({ url, title, songId, className }: { url: string
   const inApp = app ? linkEmbed(url, title, songId ?? null) : null;
   if (app && inApp) {
     const on = app.embed?.key === inApp.key;
-    return <PlayCard title={title} source={link.label} on={on} onPlay={() => (on ? app.stopEmbed() : app.playEmbed(inApp))} className={className} />;
+    return <PlayCard title={title} source={link.label} state={on ? embedState(app) : "idle"} onPlay={() => (on ? pressSongOn(app) : app.playEmbed(inApp))} className={className} />;
   }
   const boxStyle = link.height === "video" ? { aspectRatio: "16 / 9" } : link.height === "square" ? { height: 560 } : { height: link.height };
   return (
