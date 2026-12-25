@@ -48,8 +48,16 @@ function useRoomLive(roomId: string | undefined, slug: string, onChange: () => v
     } catch {
       channel = null;
     }
+    // A removed message stops being visible, so the subscription above never reports it: the database sends this note.
+    let gone: ReturnType<typeof supabase.channel> | null = null;
+    try {
+      gone = supabase.channel(`chat-room-${roomId}`);
+      gone.on("broadcast", { event: "gone" }, () => cb.current()).subscribe();
+    } catch {
+      gone = null;
+    }
     return () => {
-      if (channel) void supabase.removeChannel(channel).catch(() => undefined);
+      for (const c of [channel, gone]) if (c) void supabase.removeChannel(c).catch(() => undefined);
     };
   }, [roomId]);
 
@@ -134,11 +142,11 @@ export default function ChatRoomPage() {
     setSendError(null);
     try {
       await sendChatMessage(room.id, user.id, body, replyTo?.id ?? null);
+      if (room.discord_channel_id) void pokeChatBridge(room.slug, true);
       draft.clear();
       setReplyTo(null);
       await qc.invalidateQueries({ queryKey: chatKeys.messages(room.id) });
       void qc.invalidateQueries({ queryKey: ["chat", "last"] });
-      if (room.discord_channel_id) void pokeChatBridge(room.slug);
     } catch (err) {
       setSendError(friendlyError(err));
     } finally {
@@ -159,6 +167,7 @@ export default function ChatRoomPage() {
     setRemoveError(null);
     try {
       await deleteChatMessage(removing.id);
+      if (room?.discord_channel_id) void pokeChatBridge(room.slug, true);
       setRemoving(null);
       refresh();
     } catch (err) {
@@ -171,6 +180,7 @@ export default function ChatRoomPage() {
   const hide = async (m: ChatMessage) => {
     try {
       await hideChatMessage(m.id, true);
+      if (room?.discord_channel_id) void pokeChatBridge(room.slug, true);
       refresh();
     } catch {
       /* the message stays; an admin can try again */

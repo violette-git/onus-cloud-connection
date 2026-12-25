@@ -24,6 +24,7 @@ async function bundle(input, name) {
 const P = await bundle("src/discord/panels.ts", "panels");
 const R = await bundle("src/discord/routes.ts", "routes");
 const W = await bundle("src/lib/features/discordWidget.ts", "widget");
+const T = await bundle("src/discord/testers.ts", "testers");
 const A = await bundle("src/lib/features/discordStatus.ts", "status");
 const TICK = await import(pathToFileURL(join(root, "discord-tick/worker.js")).href);
 
@@ -61,6 +62,7 @@ const ctx = () => {
 let nextId = 2000000000000000000n;
 const newId = () => String(nextId++);
 
+const OWNER = "1300000000000000099";
 function world(opts = {}) {
   const ch = (id, name, type = 0, parent = null) => ({ id, name, type, parent_id: parent, permission_overwrites: [] });
   const channels = [
@@ -150,7 +152,7 @@ function world(opts = {}) {
       d.threads.push({ channel: m[1], ...body });
       return ok({ id: newId() });
     }
-    if ((m = p.match(/^\/channels\/(\d+)\/messages\?limit=50$/))) return ok([...(d.messages.get(m[1]) ?? [])].slice(-50).reverse());
+    if ((m = p.match(/^\/channels\/(\d+)\/messages\?limit=(?:50|100)$/))) return ok([...(d.messages.get(m[1]) ?? [])].slice(-50).reverse());
     if ((m = p.match(/^\/channels\/(\d+)\/pins$/))) return ok(d.pins.get(m[1]) ?? []);
     if ((m = p.match(/^\/channels\/(\d+)\/messages$/)) && method === "POST") {
       const msg = { id: newId(), author: { id: BOT }, ...body };
@@ -180,6 +182,12 @@ function world(opts = {}) {
     if (p === `/applications/${APP}/guilds/${G}/commands` && method === "PUT") {
       d.commands = body.map((c) => ({ id: newId(), application_id: APP, guild_id: G, version: "1", ...c }));
       return ok(d.commands);
+    }
+    if (p === `/guilds/${G}`) return ok({ id: G, owner_id: OWNER });
+    if (p === `/guilds/${G}/roles` && method === "POST") {
+      const r = { id: newId(), name: body.name, permissions: body.permissions };
+      d.roles.push(r);
+      return ok(r);
     }
     if (p === `/guilds/${G}/roles`) return ok(d.roles);
     if ((m = p.match(/^\/guilds\/\d+\/members\/(\d+)\/roles\/(\d+)$/))) {
@@ -481,6 +489,116 @@ await test("role buttons: add, remove, and Mod or Curator refused with no Discor
   assert.equal(w.d.memberRoles.length, 2);
 });
 
+/* ------------------------------------------------------------------ app testers */
+
+const MEMBER = "1300000000000000001";
+const setupRun = (w) => call(w, "/api/admin/discord/setup", { method: "POST", headers: { authorization: `Bearer ${ADMIN_TOKEN}` } }).then((r) => r.json());
+const press = async (w, it) => {
+  const c = ctx();
+  const res = await call(w, "/api/discord/interactions", await signed(it), ENV, c);
+  assert.equal(res.status, 200);
+  const now = await res.json();
+  await Promise.all(c.waits);
+  return { now, later: w.d.followUps.at(-1) };
+};
+const form = (phone, extra = {}) => ({ ...buttonPress("tester:form"), type: 5, data: { custom_id: "tester:form", components: [{ type: 1, components: [{ type: 4, custom_id: "phone", value: phone }] }] }, ...extra });
+const chan = (w, name) => w.d.channels.find((c) => c.name === name);
+const inChan = (w, name) => w.d.messages.get(chan(w, name).id) ?? [];
+const admin = (it, message, permissions = "32") => ({ ...it, message, member: { user: { id: OWNER }, roles: [], permissions } });
+const MANY = String(1n << 3n);
+
+await test("testers: ask, the owner approves, then the download opens for that person only", async () => {
+  R.resetDiscordState();
+  const w = world();
+  assert.equal((await setupRun(w)).ok, true);
+  const role = w.d.roles.find((r) => r.name === "Tester");
+  assert.equal(role.permissions, "0", "the role itself carries no server powers");
+  const open = await press(w, buttonPress("tester:ask"));
+  assert.equal(open.now.type, 9);
+  assert.equal(open.now.data.custom_id, "tester:form");
+  const sent = await press(w, form("Galaxy Z Fold @everyone **x**"));
+  assert.deepEqual(sent.now, { type: 5, data: { flags: 64 } });
+  assert.match(sent.later.content, /request is in/);
+  const [req] = inChan(w, "tester-requests");
+  assert.deepEqual(req.allowed_mentions, { users: [OWNER] }, "only the owner is pinged");
+  assert.ok(!/@everyone/.test(JSON.stringify(req.embeds)));
+  assert.deepEqual(req.components[0].components.map((b) => b.custom_id), [`tester:yes:${MEMBER}`, `tester:no:${MEMBER}`]);
+  // no role yet: no link
+  const early = await press(w, buttonPress("tester:download"));
+  assert.match(early.now.data.content, /approved testers/);
+  assert.ok(!JSON.stringify(early.now).includes("github.com"));
+  // asking twice does not post twice
+  assert.match((await press(w, form("Pixel 9"))).later.content, /already in/);
+  assert.equal(inChan(w, "tester-requests").length, 1);
+  // the owner presses Approve
+  const yes = await press(w, admin(buttonPress(`tester:yes:${MEMBER}`), req));
+  assert.deepEqual(yes.now, { type: 6 });
+  assert.deepEqual(w.d.memberRoles.at(-1), { method: "PUT", user: MEMBER, role: role.id });
+  assert.equal(yes.later.embeds[0].title, "Approved");
+  assert.equal(yes.later.embeds[0].description.split("\n")[1], req.embeds[0].description.split("\n")[1], "the phone stays as it was");
+  assert.ok(yes.later.embeds[0].description.includes(`<@${OWNER}>`));
+  const hello = inChan(w, "tester-lounge").at(-1);
+  assert.deepEqual(hello.allowed_mentions, { users: [MEMBER] });
+  assert.ok(!JSON.stringify([...w.d.messages.values()]).includes("github.com"), "the link is never in a message others see");
+  const real = w.fetcher;
+  w.fetcher = async (u, i) => (String(u).startsWith("https://api.github.com/") ? new Response("[]", { status: 200 }) : real(u, i));
+  const dl = await press(w, buttonPress("tester:download", [role.id]));
+  assert.equal(dl.now.data.flags, 64, "only the person who pressed sees it");
+  assert.equal(dl.now.data.components[0].components[0].url, T.FIRST_BUILD.url);
+});
+
+await test("testers: only an admin can approve, decline keeps the role off, remove takes it back", async () => {
+  R.resetDiscordState();
+  const w = world();
+  await setupRun(w);
+  const role = w.d.roles.find((r) => r.name === "Tester");
+  await press(w, form("Pixel 9"));
+  const [req] = inChan(w, "tester-requests");
+  for (const p of [null, "0", "2048", "junk"]) {
+    const r = await press(w, admin(buttonPress(`tester:yes:${MEMBER}`), req, p));
+    assert.match(r.now.data.content, /Only a server admin/);
+  }
+  // an admin pressing a button that does not match the message does nothing
+  await press(w, admin(buttonPress("tester:yes:1300000000000000002"), req, MANY));
+  assert.equal(w.d.memberRoles.length, 0);
+  const no = await press(w, admin(buttonPress(`tester:no:${MEMBER}`), req, MANY));
+  assert.equal(no.later.embeds[0].title, "Declined");
+  assert.equal(w.d.memberRoles.length, 0);
+  Object.assign(req, no.later);
+  assert.match((await press(w, form("Pixel 9"))).later.content, /already looked at/);
+  const late = await press(w, admin(buttonPress(`tester:yes:${MEMBER}`), req, MANY));
+  assert.equal(late.later.embeds[0].title, "Approved");
+  Object.assign(req, late.later);
+  const off = await press(w, admin(buttonPress(`tester:off:${MEMBER}`), req, MANY));
+  assert.equal(off.later.embeds[0].title, "Removed from testers");
+  assert.deepEqual(w.d.memberRoles.at(-1), { method: "DELETE", user: MEMBER, role: role.id });
+  assert.match((await press(w, buttonPress("tester:ask", [], "1999999999999999999"))).now.data.content, /only works in the ONUS server/);
+});
+
+await test("testers: private channels are hidden, the public one is read-only", async () => {
+  R.resetDiscordState();
+  const w = world();
+  await setupRun(w);
+  const role = w.d.roles.find((r) => r.name === "Tester");
+  const can = (name, id) => chan(w, name).permission_overwrites.find((o) => o.id === id);
+  const VIEW = 1n << 10n;
+  for (const n of ["tester-requests", "tester-lounge"]) assert.ok((BigInt(can(n, G).deny) & VIEW) !== 0n, `${n} hidden`);
+  assert.equal(can("tester-requests", role.id), undefined, "testers do not see requests");
+  assert.ok((BigInt(can("tester-lounge", role.id).allow) & VIEW) !== 0n);
+  assert.ok((BigInt(can("app-testers", G).deny) & (1n << 11n)) !== 0n);
+  for (const m of [T.buildAskPanel(), T.buildLoungePanel()]) {
+    assertWithinLimits(m);
+    assert.ok(!/[\u2013\u2014]/.test(JSON.stringify(m)), "no dashes");
+  }
+});
+
+await test("testers: only builds marked for testers are handed out", () => {
+  const rel = (n, prerelease, url) => ({ tag_name: `onus-android-test-${n}`, prerelease, draft: false, assets: [{ browser_download_url: url ?? T.FIRST_BUILD.url.replaceAll("58", String(n)) }] });
+  assert.equal(T.pickBuild([rel(61, true), rel(60, false), rel(59, false)]).n, 60);
+  assert.equal(T.pickBuild([rel(61, false, "https://evil.example/x.apk")]).n, 58);
+  assert.equal(T.pickBuild({ message: "rate limited" }).n, 58);
+});
+
 await test("setup and status are owner only", async () => {
   const w = world();
   assert.equal((await call(w, "/api/admin/discord/setup", { method: "POST" })).status, 401);
@@ -516,7 +634,7 @@ await test("setup: builds everything once; a second run creates nothing", async 
   assert.equal(w.d.threads.length, 2, "a how-to post in each new forum");
   for (const t of w.d.threads) assert.deepEqual(t.message.allowed_mentions, { parse: [] });
   assert.ok(byName("now-playing").permission_overwrites.some((o) => o.id === BOT));
-  for (const n of ["now-playing", "trending", "pick-your-roles"]) assert.equal(w.d.messages.get(byName(n).id).length, 1, n);
+  for (const n of ["now-playing", "trending", "pick-your-roles", "app-testers", "tester-lounge"]) assert.equal(w.d.messages.get(byName(n).id).length, 1, n);
   assert.equal(w.d.widget, true);
   assert.equal(w.d.app.interactions_endpoint_url, "https://onus.social/api/discord/interactions");
   assert.deepEqual(w.d.commands.map((c) => c.name), ["onus"]);
