@@ -32,7 +32,7 @@ const agree = async (name, title, word, sound, least = 2) => {
 /* ---- a song with its own file ---- */
 let own = null;
 await page.goto("http://localhost:4173/explore?tab=trending");
-for (const path of ["/explore?tab=trending", "/explore?tab=new", "/u/funkfuture?tab=songs", "/explore?tab=new&made_with=suno&model=v4.5"]) { await to(path); if (await until(() => page.locator('main button[data-own="true"]:visible').count(), 9000)) { own = path; break; } }
+for (const path of ["/explore?tab=trending", "/explore?tab=new", "/explore?tab=new&made_with=suno&model=v6", "/explore?tab=new&made_with=suno&model=v5.5", "/explore?tab=new&made_with=suno&model=v4.5"]) { await to(path); if (await until(() => page.locator('main button[data-own="true"]:visible').count(), 9000)) { own = path; break; } }
 if (!own) { say("a list with a song that has its own file", false); await picture("no-own-file"); } else {
   const b = page.locator('main button[data-own="true"]:visible').first();
   const title = (await b.getAttribute("aria-label")).replace(/^Play /, ""); console.log("own file:", title, own);
@@ -63,7 +63,7 @@ await to("/explore?tab=new"); await page.locator('main button[data-own="false"]:
 const s = page.locator('main button[data-own="false"]:visible').first(); const title = (await s.getAttribute("aria-label")).replace(/^Play /, "");
 const suno = async () => { const f = page.frames().filter((x) => x.url().startsWith("https://suno.com/embed/")).pop(); return f ? f.evaluate(() => [...document.querySelectorAll("audio")].some((a) => !a.paused && a.currentTime > 0)).catch(() => null) : null; };
 await press(s); say("Suno song - one press plays", await until(async () => (await suno()) === true, 20000)); await agree("Suno song - the row points at the player", title, "Show the player for", null, 1);
-say("The song with a file is quiet", !(await sounds()));
+say("The song with a file is quiet", !(await sounds())); say("The list is no wider than the screen", await page.evaluate(() => document.documentElement.scrollWidth <= screen.width));
 await press(bar.locator('a[href^="/songs/"]')); await page.waitForTimeout(2500); await agree("Suno song - its page while it plays", title, "Show the player for", null, 1);
 const box = page.frameLocator("#song-bar iframe").locator("button").first(); await press(box); say("Suno song - pause in Suno's box", await until(async () => (await suno()) === false)); await agree("Suno song - its page after the pause", title, "Show the player for", null, 1);
 await press(page.locator("main").getByRole("button", { name: `Show the player for ${title}` })); await page.waitForTimeout(300); say("The page's button lights up the player", (await bar.getAttribute("data-shown")) !== null && (await page.evaluate(() => document.activeElement?.id)) === "song-bar"); await picture("suno-lit");

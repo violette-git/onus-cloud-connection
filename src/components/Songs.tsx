@@ -94,7 +94,8 @@ export function SongRow({
               </Link>
             )}
             {onAir && <MarkTape mark={onAir} className="shrink-0 sm:hidden" />}
-            {meta ?? <span className="shrink-0">{timeAgo(song.created_at)}</span>}
+            {/* On a phone the mark takes the place of the time, or the row grows wider than the screen. */}
+            {meta ?? <span className={cx("shrink-0", onAir && "hidden sm:inline")}>{timeAgo(song.created_at)}</span>}
             <MadeTagsView song={song} className="sm:sr-only" />
           </div>
         </div>

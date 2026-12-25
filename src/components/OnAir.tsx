@@ -30,7 +30,7 @@ export function SignalBars({ className }: { className?: string }) {
 
 /** Flare tape for a song that is on air. The words say Listening, never Playing. */
 export function ListeningTape({ className }: { className?: string }) {
-  return <span className={cx("tape listening-tape bg-flare", className)}>Listening</span>;
+  return <span className={cx("tape listening-tape whitespace-nowrap bg-flare", className)}>Listening</span>;
 }
 
 export type SongMark = "playing" | "paused" | "open" | null;
@@ -43,9 +43,9 @@ export function useSongMark(id: string): SongMark {
   const onAir = useIsOnAir(id);
   return state !== "idle" ? state : onAir ? "playing" : null;
 }
-const MARKS = { playing: "Listening", paused: "Paused", open: "In the player" };
+const MARKS = { playing: "Listening", paused: "Paused", open: "In player" };
 export function MarkTape({ mark, className }: { mark: SongMark; className?: string }) {
-  return mark && <span className={cx("tape listening-tape bg-flare", className)}>{MARKS[mark]}</span>;
+  return mark && <span className={cx("tape listening-tape whitespace-nowrap bg-flare", className)}>{MARKS[mark]}</span>;
 }
 
 /**
