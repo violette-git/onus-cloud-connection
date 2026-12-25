@@ -4,7 +4,7 @@ name: One tap play check
 # starts them, pages and folds don't stop them, and only one thing sounds at a time. No release, no secrets.
 on:
   push:
-    branches: [app-one-tap-play]
+    branches: ["app-one-tap-*"]
     paths-ignore: ["docs/**", "ios/**"]
   workflow_dispatch:
 

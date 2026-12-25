@@ -115,8 +115,12 @@ adb("install", "-r", apk);
 sh(`pm grant ${PKG} android.permission.POST_NOTIFICATIONS`);
 if (kind === "book") { adb("emu", "unfold"); await sleep(2000); }
 sh(`am start -W -n ${PKG}/.MainActivity`);
-await sleep(12000);
-await connect().catch(async () => { await sleep(8000); await connect(); });
+// A slow emulator can take a while to install and open the app: look until its page answers, and say how long.
+const opened = Date.now(); let there = false;
+while (!there && Date.now() - opened < 120000) { await sleep(5000); there = await connect().then(() => true, () => false); }
+note(`the app's page answered after ${Math.round((Date.now() - opened) / 1000)} s`);
+if (!there) { picture("not-open"); note(sh("dumpsys activity activities").split("\n").filter((l) => /ResumedActivity/.test(l)).slice(0, 2).join(" ")); say("The app opens", false, sh(`pm path ${PKG}`).trim() || "not installed"); await finish(); }
+await sleep(6000);
 // These plays are a test: keep them out of ONUS's counts.
 await ask(`localStorage.setItem("onus.noTrack", "1")`);
 await go("/explore?tab=new");
