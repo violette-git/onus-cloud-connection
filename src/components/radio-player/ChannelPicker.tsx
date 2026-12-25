@@ -173,7 +173,7 @@ export function OpeningNotice({ asked, onSend }: { asked: string | null; onSend:
           {c.name} isn't on yet
         </h2>
         <p className="mt-1 text-fg-soft">
-          It opens by itself once {c.need} songs with audio are in{c.have > 0 ? `, and it has ${c.have}` : ""}. It plays {genreListText(c.genres)}. You're hearing {p.channelName} for now.
+          It opens by itself once {c.need} songs with audio are in{c.have > 0 ? `, and it has ${c.have}` : ""}. It plays {genreListText(c.genres).toLowerCase()}. You're hearing {p.channelName} for now.
         </p>
       </div>
       <button type="button" onClick={onSend} className="link mt-3 min-h-[44px] font-semibold sm:mt-0">
