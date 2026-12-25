@@ -1,0 +1,47 @@
+## book: Android 14, web view 113.0.5672.136
+
+| Check | Result | Seen |
+|---|---|---|
+| Tap a song in a list | pass | one tap, sound after 10.5 s |
+| Move to Library | pass | /library, at 6.2 s, 0.2 s lost |
+| Move to Community | pass | /community, at 11.7 s, 0.0 s lost |
+| Move to You | pass | /you, at 16.7 s, 0.1 s lost |
+| Move to Listen | pass | /, at 21.9 s, -0.0 s lost |
+| Move to Chat | pass | /chat, at 27.1 s, 0.8 s lost |
+| Move to Explore again | pass | /explore, at 32.4 s, -0.3 s lost |
+| Close the fold | pass | /explore, at 42.2 s, -0.1 s lost |
+| Open the fold | pass | /explore, at 51.9 s, 0.2 s lost |
+| Half fold | pass | /explore, at 61.3 s, 0.5 s lost |
+| Turn it on its side | pass | /explore, at 75.1 s, -0.1 s lost |
+| Listen on its side | pass | /, at 80.2 s, 0.2 s lost |
+| Open the big player | pass | /player, at 88.3 s, 0.0 s lost |
+| Pause in the small player | pass |  |
+| Go on in the small player | pass |  |
+| Tap another song | pass | one tap, sound after 7.0 s |
+| Only one player at a time | pass |  |
+| A song with a file takes over | pass | phone's player 3, other players 0 |
+| Back to a song without a file | pass | one tap, sound after 5.2 s |
+| The song with a file is quiet, and stays quiet | pass | phone's player 2 |
+| The radio takes over | pass | phone's player 3, other players 0 |
+| From the radio to a song without a file | pass | one tap, sound after 3.7 s |
+| The radio is quiet, and stays quiet | pass | phone's player 0 |
+| Close the small player | pass |  |
+| Play on a song's own page | pass | one tap, sound after 4.4 s |
+| The page points at the player | pass | ["Show the player for double it"] |
+| After a pause in Suno's box the page claims nothing | pass | ["Show the player for double it"] |
+| The page's button lights up the player | pass |  |
+| Own file: playing, on its row | pass | page "Pause bird by xperimentalist", small player "Pause", phone 3 |
+| Own file: paused in the small player, on its row | pass | page "Play bird by xperimentalist", small player "Play", phone 2 |
+| Own file: paused, on its page | pass | page "Play bird", small player "Play", phone 2 |
+| Own file: play from its page | pass | page "Pause bird", small player "Pause", phone 3 |
+| Own file: paused in the small player, on its page | pass | page "Play bird", small player "Play", phone 2 |
+| Own file: play from the phone's controls | pass | page "Pause bird", small player "Pause", phone 3 |
+| Own file: pause from the phone's controls | pass | page "Play bird", small player "Play", phone 2 |
+| Six more songs, one tap each | pass | 6 of 6 started, after 3.2, 4.7, 4.9, 5.3, 4.7, 5.1 s |
+| The page was never loaded again | pass |  |
+
+- the app's page answered after 9 s
+- Another app in front for 20 s: the song went on 20 s of 20
+- after coming back: playing
+- Screen off for 20 s: the song went on 21 s of 22
+- after coming back: playing
