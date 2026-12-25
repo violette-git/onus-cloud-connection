@@ -29,8 +29,9 @@ export function parseSunoUrl(value: string): SunoLink | null {
   return { kind: "other", url };
 }
 
-export function sunoEmbedUrl(id: string): string {
-  return `https://suno.com/embed/${id}`;
+/** Suno's own player. With autoplay it starts by itself, as long as it opens because of a press. */
+export function sunoEmbedUrl(id: string, autoplay = false): string {
+  return `https://suno.com/embed/${id}${autoplay ? "?autoplay=1" : ""}`;
 }
 
 export function sunoProfileUrl(handle: string): string {

@@ -6,12 +6,22 @@
 import { ExternalLink, Play } from "lucide-react";
 import { parseMusicLink } from "../lib/musicLinks";
 import { useClickToLoad } from "../lib/usePlayLock";
+import { useSongPlayer } from "../app/context";
+import { linkEmbed } from "../app/embed";
+import { PlayCard } from "./PlayCard";
 import { cx } from "./ui";
 
-export function MusicLinkPlayer({ url, title, className }: { url: string; title: string; className?: string }) {
+export function MusicLinkPlayer({ url, title, songId, className }: { url: string; title: string; songId?: string; className?: string }) {
   const link = parseMusicLink(url);
   const { loaded, load } = useClickToLoad(`link-${link?.site ?? "none"}`);
+  const app = useSongPlayer();
   if (!link || !link.embed) return null;
+  // The phone app plays it at the bottom of the app, where it stays while you move between pages.
+  const inApp = app ? linkEmbed(url, title, songId ?? null) : null;
+  if (app && inApp) {
+    const on = app.embed?.key === inApp.key;
+    return <PlayCard title={title} source={link.label} on={on} onPlay={() => (on ? app.stopEmbed() : app.playEmbed(inApp))} className={className} />;
+  }
   const boxStyle = link.height === "video" ? { aspectRatio: "16 / 9" } : link.height === "square" ? { height: 560 } : { height: link.height };
   return (
     <div className={cx("bg-ink-850", className)}>

@@ -195,7 +195,7 @@ html:is([data-shape="mini"], [data-shape="side"], [data-shape="wide"], [data-fol
 html:is([data-shape="mini"], [data-shape="side"], [data-shape="wide"], [data-fold="half"][data-crease="horizontal"]) .oa-page [data-chatbox] h1 { font-size: 1.4rem; }
 html[data-shape="mini"] .oa-page .container-onus:has([data-chatbox]) { padding: 0 8px 4px; }
 
-html[data-tabs="side"] .oa-app:not(:has(.oa-mini)) .oa-page .container-onus:has([data-chatbox]) { padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
+html[data-tabs="side"] .oa-app:not(:has(.oa-mini, .oa-dock)) .oa-page .container-onus:has([data-chatbox]) { padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
 
 /* Low or half-folded: the room's name and its colors on one line */
 html:is([data-shape="mini"], [data-shape="side"], [data-fold="half"][data-crease="horizontal"]) .oa-page [data-chatbox] > header { flex: none; display: flex; align-items: center; gap: 14px; height: 50px; padding-block: 0; overflow-x: auto; scrollbar-width: none; }
@@ -206,7 +206,7 @@ html:is([data-shape="mini"], [data-shape="side"]) .oa-page [data-chatbox] > :las
 html:is([data-shape="mini"], [data-shape="side"]) .oa-page [data-chatbox] form > p:last-child { display: none; }
 /* Little height is left over the keyboard: the foot waits until the typing is done */
 html[data-shape="mini"] .oa-app:has([data-chatbox] form:focus-within) .oa-foot,
-html[data-shape="side"] .oa-app:has([data-chatbox] form:focus-within) .oa-mini { display: none; }
+html[data-shape="side"] .oa-app:has([data-chatbox] form:focus-within) :is(.oa-mini, .oa-dock) { display: none; }
 
 /* Half-folded like a laptop: the messages end above the crease and the text box starts below it.
    52px is the bar with Back, 8px the margin under it and 50px the name. With the keyboard up the messages give way. */

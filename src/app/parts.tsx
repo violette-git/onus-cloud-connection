@@ -9,6 +9,8 @@ import { useNotificationCount } from "../hooks/useSocial";
 import type { Song } from "../lib/types";
 import { useSheet } from "./sheets";
 import { usePlayables } from "./songs";
+import { pressSongOn, pressWord, songOn } from "./context";
+import { embedOf } from "./embed";
 import { useSongs } from "./SongPlayer";
 
 export function Section({ title, to, link = "See all", children }: { title: string; to?: string; link?: string; children?: ReactNode }) {
@@ -75,28 +77,28 @@ export function TabHead({ title }: { title: string }) {
 
 /**
  * Songs you tap to hear. The tapped one starts and the rest of the list becomes the queue. A song with
- * no file on ONUS opens its page instead (its own player is there), and says so with an arrow.
+ * no file on ONUS plays in its own site's player at the bottom of the app. One that has no player at all
+ * opens its page instead, and says so with an arrow.
  */
 export function SongRows({ songs, from, numbered = false }: { songs: Song[]; from: string; numbered?: boolean }) {
   const player = useSongs();
   const navigate = useNavigate();
   const sheet = useSheet();
   const files = usePlayables(songs.map((s) => s.id));
-  const on = player.source === "song" ? player.song?.id : null;
+  const { id: on, playing } = songOn(player);
   const tap = async (s: Song) => {
-    if (on === s.id) return player.toggle();
-    if (files.data && !files.data.has(s.id)) return navigate(`/songs/${s.id}`);
+    if (on === s.id) return pressSongOn(player);
     if (!(await player.playSongs(songs, s.id, from))) navigate(`/songs/${s.id}`);
   };
   return (
     // --half: with room for two columns, a ranked list runs down the first one and then the second (pages.css).
     <ul className="oa-rows" data-ranked={numbered || undefined} style={numbered ? ({ "--half": Math.ceil(songs.length / 2) } as CSSProperties) : undefined}>
       {songs.map((s, i) => {
-        const noFile = files.data ? !files.data.has(s.id) : false;
+        const pageOnly = files.data ? !files.data.has(s.id) && !embedOf(s) : false;
         const cur = on === s.id;
         return (
-          <li key={s.id} className="oa-row" data-on={cur || undefined}>
-            <button type="button" className="oa-main" onClick={() => void tap(s)} aria-label={noFile ? `Open ${s.title}` : `${cur && player.playing ? "Pause" : "Play"} ${s.title}${s.owner ? ` by ${s.owner.handle}` : ""}`}>
+          <li key={s.id} className="oa-row" data-on={cur || undefined} data-embed={(files.data && !files.data.has(s.id) && !pageOnly) || undefined}>
+            <button type="button" className="oa-main" onClick={() => void tap(s)} aria-label={pageOnly ? `Open ${s.title}` : `${pressWord(player, cur && playing)} ${s.title}${s.owner ? ` by ${s.owner.handle}` : ""}`}>
               {numbered && (
                 <span className="oa-num" aria-hidden>
                   {i + 1}
@@ -110,7 +112,7 @@ export function SongRows({ songs, from, numbered = false }: { songs: Song[]; fro
                   {s.owner && <span className="truncate">@{s.owner.handle}</span>}
                 </small>
               </span>
-              {noFile && <ArrowUpRight className="h-5 w-5 shrink-0 text-fg-muted" aria-hidden />}
+              {pageOnly && <ArrowUpRight className="h-5 w-5 shrink-0 text-fg-muted" aria-hidden />}
             </button>
             <button type="button" className="oa-tap" onClick={() => sheet.show("more", s.id)} aria-label={`More for ${s.title}`}>
               <Ellipsis className="h-6 w-6" aria-hidden />
