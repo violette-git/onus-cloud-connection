@@ -54,6 +54,8 @@ export function SongRow({
   };
   return (
     <div className="card card-hover">
+      {/* On a phone the mark sits on the card's top edge, where it covers no words. */}
+      {onAir && <MarkTape mark={onAir} className="absolute -top-2.5 right-3 z-10 sm:hidden" />}
       <div className="flex items-center gap-3 p-3 sm:gap-4 sm:p-4">
         {typeof rank === "number" && (
           <span className="boxnum" aria-label={`Rank ${rank}`}>
@@ -101,8 +103,8 @@ export function SongRow({
                 <span className="truncate">{displayName(song.owner)}</span>
               </Link>
             )}
-            {onAir && <MarkTape mark={onAir} className="shrink-0 sm:hidden" />}
-            {meta ?? <span className="shrink-0">{timeAgo(song.created_at)}</span>}
+            {/* A phone row has room for the artist or the time, not both (Trending does the same). */}
+            {meta ?? <span className={cx("shrink-0", showOwner && song.owner && "hidden sm:inline")}>{timeAgo(song.created_at)}</span>}
             <MadeTagsView song={song} className="sm:sr-only" />
           </div>
         </div>
