@@ -680,6 +680,59 @@ await test("widget.json parser: online count, or null when off", () => {
   assert.equal(W.DISCORD_WIDGET_URL, `https://discord.com/api/guilds/${G}/widget.json`);
 });
 
+/* ------------------------------------------------------------------ the Discord player (Activity) */
+
+await test("activity: the Open player button shows only with DISCORD_ACTIVITY=1, first, as a component button", () => {
+  const off = P.buildNowPlaying(NOW);
+  assert.ok(!allButtons(off).some((b) => b.custom_id), "off: link buttons only, the panel is as before");
+  const on = P.buildNowPlaying(NOW, P.SITE, { activity: true });
+  assertWithinLimits(on);
+  const b = allButtons(on);
+  assert.equal(b.length, 6);
+  assert.deepEqual(b[0], { type: 2, style: 1, label: "Open player in Discord", custom_id: "activity:open" });
+  assert.equal(P.ACTIVITY_BUTTON_ID, "activity:open");
+  assert.deepEqual(b.slice(1).map((x) => x.url), allButtons(off).map((x) => x.url), "the other buttons stay the same");
+  assert.notEqual(P.panelHash(on), P.panelHash(off), "switching it on edits the panel once");
+  // with nine channels the panel still fits Discord's limits
+  const nine = Array.from({ length: 9 }, (_, i) => ({ id: `demo${i}`, name: `Demo ${i}`, block: null, song: null }));
+  const big = P.buildNowPlaying(nine, P.SITE, { activity: true });
+  assertWithinLimits(big);
+  assert.equal(allButtons(big)[0].custom_id, "activity:open");
+  assert.equal(allButtons(big).length, 11);
+});
+
+await test("activity: the button answers LAUNCH_ACTIVITY (type 12) when on, a private note when off, no Discord call", async () => {
+  const w = world();
+  const on = await (await call(w, "/api/discord/interactions", await signed(buttonPress("activity:open")), { ...ENV, DISCORD_ACTIVITY: "1" })).json();
+  assert.deepEqual(on, { type: 12 });
+  for (const env of [ENV, { ...ENV, DISCORD_ACTIVITY: "0" }, { ...ENV, DISCORD_ACTIVITY: "yes" }]) {
+    const off = await (await call(w, "/api/discord/interactions", await signed(buttonPress("activity:open")), env)).json();
+    assert.equal(off.type, 4);
+    assert.equal(off.data.flags, 64);
+    assert.equal(off.data.content, "The player is not switched on yet.");
+  }
+  assert.equal(w.calls.length, 0, "pressing it calls nothing");
+  // a role button still works with the player on
+  const role = await (await call(w, "/api/discord/interactions", await signed(buttonPress("role:Artist")), { ...ENV, DISCORD_ACTIVITY: "1" })).json();
+  assert.equal(role.data.content, "Added Artist");
+  assert.equal(R.activityOn({ DISCORD_ACTIVITY: "1" }), true);
+  assert.equal(R.activityOn({}), false);
+});
+
+await test("activity: the tick posts the button only when DISCORD_ACTIVITY=1", async () => {
+  for (const [env, want] of [[ENV, false], [{ ...ENV, DISCORD_ACTIVITY: "1" }, true]]) {
+    R.resetDiscordState();
+    const w = world();
+    const first = await (await call(w, "/api/discord/tick", tickReq(), env)).json();
+    assert.equal(first.panels[0].panel, "now-playing");
+    assert.equal(first.panels[0].action, "posted", JSON.stringify(first));
+    const ch = w.d.channels.find((c) => c.name === "now-playing");
+    const msg = w.d.messages.get(ch.id).at(-1);
+    const has = (msg.components ?? []).some((r) => r.components.some((b) => b.custom_id === "activity:open"));
+    assert.equal(has, want);
+  }
+});
+
 await test("discord-tick Worker: POSTs the secret header, does nothing without it", async () => {
   const seen = [];
   const f = async (url, init) => {
