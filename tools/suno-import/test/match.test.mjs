@@ -159,6 +159,10 @@ test("size plans", () => {
   p = planFile({ bytes: 700_000_000, duration_ms: 70 * 60_000, kind: "wav" });
   assert.equal(p.car.kbps, 48);
   assert.equal(p.wide, true);
+  // with a smaller wav limit (plan runs), a 37 MB wav becomes a 320 kbps mp3 and a 19 MB one stays
+  p = planFile({ bytes: 36_760_000, duration_ms: 191_000, kind: "wav" }, MB20);
+  assert.deepEqual([p.main.mode, p.main.kbps, p.kind, p.car.kbps], ["mp3", 320, "mp3", 128]);
+  assert.equal(planFile({ bytes: 19_600_000, duration_ms: 102_000, kind: "wav" }, MB20).main.mode, "asis");
   // too short, too long, and flac (always converted)
   assert.ok(planFile({ bytes: 100, duration_ms: 20_000, kind: "mp3" }).skip);
   assert.ok(planFile({ bytes: 100, duration_ms: 5 * 3600_000, kind: "mp3" }).skip);

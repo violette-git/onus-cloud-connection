@@ -165,17 +165,19 @@ export function keepableKind(p, ext) {
 
 /**
  * The plan for one file: how the stored file and the car copy are made.
+ * wavCap: a wav over this many bytes is stored as an MP3 at up to 320 kbps instead. wrangler gives up on an
+ * upload after 3 minutes, so on a slow line a 40 MB wav can never go up; with --plan the cap is 20 MB.
  * main: { mode: "asis", kind } or { mode: "mp3", kbps }; car: null or { kbps }; wide: true when a file
  * is over the site's own size limits (allowed for imports only, up to 64 MB).
  */
-export function planFile({ bytes, duration_ms, kind }) {
+export function planFile({ bytes, duration_ms, kind }, wavCap = MB64) {
   const secs = duration_ms / 1000;
   if (duration_ms < MIN_MS) return { skip: "shorter than 30 seconds" };
   if (duration_ms > MAX_MS) return { skip: "longer than 4 hours" };
   let main = null;
   let wide = false;
   if ((kind === "mp3" || kind === "m4a") && bytes <= MB20) main = { mode: "asis", kind };
-  else if (kind === "wav" && bytes <= MB64) main = { mode: "asis", kind };
+  else if (kind === "wav" && bytes <= wavCap) main = { mode: "asis", kind };
   else {
     const k = fitKbps(MB20, secs, MAIN_MAX_KBPS, MAIN_MIN_KBPS);
     if (k) main = { mode: "mp3", kbps: k };
@@ -514,7 +516,7 @@ async function main() {
     log(`  manifest: ${BUCKET}/${key} (${entries.length} entries)`);
   };
   for (const [i, { f, r }] of todo.entries()) {
-    const pf = planFile(f);
+    const pf = planFile(f, plan ? MB20 : MB64);
     const handle = r.clip.handle;
     const tag = `[${i + 1}/${todo.length}] ${f.rel} -> ${handle}: ${r.clip.title || "(no title)"}`;
     if (pf.skip) {

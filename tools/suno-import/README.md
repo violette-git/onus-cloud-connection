@@ -28,7 +28,8 @@ its song is left out, and an upload that fails is tried again for about 40 minut
 moves on, so a dropped connection is waited out. Every file left out is in `skipped.txt` (with why) or
 `unmatched.txt`. Names in the plan's `leave_out` are files he said to leave out: they never go up.
 Songs in its `first` list go up first, and a manifest is written after them and after every 8 more songs, so
-there are several manifests to apply.
+there are several manifests to apply. A wav over 20 MB is stored as an MP3 at up to 320 kbps, because wrangler
+gives up on an upload after 3 minutes and bigger files never make it on a slow line.
 
 Needs Node 18.17 or newer and wrangler signed in to the ONUS Cloudflare account (`wrangler login`).
 ffmpeg and ffprobe come from npm (`ffmpeg-static`, `ffprobe-static`).
