@@ -1,0 +1,26 @@
+# Temporary: how other sites' official players behave in a frame. Taken out again before this branch is used.
+name: Embed probe
+on:
+  push:
+    branches: [app-one-tap-play]
+    paths: ["scripts/embed-probe.mjs", ".github/workflows/embed-probe.yml"]
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node scripts/embed-probe.mjs
+      - if: always()
+        run: |
+          mkdir -p out; cd out; git init -q
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -q --allow-empty -m "Embed probe"
+          git push -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "HEAD:refs/onus-shots/embed-${{ github.run_number }}"
