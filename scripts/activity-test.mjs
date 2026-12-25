@@ -385,6 +385,13 @@ await test("config: the client id comes from the build, with a clear placeholder
   assert.equal(C.SITE, "https://onus.social");
 });
 
+await test("config: without a build-time id, the id is read from the discordsays.com address", () => {
+  assert.equal(C.clientIdFromHost("1584000000000000001.discordsays.com"), "1584000000000000001");
+  assert.equal(C.clientIdFromHost("evil.com"), "");
+  assert.equal(C.clientIdFromHost("1584000000000000001.discordsays.com.evil.com"), "");
+  assert.equal(C.clientIdFromHost(""), "");
+});
+
 console.log(`${passed} passed, ${failures.length} failed`);
 if (failures.length) {
   console.error(failures.join("\n\n"));
