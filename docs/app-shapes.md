@@ -36,3 +36,7 @@ are from its App Store screenshot sizes and WebKit's table). Checked December 24
 - Changing shape never draws a screen from scratch: same components, other styles. Text being typed, the scroll place, an open sheet and the song all stay.
 - Every edge respects `env(safe-area-inset-*)`, each side on its own.
 - Every control is at least 44 x 44 and reachable at every shape, also with Larger text and Simpler look.
+
+## A song that plays in another site's player
+
+Songs with no audio file on ONUS play in their own site's official player (`src/app/embed.ts`). It stands in the small player's place at every shape (`.oa-dock`, its height is `--oa-dock` on `.oa-app`), also on Listen and on `/player`. Never move it in the page, draw it twice or take it away for a moment: a frame that leaves the page goes silent and starts over. Hiding it with CSS is fine, it plays on.
