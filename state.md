@@ -1,0 +1,28 @@
+## Play and pause, firefox: 162.0
+
+| Check | Result | Seen |
+|---|---|---|
+| List - one press plays | pass | ["Pause bird","Pause bird"], sound, tape: ["LISTENING"] |
+| List - paused in the bar | pass | ["Play bird","Play bird"], quiet, tape: ["PAUSED"] |
+| The mark covers no words in the list | pass |  |
+| List - play from the row | pass | ["Pause bird","Pause bird"], sound, tape: ["LISTENING"] |
+| Song page - playing | pass | ["Pause bird","Pause bird"], sound, tape: ["LISTENING"] |
+| The page knows the song has its file | pass | Plays on ONUS Radio. |
+| Song page - paused in the bar | pass | ["Play bird","Play bird"], quiet, tape: ["PAUSED"] |
+| Song page - play from the page | pass | ["Pause bird","Pause bird"], sound, tape: ["LISTENING"] |
+| Song page - paused from the page | pass | ["Play bird","Play bird"], quiet, tape: ["PAUSED"] |
+| Lock screen - play | pass | ["Pause bird","Pause bird"], sound, tape: ["LISTENING"] |
+| Lock screen - pause | pass | ["Play bird","Play bird"], quiet, tape: ["PAUSED"] |
+| The lock screen says paused | pass | bird |
+| It plays on when the page changes | pass | 3.3 to 6.5 s |
+| The song ends by itself | pass | ["Play bird","Play bird"], quiet, tape: ["PAUSED"] |
+| The radio closes the song's bar | pass |  |
+| The song closes the radio's bar | pass |  |
+| Suno song - one press plays | pass |  |
+| Suno song - the row points at the player | pass | ["Show the player for alien in the attic"], quiet, tape: ["IN PLAYER"] |
+| The song with a file is quiet | pass |  |
+| The list is no wider than the screen | pass |  |
+| Suno song - its page while it plays | pass | ["Show the player for alien in the attic"], quiet, tape: ["IN PLAYER"] |
+| Suno song - pause in Suno's box | pass |  |
+| Suno song - its page after the pause | pass | ["Show the player for alien in the attic"], quiet, tape: ["IN PLAYER"] |
+| The page's button lights up the player | pass |  |
