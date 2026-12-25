@@ -95,7 +95,8 @@ export function SongRow({
                 <span className="truncate">{displayName(song.owner)}</span>
               </Link>
             )}
-            {meta ?? <span className="shrink-0">{timeAgo(song.created_at)}</span>}
+            {/* A phone row has room for the artist or the time, not both (Trending does the same). */}
+            {meta ?? <span className={cx("shrink-0", showOwner && song.owner && "hidden sm:inline")}>{timeAgo(song.created_at)}</span>}
             <MadeTagsView song={song} className="sm:sr-only" />
           </div>
         </div>
