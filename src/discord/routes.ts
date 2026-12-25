@@ -19,6 +19,7 @@ import {
   PANEL_CHANNEL,
   SITE,
   SNOWFLAKE,
+  ACTIVITY_BUTTON_ID,
   buildNowPlaying,
   buildRolePicker,
   buildTrending,
@@ -50,7 +51,16 @@ export interface DiscordEnv extends ChatEnv {
   DISCORD_PUBLIC_KEY?: string;
   /** Optional: another server id (tests, a staging server). Default: the ONUS server. */
   DISCORD_GUILD_ID?: string;
+  /**
+   * "1" switches on the ONUS Radio player inside Discord (the Activity, activity/): the "Open player
+   * in Discord" button on the #now-playing panel and its LAUNCH_ACTIVITY answer. Anything else: off.
+   */
+  DISCORD_ACTIVITY?: string;
 }
+
+/** Is the Discord player (the Activity) switched on? */
+export const activityOn = (env: Pick<DiscordEnv, "DISCORD_ACTIVITY">): boolean => env.DISCORD_ACTIVITY === "1";
+export const ACTIVITY_OFF_TEXT = "The player is not switched on yet.";
 export interface DiscordConfig {
   supabaseUrl: string;
   supabaseKey: string;
@@ -258,15 +268,15 @@ export async function upsertPanel(api: Api, channelId: string, botId: string, ki
   return { ...base, action: "posted", message_id: id, pinned: pin.ok };
 }
 
-async function buildPanel(kind: PanelKind, cfg: DiscordConfig, fetcher: typeof fetch): Promise<PanelMessage> {
-  if (kind === "now-playing") return buildNowPlaying(await loadNowPlaying(cfg, fetcher));
+async function buildPanel(kind: PanelKind, cfg: DiscordConfig, fetcher: typeof fetch, activity: boolean): Promise<PanelMessage> {
+  if (kind === "now-playing") return buildNowPlaying(await loadNowPlaying(cfg, fetcher), SITE, { activity });
   if (kind === "trending") return buildTrending(await loadTrending(cfg, fetcher));
   if (kind === "app-testers") return buildAskPanel();
   if (kind === "tester-lounge") return buildLoungePanel();
   return buildRolePicker();
 }
 
-async function refresh(api: Api, chs: Channel[], botId: string, kinds: PanelKind[], cfg: DiscordConfig, fetcher: typeof fetch): Promise<PanelResult[]> {
+async function refresh(api: Api, chs: Channel[], botId: string, kinds: PanelKind[], cfg: DiscordConfig, fetcher: typeof fetch, activity: boolean): Promise<PanelResult[]> {
   const out: PanelResult[] = [];
   for (const kind of kinds) {
     const name = PANEL_CHANNEL[kind];
@@ -276,7 +286,7 @@ async function refresh(api: Api, chs: Channel[], botId: string, kinds: PanelKind
       continue;
     }
     try {
-      out.push(await upsertPanel(api, ch.id, botId, kind, await buildPanel(kind, cfg, fetcher)));
+      out.push(await upsertPanel(api, ch.id, botId, kind, await buildPanel(kind, cfg, fetcher, activity)));
     } catch (e) {
       if (e instanceof RateLimited) throw e;
       out.push({ panel: kind, channel: ch.id, action: "failed", detail: "ONUS or Discord did not answer just now." });
@@ -308,7 +318,7 @@ export async function handleDiscord(request: Request, env: DiscordEnv, ctx: Disc
       if (request.method !== (setup ? "POST" : "GET")) return json(405, { error: setup ? "Use POST." : "Use GET." });
       const who = await requireOwner(request, cfg, fetcher);
       if (who instanceof Response) return who;
-      return setup ? await runSetup(api, guild, cfg, fetcher) : await status(api, guild, env, fetcher);
+      return setup ? await runSetup(api, guild, cfg, fetcher, activityOn(env)) : await status(api, guild, env, fetcher);
     }
     return json(404, { error: "Not found." });
   } catch (e) {
@@ -328,7 +338,7 @@ async function tick(api: Api, guild: string, env: DiscordEnv, ctx: DiscordCtx, c
   ctx.waitUntil(Promise.all([live, rooms]));
   const botId = await botUserId(api);
   const chs = await guildChannels(api, guild);
-  const panels = await refresh(api, chs, botId, ["now-playing", "trending"], cfg, fetcher);
+  const panels = await refresh(api, chs, botId, ["now-playing", "trending"], cfg, fetcher, activityOn(env));
   return json(200, { ok: panels.every((p) => p.action !== "failed"), at: state.lastTickAt, panels, chat: await rooms, live: await live });
 }
 
@@ -366,6 +376,8 @@ async function interactions(request: Request, env: DiscordEnv, ctx: DiscordCtx, 
     return new Response("Bad request.", { status: 400 });
   }
   if (it.type === 1) return json(200, { type: 1 });
+  // "Open player in Discord" on #now-playing: Discord opens the ONUS Radio Activity for whoever pressed it.
+  if (it.type === 3 && it.data?.custom_id === ACTIVITY_BUTTON_ID) return activityOn(env) ? json(200, { type: 12 }) : ephemeral(ACTIVITY_OFF_TEXT);
   if (it.type === 2) {
     const r = botRoute(it, { SUPABASE_URL: cfg.supabaseUrl, SUPABASE_PUBLISHABLE_KEY: cfg.supabaseKey, ONUS_SITE: SITE });
     if (r.now) return json(200, { type: 4, data: r.now });
@@ -483,6 +495,7 @@ async function status(api: Api, guild: string, env: DiscordEnv, fetcher: typeof 
     discord: "on",
     token: true,
     tick_secret: Boolean(env.DISCORD_TICK_SECRET),
+    activity: activityOn(env),
     public_key: env.DISCORD_PUBLIC_KEY ? "set" : "asked from Discord",
     guild_id: guild,
     invite: INVITE_URL,
@@ -674,7 +687,7 @@ export function guildCommands(): unknown[] {
   return COMMANDS.map(({ contexts: _c, integration_types: _i, ...rest }) => rest);
 }
 
-async function runSetup(api: Api, guild: string, cfg: DiscordConfig, fetcher: typeof fetch): Promise<Response> {
+async function runSetup(api: Api, guild: string, cfg: DiscordConfig, fetcher: typeof fetch, activity: boolean): Promise<Response> {
   const steps: Step[] = [];
   const step = async (name: string, fn: () => Promise<Omit<Step, "step">>) => {
     try {
@@ -744,7 +757,7 @@ async function runSetup(api: Api, guild: string, cfg: DiscordConfig, fetcher: ty
   // c: panels
   for (const kind of ["now-playing", "trending", "roles", "app-testers", "tester-lounge"] as PanelKind[]) {
     await step(`Panel in #${PANEL_CHANNEL[kind]}`, async () => {
-      const [res] = await refresh(api, chs, botId, [kind], cfg, fetcher);
+      const [res] = await refresh(api, chs, botId, [kind], cfg, fetcher, activity);
       if (!res || res.action === "failed") return { status: "failed", detail: res?.detail ?? "Did not run." };
       if (res.action === "unchanged") return { status: "skipped", detail: "already up to date" };
       return { status: "ok", detail: res.action === "posted" ? (res.pinned ? "posted and pinned" : "posted (could not pin it)") : "updated" };
