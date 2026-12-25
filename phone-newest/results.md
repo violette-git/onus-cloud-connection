@@ -1,0 +1,37 @@
+## sizes: Android 17, web view 149.0.7827.5
+
+| Check | Result | Seen |
+|---|---|---|
+| Tap a song in a list | pass | one tap, sound after 5.5 s |
+| Move to Library | pass | /library, at 5.3 s, 0.0 s lost |
+| Move to Community | pass | /community, at 10.0 s, -0.1 s lost |
+| Move to You | pass | /you, at 14.1 s, 0.1 s lost |
+| Move to Listen | pass | /, at 18.5 s, -0.0 s lost |
+| Move to Chat | pass | /chat, at 22.3 s, 0.2 s lost |
+| Move to Explore again | pass | /explore, at 27.3 s, -0.0 s lost |
+| A flip phone's outside screen | pass | /explore, at 34.6 s, -0.1 s lost |
+| Listen on the outside screen | pass | /, at 38.0 s, 0.1 s lost |
+| Turn it on its side | pass | /, at 47.4 s, 0.1 s lost |
+| Listen on its side | pass | /, at 51.5 s, -0.1 s lost |
+| Open the big player | pass | /player, at 58.2 s, 0.3 s lost |
+| Pause in the small player | pass |  |
+| Go on in the small player | pass |  |
+| Tap another song | pass | one tap, sound after 3.8 s |
+| Only one player at a time | pass |  |
+| A song with a file takes over | pass | phone's player 3, other players 0 |
+| Back to a song without a file | pass | one tap, sound after 3.8 s |
+| The song with a file is quiet, and stays quiet | pass | phone's player 2 |
+| The radio takes over | pass | phone's player 3, other players 0 |
+| From the radio to a song without a file | pass | one tap, sound after 3.4 s |
+| The radio is quiet, and stays quiet | pass | phone's player 0 |
+| Close the small player | pass |  |
+| Play on a song's own page | FAIL | no sound 20 s after the tap |
+| The page says where it plays | pass |  |
+| Six more songs, one tap each | pass | 6 of 6 started, after 9.9, 3.6, 3.7, 3.6, 3.6, 3.3 s |
+| The page was never loaded again | pass |  |
+
+- the app's page answered after 9 s
+- Another app in front for 20 s: the song went on 20 s of 20
+- after coming back: playing
+- Screen off for 20 s: the song went on 21 s of 22
+- after coming back: playing
