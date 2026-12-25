@@ -80,8 +80,21 @@ const embedRow = (i) => `document.querySelectorAll('main .oa-row[data-embed] .oa
 const fileRow = `[...document.querySelectorAll('main .oa-row:not([data-embed]) .oa-main')].find((x) => /^Play /.test(x.getAttribute("aria-label") ?? ""))`;
 
 let last = null, lastAt = 0;
+let firstPid = null;
+/** The app closed under us: keep everything Android says about why, and stop here. */
+async function stillOpen(name) {
+  const pid = sh(`pidof ${PKG}`).trim(); firstPid ??= pid;
+  if (pid && pid === firstPid) return;
+  say(`The app stays open (${name})`, false, pid ? "it was started again" : "it closed");
+  writeFileSync(`${out}/why-exit-info.txt`, sh(`dumpsys activity exit-info ${PKG}`));
+  writeFileSync(`${out}/why-crash.txt`, sh("logcat -b crash -d"));
+  writeFileSync(`${out}/why-log.txt`, sh("logcat -b all -d -v time").split("\n").filter((l) => /onus|lowmemorykiller|lmkd|am_|webview|chromium|sandboxed|Render|tombstone|DEBUG|FATAL|AudioFlinger.*died/i.test(l)).slice(-1500).join("\n"));
+  writeFileSync(`${out}/why-memory.txt`, sh("cat /proc/meminfo; dumpsys activity processes | grep -i lru | head -60"));
+  picture("closed-app"); await finish();
+}
 /** Still the same frame, still playing, and as far along as the clock says. */
 async function plays(name, shot = true) {
+  await stillOpen(name);
   const s = await suno(); const now = Date.now();
   const same = Boolean(s && last && s.mark === last.mark);
   const lost = s && last ? (now - lastAt) / 1000 - (s.t - last.t) : NaN;
@@ -90,6 +103,7 @@ async function plays(name, shot = true) {
   if (shot) picture(name.replace(/\W+/g, "-").toLowerCase());
 }
 async function startsWith(name, press) {
+  await stillOpen(name);
   const before = (await suno())?.mark;
   const ok = await press(); const t0 = Date.now();
   if (name === "Tap another song") { await sleep(500); picture("opening"); }

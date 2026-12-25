@@ -82,8 +82,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: book, kind: book, profile: pixel_fold, api: 34 }
-          - { name: phone-newest, kind: sizes, profile: pixel_6, api: "37.2" }
+          - { name: book-a, kind: book, profile: pixel_fold, api: 34 }
+          - { name: book-b, kind: book, profile: pixel_fold, api: 34 }
+          - { name: book-c, kind: book, profile: pixel_fold, api: 34 }
+          - { name: book-newest, kind: book, profile: pixel_fold, api: "37.2" }
     steps:
       - uses: actions/checkout@v4
 
