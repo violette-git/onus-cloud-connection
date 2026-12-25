@@ -29,12 +29,16 @@ const goesOn = async (name, go) => {
   say(name, Boolean(s?.on && s.mark === last?.mark && Math.abs(lost) < 2), s ? `${new URL(page.url()).pathname}, at ${s.t.toFixed(1)} s, ${lost.toFixed(1)} s lost` : "no player"); last = s; at = now; await picture(name.replace(/\W+/g, "-").toLowerCase());
 };
 const bars = () => page.locator('section[aria-label*="player: "] iframe').count();
-const link = async (path) => { const a = page.locator(`a[href="${path}"]:visible`).first(); if (await a.count()) await press(a); else await page.evaluate((p) => { history.pushState({ idx: 1 }, "", p); dispatchEvent(new PopStateEvent("popstate", { state: history.state })); }, path); };
+const link = async (path) => { const a = page.locator(`a[href="${path}"]:visible`).first(); if (kind !== "phone" && (await a.count())) await press(a); else await page.evaluate((p) => { history.pushState({ idx: 1 }, "", p); dispatchEvent(new PopStateEvent("popstate", { state: history.state })); }, path); };
 
 await page.goto("http://localhost:4173/explore?tab=new");
 const play = page.locator('main button[aria-label^="Play "]:visible');
 await play.first().waitFor({ timeout: 30000 });
+const drift = async () => page.evaluate(async () => { const a = [...document.querySelectorAll('footer a[href="/forum"]')].pop(); const y = []; for (let i = 0; i < 8; i++) { y.push(Math.round(a.getBoundingClientRect().y)); await new Promise((r) => setTimeout(r, 250)); } return y; });
+await page.waitForTimeout(2000);
+console.log("footer before:", JSON.stringify(await drift()));
 await starts("Press play on a song in a list", () => press(play.nth(0)));
+console.log("footer after:", JSON.stringify(await drift()));
 await goesOn("Move to the forum", () => link("/forum"));
 await goesOn("Move to collabs", () => link("/collabs"));
 await goesOn("Move to help", () => link("/help"));
@@ -49,7 +53,8 @@ say("Close the bar", (await bars()) === 0);
 await starts("Press play on the song's own page", () => press(page.locator('main button[aria-label*="loads the Suno player"]').first()));
 // The radio takes over, and the other way round.
 await link("/radio"); await page.waitForTimeout(3000);
-const tune = page.locator('main button[aria-label^="Tune in"]:visible, main button[aria-label^="Play"]:visible, main button:has-text("Tune in"):visible').first();
+const tune = page.locator('main button:visible').filter({ hasText: /tune in|play|listen/i }).first();
+await picture("radio-page");
 await press(tune); await page.waitForTimeout(3000); await picture("radio");
 say("The radio takes over", (await bars()) === 0);
 await link("/explore?tab=new"); await play.first().waitFor({ timeout: 30000 });
