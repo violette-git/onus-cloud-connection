@@ -24,6 +24,12 @@ export interface SongPlayer {
   embed: EmbedPlay | null;
   playEmbed: (embed: EmbedPlay) => void;
   stopEmbed: () => void;
+  /** Whether that player sounds, or null where nobody can tell. Then no button says it plays or is paused. */
+  embedSounds: boolean | null;
+  /** Pause or go on in that player. Only where embedSounds is known. */
+  toggleEmbed: () => void;
+  /** Points at that player: it gets the focus and lights up for a moment. */
+  showEmbed: () => void;
   /**
    * Plays a list from one song on, or from its first playable one with null (a random one on shuffle).
    * Songs with no file are left out of the queue. When the tapped one has none, or none has, it plays on its
@@ -49,14 +55,17 @@ export interface SongPlayer {
 export const SongPlayerContext = createContext<SongPlayer | null>(null);
 
 /** The song on now, whichever way it plays. Null while the radio is the one in use. */
-export function songOn(p: SongPlayer): { id: string | null; playing: boolean } {
-  if (p.embed) return { id: p.embed.songId, playing: true };
-  return p.source === "song" ? { id: p.song?.id ?? null, playing: p.playing } : { id: null, playing: false };
+export function songOn(p: SongPlayer): { id: string | null; state: PlayState } {
+  if (p.embed) return { id: p.embed.songId, state: embedState(p) };
+  return p.source === "song" && p.song ? { id: p.song.id, state: p.playing ? "playing" : "paused" } : { id: null, state: "idle" };
 }
-/** A press on the song that is on: pause or go on. Another site's player can only be closed from here. */
-export const pressSongOn = (p: SongPlayer): void => (p.embed ? p.stopEmbed() : p.toggle());
-/** What that press does, in a word. */
-export const pressWord = (p: SongPlayer, on: boolean): string => (!on ? "Play" : p.embed ? "Stop" : p.playing ? "Pause" : "Play");
+/** "open": in another site's player, which alone knows whether it sounds. */
+export type PlayState = "idle" | "playing" | "paused" | "open";
+export const embedState = (p: SongPlayer): PlayState => (!p.embed ? "idle" : p.embedSounds === null ? "open" : p.embedSounds ? "playing" : "paused");
+/** A press on the song that is on: pause or go on, or show the player that has those buttons. */
+export const pressSongOn = (p: SongPlayer): void => (!p.embed ? p.toggle() : p.embedSounds === null ? p.showEmbed() : p.toggleEmbed());
+/** What a press does, in a word. */
+export const stateWord: Record<PlayState, string> = { idle: "Play", paused: "Play", playing: "Pause", open: "Show the player for" };
 
 /** The app's song player, or null on the website (which has none). */
 export function useSongPlayer(): SongPlayer | null {

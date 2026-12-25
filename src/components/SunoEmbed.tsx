@@ -5,7 +5,7 @@ import { clearOnAirIf, setOnAir, type OnAirSong } from "../lib/onAir";
 import { useClickToLoad } from "../lib/usePlayLock";
 import { track } from "../lib/track";
 import { PlayCard } from "./PlayCard";
-import { useSongPlayer } from "../app/context";
+import { embedState, pressSongOn, useSongPlayer } from "../app/context";
 import { sunoEmbed } from "../app/embed";
 import { cx } from "./ui";
 
@@ -76,7 +76,7 @@ export function SunoEmbed({
   const inApp = app ? sunoEmbed(id, title ?? "This song", countId ?? null) : null;
   const on = Boolean(inApp && app?.embed?.key === inApp.key);
   const play = () => {
-    if (app && inApp) return on ? app.stopEmbed() : app.playEmbed(inApp);
+    if (app && inApp) return on ? pressSongOn(app) : app.playEmbed(inApp);
     load();
     if (onAir) setOnAir(onAir);
     if (countId) track("song_play", { song_id: countId, props: { player: "suno" } });
@@ -95,7 +95,7 @@ export function SunoEmbed({
             className="block w-full border-0"
           />
         ) : (
-          <PlayCard title={title ?? "This song"} source="Suno" onPlay={play} on={on} />
+          <PlayCard title={title ?? "This song"} source="Suno" onPlay={play} state={on && app ? embedState(app) : "idle"} />
         )}
       </div>
       <div className="flex items-center justify-between gap-3 border-t border-ink-600 px-4 py-2.5">

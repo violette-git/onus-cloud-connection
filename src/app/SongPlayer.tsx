@@ -62,6 +62,7 @@ export function SongPlayerProvider({ children }: { children: ReactNode }) {
   const [borrowed, setBorrowed] = useState(false);
   const [embed, setEmbed] = useState<EmbedPlay | null>(null);
   const embedRef = useRef<EmbedPlay | null>(null);
+  const [embedSounds, setEmbedSounds] = useState<boolean | null>(null);
   /** For a moment after an embed starts, the phone still reports the song it was told to pause. */
   const embedSettles = useRef(0);
 
@@ -184,6 +185,7 @@ export function SongPlayerProvider({ children }: { children: ReactNode }) {
     if (!e) return;
     embedRef.current = null;
     setEmbed(null);
+    setEmbedSounds(null);
     if (e.songId) clearOnAirIf(e.songId);
     playLock.release(EMBED_LOCK_ID);
   }, []);
@@ -204,6 +206,15 @@ export function SongPlayerProvider({ children }: { children: ReactNode }) {
     },
     [stopEmbed],
   );
+
+  const toggleEmbed = useCallback(() => undefined, []);
+  const showEmbed = useCallback(() => {
+    const dock = document.querySelector<HTMLElement>(".oa-dock");
+    if (!dock) return;
+    dock.focus({ preventScroll: true });
+    dock.dataset.shown = "";
+    window.setTimeout(() => delete dock.dataset.shown, 1600);
+  }, []);
 
   // The radio was tuned in (here, in the car, on the lock screen): it is the one in use now.
   useEffect(() => {
@@ -420,6 +431,9 @@ export function SongPlayerProvider({ children }: { children: ReactNode }) {
     embed,
     playEmbed,
     stopEmbed,
+    embedSounds,
+    toggleEmbed,
+    showEmbed,
     playSongs,
     toggle,
     pause,

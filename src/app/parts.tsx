@@ -5,11 +5,12 @@ import { ArrowUpRight, Bell, ChevronRight, Ellipsis, Plus, Search } from "lucide
 import { useAuth } from "../auth/AuthProvider";
 import { SongCoverPlate } from "../components/CoverPlate";
 import { MadeTagsView } from "../components/MadeTags";
+import { StateIcon } from "../components/PlayCard";
 import { useNotificationCount } from "../hooks/useSocial";
 import type { Song } from "../lib/types";
 import { useSheet } from "./sheets";
 import { usePlayables } from "./songs";
-import { pressSongOn, pressWord, songOn } from "./context";
+import { pressSongOn, songOn, stateWord } from "./context";
 import { embedOf } from "./embed";
 import { useSongs } from "./SongPlayer";
 
@@ -85,7 +86,7 @@ export function SongRows({ songs, from, numbered = false }: { songs: Song[]; fro
   const navigate = useNavigate();
   const sheet = useSheet();
   const files = usePlayables(songs.map((s) => s.id));
-  const { id: on, playing } = songOn(player);
+  const { id: on, state } = songOn(player);
   const tap = async (s: Song) => {
     if (on === s.id) return pressSongOn(player);
     // Known to have no file: straight to its site's player, without asking again first.
@@ -101,7 +102,7 @@ export function SongRows({ songs, from, numbered = false }: { songs: Song[]; fro
         const cur = on === s.id;
         return (
           <li key={s.id} className="oa-row" data-on={cur || undefined} data-embed={(files.data && !files.data.has(s.id) && !pageOnly) || undefined}>
-            <button type="button" className="oa-main" onClick={() => void tap(s)} aria-label={pageOnly ? `Open ${s.title}` : `${pressWord(player, cur && playing)} ${s.title}${s.owner ? ` by ${s.owner.handle}` : ""}`}>
+            <button type="button" className="oa-main" onClick={() => void tap(s)} aria-label={pageOnly ? `Open ${s.title}` : `${stateWord[cur ? state : "idle"]} ${s.title}${s.owner ? ` by ${s.owner.handle}` : ""}`}>
               {numbered && (
                 <span className="oa-num" aria-hidden>
                   {i + 1}
@@ -115,6 +116,7 @@ export function SongRows({ songs, from, numbered = false }: { songs: Song[]; fro
                   {s.owner && <span className="truncate">@{s.owner.handle}</span>}
                 </small>
               </span>
+              {cur && <StateIcon state={state} className="h-5 w-5 shrink-0 text-accent-text" />}
               {pageOnly && <ArrowUpRight className="h-5 w-5 shrink-0 text-fg-muted" aria-hidden />}
             </button>
             <button type="button" className="oa-tap" onClick={() => sheet.show("more", s.id)} aria-label={`More for ${s.title}`}>

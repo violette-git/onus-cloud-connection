@@ -4,13 +4,12 @@ import { Link } from "react-router-dom";
 import { ArrowRight, ChevronDown, Flame, Heart, Info, MessageCircle, Play, TrendingUp } from "lucide-react";
 import type { SongStats } from "../lib/types";
 import { displayName, timeAgo } from "../lib/format";
-import { useIsOnAir } from "../lib/onAir";
 import { HOW_TRENDING_WORKS, meterFill, signalsLabel, topScore, type TrendingSong, type TrendingSource } from "../lib/trending";
 import { useSongStats } from "../hooks/useSocial";
 import { useOverflowFade } from "../hooks/useOverflowFade";
 import { Avatar } from "./Avatar";
 import { SongCoverPlate } from "./CoverPlate";
-import { ListeningTape, SignalBars } from "./OnAir";
+import { MarkTape, SignalBars, useSongMark } from "./OnAir";
 import { formatCount } from "./Social";
 import { cx } from "./ui";
 import { MadeTags } from "./MadeTags";
@@ -108,13 +107,14 @@ function TrendingRow({ item, rank, top }: { item: TrendingSong; rank: number; to
   const { song } = item;
   const [open, setOpen] = useState(false);
   const panelId = useId();
-  const onAir = useIsOnAir(song.id);
+  const onAir = useSongMark(song.id);
   const isTop = rank <= 3;
   const fill = meterFill(item.score, top);
   const spoken = signalsLabel(item);
   const delay: CSSProperties = { animationDelay: `${Math.min(rank - 1, 8) * 40}ms` };
   return (
     <div className={cx("card card-hover moving:animate-pop-in", isTop && "border-ink-500")} style={delay}>
+      {onAir && <MarkTape mark={onAir} className="absolute -top-2.5 right-3 z-10 sm:hidden" />}
       <div className="flex items-center gap-3 p-3 sm:gap-4 sm:p-4">
         <span className="sr-only">Rank {rank}.</span>
         <RankMark rank={rank} top={isTop} />
@@ -122,9 +122,9 @@ function TrendingRow({ item, rank, top }: { item: TrendingSong; rank: number; to
           <SongCoverPlate
             song={song}
             title={song.title}
-            className={cx(isTop ? "h-14 w-14 sm:h-[88px] sm:w-[88px]" : "h-12 w-12 sm:h-16 sm:w-16", onAir && "moving:bold:animate-plate-misregister")}
+            className={cx(isTop ? "h-14 w-14 sm:h-[88px] sm:w-[88px]" : "h-12 w-12 sm:h-16 sm:w-16", onAir === "playing" && "moving:bold:animate-plate-misregister")}
           >
-            {onAir && <SignalBars className="absolute bottom-1 right-1 h-5 rounded-sm bg-ink-950/85 p-1 text-flare-text" />}
+            {onAir === "playing" && <SignalBars className="absolute bottom-1 right-1 h-5 rounded-sm bg-ink-950/85 p-1 text-flare-text" />}
           </SongCoverPlate>
         </Link>
         <button
@@ -158,7 +158,7 @@ function TrendingRow({ item, rank, top }: { item: TrendingSong; rank: number; to
                 <span className="truncate">{displayName(song.owner)}</span>
               </Link>
             )}
-            {onAir && <ListeningTape className="shrink-0" />}
+            {onAir && <MarkTape mark={onAir} className="hidden shrink-0 sm:inline-flex" />}
             <span className="hidden shrink-0 sm:inline">{timeAgo(song.created_at)}</span>
             <MadeTags id={song.id} song={song} />
           </div>

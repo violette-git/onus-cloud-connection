@@ -11,7 +11,7 @@ import { track } from "../lib/track";
 import type { Song } from "../lib/types";
 import type { OnAirSong } from "../lib/onAir";
 import { SunoMedia } from "./SunoEmbed";
-import { songOn, useSongPlayer } from "../app/context";
+import { pressSongOn, songOn, useSongPlayer } from "../app/context";
 import { Button, cx } from "./ui";
 
 type MediaSong = Pick<Song, "id" | "title" | "suno_url" | "suno_song_id"> & Partial<Pick<Song, "made_with" | "source_url" | "ai_level">>;
@@ -112,10 +112,11 @@ export function SongMedia({ song, onAir, className }: { song: MediaSong; onAir?:
 /** The phone app: one button that hands the song to the app's player. */
 function AppSongButton({ id, title, className }: { id: string; title: string; className?: string }) {
   const app = useSongPlayer()!;
-  const here = songOn(app).id === id;
-  const on = here && app.playing;
+  const now = songOn(app);
+  const here = now.id === id;
+  const on = here && now.state === "playing";
   const press = async () => {
-    if (here) return app.toggle();
+    if (here) return pressSongOn(app);
     const { data } = await supabase.from("songs").select(SONG_SELECT).eq("id", id).maybeSingle();
     if (data) await app.playSongs([data as Song], id, "One song");
   };
