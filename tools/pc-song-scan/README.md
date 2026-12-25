@@ -30,6 +30,10 @@ Then `node compare.mjs "C:\ONUS-test\pc-song-search"` compares the result with O
 list and which songs have audio) without going online. `songs-to-pick.txt` has what is worth a decision, `songs-full.txt`
 everything. `match.mjs` is a copy of the import tool's matcher.
 
+`node pick.mjs <scan folder> <new folder>` copies the songs he picked into a new folder with a plan for the import tool
+(`tools/suno-import`, `--plan`), which does the uploading. `node phone.mjs <plan> <out folder>` lists, by name only, which of
+the plan's songs Windows shows from his phone over Wi-Fi.
+
 The result files hold file names and folders from a private PC. Never commit them: this repository is public.
 
 Tests: `npm test` (made-up music; checks that no file is changed).
