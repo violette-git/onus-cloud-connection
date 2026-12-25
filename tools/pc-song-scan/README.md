@@ -26,6 +26,10 @@ Needs Node 18.17 or newer. It uses ffmpeg and ffprobe from the song import tool 
 - `progress.txt` in the out folder has the latest line, `summary.json` the counts, and
   `pc-songs-result.json.gz` everything.
 
-The result file holds file names and folders from a private PC. Never commit it: this repository is public.
+Then `node compare.mjs "C:\ONUS-test\pc-song-search"` compares the result with ONUS (`onus-songs.json`, the public song
+list and which songs have audio) without going online. `songs-to-pick.txt` has what is worth a decision, `songs-full.txt`
+everything. `match.mjs` is a copy of the import tool's matcher.
+
+The result files hold file names and folders from a private PC. Never commit them: this repository is public.
 
 Tests: `npm test` (made-up music; checks that no file is changed).
