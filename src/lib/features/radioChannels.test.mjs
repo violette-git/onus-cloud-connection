@@ -12,6 +12,7 @@ import {
   genreListText,
   nextBlockAfter,
   normalizeChannelId,
+  openingText,
   parseChannelExtras,
   parseLineup,
   rangeText,
@@ -184,6 +185,19 @@ test("words: counts, genres, zones", () => {
   assert.equal(zoneDiffers("Europe/London", TZ, at(1)), true);
   assert.equal(zoneDiffers(null, TZ, at(1)), false);
   assert.equal(zoneName(TZ), "Central Time");
+});
+
+test("a station about to open: read, clamped, gone once it is on the dial", () => {
+  const rush = { id: "rush", name: "ONUS Rush", tagline: "Demo: fast", genres: ["Drum and bass"], sort: 15, have: 2, need: 5 };
+  assert.deepEqual(parseLineup(RAW).opening, []);
+  assert.deepEqual(parseLineup({ ...RAW, opening: [rush] }).opening, [rush]);
+  assert.equal(parseLineup({ ...RAW, opening: [{ ...rush, have: 9 }] }).opening[0].have, 5);
+  assert.deepEqual(parseLineup({ ...RAW, opening: [{ ...rush, need: 0 }, { ...rush, id: "bad id!" }, null, { ...rush, id: "heavy" }] }).opening, []);
+  assert.deepEqual(parseLineup({ ...RAW, opening: "x" }).opening, []);
+  assert.equal(resolveChannelId("rush", parseLineup({ ...RAW, opening: [rush] }).channels), FLAGSHIP_CHANNEL);
+  assert.equal(openingText({ have: 0, need: 5 }), "Opens at 5 songs");
+  assert.equal(openingText({ have: 2, need: 5 }), "3 more songs and it opens");
+  assert.equal(openingText({ have: 4, need: 5 }), "1 more song and it opens");
 });
 
 if (failures.length) {

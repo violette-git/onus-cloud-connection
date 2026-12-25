@@ -50,12 +50,25 @@ export interface RadioChannel {
   block_next: RadioBlockRef | null;
 }
 
+/** A station that is not on the dial yet: it opens by itself once `need` of its songs can play. */
+export interface OpeningChannel {
+  id: string;
+  name: string;
+  tagline: string | null;
+  genres: string[];
+  sort: number;
+  have: number;
+  need: number;
+}
+
 export interface RadioLineup {
   version: number;
   station: string;
   tz: string;
   host: string | null;
   channels: RadioChannel[];
+  /** Stations about to open, shown but not playable. Empty from a server that does not send them. */
+  opening: OpeningChannel[];
 }
 
 /** The extra keys radio_channel_now() (and radio_now() for the flagship) adds to the clock answer. */
@@ -138,6 +151,23 @@ function parseChannel(v: unknown, index: number): RadioChannel | null {
   };
 }
 
+function parseOpening(v: unknown, index: number): OpeningChannel | null {
+  if (!v || typeof v !== "object") return null;
+  const c = v as Record<string, unknown>;
+  const id = normalizeChannelId(c.id);
+  const need = Math.round(num(c.need) ?? 0);
+  if (!id || need < 1) return null;
+  const have = Math.max(0, Math.min(need, Math.round(num(c.have) ?? 0)));
+  return { id, name: str(c.name, 60) ?? id, tagline: str(c.tagline), genres: strList(c.genres), sort: num(c.sort) ?? index, have, need };
+}
+
+/** "Opens at 5 songs", then "3 more songs and it opens". */
+export function openingText(c: Pick<OpeningChannel, "have" | "need">): string {
+  const left = c.need - c.have;
+  if (c.have === 0) return `Opens at ${c.need} ${c.need === 1 ? "song" : "songs"}`;
+  return left <= 0 ? "Opening now" : `${left} more ${left === 1 ? "song" : "songs"} and it opens`;
+}
+
 /** Reads radio_lineup(). Null when the answer has no usable channels (the site then runs as one station). */
 export function parseLineup(raw: unknown): RadioLineup | null {
   if (!raw || typeof raw !== "object") return null;
@@ -153,6 +183,18 @@ export function parseLineup(raw: unknown): RadioLineup | null {
     }
   });
   if (!channels.length) return null;
+  const opening: OpeningChannel[] = [];
+  if (Array.isArray(r.opening)) {
+    r.opening.forEach((v, i) => {
+      const c = parseOpening(v, i);
+      // One that is already on the dial has opened.
+      if (c && !seen.has(c.id)) {
+        seen.add(c.id);
+        opening.push(c);
+      }
+    });
+    opening.sort((a, b) => a.sort - b.sort || a.name.localeCompare(b.name));
+  }
   channels.sort((a, b) => a.sort - b.sort || a.name.localeCompare(b.name));
   const hostRaw = r.host && typeof r.host === "object" ? (r.host as Record<string, unknown>).name : r.host;
   return {
@@ -161,6 +203,7 @@ export function parseLineup(raw: unknown): RadioLineup | null {
     tz: validTimeZone(r.tz) ? r.tz : STATION_TZ,
     host: str(hostRaw, 60),
     channels,
+    opening,
   };
 }
 

@@ -346,6 +346,8 @@ const radioTracksMine = [
 const NO_LINEUP = typeof process !== "undefined" && process.env?.MOCK_NO_LINEUP === "1";
 const demoBlock = (id, name, tagline, start, end) => ({ id, name, tagline, start_min: start, end_min: end, days: null, genres: [], lean: 0.7 });
 const demoChannel = (sort, id, name, track_count, tagline, genres) => ({ id, name, tagline, genres, live: false, sort, track_count, blocks: [], block_now: null, block_next: null });
+const RUSH_OPEN = typeof process !== "undefined" && process.env?.MOCK_RUSH === "open";
+const RUSH_NEW = typeof process !== "undefined" && process.env?.MOCK_RUSH === "new";
 const RADIO_CHANNELS = [
   {
     id: "onus", name: "ONUS Radio", tagline: "Everything sent to ONUS, all day. Shows change by the hour.", genres: [], live: true, sort: 0, track_count: 90,
@@ -360,6 +362,8 @@ const RADIO_CHANNELS = [
   },
   demoChannel(5, "experimental", "ONUS Experimental", 21, "No format. Glitch, noise and songs that break the rules.", ["Experimental"]),
   demoChannel(10, "heavy", "ONUS Heavy", 14, "Metal, rock and the loud stuff.", ["Metal", "Rock", "Punk", "Hardcore"]),
+  // ONUS Rush waits for songs with 2 of 5 in. MOCK_RUSH=open (node only) puts it on the dial, MOCK_RUSH=new empties it.
+  demoChannel(15, "rush", "ONUS Rush", RUSH_OPEN ? 7 : RUSH_NEW ? 0 : 2, "Hardstyle, drum and bass and jungle. Fast, all day.", ["Drum and bass", "Hardstyle", "Jungle"]),
   demoChannel(20, "beats", "ONUS Beats", 18, "Hip hop, R&B and soul.", ["Hip hop", "Rap", "R&B", "Soul", "Funk", "Trap"]),
   demoChannel(30, "drift", "ONUS Drift", 27, "Electronic, house, lo-fi and ambient.", ["Electronic", "House", "Lo-fi", "Ambient", "Techno", "Dance", "Vaporwave"]),
   demoChannel(32, "indie", "ONUS Indie", 12, "Indie and its neighbors: folk, dream pop and bedroom songs.", ["Indie", "Alt", "Alternative", "Folk", "Shoegaze"]),
@@ -367,9 +371,10 @@ const RADIO_CHANNELS = [
   demoChannel(36, "human", "ONUS Human", 6, "Songs labeled Human by their artists.", []),
   GROWTH.radioChannel,
 ];
-const openChannels = () => RADIO_CHANNELS.filter((c) => c.live || c.track_count > 0);
+const openChannels = () => RADIO_CHANNELS.filter((c) => c.live || (c.id === "rush" ? RUSH_OPEN : c.track_count > 0));
 function radioLineup() {
-  return { version: 1, station: "ONUS Radio", tz: "America/Chicago", host: { name: "Vesper" }, channels: openChannels() };
+  return { version: 1, station: "ONUS Radio", tz: "America/Chicago", host: { name: "Vesper" }, channels: openChannels(),
+    opening: RADIO_CHANNELS.filter((c) => c.id === "rush" && !RUSH_OPEN).map(({ id, name, tagline, genres, sort, track_count }) => ({ id, name, tagline, genres, sort, have: track_count, need: 5 })) };
 }
 function radioChannelNow(id) {
   const ch = openChannels().find((c) => c.id === id) ?? RADIO_CHANNELS[0];
@@ -740,6 +745,7 @@ export const MOCK_ROUTES = [
   ["radio-schedule", "/radio", NO_LINEUP ? "Demo song: Night Bus Home" : "Today on ONUS Radio"],
   ["radio-channel-heavy", "/radio?ch=heavy", NO_LINEUP ? "Demo song: Night Bus Home" : "Coming up on ONUS Heavy"],
   ["radio-channel-human", "/radio?ch=human", NO_LINEUP ? "Demo song: Night Bus Home" : "Coming up on ONUS Human"],
+  ["radio-channel-rush", "/radio?ch=rush", NO_LINEUP ? "Demo song: Night Bus Home" : RUSH_OPEN ? "Coming up on ONUS Rush" : "ONUS Rush isn't on yet"],
   ["radio-channel-closed", "/radio?ch=picks", "Demo song: Night Bus Home"],
   ["radio-channel-unknown", "/radio?ch=nope", "Demo song: Night Bus Home"],
   /* end Late Night Radio routes */
