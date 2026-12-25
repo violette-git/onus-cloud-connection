@@ -31,7 +31,7 @@ import { copyFile, mkdir, open, readFile, readdir, rename, rm, stat, writeFile }
 import { dirname, extname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
-import { baseName, buildIndex, clipFromApi, lengthSlackMs, matchAll, stripCopies, sunoIdIn, usableClip } from "./match.mjs";
+import { baseName, buildIndex, clipFromApi, lengthSlackMs, matchAll, normalizeTitle, stripCopies, sunoIdIn, usableClip } from "./match.mjs";
 
 const run = promisify(execFile);
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -450,10 +450,18 @@ async function main() {
   const fileKey = (f) => `${f.rel}|${f.bytes}|${f.mtime}`;
   // with a plan, a song that has a file is reported as that, not as "same song as another file"
   const claimed = Object.values(done.entries).map((e) => e.suno_id).filter((id) => !plan || index.byId.get(id)?.file === "wants");
+  // files he said to leave out never go up, whatever they match
+  // (a name ending in * stands for every name that starts that way)
+  const leaveOut = (plan?.leave_out ?? []).map((n) => (n.endsWith("*") ? { start: normalizeTitle(n) } : { name: normalizeTitle(stripCopies(baseName(n))) }));
+  const leftOut = (f) => {
+    const n = normalizeTitle(stripCopies(f.name));
+    return leaveOut.some((l) => (l.start ? n.startsWith(l.start) : n === l.name));
+  };
+  for (const f of files) if (leftOut(f)) skipped.push({ file: f.rel, reason: "he said to leave this one out" });
   // originals before copies, so "song.mp3" keeps its clip and "song (1).mp3" is the one left over
   const isCopy = (f) => (stripCopies(f.name) !== f.name.trim() ? 1 : 0);
-  const pending = files.filter((f) => !done.entries[fileKey(f)]).sort((a, b) => isCopy(a) - isCopy(b) || a.rel.localeCompare(b.rel));
-  const already = files.length - pending.length;
+  const pending = files.filter((f) => !done.entries[fileKey(f)] && !leftOut(f)).sort((a, b) => isCopy(a) - isCopy(b) || a.rel.localeCompare(b.rel));
+  const already = files.filter((f) => done.entries[fileKey(f)]).length;
   // a file that names its own Suno song is never matched to another one by title alone
   const foreign = (f) => plan && f.suno_id && !index.byId.has(f.suno_id);
   const results = matchAll(pending.map((f) => ({ name: foreign(f) ? "" : f.name, duration_ms: f.duration_ms, suno_id: f.suno_id })), index, claimed);

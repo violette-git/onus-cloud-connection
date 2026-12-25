@@ -42,7 +42,8 @@ test("a plan run uploads only the songs that want a file, and carries on after a
     join(root, "plan.json"),
     JSON.stringify({
       made_at: "test",
-      clips: [clip(1, "two takes", 31, "wants"), clip(2, "two takes", 45, "wants"), clip(3, "renamed since", 33, "wants"), clip(4, "done already", 32, "has"), clip(5, "ask first", 32, "hold", "someone else's song"), clip(6, "wrong length", 90, "wants")],
+      leave_out: ["not this one _.wav", "long nam*"],
+      clips: [clip(1, "two takes", 31, "wants"), clip(2, "two takes", 45, "wants"), clip(3, "renamed since", 33, "wants"), clip(4, "done already", 32, "has"), clip(5, "ask first", 32, "hold", "someone else's song"), clip(6, "wrong length", 90, "wants"), clip(7, "not this one", 34, "wants"), clip(8, "long name, cut short", 35, "wants")],
     }),
   );
   tone(join(music, "two takes.wav"), 45);
@@ -54,6 +55,8 @@ test("a plan run uploads only the songs that want a file, and carries on after a
   tone(join(music, "wrong length.wav"), 40);
   tone(join(music, "two takes (3).mp3"), 31, id(99));
   tone(join(music, "merged-audio.wav"), 40);
+  tone(join(music, "not this one _.wav"), 34);
+  tone(join(music, "long name, cut short.wav"), 35);
 
   const out = join(root, "out");
   mkdirSync(out);
@@ -78,6 +81,8 @@ test("a plan run uploads only the songs that want a file, and carries on after a
   assert.match(skipped, /two takes \(2\)\.wav\trepeat of another file/);
   assert.match(skipped, /done already\.wav\tONUS already has/);
   assert.match(skipped, /ask first\.wav\twaits for him: someone else's song/);
+  assert.match(skipped, /not this one _\.wav\the said to leave/);
+  assert.match(skipped, /long name, cut short\.wav\the said to leave/);
   assert.match(skipped, /wrong length\.wav\tlength does not fit/);
   const unmatched = readFileSync(join(out, "unmatched.txt"), "utf8");
   assert.match(unmatched, /merged-audio\.wav/);

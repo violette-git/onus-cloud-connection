@@ -26,7 +26,7 @@ song on ONUS is marked `wants` (needs a file), `has` (already has one) or `hold`
 is not read, songs that already have audio and repeats are left out, a file whose length does not fit
 its song is left out, and an upload that fails is tried again for about 40 minutes before the tool
 moves on, so a dropped connection is waited out. Every file left out is in `skipped.txt` (with why) or
-`unmatched.txt`.
+`unmatched.txt`. Names in the plan's `leave_out` are files he said to leave out: they never go up.
 
 Needs Node 18.17 or newer and wrangler signed in to the ONUS Cloudflare account (`wrangler login`).
 ffmpeg and ffprobe come from npm (`ffmpeg-static`, `ffprobe-static`).
