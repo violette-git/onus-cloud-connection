@@ -347,6 +347,7 @@ const NO_LINEUP = typeof process !== "undefined" && process.env?.MOCK_NO_LINEUP 
 const demoBlock = (id, name, tagline, start, end) => ({ id, name, tagline, start_min: start, end_min: end, days: null, genres: [], lean: 0.7 });
 const demoChannel = (sort, id, name, track_count, tagline, genres) => ({ id, name, tagline, genres, live: false, sort, track_count, blocks: [], block_now: null, block_next: null });
 const RUSH_OPEN = typeof process !== "undefined" && process.env?.MOCK_RUSH === "open";
+const RUSH_NEW = typeof process !== "undefined" && process.env?.MOCK_RUSH === "new";
 const RADIO_CHANNELS = [
   {
     id: "onus", name: "ONUS Radio", tagline: "Everything sent to ONUS, all day. Shows change by the hour.", genres: [], live: true, sort: 0, track_count: 90,
@@ -361,8 +362,8 @@ const RADIO_CHANNELS = [
   },
   demoChannel(5, "experimental", "ONUS Experimental", 21, "No format. Glitch, noise and songs that break the rules.", ["Experimental"]),
   demoChannel(10, "heavy", "ONUS Heavy", 14, "Metal, rock and the loud stuff.", ["Metal", "Rock", "Punk", "Hardcore"]),
-  // MOCK_RUSH=open (node only) puts ONUS Rush on the dial; otherwise it waits for songs, like on the server.
-  demoChannel(15, "rush", "ONUS Rush", RUSH_OPEN ? 7 : 2, "Hardstyle, drum and bass and jungle. Fast, all day.", ["Drum and bass", "Hardstyle", "Jungle"]),
+  // ONUS Rush waits for songs with 2 of 5 in. MOCK_RUSH=open (node only) puts it on the dial, MOCK_RUSH=new empties it.
+  demoChannel(15, "rush", "ONUS Rush", RUSH_OPEN ? 7 : RUSH_NEW ? 0 : 2, "Hardstyle, drum and bass and jungle. Fast, all day.", ["Drum and bass", "Hardstyle", "Jungle"]),
   demoChannel(20, "beats", "ONUS Beats", 18, "Hip hop, R&B and soul.", ["Hip hop", "Rap", "R&B", "Soul", "Funk", "Trap"]),
   demoChannel(30, "drift", "ONUS Drift", 27, "Electronic, house, lo-fi and ambient.", ["Electronic", "House", "Lo-fi", "Ambient", "Techno", "Dance", "Vaporwave"]),
   demoChannel(32, "indie", "ONUS Indie", 12, "Indie and its neighbors: folk, dream pop and bedroom songs.", ["Indie", "Alt", "Alternative", "Folk", "Shoegaze"]),
