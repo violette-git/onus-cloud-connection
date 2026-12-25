@@ -35,9 +35,10 @@ const link = async (path) => { const a = page.locator(`a[href="${path}"]:visible
 await page.goto("http://localhost:4173/explore?tab=new");
 const play = page.locator('main button[aria-label^="Play "]:visible');
 await play.first().waitFor({ timeout: 30000 });
-const wide = () => page.evaluate(() => JSON.stringify({ page: document.documentElement.scrollWidth, window: innerWidth, zoom: visualViewport.scale, wider: [...document.querySelectorAll("body *")].filter((e) => e.getBoundingClientRect().right > document.documentElement.clientWidth + 1 && getComputedStyle(e).position !== "absolute").slice(0, 4).map((e) => e.tagName + "." + String(e.className).slice(0, 60)) }));
+const wide = () => page.evaluate(() => { const W = screen.width; const kept = (e) => { for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) if (getComputedStyle(p).overflowX !== "visible") return true; return false; }; return JSON.stringify({ page: document.documentElement.scrollWidth, window: innerWidth, screen: W, out: [...document.querySelectorAll("body *")].filter((e) => e.getBoundingClientRect().right > W + 1 && !kept(e)).slice(0, 8).map((e) => `${e.tagName}.${String(e.className).slice(0, 90)} ${Math.round(e.getBoundingClientRect().right)} ${getComputedStyle(e).position}`) }); });
 const drift = async () => page.evaluate(async () => { const a = [...document.querySelectorAll('footer a[href="/forum"]')].pop(); const y = []; for (let i = 0; i < 8; i++) { y.push(Math.round(a.getBoundingClientRect().y)); await new Promise((r) => setTimeout(r, 250)); } return y; });
 await page.waitForTimeout(2000);
+console.log("width before:", await wide());
 console.log("footer before:", JSON.stringify(await drift()));
 await starts("Press play on a song in a list", () => press(play.nth(0)));
 console.log("width:", await wide());
