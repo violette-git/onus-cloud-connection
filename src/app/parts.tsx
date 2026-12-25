@@ -88,6 +88,9 @@ export function SongRows({ songs, from, numbered = false }: { songs: Song[]; fro
   const { id: on, playing } = songOn(player);
   const tap = async (s: Song) => {
     if (on === s.id) return pressSongOn(player);
+    // Known to have no file: straight to its site's player, without asking again first.
+    const e = files.data && !files.data.has(s.id) ? embedOf(s) : null;
+    if (e) return player.playEmbed(e);
     if (!(await player.playSongs(songs, s.id, from))) navigate(`/songs/${s.id}`);
   };
   return (
