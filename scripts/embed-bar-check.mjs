@@ -22,7 +22,8 @@ const until = async (f, ms = 20000) => { const t0 = Date.now(); while (Date.now(
 let last = null, at = 0;
 const starts = async (name, go) => {
   const before = (await suno())?.mark; await go(); const hit = await until(async () => { const s = await suno(); return s?.on && s.t > 0.2 && s.mark !== before && s; });
-  say(name, Boolean(hit), hit ? `one press, sound after ${(hit.ms / 1000).toFixed(1)} s` : "no sound 20 s after the press"); last = await suno(); at = Date.now(); await picture(name.replace(/\W+/g, "-").toLowerCase());
+  say(name, Boolean(hit), hit ? `one press, sound after ${(hit.ms / 1000).toFixed(1)} s` : "no sound 20 s after the press"); if (!hit) { const f = page.frames().filter((x) => x.url().startsWith("https://suno.com/embed/")).pop(); if (f) { await press(f.locator("button").first()).catch(() => {}); await page.waitForTimeout(4000); console.log("a second press, in Suno's box:", JSON.stringify(await suno()), "can play mp3:", await f.evaluate(() => document.createElement("audio").canPlayType("audio/mpeg")).catch(() => "?")); } }
+  last = await suno(); at = Date.now(); await picture(name.replace(/\W+/g, "-").toLowerCase());
 };
 const goesOn = async (name, go) => {
   await go(); await page.waitForTimeout(2000); const s = await suno(), now = Date.now(); const lost = s && last ? (now - at) / 1000 - (s.t - last.t) : NaN;
@@ -34,16 +35,19 @@ const link = async (path) => { const a = page.locator(`a[href="${path}"]:visible
 await page.goto("http://localhost:4173/explore?tab=new");
 const play = page.locator('main button[aria-label^="Play "]:visible');
 await play.first().waitFor({ timeout: 30000 });
+const wide = () => page.evaluate(() => JSON.stringify({ page: document.documentElement.scrollWidth, window: innerWidth, zoom: visualViewport.scale, wider: [...document.querySelectorAll("body *")].filter((e) => e.getBoundingClientRect().right > document.documentElement.clientWidth + 1 && getComputedStyle(e).position !== "absolute").slice(0, 4).map((e) => e.tagName + "." + String(e.className).slice(0, 60)) }));
 const drift = async () => page.evaluate(async () => { const a = [...document.querySelectorAll('footer a[href="/forum"]')].pop(); const y = []; for (let i = 0; i < 8; i++) { y.push(Math.round(a.getBoundingClientRect().y)); await new Promise((r) => setTimeout(r, 250)); } return y; });
 await page.waitForTimeout(2000);
 console.log("footer before:", JSON.stringify(await drift()));
 await starts("Press play on a song in a list", () => press(play.nth(0)));
+console.log("width:", await wide());
 console.log("footer after:", JSON.stringify(await drift()));
 await goesOn("Move to the forum", () => link("/forum"));
 await goesOn("Move to collabs", () => link("/collabs"));
 await goesOn("Move to help", () => link("/help"));
 await goesOn("Back to the list", () => link("/explore?tab=new"));
 await play.first().waitFor({ timeout: 30000 });
+console.log("width, back on the list:", await wide()); await picture("back-on-the-list");
 await starts("Another song", () => press(play.nth(1)));
 say("Only one player at a time", (await bars()) === 1);
 await press(page.locator('section[aria-label*="player: "] a[href^="/songs/"]')); await page.waitForTimeout(2500);
@@ -54,7 +58,7 @@ await starts("Press play on the song's own page", () => press(page.locator('main
 // The radio takes over, and the other way round.
 await link("/radio"); await page.waitForTimeout(3000);
 const tune = page.locator('main button:visible').filter({ hasText: /tune in|play|listen/i }).first();
-await picture("radio-page");
+await picture("radio-page"); console.log("radio buttons:", JSON.stringify(await page.locator("main button:visible").allTextContents()));
 await press(tune); await page.waitForTimeout(3000); await picture("radio");
 say("The radio takes over", (await bars()) === 0);
 await link("/explore?tab=new"); await play.first().waitFor({ timeout: 30000 });
