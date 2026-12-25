@@ -36,7 +36,7 @@ export function Segmented<T extends string>({ options, value, onChange, label }:
   const { ref, fadeClass } = useOverflowFade<HTMLDivElement>();
   return (
     <div className="inline-flex max-w-full rounded-sm border-[1.5px] border-line bg-ink-900 p-1">
-      <div ref={ref} role="radiogroup" aria-label={label} className={cx("no-scrollbar flex min-w-0 overflow-x-auto overflow-y-hidden", fadeClass)}>
+      <div ref={ref} role="radiogroup" aria-label={label} className={cx("no-scrollbar relative flex min-w-0 overflow-x-auto overflow-y-hidden", fadeClass)}>
         {options.map((o) => (
           <button
             key={o.key}
@@ -62,6 +62,8 @@ export function Segmented<T extends string>({ options, value, onChange, label }:
 
 /** A row of chips: scrolls sideways on phones (bleeding to the screen edge), wraps on larger screens. */
 export function ChipRow({ label, children }: { label: string; children: ReactNode }) {
+  // relative: words only for screen readers are placed freely, and without it those past the edge made the whole page
+  // as wide as the row on phones, which pushed the bar at the bottom out of sight.
   // On phones the row scrolls; the fade (wider than the 24px bleed) shows there are more chips past the edge.
   const { ref, fadeClass } = useOverflowFade<HTMLDivElement>();
   return (
@@ -70,7 +72,7 @@ export function ChipRow({ label, children }: { label: string; children: ReactNod
       role="group"
       aria-label={label}
       className={cx(
-        "no-scrollbar -mx-6 -my-1 flex gap-2 overflow-x-auto overflow-y-hidden px-6 py-1 [--fade:72px] sm:mx-0 sm:my-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:py-0 [&>*]:shrink-0",
+        "no-scrollbar relative -mx-6 -my-1 flex gap-2 overflow-x-auto overflow-y-hidden px-6 py-1 [--fade:72px] sm:mx-0 sm:my-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:py-0 [&>*]:shrink-0",
         fadeClass,
       )}
     >
