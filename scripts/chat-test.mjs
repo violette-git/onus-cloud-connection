@@ -278,7 +278,7 @@ await test("a webhook deleted on Discord is forgotten", async () => {
   const w = world({ webhook: { id: ID(777), token: "demo_webhook_token_0123456789" }, hookGone: true, pending: [{ id: "m1", body: "x", display_name: "Demo", handle: "demo", avatar_url: null }] });
   await sync(w);
   assert.deepEqual(w.db.webhookSet, [null, null]);
-  assert.equal(w.db.marked, null, "the message waits for the next round");
+  assert.deepEqual(w.db.marked, [{ id: "m1", kind: "release", ok: true, discord_message_id: null }], "the message is given back, unsent, for the next round");
 });
 
 await test("a broken database answer never throws", async () => {

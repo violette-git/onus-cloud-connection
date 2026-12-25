@@ -10,7 +10,7 @@
  * read from env and never logged or returned. Every bot message sends allowed_mentions {parse: []}.
  * The setup never deletes or renames anything: it only adds what is missing.
  */
-import { syncAllRooms, type ChatEnv } from "../chat/routes";
+import { startLive, syncAllRooms, type ChatEnv } from "../chat/routes";
 import { route as botRoute, verifyDiscord, type BotMessage } from "../../discord-bot/src/index.js";
 import { COMMANDS, type Command, type CommandOption } from "../../discord-bot/src/commands.js";
 import {
@@ -323,12 +323,13 @@ async function tick(api: Api, guild: string, env: DiscordEnv, ctx: DiscordCtx, c
   state.lastTick = now;
   state.lastTickAt = new Date(now).toISOString();
   // The chat rooms keep syncing while nobody has one open, also when a panel fails.
+  const live = startLive(env, cfg);
   const rooms = syncAllRooms(env, cfg, fetcher);
-  ctx.waitUntil(rooms);
+  ctx.waitUntil(Promise.all([live, rooms]));
   const botId = await botUserId(api);
   const chs = await guildChannels(api, guild);
   const panels = await refresh(api, chs, botId, ["now-playing", "trending"], cfg, fetcher);
-  return json(200, { ok: panels.every((p) => p.action !== "failed"), at: state.lastTickAt, panels, chat: await rooms });
+  return json(200, { ok: panels.every((p) => p.action !== "failed"), at: state.lastTickAt, panels, chat: await rooms, live: await live });
 }
 
 /* ------------------------------------------------------------------ interactions */
