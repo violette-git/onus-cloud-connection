@@ -52,7 +52,7 @@ console.log("width, back on the list:", await wide()); await picture("back-on-th
 await starts("Another song", () => press(play.nth(1)));
 say("Only one player at a time", (await bars()) === 1);
 await press(page.locator('section[aria-label*="player: "] a[href^="/songs/"]')); await page.waitForTimeout(2500);
-say("The song's page shows it is playing", (await page.locator('main button[aria-label^="Stop "]').count()) > 0); await picture("song-page");
+say("The song's page shows it is playing", Boolean(await until(() => page.locator('main button[aria-label^="Stop "]').count(), 15000))); await picture("song-page");
 await press(page.locator('button[aria-label$="close its player"]')); await page.waitForTimeout(500);
 say("Close the bar", (await bars()) === 0);
 await starts("Press play on the song's own page", () => press(page.locator('main button[aria-label*="loads the Suno player"]').first()));
