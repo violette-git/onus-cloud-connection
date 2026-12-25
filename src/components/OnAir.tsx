@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { X } from "lucide-react";
-import { clearOnAir, useOnAir } from "../lib/onAir";
+import { useSongState } from "../lib/embedPlayer";
+import { clearOnAir, useIsOnAir, useOnAir } from "../lib/onAir";
 import { cx } from "./ui";
 import { MadeTags } from "./MadeTags";
 
@@ -30,6 +31,21 @@ export function SignalBars({ className }: { className?: string }) {
 /** Flare tape for a song that is on air. The words say Listening, never Playing. */
 export function ListeningTape({ className }: { className?: string }) {
   return <span className={cx("tape listening-tape bg-flare", className)}>Listening</span>;
+}
+
+export type SongMark = "playing" | "paused" | "open" | null;
+/**
+ * What may be said about a song on its plate. The bar at the bottom knows for a song with its own file. For one in
+ * another site's player nobody can say if it sounds, so its mark only says where it is.
+ */
+export function useSongMark(id: string): SongMark {
+  const state = useSongState(id);
+  const onAir = useIsOnAir(id);
+  return state !== "idle" ? state : onAir ? "playing" : null;
+}
+const MARKS = { playing: "Listening", paused: "Paused", open: "In the player" };
+export function MarkTape({ mark, className }: { mark: SongMark; className?: string }) {
+  return mark && <span className={cx("tape listening-tape bg-flare", className)}>{MARKS[mark]}</span>;
 }
 
 /**

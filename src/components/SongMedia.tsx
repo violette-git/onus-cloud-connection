@@ -1,3 +1,6 @@
+import { fileCleared, useSongFile, type PlayableFile } from "../lib/songFiles";
+import { useSongButton } from "../lib/embedPlayer";
+import { PlayCard } from "./PlayCard";
 import { MusicLinkPlayer, OpenOnSite } from "./MusicLinkPlayer";
 import { parseMusicLink } from "../lib/musicLinks";
 import { useRef } from "react";
@@ -14,22 +17,6 @@ import { cx } from "./ui";
 
 type MediaSong = Pick<Song, "id" | "title" | "suno_url" | "suno_song_id"> & Partial<Pick<Song, "made_with" | "source_url" | "ai_level">>;
 
-interface PlayableFile {
-  r2_key: string;
-  car_r2_key: string | null;
-  content_type: string;
-  paid_download_confirmed_at: string | null;
-  radio_grace_until: string | null;
-  stream_license_at: string | null;
-  stream_license_grace_until: string | null;
-}
-
-/** Same rule as radio_track_cleared(): confirmed by its owner (or still in its grace period) before it streams on ONUS. */
-export function fileCleared(f: PlayableFile, now = Date.now()): boolean {
-  const live = (at: string | null) => !!at && Date.parse(at) > now;
-  return (!!f.paid_download_confirmed_at || live(f.radio_grace_until)) && (!!f.stream_license_at || live(f.stream_license_grace_until));
-}
-
 async function fetchPlayable(songId: string): Promise<PlayableFile | null> {
   const res = await supabase
     .from("radio_tracks")
@@ -42,9 +29,11 @@ async function fetchPlayable(songId: string): Promise<PlayableFile | null> {
   return ((res.data ?? [])[0] as PlayableFile | undefined) ?? null;
 }
 
+const tagOf = (song: MediaSong) => (song.made_with === "other" && song.ai_level === "no_ai" ? "Made by people" : `Made with ${toolInfo(song.made_with).label}`);
+
 /**
- * The player for any song on ONUS. Suno songs use Suno's official embed. Songs from other tools play
- * the artist's own uploaded file (once confirmed), and link to the song on the tool's own site.
+ * The player for any song on ONUS. A song with the artist's own uploaded file (once confirmed) plays from it.
+ * Suno songs without one use Suno's official embed. Songs from other tools without a bar play the file in place, and link to the song on the tool's own site.
  * Udio songs are links only.
  */
 export function SongMedia({ song, onAir, className }: { song: MediaSong; onAir?: OnAirSong; className?: string }) {
@@ -58,13 +47,25 @@ export function SongMedia({ song, onAir, className }: { song: MediaSong; onAir?:
   });
   // One play counted per player on the page (the first time it starts), not every resume.
   const counted = useRef(false);
+  // Its own file plays in the bar at the bottom, and this button says what that bar does. Suno's songs too, when they have one.
+  const bar = useSongButton(song);
+  const audio = useSongFile(song.id);
+  if (bar && audio)
+    return (
+      <div className={cx("overflow-hidden rounded-card border border-ink-600 bg-ink-900", className)}>
+        <PlayCard title={song.title} source="ONUS" onPlay={bar.press} state={bar.state} />
+        <div className="flex items-center justify-between gap-3 border-t border-ink-600 px-4 py-2.5">
+          <span className="truncate text-xs text-fg-subtle">{tagOf(song)}</span>
+          {isSuno ? <OpenOnSite url={song.suno_url as string} fallback="Suno" /> : song.source_url ? <OpenOnSite url={song.source_url} fallback={tool.id === "other" ? "its site" : tool.label} /> : null}
+        </div>
+      </div>
+    );
   if (isSuno) return <SunoMedia url={song.suno_url as string} songId={song.suno_song_id} title={song.title} onAir={onAir} playCountId={song.id} />;
 
   const f = file.data;
   const playable = f && fileCleared(f) ? audioUrl(f.content_type === "audio/wav" && f.car_r2_key ? f.car_r2_key : f.r2_key) : null;
   // No file yet: a link to YouTube, SoundCloud, Spotify and the like plays in that site's own player.
   const linkPlayer = !playable && !tool.linkOnly && Boolean(parseMusicLink(song.source_url)?.embed);
-  const tag = song.made_with === "other" && song.ai_level === "no_ai" ? "Made by people" : `Made with ${tool.label}`;
   return (
     <div className={cx("overflow-hidden rounded-card border border-ink-600 bg-ink-900", className)}>
       {playable ? (
@@ -97,7 +98,7 @@ export function SongMedia({ song, onAir, className }: { song: MediaSong; onAir?:
         </div>
       )}
       <div className="flex items-center justify-between gap-3 border-t border-ink-600 px-4 py-2.5">
-        <span className="truncate text-xs text-fg-subtle">{tag}</span>
+        <span className="truncate text-xs text-fg-subtle">{tagOf(song)}</span>
         {song.source_url && <OpenOnSite url={song.source_url} fallback={tool.id === "other" ? "its site" : tool.label} />}
       </div>
     </div>

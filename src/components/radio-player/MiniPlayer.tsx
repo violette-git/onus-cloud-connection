@@ -21,8 +21,9 @@ const BAR_H = "h-[4.5rem] sm:h-16";
 export function MiniPlayer() {
   const { pathname } = useLocation();
   const p = useRadioPlayer();
-  const song = useEmbedPlayer()?.embed;
-  // One bar at a time: a song playing in its own site's player has the place (EmbedPlayer.tsx).
+  const bar = useEmbedPlayer();
+  const song = bar?.embed ?? bar?.file;
+  // One bar at a time: a song has the place (EmbedPlayer.tsx).
   if (song || !showMiniPlayer(p.engaged, pathname)) return null;
 
   // What is on, with links when it is an ONUS song or member.

@@ -93,7 +93,7 @@ export function SunoEmbed({
             className="block w-full border-0"
           />
         ) : (
-          <PlayCard title={title ?? "This song"} source="Suno" onPlay={play} on={bar?.on} />
+          <PlayCard title={title ?? "This song"} source="Suno" onPlay={play} state={bar?.state} />
         )}
       </div>
       <div className="flex items-center justify-between gap-3 border-t border-ink-600 px-4 py-2.5">

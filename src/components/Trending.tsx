@@ -1,18 +1,17 @@
 import { useId, useState, type CSSProperties, type ReactNode } from "react";
 import { SongMedia } from "./SongMedia";
 import { Link } from "react-router-dom";
-import { ArrowRight, ChevronDown, Flame, Heart, Info, MessageCircle, Play, Square, TrendingUp } from "lucide-react";
+import { ArrowRight, ChevronDown, Flame, Heart, Info, MessageCircle,  TrendingUp } from "lucide-react";
 import type { SongStats } from "../lib/types";
 import { displayName, timeAgo } from "../lib/format";
-import { embedOf } from "../lib/embedPlay";
-import { useEmbedButton } from "../lib/embedPlayer";
-import { useIsOnAir } from "../lib/onAir";
+import { stateWord, useSongButton } from "../lib/embedPlayer";
+import { StateIcon } from "./PlayCard";
 import { HOW_TRENDING_WORKS, meterFill, signalsLabel, topScore, type TrendingSong, type TrendingSource } from "../lib/trending";
 import { useSongStats } from "../hooks/useSocial";
 import { useOverflowFade } from "../hooks/useOverflowFade";
 import { Avatar } from "./Avatar";
 import { SongCoverPlate } from "./CoverPlate";
-import { ListeningTape, SignalBars } from "./OnAir";
+import { MarkTape, SignalBars, useSongMark } from "./OnAir";
 import { formatCount } from "./Social";
 import { cx } from "./ui";
 import { MadeTags } from "./MadeTags";
@@ -110,9 +109,9 @@ function TrendingRow({ item, rank, top }: { item: TrendingSong; rank: number; to
   const { song } = item;
   const [open, setOpen] = useState(false);
   const panelId = useId();
-  const onAir = useIsOnAir(song.id);
+  const onAir = useSongMark(song.id);
   // Play plays: the song starts in the bar at the bottom. One that can't play there opens the box under its row.
-  const bar = useEmbedButton(embedOf(song));
+  const bar = useSongButton(song);
   const inBar = Boolean(bar) && !open;
   const isTop = rank <= 3;
   const fill = meterFill(item.score, top);
@@ -127,25 +126,26 @@ function TrendingRow({ item, rank, top }: { item: TrendingSong; rank: number; to
           <SongCoverPlate
             song={song}
             title={song.title}
-            className={cx(isTop ? "h-14 w-14 sm:h-[88px] sm:w-[88px]" : "h-12 w-12 sm:h-16 sm:w-16", onAir && "moving:bold:animate-plate-misregister")}
+            className={cx(isTop ? "h-14 w-14 sm:h-[88px] sm:w-[88px]" : "h-12 w-12 sm:h-16 sm:w-16", onAir === "playing" && "moving:bold:animate-plate-misregister")}
           >
-            {onAir && <SignalBars className="absolute bottom-1 right-1 h-5 rounded-sm bg-ink-950/85 p-1 text-flare-text" />}
+            {onAir === "playing" && <SignalBars className="absolute bottom-1 right-1 h-5 rounded-sm bg-ink-950/85 p-1 text-flare-text" />}
           </SongCoverPlate>
         </Link>
         <button
           type="button"
           onClick={inBar ? bar!.press : () => setOpen((o) => !o)}
+          data-own={bar ? bar.own : undefined}
           aria-expanded={inBar ? undefined : open}
           aria-controls={inBar ? undefined : panelId}
-          aria-label={open ? `Hide player for ${song.title}` : `${bar?.on ? "Stop" : "Play"} ${song.title}`}
-          data-tip={open ? "Hide player" : inBar ? (bar!.on ? "Stop" : "Play") : "Show player"}
+          aria-label={open ? `Hide player for ${song.title}` : `${stateWord[bar?.state ?? "idle"]} ${song.title}`}
+          data-tip={open ? "Hide player" : inBar ? (bar!.state === "open" ? "Show the player" : stateWord[bar!.state]) : "Show player"}
           data-tip-align="start"
           className={cx(
             "hidden h-11 w-11 shrink-0 items-center justify-center rounded-cut-sm border-[1.5px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring focus-visible:ring-offset-2 focus-visible:ring-offset-ink-850 sm:flex",
-            open || bar?.on ? "border-accent bg-accent text-accent-fg" : "border-line bg-ink-900 text-fg-soft hover:border-fg hover:text-fg",
+            open || (bar && bar.state !== "idle") ? "border-accent bg-accent text-accent-fg" : "border-line bg-ink-900 text-fg-soft hover:border-fg hover:text-fg",
           )}
         >
-          {open ? <ChevronDown className="h-4 w-4" aria-hidden /> : bar?.on ? <Square className="h-4 w-4 fill-current" aria-hidden /> : <Play className="ml-0.5 h-4 w-4" aria-hidden />}
+          {open ? <ChevronDown className="h-4 w-4" aria-hidden /> : <StateIcon state={bar?.state ?? "idle"} className="h-4 w-4" />}
         </button>
         <div className="min-w-0 flex-1">
           {isTop && (
@@ -163,7 +163,7 @@ function TrendingRow({ item, rank, top }: { item: TrendingSong; rank: number; to
                 <span className="truncate">{displayName(song.owner)}</span>
               </Link>
             )}
-            {onAir && <ListeningTape className="shrink-0" />}
+            {onAir && <MarkTape mark={onAir} className="shrink-0" />}
             <span className="hidden shrink-0 sm:inline">{timeAgo(song.created_at)}</span>
             <MadeTags id={song.id} song={song} />
           </div>

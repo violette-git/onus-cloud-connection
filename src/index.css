@@ -655,6 +655,10 @@
   .radio-progress {
     accent-color: #d7ff3f;
   }
+  /* The song bar when a button on the page points at it. */
+  .song-bar[data-shown] {
+    box-shadow: inset 0 0 0 3px #d7ff3f;
+  }
   /* Channel row: swipes sideways on phones without a scrollbar in the way. */
   .radio-channels {
     scrollbar-width: none;

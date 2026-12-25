@@ -33,7 +33,7 @@ const bars = () => page.locator('section[aria-label*="player: "] iframe').count(
 const link = async (path) => { const a = page.locator(`a[href="${path}"]:visible`).first(); if (kind !== "phone" && (await a.count())) await press(a); else await page.evaluate((p) => { history.pushState({ idx: 1 }, "", p); dispatchEvent(new PopStateEvent("popstate", { state: history.state })); }, path); };
 
 await page.goto("http://localhost:4173/explore?tab=new");
-const play = page.locator('main button[aria-label^="Play "]:visible');
+const play = page.locator('main button[data-own="false"][aria-label^="Play "]:visible');
 await play.first().waitFor({ timeout: 30000 });
 const wide = () => page.evaluate(() => { const W = screen.width; const kept = (e) => { for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) if (getComputedStyle(p).overflowX !== "visible") return true; return false; }; return JSON.stringify({ page: document.documentElement.scrollWidth, window: innerWidth, screen: W, out: [...document.querySelectorAll("body *")].filter((e) => e.getBoundingClientRect().right > W + 1 && !kept(e)).slice(0, 8).map((e) => `${e.tagName}.${String(e.className).slice(0, 90)} ${Math.round(e.getBoundingClientRect().right)} ${getComputedStyle(e).position}`) }); });
 const drift = async () => page.evaluate(async () => { const a = [...document.querySelectorAll('footer a[href="/forum"]')].pop(); const y = []; for (let i = 0; i < 8; i++) { y.push(Math.round(a.getBoundingClientRect().y)); await new Promise((r) => setTimeout(r, 250)); } return y; });
@@ -52,7 +52,7 @@ console.log("width, back on the list:", await wide()); await picture("back-on-th
 await starts("Another song", () => press(play.nth(1)));
 say("Only one player at a time", (await bars()) === 1);
 await press(page.locator('section[aria-label*="player: "] a[href^="/songs/"]')); await page.waitForTimeout(2500);
-say("The song's page shows it is playing", Boolean(await until(() => page.locator('main button[aria-label^="Stop "]').count(), 15000))); await picture("song-page");
+say("The song's page points at the player", Boolean(await until(() => page.locator('main button[aria-label^="Show the player for"]').count(), 15000))); await picture("song-page");
 await press(page.locator('button[aria-label$="close its player"]')); await page.waitForTimeout(500);
 say("Close the bar", (await bars()) === 0);
 await starts("Press play on the song's own page", () => press(page.locator('main button[aria-label*="loads the Suno player"]').first()));
