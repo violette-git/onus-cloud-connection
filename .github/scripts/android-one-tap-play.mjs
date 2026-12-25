@@ -142,6 +142,23 @@ if (!(await listed("main .oa-row[data-embed]"))) { picture("no-list"); say("a li
 await ask("window.__page = 1");
 
 await startsWith("Tap a song in a list", () => tap(embedRow(0), "left"));
+
+// Only this try: does Android's own hold pause Suno's box, and do its sound events tell the truth?
+await ask(`(() => { window.__s = []; const P = Capacitor.Plugins.OnusOther ?? Capacitor.registerPlugin("OnusOther"); window.__P = P; P.addListener("sound", (e) => window.__s.push([Date.now(), e.on, e.held])); return P.watch().then((r) => window.__s.push(["start", r.on])); })()`);
+const now = async (what) => { const s = await suno(); note(`${what}: box ${s?.on ? "plays" : "is quiet"} at ${s?.t.toFixed(1)} s; Android said ${JSON.stringify(await ask("window.__s.splice(0)"))}; clock ${await ask("Date.now()")}`); return s; };
+const inBoxTry = async () => { const r = await ask(`(() => { const r = document.querySelector(".oa-dock iframe").getBoundingClientRect(); return [r.x, r.y, r.width, r.height, devicePixelRatio]; })()`); box = webBox(); const c = contexts.filter((x) => x.origin === "https://suno.com" && x.main).pop(); const b = await run(`(() => { const r = document.querySelector("button").getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`, c); sh(`input tap ${Math.round((r[0] + b[0]) * r[4] + box[0])} ${Math.round((r[1] + b[1]) * r[4] + box[1])}`); };
+await sleep(3000); await now("start");
+for (let k = 0; k < 3; k++) {
+  await ask(`__P.pause()`); await sleep(3000); const a = await now("after Android's pause"); say(`Android's pause stops the box (${k + 1})`, a?.on === false); picture("held");
+  await ask(`__P.play()`); await sleep(3000); const b = await now("after giving it back"); say(`Giving the sound back starts it again (${k + 1})`, b?.on === true);
+}
+await inBoxTry(); await sleep(6000); say("Pause in the box", (await now("after pause in the box"))?.on === false);
+await ask(`__P.pause()`); await sleep(500); await ask(`__P.play()`); await sleep(3000); note(`a pause and play from Android while the box is paused by hand: ${(await now("then"))?.on}`);
+if (!(await suno())?.on) { await inBoxTry(); await sleep(3000); } say("Play in the box", (await now("after play in the box"))?.on === true);
+await ask(`__P.pause()`); await sleep(2000); await inBoxTry(); await sleep(3000); say("Play in the box while Android holds it", (await now("then"))?.on === true);
+await ask(`__P.pause()`); await sleep(65000); await ask(`__P.play()`); await sleep(3000); say("Goes on after a minute's pause", (await now("then"))?.on === true);
+sh("dumpsys audio").split("\n").filter((l) => /AudioPlaybackConfiguration|focus.*onus/i.test(l)).slice(0, 12).forEach((l) => note(l.trim().slice(0, 220)));
+await finish();
 for (const [name, path] of [["Library", "/library"], ["Community", "/community"], ["You", "/you"], ["Listen", "/"], ["Chat", "/chat"], ["Explore again", "/explore?tab=new"]]) { await go(path); await plays(`Move to ${name}`); }
 await listed("main .oa-row[data-embed]");
 
