@@ -1,0 +1,168 @@
+name: One tap play check
+
+# Plays songs that have no file on ONUS in the Android app, with real taps in fold and phone emulators: one tap
+# starts them, pages and folds don't stop them, and only one thing sounds at a time. No release, no secrets.
+on:
+  push:
+    branches: ["app-one-tap-*"]
+    paths-ignore: ["docs/**", "ios/**"]
+  workflow_dispatch:
+
+concurrency:
+  group: one-tap-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build this branch's screens and an app that loads them
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Install packages
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Build the web app
+        run: npx vite build
+
+      # Only in this runner's copy, never committed: the app loads the emulator's own port 4173, which leads
+      # to the web app built above, and may use http for it.
+      - name: Point the app at the runner
+        run: |
+          jq '.server.url = "http://localhost:4173" | .server.cleartext = true | .server.allowNavigation = ["localhost"]' capacitor.config.json > config.tmp
+          mv config.tmp capacitor.config.json
+          sed -i 's|<application>|<application android:usesCleartextTraffic="true">|' android/app/src/debug/AndroidManifest.xml
+          grep -q usesCleartextTraffic android/app/src/debug/AndroidManifest.xml
+          npx cap sync android
+
+      - name: Build the debug app and run its unit tests
+        working-directory: android
+        run: |
+          set -o pipefail
+          if ! ./gradlew --no-daemon assembleDebug testDebugUnitTest 2>&1 | tee ../gradle-build.log; then
+            grep -E "error|Error|e: |FAILURE|FAILED|What went wrong|>" ../gradle-build.log | tail -40 | while IFS= read -r line; do echo "::error title=gradle::$line"; done
+            exit 1
+          fi
+
+      - name: Pack
+        run: |
+          mkdir -p check
+          cp android/app/build/outputs/apk/debug/app-debug.apk check/one-tap.apk
+          cp -r dist check/dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: one-tap-app
+          path: check
+          retention-days: 3
+          if-no-files-found: error
+
+  emulator:
+    name: ${{ matrix.name }}
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: book, kind: book, profile: pixel_fold, api: 34 }
+          - { name: phone-newest, kind: sizes, profile: pixel_6, api: "37.2" }
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install packages
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: one-tap-app
+          path: check
+
+      - name: Turn on KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Tap, move, fold and hand over
+        timeout-minutes: 22
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          # A sound card with a silent host side, as in android-test-apk.yml.
+          QEMU_AUDIO_DRV: none
+        with:
+          ram-size: 4096M
+          cores: 4
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: ${{ matrix.profile }}
+          force-avd-creation: true
+          emulator-options: -no-snapshot -no-window -gpu swangle_indirect -no-boot-anim -camera-back none
+          disable-animations: true
+          script: bash .github/scripts/android-one-tap-play.sh check/one-tap.apk check/dist "results/${{ matrix.name }}" ${{ matrix.kind }}
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: one-tap-result-${{ matrix.name }}
+          path: results
+          if-no-files-found: warn
+
+  # In its own job, so the jobs that run the app cannot write to the repository.
+  save:
+    name: Save the pictures and the table
+    needs: emulator
+    if: ${{ !cancelled() && needs.emulator.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: one-tap-result-*
+          path: all
+
+      # Kept in a git ref (not a branch). Get it with: git fetch origin refs/onus-shots/one-tap-<run number>
+      - name: Save to a git ref
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.sha }}
+          RUN: ${{ github.run_number }}
+          REPO: ${{ github.repository }}
+        run: |
+          mkdir out
+          for d in all/*/; do cp -r "$d". out/; done
+          { echo "# One tap play check, run $RUN ($SHA)"; for f in out/*/results.md; do echo; cat "$f"; done; } > results.md
+          mv results.md out/
+          cat out/results.md >> "$GITHUB_STEP_SUMMARY"
+          cd out
+          git init -q
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "ONUS one tap play check, run $RUN ($SHA)"
+          git push -q "https://x-access-token:$GH_TOKEN@github.com/$REPO.git" "HEAD:refs/onus-shots/one-tap-$RUN"

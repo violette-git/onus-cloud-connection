@@ -54,6 +54,7 @@
     "test:pwa": "node --experimental-strip-types --no-warnings --test scripts/pwa-test.mjs",
     "test:guess": "node --experimental-strip-types --no-warnings --test src/lib/features/guessLogic.test.mjs",
     "test:app-shape": "node --test src/app/shape.test.mjs",
+    "test:app-embed": "node --test scripts/app-embed-test.mjs",
     "test:app-queue": "node --experimental-strip-types --no-warnings --test src/app/queue.test.mjs",
     "test:social-login": "node --experimental-strip-types --no-warnings --test src/lib/socialAuthCore.test.mjs",
     "test:chunk-reload": "node --test src/lib/chunkReload.test.mjs"

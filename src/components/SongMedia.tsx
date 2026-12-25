@@ -11,7 +11,7 @@ import { track } from "../lib/track";
 import type { Song } from "../lib/types";
 import type { OnAirSong } from "../lib/onAir";
 import { SunoMedia } from "./SunoEmbed";
-import { useSongPlayer } from "../app/context";
+import { songOn, useSongPlayer } from "../app/context";
 import { Button, cx } from "./ui";
 
 type MediaSong = Pick<Song, "id" | "title" | "suno_url" | "suno_song_id"> & Partial<Pick<Song, "made_with" | "source_url" | "ai_level">>;
@@ -88,7 +88,7 @@ export function SongMedia({ song, onAir, className }: { song: MediaSong; onAir?:
           />
         </div>
       ) : linkPlayer && song.source_url ? (
-        <MusicLinkPlayer url={song.source_url} title={song.title} />
+        <MusicLinkPlayer url={song.source_url} title={song.title} songId={song.id} />
       ) : (
         <div className="flex items-center gap-3 bg-ink-850 px-4 py-4 text-sm text-fg-subtle">
           <Music2 className="h-4 w-4 shrink-0" aria-hidden />
@@ -112,7 +112,7 @@ export function SongMedia({ song, onAir, className }: { song: MediaSong; onAir?:
 /** The phone app: one button that hands the song to the app's player. */
 function AppSongButton({ id, title, className }: { id: string; title: string; className?: string }) {
   const app = useSongPlayer()!;
-  const here = app.source === "song" && app.song?.id === id;
+  const here = songOn(app).id === id;
   const on = here && app.playing;
   const press = async () => {
     if (here) return app.toggle();

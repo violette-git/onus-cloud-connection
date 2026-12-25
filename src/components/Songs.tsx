@@ -12,7 +12,7 @@ import { useIsOnAir } from "../lib/onAir";
 import { CommentCount, LikeButton } from "./Social";
 import { Tag, cx } from "./ui";
 import { MadeTags, MadeTagsView } from "./MadeTags";
-import { SongListContext, useSongPlayer } from "../app/context";
+import { SongListContext, pressSongOn, pressWord, songOn, useSongPlayer } from "../app/context";
 
 /**
  * A song as a compact row. The Suno player stays collapsed until opened, so long
@@ -41,14 +41,15 @@ export function SongRow({
   const panelId = useId();
   const onAir = useIsOnAir(song.id);
   // In the phone app, play means play: the song goes to the app's player, with its list as the queue.
-  // Only a song with no file there opens the box under the row, like the website.
+  // Only a song with no player at all opens the box under the row, like the website.
   const app = useSongPlayer();
   const list = useContext(SongListContext);
-  const here = Boolean(app && app.source === "song" && app.song?.id === song.id);
-  const sounding = here && app!.playing;
+  const on = app ? songOn(app) : null;
+  const here = on?.id === song.id;
+  const sounding = here && on!.playing;
   const press = async () => {
     if (!app || open) return setOpen((o) => !o);
-    if (here) return app.toggle();
+    if (here) return pressSongOn(app);
     if (!(await app.playSongs(list?.songs ?? [song], song.id, list?.from ?? "One song"))) setOpen(true);
   };
   return (
@@ -79,7 +80,7 @@ export function SongRow({
           onClick={() => void press()}
           aria-expanded={app ? undefined : open}
           aria-controls={app ? undefined : panelId}
-          aria-label={open ? `Hide player for ${song.title}` : `${sounding ? "Pause" : "Play"} ${song.title}`}
+          aria-label={open ? `Hide player for ${song.title}` : `${app ? pressWord(app, sounding) : "Play"} ${song.title}`}
           data-tip={open ? "Hide player" : app ? undefined : "Show player"}
           data-tip-align="start"
           className={cx(
