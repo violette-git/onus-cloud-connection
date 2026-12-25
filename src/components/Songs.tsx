@@ -1,16 +1,15 @@
 import { useId, useState, type ReactNode } from "react";
 import { SongMedia } from "./SongMedia";
 import { Link } from "react-router-dom";
-import { ChevronDown, Play, Square } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import type { Song, SongStats } from "../lib/types";
 import { displayName, timeAgo } from "../lib/format";
 import { useLikedSet, useSongStats } from "../hooks/useSocial";
 import { Avatar } from "./Avatar";
 import { SongCoverPlate } from "./CoverPlate";
-import { ListeningTape, SignalBars } from "./OnAir";
-import { embedOf } from "../lib/embedPlay";
-import { useEmbedButton } from "../lib/embedPlayer";
-import { useIsOnAir } from "../lib/onAir";
+import { MarkTape, SignalBars, useSongMark } from "./OnAir";
+import { stateWord, useSongButton } from "../lib/embedPlayer";
+import { StateIcon } from "./PlayCard";
 import { CommentCount, LikeButton } from "./Social";
 import { Tag, cx } from "./ui";
 import { MadeTags, MadeTagsView } from "./MadeTags";
@@ -40,12 +39,14 @@ export function SongRow({
 }) {
   const [open, setOpen] = useState(defaultOpen);
   const panelId = useId();
-  const onAir = useIsOnAir(song.id);
+  const onAir = useSongMark(song.id);
   // Play plays: the song starts in the bar at the bottom. One that can't play there opens the box under its row.
-  const bar = useEmbedButton(embedOf(song));
+  const bar = useSongButton(song);
   const inBar = Boolean(bar) && !open;
   return (
     <div className="card card-hover">
+      {/* On a phone the mark sits on the card's top edge, where it covers no words. */}
+      {onAir && <MarkTape mark={onAir} className="absolute -top-2.5 right-3 z-10 sm:hidden" />}
       <div className="flex items-center gap-3 p-3 sm:gap-4 sm:p-4">
         {typeof rank === "number" && (
           <span className="boxnum" aria-label={`Rank ${rank}`}>
@@ -57,12 +58,12 @@ export function SongRow({
           <SongCoverPlate
             song={song}
             title={song.title}
-            className={cx("h-12 w-12 sm:h-[88px] sm:w-[88px]", onAir && "moving:bold:animate-plate-misregister")}
+            className={cx("h-12 w-12 sm:h-[88px] sm:w-[88px]", onAir === "playing" && "moving:bold:animate-plate-misregister")}
           >
             {onAir && (
               <>
-                <ListeningTape className="absolute -left-2 -top-2.5 z-10 hidden sm:inline-flex" />
-                <SignalBars className="absolute bottom-1 right-1 h-5 rounded-sm bg-ink-950/85 p-1 text-flare-text sm:bottom-1.5 sm:right-1.5" />
+                <MarkTape mark={onAir} className="absolute -left-2 -top-2.5 z-10 hidden sm:inline-flex" />
+                {onAir === "playing" && <SignalBars className="absolute bottom-1 right-1 h-5 rounded-sm bg-ink-950/85 p-1 text-flare-text sm:bottom-1.5 sm:right-1.5" />}
               </>
             )}
           </SongCoverPlate>
@@ -70,17 +71,18 @@ export function SongRow({
         <button
           type="button"
           onClick={inBar ? bar!.press : () => setOpen((o) => !o)}
+          data-own={bar ? bar.own : undefined}
           aria-expanded={inBar ? undefined : open}
           aria-controls={inBar ? undefined : panelId}
-          aria-label={open ? `Hide player for ${song.title}` : `${bar?.on ? "Stop" : "Play"} ${song.title}`}
-          data-tip={open ? "Hide player" : inBar ? (bar!.on ? "Stop" : "Play") : "Show player"}
+          aria-label={open ? `Hide player for ${song.title}` : `${stateWord[bar?.state ?? "idle"]} ${song.title}`}
+          data-tip={open ? "Hide player" : inBar ? (bar!.state === "open" ? "Show the player" : stateWord[bar!.state]) : "Show player"}
           data-tip-align="start"
           className={cx(
             "flex h-11 w-11 shrink-0 items-center justify-center rounded-cut-sm border-[1.5px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring focus-visible:ring-offset-2 focus-visible:ring-offset-ink-850",
-            open || bar?.on ? "border-accent bg-accent text-accent-fg" : "border-line bg-ink-900 text-fg-soft hover:border-fg hover:text-fg",
+            open || (bar && bar.state !== "idle") ? "border-accent bg-accent text-accent-fg" : "border-line bg-ink-900 text-fg-soft hover:border-fg hover:text-fg",
           )}
         >
-          {open ? <ChevronDown className="h-4 w-4" aria-hidden /> : bar?.on ? <Square className="h-4 w-4 fill-current" aria-hidden /> : <Play className="ml-0.5 h-4 w-4" aria-hidden />}
+          {open ? <ChevronDown className="h-4 w-4" aria-hidden /> : <StateIcon state={bar?.state ?? "idle"} className="h-4 w-4" />}
         </button>
         <div className="min-w-0 flex-1">
           <Link to={`/songs/${song.id}`} className="block truncate font-display text-[1.0625rem] font-bold stretch-87 text-fg hover:text-accent-text">
@@ -93,8 +95,8 @@ export function SongRow({
                 <span className="truncate">{displayName(song.owner)}</span>
               </Link>
             )}
-            {onAir && <ListeningTape className="shrink-0 sm:hidden" />}
-            {meta ?? <span className="shrink-0">{timeAgo(song.created_at)}</span>}
+            {/* A phone row has room for the artist or the time, not both (Trending does the same). */}
+            {meta ?? <span className={cx("shrink-0", showOwner && song.owner && "hidden sm:inline")}>{timeAgo(song.created_at)}</span>}
             <MadeTagsView song={song} className="sm:sr-only" />
           </div>
         </div>

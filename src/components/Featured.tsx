@@ -11,7 +11,6 @@ import { useMySongs, useSongStats, useLikedSet } from "../hooks/useSocial";
 import { SongCoverPlate } from "./CoverPlate";
 import { FormError } from "./Field";
 import { SongRow } from "./Songs";
-import { SunoMedia } from "./SunoEmbed";
 import { SongMedia } from "./SongMedia";
 import { YouTubeEmbed } from "./YouTubeEmbed";
 import { VideoEmbed } from "./VideoEmbed";
@@ -106,14 +105,10 @@ function LeadItem({ item, tool, videos }: { item: FeaturedItem; tool?: ToolBits;
           <SongCoverPlate song={{ id: item.song_id, suno_song_id: item.suno_song_id ?? null }} title={item.title} cut="lg" className="w-full" />
         </Link>
         <div className="min-w-0">
-          {item.suno_url ? (
-            <SunoMedia url={item.suno_url} songId={item.suno_song_id} title={item.title} onAir={{ id: item.song_id, title: item.title, href }} />
-          ) : (
-            <SongMedia
-              song={{ id: item.song_id, title: item.title, suno_url: null, suno_song_id: null, made_with: tool?.made_with, source_url: tool?.source_url ?? null }}
-              onAir={{ id: item.song_id, title: item.title, href }}
-            />
-          )}
+          <SongMedia
+            song={{ id: item.song_id, title: item.title, suno_url: item.suno_url ?? null, suno_song_id: item.suno_song_id ?? null, made_with: item.suno_url ? "suno" : tool?.made_with, source_url: tool?.source_url ?? null }}
+            onAir={{ id: item.song_id, title: item.title, href }}
+          />
         </div>
       </div>
     </div>

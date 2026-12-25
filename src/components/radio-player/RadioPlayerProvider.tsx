@@ -651,7 +651,8 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
       album: channelName,
       artwork,
     });
-  }, [msTitle, msArtist, cover, channelName]);
+    // tunedIn: a song's own player may have used the lock screen since (EmbedPlayer.tsx).
+  }, [msTitle, msArtist, cover, channelName, tunedIn]);
   useEffect(() => {
     if (typeof navigator === "undefined" || !("mediaSession" in navigator)) return;
     const ms = navigator.mediaSession;
@@ -678,7 +679,7 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
     } catch {
       /* not supported */
     }
-  }, [engaged]);
+  }, [engaged, tunedIn]);
   useEffect(() => {
     if (typeof navigator === "undefined" || !("mediaSession" in navigator)) return;
     navigator.mediaSession.playbackState = !engaged ? "none" : tunedIn ? "playing" : "paused";

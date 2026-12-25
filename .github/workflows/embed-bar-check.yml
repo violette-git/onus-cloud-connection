@@ -57,7 +57,9 @@ jobs:
               xcrun simctl openurl "$UDID" http://localhost:4173/help; sleep 15
               node scripts/embed-bar-safari.mjs "$KIND" "out/$KIND" ;;
             mac) sudo safaridriver --enable; node scripts/embed-bar-safari.mjs "$KIND" "out/$KIND" ;;
-            *) node scripts/embed-bar-check.mjs "$KIND" "out/$KIND" ;;
+            *)
+              STATE=0; node scripts/play-state-check.mjs "$KIND" "out/$KIND" || STATE=1
+              node scripts/embed-bar-check.mjs "$KIND" "out/$KIND" && exit $STATE ;;
           esac
       - name: Save the pictures to a git ref
         if: always()
