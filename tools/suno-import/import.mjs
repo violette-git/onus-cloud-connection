@@ -71,6 +71,8 @@ const CAR_REUSE_MAX_KBPS = 165;
 const AUDIO_CACHE = "public, max-age=31536000, immutable";
 /** With --plan: how long to wait before each new try when an upload fails (a dropped connection). */
 const PATIENT_WAITS_S = [5, 15, 30, 60, 120, 300, 300, 300, 600, 600];
+/** With --plan: a manifest is written after this many songs. */
+const GROUP = 8;
 /** One upload may take this long (64 MB on a very slow line) before it counts as stuck. */
 const UPLOAD_TIMEOUT_MS = 30 * 60 * 1000;
 /** Suno writes the song's link near the start of its MP3s; other files may keep it near the end. */
@@ -486,7 +488,31 @@ async function main() {
   const plans = [];
   let uploaded = 0;
   let failures = 0;
+  // songs the plan asks for first go up first
+  const first = new Set(plan?.first ?? []);
+  matched.sort((a, b) => first.has(b.r.clip.id) - first.has(a.r.clip.id));
   const todo = matched.slice(0, opt.limit);
+
+  /** Writes the uploaded files that are in no manifest yet to a new one and uploads it. */
+  const manifests = [];
+  const writeManifest = async (all = false) => {
+    const entries = Object.values(done.entries).filter((e) => all || !e.manifest);
+    if (!entries.length) return;
+    const at = new Date().toISOString();
+    let stamp = at.replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z");
+    if (manifests.some((m) => m.key === `imports/${stamp}.json`)) stamp = stamp.replace("Z", `-${manifests.length + 1}Z`);
+    const key = `imports/${stamp}.json`;
+    const manifest = { version: 1, batch: key, created_at: at, bucket: BUCKET, entries: entries.map(({ manifest, uploaded_at, ...e }) => e) };
+    const localName = `manifest-${stamp}.json`;
+    await writeJson(join(STATE, "manifests", localName), manifest);
+    await copyFile(join(STATE, "manifests", localName), join(work, localName));
+    await r2Put(work, localName, key, "application/json", "no-store");
+    await rm(join(work, localName), { force: true });
+    for (const e of entries) e.manifest = key;
+    await writeJson(donePath, done);
+    manifests.push({ key, n: entries.length });
+    log(`  manifest: ${BUCKET}/${key} (${entries.length} entries)`);
+  };
   for (const [i, { f, r }] of todo.entries()) {
     const pf = planFile(f);
     const handle = r.clip.handle;
@@ -557,6 +583,8 @@ async function main() {
       uploaded++;
       failures = 0;
       log(`${tag}  uploaded (${desc})`);
+      // with a plan, songs can go live in groups instead of all at the end
+      if (plan && (i + 1 === first.size || (i + 1 > first.size && (i + 1 - first.size) % GROUP === 0))) await writeManifest();
     } catch (e) {
       failures++;
       skipped.push({ file: f.rel, reason: `failed: ${e.message}` });
@@ -570,21 +598,10 @@ async function main() {
   await writeFile(join(OUT, "skipped.txt"), skipped.map((s) => `${s.file}\t${s.reason}`).join("\n") + (skipped.length ? "\n" : ""));
 
   // 5. manifest
-  let manifestKey = null;
-  const entries = Object.values(done.entries).filter((e) => opt.manifestAll || !e.manifest);
   if (opt.dryRun) {
     await writeJson(join(OUT, "dry-run.json"), { folder, at: new Date().toISOString(), plans, unmatched, skipped });
-  } else if (entries.length) {
-    const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z");
-    manifestKey = `imports/${stamp}.json`;
-    const manifest = { version: 1, batch: manifestKey, created_at: new Date().toISOString(), bucket: BUCKET, entries: entries.map(({ manifest, uploaded_at, ...e }) => e) };
-    const localName = `manifest-${stamp}.json`;
-    await writeJson(join(STATE, "manifests", localName), manifest);
-    await copyFile(join(STATE, "manifests", localName), join(work, localName));
-    await r2Put(work, localName, manifestKey, "application/json", "no-store");
-    await rm(join(work, localName), { force: true });
-    for (const e of entries) e.manifest = manifestKey;
-    await writeJson(donePath, done);
+  } else {
+    await writeManifest(opt.manifestAll);
   }
 
   // 6. summary
@@ -602,7 +619,7 @@ async function main() {
   if (opt.dryRun) log(`  dry run plan:             ${join(OUT, "dry-run.json")}`);
   else {
     log(`  uploaded this run:        ${uploaded}`);
-    log(`  manifest:                 ${manifestKey ? `${BUCKET}/${manifestKey} (${entries.length} entries; local copy in .state/manifests)` : "none (nothing new)"}`);
+    log(`  manifest:                 ${manifests.length ? manifests.map((m) => `${BUCKET}/${m.key} (${m.n} entries; local copy in .state/manifests)`).join(", ") : "none (nothing new)"}`);
   }
 }
 

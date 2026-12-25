@@ -42,6 +42,7 @@ test("a plan run uploads only the songs that want a file, and carries on after a
     join(root, "plan.json"),
     JSON.stringify({
       made_at: "test",
+      first: [id(3)],
       leave_out: ["not this one _.wav", "long nam*"],
       clips: [clip(1, "two takes", 31, "wants"), clip(2, "two takes", 45, "wants"), clip(3, "renamed since", 33, "wants"), clip(4, "done already", 32, "has"), clip(5, "ask first", 32, "hold", "someone else's song"), clip(6, "wrong length", 90, "wants"), clip(7, "not this one", 34, "wants"), clip(8, "long name, cut short", 35, "wants")],
     }),
@@ -72,8 +73,11 @@ test("a plan run uploads only the songs that want a file, and carries on after a
   // it comes back, but every first try still fails
   const on = go({ FAKE_R2_FAIL: "first" });
   assert.match(on.stdout, /uploaded this run:\s+3/, on.stdout + on.stderr);
-  const key = on.stdout.match(/onus-radio\/(imports\/\S+\.json)/)[1];
-  const entries = JSON.parse(readFileSync(join(r2, "onus-radio", key), "utf8")).entries;
+  const keys = [...new Set([...on.stdout.matchAll(/onus-radio\/(imports\/[^\s,]+\.json)/g)].map((m) => m[1]))];
+  const lists = keys.map((k) => JSON.parse(readFileSync(join(r2, "onus-radio", k), "utf8")).entries);
+  assert.deepEqual(lists.map((l) => l.length), [1, 2], "the first song goes live before the rest");
+  assert.equal(lists[0][0].suno_id, id(3));
+  const entries = lists.flat();
   const got = Object.fromEntries(entries.map((e) => [e.file, e.suno_id]));
   assert.deepEqual(got, { "two takes.wav": id(2), "two takes (1).wav": id(1), "old name.mp3": id(3) });
 

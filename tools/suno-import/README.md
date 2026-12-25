@@ -27,6 +27,8 @@ is not read, songs that already have audio and repeats are left out, a file whos
 its song is left out, and an upload that fails is tried again for about 40 minutes before the tool
 moves on, so a dropped connection is waited out. Every file left out is in `skipped.txt` (with why) or
 `unmatched.txt`. Names in the plan's `leave_out` are files he said to leave out: they never go up.
+Songs in its `first` list go up first, and a manifest is written after them and after every 8 more songs, so
+there are several manifests to apply.
 
 Needs Node 18.17 or newer and wrangler signed in to the ONUS Cloudflare account (`wrangler login`).
 ffmpeg and ffprobe come from npm (`ffmpeg-static`, `ffprobe-static`).
