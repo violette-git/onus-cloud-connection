@@ -57,9 +57,8 @@ await press(page.locator('button[aria-label$="close its player"]')); await page.
 say("Close the bar", (await bars()) === 0);
 await starts("Press play on the song's own page", () => press(page.locator('main button[aria-label*="loads the Suno player"]').first()));
 // The radio takes over, and the other way round.
-await link("/radio"); await page.waitForTimeout(3000);
-const tune = page.locator('main button:visible').filter({ hasText: /tune in|play|listen/i }).first();
-await picture("radio-page"); console.log("radio buttons:", JSON.stringify(await page.locator("main button:visible").allTextContents()));
+await link("/"); await page.waitForTimeout(3000);
+const tune = page.locator('main button:visible').filter({ hasText: "Tune in" }).first();
 await press(tune); await page.waitForTimeout(3000); await picture("radio");
 say("The radio takes over", (await bars()) === 0);
 await link("/explore?tab=new"); await play.first().waitFor({ timeout: 30000 });
