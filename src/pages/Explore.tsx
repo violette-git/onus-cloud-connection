@@ -8,7 +8,7 @@ import { track } from "../lib/track";
 import { PROFILE_CARD, SONG_SELECT } from "../lib/selects";
 import type { Song } from "../lib/types";
 import { TOOLS, toolInfo, type ToolId } from "../lib/tools";
-import { GENRE_PRESETS } from "../lib/constants";
+import { GENRE_FILTERS } from "../lib/constants";
 import { modelRank, modelTag, normalizeModel } from "../lib/models";
 import { friendlyError } from "../lib/errors";
 import { useDebounced } from "../hooks/useDebounced";
@@ -327,7 +327,7 @@ function MusiciansTab() {
           <Chip selected={!genre} onClick={() => setParam("genre", null)}>
             All genres
           </Chip>
-          {GENRE_PRESETS.slice(0, 15).map((g) => (
+          {GENRE_FILTERS.map((g) => (
             <Chip key={g} selected={genre === g} onClick={() => setParam("genre", genre === g ? null : g)}>
               {g}
             </Chip>

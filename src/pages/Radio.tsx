@@ -27,7 +27,7 @@ import { EmptyState, ErrorState, PageLoading } from "../components/States";
 import { Button, ButtonLink, cx } from "../components/ui";
 import { useRadioNow, useRadioPlayer } from "../components/radio-player/RadioPlayerProvider";
 import { VolumeControl } from "../components/radio-player/VolumeControl";
-import { BlockNow, BlockSchedule, ChannelPicker } from "../components/radio-player/ChannelPicker";
+import { BlockNow, BlockSchedule, ChannelPicker, OpeningNotice } from "../components/radio-player/ChannelPicker";
 import { NowPlayingRoom } from "../components/conversation/NowPlayingRoom";
 import { SongVoteBar } from "../components/conversation/SongVoteBar";
 import { friendlyError } from "../lib/errors";
@@ -44,7 +44,7 @@ import {
   startsIn,
   type RadioItem,
 } from "../lib/features/radio";
-import { FLAGSHIP_CHANNEL } from "../lib/features/radioChannels";
+import { FLAGSHIP_CHANNEL, normalizeChannelId } from "../lib/features/radioChannels";
 import { CURATOR_CHANNEL_ID } from "../lib/features/curators";
 import { isFeatureMissing } from "../lib/features/weatherTakes";
 import { InstallBanner } from "../components/InstallApp";
@@ -88,6 +88,12 @@ export default function RadioPage() {
   const multi = channels.length > 1;
   // Keep the address in step with the channel, so it can be shared: /radio?ch=heavy (none for the flagship).
   const [params, setParams] = useSearchParams();
+  // The channel the address asked for. One that is not open yet plays the main station, and a note says so.
+  const [asked, setAsked] = useState(() => normalizeChannelId(params.get("ch")));
+  const inAddress = normalizeChannelId(params.get("ch"));
+  useEffect(() => {
+    if (inAddress) setAsked(inAddress);
+  }, [inAddress]);
   useEffect(() => {
     if (!channels.length) return;
     const want = channelId === FLAGSHIP_CHANNEL ? null : channelId;
@@ -155,6 +161,7 @@ export default function RadioPage() {
 
       <InstallBanner />
       <ChannelPicker />
+      <OpeningNotice asked={asked} onSend={scrollToSend} />
       <BlockNow />
 
       {useStream && showing ? (
