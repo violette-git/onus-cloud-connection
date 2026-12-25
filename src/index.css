@@ -665,6 +665,49 @@
   html:not([data-simple]) .radio-channel[aria-pressed="true"] {
     box-shadow: 4px 4px 0 0 #ff5aa8;
   }
+  /* ONUS Rush: speed lines in the station's own blue off the right edge of its card. They race while it is
+     the chosen station, and stand still for anyone who asked for less motion. */
+  .radio-channel[data-channel="rush"],
+  .radio-opening[data-channel="rush"] {
+    --rush: #6e8bff;
+    isolation: isolate;
+    overflow: hidden;
+  }
+  html:not([data-simple]) .radio-channel[data-channel="rush"]::after,
+  html:not([data-simple]) .radio-opening[data-channel="rush"]::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 0 45%;
+    pointer-events: none;
+    background: repeating-linear-gradient(115deg, var(--rush) 0 3px, transparent 3px 11px, var(--rush) 11px 12px, transparent 12px 22px);
+    background-size: 24.27px 100%;
+    opacity: 0.5;
+    -webkit-mask-image: linear-gradient(100deg, transparent 30%, #000 100%);
+    mask-image: linear-gradient(100deg, transparent 30%, #000 100%);
+  }
+  html:not([data-simple]) .radio-channel[data-channel="rush"][aria-pressed="true"]::after {
+    animation: rush-lines 0.7s linear infinite;
+  }
+  @keyframes rush-lines {
+    to {
+      background-position-x: -24.27px;
+    }
+  }
+  .radio-opening-bars {
+    display: flex;
+    gap: 4px;
+  }
+  .radio-opening-bars > span {
+    height: 10px;
+    flex: 1 1 0;
+    transform: skewX(-25deg);
+    border: 1.5px solid #6b675e;
+  }
+  .radio-opening-bars > span[data-lit] {
+    border-color: var(--rush, #d7ff3f);
+    background: var(--rush, #d7ff3f);
+  }
   /* Today's schedule: the block on air gets a faint acid wash and a bar on its left. */
   .radio-block-row.is-on {
     @apply -mx-3 border-l-2 border-accent bg-accent-soft px-3;
