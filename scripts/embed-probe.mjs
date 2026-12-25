@@ -6,16 +6,10 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { chromium } from "playwright";
 mkdirSync("out", { recursive: true });
 const SUNO = "https://suno.com/embed/e67ec028-172b-4e2d-89fb-08f079e8d463";
-const CASES = [
-  ["suno-plain", SUNO, 360, 240],
-  ["suno-auto-240", `${SUNO}?autoplay=1`, 360, 240],
-  ["suno-auto-176", `${SUNO}?autoplay=1`, 360, 176],
-  ["suno-auto-120", `${SUNO}?autoplay=1`, 360, 120],
-  ["suno-auto-88", `${SUNO}?autoplay=1`, 360, 88],
-  ["suno-auto-wide", `${SUNO}?autoplay=1`, 640, 120],
-  ["youtube", "https://www.youtube-nocookie.com/embed/jNQXAC9IVRw?autoplay=1&playsinline=1&enablejsapi=1", 360, 203],
-  ["soundcloud", "https://w.soundcloud.com/player/?url=https%3A%2F%2Fsoundcloud.com%2Fforss%2Fflickermood&auto_play=true", 360, 166],
-];
+const CASES = [];
+for (const [w, h] of [[344, 240], [344, 176], [344, 152], [344, 136], [344, 120], [344, 104], [500, 176], [500, 136], [500, 104], [700, 136]]) CASES.push([`suno-${w}x${h}`, `${SUNO}?autoplay=1`, w, h]);
+CASES.push(["soundcloud", "https://w.soundcloud.com/player/?url=https%3A%2F%2Fsoundcloud.com%2Fforss%2Fflickermood&auto_play=true", 344, 166]);
+CASES.push(["spotify", "https://open.spotify.com/embed/track/4uLU6hMCjMI75M1A2tKUQC?autoplay=1", 344, 152]);
 const html = `<!doctype html><meta name=viewport content="width=device-width"><body style="margin:0;background:#0E0D0B">
 <button id=go style="width:100%;height:60px">Play</button><div id=box></div><script>
 window.log=[];addEventListener("message",e=>log.push([Math.round(performance.now()),e.origin,typeof e.data==="string"?e.data.slice(0,300):JSON.stringify(e.data).slice(0,300)]));
@@ -25,7 +19,7 @@ createServer((_, r) => r.writeHead(200, { "content-type": "text/html" }).end(htm
 const browser = await chromium.launch({ channel: "chrome", ignoreDefaultArgs: ["--mute-audio"] });
 const media = () => [...document.querySelectorAll("audio,video")].map((m) => ({ paused: m.paused, t: Math.round(m.currentTime * 10) / 10, d: Math.round(m.duration || 0), err: m.error?.code ?? null }));
 const one = async ([name, src, w, h]) => {
-  const ctx = await browser.newContext({ viewport: { width: Math.max(w, 360), height: 700 }, deviceScaleFactor: 2 });
+  const ctx = await browser.newContext({ viewport: { width: Math.max(w, 360), height: 700 }, deviceScaleFactor: 1 });
   const page = await ctx.newPage();
   await page.goto(`http://localhost:4199/?w=${w}&h=${h}&src=${encodeURIComponent(src)}`);
   await page.click("#go");
@@ -33,7 +27,7 @@ const one = async ([name, src, w, h]) => {
   const seen = async () => Object.fromEntries(await Promise.all(page.frames().slice(1).map(async (f) => [f.url().slice(0, 90), await f.evaluate(media).catch((e) => String(e).slice(0, 80))])));
   const out = { name, media: await seen() };
   await page.locator("iframe").screenshot({ path: `out/${name}.png` }).catch(() => {});
-  if (name === "suno-auto-240") {
+  if (false) {
     const f = page.frames().find((x) => x.url().includes("suno.com/embed"));
     const btn = f.locator("button").first();
     await btn.click(); await page.waitForTimeout(1500); out.afterPause = await seen();
