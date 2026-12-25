@@ -191,7 +191,31 @@ await sleep(5000); say("The radio is quiet, and stays quiet", phone() !== 3 && (
 await tap(`document.querySelector('.oa-docks button')`); await sleep(1200); say("Close the small player", (await frames()) === 0); picture("closed");
 await tap(embedRow(3), "left"); await sleep(1500); await ask(`document.querySelector('.oa-docks a')?.click()`); await sleep(3000); await tap(`document.querySelector('.oa-docks button')`); await sleep(1500);
 await startsWith("Play on a song's own page", () => tap(`document.querySelector('main button[aria-label*="loads the Suno player"]')`));
-say("The page says where it plays", Boolean(await ask(`!!document.querySelector('main button[aria-label^="Stop "]')`)));
+const labels = () => ask(`JSON.stringify([...document.querySelectorAll("main button[aria-label], .oa-mini button[aria-label]")].map((b) => b.getAttribute("aria-label")).filter((l) => /^(Play|Pause|Show the player for|Stop) /.test(l)))`);
+say("The page points at the player", (await labels())?.includes("Show the player for"), await labels()); picture("suno-page-playing");
+await inBox(); await sleep(1500); say("After a pause in Suno's box the page claims nothing", (await suno())?.on === false && !/"(Pause|Stop) /.test(await labels()), await labels()); picture("suno-page-paused");
+await tap(`document.querySelector('main button[aria-label^="Show the player for"]')`); await sleep(250); say("The page's button lights up the player", await ask(`document.querySelector(".oa-dock")?.dataset.shown === ""`)); picture("suno-page-lit");
+
+// A song with its own file: the small player, its row, its page and the phone's own controls say the same.
+for (const path of ["/explore?tab=trending", "/played", "/explore?tab=new"]) { await go(path); if (await until(() => ask(`!!${fileRow}`), 6000)) break; }
+const listPath = await ask("location.pathname + location.search"); const song = (await ask(`${fileRow}?.getAttribute("aria-label")`))?.replace(/^Play /, "").replace(/ by [^ ]+$/, "");
+if (song && (await tap(fileRow, "left"))) {
+  const row = `[...document.querySelectorAll("main .oa-row .oa-main")].find((b) => b.getAttribute("aria-label")?.replace(/^(Play|Pause) /, "").startsWith(${JSON.stringify(song)}))?.getAttribute("aria-label")`;
+  const mini = `document.querySelector(".oa-mini")?.innerHTML.match(/aria-label="((?:Play|Pause)[^"]*)"/)?.[1]`;
+  const all = async (where, word, state) => { const ok = await until(async () => { const p = await ask(where), m = await ask(mini); return p?.startsWith(word) && m?.startsWith(word) && phone() === state; }, 12000); return [Boolean(ok), `page "${await ask(where)}", small player "${await ask(mini)}", phone ${phone()}`]; };
+  const miniPress = () => tap(`[...document.querySelectorAll(".oa-mini button")].find((b) => /^(Play|Pause)/.test(b.getAttribute("aria-label") ?? ""))`);
+  const bigButton = `[...document.querySelectorAll("main button")].find((b) => b.getAttribute("aria-label") === "Play ${"$"}{T}" || b.getAttribute("aria-label") === "Pause ${"$"}{T}")`.replaceAll("${"+"T}", song.replace(/"/g, '\\"'));
+  const pageWord = `${bigButton}?.getAttribute("aria-label")`;
+  say("Own file: playing, on its row", ...(await all(row, "Pause", 3))); picture("file-row-playing");
+  await miniPress(); say("Own file: paused in the small player, on its row", ...(await all(row, "Play", 2))); picture("file-row-paused");
+  const id = await ask(`document.querySelector('.oa-mini a[href^="/songs/"]')?.getAttribute("href") ?? ""`) || `/songs/${JSON.parse((await ask(`localStorage.getItem("onus:app-queue")`)) ?? "{}").list?.[JSON.parse((await ask(`localStorage.getItem("onus:app-queue")`)) ?? "{}").index]?.id}`;
+  await go(id); await until(() => ask(pageWord), 10000);
+  say("Own file: paused, on its page", ...(await all(pageWord, "Play", 2))); picture("file-page-paused");
+  await tap(bigButton); say("Own file: play from its page", ...(await all(pageWord, "Pause", 3))); picture("file-page-playing");
+  await miniPress(); say("Own file: paused in the small player, on its page", ...(await all(pageWord, "Play", 2)));
+  sh("cmd media_session dispatch play"); say("Own file: play from the phone's controls", ...(await all(pageWord, "Pause", 3)));
+  sh("cmd media_session dispatch pause"); say("Own file: pause from the phone's controls", ...(await all(pageWord, "Play", 2)));
+} else say("a song with its own file", false);
 
 // How often one tap is enough.
 await go("/explore?tab=new"); await listed("main .oa-row[data-embed]");
