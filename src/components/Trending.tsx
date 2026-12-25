@@ -1,7 +1,7 @@
 import { useId, useState, type CSSProperties, type ReactNode } from "react";
 import { SongMedia } from "./SongMedia";
 import { Link } from "react-router-dom";
-import { ArrowRight, ChevronDown, Flame, Heart, Info, MessageCircle,  TrendingUp } from "lucide-react";
+import { ArrowRight, ChevronDown, Flame, Heart, Info, MessageCircle, TrendingUp } from "lucide-react";
 import type { SongStats } from "../lib/types";
 import { displayName, timeAgo } from "../lib/format";
 import { stateWord, useSongButton } from "../lib/embedPlayer";
@@ -119,6 +119,7 @@ function TrendingRow({ item, rank, top }: { item: TrendingSong; rank: number; to
   const delay: CSSProperties = { animationDelay: `${Math.min(rank - 1, 8) * 40}ms` };
   return (
     <div className={cx("card card-hover moving:animate-pop-in", isTop && "border-ink-500")} style={delay}>
+      {onAir && <MarkTape mark={onAir} className="absolute -top-2.5 right-3 z-10 sm:hidden" />}
       <div className="flex items-center gap-3 p-3 sm:gap-4 sm:p-4">
         <span className="sr-only">Rank {rank}.</span>
         <RankMark rank={rank} top={isTop} />
@@ -163,7 +164,7 @@ function TrendingRow({ item, rank, top }: { item: TrendingSong; rank: number; to
                 <span className="truncate">{displayName(song.owner)}</span>
               </Link>
             )}
-            {onAir && <MarkTape mark={onAir} className="shrink-0" />}
+            {onAir && <MarkTape mark={onAir} className="hidden shrink-0 sm:inline-flex" />}
             <span className="hidden shrink-0 sm:inline">{timeAgo(song.created_at)}</span>
             <MadeTags id={song.id} song={song} />
           </div>

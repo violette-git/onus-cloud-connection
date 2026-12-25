@@ -38,8 +38,11 @@ if (!own) { say("a list with a song that has its own file", false); await pictur
   const title = (await b.getAttribute("aria-label")).replace(/^Play /, ""); console.log("own file:", title, own);
   await press(b); await agree("List - one press plays", title, "Pause", true);
   await press(bar.getByRole("button", { name: `Pause ${title}` })); await agree("List - paused in the bar", title, "Play", false);
+  const covered = await page.evaluate(() => [...document.querySelectorAll("main .card .listening-tape")].filter((t) => t.offsetParent).flatMap((t) => { const r = t.getBoundingClientRect(); return [...t.closest(".card").querySelectorAll('a[href^="/u/"], a[href^="/songs/"]')].filter((a) => a.innerText.trim()).filter((a) => { const b = a.getBoundingClientRect(), w = a.querySelector("span.truncate"); return (b.right > r.left + 2 && b.left < r.right - 2 && b.bottom > r.top + 2 && b.top < r.bottom - 2) || (w && w.clientWidth < 20); }).map((a) => a.innerText.trim()); }));
+  say("The mark covers no words in the list", covered.length === 0, covered.join(", "));
   await press(page.locator('main button[data-own="true"]:visible').first()); await agree("List - play from the row", title, "Pause", true);
   await press(bar.locator('a[href^="/songs/"]:visible').last()); await page.waitForTimeout(2500); await agree("Song page - playing", title, "Pause", true);
+  const radio = await page.locator("main p", { hasText: /ONUS Radio/ }).first().innerText(); say("The page knows the song has its file", !/once the artist adds/.test(radio), radio);
   await press(bar.getByRole("button", { name: `Pause ${title}` })); await agree("Song page - paused in the bar", title, "Play", false);
   await press(page.locator("main").getByRole("button", { name: `Play ${title}`, exact: true })); await agree("Song page - play from the page", title, "Pause", true);
   await press(page.locator("main").getByRole("button", { name: `Pause ${title}`, exact: true })); await agree("Song page - paused from the page", title, "Play", false);

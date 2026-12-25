@@ -56,8 +56,9 @@ export async function loadSongFile(id: string): Promise<string | null> {
 
 const isId = (id: string | null | undefined): id is string => typeof id === "string" && /^[0-9a-f-]{36}$/i.test(id);
 
+/* The key starts like the song page's own file query, so a new file refreshes both, but must not equal it: that one holds the whole row. */
 /** The address of a song's own file, null when it has none, undefined until that is known. */
 export function useSongFile(id: string | null | undefined): string | null | undefined {
-  const q = useQuery({ queryKey: ["song-file", id ?? ""], queryFn: () => loadSongFile(id!), enabled: isId(id), staleTime: 5 * 60_000, retry: 1 });
+  const q = useQuery({ queryKey: ["song-file", "address", id ?? ""], queryFn: () => loadSongFile(id!), enabled: isId(id), staleTime: 5 * 60_000, retry: 1 });
   return isId(id) ? (q.isError ? null : q.data) : null;
 }
