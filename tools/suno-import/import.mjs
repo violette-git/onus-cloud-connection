@@ -3,7 +3,11 @@
  * ONUS song import (owner-only tool, runs on his PC, not part of the website).
  *
  *   node import.mjs "<folder>" [--dry-run] [--limit N] [--only funkfuture|xperimentalist]
- *                              [--refresh-suno] [--manifest-all]
+ *                              [--refresh-suno] [--manifest-all] [--plan plans/<name>.json]
+ *
+ * With --plan the songs come from a list made ahead of time (which songs want a file, which already
+ * have one, which wait for him), so Suno is not read at all, songs that have audio are not uploaded
+ * again, a file whose length is wrong for its song is left out, and a dropped connection is waited out.
  *
  * 1. Finds every mp3, m4a, wav, flac and aiff file under <folder> (sub folders too) and measures it.
  * 2. Reads the clip lists of his two public Suno profiles (cached for 12 hours in .state/suno/).
@@ -23,11 +27,11 @@
 import { execFile, spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { existsSync } from "node:fs";
-import { copyFile, mkdir, readFile, readdir, rename, rm, stat, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, open, readFile, readdir, rename, rm, stat, writeFile } from "node:fs/promises";
 import { dirname, extname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
-import { baseName, buildIndex, clipFromApi, matchAll, stripCopies, usableClip } from "./match.mjs";
+import { baseName, buildIndex, clipFromApi, lengthSlackMs, matchAll, stripCopies, sunoIdIn, usableClip } from "./match.mjs";
 
 const run = promisify(execFile);
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -65,6 +69,12 @@ const CAR_MIN_KBPS = 48;
 /** The site uses an MP3 at or under 160 kbps (plus room for tags) as its own car copy. */
 const CAR_REUSE_MAX_KBPS = 165;
 const AUDIO_CACHE = "public, max-age=31536000, immutable";
+/** With --plan: how long to wait before each new try when an upload fails (a dropped connection). */
+const PATIENT_WAITS_S = [5, 15, 30, 60, 120, 300, 300, 300, 600, 600];
+/** One upload may take this long (64 MB on a very slow line) before it counts as stuck. */
+const UPLOAD_TIMEOUT_MS = 30 * 60 * 1000;
+/** Suno writes the song's link near the start of its MP3s; other files may keep it near the end. */
+const TAG_BYTES = 512 * 1024;
 const EXTS = new Set([".mp3", ".m4a", ".wav", ".wave", ".flac", ".aif", ".aiff"]);
 const TYPES = { mp3: "audio/mpeg", m4a: "audio/mp4", wav: "audio/wav" };
 
@@ -120,6 +130,26 @@ export async function probe(ffprobe, file) {
   } catch {
     return null;
   }
+}
+
+/** The Suno clip id written inside the file itself (Suno's own downloads carry the song's link), or null. */
+export async function embeddedSunoId(file, bytes) {
+  let fh;
+  try {
+    fh = await open(file, "r");
+    const spots = bytes > TAG_BYTES ? [0, bytes - TAG_BYTES] : [0];
+    for (const at of spots) {
+      const buf = Buffer.alloc(Math.min(TAG_BYTES, bytes));
+      const { bytesRead } = await fh.read(buf, 0, buf.length, at);
+      const id = sunoIdIn(buf.subarray(0, bytesRead).toString("latin1"));
+      if (id) return id;
+    }
+  } catch {
+    /* unreadable tags are not an error: the name is used instead */
+  } finally {
+    await fh?.close();
+  }
+  return null;
 }
 
 /** What kind of file the site could keep as it is: "mp3", "m4a", "wav", or null (needs converting). */
@@ -197,8 +227,22 @@ function runCmd(cmd, args, opts = {}) {
     let out = "";
     child.stdout?.on("data", (d) => (out += d));
     child.stderr?.on("data", (d) => (out += d));
-    child.on("error", (e) => resolveP({ code: -1, out: String(e) }));
-    child.on("close", (code) => resolveP({ code, out }));
+    // a dead connection can leave an upload hanging: stop it so it can be tried again
+    const timer = opts.timeoutMs
+      ? setTimeout(() => {
+          out += `\nstopped after ${Math.round(opts.timeoutMs / 60000)} minutes`;
+          if (win) spawn("taskkill", ["/pid", String(child.pid), "/T", "/F"], { windowsHide: true });
+          else child.kill("SIGKILL");
+        }, opts.timeoutMs)
+      : null;
+    child.on("error", (e) => {
+      clearTimeout(timer);
+      resolveP({ code: -1, out: String(e) });
+    });
+    child.on("close", (code) => {
+      clearTimeout(timer);
+      resolveP({ code, out });
+    });
   });
 }
 
@@ -221,17 +265,22 @@ async function findWrangler() {
   throw new Error("wrangler was not found. Install it (npm i -g wrangler) and sign in with wrangler login.");
 }
 
-/** Puts one local file (in `cwd`, a plain file name) into R2 at key. Retries twice. */
+/** Seconds to wait before each new try of an upload. */
+let retryWaits = [3, 6];
+
+/** Puts one local file (in `cwd`, a plain file name) into R2 at key, trying again after each wait. */
 async function r2Put(cwd, fileName, key, contentType, cacheControl) {
   const w = await findWrangler();
   const args = [...w.pre, "r2", "object", "put", `${BUCKET}/${key}`, "--file", fileName, "--remote", "--content-type", contentType];
   if (cacheControl) args.push("--cache-control", cacheControl);
   let last = "";
-  for (let i = 0; i < 3; i++) {
-    const r = await runCmd(w.cmd, args, { cwd, env: w.env, direct: w.direct });
+  for (let i = 0; i <= retryWaits.length; i++) {
+    const r = await runCmd(w.cmd, args, { cwd, env: w.env, direct: w.direct, timeoutMs: UPLOAD_TIMEOUT_MS });
     if (r.code === 0) return;
     last = r.out.trim().split(/\r?\n/).slice(-4).join(" | ");
-    await sleep(3000 * (i + 1));
+    if (i === retryWaits.length) break;
+    if (retryWaits[i] >= 30) log(`  upload did not go through, trying again in ${retryWaits[i]} seconds (${last.slice(0, 160)})`);
+    await sleep(retryWaits[i] * 1000);
   }
   throw new Error(`R2 upload failed for ${key}: ${last}`);
 }
@@ -308,10 +357,36 @@ function fileTitle(name) {
   return stripCopies(baseName(name).replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, " ").replace(/_+/g, " ").replace(/\s+/g, " ").trim()).slice(0, 120);
 }
 
+/* ------------------------------------------------------------------ plan file */
+
+const WANTS = new Set(["wants", "has", "hold"]);
+
+/** Reads a plan: { made_at, clips: [{ id, title, handle, duration_ms, explicit, play_count, file, note? }] }. */
+export async function readPlan(path) {
+  const plan = JSON.parse(await readFile(path, "utf8"));
+  if (!Array.isArray(plan.clips) || !plan.clips.length) throw new Error(`No songs in the plan ${path}`);
+  for (const c of plan.clips) {
+    if (!/^[0-9a-f-]{36}$/.test(c.id ?? "") || !PROFILES.some((p) => p.handle === c.handle) || !WANTS.has(c.file)) {
+      throw new Error(`Bad song in the plan: ${JSON.stringify(c)}`);
+    }
+  }
+  return plan;
+}
+
+/** Why a matched file is not uploaded under a plan, or null when it should be. */
+export function planSkip(clip, durationMs) {
+  if (clip.file === "has") return "ONUS already has this song's audio";
+  if (Number.isFinite(clip.duration_ms) && Math.abs(clip.duration_ms - durationMs) > lengthSlackMs(clip.duration_ms)) {
+    return `length does not fit "${clip.title}" (file ${Math.round(durationMs / 1000)} s, song ${Math.round(clip.duration_ms / 1000)} s)`;
+  }
+  if (clip.file === "hold") return `waits for him: ${clip.note ?? "check first"}`;
+  return null;
+}
+
 /* ------------------------------------------------------------------ main */
 
 function parseArgs(argv) {
-  const o = { folder: null, dryRun: false, limit: Infinity, only: null, refresh: false, manifestAll: false };
+  const o = { folder: null, dryRun: false, limit: Infinity, only: null, refresh: false, manifestAll: false, plan: null };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === "--dry-run") o.dryRun = true;
@@ -319,6 +394,10 @@ function parseArgs(argv) {
     else if (a === "--manifest-all") o.manifestAll = true;
     else if (a === "--limit") o.limit = Number(argv[++i]);
     else if (a === "--only") o.only = argv[++i];
+    else if (a === "--plan") {
+      o.plan = argv[++i];
+      if (!o.plan || o.plan.startsWith("--")) throw new Error("--plan needs the plan file");
+    }
     else if (a.startsWith("--")) throw new Error(`Unknown option ${a}`);
     else if (!o.folder) o.folder = a;
     else throw new Error(`One folder only (got ${a} too). Put quotes around a folder name with spaces.`);
@@ -334,6 +413,8 @@ async function main() {
   const folder = resolve(opt.folder);
   const st = await stat(folder).catch(() => null);
   if (!st || !st.isDirectory()) throw new Error(`No folder at ${folder}`);
+  const plan = opt.plan ? await readPlan(resolve(opt.plan)) : null;
+  if (plan) retryWaits = process.env.SUNO_IMPORT_WAITS ? process.env.SUNO_IMPORT_WAITS.split(",").map(Number) : PATIENT_WAITS_S;
   const { ffmpeg, ffprobe } = await binaries();
   await mkdir(STATE, { recursive: true });
   log(`ONUS song import${opt.dryRun ? " (dry run: nothing is converted or uploaded)" : ""}`);
@@ -351,15 +432,15 @@ async function main() {
     if (!pr) skipped.push({ file: rel, reason: "could not be read as audio" });
     else if (pr.duration_ms < MIN_MS) skipped.push({ file: rel, reason: "shorter than 30 seconds" });
     else if (pr.duration_ms > MAX_MS) skipped.push({ file: rel, reason: "longer than 4 hours" });
-    else files.push({ path: p, rel, name: baseName(p), ext: extname(p).toLowerCase(), bytes: s.size, mtime: Math.round(s.mtimeMs), ...pr, kind: keepableKind(pr, extname(p).toLowerCase()) });
+    else files.push({ path: p, rel, suno_id: await embeddedSunoId(p, s.size), name: baseName(p), ext: extname(p).toLowerCase(), bytes: s.size, mtime: Math.round(s.mtimeMs), ...pr, kind: keepableKind(pr, extname(p).toLowerCase()) });
     if ((i + 1) % 50 === 0) log(`  measured ${i + 1}/${paths.length}`);
   }
 
   // 2. Suno clips
-  log("Reading the Suno profiles...");
+  log(plan ? `Using the plan from ${plan.made_at} (${plan.clips.length} songs). Suno is not read.` : "Reading the Suno profiles...");
   const profiles = opt.only ? PROFILES.filter((p) => p.handle === opt.only) : PROFILES;
   const clips = [];
-  for (const p of profiles) clips.push(...(await profileClips(p.handle, opt.refresh)));
+  for (const p of profiles) clips.push(...(plan ? plan.clips.filter((c) => c.handle === p.handle) : await profileClips(p.handle, opt.refresh)));
   const index = buildIndex(clips);
   const accountOf = new Map(PROFILES.map((p) => [p.handle, p.account_id]));
 
@@ -367,17 +448,24 @@ async function main() {
   const donePath = join(STATE, "done.json");
   const done = await readJson(donePath, { entries: {} });
   const fileKey = (f) => `${f.rel}|${f.bytes}|${f.mtime}`;
-  const claimed = Object.values(done.entries).map((e) => e.suno_id);
+  // with a plan, a song that has a file is reported as that, not as "same song as another file"
+  const claimed = Object.values(done.entries).map((e) => e.suno_id).filter((id) => !plan || index.byId.get(id)?.file === "wants");
   // originals before copies, so "song.mp3" keeps its clip and "song (1).mp3" is the one left over
   const isCopy = (f) => (stripCopies(f.name) !== f.name.trim() ? 1 : 0);
   const pending = files.filter((f) => !done.entries[fileKey(f)]).sort((a, b) => isCopy(a) - isCopy(b) || a.rel.localeCompare(b.rel));
   const already = files.length - pending.length;
-  const results = matchAll(pending.map((f) => ({ name: f.name, duration_ms: f.duration_ms })), index, claimed);
+  // a file that names its own Suno song is never matched to another one by title alone
+  const foreign = (f) => plan && f.suno_id && !index.byId.has(f.suno_id);
+  const results = matchAll(pending.map((f) => ({ name: foreign(f) ? "" : f.name, duration_ms: f.duration_ms, suno_id: f.suno_id })), index, claimed);
   const matched = [];
   const unmatched = [];
   results.forEach((r, i) => {
     const f = pending[i];
-    if (r.kind === "matched") matched.push({ f, r });
+    const no = plan && r.kind === "matched" ? planSkip(r.clip, f.duration_ms) : null;
+    if (no) skipped.push({ file: f.rel, reason: no });
+    else if (r.kind === "matched") matched.push({ f, r });
+    else if (plan && r.kind === "taken") skipped.push({ file: f.rel, reason: `repeat of another file here: ${r.clip.title}` });
+    else if (plan && f.suno_id && !index.byId.has(f.suno_id)) unmatched.push(`${f.rel}\t(its Suno link is not in the plan: ${f.suno_id})`);
     else if (r.kind === "taken") unmatched.push(`${f.rel}\t(same Suno song as another file: ${r.clip.title} ${r.clip.id})`);
     else unmatched.push(f.rel);
   });
@@ -392,15 +480,15 @@ async function main() {
   let failures = 0;
   const todo = matched.slice(0, opt.limit);
   for (const [i, { f, r }] of todo.entries()) {
-    const plan = planFile(f);
+    const pf = planFile(f);
     const handle = r.clip.handle;
     const tag = `[${i + 1}/${todo.length}] ${f.rel} -> ${handle}: ${r.clip.title || "(no title)"}`;
-    if (plan.skip) {
-      skipped.push({ file: f.rel, reason: plan.skip });
-      log(`${tag}  SKIP (${plan.skip})`);
+    if (pf.skip) {
+      skipped.push({ file: f.rel, reason: pf.skip });
+      log(`${tag}  SKIP (${pf.skip})`);
       continue;
     }
-    const desc = `${plan.main.mode === "asis" ? `${plan.main.kind} as is` : `mp3 ${plan.main.kbps} kbps`}${plan.car ? `, car ${plan.car.kbps} kbps` : ", no car copy needed"}${plan.wide ? ", import size limit" : ""}`;
+    const desc = `${pf.main.mode === "asis" ? `${pf.main.kind} as is` : `mp3 ${pf.main.kbps} kbps`}${pf.car ? `, car ${pf.car.kbps} kbps` : ", no car copy needed"}${pf.wide ? ", import size limit" : ""}`;
     plans.push({ file: f.rel, handle, suno_id: r.clip.id, title: r.clip.title, how: r.how, tie: r.tie, duration_ms: f.duration_ms, plan: desc });
     if (opt.dryRun) {
       log(`${tag}  (${r.how}${r.tie ? `, picked from ${r.tie.candidates} by ${r.tie.chosen_by}` : ""}; ${desc})`);
@@ -408,26 +496,26 @@ async function main() {
     }
     try {
       const id = hex32();
-      const ext = plan.kind;
+      const ext = pf.kind;
       const mainName = `${id}.${ext}`;
       const mainPath = join(work, mainName);
-      if (plan.main.mode === "asis") await copyFile(f.path, mainPath);
-      else await encodeMp3(ffmpeg, f.path, mainPath, plan.main.kbps);
+      if (pf.main.mode === "asis") await copyFile(f.path, mainPath);
+      else await encodeMp3(ffmpeg, f.path, mainPath, pf.main.kbps);
       const mp = await probe(ffprobe, mainPath);
       const mainBytes = (await stat(mainPath)).size;
-      const mainCap = ext === "wav" || plan.wide ? MB64 : MB20;
+      const mainCap = ext === "wav" || pf.wide ? MB64 : MB20;
       if (!mp || mainBytes > mainCap) throw new Error(`the stored file came out wrong (${mainBytes} bytes)`);
       let carId = null;
       let carName = null;
       let carBytes = null;
-      if (plan.car) {
+      if (pf.car) {
         carId = hex32();
         carName = `${carId}.mp3`;
         const carPath = join(work, carName);
-        await encodeMp3(ffmpeg, f.path, carPath, plan.car.kbps);
+        await encodeMp3(ffmpeg, f.path, carPath, pf.car.kbps);
         const cp = await probe(ffprobe, carPath);
         carBytes = (await stat(carPath)).size;
-        if (!cp || carBytes > (plan.wide ? MB64 : MB20) || Math.abs(cp.duration_ms - mp.duration_ms) > Math.max(3000, mp.duration_ms * 0.03)) {
+        if (!cp || carBytes > (pf.wide ? MB64 : MB20) || Math.abs(cp.duration_ms - mp.duration_ms) > Math.max(3000, mp.duration_ms * 0.03)) {
           throw new Error("the car copy came out wrong");
         }
       }
@@ -450,7 +538,7 @@ async function main() {
         duration_ms: mp.duration_ms,
         car_key: carKey,
         car_bytes: carBytes,
-        wide: plan.wide,
+        wide: pf.wide,
         uploaded_at: new Date().toISOString(),
         manifest: null,
       };

@@ -19,6 +19,15 @@ Options: `--dry-run` (match and plan only; converts and uploads nothing), `--lim
 matched files), `--only funkfuture|xperimentalist`, `--refresh-suno` (read the Suno profiles again
 instead of the 12 hour cache), `--manifest-all` (put every uploaded file in the next manifest again).
 
+### With a plan (phone downloads, Dec 2026)
+
+`node import.mjs "<folder>" --plan plans/phone-songs.json` works from a list made ahead of time: each
+song on ONUS is marked `wants` (needs a file), `has` (already has one) or `hold` (waits for him). Suno
+is not read, songs that already have audio and repeats are left out, a file whose length does not fit
+its song is left out, and an upload that fails is tried again for about 40 minutes before the tool
+moves on, so a dropped connection is waited out. Every file left out is in `skipped.txt` (with why) or
+`unmatched.txt`.
+
 Needs Node 18.17 or newer and wrangler signed in to the ONUS Cloudflare account (`wrangler login`).
 ffmpeg and ffprobe come from npm (`ffmpeg-static`, `ffprobe-static`).
 
@@ -28,7 +37,8 @@ ffmpeg and ffprobe come from npm (`ffmpeg-static`, `ffprobe-static`).
   read as audio, are under 30 seconds or over 4 hours (`skipped.txt`).
 - Reads both Suno profiles' public clip lists (`studio-api.prod.suno.com/api/profiles/<handle>?page=N`,
   one page every 0.7 s, cached in `.state/suno/`).
-- Matching (`match.mjs`, same normalizing as the site's `src/lib/fileMatch.ts`): a Suno clip id in the
+- Matching (`match.mjs`, same normalizing as the site's `src/lib/fileMatch.ts`): the song's Suno link
+  inside the file (Suno's MP3 downloads carry it, so a renamed song still matches); a Suno clip id in the
   file name; else the exact normalized title (case, accents, punctuation, emoji and spaces ignored;
   " (1)" and " - Copy" left off); else the same with a trailing group like "(Remastered)" or a " v2"
   tail left off one side. When several clips share a title it picks the one about as long as the file
