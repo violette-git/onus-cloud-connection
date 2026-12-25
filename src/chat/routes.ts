@@ -320,8 +320,9 @@ export async function callLive(env: ChatEnv, cfg: ChatConfig, what: "start" | "p
   }
 }
 
-/** Make sure the listener is running. Says "on", "starting" or "off", never anything secret. */
+/** Make sure the listener is running. Says "on", "starting", "refused", "no answer" or "off" (not set up here), never anything secret. */
 export async function startLive(env: ChatEnv, cfg: ChatConfig): Promise<string> {
+  if (!env.CHAT_LIVE || !relayOn(env)) return "off";
   const s = await callLive(env, cfg, "start");
-  return typeof s?.state === "string" ? s.state : "off";
+  return typeof s?.state === "string" ? s.state : "no answer";
 }

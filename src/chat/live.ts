@@ -20,6 +20,8 @@ const QUERY = "/?v=10&encoding=json";
 const INTENTS = (1 << 9) | (1 << 15);
 const ALARM_MS = 30_000;
 const ROOMS_MS = 5 * 60_000;
+/** The site hands the settings over at least every 5 minutes. Not heard from for this long: ask if it still wants the listener. */
+const STALE_MS = 16 * 60_000;
 /** Close codes Discord never recovers from by itself: bad token, bad intents and the like. */
 const FATAL = new Set([4004, 4010, 4011, 4012, 4013, 4014]);
 /** After a fatal close, try again this much later (the owner may have fixed it on Discord's side). */
@@ -31,6 +33,7 @@ interface Storage {
   delete(key: string): Promise<boolean>;
   getAlarm(): Promise<number | null>;
   setAlarm(at: number): Promise<void>;
+  deleteAlarm(): Promise<void>;
 }
 interface State {
   storage: Storage;
@@ -40,6 +43,8 @@ export interface LiveEnv {
   /** Tests only. */
   GATEWAY_URL?: string;
   DISCORD_API?: string;
+  ALARM_MS?: number;
+  STALE_MS?: number;
   /** Where to ask for the settings after a restart. */
   SITE?: string;
 }
@@ -65,6 +70,7 @@ export class ChatLive {
   private fatal: { code: number; token: string } | null = null;
   private rooms = new Map<string, string>();
   private roomsAt = 0;
+  private askedAt = 0;
   private lines = new Map<string, Promise<void>>();
   private sending = new Map<string, { again: boolean; run: Promise<number> }>();
   readonly count = { in: 0, out: 0, connects: 0, resumes: 0 };
@@ -84,13 +90,45 @@ export class ChatLive {
 
   /** Runs every 30 seconds: keeps the object in memory, and reconnects a line that went quiet. */
   async alarm(): Promise<void> {
-    await this.ctx.storage.setAlarm(Date.now() + ALARM_MS);
-    if (!this.config) {
-      await fetch(`${this.env.SITE ?? "https://onus.social"}/api/chat/live`, { method: "POST", signal: AbortSignal.timeout(10_000) }).catch(() => undefined);
-      return;
+    await this.ctx.storage.setAlarm(Date.now() + this.alarmMs);
+    if (!this.config || Date.now() - this.askedAt > (this.env.STALE_MS ?? STALE_MS)) {
+      if (await this.unwanted()) return this.stop();
+      if (!this.config) return;
     }
     if (this.ws && Date.now() - this.heardAt > this.beatMs * 2) this.drop();
     if (!this.ws) await this.connect();
+  }
+
+  private get alarmMs(): number {
+    return this.env.ALARM_MS ?? ALARM_MS;
+  }
+
+  /**
+   * Ask the site for the settings (it hands them over in a call of its own). True only when the site clearly
+   * answers that instant chat is off, or is a version that doesn't know it. A site that is down changes nothing.
+   */
+  private async unwanted(): Promise<boolean> {
+    const asked = Date.now();
+    try {
+      const res = await fetch(`${this.env.SITE ?? "https://onus.social"}/api/chat/live`, { method: "POST", signal: AbortSignal.timeout(10_000) });
+      if (this.askedAt >= asked) return false;
+      if (res.status === 404 || res.status === 405) return true;
+      if (!res.ok) return false;
+      // an older version of the site answers with its front page
+      if (!(res.headers.get("content-type") ?? "").includes("json")) return true;
+      return ((await res.json()) as { live?: string }).live === "off";
+    } catch {
+      return false;
+    }
+  }
+
+  /** Undoing the site's side is enough: the listener hangs up and sleeps until a site asks for it again. */
+  private async stop(): Promise<void> {
+    this.config = null;
+    this.session = null;
+    this.drop(1000);
+    await this.ctx.storage.delete("session");
+    await this.ctx.storage.deleteAlarm();
   }
 
   private get chat(): ChatConfig {
@@ -103,6 +141,7 @@ export class ChatLive {
   private async start(config: LiveConfig): Promise<void> {
     const changed = this.config !== null && this.config.token !== config.token;
     this.config = config;
+    this.askedAt = Date.now();
     if (changed) {
       this.fatal = null;
       this.retryAt = 0;
@@ -110,7 +149,7 @@ export class ChatLive {
       await this.ctx.storage.delete("session");
       this.drop();
     }
-    if ((await this.ctx.storage.getAlarm()) === null) await this.ctx.storage.setAlarm(Date.now() + ALARM_MS);
+    if ((await this.ctx.storage.getAlarm()) === null) await this.ctx.storage.setAlarm(Date.now() + this.alarmMs);
     if (Date.now() - this.roomsAt > ROOMS_MS) this.ctx.waitUntil(this.loadRooms());
     if (!this.ws) this.ctx.waitUntil(this.connect());
   }

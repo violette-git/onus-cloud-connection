@@ -84,7 +84,7 @@ try {
   const roomId = Object.fromEntries((await q("select slug, id from public.chat_rooms")).map((r) => [r.slug, r.id]));
 
   /* -------------------------------------------------------------- the stand-in Discord and database address */
-  const D = { messages: [], posts: [], hooks: [], identifies: 0, resumes: 0, rest: 0, rate: 0, log: [], events: [], seq: 0, sockets: new Set(), secrets: false, dbDown: 0, nudges: 0, onRead: null };
+  const D = { messages: [], posts: [], hooks: [], identifies: 0, resumes: 0, rest: 0, rate: 0, log: [], events: [], seq: 0, sockets: new Set(), secrets: false, dbDown: 0, nudges: 0, onRead: null, site: "new" };
   let n = 2000000000000000000n;
   const newId = () => String(++n);
   const msg = (channel, content, extra = {}) => ({ id: newId(), channel_id: channel, guild_id: GUILD, type: 0, content, timestamp: new Date().toISOString(), edited_timestamp: null, author: { id: "1000000000000000901", username: "demo_friend", global_name: "Demo Friend", avatar: null }, mentions: [], attachments: [], ...extra });
@@ -117,6 +117,13 @@ try {
     try {
       if (u.pathname === "/api/chat/live") {
         D.nudges++;
+        if (D.site === "down") return out(503, {});
+        if (D.site === "older") return out(405, null);
+        if (D.site === "page") {
+          res.writeHead(200, { "content-type": "text/html" });
+          return res.end("<!doctype html>");
+        }
+        if (D.site === "off") return out(200, { live: "off" });
         const r = await mf.dispatchFetch("http://site/api/chat/live", { method: "POST" });
         return out(200, await r.json());
       }
@@ -217,7 +224,7 @@ try {
   const options = async () => ({
     workers: [
       { name: "pages", modules: true, compatibilityDate: process.env.COMPAT ?? "2026-12-17", script: await bundle("scripts/chat-live-pages.ts", join(dir, "pages.js")), bindings: { DISCORD_BOT_TOKEN: TOKEN, CHAT_BRIDGE: "1", RADIO_UPLOAD_SECRET: SECRET, SUPABASE_URL: base, DISCORD_API: `${base}/discord` }, durableObjects: { CHAT_LIVE: { className: "ChatLive", scriptName: "chat-live" } } },
-      { name: "chat-live", modules: true, compatibilityDate: process.env.COMPAT ?? "2026-12-17", script: await bundle("src/chat/live.ts", join(dir, "live.js")), bindings: { GATEWAY_URL: gate, DISCORD_API: `${base}/discord`, SITE: base }, durableObjects: { CHAT_LIVE: { className: "ChatLive", useSQLite: true } } },
+      { name: "chat-live", modules: true, compatibilityDate: process.env.COMPAT ?? "2026-12-17", script: await bundle("src/chat/live.ts", join(dir, "live.js")), bindings: { GATEWAY_URL: gate, DISCORD_API: `${base}/discord`, SITE: base, ALARM_MS: Number(process.env.ALARM_MS ?? 3000), STALE_MS: 2000 }, durableObjects: { CHAT_LIVE: { className: "ChatLive", useSQLite: true } } },
     ],
     durableObjectsPersist: join(dir, "do"),
   });
@@ -407,6 +414,33 @@ try {
     assert.equal(D.resumes, r + 1);
     assert.equal(D.identifies, i);
   });
+  await test("the site is away for a while: the listener keeps going", async () => {
+    D.site = "down";
+    const c = D.nudges;
+    await until("asked twice", () => D.nudges >= c + 2, 80000);
+    const m = say(CH.general, "Demo while the site is down");
+    await until("arrived", () => row(m.id));
+    D.site = "new";
+  });
+  for (const undone of ["older", "page", "off"]) {
+    await test(`undoing the site's side (${undone}) is enough: the listener hangs up, stays quiet, and starts again when asked`, async () => {
+      D.site = undone;
+      await until("hung up", () => D.sockets.size === 0, 50000);
+      const c = D.nudges, i = D.identifies;
+      await sleep(Number(process.env.ALARM_MS ?? 3000) > 5000 ? 1000 : 7000);
+      assert.equal(D.sockets.size, 0);
+      assert.equal(D.nudges, c, "no more asking");
+      const m = msg(CH.general, `Demo by the timer (${undone})`);
+      D.messages.push(m);
+      D.site = "new";
+      await q("update chat_private.room_sync set last_sync_at = '-infinity'");
+      await site("/tick");
+      await until("the timer still brings messages", () => row(m.id));
+      await until("connected again", () => D.identifies === i + 1);
+      const l = say(CH.general, `Demo live again (${undone})`);
+      await until("live again", () => row(l.id));
+    });
+  }
   await test("no secret is kept in the listener's storage", () => {
     const hit = spawnSync("grep", ["-rlaE", `${TOKEN.replaceAll(".", "\\.")}|${SECRET}`, join(dir, "do")], { encoding: "utf8" });
     assert.equal(hit.stdout, "");
