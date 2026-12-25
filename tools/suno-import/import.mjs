@@ -166,7 +166,7 @@ export function keepableKind(p, ext) {
 /**
  * The plan for one file: how the stored file and the car copy are made.
  * wavCap: a wav over this many bytes is stored as an MP3 at up to 320 kbps instead. wrangler gives up on an
- * upload after 3 minutes, so on a slow line a 40 MB wav can never go up; with --plan the cap is 20 MB.
+ * upload after 3 minutes, so on a slow line a 40 MB wav can never go up; with --plan every wav becomes an MP3.
  * main: { mode: "asis", kind } or { mode: "mp3", kbps }; car: null or { kbps }; wide: true when a file
  * is over the site's own size limits (allowed for imports only, up to 64 MB).
  */
@@ -494,6 +494,7 @@ async function main() {
   const first = new Set(plan?.first ?? []);
   matched.sort((a, b) => first.has(b.r.clip.id) - first.has(a.r.clip.id));
   const todo = matched.slice(0, opt.limit);
+  const firstLeft = todo.filter((m) => first.has(m.r.clip.id)).length;
 
   /** Writes the uploaded files that are in no manifest yet to a new one and uploads it. */
   const manifests = [];
@@ -516,7 +517,7 @@ async function main() {
     log(`  manifest: ${BUCKET}/${key} (${entries.length} entries)`);
   };
   for (const [i, { f, r }] of todo.entries()) {
-    const pf = planFile(f, plan ? MB20 : MB64);
+    const pf = planFile(f, plan ? 0 : MB64);
     const handle = r.clip.handle;
     const tag = `[${i + 1}/${todo.length}] ${f.rel} -> ${handle}: ${r.clip.title || "(no title)"}`;
     if (pf.skip) {
@@ -530,6 +531,9 @@ async function main() {
       log(`${tag}  (${r.how}${r.tie ? `, picked from ${r.tie.candidates} by ${r.tie.chosen_by}` : ""}; ${desc})`);
       continue;
     }
+    // with a plan, songs can go live in groups instead of all at the end: before the first song (what an
+    // earlier run left over), after the songs that go first, and after every GROUP songs, failed or not
+    if (plan && (i === 0 || i === firstLeft || (i > firstLeft && (i - firstLeft) % GROUP === 0))) await writeManifest();
     try {
       const id = hex32();
       const ext = pf.kind;
@@ -585,8 +589,6 @@ async function main() {
       uploaded++;
       failures = 0;
       log(`${tag}  uploaded (${desc})`);
-      // with a plan, songs can go live in groups instead of all at the end
-      if (plan && (i + 1 === first.size || (i + 1 > first.size && (i + 1 - first.size) % GROUP === 0))) await writeManifest();
     } catch (e) {
       failures++;
       skipped.push({ file: f.rel, reason: `failed: ${e.message}` });
