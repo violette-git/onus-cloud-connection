@@ -1,0 +1,13 @@
+name: Suno box probe
+on: { push: { branches: [suno-box-probe] } }
+permissions: { contents: read }
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm i --no-save --ignore-scripts playwright@1.56.1 2>&1 | tail -1
+      - run: node probe/suno-box.mjs
