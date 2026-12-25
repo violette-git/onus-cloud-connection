@@ -5,7 +5,7 @@ import { Music2, Plus } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import { REQUEST_LIST_SELECT } from "../lib/selects";
 import type { RequestStatus, SongRequest } from "../lib/types";
-import { GENRE_PRESETS } from "../lib/constants";
+import { GENRE_FILTERS } from "../lib/constants";
 import { useDebounced } from "../hooks/useDebounced";
 import { PageHeader, RequestCard } from "../components/Cards";
 import { ChipRow, SearchInput, Segmented } from "../components/Filters";
@@ -23,7 +23,6 @@ const STATUS_OPTIONS: Array<{ key: StatusFilter; label: string }> = [
   { key: "all", label: "All" },
 ];
 const PAGE = 24;
-const GENRE_FILTERS = GENRE_PRESETS.slice(0, 15);
 
 function escapeLike(v: string) {
   return v.replace(/[\\%_]/g, (m) => `\\${m}`);

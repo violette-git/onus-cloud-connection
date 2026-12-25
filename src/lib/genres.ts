@@ -12,8 +12,12 @@ const SYNONYMS: Record<string, string[]> = {
   "rock": ["rock", "hard rock", "alt rock", "alternative rock", "classic rock", "soft rock", "garage rock", "psychedelic rock", "psych rock", "prog rock", "progressive rock", "grunge", "post rock", "rock and roll", "rock n roll", "rockabilly", "stoner rock", "surf rock", "blues rock", "southern rock"],
   "indie": ["indie", "indie rock", "indie pop", "indie folk", "alternative", "alt", "shoegaze", "bedroom pop", "dream pop", "post punk revival"],
   "country": ["country", "americana", "bluegrass", "honky tonk", "country rock", "outlaw country", "country pop", "western", "alt country"],
-  "electronic": ["electronic", "electronica", "edm", "electro", "techno", "trance", "dubstep", "drum and bass", "drum n bass", "drum & bass", "dnb", "d&b", "jungle", "breakbeat", "synthwave", "retrowave", "idm", "glitch", "future bass", "hardstyle", "garage", "uk garage", "2 step", "electroclash", "chiptune", "industrial", "darkwave", "vaporwave", "big room", "dance"],
+  "electronic": ["electronic", "electronica", "edm", "electro", "techno", "trance", "dubstep", "breakbeat", "synthwave", "retrowave", "idm", "glitch", "future bass", "garage", "uk garage", "2 step", "electroclash", "chiptune", "industrial", "darkwave", "vaporwave", "big room", "dance"],
   "house": ["house", "deep house", "tech house", "progressive house", "future house", "acid house", "afro house", "chicago house", "tropical house", "electro house", "disco house", "amapiano"],
+  // Fast dance music has genres of its own (ONUS Rush plays them), so these words don't also mean Electronic.
+  "drum and bass": ["drum and bass", "drum n bass", "drum & bass", "drum'n'bass", "drumnbass", "dnb", "d&b", "d n b", "neurofunk", "liquid funk", "drumstep", "techstep", "darkstep"],
+  "hardstyle": ["hardstyle", "hard style", "rawstyle", "hard dance", "gabber", "frenchcore", "happy hardcore", "jumpstyle"],
+  "jungle": ["jungle", "ragga jungle"],
   "lo-fi": ["lo-fi", "lofi", "lo fi", "low fi", "chillhop", "lofi hip hop", "lo fi hip hop", "bedroom"],
   "experimental": ["experimental", "avant garde", "noise", "noise music", "glitch", "musique concrete", "musique concr\u00e8te", "sound collage", "plunderphonics", "plunderphonic", "aleatoric", "atonal", "free improvisation", "deconstructed club", "microtonal"],
   "jazz": ["jazz", "smooth jazz", "bebop", "swing", "big band", "jazz fusion", "acid jazz", "nu jazz", "bossa nova", "cool jazz", "free jazz", "jazz hop"],
@@ -32,6 +36,9 @@ const SYNONYMS: Record<string, string[]> = {
   "children's": ["children's", "childrens", "children", "kids", "kid", "nursery rhyme", "nursery", "lullaby"],
   "comedy": ["comedy", "parody", "funny", "novelty", "comedic", "satire", "joke"],
 };
+
+/** Dance music called hardcore: not punk. */
+const DANCE_HARDCORE = /\b(?:breakbeat|happy|rave|gabber|uk|digital) hardcore\b(?! punk)|\bhardcore (?:techno|rave|gabber|breaks|breakbeat|jungle)\b/g;
 
 /** Lower case, "-" "_" "/" and runs of spaces as one space, curly apostrophes made straight. */
 function norm(s: string): string {
@@ -56,6 +63,8 @@ function escapeRe(s: string): string {
 export function pickGenres(style: string, known: readonly string[], max = 3): string[] {
   if (typeof style !== "string" || !style.trim() || !known.length || max <= 0) return [];
   const text = ` ${norm(style)} `;
+  // The same length with those words blanked, so a genre's place in the text stays the same.
+  const noDanceHardcore = text.replace(DANCE_HARDCORE, (m) => " ".repeat(m.length));
   const found: { genre: string; at: number }[] = [];
   for (const genre of known) {
     const key = norm(genre);
@@ -65,7 +74,7 @@ export function pickGenres(style: string, known: readonly string[], max = 3): st
       if (!w) continue;
       // Whole words only: "rap" must not match "trap" or "grape", "pop" not "popping".
       const re = new RegExp(`(?<![a-z0-9&'])${escapeRe(w)}(?![a-z0-9&'])`);
-      const m = re.exec(text);
+      const m = re.exec(key === "punk" ? noDanceHardcore : text);
       if (m && (at < 0 || m.index < at)) at = m.index;
     }
     if (at >= 0) found.push({ genre, at });
