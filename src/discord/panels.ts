@@ -243,11 +243,16 @@ export function pickOnAir(now: unknown): NowSong | null {
   };
 }
 
+/**
+ * One song as "**Title** by @handle · [Open](song page)". Discord does not undo backslash escapes inside the
+ * words of a [text](link), so titles like "remix [live]" showed stray backslashes when the title itself was
+ * the link. The title and handle now stay outside any link (escapes work there) and the link has fixed words.
+ */
 const songLine = (site: string, s: NowSong) => {
   const title = safe(s.title, 100) || "A song";
-  const t = s.song_id ? `[${title}](${site}/songs/${s.song_id})` : `**${title}**`;
-  const by = s.handle ? ` by [@${safe(s.handle, 40)}](${site}/u/${encodeURIComponent(s.handle)})` : "";
-  return `${t}${by}`;
+  const by = s.handle ? ` by @${safe(s.handle, 40)}` : "";
+  const open = s.song_id ? ` · [Open](${site}/songs/${s.song_id})` : "";
+  return `**${title}**${by}${open}`;
 };
 
 /** The button that opens the ONUS Radio player inside Discord (the Activity). Answered with LAUNCH_ACTIVITY. */

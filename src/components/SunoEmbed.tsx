@@ -4,6 +4,8 @@ import { parseSunoUrl, sunoEmbedUrl } from "../lib/suno";
 import { clearOnAirIf, setOnAir, type OnAirSong } from "../lib/onAir";
 import { useClickToLoad } from "../lib/usePlayLock";
 import { track } from "../lib/track";
+import { useEmbedButton } from "../lib/embedPlayer";
+import { sunoEmbed } from "../lib/embedPlay";
 import { PlayCard } from "./PlayCard";
 import { cx } from "./ui";
 
@@ -39,7 +41,8 @@ function useMarkOnAir(ref: RefObject<HTMLIFrameElement | null>, song: OnAirSong 
 /**
  * Official Suno embed player, with a plain link below as a fallback. Suno's player cannot be paused from
  * the page, so it loads only when the listener presses Play (one sound at a time on ONUS), and goes
- * back to the Play card when another player starts.
+ * back to the Play card when another player starts. One press starts it in the bar at the bottom, which stays
+ * from page to page (EmbedPlayer.tsx); on a page without that bar it opens in place.
  */
 export function SunoEmbed({
   id,
@@ -68,10 +71,12 @@ export function SunoEmbed({
   useEffect(() => {
     if (loaded) frame.current?.focus();
   }, [loaded]);
+  const countId = playCountId ?? onAir?.id;
+  const bar = useEmbedButton(sunoEmbed(id, title ?? "This song", countId ?? null));
   const play = () => {
+    if (bar) return bar.press();
     load();
     if (onAir) setOnAir(onAir);
-    const countId = playCountId ?? onAir?.id;
     if (countId) track("song_play", { song_id: countId, props: { player: "suno" } });
   };
   return (
@@ -88,7 +93,7 @@ export function SunoEmbed({
             className="block w-full border-0"
           />
         ) : (
-          <PlayCard title={title ?? "This song"} source="Suno" onPlay={play} />
+          <PlayCard title={title ?? "This song"} source="Suno" onPlay={play} on={bar?.on} />
         )}
       </div>
       <div className="flex items-center justify-between gap-3 border-t border-ink-600 px-4 py-2.5">

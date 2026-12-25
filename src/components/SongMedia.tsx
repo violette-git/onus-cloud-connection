@@ -83,7 +83,7 @@ export function SongMedia({ song, onAir, className }: { song: MediaSong; onAir?:
           />
         </div>
       ) : linkPlayer && song.source_url ? (
-        <MusicLinkPlayer url={song.source_url} title={song.title} />
+        <MusicLinkPlayer url={song.source_url} title={song.title} songId={song.id} />
       ) : (
         <div className="flex items-center gap-3 bg-ink-850 px-4 py-4 text-sm text-fg-subtle">
           <Music2 className="h-4 w-4 shrink-0" aria-hidden />

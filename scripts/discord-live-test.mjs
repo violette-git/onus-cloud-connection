@@ -244,10 +244,11 @@ await test("now playing: one embed per channel, Listen and Add your song link bu
   assert.equal(m.embeds.length, 4);
   assert.equal(m.embeds[0].title, "ONUS Radio 24/7");
   assert.equal(m.embeds[0].url, "https://onus.social/radio?ch=onus");
-  assert.match(m.embeds[0].description, new RegExp(`^Now: \\[Demo Porch Song\\]\\(https://onus\\.social/songs/${SONG(1)}\\) by \\[@demo\\\\_artist\\]\\(https://onus\\.social/u/demo_artist\\)\\nShow: Late Night$`));
-  assert.match(m.embeds[1].description, /^Up next: \[Demo Riff\]/);
+  assert.match(m.embeds[0].description, new RegExp(`^Now: \\*\\*Demo Porch Song\\*\\* by @demo\\\\_artist · \\[Open\\]\\(https://onus\\.social/songs/${SONG(1)}\\)\\nShow: Late Night$`));
+  assert.match(m.embeds[1].description, /^Up next: \*\*Demo Riff\*\*/);
   assert.equal(m.embeds[2].description, "Nothing on air right now.");
-  assert.match(m.embeds[3].description, /\*\*Demo Haze\*\*/, "no song id means no link");
+  assert.match(m.embeds[3].description, /\*\*Demo Haze\*\*/);
+  assert.ok(!/\]\(/.test(m.embeds[3].description), "no song id means no link");
   const b = allButtons(m);
   assert.equal(b.length, 5);
   assert.ok(b.every((x) => x.type === 2 && x.style === 5 && !x.custom_id), "link buttons only");
@@ -263,8 +264,8 @@ await test("trending: Top 10 with rank, title, artist and link, See all to /expl
   assertWithinLimits(m);
   const lines = m.embeds[0].description.split("\n");
   assert.equal(lines.length, 10);
-  assert.match(lines[0], new RegExp(`^\\*\\*1\\.\\*\\* \\[Demo hit 1\\]\\(https://onus\\.social/songs/${SONG(1)}\\)$`));
-  assert.match(lines[9], /^\*\*10\.\*\* \[Demo hit 10\].* by \[@demo\\_a\]/);
+  assert.match(lines[0], new RegExp(`^\\*\\*1\\.\\*\\* \\*\\*Demo hit 1\\*\\* · \\[Open\\]\\(https://onus\\.social/songs/${SONG(1)}\\)$`));
+  assert.match(lines[9], /^\*\*10\.\*\* \*\*Demo hit 10\*\* by @demo\\_a · \[Open\]/);
   const see = allButtons(m).find((b) => b.label === "See all");
   assert.equal(see.url, "https://onus.social/explore");
   assert.match(P.buildTrending([]).embeds[0].description, /Nothing is trending yet/);
@@ -283,6 +284,15 @@ await test("limits: long names and many channels stay inside Discord's limits", 
   assert.ok(P.readMarker(t));
   assert.equal(P.rows(Array.from({ length: 40 }, (_, i) => ({ type: 2, style: 5, label: `${i}`, url: "https://onus.social/" }))).length, 5);
   assertWithinLimits(P.buildRolePicker());
+});
+
+await test("escaping: titles with brackets never put a backslash inside the words of a link", () => {
+  const m = P.buildNowPlaying([{ id: "heavy", name: "ONUS Heavy", block: null, song: { song_id: SONG(3), title: "bugs in the system - [creepy crawlies remix @pegasus remix]", handle: "xperimentalist", playing: true } }]);
+  const d = m.embeds[0].description;
+  for (const label of d.matchAll(/\[([^\]]*)\]\(/g)) assert.ok(!label[1].includes("\\"), `link words without backslashes: ${label[1]}`);
+  assert.ok(d.includes("**bugs in the system - \\[creepy crawlies remix @pegasus remix\\]**"), "the title keeps its brackets, escaped outside any link");
+  const tr = P.buildTrending([{ song_id: SONG(4), title: "song_name [live] *take 2*", handle: "a_b" }]).embeds[0].description;
+  for (const label of tr.matchAll(/\[([^\]]*)\]\(/g)) assert.ok(!label[1].includes("\\"));
 });
 
 await test("escaping: markdown, @everyone and @here are neutralised", () => {

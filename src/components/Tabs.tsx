@@ -46,7 +46,7 @@ export function Tabs<T extends string>({
       ref={ref}
       role="tablist"
       aria-label={label}
-      className={cx("no-scrollbar -mx-1 flex gap-1 overflow-x-auto overflow-y-hidden px-1 shadow-[inset_0_-2px_0_#3B382E]", fadeClass)}
+      className={cx("no-scrollbar relative -mx-1 flex gap-1 overflow-x-auto overflow-y-hidden px-1 shadow-[inset_0_-2px_0_#3B382E]", fadeClass)}
     >
       {tabs.map((t, i) => {
         const active = t.key === value;

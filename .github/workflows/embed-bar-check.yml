@@ -1,0 +1,70 @@
+# Plays songs on the built website in real browsers: one press starts them, pages don't stop them. No secrets, nothing live is changed.
+name: Song bar check
+on:
+  push:
+    branches: ["site-one-tap-*"]
+  workflow_dispatch:
+concurrency:
+  group: song-bar-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: write
+jobs:
+  look:
+    name: ${{ matrix.kind }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env:
+      KIND: ${{ matrix.kind }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { kind: chrome, os: ubuntu-latest }
+          - { kind: phone, os: ubuntu-latest }
+          - { kind: firefox, os: ubuntu-latest }
+          - { kind: mac, os: macos-latest }
+          - { kind: iphone, os: macos-latest }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npx vite build
+      - if: matrix.kind == 'firefox'
+        # Firefox needs somewhere to send the sound, or it plays nothing: a sound card that isn't there.
+        run: |
+          npx playwright install --with-deps firefox
+          sudo apt-get install -y -q pulseaudio
+          pulseaudio --start --exit-idle-time=-1
+          pactl load-module module-null-sink sink_name=nowhere
+          pactl set-default-sink nowhere
+      - name: Look
+        run: |
+          mkdir -p "out/$KIND"
+          # The radio's song files are not part of the build, so those come from the site.
+          echo 'export default { preview: { proxy: { "/radio/audio": { target: "https://onus-2rv.pages.dev", changeOrigin: true } } } };' > bar-preview.config.mjs
+          npx vite preview --config bar-preview.config.mjs --host localhost --port 4173 --strictPort > "out/$KIND/web.txt" 2>&1 &
+          for _ in 1 2 3 4 5 6 7 8 9 10; do curl -sf -o /dev/null http://localhost:4173/ && break; sleep 1; done
+          case "$KIND" in
+            iphone)
+              sudo safaridriver --enable
+              export UDID=$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries[] | select(.key | test("iOS")) | {key, d: .value[] | select(.name | test("^iPhone"))}] | sort_by(.key) | last | .d.udid')
+              xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b > /dev/null
+              xcrun simctl spawn "$UDID" defaults write com.apple.mobilesafari RemoteAutomationEnabled -bool true || true
+              xcrun simctl openurl "$UDID" http://localhost:4173/help; sleep 15
+              node scripts/embed-bar-safari.mjs "$KIND" "out/$KIND" ;;
+            mac) sudo safaridriver --enable; node scripts/embed-bar-safari.mjs "$KIND" "out/$KIND" ;;
+            *) node scripts/embed-bar-check.mjs "$KIND" "out/$KIND" ;;
+          esac
+      - name: Save the pictures to a git ref
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd "out/$KIND"; cat results.md >> "$GITHUB_STEP_SUMMARY" || true
+          git init -q; git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A; git commit -q -m "Song bar check, $KIND"
+          git push -q "https://x-access-token:$GH_TOKEN@github.com/${{ github.repository }}.git" "HEAD:refs/onus-shots/bar-${{ github.run_id }}-$KIND"
