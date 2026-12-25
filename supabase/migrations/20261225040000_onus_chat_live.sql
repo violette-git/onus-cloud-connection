@@ -174,7 +174,6 @@ begin
   return null;
 end $$;
 revoke all on function public.chat_messages_gone() from public, anon, authenticated;
-drop trigger if exists chat_messages_gone on public.chat_messages;
-create trigger chat_messages_gone after update of deleted_at, hidden_by_mod on public.chat_messages
+create or replace trigger chat_messages_gone after update of deleted_at, hidden_by_mod on public.chat_messages
 for each row when ((old.deleted_at is null and new.deleted_at is not null) or (not old.hidden_by_mod and new.hidden_by_mod))
 execute function public.chat_messages_gone();
