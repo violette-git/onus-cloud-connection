@@ -12,7 +12,7 @@
  * heard, so the page can show the song that is actually playing.
  */
 import { useEffect, useRef } from "react";
-import { STREAM_HLS_URL } from "../lib/features/radioStream";
+import { HLS_LIVE_CONFIG, STREAM_HLS_URL } from "../lib/features/radioStream";
 
 type HlsFrag = { programDateTime: number | null; start: number };
 type HlsData = { fatal?: boolean; details?: string; frag?: HlsFrag };
@@ -35,15 +35,7 @@ const LONG_STALL_MS = 2000;
 /** Native HLS (Safari/iOS): how far behind the end of the seekable range to sit (s). */
 const NATIVE_EDGE_S = 4;
 
-/** hls.js settings for a low-delay live radio stream with 2 s segments, no LL-HLS parts. */
-export const HLS_LIVE_CONFIG = {
-  lowLatencyMode: false,
-  liveSyncDurationCount: 2,
-  liveMaxLatencyDurationCount: 5,
-  maxLiveSyncPlaybackRate: 1.1,
-  backBufferLength: 10,
-  maxBufferLength: 12,
-} as const;
+export { HLS_LIVE_CONFIG };
 
 export function StreamPlayer({
   playing,

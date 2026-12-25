@@ -250,8 +250,17 @@ const songLine = (site: string, s: NowSong) => {
   return `${t}${by}`;
 };
 
+/** The button that opens the ONUS Radio player inside Discord (the Activity). Answered with LAUNCH_ACTIVITY. */
+export const ACTIVITY_BUTTON_ID = "activity:open";
+export const ACTIVITY_BUTTON_LABEL = "Open player in Discord";
+
+export interface NowPlayingOptions {
+  /** DISCORD_ACTIVITY=1: show the "Open player in Discord" button first. Off, the panel is exactly as before. */
+  activity?: boolean;
+}
+
 /** The "Now playing on ONUS Radio" panel: one embed per channel (up to 9), Listen and Add your song buttons. */
-export function buildNowPlaying(channels: NowChannel[], site = SITE): PanelMessage {
+export function buildNowPlaying(channels: NowChannel[], site = SITE, opts: NowPlayingOptions = {}): PanelMessage {
   const list = channels.filter((c) => c && SLUG.test(c.id)).slice(0, 9);
   const embeds: Embed[] = list.map((c) => {
     const radio = `${site}/radio?ch=${encodeURIComponent(c.id)}`;
@@ -260,11 +269,13 @@ export function buildNowPlaying(channels: NowChannel[], site = SITE): PanelMessa
     return { title: plain(c.name || c.id, 80), url: radio, color: BRAND, description: `${what}${show}` };
   });
   if (!embeds.length) embeds.push({ title: "ONUS Radio", url: `${site}/radio`, color: BRAND, description: "The radio is quiet right now. Check back soon." });
-  const buttons = [
+  const buttons: Array<Button | null> = [
     ...list.map((c) => link(`${site}/radio?ch=${encodeURIComponent(c.id)}`, list.length > 1 ? `Listen: ${plain(c.name || c.id, 60)}` : "Listen")),
     link(`${site}/songs/new`, "Add your song"),
   ];
   if (!list.length) buttons.unshift(link(`${site}/radio`, "Listen"));
+  // A component button (not a link): the interactions route answers it with type 12, LAUNCH_ACTIVITY.
+  if (opts.activity) buttons.unshift({ type: 2, style: 1, label: ACTIVITY_BUTTON_LABEL, custom_id: ACTIVITY_BUTTON_ID });
   return seal("now-playing", { content: "**Now playing on ONUS Radio**", embeds, components: rows(buttons), allowed_mentions: { parse: [] } }, "Updates every few minutes");
 }
 

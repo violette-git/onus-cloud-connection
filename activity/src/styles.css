@@ -1,0 +1,520 @@
+/* ONUS Radio in Discord. The site's "Pirate Signal" look (tailwind.config.js): warm press-black,
+   cream paper, acid for actions, flare for live, print shadows, Archivo and JetBrains Mono.
+   The fonts are inlined by scripts/build-activity.mjs (no font CDN); system fonts stand in if
+   Discord's policy refuses them. */
+@font-face {
+  font-family: "Archivo Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  src: url("@ARCHIVO@") format("woff2");
+}
+@font-face {
+  font-family: "JetBrains Mono Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url("@JETBRAINS@") format("woff2");
+}
+
+:root {
+  --ink-950: #0e0d0b;
+  --ink-900: #15140f;
+  --ink-850: #1b1a15;
+  --ink-800: #23211b;
+  --ink-700: #2d2a22;
+  --ink-600: #3b382e;
+  --ink-500: #4e4a3e;
+  --fg: #f3eee2;
+  --fg-soft: #d9d2c2;
+  --fg-muted: #b3ab99;
+  --acid: #d7ff3f;
+  --flare: #ff5aa8;
+  --flare-text: #ff7dba;
+  --paper: #f3eee2;
+  --line: #7d7563;
+  --warn: #ffc04d;
+  --sans: "Archivo Variable", Archivo, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--ink-950);
+  color: var(--fg);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.4;
+  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+[hidden] {
+  display: none !important;
+}
+
+.app {
+  min-height: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: max(12px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ---------------- header: the mark with ONUS RADIO to its right ---------------- */
+.top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.logo {
+  width: 22px;
+  height: 24px;
+  fill: var(--fg);
+  flex: none;
+}
+.word {
+  font-weight: 800;
+  letter-spacing: 0.32em;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.word b {
+  color: var(--acid);
+  font-weight: 800;
+}
+.tag {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-950);
+  background: var(--warn);
+  padding: 3px 7px;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+
+/* ---------------- station picker: wraps, never scrolls sideways ---------------- */
+.stations {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.station {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px 3px 12px 3px;
+  background: var(--ink-900);
+  color: var(--fg-soft);
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.station:hover {
+  color: var(--fg);
+  border-color: var(--fg-muted);
+}
+.station.on {
+  background: var(--acid);
+  border-color: var(--acid);
+  color: var(--ink-950);
+  box-shadow: 3px 3px 0 0 var(--flare);
+}
+.station:focus-visible,
+.tune:focus-visible,
+.mute:focus-visible,
+.open:focus-visible,
+.volume:focus-visible {
+  outline: 2px solid var(--acid);
+  outline-offset: 2px;
+}
+.live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--flare);
+  flex: none;
+}
+.station.on .live-dot {
+  background: var(--ink-950);
+}
+
+/* ---------------- the stage ---------------- */
+.stage {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border: 1px solid var(--ink-600);
+  background: var(--ink-900);
+  border-radius: 22px 4px 22px 4px;
+  padding: 16px;
+  min-width: 0;
+}
+.now {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  text-align: center;
+}
+.cover {
+  width: min(62vw, 38vh, 260px);
+  aspect-ratio: 1;
+  flex: none;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 5px 5px 0 0 var(--flare);
+  background: var(--ink-800);
+}
+.cover-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.plate {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    repeating-linear-gradient(135deg, rgb(14 13 11 / 0.08) 0 10px, transparent 10px 20px),
+    var(--ink, var(--acid));
+}
+.plate-mark {
+  width: 44%;
+  height: 44%;
+  fill: var(--ink-950);
+}
+.meta {
+  min-width: 0;
+  width: 100%;
+}
+.status {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 4px 8px;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--flare);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+.dot.off {
+  background: var(--ink-500);
+  animation: none;
+}
+.status-word {
+  color: var(--flare-text);
+}
+.status-where {
+  color: var(--fg-muted);
+}
+.title {
+  margin: 8px 0 0;
+  font-size: clamp(22px, 6vw, 34px);
+  font-weight: 800;
+  font-stretch: 85%;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+.artist {
+  margin: 6px 0 0;
+  font-family: var(--mono);
+  font-size: 14px;
+  color: var(--fg-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.artist span {
+  color: var(--fg-soft);
+}
+.artist.muted {
+  font-family: var(--sans);
+  white-space: normal;
+}
+.show {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--acid);
+  font-weight: 700;
+}
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* display-only progress: no thumb, no click */
+.progress {
+  pointer-events: none;
+  user-select: none;
+}
+.bar {
+  height: 6px;
+  background: var(--ink-700);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.bar i {
+  display: block;
+  height: 100%;
+  background: var(--acid);
+  transition: width 0.45s linear;
+}
+.bar.live i {
+  background: repeating-linear-gradient(90deg, var(--flare) 0 12px, transparent 12px 20px);
+  opacity: 0.7;
+}
+.times {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 5px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.tune {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 56px;
+  border: 0;
+  border-radius: 12px 3px 12px 3px;
+  background: var(--paper);
+  color: var(--ink-950);
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 0 var(--flare);
+}
+.tune:hover {
+  background: var(--acid);
+}
+.tune.on {
+  background: var(--ink-800);
+  color: var(--fg);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.mute {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--ink-850);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.mute svg {
+  width: 22px;
+  height: 22px;
+}
+.mute[aria-pressed="true"] {
+  color: var(--flare-text);
+}
+.volume {
+  flex: 0 1 140px;
+  min-width: 70px;
+  accent-color: var(--acid);
+  height: 44px;
+}
+.note {
+  margin: 0;
+  min-height: 0;
+  font-size: 13px;
+  color: var(--warn);
+}
+.note:empty {
+  display: none;
+}
+.upnext {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  padding: 10px 12px;
+  border: 1px dashed var(--ink-500);
+  border-radius: 4px;
+  min-width: 0;
+}
+.upnext:empty {
+  display: none;
+}
+.label {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+}
+.next-title {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.next-by {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--fg-muted);
+}
+.open {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--acid);
+  font-weight: 700;
+  font-size: 15px;
+  text-decoration: none;
+}
+.open::after {
+  content: "\2197";
+  margin-left: 6px;
+}
+.open:hover {
+  text-decoration: underline;
+}
+.rules {
+  margin: 0;
+  font-size: 12px;
+  color: var(--fg-muted);
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dot {
+    animation: none;
+  }
+  .bar i {
+    transition: none;
+  }
+}
+
+/* ---------------- wide (desktop Discord): cover left, the rest right ---------------- */
+@media (min-width: 720px) {
+  .app {
+    padding: 20px 24px;
+    gap: 16px;
+  }
+  .stage {
+    flex-direction: row;
+    align-items: stretch;
+    gap: 28px;
+    padding: 24px;
+  }
+  .now {
+    flex-direction: row;
+    align-items: center;
+    text-align: left;
+    flex: 1 1 58%;
+    gap: 24px;
+  }
+  .cover {
+    width: min(30vw, 52vh, 300px);
+  }
+  .status {
+    justify-content: flex-start;
+  }
+  .title {
+    font-size: clamp(26px, 3.2vw, 44px);
+  }
+  .side {
+    flex: 1 1 42%;
+    justify-content: center;
+    max-width: 420px;
+  }
+}
+
+/* ---------------- short frames (Discord's small picture-in-picture view) ---------------- */
+@media (max-height: 460px) {
+  .app {
+    gap: 8px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+  .cover {
+    width: min(26vw, 34vh, 140px);
+  }
+  .upnext,
+  .rules {
+    display: none;
+  }
+  .tune {
+    height: 44px;
+    font-size: 16px;
+  }
+  .station {
+    min-height: 32px;
+    font-size: 13px;
+    padding: 0 10px;
+  }
+}
+@media (max-height: 460px) and (max-width: 719px) {
+  .now {
+    flex-direction: row;
+    text-align: left;
+  }
+  .status {
+    justify-content: flex-start;
+  }
+}
+@media (max-width: 360px) {
+  .volume {
+    display: none;
+  }
+}

@@ -12,14 +12,12 @@
 import { supabase } from "../supabase";
 import { parseStreamNow, type StreamNow } from "./streamNow";
 
-export { parseStreamNow, pickHistoryEntry, streamShowing } from "./streamNow";
+export { HLS_LIVE_CONFIG, STREAM_POLL_MS, parseStreamNow, pickHistoryEntry, streamAllowed, streamShowing } from "./streamNow";
 export type { StreamNow, StreamHistoryEntry, StreamKind, StreamShowing } from "./streamNow";
 
 export const STREAM_BASE = ((import.meta.env.VITE_RADIO_STREAM_URL as string | undefined) || "https://radio.onus.social").replace(/\/+$/, "");
 export const STREAM_HLS_URL = `${STREAM_BASE}/hls/master.m3u8`;
 export const STREAM_NOW_URL = `${STREAM_BASE}/now`;
-/** How often the page asks the stream what is on (ms). */
-export const STREAM_POLL_MS = 10_000;
 
 export interface RadioSettings {
   id: number;
@@ -40,11 +38,6 @@ export async function fetchStreamNow(signal?: AbortSignal): Promise<StreamNow> {
   const type = res.headers.get("content-type") ?? "";
   if (!type.includes("json")) throw new Error("The stream sent an answer ONUS did not understand.");
   return parseStreamNow(await res.json());
-}
-
-/** Should listeners use the stream right now? Only a successful, fresh answer says yes. */
-export function streamAllowed(now: StreamNow | undefined, isError: boolean): boolean {
-  return !isError && now?.fresh === true;
 }
 
 export async function fetchRadioSettings(): Promise<RadioSettings | null> {

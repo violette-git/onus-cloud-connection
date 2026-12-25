@@ -152,3 +152,21 @@ export function streamShowing(now: StreamNow, playingPdt: number | null): Stream
   const handle = e.handle ?? (e.song_id && e.song_id === now.song_id ? now.handle : null);
   return { kind: e.kind, song_id: e.song_id, title: e.title, artist: e.artist, handle };
 }
+
+/** How often a player asks the stream what is on (ms). */
+export const STREAM_POLL_MS = 10_000;
+
+/** Should listeners use the stream right now? Only a successful, fresh answer says yes. */
+export function streamAllowed(now: StreamNow | undefined, isError: boolean): boolean {
+  return !isError && now?.fresh === true;
+}
+
+/** hls.js settings for a low-delay live radio stream with 2 s segments, no LL-HLS parts (StreamPlayer and the Discord player). */
+export const HLS_LIVE_CONFIG = {
+  lowLatencyMode: false,
+  liveSyncDurationCount: 2,
+  liveMaxLatencyDurationCount: 5,
+  maxLiveSyncPlaybackRate: 1.1,
+  backBufferLength: 10,
+  maxBufferLength: 12,
+} as const;
