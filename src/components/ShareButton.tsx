@@ -3,6 +3,7 @@ import { Check, ImageDown, Link2 } from "lucide-react";
 import type { FlyerInput } from "../lib/flyer";
 import { useDisplayPrefs } from "../lib/displayPrefs";
 import { track } from "../lib/track";
+import { rememberMyShare, shareUrl } from "../lib/trendSignals";
 import { useToast } from "./Toast";
 import { Button } from "./ui";
 
@@ -14,8 +15,9 @@ export function ShareButton({ path, label = "Copy link", flyer }: { path: string
   const toast = useToast();
   const [copied, setCopied] = useState(false);
   const copy = async () => {
-    const url = `${window.location.origin}${path}`;
+    const url = shareUrl(window.location.origin, path);
     try {
+      rememberMyShare(path);
       await navigator.clipboard.writeText(url);
       track("share", { props: { via: "link" } });
       setCopied(true);
@@ -53,7 +55,8 @@ export function FlyerButton({ flyer, path }: { flyer: FlyerContent; path: string
       const { renderFlyer, shareOrDownload, flyerFilename } = await import("../lib/flyer");
       const url = `${window.location.origin}${path}`;
       const blob = await renderFlyer({ ...flyer, url, simple: prefs.simple });
-      const result = await shareOrDownload(blob, flyerFilename(flyer.title), flyer.title, url);
+      const result = await shareOrDownload(blob, flyerFilename(flyer.title), flyer.title, shareUrl(window.location.origin, path));
+      rememberMyShare(path);
       if (result !== "cancelled") track("share", { props: { via: "flyer" } });
       if (result === "downloaded") toast.success("Flyer saved. Look in your downloads.");
     } catch {
