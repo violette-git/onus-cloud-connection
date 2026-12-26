@@ -32,6 +32,8 @@ export interface RadioItem {
   ends_ms: number;
   /** For a break: what the host says. For a song: the break line that introduced it. */
   line: string | null;
+  /** Who talks in this break, or introduced this song (missing on an older schedule). */
+  host?: { id: string; name: string } | null;
   track: RadioTrackInfo;
 }
 

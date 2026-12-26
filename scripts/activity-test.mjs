@@ -372,7 +372,7 @@ await test("render: ONUS text is escaped, covers go through the proxy, quiet and
   assert.equal(first.status, "Tuning");
   assert.equal(first.title, "ONUS Radio");
   // Off air: the clock says nothing is on.
-  const quiet = V.buildView(V.initialState({ lineup, lineupSettled: true, wanted: "rush", sync: CLOCK.readSync({ server_now_ms: T0, on_air: false, items: [], track_count: 0, host: { name: "Vesper" }, channel: { id: "rush", name: "ONUS Rush", live: false } }, T0, T0) }), T0, inside);
+  const quiet = V.buildView(V.initialState({ lineup, lineupSettled: true, wanted: "rush", sync: CLOCK.readSync({ server_now_ms: T0, on_air: false, items: [], track_count: 0, host: { name: "Dez" }, channel: { id: "rush", name: "ONUS Rush", live: false } }, T0, T0) }), T0, inside);
   assert.equal(quiet.status, "Off air");
   assert.equal(quiet.title, "ONUS Rush is quiet right now");
   assert.deepEqual(V.progressParts(quiet), { width: "100%", elapsed: "", duration: "" });

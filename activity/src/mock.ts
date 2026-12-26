@@ -16,7 +16,7 @@ export function mockLineupRaw(extra: Array<Record<string, unknown>> = []): Recor
     version: 1,
     station: "ONUS Radio",
     tz: "America/Chicago",
-    host: { name: "Vesper" },
+    host: { name: "Dez" },
     channels: [
       {
         id: "onus",
@@ -91,7 +91,7 @@ export function mockChannelNowRaw(id: string, now: number): Record<string, unkno
     });
   }
   const live = items.filter((it) => (it.ends_ms as number) > now - 60_000);
-  return { server_now_ms: now, on_air: true, track_count: songs.length, host: { name: "Vesper" }, items: live, channel: { id, name, live: id === "onus" }, block: null, next_block: null };
+  return { server_now_ms: now, on_air: true, track_count: songs.length, host: { name: "Dez" }, items: live, channel: { id, name, live: id === "onus" }, block: null, next_block: null };
 }
 
 export function mockBackend(now: () => number = Date.now, extraChannels: Array<Record<string, unknown>> = []): Backend {
