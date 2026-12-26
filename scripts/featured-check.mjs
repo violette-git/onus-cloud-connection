@@ -59,6 +59,9 @@ if (SOON) {
     say(`${wide ? "Wide" : "Phone"}: the station waits with a way in`, await seen(link));
     await link.click();
     say(`${wide ? "Wide" : "Phone"}: that opens the box`, await seen(box(p).getByText("opens with its first song")));
+    await p.waitForTimeout(900);
+    const at = await box(p).evaluate((b) => b.getBoundingClientRect().top);
+    say(`${wide ? "Wide" : "Phone"}: and brings it into view`, at >= 0 && at < 420, `${Math.round(at)} px down`);
     await picture(p, `soon-${wide ? "wide" : "phone"}`);
   }
 } else {
@@ -66,6 +69,9 @@ if (SOON) {
   const B = await open(STATION); // a second phone, opened before the month is used
   say("The box asks for this month's song", (await seen(box(A).getByText("One song a month, and you choose it"))) && (await seen(box(B).getByRole("combobox"))));
   await A.waitForTimeout(1200);
+  await picture(A, "0-stations");
+  await box(A).evaluate((b) => window.scrollTo(0, b.getBoundingClientRect().top + scrollY - 120));
+  await A.waitForTimeout(300);
   await picture(A, "1-open");
   const names = await box(A).getByRole("combobox").locator("option").allInnerTexts();
   say("Only the artist's own songs with audio are listed", names.length === 3, names.join(", "));
@@ -94,6 +100,8 @@ if (SOON) {
   await picture(B, "4-refused");
   await B.getByRole("dialog").getByRole("button", { name: "Not now" }).click();
   say("And the box then shows the month as used", await seen(box(B).getByText("You're in for December")));
+  await box(B).evaluate((b) => window.scrollTo(0, b.getBoundingClientRect().top + scrollY - 80));
+  await B.waitForTimeout(300);
   await picture(B, "5-phone");
   say("Nothing runs off the side", (await sideways(A)) <= 0 && (await sideways(B)) <= 0, `${await sideways(A)}, ${await sideways(B)}`);
   // The song's page: on, then another song, then taken off.
@@ -120,6 +128,8 @@ if (SOON) {
     await picture(L, "8-plus");
     await lead.click();
     say("And it opens the box", await seen(box(L)));
+    await L.waitForTimeout(900);
+    say("In view", await box(L).evaluate((b) => b.getBoundingClientRect().top >= 0 && b.getBoundingClientRect().top < innerHeight - 200));
   }
 }
 say("No errors on the pages", faults.length === 0, faults.join("; "));

@@ -145,14 +145,17 @@ function OpeningCard({ channel }: { channel: OpeningChannel }) {
       </span>
       {channel.tagline && <span className="line-clamp-2 text-sm leading-snug text-fg-soft">{channel.tagline}</span>}
       <span className="mt-auto pt-2">
-        <OpeningBars channel={channel} />
-        <span className="mt-1.5 block font-mono text-xs text-fg-muted">{openingText(channel)}</span>
+        {channel.id === FEATURED_CHANNEL_ID ? (
+          <Link to={`?ch=${FEATURED_CHANNEL_ID}#featured-h`} preventScrollReset className="link inline-flex min-h-[36px] items-center font-semibold">
+            Add the first song
+          </Link>
+        ) : (
+          <>
+            <OpeningBars channel={channel} />
+            <span className="mt-1.5 block font-mono text-xs text-fg-muted">{openingText(channel)}</span>
+          </>
+        )}
       </span>
-      {channel.id === FEATURED_CHANNEL_ID && (
-        <Link to={`?ch=${FEATURED_CHANNEL_ID}`} preventScrollReset className="link relative inline-flex min-h-[44px] items-center text-sm font-semibold">
-          Add the first song
-        </Link>
-      )}
     </div>
   );
 }
