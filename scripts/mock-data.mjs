@@ -540,7 +540,7 @@ const rpcs = {
   radio_hosts_cast: () => ({
     enabled: true, second_host: true, host: "main", second: "second",
     hosts: [["main", "Dez", "kokoro-aoede"], ["chill", "Hush", "kokoro-nicole"], ["loud", "Pepper", "supertonic-f2"], ["second", "Pops", "supertonic-m5"]].map(([id, name, voice]) => ({ id, name, voice, prev_voice: null })),
-    cast: [["beats", "main", "second", ["R&B", "Soul"], "chill"], ["drift", "chill", "second"], ["rush", "loud", null], ["heavy", "loud", null]].map(([channel, host, second, swap_genres = [], swap_host = null]) => ({ channel, host, second, swap_genres, swap_host })),
+    cast: [["beats", "main", "second", ["R&B", "Soul"], "chill"], ["drift", "chill", "second"], ["indie", "chill", "second"], ["experimental", "loud", "second"], ["rush", "loud", null], ["heavy", "loud", null]].map(([channel, host, second, swap_genres = [], swap_host = null]) => ({ channel, host, second, swap_genres, swap_host })),
   }),
   ...(NO_LINEUP ? {} : { radio_lineup: () => radioLineup(), radio_channel_now: (args) => radioChannelNow(args.p_channel) }),
   profile_collaborators: (args) => COLLABORATORS[args.p_profile] ?? [],
