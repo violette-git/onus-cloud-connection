@@ -63,7 +63,7 @@ import { canTurnDown, fetchHost, hostBreakUrl, HostSpeaker, lineFits, lineToFetc
 import { useFlag } from "../../lib/flags";
 import { track } from "../../lib/track";
 import { Levels, useLevels, type Sound } from "../../lib/levels/levels";
-import { measure } from "../../lib/levels/measure.mjs";
+import { RATE, measure } from "../../lib/levels/measure.mjs";
 import { NOTHING_ON, clockNowInfo, isRadioPath, sameNow, streamFallbackTitle, streamNowInfo, type RadioNowInfo } from "./radioNow";
 
 /** The radio's id in the play lock. */
@@ -201,6 +201,15 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
   const [engaged, setEngaged] = useState(false);
   const native = useMemo(() => hasNativePlayer(), []);
   const [nativeState, setNativeState] = useState<NativePlayerState | null>(null);
+  /** The phone's last word and when it came: it says where it is once a second. */
+  const nativeHeard = useRef<{ st: NativePlayerState; at: number } | null>(null);
+  // Program time of what is heard on the live stream, so the title follows the audio, not /now.
+  const [streamPdt, setStreamPdt] = useState<number | null>(null);
+  const pdtRef = useRef<{ pdt: number; at: number } | null>(null);
+  const heardPdt = useCallback((pdt: number | null) => {
+    pdtRef.current = pdt === null ? null : { pdt, at: performance.now() };
+    setStreamPdt(pdt);
+  }, []);
   // Follow the phone's player, so starting or stopping the radio from the car, the lock screen or
   // the notification shows here too.
   // Android app: the channel the phone's player last reported on air, and whether this app build
@@ -240,6 +249,8 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
     const apply = (st: NativePlayerState | null) => {
       if (gone || !st) return;
       setNativeState(st);
+      nativeHeard.current = { st, at: performance.now() };
+      heardPdt(st.radio && st.playing && st.programTime ? st.programTime : null);
       if (st.radio) {
         // The phone's radio started (here, in the car or on the lock screen): it takes the play lock,
         // so songs and videos on the page stop. Only the change counts, so late events do not re-claim.
@@ -350,13 +361,6 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
   const [streamFailedAt, setStreamFailedAt] = useState<number | null>(null);
   const streamCoolingDown = streamFailedAt !== null && Date.now() - streamFailedAt < STREAM_RETRY_MS;
   const useStream = liveChannel && streamAllowed(streamNow.data, streamNow.isError) && !streamCoolingDown;
-  // Program time of what the stream player is playing, so the title follows the audio, not /now.
-  const [streamPdt, setStreamPdt] = useState<number | null>(null);
-  const pdtRef = useRef<{ pdt: number; at: number } | null>(null);
-  const heardPdt = useCallback((pdt: number | null) => {
-    pdtRef.current = pdt === null ? null : { pdt, at: performance.now() };
-    setStreamPdt(pdt);
-  }, []);
   const rawShowing = streamNow.data ? streamShowing(streamNow.data, streamPdt) : null;
   const showing = useResolvedShowing(rawShowing, active);
 
@@ -717,6 +721,20 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
   const onAirId = coverSong?.id ?? null;
   const levels = useLevels(active ? onAirId : null);
   const lineLevels = useRef<{ of: AudioBuffer; levels: Levels } | null>(null);
+  // Android app: the phone plays the host's line itself. The page reads the same file to measure it, and plays nothing.
+  const nativeLine = useRef<{ id: number; levels: Levels | null } | null>(null);
+  useEffect(() => {
+    if (!native || !tunedIn || useStream || !hostsAvailable) return;
+    const b = lineToFetch(items, t);
+    if (!b || nativeLine.current?.id === b.id) return;
+    const slot = { id: b.id, levels: null as Levels | null };
+    nativeLine.current = slot;
+    void fetchHost(hostBreakUrl(channelId, b.track.id, b.ends_ms, "line")).then(async (bytes) => {
+      if (!bytes) return;
+      const heard = await new OfflineAudioContext(1, RATE, RATE).decodeAudioData(bytes).catch(() => null);
+      if (heard) slot.levels = new Levels(measure(heard.getChannelData(0), heard.sampleRate));
+    });
+  }, [native, tunedIn, useStream, hostsAvailable, items, t, channelId]);
   const soundRef = useRef<() => Sound | null>(() => null);
   soundRef.current = () => {
     const now = Date.now() + skewRef.current;
@@ -729,12 +747,28 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
     if (!cur) return null;
     if (cur.kind === "host") {
       // The host's line is already decoded to be played, so it is measured here, once.
+      const phone = nativeHeard.current;
+      if (native) {
+        // The phone says the line; the page has measured the same file (below).
+        const mine = nativeLine.current?.id === cur.id ? nativeLine.current.levels : null;
+        if (!mine || !phone?.st.playing || !phone.st.currentId?.startsWith("host:")) return null;
+        const t = (phone.st.position + performance.now() - phone.at) / 1000;
+        return { levels: mine, t, p: Math.min(1, t / mine.seconds), on: true, station };
+      }
       const said = speakerRef.current?.saying();
       if (!said) return null;
       if (lineLevels.current?.of !== said.buffer) lineLevels.current = { of: said.buffer, levels: new Levels(measure(said.buffer.getChannelData(0), said.buffer.sampleRate)) };
       return { levels: lineLevels.current.levels, t: said.t, p: Math.min(1, said.t / said.buffer.duration), on: true, station };
     }
     if (!levels) return null;
+    if (native) {
+      const phone = nativeHeard.current;
+      const on = tunedIn && phone !== null && phone.st.playing && phone.st.radio === true;
+      const clock = offsetSeconds(cur, now);
+      const said = on ? (phone.st.position + performance.now() - phone.at) / 1000 : clock;
+      const t = Math.min(levels.seconds, Math.abs(said - clock) < 6 ? said : clock);
+      return { levels, t, p: t / (cur.track.duration_ms / 1000), on, station };
+    }
     const audio = audioRef.current;
     const heard = tunedIn && audio !== null && !audio.paused && audio.readyState > 2 && loadedFor.current === cur.id;
     const t = heard ? audio.currentTime : Math.min(levels.seconds, offsetSeconds(cur, now));
@@ -877,7 +911,8 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
     info,
     cover,
     sound,
-    measured: levels === undefined ? undefined : levels !== null,
+    // On the live stream, app builds before this one do not say which second they play.
+    measured: levels === undefined ? undefined : levels !== null && !(native && useStream && nativeState !== null && !("programTime" in nativeState)),
     tuneIn,
     tuneInStream,
     resume,

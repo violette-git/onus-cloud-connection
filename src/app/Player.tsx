@@ -6,6 +6,8 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProper
 import { Link } from "react-router-dom";
 import { useQueries } from "@tanstack/react-query";
 import { Ellipsis, Heart, ListMusic, ListPlus, MessageCircle, Pause, Play, Repeat, Repeat1, Shuffle, SkipBack, SkipForward } from "lucide-react";
+import { useLevels, type Sound } from "../lib/levels/levels";
+import { Signal } from "../components/Signal";
 import { SongCoverPlate } from "../components/CoverPlate";
 import { MadeTags } from "../components/MadeTags";
 import { formatCount } from "../components/Social";
@@ -280,11 +282,18 @@ export function RadioFaceView({ head }: { head: ReactNode }) {
           {f.length !== null && f.at !== null ? (
             <>
               <span>{clockText(f.at)}</span>
-              <span className="oa-rail">
-                <span style={{ width: `${f.length ? (f.at / f.length) * 100 : 0}%` }} />
+              <span className="oa-mid">
+                {p.measured !== false && <Signal get={p.sound} ink={{ played: inkOf(f.songId) }} />}
+                <span className="oa-rail">
+                  <span style={{ width: `${f.length ? (f.at / f.length) * 100 : 0}%` }} />
+                </span>
               </span>
               <span>{clockText(f.length)}</span>
             </>
+          ) : p.useStream && p.measured ? (
+            <span className="oa-mid oa-whole">
+              <Signal get={p.sound} line={5} ink={{ played: inkOf(f.songId) }} />
+            </span>
           ) : null}
         </div>
       </div>
@@ -317,6 +326,16 @@ export function SongFaceView({ head, song }: { head: ReactNode; song: QueueTrack
   const [drag, setDrag] = useState<number | null>(null);
   const at = drag ?? Math.min(s.position, s.duration || s.position);
   const max = Math.max(1, Math.floor(s.duration));
+  // The player says where it is one to four times a second. A player that goes quiet for longer is loading.
+  const levels = useLevels(song.id);
+  const place = useRef({ position: s.position, at: 0 });
+  if (place.current.position !== s.position || !s.playing) place.current = { position: s.position, at: performance.now() };
+  const sound = (): Sound | null => {
+    if (!levels) return null;
+    const since = s.playing ? (performance.now() - place.current.at) / 1000 : 0;
+    const t = drag ?? place.current.position + Math.min(since, 1.6);
+    return { levels, t, p: t / (s.duration || levels.seconds), on: s.playing && since < 1.6 };
+  };
   const RepeatIcon = s.repeat === "one" ? Repeat1 : Repeat;
   return (
     <div className="oa-now" style={inkVar(song.id)} data-live={s.playing || undefined}>
@@ -338,26 +357,29 @@ export function SongFaceView({ head, song }: { head: ReactNode; song: QueueTrack
         <Name id={song.id} title={song.title} handle={song.handle} explicit={song.explicit} known={song.made_with || song.ai_level ? song : undefined} />
         <div className="oa-run">
           <span>{clockText(at)}</span>
-          <input
-            type="range"
-            min={0}
-            max={max}
-            step={1}
-            value={Math.floor(Math.min(at, max))}
-            aria-label="Move through the song"
-            aria-valuetext={`${clockText(at)} of ${clockText(max)}`}
-            style={{ "--p": `${(Math.min(at, max) / max) * 100}%` } as CSSProperties}
-            onChange={(e) => setDrag(Number(e.target.value))}
-            onPointerUp={() => {
-              if (drag !== null) s.seek(drag);
-              setDrag(null);
-            }}
-            onKeyUp={() => {
-              if (drag !== null) s.seek(drag);
-              setDrag(null);
-            }}
-            onBlur={() => setDrag(null)}
-          />
+          <span className="oa-mid">
+            {levels !== null && <Signal get={sound} ink={{ played: inkOf(song.id) }} />}
+            <input
+              type="range"
+              min={0}
+              max={max}
+              step={1}
+              value={Math.floor(Math.min(at, max))}
+              aria-label="Move through the song"
+              aria-valuetext={`${clockText(at)} of ${clockText(max)}`}
+              style={{ "--p": `${(Math.min(at, max) / max) * 100}%` } as CSSProperties}
+              onChange={(e) => setDrag(Number(e.target.value))}
+              onPointerUp={() => {
+                if (drag !== null) s.seek(drag);
+                setDrag(null);
+              }}
+              onKeyUp={() => {
+                if (drag !== null) s.seek(drag);
+                setDrag(null);
+              }}
+              onBlur={() => setDrag(null)}
+            />
+          </span>
           <span>{clockText(s.duration)}</span>
         </div>
       </div>

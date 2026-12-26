@@ -8,9 +8,11 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import androidx.core.content.ContextCompat
+import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
+import androidx.media3.common.Timeline
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import com.getcapacitor.JSArray
@@ -454,6 +456,10 @@ class OnusPlayerPlugin : Plugin() {
         s.put("playing", c.isPlaying)
         s.put("position", c.currentPosition)
         s.put("duration", if (c.duration > 0) c.duration else 0L)
+        // On the live stream: the clock time of the sound being heard, from the playlist's program time.
+        val window = if (c.currentTimeline.isEmpty) null else c.currentTimeline.getWindow(c.currentMediaItemIndex, Timeline.Window())
+        val heard = if (window != null && window.isLive() && window.windowStartTimeMs != C.TIME_UNSET) window.windowStartTimeMs + c.currentPosition else null
+        s.put("programTime", heard ?: JSObject.NULL)
         s.put("currentId", c.currentMediaItem?.mediaId)
         // The ONUS song id, also for songs the car started (their media id is the file's, not the song's).
         s.put("songId", c.currentMediaItem?.mediaMetadata?.extras?.getString("song_id"))
