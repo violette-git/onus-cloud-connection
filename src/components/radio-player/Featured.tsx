@@ -99,7 +99,7 @@ export function FeaturedPanel({ open, onSend }: { open: boolean; onSend: () => v
   const { mine } = f;
   // A link to this box can arrive before the box does: the station list has to answer first.
   const heading = useRef<HTMLHeadingElement>(null);
-  const { hash } = useLocation();
+  const { hash, pathname } = useLocation();
   useEffect(() => {
     if (hash === "#featured-h") heading.current?.scrollIntoView({ block: "start" });
   }, [hash]);
@@ -112,7 +112,7 @@ export function FeaturedPanel({ open, onSend }: { open: boolean; onSend: () => v
     body = (
       <>
         <p className="mt-1 max-w-prose text-fg-soft">Every artist gets one song a month here. Sign in to add yours.</p>
-        <ButtonLink to={`/auth?next=${encodeURIComponent(`/radio?ch=${FEATURED_CHANNEL_ID}`)}`} className="mt-4">
+        <ButtonLink to={`/auth?next=${encodeURIComponent(`${pathname}?ch=${FEATURED_CHANNEL_ID}#featured-h`)}`} className="mt-4">
           Sign in to add a song
         </ButtonLink>
       </>
