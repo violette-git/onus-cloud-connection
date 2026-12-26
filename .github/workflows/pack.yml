@@ -10,13 +10,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
-        with: { ref: 64a337b309bb487b5f719f808a33e22ef8e0bb6e, path: web }
+        with: { ref: 66acc807898fee163d2f273f490003cc081211b6, path: web }
       - uses: actions/checkout@v4
-        with: { ref: c1538afa0b611e365fd42afa21715b61bfd113df, path: app }
+        with: { ref: 2806e4eda1f9b4fe6d4ca89b29092aab87413ac6, path: app }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: |
-          for d in web app; do (cd $d && npm ci --ignore-scripts --no-audit --no-fund && npm run build:pages) & p="$p $!"; done; for x in $p; do wait $x; done
+          for d in web app; do (cd $d && npm ci --ignore-scripts --no-audit --no-fund && npm run build:pages && npm run test:radio && npm run test:channels) & p="$p $!"; done; for x in $p; do wait $x; done
       - run: pip install -q blake3==1.0.12 && python packtool/pack.py
       - run: |
           mkdir out; cp deploy.gz out/; (cd web/dist && find . -type f | sort) > out/web.txt; (cd app/dist && find . -type f | sort) > out/app.txt; cd out
