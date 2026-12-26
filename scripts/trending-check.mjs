@@ -80,9 +80,10 @@ async function site([name, w, h]) {
 // The app: the song picker on Listen, the Explore tab and the top 100.
 async function app([name, w, h]) {
   const { ctx, page } = await open(w, h);
+  await ctx.addInitScript(() => window.sessionStorage.setItem("onus:app-look", "1"));
   const total = async (where) => page.locator("main .oa-rows > li").count().then((n) => [n, where]);
   await page.goto(`${BASE}/`);
-  await page.getByRole("button", { name: "Songs", exact: true }).click();
+  await page.getByRole("button", { name: "Songs", exact: true }).first().click({ timeout: 15000 });
   await page.locator(".oa-pick .oa-rows > li").nth(19).waitFor({ state: "attached", timeout: 20000 });
   want(`${name}: Listen offers 20 songs`, (await total())[0] === 20, String((await total())[0]));
   want(`${name}: Listen fits the width`, (await wide(page)) <= 0);
@@ -141,7 +142,7 @@ if (!APP) {
   want("usage counts off: nothing is sent", sent.length === 0, JSON.stringify(sent));
   await page.goto(`${BASE}/admin/analytics`);
   await page.locator("#an-trending").waitFor({ timeout: 15000 }).catch(() => undefined);
-  await page.locator("#an-trending").screenshot({ path: `${OUT}/admin-votes-left-out.png` }).catch(async (e) => want("the owner's panel shows", false, `${String(e).slice(0, 160)} ${(await page.locator("body").innerText()).slice(0, 300).replace(/\s+/g, " ")}`));
+  await page.locator("#an-trending").screenshot({ path: `${OUT}/admin-votes-left-out.png` }).catch(async (e) => want("the owner's panel shows", false, `${String(e).slice(0, 160)} ${(await page.locator("body").innerText()).replace(/\s+/g, " ").slice(230, 1100)}`));
   await page.goto(`${BASE}/privacy`);
   await page.getByText("Trending has its own count").waitFor();
   await page.goto(`${BASE}/explore`);

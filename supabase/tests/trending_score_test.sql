@@ -9,7 +9,7 @@ begin
 end $$;
 create function pg_temp.sc(n int) returns numeric language plpgsql as $$
 begin
-  update trending_private.state set built_at = null, links_at = null;
+  update trending_private.state set again_at = null, links_at = null;
   return (select h.score from public.hot_songs(100, 14) h where h.song_id = pg_temp.s(n));
 end $$;
 create function pg_temp.want(what text, got anyelement, wanted anyelement) returns void language plpgsql as $$
@@ -197,7 +197,7 @@ select pg_temp.sc(1) is null;
 
 \echo days and doors
 truncate trending_private.chart_days;
-update trending_private.state set built_day = built_day - 1, built_at = null;
+update trending_private.state set built_day = built_day - 1, again_at = null;
 select count(*) > 0 from public.hot_songs(20, 14);
 select pg_temp.want('yesterday''s chart is kept', (select count(*)::int from trending_private.chart_days), 24);
 do $$ begin perform pg_temp.sig(2, 1301); perform pg_temp.sig(2, 1302); end $$;
