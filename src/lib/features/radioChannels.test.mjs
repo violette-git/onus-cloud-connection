@@ -51,7 +51,7 @@ const RAW = {
   version: 1,
   station: "ONUS Radio",
   tz: TZ,
-  host: { name: "Vesper" },
+  host: { name: "Dez" },
   channels: [
     { id: "drift", name: "ONUS Drift", tagline: "Demo: floating", genres: ["Electronic"], live: false, sort: 4, track_count: 3, blocks: [] },
     { id: "onus", name: "ONUS Radio", tagline: "Demo: everything", genres: [], live: true, sort: 1, track_count: 58, blocks: FLAGSHIP_BLOCKS, block_now: null },
@@ -69,7 +69,7 @@ test("lineup: reads, sorts, drops broken and duplicate channels", () => {
   assert.ok(l);
   assert.equal(l.station, "ONUS Radio");
   assert.equal(l.tz, TZ);
-  assert.equal(l.host, "Vesper");
+  assert.equal(l.host, "Dez");
   assert.deepEqual(l.channels.map((c) => c.id), ["onus", "heavy", "drift"]);
   assert.equal(l.channels[0].name, "ONUS Radio");
   assert.equal(l.channels[0].live, true);
@@ -209,7 +209,7 @@ console.log(`radio channels: ${passed} passed`);
 
 test("eight channels: order by sort, extra keys ignored, a channel off the dial plays the main station", () => {
   const ids = [["onus", 0], ["human", 36], ["country", 34], ["experimental", 5], ["heavy", 10], ["indie", 32], ["drift", 30], ["beats", 20]];
-  const l = parseLineup({ version: 1, station: "ONUS Radio", tz: "America/Chicago", host: { name: "Vesper" },
+  const l = parseLineup({ version: 1, station: "ONUS Radio", tz: "America/Chicago", host: { name: "Dez" },
     channels: ids.map(([id, sort]) => ({ id, name: `Demo ${id}`, tagline: null, genres: [], live: id === "onus", sort, track_count: 5, min_songs: 5, freeform: false, blocks: [] })) });
   assert.deepEqual(l.channels.map((c) => c.id), ["onus", "experimental", "heavy", "beats", "drift", "indie", "country", "human"]);
   assert.equal(resolveChannelId("human", l.channels), "human");

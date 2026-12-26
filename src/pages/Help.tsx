@@ -60,7 +60,7 @@ const WORDS: Array<[string, ReactNode]> = [
     "ONUS Radio",
     <>
       The ONUS station, on all day and all night, that everyone hears at the same moment, wherever they are. Creators send in their own songs as the audio file they
-      downloaded from Suno with a paid plan, and the host, Vesper, says a line between songs. Press Tune in to listen. <Link to="/radio" className="link">Open the radio</Link>
+      downloaded from Suno with a paid plan, and a host says a line between songs. Press Tune in to listen. <Link to="/radio" className="link">Open the radio</Link>
     </>,
   ],
   [
@@ -71,7 +71,7 @@ const WORDS: Array<[string, ReactNode]> = [
     "Time blocks",
     "Parts of the day on a channel, like Late Night from 12 AM to 6 AM or Drive Time in the afternoon. Each block leans toward a different sound. The radio page shows them in your own time; the station keeps Central Time.",
   ],
-  ["Hosts", "Vesper talks between songs on the radio, and Rook adds a word now and then. Both are AI voices. Turn Hosts off to just read the lines on screen."],
+  ["Hosts", "Each channel has its own host who talks between songs, and a second one adds a word now and then. All of them are AI voices. Turn Hosts off to just read the lines on screen."],
   ["Me too", "A button on a happy accident. Press it if you heard the same surprise. The vault shows the ones with the most me too votes first."],
   ["Case", "A Prompt Detective game: a song whose style prompt is hidden. Players guess the style tags and get one point for each real tag they match."],
   ["Reveal", "The moment a case ends. Guessing stops, and everyone can see the real prompt and the top detectives."],

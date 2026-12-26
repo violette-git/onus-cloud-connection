@@ -32,6 +32,8 @@ jobs:
       - run: npx tsc --noEmit
       - run: npm run build:pages
       - if: always()
+        run: PG_BIN="$(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1)" npm run test:radio-hosts-db
+      - if: always()
         run: npm run test:radio
       - if: always()
         run: npm run test:channels

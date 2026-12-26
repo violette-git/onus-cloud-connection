@@ -1,17 +1,17 @@
 /**
- * The ONUS Radio hosts on the shared clock channels: Vesper (host A) and Rook (host B).
+ * The ONUS Radio hosts on the shared clock channels. Each channel has a host, and most have a second one.
  *
  *   GET /radio/host-break?ch=<channel>&item=<track id>&at=<song starts_ms>&part=line|tag
- *       part=line  Vesper's line for the break before that song (the text on the page, from the schedule)
- *       part=tag   Rook's short line over the song's first seconds (only on some songs)
+ *       part=line  the host's line for the break before that song (the text on the page, from the schedule)
+ *       part=tag   the second host's short line over the song's first seconds (only on some songs)
  *   GET /radio/host-sample?voice=<voice id>   one fixed line in any voice of voices.ts, to choose by ear
  *
- * 200 with an mp3; 204 when hosts are off, Rook has nothing to say, or the audio is not there yet;
+ * 200 with an mp3; 204 when hosts are off, the second host has nothing to say, or the audio is not there yet;
  * 404 when the item is not the current or next song of radio_channel_now(ch), so nobody can make the
  * hosts say anything else.
  *
- * The owner picks the voices at /admin/radio (radio_host_voice() in the database, read at most once a
- * minute). A line is voiced sentence by sentence (hostLines.ts). Each sentence is one mp3 per voice,
+ * The owner sets who talks where, their names and voices at /admin/radio (radio_hosts_cast() in the
+ * database, read at most once a minute). A line is voiced sentence by sentence (hostLines.ts). Each sentence is one mp3 per voice,
  * kept in R2 at hosts/clips/<voice>/<hash>.mp3, so it is made once and then only played:
  *
  *   recorded voices  the file comes from the host-clips branch, where the "Record host lines" workflow
@@ -19,13 +19,14 @@
  *   live voices      Deepgram Aura through the Workers AI binding AI, up to HOSTS_MAX_CHARS_PER_DAY
  *                    characters a UTC day (default 3400, inside Cloudflare's free 10,000 neurons).
  *
- * A line with a sentence missing is not played at all: half a sentence is worse than a quiet break.
+ * A line stops before the first sentence that has no recording yet; with none it is a quiet break.
  * A newly picked recorded voice goes on air once all its lines are recorded; until then the voice
  * before it stays on.
  */
-import { clipHash, rookLine, rookSpeaks, SAMPLE_LINE, sentences, type SongFacts } from "./hostLines";
+import { pickHosts, readCast, type HostCast } from "./cast";
+import { clipHash, secondLine, secondSpeaks, SAMPLE_LINE, sentences, type SongFacts } from "./hostLines";
 import type { R2BucketLike, RadioConfig } from "./routes";
-import { DEFAULT_VOICE_A, DEFAULT_VOICE_B, isLive, voiceById, type HostVoice } from "./voices";
+import { isLive, voiceById, type HostVoice } from "./voices";
 
 export interface AiLike {
   run(model: string, input: Record<string, unknown>, options?: Record<string, unknown>): Promise<unknown>;
@@ -69,36 +70,11 @@ const mp3 = (body: Uint8Array, maxAge: number) =>
 
 /* ------------------------------------------------------------------ the owner's choice */
 
-export interface HostSettings {
-  enabled: boolean;
-  /** Rook joins in over the start of some songs. */
-  second_host: boolean;
-  voice_a: string;
-  voice_b: string;
-  /** The voices before the last change, on air until the new ones are recorded. */
-  prev_a: string | null;
-  prev_b: string | null;
-}
-const OFF: HostSettings = { enabled: false, second_host: false, voice_a: DEFAULT_VOICE_A, voice_b: DEFAULT_VOICE_B, prev_a: null, prev_b: null };
-
-let settingsMemo: { at: number; url: string; value: HostSettings } | null = null;
+let castMemo: { at: number; url: string; value: HostCast | null } | null = null;
 /** Only for the tests: forget what this worker remembers. */
 export function forgetHosts(): void {
-  settingsMemo = null;
+  castMemo = null;
   indexMemo.clear();
-}
-
-export function parseSettings(raw: unknown): HostSettings {
-  const r = (Array.isArray(raw) ? raw[0] : raw) as Partial<HostSettings> | null;
-  if (!r || typeof r !== "object") return OFF;
-  return {
-    enabled: r.enabled === true,
-    second_host: r.second_host === true,
-    voice_a: voiceById(r.voice_a)?.id ?? DEFAULT_VOICE_A,
-    voice_b: voiceById(r.voice_b)?.id ?? DEFAULT_VOICE_B,
-    prev_a: voiceById(r.prev_a)?.id ?? null,
-    prev_b: voiceById(r.prev_b)?.id ?? null,
-  };
 }
 
 async function rpc(cfg: RadioConfig, name: string, args: Record<string, unknown>): Promise<unknown> {
@@ -115,16 +91,17 @@ async function rpc(cfg: RadioConfig, name: string, args: Record<string, unknown>
   return res.json();
 }
 
-export async function hostSettings(cfg: RadioConfig, nowMs = Date.now()): Promise<HostSettings> {
-  if (settingsMemo && settingsMemo.url === cfg.supabaseUrl && nowMs - settingsMemo.at < SETTINGS_MS) return settingsMemo.value;
-  let value = OFF;
+/** The hosts and where they talk (radio_hosts_cast() in the database); null: quiet. */
+export async function hostCast(cfg: RadioConfig, nowMs = Date.now()): Promise<HostCast | null> {
+  if (castMemo && castMemo.url === cfg.supabaseUrl && nowMs - castMemo.at < SETTINGS_MS) return castMemo.value;
+  let value: HostCast | null = null;
   try {
-    value = parseSettings(await rpc(cfg, "radio_host_voice", {}));
+    value = readCast(await rpc(cfg, "radio_hosts_cast", {}));
   } catch {
     // The database did not answer: keep the last choice for another minute, or stay quiet.
-    value = settingsMemo?.value ?? OFF;
+    value = castMemo?.value ?? null;
   }
-  settingsMemo = { at: nowMs, url: cfg.supabaseUrl, value };
+  castMemo = { at: nowMs, url: cfg.supabaseUrl, value };
   return value;
 }
 
@@ -255,7 +232,7 @@ export async function voiceLine(env: HostsEnv, voice: HostVoice, line: string): 
   const bucket = env.RADIO;
   if (!bucket) return null;
   const said = sentences(line);
-  if (!said.length || said.length > 6) return null;
+  if (!said.length || said.length > 10) return null;
   const keys = await Promise.all(said.map(async (s) => ({ text: s, hash: await clipHash(s) })));
   const parts: Array<Uint8Array | null> = await Promise.all(
     keys.map(async (k) => {
@@ -286,8 +263,10 @@ export async function voiceLine(env: HostsEnv, voice: HostVoice, line: string): 
       await bucket.put(clipKey(voice.id, k.hash), bytes, { httpMetadata: { contentType: "audio/mpeg", cacheControl: "public, max-age=31536000" } });
     }
   }
-  if (parts.some((p) => !p)) return null;
-  const whole = joinMp3(parts as Uint8Array[]);
+  // A remark on a new song can be waiting for its recording: the sentences before it are said without it.
+  const gap = parts.findIndex((p) => !p);
+  if (gap === 0) return null;
+  const whole = joinMp3((gap < 0 ? parts : parts.slice(0, gap)) as Uint8Array[]);
   return whole.byteLength <= LINE_MAX_BYTES ? whole : null;
 }
 
@@ -298,6 +277,8 @@ interface ClockItem {
   starts_ms: number;
   ends_ms: number;
   line?: string | null;
+  /** Who talks in this break, or introduced this song. */
+  host?: { id: string; name: string } | null;
   track: { id: string; song_id: string; title: string; handle: string | null };
 }
 interface ClockNow {
@@ -316,20 +297,16 @@ export function stationHour(ms: number, tz = STATION_TZ): number {
 }
 
 async function songFacts(songId: string, cfg: RadioConfig): Promise<SongFacts> {
-  const h = { apikey: cfg.supabaseKey, accept: "application/json" };
-  const none: SongFacts = { songId, genres: [], lyrics: null };
-  try {
-    const res = await fetch(`${cfg.supabaseUrl}/rest/v1/songs?id=eq.${songId}&select=genres,share_lyrics,hosts_may_use_lyrics`, { headers: h, signal: AbortSignal.timeout(4000) });
-    if (!res.ok) return none;
-    const row = ((await res.json()) as Array<{ genres?: unknown; share_lyrics?: unknown; hosts_may_use_lyrics?: unknown }>)[0];
-    const genres = Array.isArray(row?.genres) ? row.genres.filter((g): g is string => typeof g === "string").slice(0, 4) : [];
-    if (row?.share_lyrics !== true || row?.hosts_may_use_lyrics !== true) return { ...none, genres };
-    const lr = await fetch(`${cfg.supabaseUrl}/rest/v1/song_lyrics?song_id=eq.${songId}&select=lyrics`, { headers: h, signal: AbortSignal.timeout(4000) });
-    const l = lr.ok ? ((await lr.json()) as Array<{ lyrics?: unknown }>)[0]?.lyrics : null;
-    return { songId, genres, lyrics: typeof l === "string" ? l : null };
-  } catch {
-    return none;
-  }
+  const [genres, tags] = await Promise.all([
+    fetch(`${cfg.supabaseUrl}/rest/v1/songs?id=eq.${songId}&select=genres`, { headers: { apikey: cfg.supabaseKey, accept: "application/json" }, signal: AbortSignal.timeout(4000) })
+      .then(async (r) => (r.ok ? ((await r.json()) as Array<{ genres?: unknown }>)[0]?.genres : null))
+      .catch(() => null),
+    rpc(cfg, "radio_remarks", { p_song: songId })
+      .then((r) => (r as Array<{ tag?: unknown }> | null)?.[0]?.tag)
+      .catch(() => null),
+  ]);
+  const words = (x: unknown) => (Array.isArray(x) ? x.filter((g): g is string => typeof g === "string") : []);
+  return { songId, genres: words(genres).slice(0, 4), tags: words(tags) };
 }
 
 /* ------------------------------------------------------------------ the routes */
@@ -346,18 +323,21 @@ export async function handleHostBreak(request: Request, env: HostsEnv, _ctx: Ctx
     if (!CHANNEL.test(ch) || !UUID.test(track) || !/^\d{10,15}$/.test(atRaw) || (part !== "line" && part !== "tag")) return refuse();
     const at = Number(atRaw);
 
-    const set = await hostSettings(cfg);
-    if (!set.enabled || (part === "tag" && !set.second_host)) return quiet(60);
-    if (part === "tag" && !rookSpeaks(track, at)) return quiet(3600);
+    const cast = await hostCast(cfg);
+    const second = cast ? pickHosts(cast, ch, []).second : null;
+    if (!cast?.enabled || (part === "tag" && !second)) return quiet(60);
+    if (part === "tag" && !secondSpeaks(track, at)) return quiet(3600);
 
     const now = (await rpc(cfg, "radio_channel_now", { p_channel: ch })) as ClockNow | null;
     if (!now || !Array.isArray(now.items)) return quiet(0);
     const item = currentAndNext(now).find((i) => i.track.id.toLowerCase() === track && i.starts_ms === at);
     if (!item) return refuse();
 
-    const voice = part === "line" ? await voiceOnAir(set.voice_a, set.prev_a, env) : await voiceOnAir(set.voice_b, set.prev_b, env);
+    const main = cast.hosts.find((h) => h.id === item.host?.id) ?? cast.hosts.find((h) => h.id === cast.host);
+    const who = part === "line" ? main : cast.hosts.find((h) => h.id === second);
+    const voice = who ? await voiceOnAir(who.voice, who.prev_voice, env) : null;
     if (!voice) return quiet(0);
-    const line = part === "line" ? (item.line ?? "") : rookLine(await songFacts(item.track.song_id, cfg), at, stationHour(at));
+    const line = part === "line" ? (item.line ?? "") : secondLine(await songFacts(item.track.song_id, cfg), at, stationHour(at), main?.name ?? "");
     const audio = await voiceLine(env, voice, line);
     return audio ? mp3(audio, 86400) : quiet(0);
   } catch {
@@ -388,33 +368,30 @@ export interface HostsStatus {
   enabled: boolean;
   chars_today: number;
   max_chars_per_day: number;
-  /** For the owner's panel: what is chosen, what is on air, and how much of a new voice is recorded. */
   second_host: boolean;
-  on_air: { a: string | null; b: string | null };
-  recorded: { a: VoiceIndex | null; b: VoiceIndex | null };
   live_voices: boolean;
+  /** Each host: the voice on air (null: none ready), and how much of the chosen one is recorded. */
+  hosts: Array<{ id: string; on_air: string | null; recorded: VoiceIndex | null }>;
 }
 
 /** For GET /radio/status. "enabled" means listeners can hear a host right now. */
 export async function hostsStatus(env: HostsEnv, cfg: RadioConfig): Promise<HostsStatus> {
-  const base = { chars_today: 0, max_chars_per_day: maxCharsPerDay(env), live_voices: Boolean(env.AI) };
-  const off: HostsStatus = { ...base, enabled: false, second_host: false, on_air: { a: null, b: null }, recorded: { a: null, b: null } };
+  const off: HostsStatus = { enabled: false, chars_today: 0, max_chars_per_day: maxCharsPerDay(env), second_host: false, live_voices: Boolean(env.AI), hosts: [] };
   if (!env.RADIO) return off;
   try {
-    const set = await hostSettings(cfg);
-    const [a, b, chars] = await Promise.all([voiceOnAir(set.voice_a, set.prev_a, env), voiceOnAir(set.voice_b, set.prev_b, env), charsToday(env)]);
-    const index = async (id: string) => {
-      const v = voiceById(id);
-      return v && !isLive(v) ? voiceIndex(v) : null;
-    };
-    return {
-      ...base,
-      enabled: set.enabled && a !== null,
-      chars_today: chars,
-      second_host: set.second_host,
-      on_air: { a: a?.id ?? null, b: b?.id ?? null },
-      recorded: { a: await index(set.voice_a), b: await index(set.voice_b) },
-    };
+    const cast = await hostCast(cfg);
+    if (!cast) return off;
+    const [chars, hosts] = await Promise.all([
+      charsToday(env),
+      Promise.all(
+        cast.hosts.map(async (h) => {
+          const chosen = voiceById(h.voice);
+          return { id: h.id, on_air: (await voiceOnAir(h.voice, h.prev_voice, env))?.id ?? null, recorded: chosen && !isLive(chosen) ? await voiceIndex(chosen) : null };
+        }),
+      ),
+    ]);
+    const leads = new Set([cast.host, ...cast.cast.flatMap((c) => [c.host, c.swap_host ?? c.host])]);
+    return { ...off, enabled: cast.enabled && hosts.some((h) => h.on_air !== null && leads.has(h.id)), chars_today: chars, second_host: cast.second_host, hosts };
   } catch {
     return off;
   }

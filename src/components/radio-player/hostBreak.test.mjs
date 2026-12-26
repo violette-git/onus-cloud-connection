@@ -39,7 +39,7 @@ test("a line may run a little into the song, not more", () => {
   assert.equal(lineFits(8, 0), false);
 });
 
-test("Rook only speaks early in a song that is long enough", () => {
+test("the second host only speaks early in a song that is long enough", () => {
   assert.equal(tagFits(1, 3, 180), true);
   assert.equal(tagFits(9, 3, 180), false, "too late");
   assert.equal(tagFits(1, 3, 6), false, "short song");

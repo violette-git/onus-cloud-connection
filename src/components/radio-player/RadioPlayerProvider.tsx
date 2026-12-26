@@ -11,7 +11,7 @@
  *
  * Two ways to hear a channel:
  * - The shared clock: the database keeps one schedule and every listener seeks to the same second of
- *   it. Between songs the host, Vesper, says a line, and Rook sometimes adds a few words as the next
+ *   it. Between songs the channel's host says a line, and a second one sometimes adds a few words as the next
  *   song starts (AI voices, hostBreak.ts), when the owner has them on and the listener keeps Hosts on.
  *   Re-synced at every song, when the plan runs short, every minute while tuned in, and when the tab
  *   comes back. Drift over DRIFT_S seconds is corrected.
@@ -370,7 +370,7 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
     if (audio.readyState >= 1 && Math.abs(audio.currentTime - expect) > DRIFT_S && expect < cur.track.duration_ms / 1000 - 1) audio.currentTime = expect;
   }, [t, tunedIn, cur]);
 
-  // Vesper: her line for the next break is fetched while the song before it plays, and said when the
+  // The channel's host: the line for the next break is fetched while the song before it plays, and said when the
   // break starts. No file, or one that comes too late, is a quiet break.
   const lineRef = useRef<{ id: number; bytes: ArrayBuffer | null; said: boolean } | null>(null);
   useEffect(() => {
@@ -394,8 +394,8 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
     void speaker.play(slot.bytes, volume, (s) => tunedRef.current && lineFits(left(), s), false);
   }, [useStream, cloudHosts, tunedIn, cur, at?.started, t, volume]);
 
-  // Rook: when a song starts, ask once for his words and play them over its first seconds with the song
-  // turned down. If Vesper is still finishing her line, the song is turned down under her instead.
+  // The second host: when a song starts, ask once for a few words and play them over its first seconds with the song
+  // turned down. If the first host is still talking, the song is turned down under that instead.
   useEffect(() => {
     if (useStream || !cloudHosts || !tunedIn || !cur || cur.kind !== "song" || !at?.started) return;
     if (tagAskedFor.current === cur.id) return;

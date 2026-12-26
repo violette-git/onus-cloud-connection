@@ -18,7 +18,6 @@ import { readSync, type RadioSync } from "./radioClock";
 export { audioUrl, clockText, estimateSkew, itemAt, offsetSeconds, playKey, readSync, startsIn } from "./radioClock";
 export type { RadioItem, RadioNow, RadioSync, RadioTrackInfo } from "./radioClock";
 
-export const HOST_NAME = "Vesper";
 export const RADIO_MAX_BYTES = 20 * 1024 * 1024;
 /** A WAV is uncompressed, so it may be bigger (it always goes with the smaller car copy). */
 export const WAV_MAX_BYTES = 64 * 1024 * 1024;
@@ -81,10 +80,8 @@ export interface RadioHostsStatus {
   /** Listeners can hear a host now: switched on, and the voice is ready. */
   enabled: boolean;
   second_host: boolean;
-  /** Voice ids on air (null: none ready). */
-  on_air: { a: string | null; b: string | null };
-  /** How much of a chosen recorded voice is recorded (null for a live voice, or nothing yet). */
-  recorded: { a: { done: number; total: number } | null; b: { done: number; total: number } | null };
+  /** Each host: the voice id on air (null: none ready), and how much of a chosen recorded voice is recorded. */
+  hosts: Array<{ id: string; on_air: string | null; recorded: { done: number; total: number } | null }>;
   /** Live voices can speak here (the Workers AI binding is there). */
   live_voices: boolean;
   chars_today: number;
@@ -109,8 +106,7 @@ export async function fetchRadioStatus(): Promise<RadioStatus> {
     const hosts: RadioHostsStatus = {
       enabled: h?.enabled === true,
       second_host: h?.second_host === true,
-      on_air: { a: h?.on_air?.a ?? null, b: h?.on_air?.b ?? null },
-      recorded: { a: h?.recorded?.a ?? null, b: h?.recorded?.b ?? null },
+      hosts: Array.isArray(h?.hosts) ? h.hosts : [],
       live_voices: h?.live_voices === true,
       chars_today: Number(h?.chars_today) || 0,
       max_chars_per_day: Number(h?.max_chars_per_day) || 0,

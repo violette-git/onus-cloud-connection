@@ -1,4 +1,4 @@
-// The radio hosts on the built site with demo data, in Chrome: Vesper speaks in the break, Rook over the next
+// The radio hosts on the built site with demo data, in Chrome: the channel's host speaks in the break, the second one over the next
 // song with the song turned down, the device's own speech is never used, and the owner's voice picker works.
 // Sounds are made-up tones. Pictures and results.md go to the out folder. Nothing live is touched.
 //   npx vite build && node scripts/hosts-look.mjs <out dir>
@@ -31,14 +31,14 @@ for (let i = 0; i < 40; i++) {
 }
 const browser = await chromium.launch({ channel: "chrome", args: ["--mute-audio"] });
 const faults = [];
-const HOSTS_ON = { enabled: true, second_host: true, chars_today: 0, max_chars_per_day: 3400, live_voices: true, on_air: { a: "kokoro-bella", b: "kokoro-michael" }, recorded: { a: { done: 900, total: 900 }, b: { done: 90, total: 90 } } };
+const HOSTS_ON = { enabled: true, second_host: true, chars_today: 0, max_chars_per_day: 3400, live_voices: true, hosts: ["kokoro-aoede", "kokoro-nicole", "supertonic-f2", "supertonic-m5"].map((v, i) => ({ id: ["main", "chill", "loud", "second"][i], on_air: v, recorded: { done: 900, total: 900 } })) };
 /** Song A has 10 s left, then a 7 s break, then song B. */
 function plan(t0) {
   const track = (n, title) => ({ id: uuid(2200 + n), song_id: uuid(700 + n), title, handle: "demo_creator", audio_key: `radio/${String(n).repeat(32)}.mp3`, content_type: "audio/mpeg", duration_ms: 120000, first_upload: false, explicit: false, car_audio_key: null });
   const line = "Demo line: that was one, and this is two.";
   return [
     { id: 1, kind: "song", starts_ms: t0 - 110000, ends_ms: t0 + 10000, line: null, track: track(1, "Demo one") },
-    { id: 2, kind: "host", starts_ms: t0 + 10000, ends_ms: t0 + 17000, line, track: track(2, "Demo two") },
+    { id: 2, kind: "host", starts_ms: t0 + 10000, ends_ms: t0 + 17000, line, host: { id: "chill", name: "Hush" }, track: track(2, "Demo two") },
     { id: 3, kind: "song", starts_ms: t0 + 17000, ends_ms: t0 + 137000, line, track: track(2, "Demo two") },
   ];
 }
@@ -69,7 +69,7 @@ async function open(path, { hosts = HOSTS_ON, wide = false, pref = null } = {}) 
     if (/rpc\/radio_(channel_)?now/.test(q.url())) {
       const t = Date.now();
       t0 ||= t;
-      return route.fulfill({ status: 200, headers: { "access-control-allow-origin": "*" }, contentType: "application/json", body: JSON.stringify({ server_now_ms: t, on_air: true, track_count: 2, host: { name: "Vesper" }, channel: { id: "onus", name: "ONUS Radio", live: true }, block: null, next_block: null, items: plan(t0).filter((x) => x.ends_ms > t) }) });
+      return route.fulfill({ status: 200, headers: { "access-control-allow-origin": "*" }, contentType: "application/json", body: JSON.stringify({ server_now_ms: t, on_air: true, track_count: 2, host: { name: "Dez" }, channel: { id: "onus", name: "ONUS Radio", live: true }, block: null, next_block: null, items: plan(t0).filter((x) => x.ends_ms > t) }) });
     }
     const r = mockRest(q.method(), q.url(), q.headers()["accept"] ?? "", fakeSession().user, q.postData() ?? null);
     return route.fulfill({ status: r.status, headers: r.headers, body: r.body ?? undefined });
@@ -105,22 +105,23 @@ async function listen() {
   const r = await open("/radio");
   await r.page.getByRole("button", { name: /^Tune in/ }).first().click();
   await r.page.waitForTimeout(Math.max(0, r.at() + 12000 - Date.now()));
-  await r.page.screenshot({ path: `${out}/1-vesper-on-the-mic.png` });
+  await r.page.screenshot({ path: `${out}/1-on-the-mic.png` });
+  say("The page names the host of this break", await seen(r.page.getByText("On the mic: Hush (AI)")));
   await r.page.waitForTimeout(Math.max(0, r.at() + 25000 - Date.now()));
   const h = await heard(r.page);
   const t = r.at();
   const line = h.said.find((x) => Math.abs(x.s - 4) < 0.2);
   const tag = h.said.find((x) => Math.abs(x.s - 2.5) < 0.2);
-  say("Vesper's file is fetched before the break", r.asked[0]?.part === "line" && r.asked[0]?.item === uuid(2202) && Number(r.asked[0]?.at) === t + 17000, JSON.stringify(r.asked[0] ?? null));
-  say("She speaks once, as the break starts", h.said.filter((x) => Math.abs(x.s - 4) < 0.2).length === 1 && line.at >= t + 9800 && line.at < t + 12500 && line.state === "running", line ? `${((line.at - t) / 1000 - 10).toFixed(1)} s into the break` : "never");
-  say("Rook speaks once over the next song", Boolean(tag) && tag.at >= t + 16800 && tag.at < t + 22000, tag ? `${((tag.at - t) / 1000 - 17).toFixed(1)} s into the song` : "never");
+  say("The host's file is fetched before the break", r.asked[0]?.part === "line" && r.asked[0]?.item === uuid(2202) && Number(r.asked[0]?.at) === t + 17000, JSON.stringify(r.asked[0] ?? null));
+  say("They speak once, as the break starts", h.said.filter((x) => Math.abs(x.s - 4) < 0.2).length === 1 && line.at >= t + 9800 && line.at < t + 12500 && line.state === "running", line ? `${((line.at - t) / 1000 - 10).toFixed(1)} s into the break` : "never");
+  say("The second host speaks once over the next song", Boolean(tag) && tag.at >= t + 16800 && tag.at < t + 22000, tag ? `${((tag.at - t) / 1000 - 17).toFixed(1)} s into the song` : "never");
   const low = Math.min(...h.level.filter((x) => tag && x.at >= tag.at - 1000).map((x) => x.v));
   const song = h.song.find((x) => !x.paused);
-  say("The song goes down under him and comes back up", low < 0.35 && Boolean(song) && song.v > 0.75, `lowest ${low.toFixed(2)}, now ${song?.v.toFixed(2)}`);
+  say("The song goes down under that and comes back up", low < 0.35 && Boolean(song) && song.v > 0.75, `lowest ${low.toFixed(2)}, now ${song?.v.toFixed(2)}`);
   say("The song plays on, in step with the station", Boolean(song) && Math.abs(song.t - 8) < 3, `at ${song?.t.toFixed(1)} s`);
   say("The device's own voice is never used", h.device === 0, `${h.device} times`);
   say("Nothing runs off the side", (await sideways(r.page)) <= 0);
-  await r.page.getByText("Vesper and Rook are AI voices.").first().scrollIntoViewIfNeeded();
+  await r.page.getByText("All the hosts are AI voices.").first().scrollIntoViewIfNeeded();
   await r.page.screenshot({ path: `${out}/2-hosts-switch.png` });
 }
 async function off() {
@@ -131,7 +132,7 @@ async function off() {
   say("Hosts turned off by the listener: nothing is fetched or said", r.asked.length === 0 && h.said.length === 0 && h.device === 0 && h.song.some((x) => !x.paused));
 }
 async function quiet() {
-  const r = await open("/radio", { hosts: { ...HOSTS_ON, enabled: false, on_air: { a: null, b: null } } });
+  const r = await open("/radio", { hosts: { ...HOSTS_ON, enabled: false, hosts: [] } });
   await r.page.getByRole("button", { name: /^Tune in/ }).first().click();
   await r.page.waitForTimeout(Math.max(0, r.at() + 21000 - Date.now()));
   const h = await heard(r.page);
@@ -141,19 +142,22 @@ async function pick() {
   for (const wide of [true, false]) {
     const { page: p, asked } = await open("/admin/radio", { wide });
     const at = wide ? "Computer" : "Phone";
-    const vesper = p.getByLabel("Vesper", { exact: true });
-    say(`${at}: the voice picker is there`, await seen(vesper));
-    say(`${at}: it lists every voice`, (await vesper.locator("option").count()) >= 40, `${await vesper.locator("option").count()} voices`);
-    await vesper.selectOption("supertonic-f1").catch(async () => vesper.selectOption({ index: 5 }));
-    const id = await vesper.inputValue();
-    await p.getByRole("button", { name: /^Hear / }).first().click();
-    await p.waitForTimeout(500);
-    say(`${at}: Hear plays that voice`, asked.some((x) => x.sample === id), id);
     const card = p.locator("section[aria-labelledby=hosts-h]");
-    await card.scrollIntoViewIfNeeded();
-    await card.screenshot({ path: `${out}/3-picker-${wide ? "wide" : "phone"}.png` });
+    const voice = card.getByLabel("Voice", { exact: true });
+    say(`${at}: all four hosts are there`, (await seen(voice.first())) && (await voice.count()) === 4);
+    const names = await card.getByLabel("Name", { exact: true }).evaluateAll((l) => l.map((x) => x.value));
+    say(`${at}: with their names`, names.join() === "Dez,Hush,Pepper,Pops", names.join(", "));
+    say(`${at}: each lists every voice`, (await voice.first().locator("option").count()) >= 40, `${await voice.first().locator("option").count()} voices`);
+    const rush = card.getByLabel("Host on ONUS Rush", { exact: true });
+    say(`${at}: who talks where`, (await seen(rush)) && (await rush.inputValue()) === "loud" && (await card.getByLabel("Second host on ONUS Rush").inputValue()) === "" && (await seen(card.getByText("Hush introduces R&B and Soul songs"))));
+    await card.screenshot({ path: `${out}/3-hosts-${wide ? "wide" : "phone"}.png` });
+    await voice.first().selectOption("supertonic-f1");
+    await p.getByRole("button", { name: "Hear Dez" }).click();
+    await p.waitForTimeout(500);
+    say(`${at}: Hear plays the picked voice`, asked.some((x) => x.sample === "supertonic-f1"));
+    await rush.selectOption("main");
     await p.getByRole("button", { name: "Save hosts" }).click();
-    say(`${at}: Save keeps it`, await seen(p.getByText("Listeners get it within about a minute")));
+    say(`${at}: Save keeps it`, (await seen(p.getByText("Breaks that are already planned keep their host"))) && (await voice.first().inputValue()) === "supertonic-f1" && (await rush.inputValue()) === "main");
     say(`${at}: nothing runs off the side`, (await sideways(p)) <= 0, `${await sideways(p)}`);
   }
 }

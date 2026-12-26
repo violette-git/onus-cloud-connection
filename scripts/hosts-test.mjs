@@ -25,6 +25,9 @@ const hosts = await import(pathToFileURL(hostsFile).href);
 const linesFile = join(tmp, `host-lines-${Date.now()}.mjs`);
 await build({ input: join(root, "src/radio/hostLines.ts"), platform: "node", logLevel: "warn", output: { file: linesFile, format: "esm" } });
 const L = await import(pathToFileURL(linesFile).href);
+const castFile = join(tmp, `host-cast-${Date.now()}.mjs`);
+await build({ input: join(root, "src/radio/cast.ts"), platform: "node", logLevel: "warn", output: { file: castFile, format: "esm" } });
+const CAST = await import(pathToFileURL(castFile).href);
 
 const SUPA = "https://demo-project.supabase.co";
 const KEY = "sb_publishable_demo";
@@ -72,10 +75,17 @@ function clock() {
     ],
   };
 }
-const SET = { enabled: true, second_host: true, voice_a: "kokoro-bella", voice_b: "kokoro-michael", prev_a: null, prev_b: null };
+const host = (id, name, voice, prev_voice = null) => ({ id, name, voice, prev_voice });
+const SET = {
+  enabled: true, second_host: true, host: "main", second: "second",
+  hosts: [host("main", "Dez", "kokoro-bella"), host("loud", "Pepper", "kokoro-nicole"), host("second", "Pops", "kokoro-michael")],
+  cast: [{ channel: "rush", host: "loud", second: null, swap_genres: [], swap_host: null }],
+};
+/** SET with other voices for the main and the second host. */
+const voices = (main, second, prev = null) => ({ ...SET, hosts: [host("main", "Dez", main, prev), SET.hosts[1], host("second", "Pops", second)] });
 const CLIP = new Uint8Array(3000).fill(0xff);
 
-function harness({ set = SET, index = { "kokoro-bella": [100, 100], "kokoro-michael": [50, 50] }, lost = [], ai = true, aiFails = false, maxChars, lyrics = false } = {}) {
+function harness({ set = SET, index = { "kokoro-bella": [100, 100], "kokoro-michael": [50, 50], "kokoro-nicole": [10, 10] }, lost = [], ai = true, aiFails = false, maxChars, by = null, tags = [] } = {}) {
   const calls = { raw: [], ai: [], supa: [] };
   const realFetch = globalThis.fetch;
   hosts.forgetHosts();
@@ -91,10 +101,10 @@ function harness({ set = SET, index = { "kokoro-bella": [100, 100], "kokoro-mich
     }
     if (u.startsWith(SUPA)) {
       calls.supa.push(u);
-      if (u.includes("/rpc/radio_host_voice")) return set === null ? new Response("{}", { status: 404 }) : Response.json(set);
-      if (u.includes("/rpc/radio_channel_now")) return Response.json(clock());
-      if (u.includes("/rest/v1/songs?")) return Response.json([{ genres: ["R&B"], share_lyrics: lyrics, hosts_may_use_lyrics: lyrics }]);
-      if (u.includes("/rest/v1/song_lyrics?")) return Response.json([{ lyrics: "the cicadas" }]);
+      if (u.includes("/rpc/radio_hosts_cast")) return set === null ? new Response("{}", { status: 404 }) : Response.json(set);
+      if (u.includes("/rpc/radio_channel_now")) return Response.json({ ...clock(), items: clock().items.map((i) => ({ ...i, ...(by ? { host: by } : {}) })) });
+      if (u.includes("/rpc/radio_remarks")) return Response.json(tags.length ? [{ song_id: S1, line: [], tag: tags }] : []);
+      if (u.includes("/rest/v1/songs?")) return Response.json([{ genres: ["R&B"] }]);
     }
     throw new Error(`unexpected fetch ${u}`);
   };
@@ -108,7 +118,7 @@ function harness({ set = SET, index = { "kokoro-bella": [100, 100], "kokoro-mich
   return { get, run: (q, e) => get(`/radio/host-break?${q}`, e), env, bucket, calls, restore: () => (globalThis.fetch = realFetch) };
 }
 const clips = (h) => [...h.bucket.objects.keys()].filter((k) => k.startsWith("hosts/clips/"));
-const LIVE = { ...SET, voice_a: "aura-thalia", voice_b: "aura-apollo" };
+const LIVE = voices("aura-thalia", "aura-apollo");
 
 let passed = 0;
 const failures = [];
@@ -135,7 +145,7 @@ await test("quiet when switched off, without storage, or before the database kno
   assert.equal((await h.run(q(T1, NOW - 10_000), { AI: h.env.AI })).status, 204);
   assert.equal(h.calls.raw.length, 0);
 }, { set: { ...SET, enabled: false } });
-await test("no radio_host_voice() yet means quiet", async (h) => {
+await test("no radio_hosts_cast() yet means quiet", async (h) => {
   assert.equal((await h.run(q(T1, NOW - 10_000))).status, 204);
 }, { set: null });
 
@@ -162,20 +172,29 @@ await test("recorded voice: the schedule's own line, sentence by sentence, store
 });
 
 const second = await L.clipHash("Now, Demo Song B by demo artist.");
-await test("a line with a sentence missing is not played, and the found half is kept", async (h) => {
+await test("a sentence that is not recorded yet: the line stops before it, and the found part is kept", async (h) => {
+  const res = await h.run(q(T2, NOW + 175_000));
+  assert.equal(res.status, 200);
+  assert.equal((await res.arrayBuffer()).byteLength, 3000, "only the first sentence");
+  assert.equal(clips(h).length, 1);
+}, { lost: [second] });
+await test("nothing recorded at the start of a line: quiet", async (h) => {
   const res = await h.run(q(T2, NOW + 175_000));
   assert.equal(res.status, 204);
   assert.equal(res.headers.get("cache-control"), "no-store", "it may be recorded in a while");
-  assert.equal(clips(h).length, 1);
-}, { lost: [second] });
+}, { lost: [await L.clipHash("That was Demo Porch Song from demo artist.")] });
+
+await test("the break's own host speaks it; without one it is the station's main host", async (h) => {
+  assert.equal((await h.run(q(T1, NOW - 10_000))).status, 200);
+  assert.ok(clips(h).length > 0 && clips(h).every((k) => k.includes("/kokoro-nicole/")), "Pepper's voice");
+}, { by: { id: "loud", name: "Pepper" } });
 
 await test("a new voice waits: the one before it stays on until 95% is recorded", async (h) => {
   assert.equal((await h.run(q(T1, NOW - 10_000))).status, 200);
   assert.ok(clips(h).every((k) => k.includes("/kokoro-bella/")));
   const s = (await (await h.get("/radio/status")).json()).hosts;
-  assert.deepEqual(s.on_air, { a: "kokoro-bella", b: "kokoro-michael" });
-  assert.deepEqual(s.recorded.a, { done: 40, total: 100 });
-}, { set: { ...SET, voice_a: "supertonic-f1", prev_a: "kokoro-bella" }, index: { "supertonic-f1": [40, 100], "kokoro-bella": [98, 100], "kokoro-michael": [50, 50] } });
+  assert.deepEqual(s.hosts[0], { id: "main", on_air: "kokoro-bella", recorded: { done: 40, total: 100 } });
+}, { set: voices("supertonic-f1", "kokoro-michael", "kokoro-bella"), index: { "supertonic-f1": [40, 100], "kokoro-bella": [98, 100], "kokoro-michael": [50, 50] } });
 await test("no voice ready at all is quiet, and the status says so", async (h) => {
   assert.equal((await h.run(q(T1, NOW - 10_000))).status, 204);
   assert.equal((await (await h.get("/radio/status")).json()).hosts.enabled, false);
@@ -203,16 +222,40 @@ await test("live voice without the AI binding is quiet", async (h) => {
   assert.equal((await h.run(q(T1, NOW - 10_000))).status, 204);
 }, { set: LIVE, ai: false });
 
-await test("Rook speaks on some songs only, in his own voice, and only when he is on", async (h) => {
-  const speaks = L.rookSpeaks(T1, NOW - 10_000);
+await test("the second host speaks on some songs only, in their own voice", async (h) => {
+  const speaks = L.secondSpeaks(T1, NOW - 10_000);
   const res = await h.run(q(T1, NOW - 10_000, "tag"));
   assert.equal(res.status, speaks ? 200 : 204);
   assert.ok(clips(h).every((k) => k.includes("/kokoro-michael/")));
 });
-await test("Rook off: his part is quiet, Vesper still talks", async (h) => {
+await test("no second host on this channel, or switched off: that part is quiet, the first still talks", async (h) => {
+  assert.equal((await h.run(q(T1, NOW - 10_000, "tag").replace("ch=drift", "ch=rush"))).status, 204);
+  assert.equal((await h.run(q(T1, NOW - 10_000).replace("ch=drift", "ch=rush"))).status, 200);
+});
+await test("second host switched off", async (h) => {
   assert.equal((await h.run(q(T1, NOW - 10_000, "tag"))).status, 204);
   assert.equal((await h.run(q(T1, NOW - 10_000))).status, 200);
 }, { set: { ...SET, second_host: false } });
+
+await test("who talks where: the channel's row, its genre swap, and the usual two elsewhere", async () => {
+  const c = CAST.readCast(CAST.FIRST_CAST);
+  assert.deepEqual(c, CAST.FIRST_CAST);
+  const at = (ch, g = []) => Object.values(CAST.pickHosts(c, ch, g)).join("+");
+  assert.equal(at("onus", ["Rock"]), "main+second");
+  assert.equal(at("beats", ["Hip hop"]), "main+second");
+  assert.equal(at("beats", ["Hip hop", " r&b"]), "chill+second");
+  assert.equal(at("indie"), "chill+second");
+  assert.equal(at("rush"), "loud+");
+  assert.equal(CAST.readCast({ enabled: true, hosts: [] }), null);
+  assert.equal(CAST.readCast(null), null);
+});
+await test("a second host with remarks on a song mostly uses those", async () => {
+  const f = { songId: S1, genres: ["House"], tags: ["Demo remark."] };
+  const said = Array.from({ length: 400 }, (_, i) => L.secondLine(f, NOW + i * 60_000, 12, "Dez"));
+  const n = said.filter((x) => x === "Demo remark.").length;
+  assert.ok(n > 200 && n < 390, String(n));
+  assert.ok(said.every((x) => !/house|\{/i.test(x)));
+});
 
 await test("samples: any listed voice, live ones once, nothing else", async (h) => {
   assert.equal((await h.get("/radio/host-sample?voice=kitten-luna")).status, 200);
@@ -234,25 +277,25 @@ await test("words: handles, brackets, emoji, accents and capitals are said, link
   assert.deepEqual(L.sentences("Next up, coffin.. Sent in by @demo."), ["Next up, coffin.", "Sent in by demo."]);
   assert.deepEqual(L.sentences("From the stack, coffin. by @demo."), ["From the stack, coffin by demo."]);
   assert.doesNotMatch(L.spokenText("See https://x.example <b>Loud</b> [x]"), /https?:|<|\[/);
-  assert.equal(L.lyricImageWord("[Chorus]\nthe porch the porch", 3), "porch");
-  assert.equal(L.lyricImageWord(null, 1), null);
 });
 
 await test("the recorder's list holds every sentence the site can ask for", async () => {
-  const songs = [["Demo A (Cover)", "demo_one"], ["coffin.", "demo_two"], ["Know How - @x x @y - Mix", "demo_one"]].map(([title, handle], i) => ({ songId: `s${i}`, title, handle, genres: [["R&B"], ["House"], []][i], lyrics: i === 1 ? "the cicadas cicadas" : null }));
+  const songs = [["Demo A (Cover)", "demo_one"], ["coffin.", "demo_two"], ["Know How - @x x @y - Mix", "demo_one"]].map(([title, handle], i) => ({ songId: `s${i}`, title, handle, genres: [["R&B"], ["House"], []][i], tags: i === 1 ? ["Mahogany. No, birch."] : [], remarks: i === 1 ? ["He's fine, by the way. Cry louder."] : [] }));
   const src = {
-    templates: ["{prev_title}, ladies. Thank you, {prev_handle}. Next, {handle} and {title}.", "From {prev_handle} to {handle}. That was {prev_title}. And this is {title}.", "Welcome to {block} on {station}. {handle} opens the set with {title}.", "{station}. One clock.", "{title}. That's the name. {handle} made it."],
+    host: "Dez",
+    before: songs,
+    templates: ["{host} here. The kettle's on.", "{prev_title}, ladies. Thank you, {prev_handle}. Next, {handle} and {title}.", "From {prev_handle} to {handle}. That was {prev_title}. And this is {title}.", "Welcome to {block} on {station}. {handle} opens the set with {title}.", "{station}. One clock.", "{title}. That's the name. {handle} made it."],
     stations: ["ONUS Radio", "ONUS Drift"],
     blocks: ["Late Night"],
     songs,
   };
-  const all = L.vesperSentences(src);
+  const all = L.hostSentences(src);
   for (const t of src.templates) for (const a of songs) for (const b of songs) for (const station of src.stations) {
-    const line = L.renderLine(t, { title: b.title, handle: b.handle, prevTitle: a.title, prevHandle: a.handle, station, block: "Late Night" });
+    const line = L.renderLine(t, { title: b.title, handle: b.handle, prevTitle: a.title, prevHandle: a.handle, station, block: "Late Night", host: "Dez" }) + ["", ...b.remarks.map((r) => ` ${r}`)].at(-1);
     for (const s of L.sentences(line)) assert.ok(all.has(s), `not recorded: ${s}`);
   }
-  const rook = L.rookSentences(src);
-  for (const s of songs) for (let i = 0; i < 200; i++) for (const x of L.sentences(L.rookLine(s, NOW + i * 1000, i % 24))) assert.ok(rook.has(x), `not recorded: ${x}`);
+  const other = L.secondSentences(songs, ["Dez", "Hush"]);
+  for (const s of songs) for (let i = 0; i < 200; i++) for (const x of L.sentences(L.secondLine(s, NOW + i * 1000, i % 24, i % 2 ? "Dez" : "Hush"))) assert.ok(other.has(x), `not recorded: ${x}`);
 });
 
 console.log(`host checks: ${passed} passed, ${failures.length} failed`);
