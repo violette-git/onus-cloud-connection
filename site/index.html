@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ONUS Radio visualizer looks</title>
+<meta name="claude:search" content="A working mock-up of the ONUS Radio player with four music visualizers to choose from. Press Tune in to hear a song clip, then switch between the looks, the stations, and the website and phone app versions. Dark ink page with cream, pink and acid yellow print.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="stage">
+  <section id="web" class="web">
+    <div class="cover" id="webcover"><i class="slip a"></i><i class="slip b"></i><div class="art"></div><span class="tape">Listening</span><span class="fake" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div>
+    <div class="info">
+      <p class="kick">Now playing <span>/ ONUS <b class="station"></b></span></p>
+      <h1 class="title"></h1>
+      <p class="by">by <u>@funkfuture</u></p>
+      <div class="run"><canvas class="strip" aria-hidden="true"></canvas><div class="bar"><i></i></div><p class="times"><span class="at"></span><span class="left"></span></p></div>
+      <div class="row"><button class="go" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg><span></span></button><canvas class="needles" aria-hidden="true"></canvas></div>
+    </div>
+  </section>
+  <section id="app" class="app" hidden>
+    <div class="dial"><span>Indie</span><b class="station"></b><span>Rush</span></div>
+    <div class="wall"><div class="art"></div><canvas class="melt" aria-hidden="true"></canvas></div>
+    <div class="info">
+      <p class="status"><b>Live</b><canvas class="needles" aria-hidden="true"></canvas></p>
+      <h1 class="title"></h1>
+      <p class="by">@funkfuture</p>
+      <div class="run"><span class="at"></span><div class="mid"><canvas class="strip" aria-hidden="true"></canvas><div class="bar"><i></i></div></div><span class="len"></span></div>
+    </div>
+    <div class="keys"><button class="go" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg><span class="sr"></span></button></div>
+  </section>
+</main>
+<nav class="pick" aria-label="Preview controls">
+  <p id="says" aria-live="polite"></p>
+  <div class="looks" id="looks" role="group" aria-label="Look"></div>
+  <div class="more"><div class="seg" id="songs" role="group" aria-label="Station"></div><div class="seg" id="views" role="group" aria-label="Where"></div></div>
+</nav>
+<audio id="audio" preload="none"></audio>
+<script src="data.js"></script>
+<script src="looks.js"></script>
+<script src="page.js"></script>
+</body>
+</html>

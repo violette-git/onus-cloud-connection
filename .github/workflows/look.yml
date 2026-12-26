@@ -1,0 +1,15 @@
+# Throwaway: takes pictures of the visualizer mock-up. Not part of the site.
+name: Visualizer pictures
+on: { push: { branches: [visualizer-look] } }
+permissions: { contents: read }
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm i --no-save --silent playwright-core@1.56.1
+      - run: npx -y http-server@14.1.1 site -p 8080 -s & sleep 4; node look.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: shots, path: shots, retention-days: 3 }
