@@ -1,0 +1,920 @@
+12-26 20:55:41.363 I/SdkSandboxManager(  548): No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10192, mPackageName='com.spottventures.onus, mAppProcessToken='null'}
+12-26 20:55:41.544 D/CarrierSvcBindHelper( 1141): onPackageAdded: com.spottventures.onus
+12-26 20:55:41.604 D/ImsResolver( 1141): maybeAddedImsService, packageName: com.spottventures.onus
+12-26 20:55:43.354 I/SafetyLabelChangedBroadcastReceiver(  913): received broadcast packageName: com.spottventures.onus, current user: UserHandle{0}, packageChangeEvent: NEW_INSTALL, intent user: UserHandle{0}
+12-26 20:55:44.761 I/AiAiEcho( 1747): AppFetcherImplV2 updateApps package:[com.spottventures.onus], userId:[0], reason:[package is added.].
+12-26 20:55:44.893 D/CarrierSvcBindHelper( 1141): onPackageModified: com.spottventures.onus
+12-26 20:55:45.009 D/ImsResolver( 1141): maybeAddedImsService, packageName: com.spottventures.onus
+12-26 20:55:45.686 I/Launcher.IconCache( 1181): Database bulk icon loading failed, using fallback bulk icon loading for: ComponentInfo{com.spottventures.onus/com.spottventures.onus.MainActivity}
+12-26 20:55:45.954 I/ActivityManager(  548): Start proc 3589:com.google.android.webview:webview_service/u0a133 for service {com.google.android.webview/org.chromium.android_webview.services.VariationsSeedServer}
+12-26 20:55:47.899 W/id.gms.unstable( 2736): Verification of void org.chromium.net.impl.CronetUrlRequest.onStatus(org.chromium.net.impl.VersionSafeCallbacks$UrlRequestStatusListener, int) took 376.675ms (23.89 bytecodes/s) (1504B approximate peak alloc)
+12-26 20:55:53.720 I/AiAiEcho( 1747): AppFetcherImpl onPackageChanged com.spottventures.onus.
+12-26 20:55:53.729 I/AiAiEcho( 1747): AppIndexer Package:[com.spottventures.onus] UserProfile:[0] Enabled:[true].
+12-26 20:55:53.729 I/AiAiEcho( 1747): AppFetcherImplV2 updateApps package:[com.spottventures.onus], userId:[0], reason:[package is updated.].
+12-26 20:55:54.922 I/BlockstoreStorage( 1607): Clearing Blockstore Data for package com.spottventures.onus [CONTEXT service_id=258 ]
+12-26 20:56:18.554 I/cr_CronetUrlRequestContext( 4553): destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@a980d74
+12-26 20:57:41.932 V/WindowManagerShell(  910): Transition requested: android.os.BinderProxy@4276f87 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.spottventures.onus/.MainActivity } baseActivity=ComponentInfo{com.spottventures.onus/com.spottventures.onus.MainActivity} topActivity=ComponentInfo{com.spottventures.onus/com.spottventures.onus.MainActivity} origActivity=null realActivity=ComponentInfo{com.spottventures.onus/com.spottventures.onus.MainActivity} numActivities=1 lastActiveTime=162793 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@22fceb4} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{28e0add com.spottventures.onus.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-26 20:57:41.932 I/ActivityTaskManager(  548): START u0 {flg=0x10000000 cmp=com.spottventures.onus/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-26 20:57:41.949 I/ActivityManager(  548): Start proc 6068:com.spottventures.onus/u0a192 for next-top-activity {com.spottventures.onus/com.spottventures.onus.MainActivity}
+12-26 20:57:41.971 D/CoreBackPreview(  548): Window{f13da27 u0 Splash Screen com.spottventures.onus}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@1d88835, mPriority=0, mIsAnimationCallback=false}
+12-26 20:57:42.000 I/ttventures.onus( 6068): Using CollectorTypeCC GC.
+12-26 20:57:42.004 W/ttventures.onus( 6068): Unexpected CPU variant for x86: x86_64.
+12-26 20:57:42.004 W/ttventures.onus( 6068): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-26 20:57:42.009 E/ttventures.onus( 6068): Not starting debugger since process cannot load the jdwp agent.
+12-26 20:57:42.072 D/nativeloader( 6068): Configuring clns-6 for other apk /data/app/~~0fVOhQdKo2cwEpT9cADtuQ==/com.spottventures.onus-ha2uIcdYWJw_QsTLqBd8sA==/base.apk. target_sdk_version=37, uses_libraries=, library_path=/data/app/~~0fVOhQdKo2cwEpT9cADtuQ==/com.spottventures.onus-ha2uIcdYWJw_QsTLqBd8sA==/lib/x86_64:/data/app/~~0fVOhQdKo2cwEpT9cADtuQ==/com.spottventures.onus-ha2uIcdYWJw_QsTLqBd8sA==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.spottventures.onus
+12-26 20:57:42.115 V/GraphicsEnvironment( 6068): ANGLE GameManagerService for com.spottventures.onus: false
+12-26 20:57:42.115 V/GraphicsEnvironment( 6068): com.spottventures.onus is not listed in per-application setting
+12-26 20:57:42.355 W/ttventures.onus( 6068): Entry not found
+12-26 20:57:42.373 V/WindowManager(  548): Sent Transition #7 createdAt=12-26 20:57:41.927 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.spottventures.onus/.MainActivity } baseActivity=ComponentInfo{com.spottventures.onus/com.spottventures.onus.MainActivity} topActivity=ComponentInfo{com.spottventures.onus/com.spottventures.onus.MainActivity} origActivity=null realActivity=ComponentInfo{com.spottventures.onus/com.spottventures.onus.MainActivity} numActivities=1 lastActiveTime=162793 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{c2a4e5d Task{97444b #8 type=standard A=10192:com.spottventures.onus}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{ad1e3d2 com.spottventures.onus.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-26 20:57:42.373 V/WindowManager(  548):     info={id=7 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{c2a4e5d Task{97444b #8 type=standard A=10192:com.spottventures.onus}}} m=OPEN f=NONE leash=Surface(name=Task=8)/@0x6e62707 sb=Rect(0, 0 - 1080, 2636) eb=Rect(0, 0 - 1080, 2636) d=0},{WCT{RemoteToken{5342ca3 Task{67d64f8 #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x6fa4ead sb=Rect(0, 0 - 1080, 2636) eb=Rect(0, 0 - 1080, 2636) d=0}]}
+12-26 20:57:42.694 I/cr_VariationsUtils( 6068): Failed reading seed file "/data/user/0/com.spottventures.onus/app_webview/variations_seed_new"
+12-26 20:57:42.694 I/cr_VariationsUtils( 6068): Failed reading seed file "/data/user/0/com.spottventures.onus/app_webview/variations_seed"
+12-26 20:57:42.761 I/ActivityManager(  548): Start proc 6124:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {com.spottventures.onus/org.chromium.content.app.SandboxedProcessService0:0}
+12-26 20:57:42.872 I/cr_WebViewApkApp( 6124): Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-26 20:57:42.978 I/ActivityManager(  548): Start proc 6160:com.google.android.webview:webview_apk/u0a133 for service {com.google.android.webview/org.chromium.android_webview.nonembedded.AwComponentUpdateService}
+12-26 20:57:42.983 D/ConnectivityService(  548): requestNetwork for uid/pid:10192/6068 activeRequest: null callbackRequest: 141 [NetworkRequest [ REQUEST id=142, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.spottventures.onus UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-26 20:57:42.986 D/WifiNetworkFactory(  548): got request NetworkRequest [ REQUEST id=142, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.spottventures.onus UnderlyingNetworks: Null] ]
+12-26 20:57:42.988 D/UntrustedWifiNetworkFactory(  548): got request NetworkRequest [ REQUEST id=142, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.spottventures.onus UnderlyingNetworks: Null] ]
+12-26 20:57:42.988 D/OemPaidWifiNetworkFactory(  548): got request NetworkRequest [ REQUEST id=142, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.spottventures.onus UnderlyingNetworks: Null] ]
+12-26 20:57:42.988 D/MultiInternetWifiNetworkFactory(  548): got request NetworkRequest [ REQUEST id=142, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.spottventures.onus UnderlyingNetworks: Null] ]
+12-26 20:57:42.998 D/Capacitor( 6068): Starting BridgeActivity
+12-26 20:57:43.079 D/CoreBackPreview(  548): Window{dee2ab u0 com.spottventures.onus/com.spottventures.onus.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@a69209e, mPriority=0, mIsAnimationCallback=false}
+12-26 20:57:43.210 I/ExoPlayerImpl( 6068): Init 8340549 [AndroidXMedia3/1.8.0] [emu64xa, sdk_gphone64_x86_64, Google, 34]
+12-26 20:57:43.348 I/MediaSessionStack(  548): addSession to bottom of stack | record: com.spottventures.onus/androidx.media3.session.id. (userId=0)
+12-26 20:57:43.357 D/ConnectivityService(  548): requestNetwork for uid/pid:10192/6068 activeRequest: null callbackRequest: 144 [NetworkRequest [ REQUEST id=145, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.spottventures.onus UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-26 20:57:43.358 D/WifiNetworkFactory(  548): got request NetworkRequest [ REQUEST id=145, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.spottventures.onus UnderlyingNetworks: Null] ]
+12-26 20:57:43.358 D/UntrustedWifiNetworkFactory(  548): got request NetworkRequest [ REQUEST id=145, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.spottventures.onus UnderlyingNetworks: Null] ]
+12-26 20:57:43.358 D/OemPaidWifiNetworkFactory(  548): got request NetworkRequest [ REQUEST id=145, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.spottventures.onus UnderlyingNetworks: Null] ]
+12-26 20:57:43.359 D/MultiInternetWifiNetworkFactory(  548): got request NetworkRequest [ REQUEST id=145, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.spottventures.onus UnderlyingNetworks: Null] ]
+12-26 20:57:43.359 D/MediaPlayerList( 1113): onActiveSessionsChanged: controller: com.spottventures.onus
+12-26 20:57:43.361 I/OnusPlayer( 6068): car autoplay setting: default=off now=off
+12-26 20:57:43.361 I/MediaPlayerList( 1113): Adding wrapped media player: com.spottventures.onus at key: 2
+12-26 20:57:43.364 D/MediaPlayerList( 1113): onActiveSessionsChanged: controller: com.spottventures.onus
+12-26 20:57:43.365 I/MediaPlayerList( 1113): Adding wrapped media player: com.spottventures.onus at key: 2
+12-26 20:57:43.568 W/cr_AWNetworkFetcherTask( 6160): 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:48)
+12-26 20:57:43.644 E/chromium( 6124): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-26 20:57:43.644 E/chromium( 6124): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-26 20:57:43.858 I/ActivityTaskManager(  548): Displayed com.spottventures.onus/.MainActivity for user 0: +1s932ms
+12-26 20:57:43.922 I/ImeTracker(  548): com.spottventures.onus:46f968ed: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-26 20:57:43.922 I/ImeTracker(  548): com.spottventures.onus:46f968ed: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-26 20:57:43.942 I/GoogleInputMethodService( 1661): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.spottventures.onus fieldId=0 fieldName=null extras=null}, false)
+12-26 20:57:43.951 D/CoreBackPreview(  548): Window{f13da27 u0 Splash Screen com.spottventures.onus EXITING}: Setting back callback null
+12-26 20:57:43.954 W/InputManager-JNI(  548): Input channel object 'f13da27 Splash Screen com.spottventures.onus (client)' was disposed without first being removed with the input manager!
+12-26 20:57:48.634 D/ProfileInstaller( 6068): Installing profile for com.spottventures.onus
+12-26 20:57:53.511 W/ProcessStats(  548): Tracking association SourceState{e9bf4cc com.spottventures.onus/10192 BTop #10615} whose proc state 2 is better than process ProcessState{ea629cc com.google.android.gms.persistent/10129 pkg=com.google.android.gms} proc state 9 (913 skipped)
+12-26 20:58:09.931 D/AndroidRuntime( 6300): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 20:58:09.938 I/AndroidRuntime( 6300): Using default boot image
+12-26 20:58:09.938 I/AndroidRuntime( 6300): Leaving lock profiling enabled
+12-26 20:58:10.031 D/nativeloader( 6300): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-26 20:58:10.123 D/AndroidRuntime( 6300): Calling main entry com.android.commands.uiautomator.Launcher
+12-26 20:58:11.178 D/AndroidRuntime( 6300): Shutting down VM
+12-26 20:58:15.172 D/AndroidRuntime( 6334): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 20:58:15.175 I/AndroidRuntime( 6334): Using default boot image
+12-26 20:58:15.175 I/AndroidRuntime( 6334): Leaving lock profiling enabled
+12-26 20:58:15.234 D/nativeloader( 6334): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-26 20:58:15.275 D/AndroidRuntime( 6334): Calling main entry com.android.commands.uiautomator.Launcher
+12-26 20:58:25.556 D/AndroidRuntime( 6334): Shutting down VM
+12-26 20:58:29.646 D/AndroidRuntime( 6372): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 20:58:29.650 I/AndroidRuntime( 6372): Using default boot image
+12-26 20:58:29.650 I/AndroidRuntime( 6372): Leaving lock profiling enabled
+12-26 20:58:29.700 D/nativeloader( 6372): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-26 20:58:29.726 D/AndroidRuntime( 6372): Calling main entry com.android.commands.uiautomator.Launcher
+12-26 20:58:40.039 D/AndroidRuntime( 6372): Shutting down VM
+12-26 20:58:44.010 D/AndroidRuntime( 6397): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 20:58:44.017 I/AndroidRuntime( 6397): Using default boot image
+12-26 20:58:44.017 I/AndroidRuntime( 6397): Leaving lock profiling enabled
+12-26 20:58:44.105 D/nativeloader( 6397): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-26 20:58:44.169 D/AndroidRuntime( 6397): Calling main entry com.android.commands.uiautomator.Launcher
+12-26 20:58:54.552 D/AndroidRuntime( 6397): Shutting down VM
+12-26 20:58:58.414 I/ActivityTaskManager(  548): START u0 {act=android.intent.action.VIEW dat=onus://open/... flg=0x10000000 pkg=com.spottventures.onus cmp=com.spottventures.onus/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=3
+12-26 20:58:58.415 D/WindowManagerShell(  910): onActivityRestartAttempt: ComponentInfo{com.spottventures.onus/com.spottventures.onus.MainActivity}
+12-26 20:59:10.572 D/AndroidRuntime( 6437): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 20:59:10.580 I/AndroidRuntime( 6437): Using default boot image
+12-26 20:59:10.581 I/AndroidRuntime( 6437): Leaving lock profiling enabled
+12-26 20:59:10.657 D/nativeloader( 6437): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-26 20:59:10.685 D/AndroidRuntime( 6437): Calling main entry com.android.commands.uiautomator.Launcher
+12-26 20:59:21.023 D/AndroidRuntime( 6437): Shutting down VM
+12-26 20:59:25.123 D/AndroidRuntime( 6464): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 20:59:25.126 I/AndroidRuntime( 6464): Using default boot image
+12-26 20:59:25.126 I/AndroidRuntime( 6464): Leaving lock profiling enabled
+12-26 20:59:25.178 D/nativeloader( 6464): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-26 20:59:25.205 D/AndroidRuntime( 6464): Calling main entry com.android.commands.uiautomator.Launcher
+12-26 20:59:35.548 D/AndroidRuntime( 6464): Shutting down VM
+12-26 20:59:39.530 D/AndroidRuntime( 6487): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 20:59:39.536 I/AndroidRuntime( 6487): Using default boot image
+12-26 20:59:39.536 I/AndroidRuntime( 6487): Leaving lock profiling enabled
+12-26 20:59:39.621 D/nativeloader( 6487): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-26 20:59:39.656 D/AndroidRuntime( 6487): Calling main entry com.android.commands.uiautomator.Launcher
+12-26 20:59:50.028 D/AndroidRuntime( 6487): Shutting down VM
+12-26 20:59:53.985 D/AndroidRuntime( 6510): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 20:59:53.995 I/AndroidRuntime( 6510): Using default boot image
+12-26 20:59:53.996 I/AndroidRuntime( 6510): Leaving lock profiling enabled
+12-26 20:59:54.075 D/nativeloader( 6510): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-26 20:59:54.137 D/AndroidRuntime( 6510): Calling main entry com.android.commands.uiautomator.Launcher
+12-26 21:00:04.565 D/AndroidRuntime( 6510): Shutting down VM
+12-26 21:00:11.636 D/AndroidRuntime( 6579): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 21:00:11.640 I/AndroidRuntime( 6579): Using default boot image
+12-26 21:00:11.640 I/AndroidRuntime( 6579): Leaving lock profiling enabled
+12-26 21:00:11.692 D/nativeloader( 6579): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-26 21:00:11.718 D/AndroidRuntime( 6579): Calling main entry com.android.commands.uiautomator.Launcher
+12-26 21:00:22.006 D/AndroidRuntime( 6579): Shutting down VM
+12-26 21:00:26.048 D/AndroidRuntime( 6607): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 21:00:26.054 I/AndroidRuntime( 6607): Using default boot image
+12-26 21:00:26.054 I/AndroidRuntime( 6607): Leaving lock profiling enabled
+12-26 21:00:26.135 D/nativeloader( 6607): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-26 21:00:26.163 D/AndroidRuntime( 6607): Calling main entry com.android.commands.uiautomator.Launcher
+12-26 21:00:36.535 D/AndroidRuntime( 6607): Shutting down VM
+12-26 21:00:40.606 D/AndroidRuntime( 6636): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 21:00:40.610 I/AndroidRuntime( 6636): Using default boot image
+12-26 21:00:40.610 I/AndroidRuntime( 6636): Leaving lock profiling enabled
+12-26 21:00:40.662 D/nativeloader( 6636): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-26 21:00:40.690 D/AndroidRuntime( 6636): Calling main entry com.android.commands.uiautomator.Launcher
+12-26 21:00:51.000 D/AndroidRuntime( 6636): Shutting down VM
+12-26 21:00:55.088 D/AndroidRuntime( 6672): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 21:00:55.094 I/AndroidRuntime( 6672): Using default boot image
+12-26 21:00:55.094 I/AndroidRuntime( 6672): Leaving lock profiling enabled
+12-26 21:00:55.147 D/nativeloader( 6672): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-26 21:00:55.175 D/AndroidRuntime( 6672): Calling main entry com.android.commands.uiautomator.Launcher
+12-26 21:01:05.520 D/AndroidRuntime( 6672): Shutting down VM
+12-26 21:01:12.542 D/AndroidRuntime( 6694): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 21:01:12.553 I/AndroidRuntime( 6694): Using default boot image
+12-26 21:01:12.553 I/AndroidRuntime( 6694): Leaving lock profiling enabled
+12-26 21:01:12.644 D/nativeloader( 6694): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-26 21:01:12.673 D/AndroidRuntime( 6694): Calling main entry com.android.commands.uiautomator.Launcher
+12-26 21:01:23.017 D/AndroidRuntime( 6694): Shutting down VM
+12-26 21:01:27.023 D/AndroidRuntime( 6722): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 21:01:27.028 I/AndroidRuntime( 6722): Using default boot image
+12-26 21:01:27.028 I/AndroidRuntime( 6722): Leaving lock profiling enabled
+12-26 21:01:27.134 D/nativeloader( 6722): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-26 21:01:27.162 D/AndroidRuntime( 6722): Calling main entry com.android.commands.uiautomator.Launcher
+12-26 21:01:37.515 D/AndroidRuntime( 6722): Shutting down VM
+12-26 21:01:41.505 D/AndroidRuntime( 6757): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 21:01:41.517 I/AndroidRuntime( 6757): Using default boot image
+12-26 21:01:41.517 I/AndroidRuntime( 6757): Leaving lock profiling enabled
+12-26 21:01:41.629 D/nativeloader( 6757): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-26 21:01:41.657 D/AndroidRuntime( 6757): Calling main entry com.android.commands.uiautomator.Launcher
+12-26 21:01:52.016 D/AndroidRuntime( 6757): Shutting down VM
+12-26 21:01:55.985 D/AndroidRuntime( 6780): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 21:01:55.990 I/AndroidRuntime( 6780): Using default boot image
+12-26 21:01:55.990 I/AndroidRuntime( 6780): Leaving lock profiling enabled
+12-26 21:01:56.099 D/nativeloader( 6780): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-26 21:01:56.138 D/AndroidRuntime( 6780): Calling main entry com.android.commands.uiautomator.Launcher
+12-26 21:02:06.515 D/AndroidRuntime( 6780): Shutting down VM
+12-26 21:02:13.501 D/AndroidRuntime( 6803): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 21:02:13.507 I/AndroidRuntime( 6803): Using default boot image
+12-26 21:02:13.507 I/AndroidRuntime( 6803): Leaving lock profiling enabled
+12-26 21:02:13.586 D/nativeloader( 6803): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-26 21:02:13.626 D/AndroidRuntime( 6803): Calling main entry com.android.commands.uiautomator.Launcher
+12-26 21:02:20.387 D/AndroidRuntime( 6803): Shutting down VM
+12-26 21:02:21.347 V/WindowManagerShell(  910): Transition requested: android.os.BinderProxy@e12fcd5 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.spottventures.onus/.MainActivity } baseActivity=ComponentInfo{com.spottventures.onus/com.spottventures.onus.MainActivity} topActivity=ComponentInfo{com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity} origActivity=null realActivity=ComponentInfo{com.spottventures.onus/com.spottventures.onus.MainActivity} numActivities=2 lastActiveTime=442207 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@8dcbcea} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{e87ebdb com.android.permissioncontroller.permission.ui.GrantPermissionsActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-26 21:02:21.839 V/WindowManager(  548): Sent Transition #9 createdAt=12-26 21:02:21.343 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.spottventures.onus/.MainActivity } baseActivity=ComponentInfo{com.spottventures.onus/com.spottventures.onus.MainActivity} topActivity=ComponentInfo{com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity} origActivity=null realActivity=ComponentInfo{com.spottventures.onus/com.spottventures.onus.MainActivity} numActivities=2 lastActiveTime=442207 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{c2a4e5d Task{97444b #8 type=standard A=10192:com.spottventures.onus}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{e999fda com.android.permissioncontroller.permission.ui.GrantPermissionsActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-26 21:02:24.438 D/AndroidRuntime( 6843): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 21:02:24.447 I/AndroidRuntime( 6843): Using default boot image
+12-26 21:02:24.447 I/AndroidRuntime( 6843): Leaving lock profiling enabled
+12-26 21:02:24.576 D/nativeloader( 6843): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-26 21:02:24.602 D/AndroidRuntime( 6843): Calling main entry com.android.commands.uiautomator.Launcher
+12-26 21:02:25.625 D/AndroidRuntime( 6843): Shutting down VM
+12-26 21:02:28.497 V/GrantPermissionsViewModel(  913): Logged buttons presented and clicked permissionGroupName=android.permission-group.NOTIFICATIONS uid=10192 selectedPrecision=0 package=com.spottventures.onus presentedButtons=9 clickedButton=1 isPermissionRationaleShown=false sessionId=2681609217058728577 targetSdk=37
+12-26 21:02:28.500 V/GrantPermissionsViewModel(  913): Permission grant result requestId=2681609217058728577 callingUid=10192 callingPackage=com.spottventures.onus permission=android.permission.POST_NOTIFICATIONS isImplicit=false result=4 isPermissionRationaleShown=false
+12-26 21:02:28.863 I/ImeTracker(  548): com.spottventures.onus:58bbc61a: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-26 21:02:28.863 I/ImeTracker(  548): com.spottventures.onus:58bbc61a: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-26 21:02:28.878 I/GoogleInputMethodService( 1661): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.spottventures.onus fieldId=0 fieldName=null extras=null}, false)
+12-26 21:02:29.179 I/OnusRadio( 6068): radio channel: onus
+12-26 21:02:29.925 I/OnusRadio( 6068): radio lineup: onus, experimental, heavy, rush, beats, drift, indie, country
+12-26 21:02:30.735 I/OnusRadio( 6068): radio mode: stream (waistline)
+12-26 21:02:30.739 I/OnusPlayer( 6068): radio controls: play and pause only
+12-26 21:02:30.742 I/OnusUserPlay( 6068): user wants playing: true (play)
+12-26 21:02:30.743 I/MediaSessionStack(  548): onPlaybackStateChanged - Pushing session to top | record: com.spottventures.onus/androidx.media3.session.id. (userId=0)
+12-26 21:02:30.746 I/MediaFocusControl(  548): requestAudioFocus() from uid/pid 10192/6068 AA=USAGE_MEDIA/CONTENT_TYPE_MUSIC clientId=android.media.AudioManager@f7d237clc@7001405 callingPack=com.spottventures.onus req=1 flags=0x0 sdk=37
+12-26 21:02:30.750 I/ActivityManager(  548): Background started FGS: Allowed [callingPackage: com.spottventures.onus; callingUid: 10192; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { act=androidx.media3.session.MediaSessionService cmp=com.spottventures.onus/.player.PlaybackService }; code:PROC_STATE_TOP; tempAllowListReason:<null>; targetSdkVersion:37; callerTargetSdkVersion:37; startForegroundCount:0; bindFromPackage:null: isBindService:true]
+12-26 21:02:30.752 I/ActivityManager(  548): Background started FGS: Allowed [callingPackage: com.spottventures.onus; callingUid: 10192; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { act=androidx.media3.session.MediaSessionService cmp=com.spottventures.onus/.player.PlaybackService }; code:PROC_STATE_TOP; tempAllowListReason:<null>; targetSdkVersion:37; callerTargetSdkVersion:37; startForegroundCount:0; bindFromPackage:null: isBindService:false]; startForegroundDelayMs:287736
+12-26 21:02:31.022 D/MediaResumeListener(  910): Checking for service component for com.spottventures.onus
+12-26 21:02:31.023 D/MediaResumeListener(  910): Testing if we can connect to ComponentInfo{com.spottventures.onus/com.spottventures.onus.player.PlaybackService}
+12-26 21:02:31.466 E/MediaBrowser(  910): onConnectFailed for ComponentInfo{com.spottventures.onus/com.spottventures.onus.player.PlaybackService}
+12-26 21:02:31.468 D/ResumeMediaBrowser(  910): Connection failed for ComponentInfo{com.spottventures.onus/com.spottventures.onus.player.PlaybackService}
+12-26 21:02:31.468 E/MediaResumeListener(  910): Cannot resume with ComponentInfo{com.spottventures.onus/com.spottventures.onus.player.PlaybackService}
+12-26 21:02:31.507 D/MediaSessionService(  548): Media button session is changed to com.spottventures.onus/androidx.media3.session.id. (userId=0)
+12-26 21:02:31.515 I/MediaPlayerList( 1113): onMediaKeyEventSessionChanged: token=com.spottventures.onus
+12-26 21:02:31.532 D/MediaPlayerList( 1113): setActivePlayer(): setting player to com.spottventures.onus
+12-26 21:02:31.533 I/MediaSessionService(  548): tempAllowlistTargetPkgIfPossible callingPackage:com.google.android.bluetooth targetPackage:com.spottventures.onus reason:MediaSessionRecord:android.support.v4.media.session.command.GET_EXTRA_BINDER [WIU] [FGS]
+12-26 21:02:31.536 D/AudioMediaPlayerWrapper( 1113): com.spottventures.onus Only Title and Artist info sync for metadata
+12-26 21:02:31.537 I/MediaPlayerList( 1113): onMediaKeyEventSessionChanged: token=com.spottventures.onus
+12-26 21:02:31.540 D/MediaPlayerList( 1113): setActivePlayer(): setting player to com.spottventures.onus
+12-26 21:02:31.540 D/AudioMediaPlayerWrapper( 1113): com.spottventures.onus Only Title and Artist info sync for metadata
+12-26 21:02:31.559 D/MediaPlayerList( 1113): onActiveSessionsChanged: controller: com.spottventures.onus
+12-26 21:02:31.563 D/MediaPlayerList( 1113): onActiveSessionsChanged: controller: com.spottventures.onus
+12-26 21:02:34.502 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PLAYING(3), position=-1, buffered position=-1, speed=0.0, updated=455356, actions=7335555, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:02:34.502 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:02:34.502 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PLAYING(3), position=-1, buffered position=-1, speed=0.0, updated=455356, actions=7335555, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:02:34.502 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:02:34.941 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:02:34.944 D/AudioMediaPlayerWrapper( 1113): com.spottventures.onus Only Title and Artist info sync for metadata
+12-26 21:02:34.944 V/AudioMediaPlayerWrapper( 1113): trySendMediaUpdate(): Metadata has been updated for com.spottventures.onus
+12-26 21:02:34.945 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:02:34.945 D/AudioMediaPlayerWrapper( 1113): com.spottventures.onus Only Title and Artist info sync for metadata
+12-26 21:02:34.947 V/AudioMediaPlayerWrapper( 1113): trySendMediaUpdate(): Metadata has been updated for com.spottventures.onus
+12-26 21:02:37.498 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PLAYING(3), position=-1, buffered position=-1, speed=0.0, updated=458358, actions=7335555, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:02:37.498 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:02:37.499 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PLAYING(3), position=-1, buffered position=-1, speed=0.0, updated=458358, actions=7335555, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:02:37.499 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:02:38.660 V/WindowManager(  548):     info={id=11 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{5342ca3 Task{67d64f8 #1 type=home}}} m=TO_FRONT f=SHOW_WALLPAPER|MOVE_TO_TOP leash=Surface(name=Task=1)/@0x6fa4ead sb=Rect(0, 0 - 1080, 2636) eb=Rect(0, 0 - 1080, 2636) d=0},{WCT{RemoteToken{c2a4e5d Task{97444b #8 type=standard A=10192:com.spottventures.onus}}} m=TO_BACK f=NONE leash=Surface(name=Task=8)/@0x6e62707 sb=Rect(0, 0 - 1080, 2636) eb=Rect(0, 0 - 1080, 2636) d=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{7a9f204 token=android.os.Binder@91ce17})/@0xba19cc9 sb=Rect(0, 0 - 1080, 2636) eb=Rect(0, 0 - 1080, 2636) d=0}]}
+12-26 21:02:39.625 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:02:39.625 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:02:39.626 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:02:39.627 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:02:40.504 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PLAYING(3), position=-1, buffered position=-1, speed=0.0, updated=461364, actions=7335555, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:02:40.505 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:02:40.505 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PLAYING(3), position=-1, buffered position=-1, speed=0.0, updated=461364, actions=7335555, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:02:40.505 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:02:43.507 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PLAYING(3), position=-1, buffered position=-1, speed=0.0, updated=464368, actions=7335555, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:02:43.508 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:02:43.508 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PLAYING(3), position=-1, buffered position=-1, speed=0.0, updated=464368, actions=7335555, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:02:43.508 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:02:44.920 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:02:44.921 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:02:44.921 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:02:44.922 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:02:46.509 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PLAYING(3), position=-1, buffered position=-1, speed=0.0, updated=467369, actions=7335555, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:02:46.509 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:02:46.509 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PLAYING(3), position=-1, buffered position=-1, speed=0.0, updated=467369, actions=7335555, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:02:46.510 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:02:48.920 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:02:48.921 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:02:48.921 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:02:48.921 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:02:49.510 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PLAYING(3), position=-1, buffered position=-1, speed=0.0, updated=470371, actions=7335555, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:02:49.511 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:02:49.511 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PLAYING(3), position=-1, buffered position=-1, speed=0.0, updated=470371, actions=7335555, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:02:49.511 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:02:52.512 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PLAYING(3), position=-1, buffered position=-1, speed=0.0, updated=473372, actions=7335555, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:02:52.512 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:02:52.512 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PLAYING(3), position=-1, buffered position=-1, speed=0.0, updated=473372, actions=7335555, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:02:52.512 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:02:53.048 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:02:53.051 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:02:53.051 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:02:53.052 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:02:55.514 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PLAYING(3), position=-1, buffered position=-1, speed=0.0, updated=476373, actions=7335555, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:02:55.516 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:02:55.516 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PLAYING(3), position=-1, buffered position=-1, speed=0.0, updated=476373, actions=7335555, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:02:55.516 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:02:56.924 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:02:56.924 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:02:56.924 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:02:56.924 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:02:58.520 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PLAYING(3), position=-1, buffered position=-1, speed=0.0, updated=479377, actions=7335555, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:02:58.520 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:02:58.520 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PLAYING(3), position=-1, buffered position=-1, speed=0.0, updated=479377, actions=7335555, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:02:58.520 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:03:00.924 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:03:00.924 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:03:00.924 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:03:00.925 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:03:01.523 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PLAYING(3), position=-1, buffered position=-1, speed=0.0, updated=482383, actions=7335555, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:03:01.523 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:03:01.523 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PLAYING(3), position=-1, buffered position=-1, speed=0.0, updated=482383, actions=7335555, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:03:01.523 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:03:04.525 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PLAYING(3), position=-1, buffered position=-1, speed=0.0, updated=485385, actions=7335555, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:03:04.525 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:03:04.526 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PLAYING(3), position=-1, buffered position=-1, speed=0.0, updated=485385, actions=7335555, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:03:04.526 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:03:04.924 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:03:04.924 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:03:04.925 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:03:04.925 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:03:05.598 D/MediaSessionService(  548): Sending KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_MEDIA_PAUSE, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=486459000000, downTime=486459000000, deviceId=-1, source=0x101, displayId=-1 } to com.spottventures.onus/androidx.media3.session.id. (userId=0)
+12-26 21:03:05.599 I/MediaSessionService(  548): tempAllowlistTargetPkgIfPossible callingPackage:com.android.shell targetPackage:com.spottventures.onus reason:action=ACTION_DOWN;code=KEYCODE_MEDIA_PAUSE [WIU] [FGS]
+12-26 21:03:05.600 D/MediaSessionService(  548): Sending KeyEvent { action=ACTION_UP, keyCode=KEYCODE_MEDIA_PAUSE, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=486459000000, downTime=486459000000, deviceId=-1, source=0x101, displayId=-1 } to com.spottventures.onus/androidx.media3.session.id. (userId=0)
+12-26 21:03:05.604 I/MediaSessionService(  548): tempAllowlistTargetPkgIfPossible callingPackage:com.android.shell targetPackage:com.spottventures.onus reason:action=ACTION_UP;code=KEYCODE_MEDIA_PAUSE [WIU] [FGS]
+12-26 21:03:05.628 I/OnusUserPlay( 6068): user wants playing: false (pause)
+12-26 21:03:05.836 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PAUSED(2), position=-1, buffered position=-1, speed=0.0, updated=486490, actions=7335557, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:03:05.870 D/AudioMediaPlayerWrapper( 1113): com.spottventures.onus Only Title and Artist info sync for metadata
+12-26 21:03:05.884 V/AudioMediaPlayerWrapper( 1113): trySendMediaUpdate(): Metadata has been updated for com.spottventures.onus
+12-26 21:03:05.951 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PAUSED(2), position=-1, buffered position=-1, speed=0.0, updated=486490, actions=7335557, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:03:05.951 D/AudioMediaPlayerWrapper( 1113): com.spottventures.onus Only Title and Artist info sync for metadata
+12-26 21:03:05.955 V/AudioMediaPlayerWrapper( 1113): trySendMediaUpdate(): Metadata has been updated for com.spottventures.onus
+12-26 21:03:05.955 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PAUSED(2), position=-1, buffered position=-1, speed=0.0, updated=486589, actions=7335557, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:03:05.957 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:03:05.957 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PAUSED(2), position=-1, buffered position=-1, speed=0.0, updated=486589, actions=7335557, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:03:05.960 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:03:07.982 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:03:07.984 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:03:07.984 D/AudioMediaPlayerWrapper( 1113): com.spottventures.onus Only Title and Artist info sync for metadata
+12-26 21:03:07.985 V/AudioMediaPlayerWrapper( 1113): trySendMediaUpdate(): Metadata has been updated for com.spottventures.onus
+12-26 21:03:07.985 I/OnusRadio( 6068): stream now playing: where is home
+12-26 21:03:07.987 D/AudioMediaPlayerWrapper( 1113): com.spottventures.onus Only Title and Artist info sync for metadata
+12-26 21:03:07.987 V/AudioMediaPlayerWrapper( 1113): trySendMediaUpdate(): Metadata has been updated for com.spottventures.onus
+12-26 21:03:07.991 W/AudioMediaPlayerWrapper( 1113): onMetadataChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:03:07.991 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PAUSED(2), position=-1, buffered position=-1, speed=0.0, updated=488846, actions=7335557, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:03:07.991 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:03:07.992 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PAUSED(2), position=-1, buffered position=-1, speed=0.0, updated=488846, actions=7335557, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:03:07.992 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:03:08.832 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PAUSED(2), position=-1, buffered position=-1, speed=0.0, updated=489692, actions=7335557, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:03:08.832 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:03:08.832 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PAUSED(2), position=-1, buffered position=-1, speed=0.0, updated=489692, actions=7335557, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:03:08.832 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:03:08.920 I/ActivityTaskManager(  548): START u0 {act=android.intent.action.VIEW dat=onus://open/... flg=0x10000000 pkg=com.spottventures.onus cmp=com.spottventures.onus/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=2
+12-26 21:03:08.921 V/WindowManagerShell(  910): Transition requested: android.os.BinderProxy@21a48fd TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.spottventures.onus/.MainActivity } baseActivity=ComponentInfo{com.spottventures.onus/com.spottventures.onus.MainActivity} topActivity=ComponentInfo{com.spottventures.onus/com.spottventures.onus.MainActivity} origActivity=null realActivity=ComponentInfo{com.spottventures.onus/com.spottventures.onus.MainActivity} numActivities=1 lastActiveTime=458607 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@81c59f2} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{aa63843 com.spottventures.onus.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-26 21:03:08.922 D/WindowManagerShell(  910): onActivityRestartAttempt: ComponentInfo{com.spottventures.onus/com.spottventures.onus.MainActivity}
+12-26 21:03:08.983 I/ttventures.onus( 6068): Compiler allocated 5526KB to compile nm0 um0.e(rm0, nm0, ta, java.lang.String)
+12-26 21:03:09.160 V/WindowManager(  548): Sent Transition #13 createdAt=12-26 21:03:08.919 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.spottventures.onus/.MainActivity } baseActivity=ComponentInfo{com.spottventures.onus/com.spottventures.onus.MainActivity} topActivity=ComponentInfo{com.spottventures.onus/com.spottventures.onus.MainActivity} origActivity=null realActivity=ComponentInfo{com.spottventures.onus/com.spottventures.onus.MainActivity} numActivities=1 lastActiveTime=458607 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{c2a4e5d Task{97444b #8 type=standard A=10192:com.spottventures.onus}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{ad1e3d2 com.spottventures.onus.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-26 21:03:09.160 V/WindowManager(  548):     info={id=13 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{c2a4e5d Task{97444b #8 type=standard A=10192:com.spottventures.onus}}} m=TO_FRONT f=MOVE_TO_TOP leash=Surface(name=Task=8)/@0x6e62707 sb=Rect(0, 0 - 1080, 2636) eb=Rect(0, 0 - 1080, 2636) d=0},{WCT{RemoteToken{5342ca3 Task{67d64f8 #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x6fa4ead sb=Rect(0, 0 - 1080, 2636) eb=Rect(0, 0 - 1080, 2636) d=0}]}
+12-26 21:03:09.165 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:03:09.165 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:03:09.166 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:03:09.166 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:03:09.814 I/ImeTracker(  548): com.spottventures.onus:469bd278: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-26 21:03:09.816 I/ImeTracker(  548): com.spottventures.onus:469bd278: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-26 21:03:09.828 I/GoogleInputMethodService( 1661): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.spottventures.onus fieldId=0 fieldName=null extras=null}, false)
+12-26 21:03:11.345 W/chromium( 6124): [WARNING:codec.cc(466)] Explicitly added H264 constrained baseline to list of supported formats.
+12-26 21:03:11.420 W/chromium( 6124): [WARNING:media_session.cc(949)] RED codec red is missing an associated payload type.
+12-26 21:03:11.429 W/chromium( 6068): [WARNING:aw_contents_io_thread_client.cc(270)] No IoThreadClient associated with parent RenderFrameHost.
+12-26 21:03:11.832 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PAUSED(2), position=-1, buffered position=-1, speed=0.0, updated=492693, actions=7335557, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:03:11.832 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:03:11.833 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PAUSED(2), position=-1, buffered position=-1, speed=0.0, updated=492693, actions=7335557, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:03:11.833 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:03:12.927 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:03:12.927 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:03:12.928 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:03:12.928 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:03:15.062 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PAUSED(2), position=-1, buffered position=-1, speed=0.0, updated=495922, actions=7335557, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:03:15.062 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:03:15.062 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PAUSED(2), position=-1, buffered position=-1, speed=0.0, updated=495922, actions=7335557, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:03:15.062 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:03:17.100 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:03:17.100 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:03:17.104 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:03:17.104 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:03:18.199 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PAUSED(2), position=-1, buffered position=-1, speed=0.0, updated=499059, actions=7335557, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:03:18.199 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:03:18.200 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PAUSED(2), position=-1, buffered position=-1, speed=0.0, updated=499059, actions=7335557, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:03:18.200 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:03:20.937 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:03:20.940 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:03:20.941 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:03:20.942 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:03:21.080 D/AndroidRuntime( 7077): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 21:03:21.086 I/AndroidRuntime( 7077): Using default boot image
+12-26 21:03:21.086 I/AndroidRuntime( 7077): Leaving lock profiling enabled
+12-26 21:03:21.187 D/nativeloader( 7077): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-26 21:03:21.204 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PAUSED(2), position=-1, buffered position=-1, speed=0.0, updated=502064, actions=7335557, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:03:21.204 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:03:21.204 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PAUSED(2), position=-1, buffered position=-1, speed=0.0, updated=502064, actions=7335557, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:03:21.204 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:03:21.254 D/AndroidRuntime( 7077): Calling main entry com.android.commands.uiautomator.Launcher
+12-26 21:03:24.206 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PAUSED(2), position=-1, buffered position=-1, speed=0.0, updated=505066, actions=7335557, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:03:24.206 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:03:24.206 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PAUSED(2), position=-1, buffered position=-1, speed=0.0, updated=505066, actions=7335557, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:03:24.206 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:03:24.940 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:03:24.940 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:03:24.941 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:03:24.941 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:03:27.207 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PAUSED(2), position=-1, buffered position=-1, speed=0.0, updated=508067, actions=7335557, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:03:27.207 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:03:27.207 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PAUSED(2), position=-1, buffered position=-1, speed=0.0, updated=508067, actions=7335557, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:03:27.208 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:03:28.951 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:03:28.953 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:03:28.953 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:03:28.953 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:03:30.208 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PAUSED(2), position=-1, buffered position=-1, speed=0.0, updated=511068, actions=7335557, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:03:30.208 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:03:30.209 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PAUSED(2), position=-1, buffered position=-1, speed=0.0, updated=511068, actions=7335557, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:03:30.209 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:03:31.453 D/AndroidRuntime( 7077): Shutting down VM
+12-26 21:03:32.958 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:03:32.981 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:03:32.983 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:03:32.984 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:03:33.216 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PAUSED(2), position=-1, buffered position=-1, speed=0.0, updated=514069, actions=7335557, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:03:33.217 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:03:33.217 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PAUSED(2), position=-1, buffered position=-1, speed=0.0, updated=514069, actions=7335557, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:03:33.218 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:03:35.466 D/AndroidRuntime( 7109): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 21:03:35.471 I/AndroidRuntime( 7109): Using default boot image
+12-26 21:03:35.472 I/AndroidRuntime( 7109): Leaving lock profiling enabled
+12-26 21:03:35.581 D/nativeloader( 7109): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-26 21:03:35.631 D/AndroidRuntime( 7109): Calling main entry com.android.commands.uiautomator.Launcher
+12-26 21:03:36.213 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PAUSED(2), position=-1, buffered position=-1, speed=0.0, updated=517074, actions=7335557, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:03:36.214 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:03:36.214 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PAUSED(2), position=-1, buffered position=-1, speed=0.0, updated=517074, actions=7335557, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:03:36.214 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:03:36.948 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:03:36.948 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:03:36.949 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:03:36.949 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:03:39.215 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PAUSED(2), position=-1, buffered position=-1, speed=0.0, updated=520075, actions=7335557, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:03:39.215 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:03:39.215 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PAUSED(2), position=-1, buffered position=-1, speed=0.0, updated=520075, actions=7335557, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:03:39.215 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:03:40.663 W/chromium( 6124): [WARNING:webrtc_voice_engine.cc(625)] Attempting to stop aecdump when no audio processing module is present
+12-26 21:03:40.941 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:03:40.941 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:03:40.941 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:03:40.941 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:03:42.216 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PAUSED(2), position=-1, buffered position=-1, speed=0.0, updated=523076, actions=7335557, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:03:42.216 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:03:42.217 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PAUSED(2), position=-1, buffered position=-1, speed=0.0, updated=523076, actions=7335557, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:03:42.217 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:03:44.942 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:03:44.942 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:03:44.942 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:03:44.959 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:03:45.938 D/AndroidRuntime( 7109): Shutting down VM
+12-26 21:03:48.944 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:03:48.944 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:03:48.945 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:03:48.945 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:03:49.974 D/AndroidRuntime( 7133): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 21:03:49.982 I/AndroidRuntime( 7133): Using default boot image
+12-26 21:03:49.982 I/AndroidRuntime( 7133): Leaving lock profiling enabled
+12-26 21:03:50.072 D/nativeloader( 7133): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-26 21:03:50.099 D/AndroidRuntime( 7133): Calling main entry com.android.commands.uiautomator.Launcher
+12-26 21:03:52.954 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:03:52.954 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:03:52.954 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:03:52.955 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:03:56.974 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:03:56.974 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:03:56.974 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:03:56.975 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:04:00.462 D/AndroidRuntime( 7133): Shutting down VM
+12-26 21:04:02.947 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:04:02.950 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:04:02.951 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:04:02.951 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:04:04.446 D/AndroidRuntime( 7172): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 21:04:04.451 I/AndroidRuntime( 7172): Using default boot image
+12-26 21:04:04.452 I/AndroidRuntime( 7172): Leaving lock profiling enabled
+12-26 21:04:04.563 D/nativeloader( 7172): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-26 21:04:04.597 D/AndroidRuntime( 7172): Calling main entry com.android.commands.uiautomator.Launcher
+12-26 21:04:06.965 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:04:06.965 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:04:06.968 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:04:06.968 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:04:10.954 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:04:10.954 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:04:10.955 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:04:10.961 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:04:14.938 D/AndroidRuntime( 7172): Shutting down VM
+12-26 21:04:15.056 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:04:15.056 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:04:15.057 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:04:15.057 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:04:18.951 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:04:18.951 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:04:18.951 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:04:18.951 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:04:19.053 D/AndroidRuntime( 7194): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 21:04:19.059 I/AndroidRuntime( 7194): Using default boot image
+12-26 21:04:19.059 I/AndroidRuntime( 7194): Leaving lock profiling enabled
+12-26 21:04:19.127 D/nativeloader( 7194): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-26 21:04:19.180 D/AndroidRuntime( 7194): Calling main entry com.android.commands.uiautomator.Launcher
+12-26 21:04:22.953 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:04:22.953 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:04:22.954 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:04:22.954 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:04:26.960 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:04:26.960 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:04:26.960 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:04:26.960 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:04:29.462 D/AndroidRuntime( 7194): Shutting down VM
+12-26 21:04:30.984 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:04:30.984 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:04:30.984 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:04:30.985 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:04:34.982 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:04:34.982 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:04:34.982 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:04:34.982 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:04:38.968 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:04:38.968 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:04:38.969 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:04:38.969 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:04:42.974 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:04:42.974 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:04:42.974 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:04:42.984 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:04:46.971 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:04:46.971 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:04:46.972 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:04:46.972 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:04:50.963 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:04:50.963 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:04:50.964 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:04:50.964 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:04:54.972 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:04:54.973 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:04:54.973 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:04:54.973 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:04:59.009 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:04:59.009 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:04:59.010 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:04:59.010 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:05:02.970 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:05:02.971 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:05:02.971 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:05:02.972 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:05:04.493 I/ActivityTaskManager(  548): START u0 {act=android.intent.action.VIEW dat=onus://open/... flg=0x10000000 pkg=com.spottventures.onus cmp=com.spottventures.onus/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=3
+12-26 21:05:04.494 D/WindowManagerShell(  910): onActivityRestartAttempt: ComponentInfo{com.spottventures.onus/com.spottventures.onus.MainActivity}
+12-26 21:05:06.965 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:05:06.966 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:05:06.966 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:05:06.967 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:05:11.192 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:05:11.192 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:05:11.192 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:05:11.192 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:05:14.978 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:05:14.978 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:05:14.978 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:05:14.984 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:05:15.045 I/ActivityTaskManager(  548): START u0 {act=android.intent.action.VIEW dat=onus://open/... flg=0x10000000 pkg=com.spottventures.onus cmp=com.spottventures.onus/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=3
+12-26 21:05:15.048 D/WindowManagerShell(  910): onActivityRestartAttempt: ComponentInfo{com.spottventures.onus/com.spottventures.onus.MainActivity}
+12-26 21:05:18.968 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:05:18.968 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:05:18.969 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:05:18.969 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:05:22.969 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:05:22.969 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:05:22.969 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:05:22.970 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:05:25.437 D/AndroidRuntime( 7344): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 21:05:25.441 I/AndroidRuntime( 7344): Using default boot image
+12-26 21:05:25.441 I/AndroidRuntime( 7344): Leaving lock profiling enabled
+12-26 21:05:25.495 D/nativeloader( 7344): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-26 21:05:25.525 D/AndroidRuntime( 7344): Calling main entry com.android.commands.uiautomator.Launcher
+12-26 21:05:26.561 D/AndroidRuntime( 7344): Shutting down VM
+12-26 21:05:26.974 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:05:26.974 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:05:26.974 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:05:26.974 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:05:27.494 I/ActivityTaskManager(  548): START u0 {act=android.intent.action.VIEW dat=onus://open/... flg=0x10000000 pkg=com.spottventures.onus cmp=com.spottventures.onus/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=3
+12-26 21:05:27.495 D/WindowManagerShell(  910): onActivityRestartAttempt: ComponentInfo{com.spottventures.onus/com.spottventures.onus.MainActivity}
+12-26 21:05:30.992 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:05:30.992 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:05:30.993 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:05:30.993 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:05:34.994 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:05:34.994 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:05:34.994 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:05:34.994 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:05:35.055 D/MediaPlayerList( 1113): onActiveSessionsChanged: controller: com.spottventures.onus
+12-26 21:05:35.060 D/MediaPlayerList( 1113): onActiveSessionsChanged: controller: com.spottventures.onus
+12-26 21:05:35.131 D/MediaPlayerList( 1113): onActiveSessionsChanged: controller: com.spottventures.onus
+12-26 21:05:35.135 D/MediaPlayerList( 1113): onActiveSessionsChanged: controller: com.spottventures.onus
+12-26 21:05:35.580 D/MediaSessionService(  548): Sending KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_MEDIA_PLAY, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=636441000000, downTime=636441000000, deviceId=-1, source=0x101, displayId=-1 } to com.spottventures.onus/androidx.media3.session.id. (userId=0)
+12-26 21:05:35.580 I/MediaSessionService(  548): tempAllowlistTargetPkgIfPossible callingPackage:com.android.shell targetPackage:com.spottventures.onus reason:action=ACTION_DOWN;code=KEYCODE_MEDIA_PLAY [WIU] [FGS]
+12-26 21:05:35.581 D/MediaSessionService(  548): Sending KeyEvent { action=ACTION_UP, keyCode=KEYCODE_MEDIA_PLAY, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=636441000000, downTime=636441000000, deviceId=-1, source=0x101, displayId=-1 } to com.spottventures.onus/androidx.media3.session.id. (userId=0)
+12-26 21:05:35.581 I/MediaSessionService(  548): tempAllowlistTargetPkgIfPossible callingPackage:com.android.shell targetPackage:com.spottventures.onus reason:action=ACTION_UP;code=KEYCODE_MEDIA_PLAY [WIU] [FGS]
+12-26 21:05:35.582 I/OnusUserPlay( 6068): user wants playing: true (play)
+12-26 21:05:35.583 I/MediaSessionStack(  548): onPlaybackStateChanged - Pushing session to top | record: com.spottventures.onus/androidx.media3.session.id. (userId=0)
+12-26 21:05:35.590 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PLAYING(3), position=-1, buffered position=-1, speed=0.0, updated=636443, actions=7335555, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:05:35.591 D/AudioMediaPlayerWrapper( 1113): com.spottventures.onus Only Title and Artist info sync for metadata
+12-26 21:05:35.592 V/AudioMediaPlayerWrapper( 1113): trySendMediaUpdate(): Metadata has been updated for com.spottventures.onus
+12-26 21:05:35.592 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PLAYING(3), position=-1, buffered position=-1, speed=0.0, updated=636443, actions=7335555, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:05:35.593 D/AudioMediaPlayerWrapper( 1113): com.spottventures.onus Only Title and Artist info sync for metadata
+12-26 21:05:35.596 V/AudioMediaPlayerWrapper( 1113): trySendMediaUpdate(): Metadata has been updated for com.spottventures.onus
+12-26 21:05:35.598 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PLAYING(3), position=-1, buffered position=-1, speed=0.0, updated=636444, actions=7335555, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:05:35.599 D/AudioMediaPlayerWrapper( 1113): com.spottventures.onus Only Title and Artist info sync for metadata
+12-26 21:05:35.600 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PLAYING(3), position=-1, buffered position=-1, speed=0.0, updated=636444, actions=7335555, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:05:35.600 D/AudioMediaPlayerWrapper( 1113): com.spottventures.onus Only Title and Artist info sync for metadata
+12-26 21:05:35.604 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=BUFFERING(6), position=-1, buffered position=-1, speed=0.0, updated=636445, actions=7335555, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:05:35.604 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:05:35.604 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=BUFFERING(6), position=-1, buffered position=-1, speed=0.0, updated=636445, actions=7335555, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:05:35.606 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:05:35.609 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=BUFFERING(6), position=-1, buffered position=-1, speed=0.0, updated=636445, actions=7335555, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:05:35.610 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:05:35.611 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=BUFFERING(6), position=-1, buffered position=-1, speed=0.0, updated=636445, actions=7335555, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:05:35.614 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:05:35.614 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=BUFFERING(6), position=-1, buffered position=-1, speed=0.0, updated=636446, actions=7335555, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:05:35.614 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:05:35.614 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=BUFFERING(6), position=-1, buffered position=-1, speed=0.0, updated=636446, actions=7335555, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:05:35.614 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:05:35.629 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PLAYING(3), position=-1, buffered position=-1, speed=0.0, updated=636486, actions=7335555, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:05:35.630 D/AudioMediaPlayerWrapper( 1113): com.spottventures.onus Only Title and Artist info sync for metadata
+12-26 21:05:35.630 V/AudioMediaPlayerWrapper( 1113): trySendMediaUpdate(): Metadata has been updated for com.spottventures.onus
+12-26 21:05:35.632 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PLAYING(3), position=-1, buffered position=-1, speed=0.0, updated=636486, actions=7335555, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:05:35.633 D/AudioMediaPlayerWrapper( 1113): com.spottventures.onus Only Title and Artist info sync for metadata
+12-26 21:05:35.633 V/AudioMediaPlayerWrapper( 1113): trySendMediaUpdate(): Metadata has been updated for com.spottventures.onus
+12-26 21:05:35.636 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PLAYING(3), position=-1, buffered position=-1, speed=0.0, updated=636486, actions=7335555, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:05:35.636 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:05:35.640 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PLAYING(3), position=-1, buffered position=-1, speed=0.0, updated=636486, actions=7335555, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:05:35.640 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:05:38.626 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PLAYING(3), position=-1, buffered position=-1, speed=0.0, updated=639486, actions=7335555, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:05:38.627 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:05:38.627 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PLAYING(3), position=-1, buffered position=-1, speed=0.0, updated=639486, actions=7335555, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:05:38.627 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:05:38.979 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:05:38.979 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:05:38.994 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:05:38.994 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:05:41.627 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PLAYING(3), position=-1, buffered position=-1, speed=0.0, updated=642487, actions=7335555, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:05:41.627 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:05:41.628 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PLAYING(3), position=-1, buffered position=-1, speed=0.0, updated=642487, actions=7335555, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:05:41.628 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:05:42.994 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:05:42.994 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:05:42.994 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:05:42.994 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:05:44.629 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PLAYING(3), position=-1, buffered position=-1, speed=0.0, updated=645488, actions=7335555, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:05:44.630 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:05:44.631 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PLAYING(3), position=-1, buffered position=-1, speed=0.0, updated=645488, actions=7335555, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:05:44.631 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:05:46.981 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:05:46.981 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:05:46.982 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:05:46.983 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:05:47.629 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PLAYING(3), position=-1, buffered position=-1, speed=0.0, updated=648489, actions=7335555, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:05:47.629 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:05:47.630 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PLAYING(3), position=-1, buffered position=-1, speed=0.0, updated=648489, actions=7335555, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:05:47.630 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:05:50.443 I/GoogleInputMethodService( 1661): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.spottventures.onus fieldId=0 fieldName=null extras=null}, true)
+12-26 21:05:50.600 I/GoogleInputMethodService( 1661): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.spottventures.onus fieldId=0 fieldName=null extras=null}, true)
+12-26 21:05:50.904 I/GoogleInputMethodService( 1661): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.spottventures.onus fieldId=0 fieldName=null extras=null}, true)
+12-26 21:05:51.013 I/GoogleInputMethodService( 1661): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.spottventures.onus fieldId=0 fieldName=null extras=null}, true)
+12-26 21:05:51.128 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PLAYING(3), position=-1, buffered position=-1, speed=0.0, updated=651976, actions=7335555, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:05:51.128 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:05:51.128 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PLAYING(3), position=-1, buffered position=-1, speed=0.0, updated=651976, actions=7335555, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:05:51.128 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:05:51.346 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:05:51.346 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:05:51.347 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:05:51.347 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:05:51.549 I/GoogleInputMethodService( 1661): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.spottventures.onus fieldId=0 fieldName=null extras=null}, true)
+12-26 21:05:51.836 V/WindowManager(  548):     info={id=17 t=CHANGE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=CHANGE f=TRANSLUCENT|FLAG_IS_SYSTEM_WINDOW p=WCT{RemoteToken{8dd972f Display{#0 state=ON size=948x1048 ROTATION_0}}} leash=Surface(name=WindowToken{229ef40 type=2000 android.os.BinderProxy@8fda672})/@0x4d91b09 sb=Rect(0, 0 - 1080, 2636) eb=Rect(0, 0 - 948, 1048) d=0},{WCT{RemoteToken{c2a4e5d Task{97444b #8 type=standard A=10192:com.spottventures.onus}}} m=CHANGE f=NONE p=WCT{RemoteToken{7c3e13c DefaultTaskDisplayArea@78714009}} leash=Surface(name=Task=8)/@0x6e62707 sb=Rect(0, 0 - 1080, 2636) eb=Rect(0, 0 - 948, 1048) d=0},{WCT{RemoteToken{7c3e13c DefaultTaskDisplayArea@78714009}} m=CHANGE f=NONE p=WCT{RemoteToken{8dd972f Display{#0 state=ON size=948x1048 ROTATION_0}}} leash=Surface(name=DefaultTaskDisplayArea)/@0x4767fc4 sb=Rect(0, 0 - 1080, 2636) eb=Rect(0, 0 - 948, 1048) d=0},{WCT{RemoteToken{8dd972f Display{#0 state=ON size=948x1048 ROTATION_0}}} m=CHANGE f=IS_DISPLAY leash=Surface(name=WindowedMagnification:0:31)/@0x39cd214 sb=Rect(0, 0 - 1080, 2636) eb=Rect(0, 0 - 948, 1048) d=0}]}
+12-26 21:05:53.128 I/Launcher.IconCache( 1181): Database bulk icon loading failed, using fallback bulk icon loading for: ComponentInfo{com.spottventures.onus/com.spottventures.onus.MainActivity}
+12-26 21:05:54.133 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PLAYING(3), position=-1, buffered position=-1, speed=0.0, updated=654989, actions=7335555, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:05:54.134 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:05:54.138 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PLAYING(3), position=-1, buffered position=-1, speed=0.0, updated=654989, actions=7335555, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:05:54.138 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:05:54.973 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:05:54.974 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:05:54.974 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:05:54.974 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:05:57.130 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PLAYING(3), position=-1, buffered position=-1, speed=0.0, updated=657990, actions=7335555, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:05:57.130 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:05:57.130 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PLAYING(3), position=-1, buffered position=-1, speed=0.0, updated=657990, actions=7335555, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:05:57.130 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:05:57.181 I/GoogleInputMethodService( 1661): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.spottventures.onus fieldId=0 fieldName=null extras=null}, true)
+12-26 21:05:57.374 I/GoogleInputMethodService( 1661): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.spottventures.onus fieldId=0 fieldName=null extras=null}, true)
+12-26 21:05:57.709 V/WindowManager(  548):     info={id=18 t=CHANGE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=CHANGE f=TRANSLUCENT|FLAG_IS_SYSTEM_WINDOW p=WCT{RemoteToken{8dd972f Display{#0 state=ON size=1080x2636 ROTATION_0}}} leash=Surface(name=WindowToken{4934913 type=2019 android.os.BinderProxy@e96994d})/@0x5be0f2 sb=Rect(0, 0 - 948, 1048) eb=Rect(0, 0 - 1080, 2636) d=0},{null m=CHANGE f=TRANSLUCENT|FLAG_IS_SYSTEM_WINDOW p=WCT{RemoteToken{8dd972f Display{#0 state=ON size=1080x2636 ROTATION_0}}} leash=Surface(name=WindowToken{229ef40 type=2000 android.os.BinderProxy@8fda672})/@0x4d91b09 sb=Rect(0, 0 - 948, 1048) eb=Rect(0, 0 - 1080, 2636) d=0},{WCT{RemoteToken{c2a4e5d Task{97444b #8 type=standard A=10192:com.spottventures.onus}}} m=CHANGE f=NONE p=WCT{RemoteToken{7c3e13c DefaultTaskDisplayArea@78714009}} leash=Surface(name=Task=8)/@0x6e62707 sb=Rect(0, 0 - 948, 1048) eb=Rect(0, 0 - 1080, 2636) d=0},{WCT{RemoteToken{7c3e13c DefaultTaskDisplayArea@78714009}} m=CHANGE f=NONE p=WCT{RemoteToken{8dd972f Display{#0 state=ON size=1080x2636 ROTATION_0}}} leash=Surface(name=DefaultTaskDisplayArea)/@0x4767fc4 sb=Rect(0, 0 - 948, 1048) eb=Rect(0, 0 - 1080, 2636) d=0},{WCT{RemoteToken{8dd972f Display{#0 state=ON size=1080x2636 ROTATION_0}}} m=CHANGE f=IS_DISPLAY leash=Surface(name=WindowedMagnification:0:31)/@0x39cd214 sb=Rect(0, 0 - 948, 1048) eb=Rect(0, 0 - 1080, 2636) d=0}]}
+12-26 21:05:58.036 I/GoogleInputMethodService( 1661): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.spottventures.onus fieldId=0 fieldName=null extras=null}, true)
+12-26 21:05:58.208 I/GoogleInputMethodService( 1661): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.spottventures.onus fieldId=0 fieldName=null extras=null}, true)
+12-26 21:05:58.702 I/GoogleInputMethodService( 1661): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.spottventures.onus fieldId=0 fieldName=null extras=null}, true)
+12-26 21:05:59.409 I/Launcher.IconCache( 1181): Database bulk icon loading failed, using fallback bulk icon loading for: ComponentInfo{com.spottventures.onus/com.spottventures.onus.MainActivity}
+12-26 21:05:59.729 I/BLASTSyncEngine(  548): Unfinished container: Task{97444b #8 type=standard A=10192:com.spottventures.onus}
+12-26 21:06:00.656 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:06:00.658 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:06:00.659 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:06:00.659 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:06:03.006 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:06:03.008 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:06:03.008 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:06:03.008 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:06:04.039 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PLAYING(3), position=-1, buffered position=-1, speed=0.0, updated=664875, actions=7335555, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:06:04.039 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:06:04.039 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PLAYING(3), position=-1, buffered position=-1, speed=0.0, updated=664875, actions=7335555, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:06:04.039 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:06:06.777 I/GoogleInputMethodService( 1661): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.spottventures.onus fieldId=0 fieldName=null extras=null}, true)
+12-26 21:06:07.065 I/WindowManager(  548): finishDrawing of orientation change: Window{dee2ab u0 com.spottventures.onus/com.spottventures.onus.MainActivity} 356ms
+12-26 21:06:07.095 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PLAYING(3), position=-1, buffered position=-1, speed=0.0, updated=667930, actions=7335555, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:06:07.095 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:06:07.095 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PLAYING(3), position=-1, buffered position=-1, speed=0.0, updated=667930, actions=7335555, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:06:07.095 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:06:07.095 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:06:07.096 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:06:07.107 V/WindowManager(  548):     info={id=20 t=CHANGE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{c2a4e5d Task{97444b #8 type=standard A=10192:com.spottventures.onus}}} m=CHANGE f=NONE p=WCT{RemoteToken{7c3e13c DefaultTaskDisplayArea@78714009}} leash=Surface(name=Task=8)/@0x6e62707 sb=Rect(0, 0 - 1080, 2636) eb=Rect(0, 0 - 2636, 1080) d=0 r=0->1:0},{WCT{RemoteToken{7c3e13c DefaultTaskDisplayArea@78714009}} m=CHANGE f=NONE p=WCT{RemoteToken{8dd972f Display{#0 state=ON size=2636x1080 ROTATION_90}}} leash=Surface(name=DefaultTaskDisplayArea)/@0x4767fc4 sb=Rect(0, 0 - 1080, 2636) eb=Rect(0, 0 - 2636, 1080) d=0 r=0->1:-1},{WCT{RemoteToken{8dd972f Display{#0 state=ON size=2636x1080 ROTATION_90}}} m=CHANGE f=IS_DISPLAY leash=Surface(name=WindowedMagnification:0:31)/@0x39cd214 sb=Rect(0, 0 - 1080, 2636) eb=Rect(0, 0 - 2636, 1080) d=0 r=0->1:-1}]}
+12-26 21:06:07.125 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:06:07.132 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:06:10.076 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PLAYING(3), position=-1, buffered position=-1, speed=0.0, updated=670936, actions=7335555, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:06:10.076 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:06:10.076 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PLAYING(3), position=-1, buffered position=-1, speed=0.0, updated=670936, actions=7335555, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:06:10.076 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:06:11.080 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:06:11.080 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:06:11.081 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:06:11.081 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:06:13.080 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PLAYING(3), position=-1, buffered position=-1, speed=0.0, updated=673940, actions=7335555, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:06:13.080 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:06:13.080 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PLAYING(3), position=-1, buffered position=-1, speed=0.0, updated=673940, actions=7335555, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:06:13.081 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:06:15.031 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:06:15.032 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:06:15.032 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:06:15.032 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:06:16.094 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PLAYING(3), position=-1, buffered position=-1, speed=0.0, updated=676950, actions=7335555, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:06:16.094 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:06:16.094 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PLAYING(3), position=-1, buffered position=-1, speed=0.0, updated=676950, actions=7335555, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:06:16.094 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:06:16.405 I/GoogleInputMethodService( 1661): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.spottventures.onus fieldId=0 fieldName=null extras=null}, true)
+12-26 21:06:17.047 I/WindowManager(  548): finishDrawing of orientation change: Window{dee2ab u0 com.spottventures.onus/com.spottventures.onus.MainActivity} 708ms
+12-26 21:06:17.065 V/WindowManager(  548):     info={id=21 t=CHANGE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{c2a4e5d Task{97444b #8 type=standard A=10192:com.spottventures.onus}}} m=CHANGE f=NONE p=WCT{RemoteToken{7c3e13c DefaultTaskDisplayArea@78714009}} leash=Surface(name=Task=8)/@0x6e62707 sb=Rect(0, 0 - 2636, 1080) eb=Rect(0, 0 - 1080, 2636) d=0 r=1->0:0},{WCT{RemoteToken{7c3e13c DefaultTaskDisplayArea@78714009}} m=CHANGE f=NONE p=WCT{RemoteToken{8dd972f Display{#0 state=ON size=1080x2636 ROTATION_0}}} leash=Surface(name=DefaultTaskDisplayArea)/@0x4767fc4 sb=Rect(0, 0 - 2636, 1080) eb=Rect(0, 0 - 1080, 2636) d=0 r=1->0:-1},{WCT{RemoteToken{8dd972f Display{#0 state=ON size=1080x2636 ROTATION_0}}} m=CHANGE f=IS_DISPLAY leash=Surface(name=WindowedMagnification:0:31)/@0x39cd214 sb=Rect(0, 0 - 2636, 1080) eb=Rect(0, 0 - 1080, 2636) d=0 r=1->0:-1}]}
+12-26 21:06:19.091 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PLAYING(3), position=-1, buffered position=-1, speed=0.0, updated=679950, actions=7335555, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:06:19.092 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:06:19.092 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=PLAYING(3), position=-1, buffered position=-1, speed=0.0, updated=679950, actions=7335555, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:06:19.093 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:06:19.206 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:06:19.206 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:06:19.206 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus
+12-26 21:06:19.207 W/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:06:20.082 I/ActivityManager(  548): Force stopping com.spottventures.onus appid=10192 user=0: from pid 7614
+12-26 21:06:20.085 I/ActivityManager(  548): Killing 6068:com.spottventures.onus/u0a192 (adj 0): stop com.spottventures.onus due to from pid 7614
+12-26 21:06:20.090 I/ActivityManager(  548): Killing 6124:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a192i0 (adj 0): isolated not needed
+12-26 21:06:20.091 W/ActivityTaskManager(  548): Force removing ActivityRecord{809711a u0 com.spottventures.onus/.MainActivity t8 f}}: app died, no saved state
+12-26 21:06:20.091 V/WindowManagerShell(  910): Transition requested: android.os.BinderProxy@ac00a97 TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=com.spottventures.onus/.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{com.spottventures.onus/com.spottventures.onus.MainActivity} numActivities=0 lastActiveTime=489783 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@ec8b484} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-26 21:06:20.112 I/ImeTracker(  548): com.spottventures.onus:5d38cf61: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_REMOVE_CLIENT
+12-26 21:06:20.113 I/ImeTracker(  548): com.spottventures.onus:5d38cf61: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-26 21:06:20.113 I/WindowManager(  548): WIN DEATH: Window{dee2ab u0 com.spottventures.onus/com.spottventures.onus.MainActivity}
+12-26 21:06:20.114 W/InputManager-JNI(  548): Input channel object 'dee2ab com.spottventures.onus/com.spottventures.onus.MainActivity (client)' was disposed without first being removed with the input manager!
+12-26 21:06:20.116 I/MediaSessionStack(  548): removeSession | record: com.spottventures.onus/androidx.media3.session.id. (userId=0)
+12-26 21:06:20.117 W/AudioMediaPlayerWrapper( 1113): The session was destroyed com.spottventures.onus
+12-26 21:06:20.117 D/MediaPlayerList( 1113): sessionUpdatedCallback(): packageName: com.spottventures.onus
+12-26 21:06:20.117 D/ConnectivityService(  548): releasing NetworkRequest [ REQUEST id=142, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.spottventures.onus UnderlyingNetworks: Null] ] (release request)
+12-26 21:06:20.117 D/ConnectivityService(  548): releasing NetworkRequest [ REQUEST id=145, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.spottventures.onus UnderlyingNetworks: Null] ] (release request)
+12-26 21:06:20.119 W/WindowManager(  548): Failed to deliver inset control state change to w=Window{dee2ab u0 com.spottventures.onus/com.spottventures.onus.MainActivity EXITING}
+12-26 21:06:20.123 W/AudioMediaPlayerWrapper( 1113): The session was destroyed com.spottventures.onus
+12-26 21:06:20.123 D/MediaPlayerList( 1113): sessionUpdatedCallback(): packageName: com.spottventures.onus
+12-26 21:06:20.181 D/CarrierSvcBindHelper( 1141): onHandleForceStop: [com.spottventures.onus]
+12-26 21:06:20.194 V/ActivityManager(  548): Got obituary of 6068:com.spottventures.onus
+12-26 21:06:21.266 V/WindowManager(  548): Sent Transition #22 createdAt=12-26 21:06:20.091 via request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=com.spottventures.onus/.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{com.spottventures.onus/com.spottventures.onus.MainActivity} numActivities=0 lastActiveTime=489783 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{c2a4e5d Task{97444b #8 type=standard A=10192:com.spottventures.onus}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-26 21:06:21.266 V/WindowManager(  548):     info={id=22 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{c2a4e5d Task{97444b #8 type=standard A=10192:com.spottventures.onus}}} m=CLOSE f=NONE leash=Surface(name=Task=8)/@0x6e62707 sb=Rect(0, 0 - 1080, 2636) eb=Rect(0, 0 - 1080, 2636) d=0},{WCT{RemoteToken{5342ca3 Task{67d64f8 #1 type=home}}} m=TO_FRONT f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x6fa4ead sb=Rect(0, 0 - 1080, 2636) eb=Rect(0, 0 - 1080, 2636) d=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{7a9f204 token=android.os.Binder@91ce17})/@0xba19cc9 sb=Rect(0, 0 - 1080, 2636) eb=Rect(0, 0 - 1080, 2636) d=0}]}
+12-26 21:06:21.362 W/WindowManager(  548): Exception thrown during dispatchAppVisibility Window{dee2ab u0 com.spottventures.onus/com.spottventures.onus.MainActivity EXITING}
+12-26 21:06:24.385 V/WindowManagerShell(  910): Transition requested: android.os.BinderProxy@2373c85 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=9 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.spottventures.onus/.MainActivity } baseActivity=ComponentInfo{com.spottventures.onus/com.spottventures.onus.MainActivity} topActivity=ComponentInfo{com.spottventures.onus/com.spottventures.onus.MainActivity} origActivity=null realActivity=ComponentInfo{com.spottventures.onus/com.spottventures.onus.MainActivity} numActivities=1 lastActiveTime=685245 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@9d37ada} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{d15eb0b com.spottventures.onus.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-26 21:06:24.385 I/ActivityTaskManager(  548): START u0 {flg=0x10000000 cmp=com.spottventures.onus/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-26 21:06:24.392 D/CoreBackPreview(  548): Window{4ebdfff u0 Splash Screen com.spottventures.onus}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@ab85c15, mPriority=0, mIsAnimationCallback=false}
+12-26 21:06:24.414 I/ActivityManager(  548): Start proc 7691:com.spottventures.onus/u0a192 for next-top-activity {com.spottventures.onus/com.spottventures.onus.MainActivity}
+12-26 21:06:24.437 I/ttventures.onus( 7691): Using CollectorTypeCC GC.
+12-26 21:06:24.440 W/ttventures.onus( 7691): Unexpected CPU variant for x86: x86_64.
+12-26 21:06:24.440 W/ttventures.onus( 7691): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-26 21:06:24.442 E/ttventures.onus( 7691): Not starting debugger since process cannot load the jdwp agent.
+12-26 21:06:24.510 D/nativeloader( 7691): Configuring clns-6 for other apk /data/app/~~0fVOhQdKo2cwEpT9cADtuQ==/com.spottventures.onus-ha2uIcdYWJw_QsTLqBd8sA==/base.apk. target_sdk_version=37, uses_libraries=, library_path=/data/app/~~0fVOhQdKo2cwEpT9cADtuQ==/com.spottventures.onus-ha2uIcdYWJw_QsTLqBd8sA==/lib/x86_64:/data/app/~~0fVOhQdKo2cwEpT9cADtuQ==/com.spottventures.onus-ha2uIcdYWJw_QsTLqBd8sA==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.spottventures.onus
+12-26 21:06:24.518 V/GraphicsEnvironment( 7691): ANGLE GameManagerService for com.spottventures.onus: false
+12-26 21:06:24.518 V/GraphicsEnvironment( 7691): com.spottventures.onus is not listed in per-application setting
+12-26 21:06:24.574 V/WindowManager(  548): Sent Transition #23 createdAt=12-26 21:06:24.381 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=9 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.spottventures.onus/.MainActivity } baseActivity=ComponentInfo{com.spottventures.onus/com.spottventures.onus.MainActivity} topActivity=ComponentInfo{com.spottventures.onus/com.spottventures.onus.MainActivity} origActivity=null realActivity=ComponentInfo{com.spottventures.onus/com.spottventures.onus.MainActivity} numActivities=1 lastActiveTime=685245 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{92487ce Task{e9e1ca3 #9 type=standard A=10192:com.spottventures.onus}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{d42c6ef com.spottventures.onus.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-26 21:06:24.574 V/WindowManager(  548):     info={id=23 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{92487ce Task{e9e1ca3 #9 type=standard A=10192:com.spottventures.onus}}} m=OPEN f=NONE leash=Surface(name=Task=9)/@0x17afe64 sb=Rect(0, 0 - 1080, 2636) eb=Rect(0, 0 - 1080, 2636) d=0},{WCT{RemoteToken{5342ca3 Task{67d64f8 #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x6fa4ead sb=Rect(0, 0 - 1080, 2636) eb=Rect(0, 0 - 1080, 2636) d=0}]}
+12-26 21:06:24.641 W/ttventures.onus( 7691): Entry not found
+12-26 21:06:24.758 I/ActivityManager(  548): Start proc 7721:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i1 for  {com.spottventures.onus/org.chromium.content.app.SandboxedProcessService0:0}
+12-26 21:06:24.799 W/chromium( 7691): [WARNING:dns_config_service_android.cc(115)] Failed to read DnsConfig.
+12-26 21:06:24.807 I/cr_WebViewApkApp( 7721): Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-26 21:06:24.838 E/chromium( 7691): [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.spottventures.onus/cache/WebView/Default/HTTP Cache/Code Cache/js: No such file or directory (2)
+12-26 21:06:24.838 E/chromium( 7691): [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+12-26 21:06:24.858 D/ConnectivityService(  548): requestNetwork for uid/pid:10192/7691 activeRequest: null callbackRequest: 155 [NetworkRequest [ REQUEST id=156, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.spottventures.onus UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-26 21:06:24.859 D/WifiNetworkFactory(  548): got request NetworkRequest [ REQUEST id=156, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.spottventures.onus UnderlyingNetworks: Null] ]
+12-26 21:06:24.859 D/UntrustedWifiNetworkFactory(  548): got request NetworkRequest [ REQUEST id=156, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.spottventures.onus UnderlyingNetworks: Null] ]
+12-26 21:06:24.859 D/OemPaidWifiNetworkFactory(  548): got request NetworkRequest [ REQUEST id=156, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.spottventures.onus UnderlyingNetworks: Null] ]
+12-26 21:06:24.859 D/MultiInternetWifiNetworkFactory(  548): got request NetworkRequest [ REQUEST id=156, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.spottventures.onus UnderlyingNetworks: Null] ]
+12-26 21:06:24.912 D/Capacitor( 7691): Starting BridgeActivity
+12-26 21:06:25.074 D/CoreBackPreview(  548): Window{b318f84 u0 com.spottventures.onus/com.spottventures.onus.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@5dfd08, mPriority=0, mIsAnimationCallback=false}
+12-26 21:06:25.080 I/ExoPlayerImpl( 7691): Init f9c46dd [AndroidXMedia3/1.8.0] [emu64xa, sdk_gphone64_x86_64, Google, 34]
+12-26 21:06:25.132 I/MediaSessionStack(  548): addSession to bottom of stack | record: com.spottventures.onus/androidx.media3.session.id. (userId=0)
+12-26 21:06:25.132 D/MediaSessionService(  548): Media button session is changed to com.spottventures.onus/androidx.media3.session.id. (userId=0)
+12-26 21:06:25.134 I/MediaPlayerList( 1113): Adding wrapped media player: com.spottventures.onus at key: 2
+12-26 21:06:25.134 I/MediaPlayerList( 1113): onMediaKeyEventSessionChanged: token=com.spottventures.onus
+12-26 21:06:25.135 D/MediaPlayerList( 1113): setActivePlayer(): setting player to com.spottventures.onus
+12-26 21:06:25.157 D/ConnectivityService(  548): requestNetwork for uid/pid:10192/7691 activeRequest: null callbackRequest: 158 [NetworkRequest [ REQUEST id=159, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.spottventures.onus UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-26 21:06:25.161 D/WifiNetworkFactory(  548): got request NetworkRequest [ REQUEST id=159, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.spottventures.onus UnderlyingNetworks: Null] ]
+12-26 21:06:25.161 D/UntrustedWifiNetworkFactory(  548): got request NetworkRequest [ REQUEST id=159, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.spottventures.onus UnderlyingNetworks: Null] ]
+12-26 21:06:25.161 D/OemPaidWifiNetworkFactory(  548): got request NetworkRequest [ REQUEST id=159, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.spottventures.onus UnderlyingNetworks: Null] ]
+12-26 21:06:25.161 D/MultiInternetWifiNetworkFactory(  548): got request NetworkRequest [ REQUEST id=159, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.spottventures.onus UnderlyingNetworks: Null] ]
+12-26 21:06:25.179 I/MediaSessionService(  548): tempAllowlistTargetPkgIfPossible callingPackage:com.google.android.bluetooth targetPackage:com.spottventures.onus reason:MediaSessionRecord:android.support.v4.media.session.command.GET_EXTRA_BINDER [WIU] [FGS]
+12-26 21:06:25.221 I/OnusPlayer( 7691): car autoplay setting: default=off now=off
+12-26 21:06:25.224 I/MediaPlayerList( 1113): Adding wrapped media player: com.spottventures.onus at key: 2
+12-26 21:06:25.224 I/MediaPlayerList( 1113): onMediaKeyEventSessionChanged: token=com.spottventures.onus
+12-26 21:06:25.227 D/MediaPlayerList( 1113): setActivePlayer(): setting player to com.spottventures.onus
+12-26 21:06:25.238 V/AudioMediaPlayerWrapper( 1113): onQueueChanged(): com.spottventures.onus tried to update with no queue
+12-26 21:06:25.238 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=685999, actions=7339653, custom actions=[], active item id=0, error=null}
+12-26 21:06:25.238 D/MediaPlayerList( 1113): onActiveSessionsChanged: controller: com.spottventures.onus
+12-26 21:06:25.239 D/MediaPlayerList( 1113): onActiveSessionsChanged: controller: com.spottventures.onus
+12-26 21:06:25.383 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=686243, actions=7339653, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:06:25.383 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:06:25.384 V/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=686243, actions=7339653, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-26 21:06:25.384 W/AudioMediaPlayerWrapper( 1113): onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-26 21:06:25.443 E/chromium( 7721): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-26 21:06:25.443 E/chromium( 7721): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-26 21:06:25.727 I/ActivityTaskManager(  548): Displayed com.spottventures.onus/.MainActivity for user 0: +1s343ms
+12-26 21:06:25.782 D/CoreBackPreview(  548): Window{4ebdfff u0 Splash Screen com.spottventures.onus}: Setting back callback null
+12-26 21:06:25.782 W/InputManager-JNI(  548): Input channel object '4ebdfff Splash Screen com.spottventures.onus (client)' was disposed without first being removed with the input manager!
+12-26 21:06:25.811 I/ImeTracker(  548): com.spottventures.onus:414df76e: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-26 21:06:25.811 I/ImeTracker(  548): com.spottventures.onus:414df76e: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-26 21:06:25.815 I/GoogleInputMethodService( 1661): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.spottventures.onus fieldId=0 fieldName=null extras=null}, false)
+12-26 21:06:30.330 D/ProfileInstaller( 7691): Skipping profile installation for com.spottventures.onus
+12-26 21:06:35.180 W/ProcessStats(  548): Tracking association SourceState{2df8ce5 com.spottventures.onus/10192 BTop #12328} whose proc state 2 is better than process ProcessState{c44cd72 com.google.android.gms/10129 pkg=com.google.android.gms} proc state 14 (224 skipped)
+12-26 21:06:43.278 D/AndroidRuntime( 7888): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 21:06:43.289 I/AndroidRuntime( 7888): Using default boot image
+12-26 21:06:43.289 I/AndroidRuntime( 7888): Leaving lock profiling enabled
+12-26 21:06:43.373 D/nativeloader( 7888): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-26 21:06:43.428 D/AndroidRuntime( 7888): Calling main entry com.android.commands.uiautomator.Launcher
+12-26 21:06:43.958 I/ttventures.onus( 7691): Background concurrent copying GC freed 74398(3554KB) AllocSpace objects, 38(1184KB) LOS objects, 49% free, 3842KB/7684KB, paused 239us,14us total 239.816ms
+12-26 21:06:44.999 D/AndroidRuntime( 7888): Shutting down VM
+12-26 21:06:45.242 W/ProcessStats(  548): Tracking association SourceState{e9bf4cc com.spottventures.onus/10192 BTop #12393} whose proc state 2 is better than process ProcessState{ea629cc com.google.android.gms.persistent/10129 pkg=com.google.android.gms} proc state 4 (245 skipped)
+12-26 21:06:49.000 D/AndroidRuntime( 7928): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 21:06:49.003 I/AndroidRuntime( 7928): Using default boot image
+12-26 21:06:49.003 I/AndroidRuntime( 7928): Leaving lock profiling enabled
+12-26 21:06:49.051 D/nativeloader( 7928): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-26 21:06:49.076 D/AndroidRuntime( 7928): Calling main entry com.android.commands.uiautomator.Launcher
+12-26 21:06:59.290 D/AndroidRuntime( 7928): Shutting down VM
+12-26 21:07:03.293 D/AndroidRuntime( 7956): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 21:07:03.298 I/AndroidRuntime( 7956): Using default boot image
+12-26 21:07:03.299 I/AndroidRuntime( 7956): Leaving lock profiling enabled
+12-26 21:07:03.405 D/nativeloader( 7956): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-26 21:07:03.431 D/AndroidRuntime( 7956): Calling main entry com.android.commands.uiautomator.Launcher
+12-26 21:07:13.804 D/AndroidRuntime( 7956): Shutting down VM
+12-26 21:07:17.864 D/AndroidRuntime( 7980): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 21:07:17.874 I/AndroidRuntime( 7980): Using default boot image
+12-26 21:07:17.874 I/AndroidRuntime( 7980): Leaving lock profiling enabled
+12-26 21:07:17.942 D/nativeloader( 7980): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-26 21:07:17.967 D/AndroidRuntime( 7980): Calling main entry com.android.commands.uiautomator.Launcher
+12-26 21:07:28.294 D/AndroidRuntime( 7980): Shutting down VM
+12-26 21:07:37.384 D/AndroidRuntime( 8005): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 21:07:37.387 I/AndroidRuntime( 8005): Using default boot image
+12-26 21:07:37.387 I/AndroidRuntime( 8005): Leaving lock profiling enabled
+12-26 21:07:37.439 D/nativeloader( 8005): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-26 21:07:37.463 D/AndroidRuntime( 8005): Calling main entry com.android.commands.uiautomator.Launcher
+12-26 21:07:47.798 D/AndroidRuntime( 8005): Shutting down VM
+12-26 21:07:51.746 D/AndroidRuntime( 8030): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 21:07:51.753 I/AndroidRuntime( 8030): Using default boot image
+12-26 21:07:51.753 I/AndroidRuntime( 8030): Leaving lock profiling enabled
+12-26 21:07:51.829 D/nativeloader( 8030): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-26 21:07:51.864 D/AndroidRuntime( 8030): Calling main entry com.android.commands.uiautomator.Launcher
+12-26 21:08:02.286 D/AndroidRuntime( 8030): Shutting down VM
+12-26 21:08:06.192 D/AndroidRuntime( 8052): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 21:08:06.198 I/AndroidRuntime( 8052): Using default boot image
+12-26 21:08:06.198 I/AndroidRuntime( 8052): Leaving lock profiling enabled
+12-26 21:08:06.295 D/nativeloader( 8052): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-26 21:08:06.338 D/AndroidRuntime( 8052): Calling main entry com.android.commands.uiautomator.Launcher
+12-26 21:08:16.820 D/AndroidRuntime( 8052): Shutting down VM
+12-26 21:08:20.807 D/AndroidRuntime( 8075): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 21:08:20.812 I/AndroidRuntime( 8075): Using default boot image
+12-26 21:08:20.812 I/AndroidRuntime( 8075): Leaving lock profiling enabled
+12-26 21:08:20.907 D/nativeloader( 8075): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-26 21:08:20.933 D/AndroidRuntime( 8075): Calling main entry com.android.commands.uiautomator.Launcher
+12-26 21:08:31.283 D/AndroidRuntime( 8075): Shutting down VM
+12-26 21:08:40.289 D/AndroidRuntime( 8099): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 21:08:40.293 I/AndroidRuntime( 8099): Using default boot image
+12-26 21:08:40.294 I/AndroidRuntime( 8099): Leaving lock profiling enabled
+12-26 21:08:40.394 D/nativeloader( 8099): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-26 21:08:40.422 D/AndroidRuntime( 8099): Calling main entry com.android.commands.uiautomator.Launcher
+12-26 21:08:50.804 D/AndroidRuntime( 8099): Shutting down VM
+12-26 21:08:54.800 D/AndroidRuntime( 8122): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 21:08:54.811 I/AndroidRuntime( 8122): Using default boot image
+12-26 21:08:54.811 I/AndroidRuntime( 8122): Leaving lock profiling enabled
+12-26 21:08:54.930 D/nativeloader( 8122): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-26 21:08:54.956 D/AndroidRuntime( 8122): Calling main entry com.android.commands.uiautomator.Launcher
+12-26 21:09:05.347 D/AndroidRuntime( 8122): Shutting down VM
+12-26 21:09:09.372 D/AndroidRuntime( 8144): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 21:09:09.379 I/AndroidRuntime( 8144): Using default boot image
+12-26 21:09:09.379 I/AndroidRuntime( 8144): Leaving lock profiling enabled
+12-26 21:09:09.476 D/nativeloader( 8144): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-26 21:09:09.508 D/AndroidRuntime( 8144): Calling main entry com.android.commands.uiautomator.Launcher
+12-26 21:09:19.797 D/AndroidRuntime( 8144): Shutting down VM
+12-26 21:09:23.713 D/AndroidRuntime( 8167): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 21:09:23.717 I/AndroidRuntime( 8167): Using default boot image
+12-26 21:09:23.717 I/AndroidRuntime( 8167): Leaving lock profiling enabled
+12-26 21:09:23.794 D/nativeloader( 8167): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-26 21:09:23.839 D/AndroidRuntime( 8167): Calling main entry com.android.commands.uiautomator.Launcher
+12-26 21:09:34.318 D/AndroidRuntime( 8167): Shutting down VM
+12-26 21:09:43.274 D/AndroidRuntime( 8241): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 21:09:43.280 I/AndroidRuntime( 8241): Using default boot image
+12-26 21:09:43.281 I/AndroidRuntime( 8241): Leaving lock profiling enabled
+12-26 21:09:43.374 D/nativeloader( 8241): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-26 21:09:43.430 D/AndroidRuntime( 8241): Calling main entry com.android.commands.uiautomator.Launcher
+12-26 21:09:53.608 D/StrictMode( 8192): 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
+12-26 21:09:53.608 D/StrictMode( 8192): 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
+12-26 21:09:53.608 D/StrictMode( 8192): 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-26 21:09:53.608 D/StrictMode( 8192): 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-26 21:09:53.610 D/StrictMode( 8192): 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
+12-26 21:09:53.610 D/StrictMode( 8192): 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
+12-26 21:09:53.610 D/StrictMode( 8192): 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-26 21:09:53.610 D/StrictMode( 8192): 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-26 21:09:53.610 D/StrictMode( 8192): 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
+12-26 21:09:53.610 D/StrictMode( 8192): 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
+12-26 21:09:53.610 D/StrictMode( 8192): 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-26 21:09:53.610 D/StrictMode( 8192): 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-26 21:09:53.611 D/StrictMode( 8192): 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
+12-26 21:09:53.611 D/StrictMode( 8192): 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
+12-26 21:09:53.611 D/StrictMode( 8192): 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-26 21:09:53.611 D/StrictMode( 8192): 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-26 21:09:53.611 D/StrictMode( 8192): 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
+12-26 21:09:53.611 D/StrictMode( 8192): 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
+12-26 21:09:53.611 D/StrictMode( 8192): 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-26 21:09:53.611 D/StrictMode( 8192): 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-26 21:09:53.612 D/StrictMode( 8192): 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
+12-26 21:09:53.612 D/StrictMode( 8192): 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
+12-26 21:09:53.612 D/StrictMode( 8192): 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-26 21:09:53.612 D/StrictMode( 8192): 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-26 21:09:53.806 D/AndroidRuntime( 8241): Shutting down VM
+12-26 21:09:53.990 I/cr_CronetUrlRequestContext( 8192): destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@5cd23e9
+12-26 21:09:57.825 D/AndroidRuntime( 8319): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 21:09:57.831 I/AndroidRuntime( 8319): Using default boot image
+12-26 21:09:57.832 I/AndroidRuntime( 8319): Leaving lock profiling enabled
+12-26 21:09:57.950 D/nativeloader( 8319): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-26 21:09:57.979 D/AndroidRuntime( 8319): Calling main entry com.android.commands.uiautomator.Launcher
+12-26 21:10:08.173 D/AndroidRuntime( 8319): Shutting down VM
+12-26 21:10:12.223 D/AndroidRuntime( 8377): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 21:10:12.241 I/AndroidRuntime( 8377): Using default boot image
+12-26 21:10:12.241 I/AndroidRuntime( 8377): Leaving lock profiling enabled
+12-26 21:10:12.322 D/nativeloader( 8377): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-26 21:10:12.360 D/AndroidRuntime( 8377): Calling main entry com.android.commands.uiautomator.Launcher
+12-26 21:10:13.464 D/AndroidRuntime( 8377): Shutting down VM
