@@ -37,7 +37,7 @@ import {
   type PanelMessage,
   type TrendingRow,
 } from "./panels";
-import { ASK_CHANNEL, LOUNGE_CHANNEL, REQUEST_CHANNEL, TESTER_ROLE, buildAskPanel, buildLoungePanel, parseTester, testerInteraction, type TesterInteraction } from "./testers";
+import { APK_WAY, ASK_CHANNEL, LOUNGE_CHANNEL, REQUEST_CHANNEL, TESTERS_PLAY_FLAG, TESTER_ROLE, buildAskPanel, buildLoungePanel, parseTester, pickWay, testerInteraction, type InstallWay, type TesterInteraction } from "./testers";
 import { TESTER_CALL_CHANNEL, TESTER_CALL_FLAG, TESTER_CALL_TIMES, buildTesterCall, chicagoSlot, isTesterCall, nextSlot, readCallKey, slotAt } from "./testerCall";
 
 export const DISCORD_API = "https://discord.com/api/v10";
@@ -58,6 +58,14 @@ export interface DiscordEnv extends ChatEnv {
    * in Discord" button on the #now-playing panel and its LAUNCH_ACTIVITY answer. Anything else: off.
    */
   DISCORD_ACTIVITY?: string;
+  /**
+   * Optional, for testers installing from Google Play (see src/discord/testers.ts): the Google Group testers join
+   * (https://groups.google.com/g/...) and the Play test link (https://play.google.com/apps/testing/<package> or
+   * .../store/apps/details?id=<package>). Used only while the feature flag discord_testers_play is on; otherwise, or
+   * when either link is missing or odd, "Get the app" keeps giving the GitHub test build.
+   */
+  TESTER_GROUP_URL?: string;
+  TESTER_PLAY_URL?: string;
 }
 
 /** Is the Discord player (the Activity) switched on? */
@@ -277,15 +285,15 @@ export async function upsertPanel(api: Api, channelId: string, botId: string, ki
   return { ...base, action: "posted", message_id: id, pinned: pin.ok };
 }
 
-async function buildPanel(kind: PanelKind, cfg: DiscordConfig, fetcher: typeof fetch, activity: boolean): Promise<PanelMessage> {
+async function buildPanel(kind: PanelKind, cfg: DiscordConfig, fetcher: typeof fetch, activity: boolean, lounge: InstallWay = APK_WAY): Promise<PanelMessage> {
   if (kind === "now-playing") return buildNowPlaying(await loadNowPlaying(cfg, fetcher), SITE, { activity });
   if (kind === "trending") return buildTrending(await loadTrending(cfg, fetcher));
   if (kind === "app-testers") return buildAskPanel();
-  if (kind === "tester-lounge") return buildLoungePanel();
+  if (kind === "tester-lounge") return buildLoungePanel(lounge);
   return buildRolePicker();
 }
 
-async function refresh(api: Api, chs: Channel[], botId: string, kinds: PanelKind[], cfg: DiscordConfig, fetcher: typeof fetch, activity: boolean): Promise<PanelResult[]> {
+async function refresh(api: Api, chs: Channel[], botId: string, kinds: PanelKind[], cfg: DiscordConfig, fetcher: typeof fetch, activity: boolean, lounge: InstallWay = APK_WAY): Promise<PanelResult[]> {
   const out: PanelResult[] = [];
   for (const kind of kinds) {
     const name = PANEL_CHANNEL[kind];
@@ -295,7 +303,7 @@ async function refresh(api: Api, chs: Channel[], botId: string, kinds: PanelKind
       continue;
     }
     try {
-      out.push(await upsertPanel(api, ch.id, botId, kind, await buildPanel(kind, cfg, fetcher, activity)));
+      out.push(await upsertPanel(api, ch.id, botId, kind, await buildPanel(kind, cfg, fetcher, activity, lounge)));
     } catch (e) {
       if (e instanceof RateLimited) throw e;
       out.push({ panel: kind, channel: ch.id, action: "failed", detail: "ONUS or Discord did not answer just now." });
@@ -327,7 +335,7 @@ export async function handleDiscord(request: Request, env: DiscordEnv, ctx: Disc
       if (request.method !== (setup ? "POST" : "GET")) return json(405, { error: setup ? "Use POST." : "Use GET." });
       const who = await requireOwner(request, cfg, fetcher);
       if (who instanceof Response) return who;
-      return setup ? await runSetup(api, guild, cfg, fetcher, activityOn(env)) : await status(api, guild, env, cfg, fetcher, ctx.now?.() ?? Date.now());
+      return setup ? await runSetup(api, guild, cfg, fetcher, activityOn(env), await installWay(env, cfg, fetcher)) : await status(api, guild, env, cfg, fetcher, ctx.now?.() ?? Date.now());
     }
     if (path === "/api/admin/discord/tester-call") {
       // Owner only: post the newest slot's call now (once per slot), e.g. when today's noon post was missed.
@@ -370,6 +378,18 @@ export interface TesterCallResult {
   message_id?: string;
   deleted?: number;
   detail?: string;
+}
+
+/** How testers install now: Google Play while its switch is on and both links are set, else the GitHub build. */
+export async function installWay(env: Pick<DiscordEnv, "TESTER_GROUP_URL" | "TESTER_PLAY_URL">, cfg: DiscordConfig, fetcher: typeof fetch): Promise<InstallWay> {
+  if (!env.TESTER_GROUP_URL || !env.TESTER_PLAY_URL) return APK_WAY;
+  try {
+    const rows = await sb(cfg, fetcher, `feature_flags?key=eq.${TESTERS_PLAY_FLAG}&select=enabled`);
+    const on = Array.isArray(rows) && rows.length === 1 && (rows[0] as { enabled?: unknown } | null)?.enabled === true;
+    return pickWay(on, env.TESTER_GROUP_URL, env.TESTER_PLAY_URL);
+  } catch {
+    return APK_WAY;
+  }
 }
 
 /** Is the tester call switched on? Only a feature_flags row that reads enabled true counts; anything else is off. */
@@ -524,6 +544,7 @@ async function interactions(request: Request, env: DiscordEnv, ctx: DiscordCtx, 
         roleId: (name) => roleIdByName(api, guild, name),
         botId: () => botUserId(api),
         edit: (msg) => editOriginal(it, msg, fetcher),
+        install: () => installWay(env, cfg, fetcher),
       }),
     );
   }
@@ -814,7 +835,7 @@ export function guildCommands(): unknown[] {
   return COMMANDS.map(({ contexts: _c, integration_types: _i, ...rest }) => rest);
 }
 
-async function runSetup(api: Api, guild: string, cfg: DiscordConfig, fetcher: typeof fetch, activity: boolean): Promise<Response> {
+async function runSetup(api: Api, guild: string, cfg: DiscordConfig, fetcher: typeof fetch, activity: boolean, lounge: InstallWay = APK_WAY): Promise<Response> {
   const steps: Step[] = [];
   const step = async (name: string, fn: () => Promise<Omit<Step, "step">>) => {
     try {
@@ -884,7 +905,7 @@ async function runSetup(api: Api, guild: string, cfg: DiscordConfig, fetcher: ty
   // c: panels
   for (const kind of ["now-playing", "trending", "roles", "app-testers", "tester-lounge"] as PanelKind[]) {
     await step(`Panel in #${PANEL_CHANNEL[kind]}`, async () => {
-      const [res] = await refresh(api, chs, botId, [kind], cfg, fetcher, activity);
+      const [res] = await refresh(api, chs, botId, [kind], cfg, fetcher, activity, lounge);
       if (!res || res.action === "failed") return { status: "failed", detail: res?.detail ?? "Did not run." };
       if (res.action === "unchanged") return { status: "skipped", detail: "already up to date" };
       return { status: "ok", detail: res.action === "posted" ? (res.pinned ? "posted and pinned" : "posted (could not pin it)") : "updated" };

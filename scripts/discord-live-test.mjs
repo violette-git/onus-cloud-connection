@@ -125,6 +125,11 @@ function world(opts = {}) {
       }
       if (p.startsWith("/rest/v1/collab_posts")) return ok([]);
       if (p.startsWith("/rest/v1/feature_flags?")) {
+        const key = (decodeURIComponent(p).match(/key=eq\.([a-z_]+)/) ?? [])[1];
+        if (key === "discord_testers_play") {
+          d.playReads = (d.playReads ?? 0) + 1;
+          return d.playFlag === "error" ? ok({ message: "down" }, 500) : d.playFlag ? ok([{ enabled: d.playFlag === "on" }]) : ok([]);
+        }
         d.flagReads = (d.flagReads ?? 0) + 1;
         if (d.flag === "error") return ok({ message: "down" }, 500);
         if (d.flag === "throw") throw new TypeError("fetch failed");
@@ -525,9 +530,9 @@ await test("role buttons: add, remove, and Mod or Curator refused with no Discor
 
 const MEMBER = "1300000000000000001";
 const setupRun = (w) => call(w, "/api/admin/discord/setup", { method: "POST", headers: { authorization: `Bearer ${ADMIN_TOKEN}` } }).then((r) => r.json());
-const press = async (w, it) => {
+const press = async (w, it, env = ENV) => {
   const c = ctx();
-  const res = await call(w, "/api/discord/interactions", await signed(it), ENV, c);
+  const res = await call(w, "/api/discord/interactions", await signed(it), env, c);
   assert.equal(res.status, 200);
   const now = await res.json();
   await Promise.all(c.waits);
@@ -577,6 +582,51 @@ await test("testers: ask, the owner approves, then the download opens for that p
   const dl = await press(w, buttonPress("tester:download", [role.id]));
   assert.equal(dl.now.data.flags, 64, "only the person who pressed sees it");
   assert.equal(dl.now.data.components[0].components[0].url, T.FIRST_BUILD.url);
+});
+
+await test("testers: Google Play links only with the switch on and both links good, else build 60", async () => {
+  const GROUP = "https://groups.google.com/g/onus-testers";
+  const PLAY = "https://play.google.com/apps/testing/social.onus.app";
+  // the pure pick
+  assert.deepEqual(T.pickWay(true, GROUP, PLAY), { kind: "play", group: GROUP, play: PLAY });
+  assert.deepEqual(T.pickWay(true, GROUP, "https://play.google.com/store/apps/details?id=social.onus.app"), { kind: "play", group: GROUP, play: "https://play.google.com/store/apps/details?id=social.onus.app" });
+  assert.equal(T.pickWay(false, GROUP, PLAY).kind, "apk", "switch off");
+  for (const [g, p] of [["", PLAY], [GROUP, ""], ["https://groups.google.com.evil.example/g/x", PLAY], ["http://groups.google.com/g/onus-testers", PLAY], [GROUP, "https://play.google.com/apps/testing/x"], [GROUP, "https://evil.example/apps/testing/social.onus.app"], [GROUP, `${PLAY}?ref=x`], ["https://groups.google.com/g/onus testers", PLAY]]) {
+    assert.equal(T.pickWay(true, g, p).kind, "apk", `${g} ${p}`);
+  }
+  // the answer
+  const play = T.downloadAnswer({ kind: "play", group: GROUP, play: PLAY }, T.FIRST_BUILD);
+  assert.deepEqual(play.components[0].components.map((b) => [b.label, b.url]), [["Join the testers group", GROUP], ["Get it on Google Play", PLAY]]);
+  assert.match(play.content, /Already have test build 60\? Uninstall it first/);
+  assert.ok(!/github|\.apk/i.test(JSON.stringify(play)));
+  assert.ok(!/\u2014/.test(JSON.stringify(play)) && !/\u2014/.test(JSON.stringify(T.buildLoungePanel({ kind: "play", group: GROUP, play: PLAY }))), "no em-dashes");
+  assert.match(T.buildLoungePanel({ kind: "play", group: GROUP, play: PLAY }).embeds[0].description, /Google Play brings new versions by itself/);
+  assert.ok(!JSON.stringify(T.buildLoungePanel({ kind: "play", group: GROUP, play: PLAY })).includes(GROUP), "the panel everyone in the lounge sees has no links");
+  // live, through the worker
+  R.resetDiscordState();
+  const w = world();
+  assert.equal((await setupRun(w)).ok, true);
+  const role = w.d.roles.find((r) => r.name === "Tester");
+  const real = w.fetcher;
+  w.fetcher = async (u, i) => (String(u).startsWith("https://api.github.com/") ? new Response("[]", { status: 200 }) : real(u, i));
+  const LINKS = { ...ENV, TESTER_GROUP_URL: GROUP, TESTER_PLAY_URL: PLAY };
+  const urls = async (env) => (await press(w, buttonPress("tester:download", [role.id]), env)).now.data.components[0].components.map((b) => b.url);
+  assert.deepEqual(await urls(ENV), [T.FIRST_BUILD.url], "no links set: build 60, switch not even read");
+  assert.equal(w.d.playReads ?? 0, 0);
+  assert.deepEqual(await urls(LINKS), [T.FIRST_BUILD.url], "links set, switch row missing: build 60");
+  w.d.playFlag = "off";
+  assert.deepEqual(await urls(LINKS), [T.FIRST_BUILD.url], "switch off: build 60");
+  w.d.playFlag = "error";
+  assert.deepEqual(await urls(LINKS), [T.FIRST_BUILD.url], "switch unreadable: build 60");
+  w.d.playFlag = "on";
+  assert.deepEqual(await urls(LINKS), [GROUP, PLAY], "switch on: the two links");
+  assert.deepEqual(await urls({ ...LINKS, TESTER_PLAY_URL: "https://evil.example/x" }), [T.FIRST_BUILD.url], "an odd link: build 60");
+  // still only for approved testers, and only to the person who pressed
+  const stranger = await press(w, buttonPress("tester:download"), LINKS);
+  assert.match(stranger.now.data.content, /approved testers/);
+  assert.ok(!JSON.stringify(stranger.now).includes("groups.google.com"));
+  assert.equal((await press(w, buttonPress("tester:download", [role.id]), LINKS)).now.data.flags, 64);
+  assert.ok(!JSON.stringify([...w.d.messages.values()]).includes("groups.google.com"), "the links are never in a message others see");
 });
 
 await test("testers: only an admin can approve, decline keeps the role off, remove takes it back", async () => {
