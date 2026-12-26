@@ -8,6 +8,8 @@ on:
   schedule:
     - cron: "23 * * * *"
   workflow_dispatch:
+  push:
+    branches: [host-voices-record]
 concurrency:
   group: host-lines
   cancel-in-progress: false

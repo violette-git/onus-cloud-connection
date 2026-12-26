@@ -37,6 +37,12 @@ async function call(name) {
 
 const cast = readCast(await call("radio_hosts_cast")) ?? FIRST_CAST;
 const [templates, tracks, lineup, said] = await Promise.all([rows("radio_host_lines?select=line&order=id"), rows("radio_tracks?select=song_id,uploader_id&status=eq.active&order=id"), call("radio_lineup"), call("radio_remarks")]);
+// Only on this branch: the new wording, before the database has it.
+for (const l of templates) {
+  l.line = l.line.replaceAll("Vesper", "{host}").replace("That was {prev_title}, and this is {title}.", "That was {prev_title}. And this is {title}.");
+  if (l.line === "{handle} sent us {title}. Let's hear it.") l.line = "{handle} sent us this one. It's called {title}.";
+  if (l.line === "{title}. That's the name. {handle} made it. Here it is.") l.line = "{title}. That's the name, and {handle} made it.";
+}
 const songIds = [...new Set(tracks.map((t) => t.song_id))];
 const byId = new Map();
 for (let i = 0; i < songIds.length; i += 100) for (const s of await rows(`songs?select=id,title,genres&id=in.(${songIds.slice(i, i + 100).join(",")})`)) byId.set(s.id, s);
