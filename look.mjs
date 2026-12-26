@@ -26,4 +26,6 @@ await Promise.all([
   run("still",{width:384,height:832},[["heavy","web","signal",20]],{still:true}),
 ]);
 
+{const p=await b.newPage();await p.goto("http://localhost:8080/");
+log.push("browser vs ahead-of-time levels: "+await p.evaluate(async()=>{const {measure,RATE}=await import("/measure.mjs");const buf=await(await fetch("host.mp3")).arrayBuffer();const o=new OfflineAudioContext(1,RATE,RATE);const a=await o.decodeAudioData(buf);const x=measure(a.getChannelData(0));const y=Uint8Array.from(atob(SONGS[3].levels),c=>c.charCodeAt(0));const e=d=>{const r=[];for(let f=0;f<d.length/6;f++){let s=0;for(let k=0;k<6;k++)s+=(d[f*6+k]&15)+(d[f*6+k]>>4);r.push(s)}return r};const A=e(x),B=e(y);const c=l=>{let sa=0,sb=0,sab=0,saa=0,sbb=0,n=0;for(let i=5;i<Math.min(A.length,B.length)-5;i++){const u=A[i],v=B[i+l];sa+=u;sb+=v;sab+=u*v;saa+=u*u;sbb+=v*v;n++}return((n*sab-sa*sb)/Math.sqrt((n*saa-sa*sa)*(n*sbb-sb*sb))).toFixed(3)};return [-2,-1,0,1,2].map(l=>l*50+"ms:"+c(l)).join(" ")}));}
 fs.writeFileSync("shots/log.txt",log.join("\n"));console.log(log.join("\n"));await b.close();

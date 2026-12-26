@@ -26,6 +26,8 @@ function draw(){
   $("#web").hidden=view!=="web";$("#app").hidden=view!=="app";
   $$(".art").forEach(e=>{if(e.dataset.s!==song.id){e.innerHTML=song.plate;e.dataset.s=song.id}});
   $$(".title").forEach(e=>e.textContent=song.id==="host"?"Pepper is on the mic":song.title);$$(".station").forEach(e=>e.textContent=song.id==="host"?"Rush":song.station);
+  $$(".by").forEach(e=>{if(e.dataset.h!==song.id){e.dataset.h=song.id;e.textContent=song.id==="host"?"AI host, between two songs":(e.closest("#web")?"by ":"")+"@funkfuture"}});
+  const side=$$(".dial span");side[0].textContent=song.id==="host"?"Heavy":"Indie";side[1].textContent=song.id==="host"?"Beats":"Rush";
   for(const[id,cur]of[["looks",look],["songs",song.id],["views",view]])$$(`#${id} button`).forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===cur));
   $("#says").textContent=(still.matches&&look!=="today"?"Your phone asks for less motion, so this stands still. ":"")+(look==="today"&&view==="app"?"What is live now in the app: a flat bar, and nothing that moves with the music.":LOOKS.find(l=>l[0]===look)[2]);
   $$("#web,#app").forEach(e=>e.classList.toggle("on",on));
