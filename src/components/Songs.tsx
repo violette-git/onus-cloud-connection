@@ -88,7 +88,8 @@ export function SongRow({
           <Link to={`/songs/${song.id}`} className="block truncate font-display text-[1.0625rem] font-bold stretch-87 text-fg hover:text-accent-text">
             {song.title}
           </Link>
-          <div className="mt-0.5 flex min-w-0 items-center gap-2 font-mono text-xs text-fg-muted">
+          {/* On a phone long tags go under the artist's name instead of over it. */}
+          <div className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs text-fg-muted sm:flex-nowrap">
             {showOwner && song.owner && (
               <Link to={`/u/${song.owner.handle}`} className="flex min-w-0 items-center gap-1.5 hover:text-fg-soft">
                 <Avatar profile={song.owner} size="xs" />
@@ -124,14 +125,14 @@ export function SongRow({
 }
 
 /** A list of song rows with their stats and the viewer's likes loaded in one go. */
-export function SongList({ songs, ranked = false, showOwner = true }: { songs: Song[]; ranked?: boolean; showOwner?: boolean }) {
+export function SongList({ songs, ranked = false, showOwner = true, long = false }: { songs: Song[]; ranked?: boolean; showOwner?: boolean; /** Rows far down are only drawn when they come near the screen. */ long?: boolean }) {
   const ids = songs.map((s) => s.id);
   const stats = useSongStats(ids);
   const liked = useLikedSet("song", ids);
   return (
-    <ul className="space-y-3">
+    <ul className={long ? "space-y-0.5" : "space-y-3"}>
       {songs.map((s, i) => (
-        <li key={s.id}>
+        <li key={s.id} className={long ? cx("pt-2.5", i >= 12 && "[contain-intrinsic-size:auto_100px] [content-visibility:auto]") : undefined}>
           <SongRow song={s} stats={stats.data?.get(s.id)} liked={liked.data?.has(s.id)} rank={ranked ? i + 1 : undefined} showOwner={showOwner} />
         </li>
       ))}
