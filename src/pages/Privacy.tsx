@@ -3,7 +3,7 @@ import { Prose } from "../components/Prose";
 
 export default function PrivacyPage() {
   return (
-    <Prose title="Privacy" updated="December 24, 2026">
+    <Prose title="Privacy" updated="December 26, 2026">
       <section>
         <h2>Who we are</h2>
         <p>
