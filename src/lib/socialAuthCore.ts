@@ -46,30 +46,32 @@ export function isAppleTouch(userAgent: string, touchPoints: number): boolean {
 
 const APP_ID = "com.spottventures.onus";
 /** The only things passed from the browser page to the app. Everything else in the address is dropped. */
-const PASS_ON = ["code", "sb_flow_id", "error", "error_code", "error_description"];
+const PASS_ON = ["code", "sb_flow_id", "id_token", "state", "error", "error_code", "error_description"];
 
-function passOn(search: string): string {
-  const from = new URLSearchParams(search);
+/** Supabase answers in the query, Google in the # part. The app gets both as a query, the only part it opens. */
+function passOn(search: string, hash = ""): string {
+  const from = [new URLSearchParams(search), new URLSearchParams(hash.replace(/^#/, ""))];
   const to = new URLSearchParams();
   for (const key of PASS_ON) {
-    const v = from.get(key);
-    if (v) to.set(key, v.slice(0, 600));
+    const v = from[0].get(key) || from[1].get(key);
+    // A signed answer from Google is long, and cutting it would spoil it.
+    if (v) to.set(key, v.slice(0, key === "id_token" ? 4000 : 600));
   }
   return to.toString();
 }
 
 /**
  * Opens the ONUS app on its callback page. The intent names the app's package, so no other app that
- * claims onus:// gets it. The one-time code is also useless without the secret kept inside the app.
+ * claims onus:// gets it. The answer is also useless without the secret kept inside the app.
  */
-export function appReturnIntent(search: string): string {
-  const q = passOn(search);
+export function appReturnIntent(search: string, hash = ""): string {
+  const q = passOn(search, hash);
   return `intent://open${CALLBACK_PATH}${q ? `?${q}` : ""}#Intent;scheme=onus;package=${APP_ID};end`;
 }
 
 /** The same on an iPhone. There the sign-in window that the app itself opened catches this address, no other app does. */
-export function appReturnLink(search: string): string {
-  const q = passOn(search);
+export function appReturnLink(search: string, hash = ""): string {
+  const q = passOn(search, hash);
   return `onus://open${CALLBACK_PATH}${q ? `?${q}` : ""}`;
 }
 
@@ -80,13 +82,41 @@ export function callbackPageFor(link: string): string {
   return `${CALLBACK_PATH}?${q || "error=server_error"}`;
 }
 
+/* ---------------- Google, straight from ONUS's own address ---------------- */
+
+/** Public by design: Google shows it in the address of its sign-in page. The secret beside it is only in Supabase. */
+export const GOOGLE_CLIENT_ID = "415672109602-rlhf60hqj93cj2v40gcpgaisi28i2626.apps.googleusercontent.com";
+
+/**
+ * Google's page names the address it sends people back to. Through Supabase that is the project's own long
+ * address, so on these addresses Google answers ONUS itself, and its page says onus.social.
+ * Each one's return pages must be listed on the Google client. Anywhere else Google still goes through Supabase.
+ */
+export const OWN_GOOGLE_ORIGINS = ["https://onus.social", "https://www.onus.social", "https://app.onus.social"];
+
+/** Google's sign-in page. It answers with a signed note about the person (an id token) that carries the nonce. */
+export function googleSignInAddress(o: { returnTo: string; state: string; hashedNonce: string }): string {
+  const q = new URLSearchParams({
+    client_id: GOOGLE_CLIENT_ID,
+    redirect_uri: o.returnTo,
+    response_type: "id_token",
+    scope: "openid email profile",
+    state: o.state,
+    nonce: o.hashedNonce,
+  });
+  return `https://accounts.google.com/o/oauth2/v2/auth?${q}`;
+}
+
 export interface CallbackResult {
   code: string | null;
   flowId: string | null;
+  /** Google's signed answer when it came straight to ONUS, and the state that must match this trip's. */
+  idToken: string | null;
+  state: string | null;
   error: { code: string; text: string } | null;
 }
 
-/** Reads the address Supabase sent the person back to. Errors can be in the query, the # part or both. */
+/** Reads the address Supabase or Google sent the person back to. Errors can be in the query, the # part or both. */
 export function readCallback(search: string, hash = ""): CallbackResult {
   const q = new URLSearchParams(search);
   const h = new URLSearchParams(hash.replace(/^#/, ""));
@@ -95,6 +125,8 @@ export function readCallback(search: string, hash = ""): CallbackResult {
   return {
     code: err ? null : q.get("code") || null,
     flowId: q.get("sb_flow_id") || null,
+    idToken: err ? null : get("id_token") || null,
+    state: get("state") || null,
     error: err ? { code: err, text: get("error_description") } : null,
   };
 }
@@ -113,7 +145,7 @@ export function socialErrorText(err: { code: string; text: string }, provider: s
   if (/error getting user email|email_address_not_provided|provider_email_needs_verification|unverified email/.test(all))
     return `${name} didn't share a confirmed email address, and ONUS needs one. Check your email in ${name}, or sign up with an email here.`;
   if (/provider is not enabled|provider_disabled|validation_failed/.test(all)) return `Signing in with ${name} isn't switched on right now.`;
-  if (/flow_state|bad_oauth|code verifier|code_verifier|otp_expired|invalid.*(state|flow)|pkce/.test(all))
+  if (/flow_state|bad_oauth|nonce|id_token|id token|code verifier|code_verifier|otp_expired|invalid.*(state|flow)|pkce/.test(all))
     return "That sign-in took too long or was already used. Please try again.";
   return `${name} sign-in didn't finish. Please try again.`;
 }
