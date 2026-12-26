@@ -329,14 +329,12 @@ check("the sign-in page shows", any(re.search(r"[Ee]mail|[Pp]assword", w) for w 
 # A sign-in with Google or Discord happens in the phone's browser, which then hands the answer to the app.
 # Nobody signs in here: a refused sign-in takes the same way back and shows its message in the app.
 if KIND == "phone":
+    sh("pm grant com.android.chrome android.permission.POST_NOTIFICATIONS")  # so Chrome's own question stays away
     sh("echo 'chrome --disable-fre --no-first-run --no-default-browser-check' > /data/local/tmp/chrome-command-line; am set-debug-app --persistent com.android.chrome")
     sh("am start -a android.intent.action.VIEW -d 'https://app.onus.social/auth/app?error=access_denied' com.android.chrome")
     time.sleep(15)
     shot("browser")
     top = lambda: re.search(r"(?:topResumedActivity|mResumedActivity)[^\n]*", sh("dumpsys activity activities"))
-    if any("Chrome to send you notifications" in n[0] for n in nodes()):  # Chrome's own first question
-        tap(r"^(No thanks|Not now|Don.t allow)$", "chrome-asks")
-        time.sleep(6)
     if PKG not in (top() or [""])[0]:
         tap(r"^(Open the ONUS app|Continue|Open)$", "hand-over")
         time.sleep(8)
