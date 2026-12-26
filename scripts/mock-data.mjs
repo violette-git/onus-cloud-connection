@@ -774,6 +774,7 @@ export const MOCK_ROUTES = [
   ["radio-schedule", "/radio", NO_LINEUP ? "Demo song: Night Bus Home" : "Today on ONUS Radio"],
   ["radio-channel-heavy", "/radio?ch=heavy", NO_LINEUP ? "Demo song: Night Bus Home" : "Coming up on ONUS Heavy"],
   ["radio-channel-human", "/radio?ch=human", NO_LINEUP ? "Demo song: Night Bus Home" : "Coming up on ONUS Human"],
+  ["radio-channel-featured", "/radio?ch=featured", NO_LINEUP ? "Demo song: Night Bus Home" : FEATURED_SOON ? "ONUS Featured opens with its first song" : "One song a month, and you choose it"],
   ["radio-channel-rush", "/radio?ch=rush", NO_LINEUP ? "Demo song: Night Bus Home" : RUSH_OPEN ? "Coming up on ONUS Rush" : "ONUS Rush isn't on yet"],
   ["radio-channel-closed", "/radio?ch=picks", "Demo song: Night Bus Home"],
   ["radio-channel-unknown", "/radio?ch=nope", "Demo song: Night Bus Home"],
