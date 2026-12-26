@@ -12,6 +12,8 @@ import { useTitle } from "../hooks/useDocumentTitle";
 import { useSongStats } from "../hooks/useSocial";
 import { Avatar } from "../components/Avatar";
 import { SongCoverPlate } from "../components/CoverPlate";
+import { useFileSound } from "../components/EmbedPlayer";
+import { PrintCover } from "../components/Signal";
 import { MarkTape, SignalBars, useSongMark } from "../components/OnAir";
 import { ConfirmDialog, Modal } from "../components/Dialog";
 import { AddToPlaylistButton } from "../components/Playlists";
@@ -331,17 +333,22 @@ export default function SongDetail() {
 }
 
 /** The big cover plate; while the song is marked as listening it carries the tape and the level bars. */
+const NO_SOUND = () => null;
 function SongPlate({ song }: { song: Song }) {
   const onAir = useSongMark(song.id);
+  // Its own file, with measured levels: the cover prints with the music. In another site's player nobody can say.
+  const sound = useFileSound(song.id);
   return (
-    <SongCoverPlate song={song} title={song.title} cut="lg" className={cx("w-40 sm:w-56", onAir === "playing" && "moving:bold:animate-plate-misregister")}>
-      {onAir && (
-        <>
-          <MarkTape mark={onAir} className="absolute -left-2 -top-3 z-10" />
-          {onAir === "playing" && <SignalBars className="absolute bottom-2.5 right-2.5 h-7 rounded-sm bg-ink-950/85 p-1.5 text-flare-text" />}
-        </>
-      )}
-    </SongCoverPlate>
+    <PrintCover get={sound ?? NO_SOUND} className="w-40 sm:w-56">
+      <SongCoverPlate song={song} title={song.title} cut="lg" className={cx("w-full", onAir === "playing" && !sound && "moving:bold:animate-plate-misregister")}>
+        {onAir && (
+          <>
+            <MarkTape mark={onAir} className="absolute -left-2 -top-3 z-10" />
+            {onAir === "playing" && !sound && <SignalBars className="absolute bottom-2.5 right-2.5 h-7 rounded-sm bg-ink-950/85 p-1.5 text-flare-text" />}
+          </>
+        )}
+      </SongCoverPlate>
+    </PrintCover>
   );
 }
 

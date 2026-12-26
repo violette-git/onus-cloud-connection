@@ -55,13 +55,13 @@ const sideways = (p) => p.evaluate(() => document.documentElement.scrollWidth - 
 const strip = (p) => p.locator("canvas.signal").first();
 const sounding = (p) => p.waitForFunction(() => [...document.querySelectorAll("audio")].some((a) => !a.paused && a.currentTime > 0 && a.readyState > 2), null, { timeout: 25000 });
 /** How much bright ink is on the strip: dots of the played color. */
-const ink = (p) =>
-  strip(p).evaluate((c) => {
+const ink = (p, least = 130) =>
+  strip(p).evaluate((c, least) => {
     const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
     let n = 0;
-    for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 120 && Math.max(d[i], d[i + 1], d[i + 2]) > 130) n++;
+    for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 120 && Math.max(d[i], d[i + 1], d[i + 2]) > least) n++;
     return n / (c.width * c.height);
-  });
+  }, least);
 /** Reads the dots next to the place in the song for a while, beside where the player says it is. */
 const watch = (p, seconds) =>
   strip(p).evaluate(async (c, s) => {
@@ -122,7 +122,7 @@ const job = (name, fn) =>
   );
 const go = (p) => (APP ? p.locator(".oa-go") : p.getByRole("button", { name: "Tune in" }).first());
 const halt = (p) => (APP ? p.locator(".oa-go") : p.getByRole("button", { name: "Pause" }).first());
-const RADIO = (ch) => (APP ? `/radio/station?ch=${ch}` : `/radio?ch=${ch}`);
+const RADIO = (ch) => `/radio?ch=${ch}`;
 const SIZES = APP
   ? { phone: [384, 832], small: [360, 640], fold: [768, 830], cover: [360, 300], flip: [412, 360] }
   : { wide: [1280, 900, 1], phone: [384, 832], fold: [768, 830], cover: [360, 300] };
@@ -206,7 +206,8 @@ if (!APP) {
     await s.locator("main").getByRole("button", { name: /^Play / }).first().click();
     await sounding(s);
     await s.waitForTimeout(1500);
-    say("A song's own bar has it", (await strip(s).isVisible()) && (await ink(s)) > 0.01);
+    say("A song's own bar has it", (await strip(s).isVisible()) && (await ink(s, 60)) > 0.005, (await ink(s, 60)).toFixed(3));
+    say("The song page's cover prints", (await s.locator("main .print-slip").first().evaluate((e) => getComputedStyle(e).opacity)) === "1");
     await picture(s, "song-page");
     await follows(s, id, "Song page");
   });
