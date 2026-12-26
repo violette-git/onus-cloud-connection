@@ -14,6 +14,7 @@ import { useRadioPlayer } from "./RadioPlayerProvider";
 import { VolumeControl } from "./VolumeControl";
 import { showMiniPlayer } from "./radioNow";
 import { MadeTags } from "../MadeTags";
+import { Signal } from "../Signal";
 
 /** Bar height without the phone's safe area: 4.5rem on phones, 4rem from sm. */
 const BAR_H = "h-[4.5rem] sm:h-16";
@@ -73,7 +74,8 @@ export function MiniPlayer() {
         <p className="sr-only" aria-live="polite">
           {announce}
         </p>
-        <div className={cx("container-onus flex items-center gap-3", BAR_H)}>
+        {p.measured && <Signal get={p.sound} hang line={2} pitch={5} className="pointer-events-none absolute inset-x-0 top-0 h-[7px]" />}
+        <div className={cx("container-onus relative flex items-center gap-3", BAR_H)}>
           {songId ? (
             <SongCoverPlate song={{ id: songId, cover_url: p.cover }} title={title} className="w-11" />
           ) : (

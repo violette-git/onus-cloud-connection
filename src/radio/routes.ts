@@ -9,6 +9,7 @@
  *                               with an optional smaller car copy, in one request (see songFile below); then a
  *                               best-effort content credential check runs in the background (provenance.ts)
  *   GET  /radio/lyrics?suno=id  the lyrics on a public Suno song page, to fill the lyrics box (see lyrics.ts)
+ *   GET  /radio/levels/<song>   how loud a song is at every moment, for the visualizer (see levels.ts)
  *   GET  /radio/host-break      what the AI hosts say around the current or next clock song (see hosts.ts)
  *   GET  /radio/host-sample     one fixed line in any of the host voices, for the owner's voice picker
  *
@@ -20,6 +21,7 @@
  * The host voices are free: recorded ahead, or spoken by Workers AI (binding AI) inside its free daily
  * allowance (capped by HOSTS_MAX_CHARS_PER_DAY).
  */
+import { handleLevels } from "./levels";
 import { handleLyrics } from "./lyrics";
 import { handleHostBreak, handleHostSample, hostsStatus, type HostsEnv } from "./hosts";
 import { RADIO_MAX_BYTES, RADIO_MAX_MS, RADIO_MIN_BYTES, RADIO_MIN_MS, WAV_MAX_BYTES, maxBytesFor, settleDuration, sniffAudio } from "./audio";
@@ -109,6 +111,7 @@ export function isRadioApi(pathname: string): boolean {
     pathname === "/radio/lyrics" ||
     pathname === "/radio/host-break" ||
     pathname === "/radio/host-sample" ||
+    pathname.startsWith("/radio/levels/") ||
     pathname.startsWith("/radio/audio/")
   );
 }
@@ -119,6 +122,7 @@ export async function handleRadio(request: Request, env: RadioEnv, ctx: Ctx, cfg
   const method = request.method;
   // Lyrics need no storage, so they work while the station is off the air.
   if (path === "/radio/lyrics") return handleLyrics(request, ctx);
+  if (path.startsWith("/radio/levels/")) return handleLevels(request);
   if (path === "/radio/host-break") return handleHostBreak(request, env, ctx, cfg);
   if (path === "/radio/host-sample") return handleHostSample(request, env);
   if (path === "/radio/status") {

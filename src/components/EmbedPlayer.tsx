@@ -13,13 +13,37 @@ import { EmbedPlayerContext, useEmbedPlayer, type EmbedPlayer, type FilePlay } f
 import { clockText } from "../lib/features/radio";
 import { RADIO_MEDIA_ATTR, playLock } from "../lib/playLock";
 import { track } from "../lib/track";
+import { useLevels, type Sound } from "../lib/levels/levels";
 import { SongCoverPlate } from "./CoverPlate";
 import { MadeTags } from "./MadeTags";
+import { Signal } from "./Signal";
 import { useToast } from "./Toast";
 
 const LOCK_ID = "embed-bar";
 const BAR_ID = "song-bar";
 const AudioRef = createContext<RefObject<HTMLAudioElement | null> | null>(null);
+
+/** What is heard of a song's own file while the bar plays it, for the visualizer. Null for any other song. */
+export function useFileSound(songId: string): (() => Sound | null) | null {
+  const audio = useContext(AudioRef);
+  const here = useEmbedPlayer()?.file?.songId === songId;
+  const levels = useLevels(here ? songId : null);
+  // A song that stops to load and comes back is news too.
+  const [, look] = useState(0);
+  useEffect(() => {
+    const a = audio?.current;
+    if (!a || !here) return;
+    const news = () => look((n) => n + 1);
+    a.addEventListener("playing", news);
+    return () => a.removeEventListener("playing", news);
+  }, [audio, here]);
+  const get = useCallback((): Sound | null => {
+    const a = audio?.current;
+    if (!a || !levels) return null;
+    return { levels, t: a.currentTime, p: a.currentTime / (Number.isFinite(a.duration) && a.duration > 0 ? a.duration : levels.seconds), on: !a.paused && a.readyState > 2 };
+  }, [audio, levels]);
+  return here && levels ? get : null;
+}
 
 export function EmbedPlayerProvider({ children }: { children: ReactNode }) {
   const toast = useToast();
@@ -208,13 +232,15 @@ function FileBar({ player, song }: { player: EmbedPlayer; song: FilePlay }) {
     on.forEach((t) => a.addEventListener(t, read));
     return () => on.forEach((t) => a.removeEventListener(t, read));
   }, [audio, song.songId]);
+  const sound = useFileSound(song.songId);
   const seek = (v: number) => {
     if (audio?.current) audio.current.currentTime = v;
     setAt(v);
   };
   return (
     <Bar label={`Song player: ${song.title}`} room={81}>
-      <div className="container-onus flex h-20 items-center gap-3">
+      {sound && <Signal get={sound} hang line={2} pitch={5} className="pointer-events-none absolute inset-x-0 top-0 h-[17px]" />}
+      <div className="container-onus relative flex h-20 items-center gap-3">
         <button
           type="button"
           onClick={player.toggle}
