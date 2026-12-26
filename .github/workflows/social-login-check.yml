@@ -64,7 +64,7 @@ jobs:
           cache: npm
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: 2.200.0
       - run: npm ci --no-audit --no-fund
       - name: Start the throwaway Supabase
         working-directory: scripts/social-login-e2e
