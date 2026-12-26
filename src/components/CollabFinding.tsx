@@ -503,7 +503,7 @@ function BlockedPeople({ userId }: { userId: string }) {
 
 /* ------------------------------------------------------------------ block, credits */
 
-const BLOCK_DOES = "Blocking stops private messages and collab asks between you, and hides their posts, comments, chat and requests from you. Their songs still play, and they aren't told.";
+const BLOCK_DOES = "Blocking stops private messages and collab asks between you, and hides their posts, comments, chat and requests from you. Their songs still play. They don't get a notice.";
 
 /** Block or unblock a person, on their profile and in your messages with them. Asks first when blocking. */
 export function BlockButton({ userId, otherId, name }: { userId: string; otherId: string; name: string }) {
