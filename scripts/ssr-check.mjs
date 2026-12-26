@@ -116,6 +116,7 @@ const APP_ROUTES = [
   ["radio", "/radio", "Up next"],
   ["player", "/player", "On the radio"],
   ["station", "/radio/station", "Send a song to the radio"],
+  ["station-featured", "/radio/station?ch=featured", "One song a month, and you choose it"],
   ["explore", "/explore", "Flip the crate"],
   ["trending", "/explore?tab=trending", "How trending works"],
   ["genre", "/explore?tab=genres&genre=Pop", "Pop"],
