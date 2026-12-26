@@ -1,0 +1,30 @@
+# Builds the site and the app exactly as deploy-pages.yml does and packs them for a direct upload. Throwaway branch, no secrets.
+name: Pack the visualizer builds
+on:
+  push:
+    branches: [visualizer-dist]
+permissions:
+  contents: write
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      matrix:
+        include:
+          - { kind: site, sha: c672641cc706018a3cd44032ae885062ff3de73e }
+          - { kind: app, sha: 65bc787006bdd8dd8a050f916710a3ae23e8f208 }
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: tools }
+      - uses: actions/checkout@v4
+        with: { path: code, ref: "${{ matrix.sha }}" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: code/package-lock.json }
+      - run: cd code && npm ci && npm run build:pages
+      - run: pip install --quiet blake3 && python tools/pack.py code/dist out/${{ matrix.kind }}
+      - run: |
+          cd out; echo "${{ matrix.sha }}" > sha.txt
+          git init -q; git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A; git commit -q -m "Built ${{ matrix.kind }} ${{ matrix.sha }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "HEAD:refs/onus-shots/pack-${{ matrix.kind }}"
