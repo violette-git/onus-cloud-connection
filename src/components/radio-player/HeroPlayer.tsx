@@ -10,7 +10,8 @@ import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Pause, Play } from "lucide-react";
 import { CoverPlate, SongCoverPlate } from "../CoverPlate";
-import { ListeningTape, SignalBars } from "../OnAir";
+import { ListeningTape } from "../OnAir";
+import { PrintCover, Signal } from "../Signal";
 import { cx } from "../ui";
 import { useRadioPlayer } from "./RadioPlayerProvider";
 import { VolumeControl } from "./VolumeControl";
@@ -61,9 +62,11 @@ export function HeroPlayer({ className }: { className?: string }) {
 
       <div className="mt-4 flex items-center gap-4 sm:gap-5">
         {songId ? (
-          <SongCoverPlate song={{ id: songId, cover_url: p.cover }} title={title ?? undefined} className="w-24 sm:w-32">
-            {live && <ListeningTape className="absolute -left-2 -top-3 z-10" />}
-          </SongCoverPlate>
+          <PrintCover get={p.sound} className="w-24 sm:w-32">
+            <SongCoverPlate song={{ id: songId, cover_url: p.cover }} title={title ?? undefined} className="w-full">
+              {live && <ListeningTape className="absolute -left-2 -top-3 z-10" />}
+            </SongCoverPlate>
+          </PrintCover>
         ) : (
           <CoverPlate seed="onus-radio" className="w-24 sm:w-32" />
         )}
@@ -92,9 +95,9 @@ export function HeroPlayer({ className }: { className?: string }) {
           ) : (
             <p className="mt-1 text-sm text-fg-muted">{offAir ? "Send a song and it goes on the air for everyone." : "Songs sent in by the people who made them."}</p>
           )}
-          {live && <SignalBars className="mt-3 h-5 text-flare-text" />}
         </div>
       </div>
+      {p.measured && <Signal get={p.sound} line={3} className="mt-4 h-[33px]" />}
 
       <div className="mt-5 flex flex-wrap items-center gap-3">
         <button

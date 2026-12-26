@@ -1,0 +1,39 @@
+# Measures how loud each song is, moment by moment, so the radio's visualizer can follow the music
+# (scripts/levels/make.mjs). Looks every hour for songs with a new file. The results go to the song-levels
+# branch (one commit, replaced each time), where the site picks them up. No secrets: it reads public data
+# and writes to this repository.
+# GitHub only runs the schedule from the default branch, so this file is also on main.
+name: Measure song levels
+on:
+  schedule:
+    - cron: "41 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [radio-visualizer]
+    paths: ["scripts/levels/**", "src/lib/levels/measure.mjs", ".github/workflows/song-levels.yml"]
+concurrency:
+  group: song-levels
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ github.ref == 'refs/heads/main' && 'onus-v2' || github.ref }}" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+      - name: Update the song-levels branch
+        run: |
+          L="$RUNNER_TEMP/levels"
+          if git fetch --depth 1 origin song-levels; then git worktree add --detach "$L" FETCH_HEAD; OLD=$(git rev-parse FETCH_HEAD); else git worktree add --detach "$L"; (cd "$L" && git rm -rfq .); OLD=""; fi
+          node scripts/levels/make.mjs "$L"
+          cd "$L"
+          git add -A
+          if [ -n "$OLD" ] && git diff --cached --quiet; then echo "Nothing new."; exit 0; fi
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          NEW=$(git commit-tree "$(git write-tree)" -m "Song levels")
+          git push --force-with-lease="refs/heads/song-levels:$OLD" origin "$NEW:refs/heads/song-levels"
