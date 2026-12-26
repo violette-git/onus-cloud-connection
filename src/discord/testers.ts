@@ -17,8 +17,8 @@ export const REQUEST_CHANNEL = "tester-requests";
 export const LOUNGE_CHANNEL = "tester-lounge";
 
 const REPO = "violette-git/onus-cloud-connection";
-/** Used until a newer build is marked for testers (its GitHub release is no longer a pre-release). */
-export const FIRST_BUILD = { n: 58, url: buildUrl(58) };
+/** Every tester gets this one until a newer build is marked for testers (its GitHub release is no longer a pre-release). */
+export const FIRST_BUILD = { n: 60, url: buildUrl(60) };
 function buildUrl(n: number) {
   return `https://github.com/${REPO}/releases/download/onus-android-test-${n}/onus-android-test-${n}.apk`;
 }
