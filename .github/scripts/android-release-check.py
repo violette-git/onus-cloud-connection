@@ -241,6 +241,22 @@ time.sleep(10)
 shot("sign-in")
 words = [n[0] for n in nodes()]
 check("the sign-in page shows", any(re.search(r"[Ee]mail|[Pp]assword", w) for w in words))
+
+# A sign-in with Google or Discord happens in the phone's browser, which then hands the answer to the app.
+# Nobody signs in here: a refused sign-in takes the same way back and shows its message in the app.
+if KIND == "phone":
+    sh("echo 'chrome --disable-fre --no-first-run --no-default-browser-check' > /data/local/tmp/chrome-command-line; am set-debug-app --persistent com.android.chrome")
+    sh("am start -a android.intent.action.VIEW -d 'https://app.onus.social/auth/app?error=access_denied' com.android.chrome")
+    time.sleep(15)
+    shot("browser")
+    top = lambda: re.search(r"(?:topResumedActivity|mResumedActivity)[^\n]*", sh("dumpsys activity activities"))
+    if PKG not in (top() or [""])[0]:
+        tap(r"^(Open the ONUS app|Continue|Open)$", "hand-over")
+        time.sleep(8)
+    shot("back-in-the-app")
+    words = [n[0] for n in nodes()]
+    check("the browser hands a sign-in back to the app", PKG in (top() or [""])[0] and pid() == first,
+          "; ".join(w for w in words if len(w) > 12)[:160])
 go("/radio")
 time.sleep(8)
 
