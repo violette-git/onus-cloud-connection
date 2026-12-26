@@ -380,7 +380,7 @@ await test("sitemap: static pages, public songs and profiles, valid escaped XML"
   const xml = await res.text();
   assert.ok(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'));
   assert.ok(xml.trimEnd().endsWith("</urlset>"));
-  for (const p of ["/", "/radio", "/explore", "/collabs", "/requests", "/terms", "/privacy", "/copyright"]) assert.ok(xml.includes(`<loc>https://onus.example${p}</loc>`), p);
+  for (const p of ["/", "/radio", "/explore", "/collabs", "/requests", "/terms", "/privacy", "/copyright", "/child-safety"]) assert.ok(xml.includes(`<loc>https://onus.example${p}</loc>`), p);
   assert.ok(xml.includes(`<loc>https://onus.example/songs/${ID}</loc><lastmod>2026-12-20</lastmod>`));
   assert.equal(xml.split(`/songs/${ID}<`).length - 1, 1, "duplicate song listed once");
   assert.ok(xml.includes(`<loc>https://onus.example/songs/${ID2}</loc><changefreq>`), "upper-case id lower-cased, bad date dropped");

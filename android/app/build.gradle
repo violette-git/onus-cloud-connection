@@ -27,8 +27,9 @@ android {
     defaultConfig {
         applicationId "com.spottventures.onus"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 1
-        versionName "1.0"
+        // Google Play needs a higher number every time: play-build.yml passes its run number. Test builds stay at 1.
+        versionCode((findProperty('onusVersionCode') ?: '1') as int)
+        versionName((findProperty('onusVersionName') ?: '1.0') as String)
         buildConfigField "String", "SUPABASE_URL", "\"${onusEnv.get('VITE_SUPABASE_URL', '')}\""
         buildConfigField "String", "SUPABASE_PUBLISHABLE_KEY", "\"${onusEnv.get('VITE_SUPABASE_PUBLISHABLE_KEY', '')}\""
         // Server radio stream (HLS on R2 behind a Worker). Empty turns stream mode off (clock only).
@@ -45,10 +46,39 @@ android {
         sourceCompatibility JavaVersion.VERSION_21
         targetCompatibility JavaVersion.VERSION_21
     }
+    // The key that shows Google an upload is ours (.github/scripts/play-upload-key.py). It exists only while
+    // play-build.yml runs. Google signs what people install with its own key.
+    def uploadStore = System.getenv('ONUS_UPLOAD_STORE')
+    signingConfigs {
+        if (uploadStore) {
+            upload {
+                storeFile = file(uploadStore)
+                storeType = 'pkcs12'
+                storePassword = System.getenv('ONUS_UPLOAD_STORE_PASSWORD')
+                keyAlias = 'onus-upload'
+                keyPassword = System.getenv('ONUS_UPLOAD_STORE_PASSWORD')
+            }
+        }
+    }
     buildTypes {
         release {
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (uploadStore) signingConfig = signingConfigs.upload
+        }
+        // The release build plus the test hooks from src/debug, so CI can try the shrunk code the way a car does.
+        // Never handed out.
+        releaseCheck {
+            initWith release
+            matchingFallbacks = ['release']
+            signingConfig = signingConfigs.debug
+        }
+    }
+    sourceSets {
+        releaseCheck {
+            java.srcDirs += 'src/debug/java'
+            kotlin.srcDirs += 'src/debug/java'
+            manifest.srcFile 'src/debug/AndroidManifest.xml'
         }
     }
 }
@@ -73,6 +103,7 @@ dependencies {
     implementation "com.google.firebase:firebase-crashlytics"
     // Debug builds only: the browser kind Android Auto uses, for the car station test (DebugBrowseReceiver).
     debugImplementation "androidx.media:media:1.7.0"
+    releaseCheckImplementation "androidx.media:media:1.7.0"
     testImplementation "junit:junit:$junitVersion"
     // The real org.json for plain JVM unit tests (the Android stub throws "not mocked").
     testImplementation "org.json:json:20240303"
