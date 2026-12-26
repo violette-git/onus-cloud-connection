@@ -23,6 +23,52 @@ function buildUrl(n: number) {
   return `https://github.com/${REPO}/releases/download/onus-android-test-${n}/onus-android-test-${n}.apk`;
 }
 
+/* ------------------------------------------------------------------ how testers install */
+
+/**
+ * Two ways in. "apk": the GitHub test build (build 60 or a newer one marked for testers), as since Dec 24.
+ * "play": a closed Google Play test. The tester joins a Google Group with the Google account on their phone, then
+ * installs from Google Play, which keeps the app up to date by itself. ONUS never asks for or keeps an email address.
+ * Play is used only when the owner's switch (feature flag discord_testers_play) is on AND both links are set and
+ * look right; anything else falls back to the APK, so a missing link can never leave testers with nothing.
+ */
+export type InstallWay = { kind: "apk" } | { kind: "play"; group: string; play: string };
+export const APK_WAY: InstallWay = { kind: "apk" };
+export const TESTERS_PLAY_FLAG = "discord_testers_play";
+
+const GROUP_RE = /^https:\/\/groups\.google\.com\/g\/[a-z0-9][a-z0-9._-]{0,62}\/?$/i;
+const PKG = "[a-z][a-z0-9_]*(?:\\.[a-z][a-z0-9_]*)+";
+const PLAY_RE = new RegExp(`^https://play\\.google\\.com/(?:apps/testing/${PKG}|store/apps/details\\?id=${PKG})/?$`, "i");
+
+/** The Play way when the switch is on and both links are good, else the APK way. */
+export function pickWay(switchOn: boolean, group: unknown, play: unknown): InstallWay {
+  const g = typeof group === "string" ? group.trim() : "";
+  const p = typeof play === "string" ? play.trim() : "";
+  return switchOn && GROUP_RE.test(g) && PLAY_RE.test(p) ? { kind: "play", group: g, play: p } : APK_WAY;
+}
+
+/** What "Get the app" answers, only to an approved tester (the caller checks the role). */
+export function downloadAnswer(way: InstallWay, build: { n: number; url: string }): { content: string; components: ReturnType<typeof rows> } {
+  if (way.kind === "play") {
+    return {
+      content: [
+        "**ONUS for Android, test version on Google Play.** This is for testers, so please don't pass the links on.",
+        "1. Press **Join the testers group** and join with the Google account on your phone.",
+        "2. Then press **Get it on Google Play** and install. Google Play keeps it up to date by itself.",
+        `Already have test build ${build.n}? Uninstall it first, then install from Google Play.`,
+      ].join("\n"),
+      components: rows([
+        { type: 2, style: 5, label: "Join the testers group", url: way.group },
+        { type: 2, style: 5, label: "Get it on Google Play", url: way.play },
+      ]),
+    };
+  }
+  return {
+    content: `**ONUS for Android, test build ${build.n}.** This is for testers, so please don't pass the link on.`,
+    components: rows([{ type: 2, style: 5, label: "Download", url: build.url }]),
+  };
+}
+
 /* ------------------------------------------------------------------ messages */
 
 export function buildAskPanel(site = SITE): PanelMessage {
@@ -52,7 +98,21 @@ export function buildAskPanel(site = SITE): PanelMessage {
   );
 }
 
-export function buildLoungePanel(): PanelMessage {
+export function buildLoungePanel(way: InstallWay = APK_WAY): PanelMessage {
+  const steps =
+    way.kind === "play"
+      ? [
+          "1. On your phone, press **Get the app** below.",
+          "2. Join the testers group with the Google account on your phone, then install ONUS from Google Play.",
+          "3. Open ONUS and sign in, or just press play. Google Play brings new versions by itself.",
+        ]
+      : [
+          "1. On your phone, press **Get the app** below, then **Download**.",
+          "2. Open the file. If Android asks, allow installs from the app you opened it with.",
+          "3. Open ONUS and sign in, or just press play.",
+          "",
+          "Newer builds install right over this one, so press the button again when one is out.",
+        ];
   return seal(
     "tester-lounge",
     {
@@ -62,11 +122,7 @@ export function buildLoungePanel(): PanelMessage {
           title: "Get the ONUS app for Android",
           color: BRAND,
           description: [
-            "1. On your phone, press **Get the app** below, then **Download**.",
-            "2. Open the file. If Android asks, allow installs from the app you opened it with.",
-            "3. Open ONUS and sign in, or just press play.",
-            "",
-            "Newer builds install right over this one, so press the button again when one is out.",
+            ...steps,
             "",
             "**Found a problem?** Post it here with your phone's name and a screenshot. Fold, flip and Android Auto reports help the most.",
             "",
@@ -180,6 +236,8 @@ export interface TesterDeps {
   botId: () => Promise<string>;
   /** Fill in the answer Discord is showing as "thinking" (or the message whose button was pressed). */
   edit: (body: unknown) => Promise<void>;
+  /** How testers install right now (APK or Google Play). Missing or failing: the APK. */
+  install?: () => Promise<InstallWay>;
 }
 
 const NONE = { parse: [] as never[] };
@@ -216,8 +274,9 @@ export async function testerInteraction(it: TesterInteraction, d: TesterDeps): P
     const role = await d.roleId(TESTER_ROLE).catch(() => null);
     if (!role) return say(BUSY);
     if (!(it.member?.roles ?? []).includes(role)) return say(`The app is for approved testers. Ask to join in #${ASK_CHANNEL}.`);
-    const b = await newestBuild(d.fetcher);
-    return say(`**ONUS for Android, test build ${b.n}.** This is for testers, so please don't pass the link on.`, rows([{ type: 2, style: 5, label: "Download", url: b.url }]));
+    const [b, way] = await Promise.all([newestBuild(d.fetcher), d.install ? d.install().catch(() => APK_WAY) : Promise.resolve(APK_WAY)]);
+    const a = downloadAnswer(way, b);
+    return say(a.content, a.components);
   }
 
   if (!("userId" in what)) return say(BUSY);
@@ -284,7 +343,7 @@ async function decide(it: TesterInteraction, act: "yes" | "no" | "off", userId: 
     await show(act === "yes" ? "approved" : "removed", by);
     if (act === "yes") {
       const lounge = await channel(d, LOUNGE_CHANNEL);
-      if (lounge) await d.api("POST", `/channels/${lounge}/messages`, { content: `<@${userId}> you're in. Press **Get the app** in the pinned message to download ONUS.`, allowed_mentions: { users: [userId] } });
+      if (lounge) await d.api("POST", `/channels/${lounge}/messages`, { content: `<@${userId}> you're in. Press **Get the app** in the pinned message to get ONUS.`, allowed_mentions: { users: [userId] } });
     }
   } catch {
     await show(was?.state ?? "waiting", "", BUSY).catch(() => undefined);
