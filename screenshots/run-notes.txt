@@ -1,0 +1,142 @@
+Performing Streamed Install
+Success
+Starting: Intent { cmp=com.spottventures.onus/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.spottventures.onus/.MainActivity
+TotalTime: 4169
+WaitTime: 4204
+Complete
+open /radio
+Starting: Intent { act=android.intent.action.VIEW dat=onus://open/... pkg=com.spottventures.onus }
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+song page: 473c669d-83d3-4691-9fbe-628a055d4677
+open /songs/473c669d-83d3-4691-9fbe-628a055d4677
+Starting: Intent { act=android.intent.action.VIEW dat=onus://open/... pkg=com.spottventures.onus }
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+open /library
+Starting: Intent { act=android.intent.action.VIEW dat=onus://open/... pkg=com.spottventures.onus }
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+open /explore
+Starting: Intent { act=android.intent.action.VIEW dat=onus://open/... pkg=com.spottventures.onus }
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+explore 1: pid 4376,   mCurrentFocus=Window{9af3486 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+open /explore
+Starting: Intent { act=android.intent.action.VIEW dat=onus://open/... pkg=com.spottventures.onus }
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+explore 2: pid 4376,   mCurrentFocus=Window{9af3486 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+open /explore
+Starting: Intent { act=android.intent.action.VIEW dat=onus://open/... pkg=com.spottventures.onus }
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+explore 3: pid 4376,   mCurrentFocus=Window{9af3486 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+open /explore?tab=trending
+Starting: Intent { act=android.intent.action.VIEW dat=onus://open/... pkg=com.spottventures.onus }
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+open /community
+Starting: Intent { act=android.intent.action.VIEW dat=onus://open/... pkg=com.spottventures.onus }
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+open /you
+Starting: Intent { act=android.intent.action.VIEW dat=onus://open/... pkg=com.spottventures.onus }
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+open /radio/station
+Starting: Intent { act=android.intent.action.VIEW dat=onus://open/... pkg=com.spottventures.onus }
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+open /auth
+Starting: Intent { act=android.intent.action.VIEW dat=onus://open/... pkg=com.spottventures.onus }
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+radio file check: HTTP 206
+using an ONUS radio file from onus-2rv.pages.dev
+Broadcasting: Intent { act=com.spottventures.onus.DEBUG_PLAY flg=0x400000 pkg=test cmp=com.spottventures.onus/.player.DebugPlayReceiver (has extras) }
+Broadcast completed: result=0
+playback state: PLAYING (state=3) (state=PlaybackState {state=PLAYING(3), position=6011 state=PlaybackState {state=ERROR(7), position=0 state=PlaybackState {state=ERROR(7), position=0 )
+shade not open after expand-notifications (  mCurrentFocus=Window{9af3486 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}), swiping down
+focus at 05-notification:   mCurrentFocus=Window{9af3486 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+ONUS notification present
+Broadcasting: Intent { act=com.spottventures.onus.DEBUG_RADIO flg=0x400000 cmp=com.spottventures.onus/.player.DebugPlayReceiver }
+Broadcast completed: result=0
+host line fetched ahead: not in this test
+host item played: not in this test
+radio clock picked: none (start ?)
+radio mode: stream (no stream note)
+stream fallback check: stream is live, played the stream
+radio playback: PLAYING
+radio notification title (stream mode):  android.title=String (bugs in the system - [creepy crawlies remix @pegasus remix])
+12-26 15:33:14.401  4376  4376 I OnusPlayer: radio controls: play and pause only
+radio controls check: pass (actions=7335555, no seek or skip)
+shade not open after expand-notifications (  mCurrentFocus=Window{9af3486 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}), swiping down
+focus at 06-radio-notification:   mCurrentFocus=Window{9af3486 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+Broadcasting: Intent { act=com.spottventures.onus.DEBUG_RADIO flg=0x400000 cmp=com.spottventures.onus/.player.DebugPlayReceiver (has extras) }
+Broadcast completed: result=0
+
+radio channel: heavy
+radio on air: ONUS Heavy
+radio channel check: pass
+Broadcasting: Intent { act=com.spottventures.onus.DEBUG_RADIO flg=0x400000 cmp=com.spottventures.onus/.player.DebugPlayReceiver (has extras) }
+Broadcast completed: result=0
+network drop: state with no network after 10 s: PLAYING(3)
+network drop: state after network back: PLAYING(3)
+network drop: log lines: none
+network drop test: pass
+Broadcasting: Intent { act=com.spottventures.onus.DEBUG_RADIO flg=0x400000 cmp=com.spottventures.onus/.player.DebugPlayReceiver (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { act=com.spottventures.onus.DEBUG_RADIO flg=0x400000 cmp=com.spottventures.onus/.player.DebugPlayReceiver (has extras) }
+Broadcast completed: result=0
+pause check: state after pause: PAUSED(2), after forced boundary: PAUSED(2)
+pause check log: 12-26 15:34:29.172  4376  4376 I OnusRadio: debug boundary: mode STREAM, user wants playing false;12-26 15:34:29.172  4376  4376 W OnusRadio: leaving the stream: debug boundary;12-26 15:34:29.691  4376  4376 I OnusRadio: clock ready, staying paused (user paused);12-26 15:34:29.831  4376  4376 I OnusRadio: resync while paused: queue updated, staying paused;12-26 15:34:34.173  4376  4376 I OnusRadio: debug boundary done: playWhenReady false;
+Broadcasting: Intent { act=com.spottventures.onus.DEBUG_RADIO flg=0x400000 cmp=com.spottventures.onus/.player.DebugPlayReceiver (has extras) }
+Broadcast completed: result=0
+pause check: state after play: PLAYING(3)
+pause stays paused check: pass
+ONUS media sessions: 1 (controllers connected: 8)
+other apps' sessions:  1 com.google.android.apps.youtube.music; 4 com.google.android.bluetooth; 1 com.google.android.googlequicksearchbox; 1 com.google.android.youtube;
+Broadcasting: Intent { act=com.spottventures.onus.DEBUG_BROWSE flg=0x400000 cmp=com.spottventures.onus/.player.DebugBrowseReceiver }
+Broadcast completed: result=0
+browse root: Radio, New, Playlists
+browse new: 100 items (first: rewind)
+browse playlists first: Sign in on your phone to see your playlists
+browse check: pass
+browse tabs browsable: true
+browse radio first: ONUS Radio, live playable=true
+browse tabs check: pass
+browse radio tab check: pass
+browse radio channels: 8 (ONUS Radio, live: Tuned in · First Light until 4 PM | Experimental: No format. Glitch, noise and songs that break the rules. | Heavy: Metal, rock and the loud stuff. | Rush: Hardstyle, drum and bass and jungle. Fast, all day. | Beats: Hip hop, R&B and soul. | Drift: Electronic, house, lo-fi and ambient. | Indie: Indie and its neighbors: folk, dream pop and bedroom songs. | Backroads: Country and its neighbors: folk, blues and acoustic songs.)
+browse playlists check: pass
+Broadcasting: Intent { act=com.spottventures.onus.DEBUG_BROWSE flg=0x400000 cmp=com.spottventures.onus/.player.DebugBrowseReceiver (has extras) }
+Broadcast completed: result=0
+car stations: 4 (ONUS Radio, live: Tuned in · First Light until 4 PM | Experimental: No format. Glitch, noise and songs that break the rules. | Heavy: Metal, rock and the loud stuff. | Rush: Hardstyle, drum and bass and jungle. Fast, all day.)
+car stations: 8 (ONUS Radio, live: Tuned in · First Light until 4 PM | Experimental: No format. Glitch, noise and songs that break the rules. | Heavy: Metal, rock and the loud stuff. | Rush: Hardstyle, drum and bass and jungle. Fast, all day. | Beats: Hip hop, R&B and soul. | Drift: Electronic, house, lo-fi and ambient. | Indie: Indie and its neighbors: folk, dream pop and bedroom songs. | Backroads: Country and its neighbors: folk, blues and acoustic songs.)
+station tiles drawn: 8 of 8
+car stations check: pass (4 grew to 8, server has 8)
+Broadcasting: Intent { act=com.spottventures.onus.DEBUG_BROWSE flg=0x400000 cmp=com.spottventures.onus/.player.DebugBrowseReceiver (has extras) }
+Broadcast completed: result=0
+naming window: Sign in on your phone to use playlists
+voice result: none (0 rows)
+voice check: pass
+Broadcasting: Intent { act=com.spottventures.onus.DEBUG_BROWSE flg=0x400000 cmp=com.spottventures.onus/.player.DebugBrowseReceiver (has extras) }
+Broadcast completed: result=0
+play from search: 'radio' -> radio
+play result: 'radio' -> playing=true state=3 items=1 now=phone home
+play check (radio): pass
+Broadcasting: Intent { act=com.spottventures.onus.DEBUG_BROWSE flg=0x400000 cmp=com.spottventures.onus/.player.DebugBrowseReceiver (has extras) }
+Broadcast completed: result=0
+play from search: 'night' -> search 'night' (2 results, first: dark is the night)
+play result: 'night' -> playing=true state=3 items=2 now=dark is the night
+play check (night): pass
+Broadcasting: Intent { act=com.spottventures.onus.DEBUG_BROWSE flg=0x400000 cmp=com.spottventures.onus/.player.DebugBrowseReceiver (has extras) }
+Broadcast completed: result=0
+play from search: 'liked songs' -> radio (signed out, asked for liked)
+play result: 'liked songs' -> playing=true state=3 items=1 now=phone home
+play check (liked, signed out): pass
+Broadcasting: Intent { act=com.spottventures.onus.DEBUG_CAR flg=0x400000 cmp=com.spottventures.onus/.player.DebugPlayReceiver }
+Broadcast completed: result=0
+car connect: starting radio (com.spottventures.onus);car connect: radio started;
+car autoplay setting: default=on now=on
+car autoplay default check (debug build expects on): pass
+car connect autoplay check: pass
+Starting: Intent { cmp=com.spottventures.onus/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.spottventures.onus/.MainActivity
+TotalTime: 2362
+WaitTime: 2368
+Complete
