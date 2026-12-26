@@ -6,6 +6,7 @@
  * clock reads differently from the station's (Central Time), a short note says so.
  */
 import { useEffect, useMemo, useRef, type KeyboardEvent } from "react";
+import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Clock3, Radio as RadioIcon } from "lucide-react";
 import { fetchChannelNow, itemAt, radioKeys } from "../../lib/features/radio";
@@ -24,9 +25,12 @@ import {
   type OpeningChannel,
   type RadioChannel,
 } from "../../lib/features/radioChannels";
+import { FEATURED_CHANNEL_ID } from "../../lib/features/featured";
 import { cx } from "../ui";
 import { useRadioPlayer } from "./RadioPlayerProvider";
 
+/** What a channel plays, in words. Artists pick the songs on ONUS Featured, so genres say nothing there. */
+const plays = (c: Pick<RadioChannel, "id" | "genres">, max?: number) => (c.id === FEATURED_CHANNEL_ID ? "Songs their artists picked" : genreListText(c.genres, max));
 /** Whole rows where the count allows it: 3 across for 5, 6 or 9 channels, 4 across for 4, 7, 8 and more. */
 const deskColumns = (n: number) => (n < 4 ? "lg:grid-cols-[repeat(auto-fit,minmax(13rem,1fr))]" : n === 5 || n === 6 || n === 9 ? "lg:grid-cols-3" : "lg:grid-cols-4");
 
@@ -97,7 +101,7 @@ function ChannelCard({ channel, selected }: { channel: RadioChannel; selected: b
   // so while it is not chosen it shows its block instead.
   const onNow = selected && p.info.title ? `${p.info.title}${p.info.artist ? `, ${p.info.artist}` : ""}` : null;
   const block = selected ? p.block : currentBlock(channel, p.t, p.tz);
-  const fallback = block ? untilText(block) : genreListText(channel.genres, 3);
+  const fallback = block ? untilText(block) : plays(channel, 3);
 
   return (
     <button
@@ -144,6 +148,11 @@ function OpeningCard({ channel }: { channel: OpeningChannel }) {
         <OpeningBars channel={channel} />
         <span className="mt-1.5 block font-mono text-xs text-fg-muted">{openingText(channel)}</span>
       </span>
+      {channel.id === FEATURED_CHANNEL_ID && (
+        <Link to={`?ch=${FEATURED_CHANNEL_ID}`} preventScrollReset className="link relative inline-flex min-h-[44px] items-center text-sm font-semibold">
+          Add the first song
+        </Link>
+      )}
     </div>
   );
 }
@@ -165,7 +174,8 @@ function OpeningBars({ channel }: { channel: OpeningChannel }) {
 export function OpeningNotice({ asked, onSend }: { asked: string | null; onSend: () => void }) {
   const p = useRadioPlayer();
   const c = p.lineupQuery.data?.opening.find((x) => x.id === asked);
-  if (!c) return null;
+  // ONUS Featured has its own box, with the way to add a song in it.
+  if (!c || c.id === FEATURED_CHANNEL_ID) return null;
   return (
     <section aria-labelledby="opening-h" data-channel={c.id} data-testid="radio-opening" className="radio-opening mt-5 rounded-cut-sm border-[1.5px] border-ink-500 bg-ink-900 p-5 sm:flex sm:items-center sm:gap-6">
       <div className="min-w-0 flex-1">
@@ -230,7 +240,7 @@ export function BlockNow() {
       ) : (
         <p className="text-fg">
           <span className="label mr-2 text-accent-text">All day</span>
-          <span className="font-semibold">{c ? genreListText(c.genres) : "Every genre"}</span>
+          <span className="font-semibold">{c ? plays(c) : "Every genre"}</span>
         </p>
       )}
       {p.nextBlock && p.nextBlock.id !== p.block?.id && (
