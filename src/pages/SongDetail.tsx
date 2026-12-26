@@ -38,6 +38,7 @@ import { ExplicitBadge, SongFileNote, SongFilePanel, useSongFile } from "../comp
 import { AiLabelQuickPick, SongRadioLine, SongToolBadges } from "../components/SongToolFields";
 import { updateSongTool } from "../lib/features/songTools";
 import { toolInfo } from "../lib/tools";
+import { FeaturedSongPanel } from "../components/radio-player/Featured";
 import { CuratorSendPanel, SongPicks } from "../components/growth/CuratorSend";
 import { SongVideos } from "../components/Videos";
 import { GuessHookPanel, SongFoolRate } from "../components/growth/GuessHook";
@@ -234,6 +235,7 @@ export default function SongDetail() {
               radioOk={song.radio_ok !== false}
             />
           )}
+          {isOwner && <FeaturedSongPanel songId={song.id} />}
           {isOwner && <CuratorSendPanel songId={song.id} />}
           {isOwner && <GuessHookPanel songId={song.id} previewKey={file?.status === "active" ? file.car_r2_key : null} />}
 
