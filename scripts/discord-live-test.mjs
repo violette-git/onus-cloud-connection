@@ -603,10 +603,11 @@ await test("testers: private channels are hidden, the public one is read-only", 
 });
 
 await test("testers: only builds marked for testers are handed out", () => {
-  const rel = (n, prerelease, url) => ({ tag_name: `onus-android-test-${n}`, prerelease, draft: false, assets: [{ browser_download_url: url ?? T.FIRST_BUILD.url.replaceAll("58", String(n)) }] });
-  assert.equal(T.pickBuild([rel(61, true), rel(60, false), rel(59, false)]).n, 60);
-  assert.equal(T.pickBuild([rel(61, false, "https://evil.example/x.apk")]).n, 58);
-  assert.equal(T.pickBuild({ message: "rate limited" }).n, 58);
+  const rel = (n, prerelease, url) => ({ tag_name: `onus-android-test-${n}`, prerelease, draft: false, assets: [{ browser_download_url: url ?? T.FIRST_BUILD.url.replaceAll(String(T.FIRST_BUILD.n), String(n)) }] });
+  assert.equal(T.pickBuild([rel(903, true), rel(902, false), rel(901, false)]).n, 902);
+  assert.equal(T.pickBuild([rel(58, false)]).n, T.FIRST_BUILD.n); // never back to an older one
+  assert.equal(T.pickBuild([rel(903, false, "https://evil.example/x.apk")]).n, T.FIRST_BUILD.n);
+  assert.equal(T.pickBuild({ message: "rate limited" }).n, T.FIRST_BUILD.n);
 });
 
 await test("setup and status are owner only", async () => {
