@@ -27,7 +27,7 @@ async function call(path: string, method: "GET" | "POST"): Promise<{ status: num
 
 export async function fetchDiscordStatus(): Promise<DiscordStatus> {
   if (ADMIN_DEMO) {
-    return { ...OFF, on: true, token: true, tick_secret: true, public_key: "set", interactions_url: "https://onus.social/api/discord/interactions", interactions_ok: true, widget: { enabled: true, online: 12 }, guild_id: "1584665726160212010", invite: "https://discord.gg/CVFN7fKTy3", server_url: "https://discord.com/channels/1584665726160212010", last_tick: new Date().toISOString() };
+    return { ...OFF, on: true, token: true, tick_secret: true, public_key: "set", interactions_url: "https://onus.social/api/discord/interactions", interactions_ok: true, widget: { enabled: true, online: 12 }, guild_id: "1584665726160212010", invite: "https://discord.gg/CVFN7fKTy3", server_url: "https://discord.com/channels/1584665726160212010", last_tick: new Date().toISOString(), tester_call: { on: false, next_at: new Date(Date.now() + 3 * 3600_000).toISOString(), last_at: null } };
   }
   const r = await call("/api/admin/discord/status", "GET");
   return readStatus(r.status, r.body);

@@ -16,6 +16,8 @@ export interface DiscordStatus {
   invite: string | null;
   server_url: string | null;
   last_tick: string | null;
+  /** The twice-a-day tester call in #general: null when the worker did not say (an older worker). */
+  tester_call: { on: boolean; next_at: string | null; last_at: string | null } | null;
 }
 export interface SetupStep {
   step: string;
@@ -39,6 +41,7 @@ export const OFF: DiscordStatus = {
   invite: null,
   server_url: null,
   last_tick: null,
+  tester_call: null,
 };
 
 /** Reads the worker's status answer into a full DiscordStatus. */
@@ -49,6 +52,8 @@ export function readStatus(status: number, body: Record<string, unknown> | null)
     throw new Error(msg);
   }
   const s = (k: string) => (typeof body[k] === "string" ? (body[k] as string) : null);
+  const tc = body.tester_call as { on?: unknown; next_at?: unknown; last_at?: unknown } | null | undefined;
+  const iso = (v: unknown) => (typeof v === "string" && !Number.isNaN(Date.parse(v)) ? v : null);
   const w = body.widget as { enabled?: unknown; online?: unknown } | null | undefined;
   return {
     on: body.discord === "on",
@@ -62,6 +67,13 @@ export function readStatus(status: number, body: Record<string, unknown> | null)
     invite: s("invite"),
     server_url: s("server_url"),
     last_tick: s("last_tick"),
+    tester_call: tc && typeof tc === "object" ? { on: tc.on === true, next_at: iso(tc.next_at), last_at: iso(tc.last_at) } : null,
   };
 }
 
+
+/** A time as Central time words, like "Sat, Dec 26, 7:00 PM". */
+export function centralTime(iso: string | null): string | null {
+  if (!iso || Number.isNaN(Date.parse(iso))) return null;
+  return new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(iso));
+}

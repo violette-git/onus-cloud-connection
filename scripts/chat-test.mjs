@@ -96,6 +96,26 @@ await test("which Discord messages are copied in", () => {
   assert.deepEqual(Object.keys(m).sort(), ["author_name", "avatar_url", "body", "created_at", "edited_at", "id", "reply_to_id"]);
 });
 
+await test("the bot's tester call stays on Discord; other bot and human messages are copied", () => {
+  const bot = { id: ID(950), username: "ONUS", bot: true };
+  const footer = { text: "onus-panel:tester-call tc-20261226-1200" };
+  const call = msg(10, { content: "", author: bot, embeds: [{ title: "Help test the ONUS app", description: "x", footer }] });
+  assert.equal(B.discordToIngest(call, null), null, "the tester call is not copied");
+  // even if it ever carried text, the marker keeps it on Discord
+  assert.equal(B.discordToIngest({ ...call, content: "Help test the ONUS app" }, null), null);
+  // the same bot's other posts, and a person typing the same words, are copied as before
+  assert.ok(B.discordToIngest(msg(11, { author: bot, content: "Demo bot hello" }), null), "a normal bot post is copied");
+  assert.ok(B.discordToIngest(msg(12, { author: bot, content: "Demo panel", embeds: [{ footer: { text: "onus-panel:now-playing v=0123abcd" } }] }), null), "another bot post with text is copied");
+  const human = msg(13, { content: "onus-panel:tester-call tc-20261226-1200 Help test the ONUS app", embeds: [{ footer }] });
+  assert.ok(B.discordToIngest(human, null), "a person is never skipped, whatever they type");
+  // a webhook post with the marker is not ours either (only the bot posts the call)
+  assert.ok(B.discordToIngest(msg(14, { author: { ...bot, id: ID(951) }, webhook_id: ID(951), content: "Demo hook", embeds: [{ footer }] }), ID(77)));
+  // in a sync round the call is seen (so deleting it later changes nothing on ONUS) but never sent in
+  const round = B.buildIngest([call, msg(15)], [], null);
+  assert.deepEqual(round.messages.map((m) => m.id), [ID(15)]);
+  assert.ok(round.seen.includes(ID(10)));
+});
+
 await test("deletion window: a full page starts at its oldest id, a short page covers the whole channel", () => {
   const full = Array.from({ length: 50 }, (_, i) => msg(100 + i)).reverse();
   const a = B.buildIngest(full, [], null);

@@ -2,12 +2,13 @@
  * /admin/discord: the live ONUS Discord parts. Shows what is configured (bot token, tick secret,
  * interactions endpoint, server widget) and runs the one-button setup, which only adds what is missing
  * (forums, #trending, the ONUS Live stage, #pick-your-roles, the three panels, the widget, the
- * interactions address and the /onus command). Owner only, same as the server check (radio_is_admin).
+ * interactions address and the /onus command), and whether the twice-a-day tester call in #general is on. Owner only, same as the server check (radio_is_admin).
  */
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { friendlyError } from "../../lib/errors";
 import { discordKeys, fetchDiscordStatus, runDiscordSetup, type DiscordStatus, type SetupResult } from "../../lib/features/discordAdmin";
+import { centralTime } from "../../lib/features/discordStatus";
 import { Button } from "../../components/ui";
 import { AdminHeader, CapGate, HealthCheck, Loadable, Panel, Pill, ago } from "./kit";
 
@@ -108,6 +109,16 @@ function StatusList({ s }: { s: DiscordStatus }) {
         value={s.widget?.enabled ? (s.widget.online != null ? `${s.widget.online} online` : "On") : "Off"}
         why={s.widget?.enabled ? "The /chat page shows who is online." : "Press Set up to switch it on. /chat keeps the plain invite link until then."}
       />
+      {s.tester_call && (
+        <HealthCheck
+          state={s.tester_call.on ? "ok" : "warn"}
+          label="Tester call"
+          value={s.tester_call.on ? "On" : "Off"}
+          why={`${s.tester_call.on ? `Next post at ${centralTime(s.tester_call.next_at) ?? "unknown"} Central.` : `Nothing posts while it is off. Switched on, the next post would go up at ${centralTime(s.tester_call.next_at) ?? "unknown"} Central.`} Last post: ${centralTime(s.tester_call.last_at) ?? "none"}.`}
+          to="/admin/flags#flag-discord_tester_call"
+          toLabel="Switch it on Flags"
+        />
+      )}
       <p className="flex flex-wrap items-center gap-2 px-4 py-3 text-xs text-fg-subtle sm:px-5">
         Public key: <Pill tone="muted">{s.public_key ?? "unknown"}</Pill>
       </p>
