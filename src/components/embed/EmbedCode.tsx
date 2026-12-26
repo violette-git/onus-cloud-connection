@@ -50,7 +50,7 @@ function Choice<T extends string>({ label, options, value, onChange }: { label: 
       </span>
       <span role="group" aria-labelledby={id} className="flex flex-wrap gap-2">
         {options.map(([v, words]) => (
-          <Chip key={v} selected={v === value} onClick={() => onChange(v)} className="min-h-11 sm:min-h-9">
+          <Chip key={v} selected={v === value} onClick={() => onChange(v)} className="!min-h-[44px] sm:min-h-9">
             {words}
           </Chip>
         ))}
@@ -137,7 +137,7 @@ export function EmbedDialog({ target, title, artist, plays = true, owner, onClos
   );
 }
 
-const BUTTON = "min-h-11 sm:min-h-0";
+const BUTTON = "!min-h-[44px] sm:min-h-0";
 
 /** close stays the same function: the dialog moves the focus again whenever it changes, and the radio page redraws every second. */
 function useOpen() {

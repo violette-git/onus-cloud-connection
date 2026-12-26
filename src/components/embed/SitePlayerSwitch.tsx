@@ -41,7 +41,7 @@ export function SitePlayerSwitch({ uid }: { uid: string }) {
     return (
       <div role="alert" className="flex flex-wrap items-center gap-3 text-sm text-fg-muted">
         <span>ONUS could not read this switch just now.</span>
-        <Button variant="secondary" size="sm" className="min-h-11 sm:min-h-0" onClick={() => void q.refetch()}>
+        <Button variant="secondary" size="sm" className="!min-h-[44px] sm:min-h-0" onClick={() => void q.refetch()}>
           Try again
         </Button>
       </div>

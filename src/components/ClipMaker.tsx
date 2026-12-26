@@ -69,7 +69,7 @@ function Panel({ onClose, children }: { onClose: () => void; children: ReactNode
   return (
     <section id="clip" className="card scroll-mt-24 p-4 sm:p-6" aria-labelledby="clip-h">
       <div className="flex items-start justify-between gap-3">
-        <h2 id="clip-h" ref={head} tabIndex={-1} className="flex min-h-11 items-center gap-2.5 text-2xl focus:outline-none">
+        <h2 id="clip-h" ref={head} tabIndex={-1} className="flex !min-h-[44px] items-center gap-2.5 text-2xl focus:outline-none">
           <Clapperboard className="h-6 w-6 shrink-0 text-accent-text" aria-hidden /> Make a video clip
         </h2>
         <Button variant="ghost" className="-mr-2 -mt-1 w-11 shrink-0 !px-0" onClick={onClose} aria-label="Close the clip maker">
@@ -392,7 +392,7 @@ function Pick<T extends string>({ legend, name, options, value, onPick, disabled
           <label
             key={o.id}
             className={cx(
-              "flex min-h-11 cursor-pointer flex-col justify-center rounded border-[1.5px] px-3 py-1.5 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent-ring",
+              "flex !min-h-[44px] cursor-pointer flex-col justify-center rounded border-[1.5px] px-3 py-1.5 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent-ring",
               value === o.id ? "border-accent bg-accent-soft" : "border-line hover:border-fg",
             )}
           >

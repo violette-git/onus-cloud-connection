@@ -9,7 +9,7 @@ export function SwapSongPanel({ songId }: { songId: string }) {
         <ArrowLeftRight className="h-5 w-5 text-accent-text" aria-hidden /> Review swap
       </h2>
       <p className="text-sm text-fg-muted">Three artists listen and tell you what works and what they would change. Only you read it. Your first song goes in on trust, then you review three for each one you send.</p>
-      <ButtonLink to={`/swap?song=${songId}`} variant="secondary" size="sm" className="min-h-11">
+      <ButtonLink to={`/swap?song=${songId}`} variant="secondary" size="sm" className="!min-h-[44px]">
         Get three reviews
       </ButtonLink>
     </section>
