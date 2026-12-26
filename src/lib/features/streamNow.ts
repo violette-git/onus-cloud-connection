@@ -58,6 +58,8 @@ export interface StreamShowing {
   title: string | null;
   artist: string | null;
   handle: string | null;
+  /** When it went on air, on the playlist's clock (UTC epoch ms), or null when only the top-level fields are known. */
+  started_at?: number | null;
 }
 
 const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
@@ -150,5 +152,5 @@ export function streamShowing(now: StreamNow, playingPdt: number | null): Stream
   if (!e) return top;
   // History entries may not carry a handle; borrow the top-level one when it is the same song.
   const handle = e.handle ?? (e.song_id && e.song_id === now.song_id ? now.handle : null);
-  return { kind: e.kind, song_id: e.song_id, title: e.title, artist: e.artist, handle };
+  return { kind: e.kind, song_id: e.song_id, title: e.title, artist: e.artist, handle, started_at: e.started_at };
 }
