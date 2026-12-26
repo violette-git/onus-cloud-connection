@@ -115,7 +115,7 @@ def player():
     up = float(text.split("UPTIME")[1].split()[0]) * 1000
     for part in re.split(r"\n(?=    \S.*\(userId=)", text):
         if re.match(r"    \S.*com\.spottventures\.onus/.*\(userId=", part):
-            m = re.search(r"state=PlaybackState \{state=(?:[A-Z_]*\()?(\d+)\)?, position=(\d+), .*?speed=([\d.]+), updated=(\d+)", part)
+            m = re.search(r"state=PlaybackState \{state=(?:[A-Z_]*\()?(\d+)\)?, position=(-?\d+), .*?speed=([\d.]+), updated=(\d+)", part)
             song = re.search(r"description=([^\n]*)", part)
             if m:
                 state, pos, speed, at = int(m[1]), int(m[2]), float(m[3]), int(m[4])
@@ -130,7 +130,8 @@ def playing(seconds=40):
         if s[0] == 3:
             time.sleep(4)
             again = player()
-            if again[0] == 3 and (again[1] > s[1] or again[2] != s[2]):
+            # A live stream has no place of its own: the session says -1 for as long as it plays.
+            if again[0] == 3 and (s[1] < 0 or again[1] > s[1] or again[2] != s[2]):
                 return again
         time.sleep(2)
     return None
@@ -191,6 +192,12 @@ check("installs", "versionCode=" in info, sh("getprop ro.build.version.release")
 check("is the version asked for", f"versionCode={VERSION} " in info, (re.search(r"versionCode=.*", info) or [""])[0])
 check("is not a test version", "DEBUGGABLE" not in info and "Debug" not in info, (re.search(r"flags=\[.*", info) or [""])[0])
 run("adb", "logcat", "-c", wait=10)
+for _ in range(12):  # a simulated phone can take a while to get online after it starts
+    ping = sh("ping -c 1 -W 5 app.onus.social 2>&1", 15)
+    if "1 received" in ping:
+        break
+    time.sleep(5)
+print("online:", ping.strip().split("\n")[0])
 
 # ---- open ----
 said = sh(f"am start -W -n {PKG}/.MainActivity", 60)
@@ -288,6 +295,13 @@ time.sleep(12)
 shot("no-connection")
 check("opens without a connection", bool(pid()))
 sh("svc wifi enable; svc data enable")
+for _ in range(12):
+    time.sleep(5)
+    words = [n[0] for n in nodes()]
+    if any(re.search(r"Listen|Explore", w) for w in words):
+        break
+shot("back-online")
+check("comes back by itself when the connection does", any(re.search(r"Listen|Explore", w) for w in words))
 
 log = run("adb", "logcat", "-d", "-v", "time", wait=60)
 with open(f"{OUT}/log.txt", "w") as f:
@@ -300,5 +314,8 @@ if f"Process: {PKG}" in crash:
 with open(f"{OUT}/results.md", "w") as f:
     f.write(f"## {KIND}: {sh('getprop ro.product.model').strip()}, Android {sh('getprop ro.build.version.release').strip()}\n\n| Check | Result | Detail |\n|---|---|---|\n")
     f.writelines(f"| {a} | {b} | {str(c).replace('|', '/')} |\n" for a, b, c in rows)
+if failed:
+    # The app's own lines, so the run's page says why without a download.
+    print("\n".join(x for x in open(f"{OUT}/log.txt").read().split("\n") if re.search(r" [VDIWEF]/(Onus|Capacitor|AndroidRuntime)", x) and "/Plugin" not in x)[:60000])
 print("FAILED: " + ", ".join(failed) if failed else "All passed")
 sys.exit(bool(failed))

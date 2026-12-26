@@ -28,6 +28,12 @@
   function go(){ window.location.href = url; }
   document.getElementById("retry").addEventListener("click", go);
   window.addEventListener("online", go);
+  // The app can open a moment before the phone is online, and "online" is not always announced. So look every
+  // few seconds whether ONUS answers, and go there as soon as it does.
+  setInterval(function(){
+    if (document.hidden) return;
+    fetch(url + "/favicon.png?up=" + Date.now(), { mode: "no-cors", cache: "no-store" }).then(go, function(){});
+  }, 4000);
 </script>
 </body>
 </html>
