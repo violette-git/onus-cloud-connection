@@ -5,6 +5,7 @@ import { useDisplayPrefs } from "../lib/displayPrefs";
 import { track } from "../lib/track";
 import { useToast } from "./Toast";
 import { Button } from "./ui";
+import { shareOrigin } from "../lib/siteAddress";
 
 /** What a page puts on its flyer. The address is the page's own unless given. */
 export type FlyerContent = Omit<FlyerInput, "url" | "simple">;
@@ -14,7 +15,7 @@ export function ShareButton({ path, label = "Copy link", flyer }: { path: string
   const toast = useToast();
   const [copied, setCopied] = useState(false);
   const copy = async () => {
-    const url = `${window.location.origin}${path}`;
+    const url = `${shareOrigin()}${path}`;
     try {
       await navigator.clipboard.writeText(url);
       track("share", { props: { via: "link" } });
@@ -51,7 +52,7 @@ export function FlyerButton({ flyer, path }: { flyer: FlyerContent; path: string
     setBusy(true);
     try {
       const { renderFlyer, shareOrDownload, flyerFilename } = await import("../lib/flyer");
-      const url = `${window.location.origin}${path}`;
+      const url = `${shareOrigin()}${path}`;
       const blob = await renderFlyer({ ...flyer, url, simple: prefs.simple });
       const result = await shareOrDownload(blob, flyerFilename(flyer.title), flyer.title, url);
       if (result !== "cancelled") track("share", { props: { via: "flyer" } });

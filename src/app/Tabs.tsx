@@ -2,7 +2,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { Bell, BookOpen, CircleHelp, FileAudio, Flag, Flame, Gift, Heart, History, Inbox, ListMusic, Mic, Music2, Play, Plus, Radio, Scale, Search, Settings, Shuffle, Sparkles, Trophy, Users, Vote } from "lucide-react";
+import { Bell, BookOpen, CircleHelp, FileAudio, Flag, Flame, Gift, Heart, History, Inbox, ListMusic, Mic, Music2, Play, Plus, Radio, Scale, Search, Settings, ShieldCheck, Shuffle, Sparkles, Trophy, Users, Vote } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { Avatar } from "../components/Avatar";
 import { CoverPlate } from "../components/CoverPlate";
@@ -507,6 +507,7 @@ export function YouPage() {
       <Lead icon={<Scale aria-hidden />} title="Terms" to="/terms" />
       <Lead icon={<BookOpen aria-hidden />} title="Privacy" to="/privacy" />
       <Lead icon={<Flag aria-hidden />} title="Copyright" to="/copyright" />
+      <Lead icon={<ShieldCheck aria-hidden />} title="Child safety" to="/child-safety" />
     </div>
   );
 }

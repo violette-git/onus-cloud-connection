@@ -17,7 +17,7 @@
  * version, which answers with the home page (HTML) instead of the file. That answer is never cached
  * (assetLooksRight), and one already cached is thrown away and fetched again, so a page is never stuck.
  */
-const VERSION = "v2";
+const VERSION = "v3";
 const PREFIX = "onus-";
 const SHELL_CACHE = `${PREFIX}shell-${VERSION}`;
 const ASSET_CACHE = `${PREFIX}assets-${VERSION}`;
@@ -70,7 +70,7 @@ function assetLooksRight(path, contentType) {
 
 if (typeof self !== "undefined" && typeof self.addEventListener === "function") {
   self.addEventListener("install", (event) => {
-    event.waitUntil(caches.open(SHELL_CACHE).then((c) => c.addAll(PRECACHE)));
+    event.waitUntil(caches.open(SHELL_CACHE).then((c) => Promise.all(PRECACHE.map((path) => keepPlain(c, path)))));
   });
 
   self.addEventListener("activate", (event) => {
@@ -106,6 +106,16 @@ if (typeof self !== "undefined" && typeof self.addEventListener === "function") 
   });
 }
 
+/**
+ * Keeps one file for later. Cloudflare answers /offline.html with a redirect to /offline, and a browser refuses
+ * a redirected answer for a page load, so the plain content is kept instead.
+ */
+async function keepPlain(cache, path) {
+  const res = await fetch(path, { cache: "reload" });
+  if (!res.ok) throw new Error(`${path}: ${res.status}`);
+  await cache.put(path, res.redirected ? new Response(await res.blob(), { headers: { "content-type": res.headers.get("content-type") || "text/html; charset=utf-8" } }) : res);
+}
+
 async function networkFirst(event) {
   try {
     const preload = await event.preloadResponse;
@@ -118,7 +128,7 @@ async function networkFirst(event) {
 }
 
 function cacheable(res, path) {
-  return Boolean(res && res.ok && res.status === 200 && res.type === "basic" && assetLooksRight(path || "", res.headers.get("content-type")));
+  return Boolean(res && res.ok && !res.redirected && res.status === 200 && res.type === "basic" && assetLooksRight(path || "", res.headers.get("content-type")));
 }
 
 function pathOf(request) {
@@ -135,7 +145,9 @@ async function cacheFirst(request) {
   const hit = await cache.match(request);
   if (hit && assetLooksRight(path, hit.headers.get("content-type"))) return hit;
   if (hit) await cache.delete(request);
-  const res = await fetch(request);
+  let res = await fetch(request);
+  // The home page in place of the file: the browser keeps that for hours, so ask once more past its copy.
+  if (res.ok && !assetLooksRight(path, res.headers.get("content-type"))) res = await fetch(request, { cache: "reload" });
   if (cacheable(res, path)) {
     await cache.put(request, res.clone());
     trim(cache);
