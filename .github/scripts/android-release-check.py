@@ -64,7 +64,7 @@ def black_edges():
 
 def nodes():
     """Everything on screen with words, as (words, left, top, right, bottom)."""
-    for _ in range(4):
+    for _ in range(8):
         text = sh("uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; cat /sdcard/ui.xml", 40)
         start = text.find("<?xml")
         if start >= 0:
@@ -75,6 +75,13 @@ def nodes():
                     box = [int(x) for x in re.findall(r"\d+", n.get("bounds", ""))]
                     if words and len(box) == 4 and box[2] > box[0] and box[3] > box[1]:
                         found.append((words, *box))
+                wait_ = [f for f in found if f[0] == "Wait"]
+                if wait_ and any("isn't responding" in f[0] and "ONUS" not in f[0] for f in found):
+                    # The simulated phone's own home screen is slow. Not ours: let it be and look again.
+                    _, l, t, r, b = wait_[0]
+                    sh(f"input tap {(l + r) // 2} {(t + b) // 2}")
+                    time.sleep(4)
+                    continue
                 if len(found) > 2:
                     return found
             except ET.ParseError:
