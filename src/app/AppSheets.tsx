@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowDown, ArrowRight, ArrowUp, AudioLines, Check, Disc3, FileAudio, Gift, HandHeart, Heart, ListEnd, ListMusic, ListPlus, MessageSquareText, Mic, Plus, Radio, ScrollText, Share2, User, Users, Waypoints, X } from "lucide-react";
+import { CalendarHeart, ArrowDown, ArrowRight, ArrowUp, AudioLines, Check, Disc3, FileAudio, Gift, HandHeart, Heart, ListEnd, ListMusic, ListPlus, MessageSquareText, Mic, Plus, Radio, ScrollText, Share2, User, Users, Waypoints, X } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { SongCoverPlate } from "../components/CoverPlate";
 import { CommentTree } from "../components/conversation/CommentTree";
@@ -278,7 +278,11 @@ function UpNext() {
         <Note>Nothing is lined up yet.</Note>
       )}
       <Note>Everyone hears the same second, so there is no skipping here.</Note>
-      <Lead icon={<Mic aria-hidden />} title="Send a song to the radio" onClick={() => sheet.leave("/radio/station#send-h")} />
+      {p.channelId === "featured" ? (
+        <Lead icon={<CalendarHeart aria-hidden />} title="Add your song of the month" note="One a month from each artist" onClick={() => sheet.leave("/radio/station?ch=featured#featured-h")} />
+      ) : (
+        <Lead icon={<Mic aria-hidden />} title="Send a song to the radio" onClick={() => sheet.leave("/radio/station#send-h")} />
+      )}
       <div className="oa-embed px-4">
         <BlockSchedule />
       </div>
@@ -364,6 +368,7 @@ export const MAKE: Array<{ to: string; title: string; note?: string; icon: typeo
   { to: "/songs/new", title: "Add a song", note: "A link or a file, from any AI music tool", icon: Plus },
   { to: "/me/song-files", title: "Add song files in bulk", icon: FileAudio },
   { to: "/radio/station#send-h", title: "Send a song to the radio", icon: Radio },
+  { to: "/radio/station?ch=featured#featured-h", title: "Add your song of the month", note: "One song a month on ONUS Featured", icon: CalendarHeart },
   { to: "/feed", title: "Write a post", icon: MessageSquareText },
   { to: "/forum/new", title: "Start a forum topic", icon: ScrollText },
   { to: "/collabs/new", title: "Ask for a collab", icon: Users },

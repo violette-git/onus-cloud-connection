@@ -33,13 +33,14 @@ object StationTile {
     private val AMBER = Color.parseColor("#FFC04D")
     private val CORAL = Color.parseColor("#FF7466")
     private val COBALT = Color.parseColor("#6E8BFF")
+    private val PAPER = Color.parseColor("#F3EEE2")
     private val INK = Color.parseColor("#0E0D0B")
 
     /** Today's stations, each with a color of its own. Others take one from the list by their id. */
     private val COLORS = mapOf(
         "onus" to FLARE, "experimental" to ACID, "heavy" to CORAL, "beats" to TANGERINE,
         "drift" to SKY, "indie" to LILAC, "country" to AMBER, "human" to MINT,
-        "rush" to COBALT
+        "rush" to COBALT, "featured" to PAPER
     )
     private val SPARE = intArrayOf(MINT, SKY, LILAC, AMBER, TANGERINE, ACID, CORAL)
 
