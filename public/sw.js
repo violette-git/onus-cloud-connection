@@ -145,7 +145,9 @@ async function cacheFirst(request) {
   const hit = await cache.match(request);
   if (hit && assetLooksRight(path, hit.headers.get("content-type"))) return hit;
   if (hit) await cache.delete(request);
-  const res = await fetch(request);
+  let res = await fetch(request);
+  // The home page in place of the file: the browser keeps that for hours, so ask once more past its copy.
+  if (res.ok && !assetLooksRight(path, res.headers.get("content-type"))) res = await fetch(request, { cache: "reload" });
   if (cacheable(res, path)) {
     await cache.put(request, res.clone());
     trim(cache);

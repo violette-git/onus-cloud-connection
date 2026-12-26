@@ -22,6 +22,25 @@
     <meta name="twitter:image" content="%VITE_SITE_URL%/og-default.png?v=3" />
     <meta name="twitter:image:alt" content="The ONUS mark on a two-ink riso print in acid and black." />
     <!--og:end-->
+    <!-- Right after an update a server can send the home page in place of a site file, and the browser keeps it.
+         Then nothing starts, so this asks for the files again until they are real and reloads (at most 3 times). -->
+    <script>
+      addEventListener("error", function (e) {
+        var s = e.target, key = "onus-start-again", n;
+        if (!s || s.tagName !== "SCRIPT" || s.type !== "module" || window.onusStarting) return;
+        try { n = Number(sessionStorage.getItem(key) || 0); if (n >= 3) return; sessionStorage.setItem(key, n + 1); } catch (x) { return; }
+        window.onusStarting = true;
+        var files = [].map.call(document.querySelectorAll('script[type="module"][src],link[rel="modulepreload"],link[rel="stylesheet"]'), function (el) { return el.src || el.href; });
+        var tries = 0;
+        (function again() {
+          Promise.all(files.map(function (f) {
+            return fetch(f, { cache: "reload" }).then(function (r) { return r.ok && !/text\/html/i.test(r.headers.get("content-type") || ""); }, function () { return false; });
+          })).then(function (real) {
+            if (real.every(Boolean) || ++tries > 20) location.reload(); else setTimeout(again, 3000);
+          });
+        })();
+      }, true);
+    </script>
     <title>ONUS: free 24/7 radio and a home for AI musicians</title>
     <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
