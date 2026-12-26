@@ -1,6 +1,6 @@
 /**
- * The AI hosts on the shared clock channels, in the player. Vesper says the break's line between two
- * songs; Rook sometimes adds a few words over the first seconds of the next one, with the song turned
+ * The AI hosts on the shared clock channels, in the player. The channel's host says the break's line between two
+ * songs; the second host sometimes adds a few words over the first seconds of the next one, with the song turned
  * down about 12 dB. Both come from /radio/host-break as mp3 files (src/radio/hosts.ts). The shared
  * clock never moves, and anything that goes wrong is a quiet break. The device's own speech is not used.
  *
@@ -14,11 +14,11 @@
 export const DUCK_DB = -12;
 export const DUCK_DOWN_S = 0.4;
 export const DUCK_UP_S = 0.9;
-/** Vesper's line is fetched this long before the break starts (seconds). */
+/** The line is fetched this long before the break starts (seconds). */
 export const FETCH_AHEAD_S = 45;
 /** A line may run this far into the song after its break (seconds). The song is turned down under it. */
 export const SPILL_S = 3;
-/** Rook only speaks if his line is ready this early in the song (seconds). */
+/** The second host only speaks if the line is ready this early in the song (seconds). */
 export const TAG_WITHIN_S = 8;
 /** Longer than this is not a host line (seconds). */
 export const MAX_LINE_S = 24;
@@ -26,7 +26,7 @@ export const MAX_LINE_S = 24;
 export const HOSTS_PREF_KEY = "onus:radio:hosts";
 /** Where the choice about the old device voice was kept: someone who turned that off wants no hosts. */
 const OLD_VOICE_KEY = "onus:radio:voice";
-export const HOSTS_CREDIT = "Vesper and Rook are AI voices.";
+export const HOSTS_CREDIT = "All the hosts are AI voices.";
 
 export type HostPart = "line" | "tag";
 
@@ -56,7 +56,7 @@ export function lineFits(breakLeftS: number, lineS: number): boolean {
   return lineS > 0.3 && lineS <= MAX_LINE_S && breakLeftS > 0.5 && lineS <= breakLeftS + SPILL_S;
 }
 
-/** Start Rook's words now? Only early in the song, and never over most of a short one. */
+/** Start the second host's words now? Only early in the song, and never over most of a short one. */
 export function tagFits(offsetS: number, tagS: number, songS: number): boolean {
   return Number.isFinite(offsetS) && offsetS >= -1 && offsetS <= TAG_WITHIN_S && tagS > 0.3 && tagS <= 12 && offsetS + tagS < songS / 2;
 }
@@ -78,7 +78,7 @@ export function saveHostsPref(on: boolean) {
   }
 }
 
-/** Can this device turn a playing song down? iPhones ignore it, so there Rook stays out of the songs. */
+/** Can this device turn a playing song down? iPhones ignore it, so there the second host stays out of the songs. */
 export function canTurnDown(audio: HTMLMediaElement): boolean {
   const was = audio.volume;
   try {

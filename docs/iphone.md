@@ -17,7 +17,7 @@ back on the live spot). The rest of this list is written but not seen working ye
 
 ## Not built yet on iPhone
 
-- Vesper, the host's voice between songs. The breaks are quiet. In a long quiet break with the screen off, iOS may put the app to sleep; press play and it is back on the live spot.
+- The hosts who talk between songs. The breaks are quiet. In a long quiet break with the screen off, iOS may put the app to sleep; press play and it is back on the live spot.
 - The heart on the lock screen, push notifications, CarPlay, and song fades on the radio.
 
 ## Waits for the $99 a year membership

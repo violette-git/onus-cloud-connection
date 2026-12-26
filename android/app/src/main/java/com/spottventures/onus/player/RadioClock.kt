@@ -29,6 +29,8 @@ data class RadioSlot(
     val audioUrl: String,
     val explicit: Boolean,
     val hostLine: String?,
+    /** Who talks in the break before this song. */
+    val hostName: String? = null,
     /** The radio track, which names the host line's file on the site. */
     val trackId: String? = null,
     /** The ONUS song this slot plays, so the heart and Add to playlist work on the radio. */
@@ -425,7 +427,7 @@ class RadioClock(private val player: Player) {
         return StreamRadio.item(n, name, block?.name, id)
     }
 
-    /** Stream mode on the main thread: one live item, no clock, no Vesper (the stream carries its own). */
+    /** Stream mode on the main thread: one live item, no clock, no hosts (the stream carries its own). */
     private fun beginStream(n: StreamNow) {
         if (released) return
         main.removeCallbacks(tick)
@@ -675,7 +677,7 @@ class RadioClock(private val player: Player) {
         val out = ArrayList<RadioSlot>()
         for (i in 0 until items.length()) {
             val o = items.optJSONObject(i) ?: continue
-            if (o.optString("kind") != "song") continue // host items: their line rides on the next song and Vesper speaks it
+            if (o.optString("kind") != "song") continue // host items: their line rides on the next song and the host speaks it
             val t = o.optJSONObject("track") ?: continue
             val car = t.optString("car_audio_key").takeIf { it.isNotEmpty() && it != "null" }
             val key2 = car ?: t.optString("audio_key").takeIf { it.isNotEmpty() && it != "null" } ?: continue
@@ -690,6 +692,7 @@ class RadioClock(private val player: Player) {
                     audioUrl = BuildConfig.RADIO_AUDIO_BASE + key2.removePrefix("radio/").split('/').joinToString("/") { Uri.encode(it) },
                     explicit = t.optBoolean("explicit", false),
                     hostLine = o.optString("line").takeIf { it.isNotEmpty() && it != "null" },
+                    hostName = o.optJSONObject("host")?.optString("name")?.takeIf { it.isNotEmpty() && it != "null" },
                     trackId = t.optString("id").takeIf { it.isNotEmpty() && it != "null" },
                     songId = t.optString("song_id").takeIf { it.isNotEmpty() && it != "null" },
                     artUrl = CoverArt.sunoCover(t.optString("cover_url")) ?: CarLibrary.abs(t.optString("art_path")),
@@ -770,7 +773,7 @@ fun httpCode(error: Throwable?): Int {
  * The one "the user wants it playing" flag. Set only by the user's own play and pause (from the
  * app, the car, the notification or the lock screen, all through the session), by Tune in, play
  * from search and the car autoplay on connect. Nothing automatic (a song boundary, a resync, a
- * Vesper break, a retry, the network coming back, a stream title swap or a clock and stream
+ * host break, a retry, the network coming back, a stream title swap or a clock and stream
  * switch) may start playback while it is false.
  */
 object UserPlay {

@@ -1,32 +1,30 @@
-/** The owner's choice of radio host voices (radio_host_voice() and admin_host_voice_set() in the database). */
+/** The owner's line-up of radio hosts (radio_hosts_cast() and admin_hosts_set() in the database). */
 import { supabase } from "../supabase";
-import { DEFAULT_VOICE_A, DEFAULT_VOICE_B, voiceById } from "../../radio/voices";
+import { readCast, type HostCast } from "../../radio/cast";
 
-export interface HostChoice {
-  enabled: boolean;
-  second_host: boolean;
-  voice_a: string;
-  voice_b: string;
+export type { HostCast } from "../../radio/cast";
+
+function usable(raw: unknown): HostCast {
+  const cast = readCast(raw);
+  if (!cast) throw new Error("The host settings are missing.");
+  return cast;
 }
 
-export function readHostChoice(raw: unknown): HostChoice {
-  const r = (raw ?? {}) as Partial<HostChoice>;
-  return {
-    enabled: r.enabled === true,
-    second_host: r.second_host === true,
-    voice_a: voiceById(r.voice_a)?.id ?? DEFAULT_VOICE_A,
-    voice_b: voiceById(r.voice_b)?.id ?? DEFAULT_VOICE_B,
+export async function fetchHostCast(): Promise<HostCast> {
+  const res = await supabase.rpc("radio_hosts_cast");
+  if (res.error) throw res.error;
+  return usable(res.data);
+}
+
+/** Saves names, voices, and the host of every channel given. */
+export async function saveHostCast(c: HostCast): Promise<HostCast> {
+  const p = {
+    enabled: c.enabled,
+    second_host: c.second_host,
+    hosts: c.hosts.map(({ id, name, voice }) => ({ id, name, voice })),
+    cast: c.cast.map(({ channel, host, second }) => ({ channel, host, second })),
   };
-}
-
-export async function fetchHostChoice(): Promise<HostChoice> {
-  const res = await supabase.rpc("radio_host_voice");
+  const res = await supabase.rpc("admin_hosts_set", { p });
   if (res.error) throw res.error;
-  return readHostChoice(res.data);
-}
-
-export async function saveHostChoice(c: HostChoice): Promise<HostChoice> {
-  const res = await supabase.rpc("admin_host_voice_set", { p_enabled: c.enabled, p_second_host: c.second_host, p_voice_a: c.voice_a, p_voice_b: c.voice_b });
-  if (res.error) throw res.error;
-  return readHostChoice(res.data);
+  return usable(res.data);
 }

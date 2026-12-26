@@ -88,8 +88,6 @@ export const VOICES: readonly HostVoice[] = [
   v("aura", "Hyperion", "M", "Australian, caring, warm"),
 ];
 
-export const DEFAULT_VOICE_A = "kokoro-bella";
-export const DEFAULT_VOICE_B = "kokoro-michael";
 const BY_ID = new Map(VOICES.map((x) => [x.id, x]));
 export const voiceById = (id: string | null | undefined): HostVoice | null => BY_ID.get(String(id ?? "")) ?? null;
 export const isLive = (x: HostVoice): boolean => ENGINES[x.engine].live;

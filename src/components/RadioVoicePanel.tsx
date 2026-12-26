@@ -1,5 +1,5 @@
 /**
- * Radio host settings, shown only inside the ONUS Android app. Vesper's lines are files from the ONUS
+ * Radio host settings, shown only inside the ONUS Android app. The hosts' lines are files from the ONUS
  * site, played by the phone's own player (HostVoice.kt). An app build from before that still speaks with
  * the phone's own voice: it is switched off here, and the listener is told to update.
  */
@@ -57,10 +57,10 @@ export function RadioVoicePanel() {
     <section aria-label="Radio hosts" className="mt-10 rounded-lg border border-line p-4">
       <h2 className="text-base font-semibold">Radio hosts</h2>
       {info.voices ? (
-        <p className="mt-1 text-sm text-fg-muted">Vesper has a new voice. Install the newest ONUS app to hear her between songs. Until then the breaks are quiet.</p>
+        <p className="mt-1 text-sm text-fg-muted">The radio has new hosts. Install the newest ONUS app to hear them between songs. Until then the breaks are quiet.</p>
       ) : (
         <div className="mt-4 space-y-4">
-          <Toggle checked={info.enabled} onChange={(on: boolean) => change({ enabled: on })} label="Hosts" description={`Vesper talks between songs. ${HOSTS_CREDIT}`} />
+          <Toggle checked={info.enabled} onChange={(on: boolean) => change({ enabled: on })} label="Hosts" description={`They talk between songs. ${HOSTS_CREDIT}`} />
           <Slider label="Song fade out" min={0} max={5000} step={100} value={info.fadeOutMs} shown={`${(info.fadeOutMs / 1000).toFixed(1)} s`} onChange={(v) => change({ fadeOutMs: v })} />
           <Slider label="Song fade in" min={0} max={5000} step={100} value={info.fadeInMs} shown={`${(info.fadeInMs / 1000).toFixed(1)} s`} onChange={(v) => change({ fadeInMs: v })} />
         </div>

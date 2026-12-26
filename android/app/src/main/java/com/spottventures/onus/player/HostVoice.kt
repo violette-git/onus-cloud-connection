@@ -22,10 +22,10 @@ data class VoiceSettings(
 )
 
 /**
- * Vesper, the ONUS radio host. Her line for each break is an mp3 from the ONUS site
+ * The ONUS radio hosts. The line for each break is an mp3 from the ONUS site
  * (/radio/host-break, the same file the website plays), fetched while the song before it plays and
- * played in the same player queue as the songs, so the notification and Android Auto show "Vesper"
- * while she talks. The phone's own text to speech is not used: with no file, the break is quiet.
+ * played in the same player queue as the songs, so the notification and Android Auto show the
+ * host's name while they talk. The phone's own text to speech is not used: with no file, the break is quiet.
  */
 class HostVoice private constructor(private val ctx: Context) {
 
@@ -101,7 +101,7 @@ class HostVoice private constructor(private val ctx: Context) {
     fun prefetch(slot: RadioSlot) = fetch(slot) { f -> if (f != null) Log.i(TAG, "host line ready ahead") }
 
     /**
-     * A host break is due before the song at the current queue spot. Plays Vesper there if her
+     * A host break is due before the song at the current queue spot. Plays the host there if the
      * file is here in time, otherwise the break stays quiet and the clock carries on.
      */
     fun onBreak(player: Player, slot: RadioSlot, durationMs: Long) {
@@ -122,7 +122,7 @@ class HostVoice private constructor(private val ctx: Context) {
                 .setUri(Uri.fromFile(file))
                 .setMediaMetadata(
                     MediaMetadata.Builder()
-                        .setTitle("Vesper")
+                        .setTitle(slot.hostName ?: "ONUS host")
                         .setArtist(RadioOnAir.label())
                         .setStation(RadioOnAir.channelName)
                         .setIsPlayable(true)
