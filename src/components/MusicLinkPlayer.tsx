@@ -47,7 +47,7 @@ export function MusicLinkPlayer({ url, title, songId, className }: { url: string
           </span>
           <span>
             <span className="block font-semibold text-fg">Play on ONUS with {link.label}'s player</span>
-            <span className="block text-xs text-fg-muted">The player loads from {link.label} when you press play.</span>
+            <span className="block text-xs text-fg-muted">{`The player loads from ${link.label} when you press play.`}</span>
           </span>
         </button>
       )}
