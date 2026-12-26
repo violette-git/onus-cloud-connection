@@ -64,7 +64,7 @@ def black_edges():
 
 def nodes():
     """Everything on screen with words, as (words, left, top, right, bottom)."""
-    for _ in range(4):
+    for _ in range(8):
         text = sh("uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; cat /sdcard/ui.xml", 40)
         start = text.find("<?xml")
         if start >= 0:
@@ -75,6 +75,13 @@ def nodes():
                     box = [int(x) for x in re.findall(r"\d+", n.get("bounds", ""))]
                     if words and len(box) == 4 and box[2] > box[0] and box[3] > box[1]:
                         found.append((words, *box))
+                wait_ = [f for f in found if f[0] == "Wait"]
+                if wait_ and any("isn't responding" in f[0] and "ONUS" not in f[0] for f in found):
+                    # The simulated phone's own home screen is slow. Not ours: let it be and look again.
+                    _, l, t, r, b = wait_[0]
+                    sh(f"input tap {(l + r) // 2} {(t + b) // 2}")
+                    time.sleep(4)
+                    continue
                 if len(found) > 2:
                     return found
             except ET.ParseError:
@@ -180,7 +187,7 @@ def posture(name, *words):
 
 # ---- install ----
 sh("svc power stayon true; settings put global hide_error_dialogs 1; settings put system accelerometer_rotation 0")
-if KIND == "book":
+if KIND in ("book", "fold-pictures"):
     run("adb", "emu", "unfold", wait=10)
 for _ in range(3):
     said = run("adb", "install", APK, wait=180)
@@ -198,6 +205,83 @@ for _ in range(12):  # a simulated phone can take a while to get online after it
         break
     time.sleep(5)
 print("online:", ping.strip().split("\n")[0])
+
+# ---- pictures for the store page ----
+if KIND == "pictures":
+    sh(f"pm grant {PKG} android.permission.POST_NOTIFICATIONS; settings put global sysui_demo_allowed 1")
+    for size, density, name in (("1080x1920", 420, "phone"), ("1200x1920", 320, "small-tablet"), ("1600x2560", 320, "tablet")):
+        sh(f"am force-stop {PKG}; wm size {size}; wm density {density}")
+        time.sleep(5)
+        demo = "am broadcast -a com.android.systemui.demo -e command"
+        sh(f"{demo} enter; {demo} clock -e hhmm 0900; {demo} notifications -e visible false; "
+           f"{demo} battery -e level 100 -e plugged false; {demo} network -e wifi show -e level 4 -e fully true")
+        sh(f"am start -W -n {PKG}/.MainActivity", 60)
+        time.sleep(25)
+        go("/radio")
+        time.sleep(10)
+        tap(r"^Tune in$", f"{name}-tune-in")
+        on = playing()
+        time.sleep(6)
+        shot(f"{name}-radio")
+        check(f"{name}: radio on", bool(on), on and on[2])
+        for path, called in (("/explore", "explore"), ("/explore?tab=trending", "trending"), ("/guess", "guess"), ("/library", "library")):
+            go(path)
+            time.sleep(12)
+            if called == "library":
+                sh("cmd media_session dispatch pause")
+            shot(f"{name}-{called}")
+            if called == "trending":
+                tap(r"^Play .+ by ", f"{name}-song")
+                on = playing(30)
+                go("/radio")
+                time.sleep(6)
+                shot(f"{name}-song")
+                check(f"{name}: a song on", bool(on), on and on[2])
+    print("Pictures taken")
+    sys.exit(bool(failed))
+
+# ---- pictures of a fold, on its side too ----
+if KIND == "fold-pictures":
+    sh(f"pm grant {PKG} android.permission.POST_NOTIFICATIONS; settings put global sysui_demo_allowed 1; "
+       "settings put global auto_time_zone 0; service call alarm 3 s16 America/Chicago >/dev/null; settings put system screen_brightness 255")
+    sh(f"am start -W -n {PKG}/.MainActivity", 60)
+    time.sleep(25)
+    go("/radio")
+    time.sleep(10)
+    tap(r"^Tune in$", "tune-in")
+    check("radio on", bool(playing()))
+    demo = "am broadcast -a com.android.systemui.demo -e command"
+    calm = (f"{demo} enter; {demo} notifications -e visible false; {demo} battery -e level 100 -e plugged false; "
+            f"{demo} network -e wifi show -e level 4 -e fully true; {demo} clock -e hhmm $(date +%H%M)")
+    first = pid()
+
+    def turn(n):
+        sh(f"cmd window user-rotation lock {n}")
+
+    def look(name):
+        time.sleep(8)
+        sh(calm)
+        time.sleep(3)
+        shape(name, first)
+
+    for page, called in (("/radio", "radio"), ("/explore", "explore")):
+        go(page)
+        time.sleep(8)
+        for state, word in (("OPENED", "unfold"), ("CLOSED", "fold")):
+            posture(state, word)
+            turn(0)
+            look(f"{called}-{state.lower()}")
+            turn(1)
+            look(f"{called}-{state.lower()}-on-its-side")
+        if called == "radio":
+            posture("OPENED", "unfold")
+            turn(0)
+            posture("HALF_OPENED", "posture", "2")
+            look("radio-half-folded")
+            turn(1)
+            look("radio-half-folded-on-its-side")
+            posture("OPENED", "unfold")
+    sys.exit(bool(failed))
 
 # ---- open ----
 said = sh(f"am start -W -n {PKG}/.MainActivity", 60)
@@ -252,6 +336,7 @@ check("the sign-in page shows", any(re.search(r"[Ee]mail|[Pp]assword", w) for w 
 # A sign-in with Google or Discord happens in the phone's browser, which then hands the answer to the app.
 # Nobody signs in here: a refused sign-in takes the same way back and shows its message in the app.
 if KIND == "phone":
+    sh("pm grant com.android.chrome android.permission.POST_NOTIFICATIONS")  # so Chrome's own question stays away
     sh("echo 'chrome --disable-fre --no-first-run --no-default-browser-check' > /data/local/tmp/chrome-command-line; am set-debug-app --persistent com.android.chrome")
     sh("am start -a android.intent.action.VIEW -d 'https://app.onus.social/auth/app?error=access_denied' com.android.chrome")
     time.sleep(15)
@@ -271,7 +356,7 @@ time.sleep(8)
 if player()[0] != 3:
     sh("cmd media_session dispatch play")
     playing(20)
-if KIND == "book":
+if KIND in ("book", "fold-pictures"):
     shape("open", first)
     posture("CLOSED", "fold"); shape("closed", first)
     posture("OPENED", "unfold"); shape("open-again", first)
