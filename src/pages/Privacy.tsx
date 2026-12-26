@@ -25,6 +25,7 @@ export default function PrivacyPage() {
           <li>Your public profile: handle, display name, bio, avatar link, Suno handle, genres and skills.</li>
           <li>What you post: requests, pitches, deliveries, collab posts, replies and messages.</li>
           <li>Reports you send, so we can review them.</li>
+          <li>Who you block. Only you can see that list, and the person isn't told.</li>
         </ul>
       </section>
       <section>
@@ -34,6 +35,29 @@ export default function PrivacyPage() {
           <li>A pitch is visible only to the person who sent it and the person who posted the request.</li>
           <li>Messages are visible only to the two people in the conversation.</li>
         </ul>
+      </section>
+      <section>
+        <h2>Companies that run ONUS for us</h2>
+        <p>These companies store or carry your data for ONUS. They may use it only to do that job.</p>
+        <ul>
+          <li>Supabase keeps accounts, profiles, posts, messages and everything else you type.</li>
+          <li>Cloudflare delivers the website and the app's screens, and stores song files.</li>
+        </ul>
+        <p>Everything between your device and ONUS travels over an encrypted connection.</p>
+      </section>
+      <section>
+        <h2>Players from other services</h2>
+        <p>
+          Some songs and videos play in the player of the service they come from, such as Suno, YouTube, Vimeo, Spotify, Apple Music, SoundCloud, Audiomack, Tidal, Deezer or
+          Instagram. When that player loads, the service gets the request from your device, including your internet address, under its own privacy policy.
+        </p>
+      </section>
+      <section>
+        <h2>The phone app</h2>
+        <p>
+          The Android app keeps your sign-in in its own storage on your phone, where other apps can't read it. It asks for permission to send notifications, so its player controls can
+          show. It never asks for your location, contacts, photos, camera or microphone. Settings has the same choices as the website.
+        </p>
       </section>
       <section>
         <h2>Suno</h2>
@@ -110,6 +134,12 @@ export default function PrivacyPage() {
             Settings
           </Link>
           .
+        </p>
+      </section>
+      <section>
+        <h2>How long we keep it</h2>
+        <p>
+          What you add stays until you delete it or delete your account. Usage counts and error notes are deleted after 90 days.
         </p>
       </section>
       {/* Facebook and other services link here for how to delete an account: keep this id. */}

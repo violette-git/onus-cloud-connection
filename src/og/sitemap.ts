@@ -33,6 +33,7 @@ export const STATIC_PAGES: ReadonlyArray<{ path: string; changefreq: "daily" | "
   { path: "/terms", changefreq: "monthly", priority: "0.2" },
   { path: "/privacy", changefreq: "monthly", priority: "0.2" },
   { path: "/copyright", changefreq: "monthly", priority: "0.2" },
+  { path: "/child-safety", changefreq: "monthly", priority: "0.2" },
 ];
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
