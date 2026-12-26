@@ -8,10 +8,6 @@ on:
   schedule:
     - cron: "23 * * * *"
   workflow_dispatch:
-    inputs:
-      voices:
-        description: "Record these voices instead of the owner's choice, as a,b"
-        required: false
 concurrency:
   group: host-lines
   cancel-in-progress: false
@@ -33,9 +29,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - id: lines
-        env:
-          HOST_VOICES: ${{ inputs.voices }}
-        run: node --experimental-strip-types --no-warnings scripts/host-clips/lines.mjs "$RUNNER_TEMP/clips" plan 8 >> "$GITHUB_OUTPUT"
+        run: node --experimental-strip-types --no-warnings scripts/host-clips/lines.mjs "$RUNNER_TEMP/clips" plan 16 >> "$GITHUB_OUTPUT"
       - id: samples
         run: if [ -d "$RUNNER_TEMP/clips/samples" ]; then echo missing=no; else echo missing=yes; fi >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
