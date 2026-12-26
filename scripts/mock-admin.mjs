@@ -492,6 +492,10 @@ export const ADMIN_RPCS = {
     const before = args.p_before == null ? Infinity : Number(args.p_before);
     return auditRows.filter((r) => r.id < before).slice(0, Number(args.p_limit ?? 100));
   },
+  admin_host_voice_set: (args) => {
+    audit("hosts.set", "radio", "hosts", { voice_a: args.p_voice_a, voice_b: args.p_voice_b });
+    return { enabled: args.p_enabled, second_host: args.p_second_host, voice_a: args.p_voice_a, voice_b: args.p_voice_b };
+  },
   admin_flag_set: (args) => {
     const f = ADMIN_FLAGS.find((x) => x.key === args.p_key);
     if (!f) return null;

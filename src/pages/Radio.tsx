@@ -3,7 +3,7 @@
  * shared schedule per channel and every listener seeks to the same second of it. The flagship channel
  * can also come live from the Tape Deck stream. Channels and their time blocks (Late Night, First
  * Light and so on) come from radio_lineup(); /radio?ch=<id> opens a channel. Between songs the host, Vesper, says a line (shown as
- * a big caption, and spoken by the browser's own voice when Host voice is on).
+ * a big caption, and spoken by an AI voice when the hosts are on, see hostBreak.ts).
  *
  * Browsers only start sound after a tap, so nothing plays until Tune in. Pausing and tuning in again
  * jumps back to the live moment. The station re-syncs at every song and when the tab comes back.
@@ -35,7 +35,6 @@ import { friendlyError } from "../lib/errors";
 import {
   HOST_NAME,
   RADIO_REPORTS_TO_HIDE,
-  canSpeak,
   clockText,
   fetchRadioStatus,
   listMyRadioReports,
@@ -74,15 +73,12 @@ export default function RadioPage() {
     blocked,
     failedId,
     volume,
-    voice,
     hosts,
     hostsAvailable,
-    hostsVoicing,
     changeHosts,
     tuneIn,
     tuneInStream,
     pause,
-    changeVoice,
     changeVolume,
     channels,
     channelId,
@@ -321,20 +317,10 @@ export default function RadioPage() {
                 </p>
               )}
               {!tunedIn && !blocked && <p className="mt-3 text-sm text-fg-muted">Tune in to hear the station live. Pausing and tuning in again jumps back to the live moment.</p>}
-              {hostsVoicing && (
-                <p role="status" className="mt-3 text-sm text-fg-muted">
-                  {HOSTS_CREDIT}
-                </p>
-              )}
               <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
                 {hostsAvailable && (
                   <div className="w-full max-w-xs">
-                    <Toggle checked={hosts} onChange={changeHosts} label="Hosts" description="Two AI hosts introduce each song over its first few seconds, with the song turned down under them." />
-                  </div>
-                )}
-                {canSpeakSafe() && !(hostsAvailable && hosts) && (
-                  <div className="w-full max-w-xs">
-                    <Toggle checked={voice} onChange={changeVoice} label="Host voice" description={`${HOST_NAME} reads the lines out loud, in your device's own voice.`} />
+                    <Toggle checked={hosts} onChange={changeHosts} label="Hosts" description={`${HOST_NAME} talks between songs. ${HOSTS_CREDIT}`} />
                   </div>
                 )}
                 <RadioReport item={song} reported={reports.data?.includes(song.track.id) ?? false} isMine={Boolean(profile && song.track.handle === profile.handle)} />
@@ -358,7 +344,7 @@ export default function RadioPage() {
           {caption && (
             <section aria-label={`${HOST_NAME} on the mic`} className="mt-10">
               <div className="radio-caption">
-                <p className="font-mono text-label font-semibold uppercase text-accent-fg">On the mic: {HOST_NAME}</p>
+                <p className="font-mono text-label font-semibold uppercase text-accent-fg">On the mic: {HOST_NAME} (AI)</p>
                 <p className="radio-caption-line mt-2">{caption}</p>
               </div>
             </section>
@@ -425,10 +411,6 @@ export default function RadioPage() {
       </section>
     </div>
   );
-}
-
-function canSpeakSafe(): boolean {
-  return typeof window === "undefined" ? true : canSpeak();
 }
 
 function TimeLine({ item, song, t }: { item: RadioItem; song: RadioItem; t: number }) {

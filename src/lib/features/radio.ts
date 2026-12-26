@@ -170,11 +170,25 @@ export async function fetchChannelNow(channelId: string): Promise<RadioSync> {
   return readSync(res.data, sentAt, receivedAt);
 }
 
+export interface RadioHostsStatus {
+  /** Listeners can hear a host now: switched on, and the voice is ready. */
+  enabled: boolean;
+  second_host: boolean;
+  /** Voice ids on air (null: none ready). */
+  on_air: { a: string | null; b: string | null };
+  /** How much of a chosen recorded voice is recorded (null for a live voice, or nothing yet). */
+  recorded: { a: { done: number; total: number } | null; b: { done: number; total: number } | null };
+  /** Live voices can speak here (the Workers AI binding is there). */
+  live_voices: boolean;
+  chars_today: number;
+  max_chars_per_day: number;
+}
+
 export interface RadioStatus {
   on: boolean;
   uploads: boolean;
-  /** Cloud host voices (ElevenLabs) for the shared clock channels: off until the owner adds the key. */
-  hosts?: { enabled: boolean; chars_today: number; max_chars_per_day?: number };
+  /** The AI hosts on the shared clock channels (src/radio/hosts.ts). */
+  hosts?: RadioHostsStatus;
 }
 
 /** Is the transmitter (the worker's R2 storage) connected? Anything but a clear yes counts as off the air. */
@@ -185,9 +199,15 @@ export async function fetchRadioStatus(): Promise<RadioStatus> {
     if (!type.includes("application/json")) return { on: false, uploads: false };
     const body = (await res.json()) as Partial<RadioStatus>;
     const h = body.hosts;
-    const hosts = h && typeof h === "object"
-      ? { enabled: h.enabled === true, chars_today: Number(h.chars_today) || 0, max_chars_per_day: Number(h.max_chars_per_day) || undefined }
-      : { enabled: false, chars_today: 0 };
+    const hosts: RadioHostsStatus = {
+      enabled: h?.enabled === true,
+      second_host: h?.second_host === true,
+      on_air: { a: h?.on_air?.a ?? null, b: h?.on_air?.b ?? null },
+      recorded: { a: h?.recorded?.a ?? null, b: h?.recorded?.b ?? null },
+      live_voices: h?.live_voices === true,
+      chars_today: Number(h?.chars_today) || 0,
+      max_chars_per_day: Number(h?.max_chars_per_day) || 0,
+    };
     return { on: res.ok && body.on === true, uploads: res.ok && body.uploads === true, hosts };
   } catch {
     return { on: false, uploads: false };
@@ -342,7 +362,6 @@ export function checkRadioFile(file: File, seconds: number | null): string | nul
 
 /* ------------------------------------------------------------------ this device's choices */
 
-const VOICE_KEY = "onus:radio:voice";
 const VOLUME_KEY = "onus:radio:volume";
 const CHANNEL_KEY = "onus:radio:channel";
 
@@ -362,20 +381,6 @@ export function saveChannelPref(id: string) {
   }
 }
 
-export function readVoicePref(): boolean {
-  try {
-    return typeof window === "undefined" ? true : window.localStorage.getItem(VOICE_KEY) !== "off";
-  } catch {
-    return true;
-  }
-}
-export function saveVoicePref(on: boolean) {
-  try {
-    window.localStorage.setItem(VOICE_KEY, on ? "on" : "off");
-  } catch {
-    /* private mode: the choice lasts until the page closes */
-  }
-}
 export function readVolume(): number {
   try {
     const raw = typeof window === "undefined" ? null : window.localStorage.getItem(VOLUME_KEY);
@@ -391,54 +396,4 @@ export function saveVolume(v: number) {
   } catch {
     /* as above */
   }
-}
-
-/* ------------------------------------------------------------------ the host's voice */
-
-/** The line as it should be spoken: handles read as names ("@night_owl" says "night owl"). */
-export function spokenLine(line: string): string {
-  return line.replace(/@([A-Za-z0-9_]+)/g, (_, h: string) => h.replace(/_+/g, " "));
-}
-
-function pickVoice(): SpeechSynthesisVoice | null {
-  const voices = window.speechSynthesis.getVoices();
-  if (!voices.length) return null;
-  const english = voices.filter((v) => /^en(-|_|$)/i.test(v.lang));
-  const pool = english.length ? english : voices;
-  // A low, warm voice when the device has one we know; the same order everywhere.
-  const prefer = [/samantha/i, /daniel/i, /google uk english male/i, /google us english/i, /aria/i, /guy/i, /karen/i, /moira/i];
-  for (const re of prefer) {
-    const v = pool.find((x) => re.test(x.name));
-    if (v) return v;
-  }
-  return pool.find((v) => v.default) ?? pool[0] ?? null;
-}
-
-export function canSpeak(): boolean {
-  return typeof window !== "undefined" && "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined";
-}
-
-/** Speaks a host line with the browser's own speech (nothing leaves the device). */
-export function speakHost(line: string, volume: number) {
-  if (!canSpeak()) return;
-  const u = new SpeechSynthesisUtterance(spokenLine(line));
-  const voice = pickVoice();
-  if (voice) u.voice = voice;
-  u.rate = 0.96;
-  u.pitch = 0.88;
-  u.volume = Math.max(0, Math.min(1, volume / 100));
-  window.speechSynthesis.cancel();
-  window.speechSynthesis.speak(u);
-}
-
-export function hushHost() {
-  if (canSpeak()) window.speechSynthesis.cancel();
-}
-
-/** Called inside the Tune in tap: some browsers only allow speech that a tap started. */
-export function unlockSpeech() {
-  if (!canSpeak()) return;
-  const u = new SpeechSynthesisUtterance(" ");
-  u.volume = 0;
-  window.speechSynthesis.speak(u);
 }
