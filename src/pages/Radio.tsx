@@ -13,7 +13,7 @@
  */
 import { HOSTS_CREDIT } from "../components/radio-player/hostBreak";
 import { useEffect, useState } from "react";
-import { Link, useLocation, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Flag, Mic, Pause, Play, Radio as RadioIcon, Send } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
@@ -91,7 +91,8 @@ export default function RadioPage() {
   const opening = lineupQuery.data?.opening ?? [];
   const multi = channels.length > 1;
   // Keep the address in step with the channel, so it can be shared: /radio?ch=heavy (none for the flagship).
-  const [params, setParams] = useSearchParams();
+  const [params] = useSearchParams();
+  const navigate = useNavigate();
   // The channel the address asked for. One that is not open yet plays the main station, and a note says so.
   const [asked, setAsked] = useState(() => normalizeChannelId(params.get("ch")));
   const inAddress = normalizeChannelId(params.get("ch"));
@@ -105,8 +106,9 @@ export default function RadioPage() {
     const next = new URLSearchParams(params);
     if (want) next.set("ch", want);
     else next.delete("ch");
-    setParams(next, { replace: true, preventScrollReset: true });
-  }, [channels.length, channelId, params, setParams]);
+    // Keeps the #section, so a link like /radio?ch=featured#featured-h still lands on it.
+    navigate({ search: next.toString(), hash: location.hash }, { replace: true, preventScrollReset: true });
+  }, [channels.length, channelId, params, navigate, location.hash]);
   const { songId: nowSongId } = useRadioNow();
   const transmitterOn = status.data?.on === true;
 

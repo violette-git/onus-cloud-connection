@@ -86,7 +86,7 @@ function Leaf({ mine, song }: { mine: FeaturedMine; song: FeaturedSong | null })
   return (
     <div className="featured-leaf" data-used={mine.used || undefined} aria-hidden>
       <span className="featured-leaf-month">{monthName(mine.month, "short")}</span>
-      <span className="featured-leaf-slot">{song ? <SongCoverPlate song={{ id: song.song_id, cover_url: song.cover_url }} title={song.title} className="w-full" /> : mine.used ? "Used" : "1 song"}</span>
+      <span className="featured-leaf-slot" data-cover={song ? "" : undefined}>{song ? <SongCoverPlate song={{ id: song.song_id, cover_url: song.cover_url }} title={song.title} className="w-full" /> : mine.used ? "Used" : "1 song"}</span>
     </div>
   );
 }
@@ -184,7 +184,7 @@ export function FeaturedPanel({ open, onSend }: { open: boolean; onSend: () => v
       <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-7">
         {mine && <Leaf mine={mine} song={mine.used ? current : song} />}
         <div className="min-w-0 flex-1">
-          <h2 id="featured-h" className="text-xl font-[800] leading-tight">
+          <h2 id="featured-h" tabIndex={-1} className="scroll-mt-28 focus:outline-none text-xl font-[800] leading-tight">
             {!open ? "ONUS Featured opens with its first song" : mine?.used ? `You're in for ${f.month}` : "One song a month, and you choose it"}
           </h2>
           {body}
@@ -197,7 +197,7 @@ export function FeaturedPanel({ open, onSend }: { open: boolean; onSend: () => v
             {earlier.map((s) => (
               <li key={s.song_id} className="flex items-center gap-3 py-2">
                 <span className="w-10 shrink-0 font-mono text-xs uppercase text-fg-muted">{monthName(s.month, "short")}</span>
-                <Link to={`/songs/${s.song_id}`} className="link min-w-0 flex-1 truncate font-semibold">
+                <Link to={`/songs/${s.song_id}`} className="link line-clamp-2 min-w-0 flex-1 font-semibold">
                   {s.title}
                 </Link>
                 {!s.playing && <span className="text-xs text-warn">Not playing</span>}
