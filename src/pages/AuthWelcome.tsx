@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../auth/AuthProvider";
@@ -135,6 +135,17 @@ export default function AuthWelcomePage() {
             Skip for now
           </button>
         </div>
+        <p className="mt-3 text-center text-xs">
+          By using your new account, you agree to the{" "}
+          <Link to="/terms" className="link">
+            Terms
+          </Link>{" "}
+          and{" "}
+          <Link to="/privacy" className="link">
+            Privacy notice
+          </Link>
+          .
+        </p>
       </Pass>
       <ConfirmDialog
         open={asking}
