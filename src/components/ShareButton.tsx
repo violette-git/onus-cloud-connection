@@ -44,7 +44,7 @@ export function ShareButton({ path, label = "Copy link", flyer }: { path: string
  * Makes a 1080 x 1350 PNG flyer of the page (src/lib/flyer.ts, loaded only when pressed) and
  * opens the share sheet with the image where the browser can share files, else downloads it.
  */
-export function FlyerButton({ flyer, path }: { flyer: FlyerContent; path: string }) {
+export function FlyerButton({ flyer, path, label = "Share flyer", className }: { flyer: FlyerContent; path: string; label?: string; className?: string }) {
   const toast = useToast();
   const [prefs] = useDisplayPrefs();
   const [busy, setBusy] = useState(false);
@@ -64,8 +64,8 @@ export function FlyerButton({ flyer, path }: { flyer: FlyerContent; path: string
     }
   };
   return (
-    <Button variant="secondary" size="sm" loading={busy} onClick={() => void make()}>
-      <ImageDown className="h-4 w-4" aria-hidden /> Share flyer
+    <Button variant="secondary" size="sm" className={className} loading={busy} onClick={() => void make()}>
+      <ImageDown className="h-4 w-4" aria-hidden /> {label}
     </Button>
   );
 }

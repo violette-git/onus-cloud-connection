@@ -32,7 +32,7 @@ const WORDS: Array<[string, ReactNode]> = [
   ["Feed", "Your Home page: new songs and posts from people and genres you follow."],
   ["Forum topic", "A conversation in the forum. Anyone signed in can reply."],
   ["Inbox", "Private messages between you and one other person."],
-  ["Notifications", "A list of things that happened to you: follows, likes, replies, claims, deliveries, and news about things you made or joined, like a relay turn or a family tree link."],
+  ["Notifications", "A list of things that happened to you: follows, likes, replies, claims, deliveries, song reviews, and news about things you made or joined, like a relay turn or a family tree link."],
   ["Make", <>The menu item that gathers the ways to make songs with other people: recipes, relays, collabs, song requests and sealed songs. <Link to="/make" className="link">Open Make</Link></>],
   ["Play", <>The menu item for the listening games: Take Lineups, Prompt Detective and the Happy Accident Vault. <Link to="/play" className="link">Open Play</Link></>],
   ["Family tree", "Where a song came from and what came after it. Older songs sit above, newer songs below. Open it from any song page."],
@@ -43,6 +43,14 @@ const WORDS: Array<[string, ReactNode]> = [
   ["Style prompt", "The words you type in Suno's style box to describe the sound, like warm tape soul, brushed drums, slow."],
   ["Style tag", "One short part of a style prompt, like dusty soul or female vocals."],
   ["Section tag", "A part of the song in square brackets, like [Verse] or [Chorus]. Suno reads them from the lyrics box. A recipe's structure tags are its section tags, in order."],
+  [
+    "Review swap",
+    <>
+      A trade of honest reviews. Put your song in line and three artists write what works and what they would change. Your first song goes in on trust. After that you
+      review three songs for each one you send. Reviews are private between the two of you. <Link to="/swap" className="link">Open Review swap</Link>
+    </>,
+  ],
+  ["Founding artist", "A badge for the first 100 artists with a song on ONUS. Each has a number, given once, in the order their first songs came in."],
   ["Recipe", <>The style prompt and section tags behind a song, shared so others can try them. Lyrics stay private unless the author shares them. <Link to="/recipes" className="link">See recipes</Link></>],
   ["Fork", "Your own copy of someone's recipe, to change as you like. It always credits the original recipe and its author."],
   ["Yield", "How many songs were made from a recipe. Each of those songs credits the recipe's author."],
@@ -72,6 +80,13 @@ const WORDS: Array<[string, ReactNode]> = [
     "Parts of the day on a channel, like Late Night from 12 AM to 6 AM or Drive Time in the afternoon. Each block leans toward a different sound. The radio page shows them in your own time; the station keeps Central Time.",
   ],
   ["Hosts", "Each channel has its own host who talks between songs, and a second one adds a word now and then. All of them are AI voices. Turn Hosts off to just read the lines on screen."],
+  [
+    "Player for other websites",
+    <>
+      A small ONUS player for your own site or blog. Press Put this on a website on a song or on the radio page and copy the code. A song plays there only when its artist
+      turned on Let my songs play on other websites in <Link to="/settings#other-websites" className="link">Settings</Link>.
+    </>,
+  ],
   ["Me too", "A button on a happy accident. Press it if you heard the same surprise. The vault shows the ones with the most me too votes first."],
   ["Case", "A Prompt Detective game: a song whose style prompt is hidden. Players guess the style tags and get one point for each real tag they match."],
   ["Reveal", "The moment a case ends. Guessing stops, and everyone can see the real prompt and the top detectives."],
@@ -217,7 +232,7 @@ export default function HelpPage() {
 
           <Section id="drafts" title="If you get interrupted">
             <ul>
-              <li>When you are signed in, the forms for requests, claims, songs, collabs, forum topics, posts, replies, messages, recipes, relays, family links, lineups, cases and guesses, happy accidents, sealed songs and backing keep a draft as you type.</li>
+              <li>When you are signed in, the forms for requests, claims, songs, collabs, forum topics, posts, replies, messages, recipes, relays, family links, lineups, cases and guesses, happy accidents, sealed songs, song reviews and backing keep a draft as you type.</li>
               <li>Come back to the same page later and your words are still there. The form says when it brought back a draft.</li>
               <li>Press Start over to clear a draft. You can undo that for a few seconds.</li>
               <li>Drafts stay in this browser only, and are removed when you sign out.</li>

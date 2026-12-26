@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { ExternalLink } from "lucide-react";
-import { MOD_KIND_LABEL, adminKeys, fetchModQueue, modItemLink, useModResolve, type ModAction, type ModItem } from "../../lib/features/admin";
+import { adminKeys, fetchModQueue, modItemLabel, modItemLink, useModResolve, type ModAction, type ModItem } from "../../lib/features/admin";
 import { ActionDialog } from "./ActionDialog";
 import { ActiveFilter, AdminHeader, AnyLink, CapGate, EmptyLine, Loadable, MoreLink, Panel, Pill, PillTabs, RowButton, UserLink, ago, dateTime, useCan, useTab } from "./kit";
 
@@ -79,7 +79,7 @@ function ModerationBody() {
           title={words.title}
           description={
             <>
-              <span className="block text-fg-soft">{pending.item.preview || MOD_KIND_LABEL[pending.item.kind]}</span>
+              <span className="block text-fg-soft">{pending.item.preview || modItemLabel(pending.item)}</span>
               <span className="mt-2 block">{words.body}</span>
             </>
           }
@@ -119,7 +119,7 @@ function ModRow({ item, onAction }: { item: ModItem; onAction: (a: ModAction) =>
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <Pill tone="accent">{MOD_KIND_LABEL[item.kind] ?? item.kind}</Pill>
+            <Pill tone="accent">{modItemLabel(item)}</Pill>
             {item.hidden && <Pill tone="warn">Hidden</Pill>}
             {item.status !== "open" && (
               <AnyLink to={`/admin/moderation?status=${item.status}`}>

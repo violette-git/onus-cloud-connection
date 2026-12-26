@@ -431,6 +431,7 @@ const WALL: Array<[string, string, string]> = [
   ["Forum", "Longer talks, by topic", "/forum"],
   ["Find people", "Who is open to work together", "/find"],
   ["Collabs", "Songs that need a hand", "/collabs"],
+  ["Review swap", "Three honest reviews of your song", "/swap"],
   ["Rooms", "Songs being made out loud", "/rooms"],
   ["Requests", "Songs people want made", "/requests"],
   ["Recipes", "Prompts to copy or fork", "/recipes"],

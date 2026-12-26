@@ -1,21 +1,25 @@
 /**
- * Exposure for getting heard: the badges on a profile (challenge wins and Curator) and the
+ * Exposure for getting heard: the badges on a profile (challenge wins, Founding artist and Curator) and the
  * "Challenge winners" strip on Home. Both hide themselves when there is nothing to show.
  */
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Headphones, Trophy } from "lucide-react";
 import { challengeKeys, fetchHomeFeatures, fetchProfileBadges, placeLabel } from "../../lib/features/challenges";
+import { badgesToShow, foundingNo } from "../../lib/features/new/badges";
 import { displayName } from "../../lib/format";
 import type { ProfileBadge } from "../../lib/types";
 import { SongCoverPlate } from "../CoverPlate";
+import { FlyerButton } from "../ShareButton";
 import { cx } from "../ui";
 import { MadeTags } from "../MadeTags";
+import { FoundingStamp } from "./Founding";
 
 const chip =
   "inline-flex min-h-[28px] items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium leading-5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring";
 
 function BadgeChip({ badge }: { badge: ProfileBadge }) {
+  if (badge.kind === "founding_artist") return <FoundingStamp rank={badge.rank} />;
   if (badge.kind === "curator") {
     return (
       <Link to="/curators" className={cx(chip, "border-line bg-ink-800 text-fg-soft hover:border-fg hover:text-fg")} title="Listens to songs people send and picks some for Curator Picks radio">
@@ -43,19 +47,27 @@ function BadgeChip({ badge }: { badge: ProfileBadge }) {
   );
 }
 
-/** Badge chips under a profile's name. Winners first (best place first), then Curator. */
-export function ProfileBadges({ profileId, className }: { profileId: string; className?: string }) {
+/**
+ * Badges under a profile's name. Winners first (best place first), then Founding artist, then Curator.
+ * With `owner` (their own profile) the founding badge comes with a flyer to share.
+ */
+export function ProfileBadges({ profileId, owner, className }: { profileId: string; owner?: { handle: string; name: string } | false; className?: string }) {
   const q = useQuery({ queryKey: challengeKeys.badges(profileId), queryFn: () => fetchProfileBadges(profileId), retry: false, staleTime: 60_000 });
-  const list = [...(q.data ?? [])].sort((a, b) => {
-    if (a.kind !== b.kind) return a.kind === "challenge_winner" ? -1 : 1;
-    return (a.rank ?? 9) - (b.rank ?? 9) || (b.awarded_at ?? "").localeCompare(a.awarded_at ?? "");
-  });
+  const list = badgesToShow(q.data ?? []);
   if (!list.length) return null;
   return (
-    <ul className={cx("flex flex-wrap gap-2", className)} aria-label="Badges">
-      {list.slice(0, 8).map((b, i) => (
-        <li key={`${b.kind}-${b.challenge_id ?? i}-${b.rank ?? 0}`}>
+    <ul className={cx("flex flex-wrap items-center gap-2", className)} aria-label="Badges">
+      {list.map((b, i) => (
+        <li key={`${b.kind}-${b.challenge_id ?? i}-${b.rank ?? 0}`} className="flex max-w-full flex-wrap items-center gap-x-3 gap-y-2">
           <BadgeChip badge={b} />
+          {b.kind === "founding_artist" && owner ? (
+            <FlyerButton
+              path={`/u/${owner.handle}`}
+              label="Share my badge"
+              className="min-h-11"
+              flyer={{ kind: "Founding artist", title: owner.name, seed: profileId, plateTitle: owner.name, handle: owner.handle, stamp: foundingNo(b.rank) ?? "First 100" }}
+            />
+          ) : null}
         </li>
       ))}
     </ul>

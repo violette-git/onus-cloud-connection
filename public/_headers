@@ -7,3 +7,7 @@
 # The phone app's address shows the same pages as onus.social: search engines should list only the website.
 https://app.onus.social/*
   X-Robots-Tag: noindex
+# Fonts of the player for other websites. Some sites frame it without an origin of its own.
+/embed-assets/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=604800

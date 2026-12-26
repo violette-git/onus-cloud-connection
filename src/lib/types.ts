@@ -13,7 +13,8 @@ export type ReportTarget =
   | "post"
   | "comment"
   | "forum_topic"
-  | "forum_reply";
+  | "forum_reply"
+  | "swap_review";
 export type Accent = "violet" | "blue" | "teal" | "green" | "amber" | "rose" | "mono";
 export type ForumCategory = "general" | "feedback" | "prompts" | "showcase" | "collabs" | "help";
 export type NotificationKind =
@@ -40,7 +41,9 @@ export type NotificationKind =
   | "relay_revealed"
   | "collab_match"
   | "take_added"
-  | "take_accepted";
+  | "take_accepted"
+  | "swap_review"
+  | "swap_thanks";
 
 export interface Profile {
   id: string;
@@ -989,7 +992,7 @@ export interface CuratorPick {
   curator?: ProfileMini | null;
 }
 
-export type ProfileBadgeKind = "challenge_winner" | "curator";
+export type ProfileBadgeKind = "challenge_winner" | "curator" | "founding_artist";
 
 export interface ProfileBadge {
   profile_id: string;
@@ -997,6 +1000,7 @@ export interface ProfileBadge {
   label: string;
   challenge_id: string | null;
   challenge_title: string | null;
+  /** The place in a challenge, or the founding artist's number (1 to 100). */
   rank: number | null;
   song_id: string | null;
   awarded_at: string | null;

@@ -125,6 +125,10 @@ export default function PrivacyPage() {
         <p>
           To switch it off, turn off Share anonymous usage counts in Settings, or turn on Do Not Track in your browser. Then this browser sends nothing.
         </p>
+        <p>
+          The ONUS player on other websites keeps nothing in your browser. It counts a song once when it has played for five seconds, with a random id that is gone when
+          the page closes, and sends nothing with Do Not Track on. ONUS does not count or keep which site that was.
+        </p>
       </section>
       <section>
         <h2>Your choices</h2>
