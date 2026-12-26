@@ -22,9 +22,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - run: npm run test:radio-featured-db
-        env:
-          PG_BIN: /usr/lib/postgresql/16/bin
+      - run: PG_BIN="$(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1)" npm run test:radio-featured-db
       - run: npx tsc --noEmit && npx vite build
       - name: Look
         run: |
