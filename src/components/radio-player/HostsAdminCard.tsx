@@ -9,13 +9,13 @@ import { Play, Square } from "lucide-react";
 import { friendlyError } from "../../lib/errors";
 import { fetchHostChoice, saveHostChoice, type HostChoice } from "../../lib/features/hostVoices";
 import { fetchRadioStatus, radioKeys } from "../../lib/features/radio";
-import { ENGINES, VOICES, isLive, voiceById, voiceLabel, type VoiceEngine } from "../../radio/voices";
+import { ENGINES, VOICES, isLive, voiceById, type VoiceEngine } from "../../radio/voices";
 import { Toggle } from "../Field";
 import { Button } from "../ui";
 
 const CHOICE_KEY = ["admin", "host-voice"] as const;
 
-function VoiceRow({ label, value, playing, onPick, onPlay }: { label: string; value: string; playing: boolean; onPick: (id: string) => void; onPlay: () => void }) {
+function VoiceRow({ label, value, onAir, playing, onPick, onPlay }: { label: string; value: string; onAir: boolean; playing: boolean; onPick: (id: string) => void; onPlay: () => void }) {
   const id = `host-voice-${label.toLowerCase()}`;
   const v = voiceById(value);
   return (
@@ -23,8 +23,8 @@ function VoiceRow({ label, value, playing, onPick, onPlay }: { label: string; va
       <label htmlFor={id} className="field-label">
         {label}
       </label>
-      <div className="mt-1 flex gap-2">
-        <select id={id} className="input min-w-0 flex-1" value={value} onChange={(e) => onPick(e.target.value)}>
+      <div className="mt-1 flex flex-col gap-2 sm:flex-row">
+        <select id={id} className="input min-w-0 sm:flex-1" value={value} onChange={(e) => onPick(e.target.value)}>
           {(Object.keys(ENGINES) as VoiceEngine[]).map((e) => (
             <optgroup key={e} label={`${ENGINES[e].label} (${ENGINES[e].cost.toLowerCase()})`}>
               {VOICES.filter((x) => x.engine === e).map((x) => (
@@ -40,14 +40,14 @@ function VoiceRow({ label, value, playing, onPick, onPlay }: { label: string; va
           {playing ? "Stop" : "Hear"}
         </Button>
       </div>
-      {v && <p className="field-hint">{isLive(v) ? "Speaks any line right away." : "Its lines are recorded first, which takes up to a few hours. The voice you have now stays on until then."}</p>}
+      {v && <p className="field-hint">{onAir ? "On air now." : isLive(v) ? "Speaks any line right away." : "Its lines are recorded first, which takes up to a few hours. The voice you have now stays on until then."}</p>}
     </div>
   );
 }
 
 const nameOf = (id: string | null | undefined): string | null => {
   const v = voiceById(id);
-  return v ? voiceLabel(v) : null;
+  return v ? `${v.name} (${ENGINES[v.engine].label})` : null;
 };
 
 export function HostsAdminCard() {
@@ -138,9 +138,9 @@ export function HostsAdminCard() {
           }}
         >
           <Toggle checked={now.enabled} onChange={(on) => edit({ enabled: on })} label="Hosts on the radio" description="Off keeps both hosts quiet on every channel." />
-          <VoiceRow label="Vesper" value={now.voice_a} playing={playing === "a"} onPick={(id) => edit({ voice_a: id })} onPlay={() => hear("a", now.voice_a)} />
+          <VoiceRow label="Vesper" value={now.voice_a} onAir={h?.on_air.a === now.voice_a} playing={playing === "a"} onPick={(id) => edit({ voice_a: id })} onPlay={() => hear("a", now.voice_a)} />
           <Toggle checked={now.second_host} onChange={(on) => edit({ second_host: on })} label="Rook joins in" description="A few words over the start of about 2 songs in 5." />
-          <VoiceRow label="Rook" value={now.voice_b} playing={playing === "b"} onPick={(id) => edit({ voice_b: id })} onPlay={() => hear("b", now.voice_b)} />
+          <VoiceRow label="Rook" value={now.voice_b} onAir={h?.on_air.b === now.voice_b} playing={playing === "b"} onPick={(id) => edit({ voice_b: id })} onPlay={() => hear("b", now.voice_b)} />
           <Button type="submit" disabled={!draft || save.isPending}>
             {save.isPending ? "Saving..." : "Save hosts"}
           </Button>
