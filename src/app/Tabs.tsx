@@ -25,6 +25,7 @@ import { cyrb53 } from "../lib/hash";
 import { PLATE_INKS } from "../lib/plate";
 import { PLAYLIST_SONG_SELECT, PROFILE_CARD, SONG_SELECT } from "../lib/selects";
 import { supabase } from "../lib/supabase";
+import { CHART, EXPLORE_TOP, HOME_TOP, NEXT_LINE, NEXT_TITLE } from "../lib/trending";
 import type { Playlist, PlaylistSong, ProfileMini, Song } from "../lib/types";
 import { PlayAll } from "./Listen";
 import { Lead, Note, RowsLoading, Section, SongRows, TabHead } from "./parts";
@@ -78,18 +79,24 @@ function People() {
 }
 
 export function AppExplore() {
-  const hot = useTrendingSongs(12);
+  const hot = useTrendingSongs(HOME_TOP);
   const fresh = useNewSongs(4);
   const hotSongs = (hot.data?.items ?? []).map((x) => x.song);
+  const next = hot.data?.next ?? [];
   return (
     <div className="pb-6">
       <TabHead title="Explore" />
       <Link to="/search" className="oa-find">
         <Search className="h-5 w-5" aria-hidden /> Songs, people, genres
       </Link>
-      {!hot.data?.fallback && (
-        <Section title="Trending" to="/explore?tab=trending">
-          {hot.isLoading ? <RowsLoading rows={3} /> : hot.isError ? <ErrorState compact className="mx-4" error={hot.error} onRetry={() => void hot.refetch()} /> : <div className="oa-peek"><SongRows songs={hotSongs.slice(0, 6)} from="Trending" numbered /></div>}
+      {(hotSongs.length > 0 || !hot.data) && (
+        <Section title="Trending" to="/explore?tab=trending" link="Top 100">
+          {hot.isLoading ? <RowsLoading rows={3} /> : hot.isError ? <ErrorState compact className="mx-4" error={hot.error} onRetry={() => void hot.refetch()} /> : <div className="oa-peek"><SongRows songs={hotSongs.slice(0, 6)} from={CHART} numbered /></div>}
+        </Section>
+      )}
+      {next.length > 0 && hotSongs.length < 6 && (
+        <Section title={NEXT_TITLE} to="/explore?tab=trending">
+          <div className="oa-peek"><SongRows songs={next.slice(0, 6)} from={NEXT_TITLE} /></div>
         </Section>
       )}
       <Link to="/guess" className="oa-guess">
@@ -127,22 +134,33 @@ export function AppExplore() {
   );
 }
 
-/** Trending, all of it, as songs to tap. */
+/** The top 100 as songs to tap, and what fills it while fewer songs rank. */
 export function TrendingPage() {
-  const q = useTrendingSongs(20);
+  const q = useTrendingSongs(EXPLORE_TOP);
+  const ranked = (q.data?.items ?? []).map((x) => x.song);
+  const next = q.data?.next ?? [];
+  const chart = ranked.length > 0 || !q.data;
   return (
     <ListPage
-      title={q.data?.fallback ? "New songs" : "Trending"}
-      songs={(q.data?.items ?? []).map((x) => x.song)}
-      numbered={!q.data?.fallback}
+      title={chart ? CHART : NEXT_TITLE}
+      songs={chart ? ranked : next}
+      numbered={chart}
       loading={q.isLoading}
       error={q.isError ? q.error : undefined}
       retry={() => void q.refetch()}
       empty={<Note>No songs yet.</Note>}
       foot={
-        <div className="oa-embed px-4 pt-5">
-          <HowTrendingWorks source={q.data?.source} />
-        </div>
+        <>
+          {ranked.length > 0 && next.length > 0 && (
+            <Section title={NEXT_TITLE}>
+              <Note>{NEXT_LINE}</Note>
+              <SongRows songs={next} from={NEXT_TITLE} />
+            </Section>
+          )}
+          <div className="oa-embed px-4 pt-5">
+            <HowTrendingWorks source={q.data?.source} />
+          </div>
+        </>
       }
     />
   );

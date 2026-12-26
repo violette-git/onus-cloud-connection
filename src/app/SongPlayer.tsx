@@ -11,7 +11,9 @@ import { useRadioPlayer } from "../components/radio-player/RadioPlayerProvider";
 import { useToast } from "../components/Toast";
 import { playLock } from "../lib/playLock";
 import { clearOnAirIf, setOnAir } from "../lib/onAir";
-import { track as count } from "../lib/track";
+import { noteProgress, track as count } from "../lib/track";
+import { markChartPress } from "../lib/trendSignals";
+import { CHART } from "../lib/trending";
 import type { Song } from "../lib/types";
 import { hasNativePlayer, isRadioItem, nativePlayer, type NativePlayerState, type NativeTrack } from "../native/onusPlayer";
 import { SongPlayerContext, type Repeat, type SongPlayer } from "./context";
@@ -93,6 +95,8 @@ export function SongPlayerProvider({ children }: { children: ReactNode }) {
     if (lastSong.current === id) return;
     lastSong.current = id;
     notePlayed(id);
+    // Playing down the chart is the chart's doing, for every song of it.
+    if (queueRef.current.from === CHART) markChartPress(id);
     count("song_play", { song_id: id, props: { player: "file" } });
   }, []);
 
@@ -157,6 +161,7 @@ export function SongPlayerProvider({ children }: { children: ReactNode }) {
       } else if (resumeAt.current === 0) setPosition(st.position / 1000);
       if (st.playing) {
         noteStart(id);
+        noteProgress(id, st.position / 1000, secs);
         if (playLock.owner() !== LOCK_ID) playLock.claim(LOCK_ID);
       } else playLock.release(LOCK_ID);
     };
@@ -465,6 +470,8 @@ export function SongPlayerProvider({ children }: { children: ReactNode }) {
           onPause={() => setPlaying(false)}
           onTimeUpdate={(e) => {
             if (resumeAt.current === 0) setPosition(e.currentTarget.currentTime);
+            const t = current(queueRef.current);
+            if (t) noteProgress(t.id, e.currentTarget.currentTime, e.currentTarget.duration);
           }}
           onLoadedMetadata={(e) => {
             setDuration(e.currentTarget.duration || 0);

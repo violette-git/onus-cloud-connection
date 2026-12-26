@@ -6,12 +6,17 @@ import type { Song } from "./types";
 /** Where a trending list came from: the hot_songs score, the older likes-only ranking, or newest songs. */
 export type TrendingSource = "hot" | "likes" | "new";
 
-/** What each signal is worth in hot_songs (same numbers as the migration). */
-export const TRENDING_WEIGHTS = { like: 1, dislike: -1, comment: 2, reaction: 0.5, heat: 25 } as const;
+/** How many songs each chart shows. Home's are the first of Explore's: it is one chart. */
+export const HOME_TOP = 20;
+export const EXPLORE_TOP = 100;
+/** What each signal is worth in hot_songs (same numbers as migration 20261226220000). */
+export const TRENDING_WEIGHTS = { like: 1, dislike: -1, comment: 2, reaction: 0.5, heat: 10, playlist: 3, share: 1, follow: 2, play: 0.25, finish: 0.5, playsMax: 1.5 } as const;
 /** Every signal loses half its weight after this many days. */
 export const TRENDING_HALF_LIFE_DAYS = 3;
-/** How far back hot_songs looks by default. */
+/** How far back trending looks. */
 export const TRENDING_WINDOW_DAYS = 14;
+/** Seconds of a song that count as hearing it out: nearly all of it, or three minutes of a long one. */
+export const finishAt = (length: number): number | null => (Number.isFinite(length) && length > 0 ? Math.min(length * 0.9, 180) : null);
 
 /** One ranked song with its signal counts. Counts are null when the source does not report them. */
 export interface TrendingSong {
@@ -22,6 +27,8 @@ export interface TrendingSong {
   dislikes: number | null;
   comments: number | null;
   heat: number | null;
+  /** How many different people played it lately. Only ever a number. */
+  listeners: number | null;
   /** Likes in the last few days (the older ranking). Kept for callers that used it. */
   recentLikes: number;
 }
@@ -33,6 +40,7 @@ export interface RankedRow {
   dislikes: number | null;
   comments: number | null;
   heat: number | null;
+  listeners: number | null;
   recentLikes: number;
 }
 
@@ -56,6 +64,7 @@ export function readHotRows(data: unknown): RankedRow[] {
         dislikes: num(row.dislike_count) ?? 0,
         comments: num(row.comment_count) ?? 0,
         heat: num(row.heat_count) ?? 0,
+        listeners: num(row.play_count),
         recentLikes: num(row.like_count) ?? 0,
       },
     ];
@@ -68,7 +77,7 @@ export function readLikesRows(data: unknown): RankedRow[] {
   return data.flatMap((r) => {
     const row = r as Record<string, unknown>;
     if (typeof row.song_id !== "string" || !row.song_id) return [];
-    return [{ song_id: row.song_id, score: null, likes: null, dislikes: null, comments: null, heat: null, recentLikes: num(row.recent_likes) ?? 0 }];
+    return [{ song_id: row.song_id, score: null, likes: null, dislikes: null, comments: null, heat: null, listeners: null, recentLikes: num(row.recent_likes) ?? 0 }];
   });
 }
 
@@ -81,15 +90,25 @@ export function mergeRanked(rows: RankedRow[], songs: Song[]): TrendingSong[] {
     const song = byId.get(r.song_id);
     if (!song || seen.has(song.id)) continue;
     seen.add(song.id);
-    out.push({ song, score: r.score, likes: r.likes, dislikes: r.dislikes, comments: r.comments, heat: r.heat, recentLikes: r.recentLikes });
+    out.push({ song, score: r.score, likes: r.likes, dislikes: r.dislikes, comments: r.comments, heat: r.heat, listeners: r.listeners, recentLikes: r.recentLikes });
   }
   return out;
 }
 
-/** Newest songs shaped as trending items, for when nothing is trending yet. */
-export function asNewest(songs: Song[]): TrendingSong[] {
-  return songs.map((song) => ({ song, score: null, likes: null, dislikes: null, comments: null, heat: null, recentLikes: 0 }));
+/** The songs with these ids, in this order, without the ones already in `taken` or gone. */
+export function pickSongs(ids: string[], songs: Song[], taken: TrendingSong[]): Song[] {
+  const byId = new Map(songs.map((s) => [s.id, s]));
+  const seen = new Set(taken.map((t) => t.song.id));
+  return ids.flatMap((id) => {
+    const song = byId.get(id);
+    if (!song || seen.has(id)) return [];
+    seen.add(id);
+    return [song];
+  });
 }
+
+/** Song ids out of rpc chart_next. */
+export const readIds = (data: unknown): string[] => (Array.isArray(data) ? data.flatMap((r) => (typeof (r as { song_id?: unknown })?.song_id === "string" ? [(r as { song_id: string }).song_id] : [])) : []);
 
 /** The error PostgREST gives when an rpc does not exist yet (or its arguments do not match). */
 export function isMissingRpc(err: { code?: string; message?: string } | null | undefined): boolean {
@@ -117,9 +136,10 @@ export function topScore(items: Array<Pick<TrendingSong, "score">>): number | nu
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 /** A short spoken line for a row's signals, for screen readers ("2 heat, 5 likes, 1 comment"). */
-export function signalsLabel(item: Pick<TrendingSong, "likes" | "comments" | "heat" | "dislikes">): string {
+export function signalsLabel(item: Pick<TrendingSong, "likes" | "comments" | "heat" | "dislikes"> & { listeners?: number | null }): string {
   const parts: string[] = [];
   if (item.heat !== null && item.heat > 0) parts.push(plural(item.heat, "heat", "heat"));
+  if (item.listeners) parts.push(plural(item.listeners, "person listened", "people listened"));
   if (item.likes !== null) parts.push(plural(item.likes, "like", "likes"));
   if (item.comments !== null) parts.push(plural(item.comments, "comment", "comments"));
   if (item.dislikes !== null && item.dislikes > 0) parts.push(plural(item.dislikes, "dislike", "dislikes"));
@@ -132,12 +152,20 @@ export function formatScore(score: number | null): string {
   return score >= 10 ? String(Math.round(score)) : (Math.round(score * 10) / 10).toString();
 }
 
+/** The chart's name on a list. A play from a list with this name counts as the chart's. */
+export const CHART = "Trending";
+/** The words over the songs that follow the ranked ones. */
+export const NEXT_TITLE = "Give these a listen";
+export const NEXT_LINE = "New songs and ones hardly anyone has heard yet, however old they are. The list changes every day.";
+
 /** The plain-words explanation used in the "How trending works" panel. One sentence each. */
 export const HOW_TRENDING_WORKS: string[] = [
-  "Likes and comments push a song up, and emoji reactions give it a small nudge. Dislikes pull it down.",
-  `Everyone gets one heat to give. It is a big boost, worth ${TRENDING_WEIGHTS.heat} likes, and you can move it to another song once a day.`,
-  `Newer activity counts more. Each like, comment or heat fades to half its weight after about ${TRENDING_HALF_LIFE_DAYS} days.`,
-  "Your own votes on your own song do not count.",
-  "Votes from brand-new accounts count half for their first day.",
-  "Each person's comments on a song count once, so a long thread cannot game it.",
+  "Likes, comments, emoji reactions and playlists push a song up, and so does listening, most of all to the end. Dislikes pull it down.",
+  "It also helps when a shared link brings someone in, when a song wins its artist a follower, and when people like it while it's on the radio.",
+  `Everyone gets one heat to give. It is worth ${TRENDING_WEIGHTS.heat} likes, and you can move it to another song once a day.`,
+  "Many listeners count for more than one person playing a song over and over, and nobody can push up their own song.",
+  `Only what happens now counts. Everything fades to half its weight after about ${TRENDING_HALF_LIFE_DAYS} days, so a song that sat quiet for a year has the same chance as one from today.`,
+  "Smaller artists get a lift, and so does a song that is growing faster than usual.",
+  "An artist can have 2 songs in the top 20 and 10 in the top 100: their most popular ones. More only fit while there aren't enough artists to fill the chart.",
+  "Listening counts when you are signed in. Nobody can see who played what.",
 ];
