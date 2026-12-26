@@ -180,7 +180,7 @@ def posture(name, *words):
 
 # ---- install ----
 sh("svc power stayon true; settings put global hide_error_dialogs 1; settings put system accelerometer_rotation 0")
-if KIND == "book":
+if KIND in ("book", "fold-pictures"):
     run("adb", "emu", "unfold", wait=10)
 for _ in range(3):
     said = run("adb", "install", APK, wait=180)
@@ -231,6 +231,49 @@ if KIND == "pictures":
                 shot(f"{name}-song")
                 check(f"{name}: a song on", bool(on), on and on[2])
     print("Pictures taken")
+    sys.exit(bool(failed))
+
+# ---- pictures of a fold, on its side too ----
+if KIND == "fold-pictures":
+    sh(f"pm grant {PKG} android.permission.POST_NOTIFICATIONS; settings put global sysui_demo_allowed 1; "
+       "settings put global auto_time_zone 0; service call alarm 3 s16 America/Chicago >/dev/null; settings put system screen_brightness 255")
+    sh(f"am start -W -n {PKG}/.MainActivity", 60)
+    time.sleep(25)
+    go("/radio")
+    time.sleep(10)
+    tap(r"^Tune in$", "tune-in")
+    check("radio on", bool(playing()))
+    demo = "am broadcast -a com.android.systemui.demo -e command"
+    calm = (f"{demo} enter; {demo} notifications -e visible false; {demo} battery -e level 100 -e plugged false; "
+            f"{demo} network -e wifi show -e level 4 -e fully true; {demo} clock -e hhmm $(date +%H%M)")
+    first = pid()
+
+    def turn(n):
+        sh(f"cmd window user-rotation lock {n}")
+
+    def look(name):
+        time.sleep(8)
+        sh(calm)
+        time.sleep(3)
+        shape(name, first)
+
+    for page, called in (("/radio", "radio"), ("/explore", "explore")):
+        go(page)
+        time.sleep(8)
+        for state, word in (("OPENED", "unfold"), ("CLOSED", "fold")):
+            posture(state, word)
+            turn(0)
+            look(f"{called}-{state.lower()}")
+            turn(1)
+            look(f"{called}-{state.lower()}-on-its-side")
+        if called == "radio":
+            posture("OPENED", "unfold")
+            turn(0)
+            posture("HALF_OPENED", "posture", "2")
+            look("radio-half-folded")
+            turn(1)
+            look("radio-half-folded-on-its-side")
+            posture("OPENED", "unfold")
     sys.exit(bool(failed))
 
 # ---- open ----
@@ -305,7 +348,7 @@ time.sleep(8)
 if player()[0] != 3:
     sh("cmd media_session dispatch play")
     playing(20)
-if KIND == "book":
+if KIND in ("book", "fold-pictures"):
     shape("open", first)
     posture("CLOSED", "fold"); shape("closed", first)
     posture("OPENED", "unfold"); shape("open-again", first)
