@@ -170,7 +170,7 @@ function TrendingRow({ item, rank, top }: { item: TrendingSong; rank: number; to
             <span className="hidden shrink-0 sm:inline">{timeAgo(song.created_at)}</span>
             <MadeTags id={song.id} song={song} />
           </div>
-          <TrendingSignals item={item} className="mt-2 sm:hidden" />
+          <TrendingSignals item={item} className="mt-2 flex-wrap sm:hidden" />
         </div>
         <TrendingSignals item={item} className="hidden sm:flex" />
         {spoken && <span className="sr-only">{spoken}.</span>}

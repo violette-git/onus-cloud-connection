@@ -23,6 +23,8 @@ create table if not exists trending_private.state (
   secret bytea not null,
   built_at timestamptz,
   built_day date,
+  -- Not made again before this: 20 seconds, or 30 times as long as making it took once the site is big.
+  again_at timestamptz,
   links_at timestamptz,
   active int not null default 0, -- people signed in here in the last 14 days
   -- Two settings: what a fresh start is worth, and from how many active people a song needs 3 of them to chart.
@@ -161,13 +163,13 @@ language sql stable security definer set search_path = '' as $$
 $$;
 
 create or replace function trending_private.rebuild() returns void
-language plpgsql volatile security definer set search_path = '' as $$
+language plpgsql volatile security definer set search_path = '' set enable_nestloop = off set jit = off as $$
 declare
   st trending_private.state; v_today date := (now() at time zone 'utc')::date;
   v_day date := (now() at time zone 'America/Chicago')::date;
 begin
   select * into st from trending_private.state for update;
-  if st.built_at > now() - interval '20 seconds' then return; end if;
+  if st.again_at > now() then return; end if;
 
   -- Which accounts are one person: looked at every 10 minutes.
   if st.links_at is null or st.links_at < now() - interval '10 minutes' then
@@ -207,10 +209,10 @@ begin
     where p.kind = 'song' and p.starts_at > now() - interval '14 days' and p.starts_at < now() group by t.song_id
   ), v as (
     -- One vote of each kind for each person, none on their own song.
-    select distinct on (x.song_id, x.kind, w.person) x.song_id, trending_private.code(w.person, x.song_id) as who,
-      x.w * case when x.kind like 'radio %' then coalesce((select a.f from air a where a.song_id = x.song_id), 1) else 1 end as w, x.at,
+    select distinct on (x.song_id, x.kind, w.person) x.song_id, extensions.hmac(convert_to(w.person::text || ':' || x.song_id::text, 'UTF8'), st.secret, 'sha256') as who, -- the same as code()
+      x.w * case when x.kind like 'radio %' then coalesce(a.f, 1) else 1 end as w, x.at,
       w.created_at > x.at - interval '1 day' as is_new
-    from trending_private.votes() x join who w on w.id = x.user_id join live l on l.id = x.song_id and l.artist <> w.person
+    from trending_private.votes() x join who w on w.id = x.user_id join live l on l.id = x.song_id and l.artist <> w.person left join air a on a.song_id = x.song_id
     order by x.song_id, x.kind, w.person, x.at desc
   ), heard as (
     -- One person's listening: a play a day 0.25 (0.5 when heard to the end), 0.25 more for coming back another day, 1.5 at most.
@@ -249,24 +251,27 @@ begin
       -- A song's fresh start: its first love in 14 days, or its upload while nobody has found it. A song that sat
       -- unheard for a year starts exactly like one from today; the upload date takes nothing off anywhere.
       coalesce(min(x.at) filter (where x.raw > 0), l.created_at) as fresh_from,
-      (select count(*) from public.follows f where f.followee_id = l.owner_id) as followers
+      coalesce(max(f.n), 0) as followers
     from live l left join pts x on x.song_id = l.id
-    group by l.id, l.artist, l.created_at, l.genres, l.owner_id
+    left join (select fo.followee_id, count(*) as n from public.follows fo group by fo.followee_id) f on f.followee_id = l.owner_id
+    group by l.id, l.artist, l.created_at, l.genres
   ), genre as (
     -- Songs compete with their own genre's usual numbers, once 10 songs of a genre have points: up to half more or a third less.
     select g.genre, greatest(0.667, least(1.5, sqrt((select avg(b.base) from song b where b.base > 0) / avg(s.base)))) as f
     from song s cross join lateral unnest(s.genres) as g(genre) where s.base > 0 group by g.genre having count(*) >= 10
+  ), song_genre as (
+    select s.id, avg(g.f) as f from song s cross join lateral unnest(s.genres) as x(genre) join genre g on g.genre = x.genre group by s.id
   ), scored as (
     select s.id, s.artist, s.fresh_from as created_at, s.crowd,
       s.base
         * case when s.base > 0 then
             (1 + 0.5 * greatest(0, 1 - s.followers / 100.0)) -- small artists: up to half more, gone at 100 followers
             * (1 + case when s.people >= 3 and s.lately >= 2 * greatest(s.usual, 1) then least(0.5, 0.25 * (s.lately / greatest(s.usual, 1) - 1)) else 0 end) -- growing faster than usual
-            * coalesce((select avg(g.f) from genre g where g.genre = any (s.genres)), 1)
+            * coalesce(sg.f, 1)
           else 1 end
         -- A fresh start is worth half a like, gone after 48 hours.
         + case when s.base >= 0 then st.fresh * greatest(0, 1 - extract(epoch from now() - s.fresh_from) / 172800.0) else 0 end as score
-    from song s
+    from song s left join song_genre sg on sg.id = s.id
   ), mine as (
     -- An artist's own songs, best first: 2 in the top 20, 10 in the top 100.
     select z.*, row_number() over (partition by z.artist order by z.score desc, z.created_at desc, z.id) as nth from scored z
@@ -279,10 +284,11 @@ begin
     select t.*, row_number() over (order by case when t.first20 then 0 when t.nth <= 10 then 1 else 2 end, t.score desc, t.created_at desc, t.id) as rank from top t
   )
   select p.rank, p.id, round(p.score::numeric, 3),
-    (select count(*) from heard h where h.song_id = p.id), (select count(*) from heard h where h.song_id = p.id and h.finished)
-  from placed p where p.rank <= 100;
+    coalesce(h.n, 0), coalesce(h.done, 0)
+  from placed p left join (select he.song_id, count(*) as n, count(*) filter (where he.finished) as done from heard he group by he.song_id) h on h.song_id = p.id
+  where p.rank <= 100;
 
-  update trending_private.state set built_at = now(), built_day = v_day;
+  update trending_private.state set built_at = now(), built_day = v_day, again_at = now() + greatest(interval '20 seconds', 30 * (clock_timestamp() - now()));
 end $$;
 
 drop function if exists public.hot_songs(int, int);
@@ -291,7 +297,7 @@ create function public.hot_songs(p_limit int default 20, p_days int default 14)
 returns table (song_id uuid, score numeric, like_count int, dislike_count int, comment_count int, heat_count int, play_count int, finish_count int)
 language plpgsql volatile security definer set search_path = '' as $$
 begin
-  if coalesce((select st.built_at < now() - interval '20 seconds' from trending_private.state st), true)
+  if coalesce((select st.again_at <= now() from trending_private.state st), true)
     and pg_try_advisory_xact_lock(hashtext('onus trending')) then
     begin
       perform trending_private.rebuild();
@@ -312,15 +318,18 @@ grant execute on function public.hot_songs(int, int) to anon, authenticated, ser
 -- songs closest to charting, then by turns a new one and one that has hardly been heard, whatever its age, artists
 -- in turn too. The order changes every day.
 create or replace function public.chart_next(p_limit int default 20) returns table (song_id uuid)
-language sql stable security definer set search_path = '' as $$
+language sql stable security definer set search_path = '' set enable_nestloop = off as $$
   with day as (select (now() at time zone 'America/Chicago')::date::text as d),
-  rest as (
-    select s.id, s.owner_id, s.created_at > now() - interval '7 days' as is_new,
-      exists (select 1 from trending_private.notes n where n.song_id = s.id and n.kind in ('play', 'finish'))
-        or exists (select 1 from trending_private.votes() v where v.song_id = s.id and v.w > 0 and v.user_id <> s.owner_id) as started,
-      (select coalesce(sum(d.plays), 0) from trending_private.song_days d where d.song_id = s.id) as heard,
+  love as (
+    select n.song_id from trending_private.notes n where n.kind in ('play', 'finish')
+    union select v.song_id from trending_private.votes() v join public.songs so on so.id = v.song_id where v.w > 0 and v.user_id <> so.owner_id
+  ), plays as (
+    select d.song_id, sum(d.plays) as n from trending_private.song_days d group by d.song_id
+  ), rest as (
+    select s.id, s.owner_id, s.created_at > now() - interval '7 days' as is_new, l.song_id is not null as started, coalesce(p.n, 0) as heard,
       md5(s.id::text || (select d from day)) as shuffle
-    from public.songs s where s.hidden_at is null and not exists (select 1 from trending_private.chart c where c.song_id = s.id)
+    from public.songs s left join love l on l.song_id = s.id left join plays p on p.song_id = s.id
+    where s.hidden_at is null and not exists (select 1 from trending_private.chart c where c.song_id = s.id)
   ), turns as (
     select r.*, row_number() over (partition by r.started, r.is_new, r.owner_id order by r.heard, r.shuffle) as turn from rest r
   ), lined as (
