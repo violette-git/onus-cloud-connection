@@ -343,9 +343,34 @@ const radioTracksMine = [
    Names and taglines are the station's own; the songs on them are demo songs. As on the server, a channel is on
    the dial once it has enough songs, and asking for one that is not plays the flagship.
    MOCK_NO_LINEUP=1 (node only) leaves radio_lineup out, to check the one-station fallback. */
+/* ONUS Featured: the month is open, with last month's demo song still on the station. Adds really go through here. */
+const featuredState = { used: null, on: true, earlier: [{ song_id: uuid(704), title: "Demo song: Slow Kettle", cover_url: null, month: "2026-11-01", playing: true }] };
+const featuredMine = () => {
+  const own = [{ song_id: uuid(701), title: "Demo song: Porch Light", cover_url: null }, { song_id: uuid(706), title: "Demo song: Treblo Tidewater", cover_url: null }];
+  const f = featuredState;
+  return { month: "2026-12-01", next_month: "2027-01-01", used: f.used !== null, this_month: f.used && { song_id: f.used.song_id, title: f.used.title, on: f.on },
+    on_station: [...(f.used && f.on ? [{ ...f.used, month: "2026-12-01", playing: true }] : []), ...f.earlier], can_add: own.filter((s) => !(f.on && f.used?.song_id === s.song_id)) };
+};
+const refuse = (message) => ({ __error: { code: "P0001", message } });
+const FEATURED_RPCS = {
+  featured_mine: () => featuredMine(),
+  featured_add: (args) => {
+    const f = featuredState;
+    if (f.used) return refuse(`You already added "${f.used.title}" for December. Your next one opens January 1`);
+    f.used = featuredMine().can_add.find((s) => s.song_id === args.p_song) ?? null;
+    f.on = true;
+    return f.used ? featuredMine() : refuse("You can only add your own songs");
+  },
+  featured_remove: (args) => {
+    if (featuredState.used?.song_id === args.p_song) featuredState.on = false;
+    featuredState.earlier = featuredState.earlier.filter((s) => s.song_id !== args.p_song);
+    return featuredMine();
+  },
+};
 const NO_LINEUP = typeof process !== "undefined" && process.env?.MOCK_NO_LINEUP === "1";
 const demoBlock = (id, name, tagline, start, end) => ({ id, name, tagline, start_min: start, end_min: end, days: null, genres: [], lean: 0.7 });
 const demoChannel = (sort, id, name, track_count, tagline, genres) => ({ id, name, tagline, genres, live: false, sort, track_count, blocks: [], block_now: null, block_next: null });
+const FEATURED_SOON = typeof process !== "undefined" && process.env?.MOCK_FEATURED === "soon";
 const RUSH_OPEN = typeof process !== "undefined" && process.env?.MOCK_RUSH === "open";
 const RUSH_NEW = typeof process !== "undefined" && process.env?.MOCK_RUSH === "new";
 const RADIO_CHANNELS = [
@@ -360,6 +385,8 @@ const RADIO_CHANNELS = [
     ],
     block_now: null, block_next: null,
   },
+  // ONUS Featured: open with 6 songs. MOCK_FEATURED=soon (node only) empties it.
+  demoChannel(2, "featured", "ONUS Featured", FEATURED_SOON ? 0 : 6, "One song a month from each artist, picked by the artist.", []),
   demoChannel(5, "experimental", "ONUS Experimental", 21, "No format. Glitch, noise and songs that break the rules.", ["Experimental"]),
   demoChannel(10, "heavy", "ONUS Heavy", 14, "Metal, rock and the loud stuff.", ["Metal", "Rock", "Punk", "Hardcore"]),
   // ONUS Rush waits for songs with 2 of 5 in. MOCK_RUSH=open (node only) puts it on the dial, MOCK_RUSH=new empties it.
@@ -374,7 +401,7 @@ const RADIO_CHANNELS = [
 const openChannels = () => RADIO_CHANNELS.filter((c) => c.live || (c.id === "rush" ? RUSH_OPEN : c.track_count > 0));
 function radioLineup() {
   return { version: 1, station: "ONUS Radio", tz: "America/Chicago", host: { name: "Dez" }, channels: openChannels(),
-    opening: RADIO_CHANNELS.filter((c) => c.id === "rush" && !RUSH_OPEN).map(({ id, name, tagline, genres, sort, track_count }) => ({ id, name, tagline, genres, sort, have: track_count, need: 5 })) };
+    opening: RADIO_CHANNELS.filter((c) => (c.id === "rush" && !RUSH_OPEN) || (c.id === "featured" && FEATURED_SOON)).map(({ id, name, tagline, genres, sort, track_count }) => ({ id, name, tagline, genres, sort, have: track_count, need: id === "featured" ? 1 : 5 })) };
 }
 function radioChannelNow(id) {
   const ch = openChannels().find((c) => c.id === id) ?? RADIO_CHANNELS[0];
@@ -523,6 +550,7 @@ const rpcs = {
   ...GROWTH.rpcs,
   ...TRACK.rpcs,
   ...GUESS.rpcs,
+  ...FEATURED_RPCS,
   /* admin console RPCs (scripts/mock-admin.mjs) */
   ...ADMIN_RPCS,
   radio_now: () => radioNow(),
@@ -540,7 +568,7 @@ const rpcs = {
   radio_hosts_cast: () => ({
     enabled: true, second_host: true, host: "main", second: "second",
     hosts: [["main", "Dez", "kokoro-aoede"], ["chill", "Hush", "kokoro-nicole"], ["loud", "Pepper", "supertonic-f2"], ["second", "Pops", "supertonic-m5"]].map(([id, name, voice]) => ({ id, name, voice, prev_voice: null })),
-    cast: [["beats", "main", "second", ["R&B", "Soul"], "chill"], ["drift", "chill", "second"], ["rush", "loud", null], ["heavy", "loud", null]].map(([channel, host, second, swap_genres = [], swap_host = null]) => ({ channel, host, second, swap_genres, swap_host })),
+    cast: [["beats", "main", "second", ["R&B", "Soul"], "chill"], ["drift", "chill", "second"], ["indie", "chill", "second"], ["experimental", "loud", "second"], ["rush", "loud", null], ["heavy", "loud", null]].map(([channel, host, second, swap_genres = [], swap_host = null]) => ({ channel, host, second, swap_genres, swap_host })),
   }),
   ...(NO_LINEUP ? {} : { radio_lineup: () => radioLineup(), radio_channel_now: (args) => radioChannelNow(args.p_channel) }),
   profile_collaborators: (args) => COLLABORATORS[args.p_profile] ?? [],
@@ -627,7 +655,8 @@ export function mockRest(method, urlString, accept = "", user = ME, body = null)
     } catch {
       args = {};
     }
-    return json(200, fn ? fn(args) : null);
+    const out = fn ? fn(args) : null;
+    return out?.__error ? json(400, out.__error) : json(200, out);
   }
   const table = url.pathname.replace("/rest/v1/", "");
   const rows = applyFilters(tables[table] ?? [], url.searchParams);
@@ -745,11 +774,12 @@ export const MOCK_ROUTES = [
   ["song-file-owner", `/songs/${uuid(701)}`, "Audio file attached"],
   ["song-file-other", `/songs/${uuid(702)}`, "This song can play in the ONUS app"],
   ["play-radio", "/play", "ONUS Radio"],
-  ["help-radio", "/help", "Both are AI voices"],
+  ["help-radio", "/help", "All of them are AI voices"],
   ["radio-channels", "/radio", NO_LINEUP ? "One station for everyone" : "ONUS Heavy"],
   ["radio-schedule", "/radio", NO_LINEUP ? "Demo song: Night Bus Home" : "Today on ONUS Radio"],
   ["radio-channel-heavy", "/radio?ch=heavy", NO_LINEUP ? "Demo song: Night Bus Home" : "Coming up on ONUS Heavy"],
   ["radio-channel-human", "/radio?ch=human", NO_LINEUP ? "Demo song: Night Bus Home" : "Coming up on ONUS Human"],
+  ["radio-channel-featured", "/radio?ch=featured", NO_LINEUP ? "Demo song: Night Bus Home" : FEATURED_SOON ? "ONUS Featured opens with its first song" : "One song a month, and you choose it"],
   ["radio-channel-rush", "/radio?ch=rush", NO_LINEUP ? "Demo song: Night Bus Home" : RUSH_OPEN ? "Coming up on ONUS Rush" : "ONUS Rush isn't on yet"],
   ["radio-channel-closed", "/radio?ch=picks", "Demo song: Night Bus Home"],
   ["radio-channel-unknown", "/radio?ch=nope", "Demo song: Night Bus Home"],

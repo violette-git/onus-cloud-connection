@@ -5,7 +5,7 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 # Same database as the Rush check, up to and including the Rush migration.
-eval "$(sed -n '/^BIN=/,/^chmod a+r/p' "$ROOT/scripts/radio-rush-db-test.sh" | sed 's/55449/55451/')"
+eval "$(sed -n '/^BIN=/,/^chmod a+r/p' "$ROOT/scripts/radio-rush-db-test.sh" | sed 's/55449/55452/')"
 HOSTS="$M/20261226050000_onus_host_voices.sql"
 cp "$HOSTS" "$T/host_voices_test.sql" "$T/host_voices_undo.sql" "$DIR/"; chmod a+r "$DIR"/*.sql
 "${PSQL[@]}" -f "$DIR/before.sql" >/dev/null 2>"$DIR/err" || { cat "$DIR/err"; exit 1; }
