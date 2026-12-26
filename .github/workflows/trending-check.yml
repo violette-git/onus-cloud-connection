@@ -3,7 +3,7 @@
 name: Trending check
 on:
   push:
-    branches: ["trending-top*"]
+    branches: ["trending-top*", "app-fold-trending*"]
   workflow_dispatch:
 concurrency:
   group: trending-${{ github.ref }}
@@ -14,6 +14,8 @@ jobs:
   look:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      KIND: ${{ startsWith(github.ref_name, 'app') && 'app' || 'site' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -36,4 +38,4 @@ jobs:
           mkdir -p out; cd out; cat */report.md >> "$GITHUB_STEP_SUMMARY" || true
           git init -q; git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A; git commit -q --allow-empty -m "Trending check (${{ github.sha }})"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "HEAD:refs/onus-shots/trending"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "HEAD:refs/onus-shots/trending-$KIND"

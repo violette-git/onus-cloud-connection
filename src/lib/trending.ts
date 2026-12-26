@@ -152,6 +152,8 @@ export function formatScore(score: number | null): string {
   return score >= 10 ? String(Math.round(score)) : (Math.round(score * 10) / 10).toString();
 }
 
+/** The chart's name on a list. A play from a list with this name counts as the chart's. */
+export const CHART = "Trending";
 /** The words over the songs that follow the ranked ones. */
 export const NEXT_TITLE = "Give these a listen";
 export const NEXT_LINE = "New songs and ones hardly anyone has heard yet, however old they are. The list changes every day.";

@@ -88,7 +88,8 @@ export function SongRow({
           <Link to={`/songs/${song.id}`} className="block truncate font-display text-[1.0625rem] font-bold stretch-87 text-fg hover:text-accent-text">
             {song.title}
           </Link>
-          <div className="mt-0.5 flex min-w-0 items-center gap-2 font-mono text-xs text-fg-muted">
+          {/* On a phone long tags go under the artist's name instead of over it. */}
+          <div className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs text-fg-muted sm:flex-nowrap">
             {showOwner && song.owner && (
               <Link to={`/u/${song.owner.handle}`} className="flex min-w-0 items-center gap-1.5 hover:text-fg-soft">
                 <Avatar profile={song.owner} size="xs" />

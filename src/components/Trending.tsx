@@ -332,7 +332,7 @@ export function TrendingStrip({ items, next = [], className }: { items: Trending
           <ArrowRight className="h-3.5 w-3.5" aria-hidden />
         </Link>
       </div>
-      <div ref={ref} className={cx("no-scrollbar -mx-1 flex snap-x gap-3 overflow-x-auto px-1 pb-1", fadeClass)} onClickCapture={chartPressed}>
+      <div ref={ref} className={cx("no-scrollbar -mx-1 flex snap-x scroll-px-1 gap-3 overflow-x-auto px-1 pb-1", fadeClass)} onClickCapture={chartPressed}>
         {filled.length > 0 && <ol className="flex gap-3">{filled.map((item, i) => card(item.song, i + 1, item))}</ol>}
         {filled.length > 0 && next.length > 0 && (
           <p className="flex w-[6.5rem] shrink-0 snap-start items-center border-l-2 border-ink-600 pl-3 font-display text-base font-extrabold leading-tight stretch-87 text-fg">{NEXT_TITLE}</p>

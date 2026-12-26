@@ -12,7 +12,7 @@ const OUT = `${process.argv[2] ?? "out"}/${process.env.LONG_CHART === "1" ? "ful
 const BASE = "http://localhost:4173";
 mkdirSync(OUT, { recursive: true });
 const SIZES = [
-  ["flip-cover", 260, 512], ["phone-small", 344, 882], ["phone", 390, 844], ["flip", 412, 1004], ["fold-open", 690, 829], ["fold-wide", 884, 1104], ["fold-turned", 1104, 790], ["computer", 1366, 860],
+  ["phone-small", 323, 792], ["flip-outside", 360, 374], ["fold-closed", 474, 678], ["phone", 390, 844], ["flip", 412, 1004], ["fold-open", 690, 829], ["fold-wide", 884, 1104], ["fold-turned", 1104, 790], ["computer", 1366, 860],
 ];
 const up = () => fetch(BASE).then((r) => r.ok, () => false);
 const server = (await up()) ? null : spawn("npx", ["vite", "preview", "--host", "localhost", "--port", "4173", "--strictPort"], { stdio: "ignore", detached: true });
@@ -44,8 +44,7 @@ async function open(width, height) {
 }
 const wide = (page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
-await Promise.all(
-  SIZES.map(async ([name, w, h]) => {
+async function site([name, w, h]) {
     const { ctx, page } = await open(w, h);
     await page.goto(`${BASE}/`);
     const box = page.locator(w >= 1024 ? "aside [role=group][aria-label^='Trending songs']" : "section:has(> div h2)").first();
@@ -76,11 +75,41 @@ await Promise.all(
     want(`${name}: the last row is really drawn`, ((await rows.nth(99).boundingBox())?.height ?? 0) > 50);
     want(`${name}: still fits at the end`, (await wide(page)) <= 0, String(await wide(page)));
     await ctx.close();
-  }),
-);
+}
 
-// What it sends: a play pressed on the chart, one from elsewhere, a shared link, a follow from a song.
-{
+// The app: the song picker on Listen, the Explore tab and the top 100.
+async function app([name, w, h]) {
+  const { ctx, page } = await open(w, h);
+  const total = async (where) => page.locator("main .oa-rows > li").count().then((n) => [n, where]);
+  await page.goto(`${BASE}/`);
+  await page.getByRole("button", { name: "Songs", exact: true }).click();
+  await page.locator(".oa-pick .oa-rows > li").nth(19).waitFor({ state: "attached", timeout: 20000 });
+  want(`${name}: Listen offers 20 songs`, (await total())[0] === 20, String((await total())[0]));
+  want(`${name}: Listen fits the width`, (await wide(page)) <= 0);
+  await page.screenshot({ path: `${OUT}/app-listen-${name}.png` });
+  await page.goto(`${BASE}/explore`);
+  await page.locator("main .oa-rows > li").first().waitFor({ timeout: 20000 });
+  want(`${name}: Explore tab fits the width`, (await wide(page)) <= 0);
+  await page.screenshot({ path: `${OUT}/app-explore-${name}.png` });
+  await page.goto(`${BASE}/explore?tab=trending`);
+  await page.locator("main .oa-rows > li").nth(99).waitFor({ state: "attached", timeout: 20000 });
+  want(`${name}: the top 100 has 100 songs`, (await total())[0] === 100, String((await total())[0]));
+  await page.screenshot({ path: `${OUT}/app-top100-${name}.png` });
+  await page.locator("main .oa-rows > li").nth(8).scrollIntoViewIfNeeded();
+  await page.waitForTimeout(250);
+  await page.screenshot({ path: `${OUT}/app-top100-${name}-more.png` });
+  await page.locator("main .oa-rows > li").nth(99).scrollIntoViewIfNeeded();
+  await page.waitForTimeout(300);
+  want(`${name}: the last row is really drawn`, ((await page.locator("main .oa-rows > li").nth(99).boundingBox())?.height ?? 0) > 50);
+  want(`${name}: still fits at the end`, (await wide(page)) <= 0);
+  await page.screenshot({ path: `${OUT}/app-top100-${name}-end.png` });
+  await ctx.close();
+}
+const APP = process.env.KIND === "app";
+await Promise.all(SIZES.map((size) => (APP ? app(size) : site(size)).catch((e) => want(`${size[0]}: opened`, false, String(e).slice(0, 300)))));
+
+// What the site sends: a play pressed on the chart, one from elsewhere, a shared link.
+if (!APP) {
   const { ctx, page, sent } = await open(1366, 860);
   const last = async (kind) => {
     for (let i = 0; i < 30 && !sent.some((s) => s.p_kind === kind); i++) await page.waitForTimeout(100);
@@ -112,7 +141,7 @@ await Promise.all(
   want("usage counts off: nothing is sent", sent.length === 0, JSON.stringify(sent));
   await page.goto(`${BASE}/admin/analytics`);
   await page.locator("#an-trending").waitFor({ timeout: 15000 }).catch(() => undefined);
-  await page.locator("#an-trending").screenshot({ path: `${OUT}/admin-votes-left-out.png` }).catch(() => want("the owner's panel shows", false));
+  await page.locator("#an-trending").screenshot({ path: `${OUT}/admin-votes-left-out.png` }).catch(async (e) => want("the owner's panel shows", false, `${String(e).slice(0, 160)} ${(await page.locator("body").innerText()).slice(0, 300).replace(/\s+/g, " ")}`));
   await page.goto(`${BASE}/privacy`);
   await page.getByText("Trending has its own count").waitFor();
   await page.goto(`${BASE}/explore`);
