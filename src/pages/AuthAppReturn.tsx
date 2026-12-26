@@ -5,7 +5,7 @@ import { inOnusApp } from "../lib/socialAuth";
 import { appReturnIntent } from "../lib/socialAuthCore";
 
 /**
- * Shown in the phone's browser after someone signs in from the ONUS Android app. It hands the one-time code
+ * Shown in the phone's browser after someone signs in from the ONUS Android app. It hands the answer
  * to the app. Some browsers only open an app after a tap, so the button is always there.
  */
 export default function AuthAppReturnPage() {
@@ -13,12 +13,12 @@ export default function AuthAppReturnPage() {
 
   useEffect(() => {
     if (inOnusApp()) return;
-    const to = appReturnIntent(window.location.search);
+    const to = appReturnIntent(window.location.search, window.location.hash);
     setAddress(to);
     if (/Android/i.test(navigator.userAgent)) window.location.replace(to);
   }, []);
 
-  if (inOnusApp()) return <Navigate to={`/auth/callback${window.location.search}`} replace />;
+  if (inOnusApp()) return <Navigate to={`/auth/callback${window.location.search}${window.location.hash}`} replace />;
 
   return (
     <PassPage radio={false}>

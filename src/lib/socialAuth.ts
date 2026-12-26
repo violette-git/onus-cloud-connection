@@ -8,6 +8,10 @@
  * The trip uses PKCE: Supabase sends back a one-time code that only works together with a secret this browser
  * (or the app) kept. It runs on its own small client, because the site's main client must keep handling email
  * links that people may open on another device.
+ *
+ * Google is different on ONUS's own addresses: it answers ONUS directly, so its page says onus.social and not the
+ * Supabase project's address. Supabase then checks Google's signed answer, which only counts together with a
+ * random number (the nonce) that this browser (or the app) kept.
  */
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { useQuery } from "@tanstack/react-query";
@@ -15,7 +19,9 @@ import { supabase } from "./supabase";
 import {
   APP_RETURN_PATH,
   CALLBACK_PATH,
+  OWN_GOOGLE_ORIGINS,
   enabledProviders,
+  googleSignInAddress,
   isOnusApp,
   isSocialProvider,
   readCallback,
@@ -27,6 +33,9 @@ import { safeNext } from "./safeNext";
 
 const url = import.meta.env.VITE_SUPABASE_URL;
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+
+/** The browser test runs on localhost, so it names its own addresses. */
+const googleOrigins: string[] = import.meta.env.VITE_OWN_GOOGLE_ORIGINS?.split(",") ?? OWN_GOOGLE_ORIGINS;
 
 const PENDING_KEY = "onus:social-login";
 const PENDING_MS = 15 * 60_000;
@@ -57,6 +66,9 @@ interface Pending {
   /** The ONUS user id the service is being connected to, or null for a plain sign-in. */
   linkTo: string | null;
   at: number;
+  /** Only for Google straight from ONUS's address: what its answer must match. */
+  state?: string;
+  nonce?: string;
 }
 
 function savePending(p: Pending): void {
@@ -67,7 +79,7 @@ function readPending(): Pending | null {
   try {
     const p = JSON.parse(window.localStorage.getItem(PENDING_KEY) ?? "null") as Partial<Pending> | null;
     if (!p || !isSocialProvider(p.provider) || typeof p.at !== "number" || Date.now() - p.at > PENDING_MS) return null;
-    return { provider: p.provider, next: safeNext(p.next), linkTo: typeof p.linkTo === "string" ? p.linkTo : null, at: p.at };
+    return { provider: p.provider, next: safeNext(p.next), linkTo: typeof p.linkTo === "string" ? p.linkTo : null, at: p.at, state: p.state, nonce: p.nonce };
   } catch {
     return null;
   }
@@ -118,7 +130,23 @@ function leaveFor(address: string | null | undefined): void {
   window.location.assign(address);
 }
 
+function hex(bytes: Uint8Array): string {
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/** Google straight from ONUS's own address. False anywhere Google does not know the way back to. */
+async function leaveForOwnGoogle(trip: Pick<Pending, "provider" | "next" | "linkTo">): Promise<boolean> {
+  if (trip.provider !== "google" || !googleOrigins.includes(window.location.origin)) return false;
+  const state = hex(crypto.getRandomValues(new Uint8Array(16)));
+  const nonce = hex(crypto.getRandomValues(new Uint8Array(32)));
+  const hashedNonce = hex(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(nonce))));
+  savePending({ ...trip, at: Date.now(), state, nonce });
+  await leaveFor(googleSignInAddress({ returnTo: returnAddress(), state, hashedNonce }));
+  return true;
+}
+
 export async function startSocialSignIn(provider: SocialProvider, next: string): Promise<void> {
+  if (await leaveForOwnGoogle({ provider, next: safeNext(next), linkTo: null })) return;
   savePending({ provider, next: safeNext(next), linkTo: null, at: Date.now() });
   const { data, error } = await tripClient().auth.signInWithOAuth({ provider, options: { redirectTo: returnAddress(), skipBrowserRedirect: true } });
   if (error) {
@@ -133,6 +161,7 @@ export async function startSocialConnect(provider: SocialProvider): Promise<void
   const { data: now, error: sessionError } = await supabase.auth.getSession();
   if (sessionError) throw sessionError;
   if (!now.session) throw new Error("Sign in again to connect an account.");
+  if (await leaveForOwnGoogle({ provider, next: "/settings", linkTo: now.session.user.id })) return;
   const trip = tripClient();
   const { error: setError } = await trip.auth.setSession({ access_token: now.session.access_token, refresh_token: now.session.refresh_token });
   if (setError) throw setError;
@@ -158,6 +187,20 @@ export function finishSocial(search: string, hash: string): Promise<SocialFinish
   return finishing.result;
 }
 
+/** Hands Google's signed answer to Supabase, which checks Google's signature and the nonce before it lets anyone in. */
+async function checkGoogleAnswer(token: string, state: string | null, trip: Pending) {
+  const none = { session: null, user: null };
+  if (trip.provider !== "google" || !trip.nonce || !trip.state || state !== trip.state) return { data: none, error: { code: "bad_oauth_state", message: "" } };
+  const answer = { provider: "google" as const, token, nonce: trip.nonce };
+  if (!trip.linkTo) return tripClient().auth.signInWithIdToken(answer);
+  // Connecting: only for the person who asked, in case someone else signed in meanwhile.
+  const { data: now } = await supabase.auth.getSession();
+  if (!now.session || now.session.user.id !== trip.linkTo) return { data: none, error: { code: "flow_state_not_found", message: "" } };
+  const set = await tripClient().auth.setSession({ access_token: now.session.access_token, refresh_token: now.session.refresh_token });
+  if (set.error) return { data: none, error: set.error };
+  return tripClient().auth.linkIdentity(answer);
+}
+
 async function finish(back: CallbackResult): Promise<SocialFinish> {
   const pending = readPending();
   clearPending();
@@ -171,9 +214,11 @@ async function finish(back: CallbackResult): Promise<SocialFinish> {
   });
   if (back.error) return fail(back.error.code, back.error.text);
   // No trip was started here (an old link, or someone else's address): never sign anyone in from it.
-  if (!back.code || !pending) return fail("flow_state_not_found", "");
+  if (!pending || !(back.code || back.idToken)) return fail("flow_state_not_found", "");
   try {
-    const { data, error } = await tripClient().auth.exchangeCodeForSession(back.code, back.flowId ? { flowId: back.flowId } : undefined);
+    const { data, error } = back.idToken
+      ? await checkGoogleAnswer(back.idToken, back.state, pending)
+      : await tripClient().auth.exchangeCodeForSession(back.code!, back.flowId ? { flowId: back.flowId } : undefined);
     if (error || !data.session) return fail(error?.code ?? "bad_oauth_callback", error?.message ?? "");
     if (pending.linkTo && data.session.user.id !== pending.linkTo) return fail("identity_already_exists", "");
     const set = await supabase.auth.setSession({ access_token: data.session.access_token, refresh_token: data.session.refresh_token });

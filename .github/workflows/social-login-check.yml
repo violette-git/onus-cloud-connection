@@ -78,6 +78,7 @@ jobs:
           set -a; . /tmp/sb.env; set +a
           export SB_URL="http://127.0.0.1:24321" SB_ANON="$ANON_KEY" SB_SERVICE="$SERVICE_ROLE_KEY"
           export VITE_SUPABASE_URL="$SB_URL" VITE_SUPABASE_PUBLISHABLE_KEY="$SB_ANON"
+          export VITE_OWN_GOOGLE_ORIGINS="http://localhost:4173,http://127.0.0.1:4173"
           npx vite build --outDir /tmp/e2e-dist --emptyOutDir > out/e2e-build.txt 2>&1 || { tail -30 out/e2e-build.txt; exit 1; }
           npx vite preview --outDir /tmp/e2e-dist --host 0.0.0.0 --port 4173 --strictPort > out/preview.txt 2>&1 &
           for i in $(seq 1 60); do curl -sf http://localhost:4173 >/dev/null && break; sleep 0.5; done
