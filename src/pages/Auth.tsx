@@ -163,7 +163,7 @@ export default function AuthPage() {
 
   const small = (
     <>
-      New accounts agree to the{" "}
+      By creating an account, you agree to the{" "}
       <Link to="/terms" className="link">
         Terms
       </Link>{" "}

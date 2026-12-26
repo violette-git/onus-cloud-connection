@@ -3,7 +3,7 @@ import { Prose } from "../components/Prose";
 
 export default function TermsPage() {
   return (
-    <Prose title="Terms" updated="December 22, 2026">
+    <Prose title="Terms" updated="December 26, 2026">
       <section>
         <h2>What ONUS is</h2>
         <p>
@@ -72,11 +72,26 @@ export default function TermsPage() {
       </section>
       <section>
         <h2>Be decent</h2>
+        <p>These rules cover everything people add: songs, lyrics, covers, posts, comments, chat, messages, names and pictures. Don't add:</p>
         <ul>
-          <li>No harassment, hate, spam, scams or stolen work.</li>
-          <li>Use the Report button when something is wrong. We may remove content or accounts that break these terms.</li>
-          <li>Chat rooms follow the same community rules, including rooms linked to the ONUS Discord server.</li>
+          <li>
+            Anything that sexualizes or endangers a child. We remove it, close the account and report it. See{" "}
+            <Link to="/child-safety" className="link">
+              Child safety
+            </Link>
+            .
+          </li>
+          <li>Pornography, or sexual pictures or videos of anyone. Songs with grown-up lyrics are fine when you mark them explicit.</li>
+          <li>Threats, calls for violence, or praise for terror or other violent acts.</li>
+          <li>Harassment, bullying, or hate against people for who they are.</li>
+          <li>Anything that pushes people toward suicide, self-harm or an eating disorder.</li>
+          <li>Offers to buy or sell drugs, weapons or anything else that is illegal.</li>
+          <li>Spam, scams, stolen work, other people's private details, or a page that pretends to be someone else.</li>
         </ul>
+        <p>
+          Press Report on anything that breaks these rules, and Block on a person's page to stop their messages and hide what they post from you. We may remove content or
+          close accounts that break these rules. Chat rooms follow them too, including rooms linked to the ONUS Discord server.
+        </p>
       </section>
       <section>
         <h2>Copyright</h2>
