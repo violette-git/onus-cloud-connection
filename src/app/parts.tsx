@@ -96,15 +96,17 @@ export function SongRows({ songs, from, numbered = false }: { songs: Song[]; fro
   };
   return (
     // --half: with room for two columns, a ranked list runs down the first one and then the second (pages.css).
-    <ul className="oa-rows" data-ranked={numbered || undefined} style={numbered ? ({ "--half": Math.ceil(songs.length / 2) } as CSSProperties) : undefined}>
+    // A top 100 runs across instead, or 51 would stand beside 1.
+    <ul className="oa-rows" data-ranked={(numbered && songs.length <= 20) || undefined} style={numbered ? ({ "--half": Math.ceil(songs.length / 2) } as CSSProperties) : undefined}>
       {songs.map((s, i) => {
         const pageOnly = files.data ? !files.data.has(s.id) && !embedOf(s) : false;
         const cur = on === s.id;
         return (
-          <li key={s.id} className="oa-row" data-on={cur || undefined} data-embed={(files.data && !files.data.has(s.id) && !pageOnly) || undefined}>
+          // A long list draws the rows far down only when they come near the screen.
+          <li key={s.id} className={i >= 16 ? "oa-row [contain-intrinsic-size:auto_68px] [content-visibility:auto]" : "oa-row"} data-on={cur || undefined} data-embed={(files.data && !files.data.has(s.id) && !pageOnly) || undefined}>
             <button type="button" className="oa-main" onClick={() => void tap(s)} aria-label={pageOnly ? `Open ${s.title}` : `${stateWord[cur ? state : "idle"]} ${s.title}${s.owner ? ` by ${s.owner.handle}` : ""}`}>
               {numbered && (
-                <span className="oa-num" aria-hidden>
+                <span className="oa-num" data-long={i >= 99 || undefined} aria-hidden>
                   {i + 1}
                 </span>
               )}

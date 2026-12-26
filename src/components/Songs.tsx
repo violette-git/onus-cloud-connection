@@ -132,19 +132,19 @@ export function SongRow({
 }
 
 /** A list of song rows with their stats and the viewer's likes loaded in one go. */
-export function SongList({ songs, ranked = false, showOwner = true, from = "This list" }: { songs: Song[]; ranked?: boolean; showOwner?: boolean; from?: string }) {
+export function SongList({ songs, ranked = false, showOwner = true, from = "This list", long = false }: { songs: Song[]; ranked?: boolean; showOwner?: boolean; from?: string; /** Rows far down are only drawn when they come near the screen. */ long?: boolean }) {
   const app = useSongPlayer();
-  return app ? <app.Rows songs={songs} from={from} numbered={ranked} /> : <SongCards songs={songs} ranked={ranked} showOwner={showOwner} />;
+  return app ? <app.Rows songs={songs} from={from} numbered={ranked} /> : <SongCards songs={songs} ranked={ranked} showOwner={showOwner} long={long} />;
 }
 
-function SongCards({ songs, ranked, showOwner }: { songs: Song[]; ranked: boolean; showOwner: boolean }) {
+function SongCards({ songs, ranked, showOwner, long }: { songs: Song[]; ranked: boolean; showOwner: boolean; long: boolean }) {
   const ids = songs.map((s) => s.id);
   const stats = useSongStats(ids);
   const liked = useLikedSet("song", ids);
   return (
-    <ul className="space-y-3">
+    <ul className={long ? "space-y-0.5" : "space-y-3"}>
       {songs.map((s, i) => (
-        <li key={s.id}>
+        <li key={s.id} className={long ? cx("pt-2.5", i >= 12 && "[contain-intrinsic-size:auto_100px] [content-visibility:auto]") : undefined}>
           <SongRow song={s} stats={stats.data?.get(s.id)} liked={liked.data?.has(s.id)} rank={ranked ? i + 1 : undefined} showOwner={showOwner} />
         </li>
       ))}

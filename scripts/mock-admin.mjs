@@ -373,6 +373,11 @@ export const ADMIN_RPCS = {
     other_answers: [{ text: "demo podcast", n: 1 }, { text: "demo playlist", n: 1 }],
   }),
   admin_listeners: listeners,
+  admin_trending_guard: () => ({
+    linked: [["demo_ada", "demo_ben"]],
+    left_out: [{ song_id: "00000000-0000-4000-8000-000000000701", title: "Demo song: Porch Light", artist: "demo_ada", handle: "demo_ben", kind: "like", at: new Date().toISOString(), reason: "artist" }],
+    bursts: [{ song_id: "00000000-0000-4000-8000-000000000702", title: "Demo song: Night Bus Home", artist: "demo_cy", accounts: 12 }],
+  }),
   admin_mod_queue: (args) => modItems.filter((m) => args.p_status === "all" || m.status === (args.p_status ?? "open")).sort((a, b) => b.last_at.localeCompare(a.last_at)),
   admin_mod_resolve: (args) => {
     const m = modItems.find((x) => x.target_id === args.p_target);
