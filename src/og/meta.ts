@@ -11,6 +11,7 @@
 
 import { TOOLS, toolInfo, type ToolId } from "../lib/tools";
 import { aiTag, modelTag } from "../lib/models";
+import { oembedUrl } from "../lib/features/new/embed";
 
 export type Kind = "song" | "profile" | "request" | "collab";
 
@@ -171,6 +172,8 @@ export interface Meta {
   image: string;
   imageAlt: string;
   type: "website" | "music.song" | "profile" | "article";
+  /** Where other sites ask for this page's player (songs). */
+  oembed?: string;
 }
 
 const IMAGE_SEGMENT: Record<Kind, string> = { song: "song", profile: "u", request: "request", collab: "collab" };
@@ -204,6 +207,7 @@ export function itemMeta(item: Item, origin: string): Meta {
         image,
         imageAlt: `Cover plate for the song ${title}${by}.`,
         type: "music.song",
+        oembed: oembedUrl({ kind: "song", id: item.key }),
       };
     case "profile": {
       const who = item.name ? `${truncate(item.name, 60)} (@${item.handle})` : `@${item.handle}`;
@@ -257,6 +261,7 @@ export function headTags(m: Meta): string {
     `<meta name="twitter:description" content="${e(m.description)}" />`,
     `<meta name="twitter:image" content="${e(m.image)}" />`,
     `<meta name="twitter:image:alt" content="${e(m.imageAlt)}" />`,
+    ...(m.oembed ? [`<link rel="alternate" type="application/json+oembed" title="${e(m.title)}" href="${e(m.oembed)}" />`] : []),
   ];
   return tags.join("\n    ");
 }

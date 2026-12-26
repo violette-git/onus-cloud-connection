@@ -11,7 +11,9 @@ import { mock_trending } from "./mock-trending.mjs";
 import { mock_collab } from "./mock-collab.mjs";
 import { mock_growth } from "./mock-growth.mjs";
 import { mock_guess } from "./mock-guess.mjs";
+import { mock_embed } from "./mock-embed.mjs";
 import { mock_track } from "./mock-track.mjs";
+import { mock_swap } from "./mock-swap.mjs";
 import { ADMIN_LIVE_ROUTES, ADMIN_MOCK_ROUTES, ADMIN_RPCS, ADMIN_TABLES } from "./mock-admin.mjs";
 import { SOCIAL_MOCK_ROUTES, SOCIAL_TABLES } from "./mock-social.mjs";
 
@@ -222,6 +224,10 @@ const COLLAB = mock_collab({ uuid, iso, mini, byId, songs, profiles, collabs, ME
 const GROWTH = mock_growth({ uuid, iso, mini, byId, songs, videos, ME, P2, P3, P4 });
 // ONUS Guess fixtures (scripts/mock-guess.mjs).
 const GUESS = mock_guess({ uuid, ME, P2, P3 });
+// Review swaps and the founding artist badge (scripts/mock-swap.mjs).
+const SWAP = mock_swap({ uuid, iso, songs, ME, P2, P3 });
+GROWTH.tables.profile_badges.push(...SWAP.badges);
+notifications.push(...SWAP.notifications);
 // Usage counts, site errors and feature flags (scripts/mock-track.mjs).
 const TRACK = mock_track();
 /* ---------------- ideas-c: Take Lineup, Happy Accident Vault, Prompt Detective ---------------- */
@@ -424,6 +430,8 @@ function radioChannelNow(id) {
   return { ...base, track_count: ch.track_count, items: items.filter((x) => x.ends_ms > t), channel, block: null, next_block: null };
 }
 /* end Late Night Radio fixtures */
+// The player for other websites (scripts/mock-embed.mjs).
+const EMBED = mock_embed({ uuid, ME, P2, songs, radioTracks: RADIO_TRACKS, radioChannelNow });
 
 /* Profile extras fixtures: featured items (the view's shape) and collaborators from the demo request, relay and link */
 const featuredRow = (n, profileId, position, item) => {
@@ -529,6 +537,7 @@ export const tables = {
   ...COLLAB.tables,
   ...GROWTH.tables,
   ...TRACK.tables,
+  ...EMBED.tables,
   chat_rooms: chatRooms,
   chat_messages: chatMessages,
   /* admin console: feature flags and roles (Demo You is an owner) */
@@ -550,6 +559,8 @@ const rpcs = {
   ...GROWTH.rpcs,
   ...TRACK.rpcs,
   ...GUESS.rpcs,
+  ...EMBED.rpcs,
+  ...SWAP.rpcs,
   ...FEATURED_RPCS,
   /* admin console RPCs (scripts/mock-admin.mjs) */
   ...ADMIN_RPCS,
@@ -813,6 +824,8 @@ export const MOCK_ROUTES = [
   ["chat-missing", "/chat/nope", "That chat room was not found"],
   /* admin console */
   ...GUESS.routes,
+  ...EMBED.routes,
+  ...SWAP.mockRoutes,
   ...ADMIN_MOCK_ROUTES,
   ...SOCIAL_MOCK_ROUTES,
 ];
@@ -874,5 +887,6 @@ export const LIVE_ROUTES = [
   ["chat", "/chat"],
   ["chat-room", "/chat/general"],
   ...GUESS.liveRoutes,
+  ...SWAP.liveRoutes,
   ...ADMIN_LIVE_ROUTES,
 ];

@@ -444,6 +444,7 @@ function Footer() {
               <Link to="/collabs" className={FOOTER_LINK}>Collabs</Link>
               <Link to="/recipes" className={FOOTER_LINK}>Prompt recipes</Link>
               <Link to="/relays" className={FOOTER_LINK}>Prompt relays</Link>
+              <Link to="/swap" className={FOOTER_LINK}>Review swap</Link>
               <Link to="/seals" className={FOOTER_LINK}>Sealed songs</Link>
             </div>
             <div className="flex flex-col">

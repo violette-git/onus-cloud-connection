@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { BookOpen, Gift, Handshake, Music2, Repeat2 } from "lucide-react";
+import { ArrowLeftRight, BookOpen, Gift, Handshake, Music2, Repeat2 } from "lucide-react";
 import { HubCard, PageHeader } from "../components/Cards";
 
 /** One place for the ways to make songs with other people. */
@@ -32,6 +32,13 @@ export default function MakePage() {
           title="Collabs"
           body="Ask for help on a track, like vocals, lyrics or cover art, and find people to work with."
           cta="See collabs"
+        />
+        <HubCard
+          to="/swap"
+          icon={<ArrowLeftRight className="h-5 w-5" aria-hidden />}
+          title="Review swap"
+          body="Put your song in line and three artists tell you what works and what they would change. Then review three back."
+          cta="Get three reviews"
         />
         <HubCard
           to="/requests"

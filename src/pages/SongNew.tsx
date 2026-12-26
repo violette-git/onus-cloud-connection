@@ -28,6 +28,8 @@ import {
 import { useToast } from "../components/Toast";
 import { Button } from "../components/ui";
 import { Breadcrumbs } from "../components/Breadcrumbs";
+import { FoundingLeft } from "../components/growth/Founding";
+import { useMySongs } from "../hooks/useSocial";
 import { checkRadioFile, fetchRadioStatus, radioKeys } from "../lib/features/radio";
 import { songFileKeys, type ProGroup } from "../lib/features/songFile";
 import {
@@ -57,6 +59,7 @@ type FileErrors = { rights?: string; license?: string; pro?: string };
 
 export default function SongNew() {
   const { user } = useAuth();
+  const noSongsYet = useMySongs().data?.length === 0;
   const navigate = useNavigate();
   const qc = useQueryClient();
   const toast = useToast();
@@ -308,6 +311,8 @@ export default function SongNew() {
             />
             <HostsLyricsCheck checked={hostsMayUse} onChange={setHostsMayUse} />
           </section>
+          {/* Down here by the button, so its line arriving never moves the form. */}
+          {noSongsYet && <FoundingLeft />}
           <FormError message={serverError} />
           <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
             <Button variant="ghost" size="lg" onClick={() => navigate(-1)} disabled={fileLocked}>

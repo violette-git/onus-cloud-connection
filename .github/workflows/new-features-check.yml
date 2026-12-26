@@ -1,0 +1,45 @@
+# Types, tests, build, every page and the new features on the built site or app with demo data. No secrets, nothing live is changed.
+name: New features check
+on:
+  push:
+    branches: ["site-new-*", "app-fold-new-*"]
+  workflow_dispatch:
+concurrency:
+  group: new-features-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: write
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      KIND: ${{ startsWith(github.ref_name, 'app') && 'app' || 'site' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: mkdir -p out && npx tsc --noEmit 2>&1 | tee out/tsc.txt; exit ${PIPESTATUS[0]}
+      - name: Database checks
+        run: for f in scripts/*-db-test.sh; do case "$f" in *bring-people-in*|*new-*) PG_BIN="$(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1)" bash "$f" || exit 1;; esac; done
+      - name: Build
+        run: npx vite build 2>&1 | tail -5 && node scripts/build-worker.mjs 2>&1 | tee out/worker.txt
+      - name: Every page draws
+        if: always()
+        run: npm run check:ssr > out/ssr.txt 2>&1; r=$?; tail -40 out/ssr.txt; exit $r
+      - name: Unit tests
+        if: always()
+        run: npm run test:new > out/unit.txt 2>&1; r=$?; tail -40 out/unit.txt; exit $r
+      - name: Look
+        if: always()
+        run: node scripts/new-features-check.mjs "$KIND" out
+      - name: Save the pictures to a git ref
+        if: always()
+        run: |
+          mkdir -p out; cd out; cat *.md >> "$GITHUB_STEP_SUMMARY" || true
+          git init -q; git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A; git commit -q --allow-empty -m "New features check, $KIND (${{ github.sha }})"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "HEAD:refs/onus-shots/new-$KIND"

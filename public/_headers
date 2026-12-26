@@ -4,3 +4,7 @@
   Cache-Control: no-cache
 /manifest.webmanifest
   Cache-Control: no-cache
+# Fonts of the player for other websites. Some sites frame it without an origin of its own.
+/embed-assets/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=604800

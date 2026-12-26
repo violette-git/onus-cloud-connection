@@ -585,7 +585,7 @@ export default function ProfilePage() {
 
           <ProfilePointsLine userId={profile.id} className="mt-3" />
 
-          <ProfileBadges profileId={profile.id} className="mt-4" />
+          <ProfileBadges profileId={profile.id} owner={isMe && { handle: profile.handle, name: displayName(profile) }} className="mt-4" />
 
           {(profile.open_to_requests || profile.open_to_collabs) && (
             <div className="mt-4 flex flex-wrap gap-2">
