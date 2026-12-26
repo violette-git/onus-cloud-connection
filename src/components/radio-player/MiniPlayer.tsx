@@ -74,7 +74,7 @@ export function MiniPlayer() {
         <p className="sr-only" aria-live="polite">
           {announce}
         </p>
-        {p.measured && <Signal get={p.sound} hang line={2} pitch={5} className="pointer-events-none absolute inset-x-0 top-0 h-3" />}
+        {p.measured && <Signal get={p.sound} hang line={2} pitch={5} className="pointer-events-none absolute inset-x-0 top-0 h-[7px]" />}
         <div className={cx("container-onus relative flex items-center gap-3", BAR_H)}>
           {songId ? (
             <SongCoverPlate song={{ id: songId, cover_url: p.cover }} title={title} className="w-11" />
