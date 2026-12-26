@@ -1,0 +1,24 @@
+name: Pack hosts
+on:
+  push:
+    branches: [host-voices-pack]
+permissions:
+  contents: write
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: 64a337b309bb487b5f719f808a33e22ef8e0bb6e, path: web }
+      - uses: actions/checkout@v4
+        with: { ref: c1538afa0b611e365fd42afa21715b61bfd113df, path: app }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: |
+          for d in web app; do (cd $d && npm ci --ignore-scripts --no-audit --no-fund && npm run build:pages) & p="$p $!"; done; for x in $p; do wait $x; done
+      - run: pip install -q blake3==1.0.12 && python packtool/pack.py
+      - run: |
+          mkdir out; cp deploy.gz out/; (cd web/dist && find . -type f | sort) > out/web.txt; (cd app/dist && find . -type f | sort) > out/app.txt; cd out
+          git init -q; git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A; git commit -qm "Packed site"; git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "HEAD:refs/heads/host-voices-dist"
