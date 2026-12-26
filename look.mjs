@@ -20,7 +20,7 @@ async function run(name,vp,jobs,opt={}){
 const all=v=>["today","signal","inks","needles","print"].map((l,i)=>["heavy",v,l,14.3+i*3.1]);
 await Promise.all([
   run("desk",{width:1180,height:900},[...all("web"),["drift","web","signal",40],["drift","web","inks",40]],{dpr:1}),
-  run("phone",{width:384,height:832},[...all("web"),...["heavy","app","signal",18],["heavy","app","needles",24],["heavy","app","print",24],["beats","app","inks",30],["drift","web","signal",44],["host","web","signal",2],["host","app","signal",2]]),
+  run("phone",{width:384,height:832},[...all("web"),["heavy","app","signal",18],["heavy","app","needles",24],["heavy","app","print",24],["beats","app","inks",30],["drift","web","signal",44],["host","web","signal",2],["host","app","signal",2]]),
   run("cover",{width:360,height:300},[["heavy","app","signal",20],["heavy","web","signal",20]]),
   run("open",{width:768,height:830},[["heavy","app","signal",20],["heavy","web","needles",20]],{dpr:1}),
   run("still",{width:384,height:832},[["heavy","web","signal",20]],{still:true}),
