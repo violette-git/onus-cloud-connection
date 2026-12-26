@@ -4,8 +4,8 @@
  * FeaturedSongPanel is the owner's box on their song's page.
  * The month is drawn as a calendar leaf with room for one cover: empty while the month is open, printed once it is used.
  */
-import { useId, useState, type ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { Link, useLocation } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CalendarHeart } from "lucide-react";
 import { useAuth } from "../../auth/AuthProvider";
@@ -97,6 +97,12 @@ export function FeaturedPanel({ open, onSend }: { open: boolean; onSend: () => v
   const selectId = useId();
   const [picked, setPicked] = useState("");
   const { mine } = f;
+  // A link to this box can arrive before the box does: the station list has to answer first.
+  const heading = useRef<HTMLHeadingElement>(null);
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (hash === "#featured-h") heading.current?.scrollIntoView({ block: "start" });
+  }, [hash]);
   const song = mine?.can_add.find((s) => s.song_id === picked) ?? null;
   const current = mine?.on_station.find((s) => s.song_id === mine.this_month?.song_id) ?? null;
   const earlier = mine?.on_station.filter((s) => s !== current) ?? [];
@@ -184,7 +190,7 @@ export function FeaturedPanel({ open, onSend }: { open: boolean; onSend: () => v
       <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-7">
         {mine && <Leaf mine={mine} song={mine.used ? current : song} />}
         <div className="min-w-0 flex-1">
-          <h2 id="featured-h" tabIndex={-1} className="scroll-mt-28 focus:outline-none text-xl font-[800] leading-tight">
+          <h2 ref={heading} id="featured-h" tabIndex={-1} className="scroll-mt-28 focus:outline-none text-xl font-[800] leading-tight">
             {!open ? "ONUS Featured opens with its first song" : mine?.used ? `You're in for ${f.month}` : "One song a month, and you choose it"}
           </h2>
           {body}
