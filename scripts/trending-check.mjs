@@ -141,8 +141,8 @@ if (!APP) {
   await page.waitForTimeout(1500);
   want("usage counts off: nothing is sent", sent.length === 0, JSON.stringify(sent));
   await page.goto(`${BASE}/admin/analytics`);
-  await page.locator("#an-trending").waitFor({ timeout: 15000 }).catch(() => undefined);
-  await page.locator("#an-trending").screenshot({ path: `${OUT}/admin-votes-left-out.png` }).catch(async (e) => want("the owner's panel shows", false, `${String(e).slice(0, 160)} ${(await page.locator("body").innerText()).replace(/\s+/g, " ").slice(230, 1100)}`));
+  await page.locator("section[aria-labelledby=an-trending-h]").waitFor({ timeout: 15000 }).catch(() => undefined);
+  await page.locator("section[aria-labelledby=an-trending-h]").screenshot({ path: `${OUT}/admin-votes-left-out.png` }).catch(async (e) => want("the owner's panel shows", false, `${String(e).slice(0, 160)} ${(await page.locator("body").innerText()).replace(/\s+/g, " ").slice(230, 1100)}`));
   await page.goto(`${BASE}/privacy`);
   await page.getByText("Trending has its own count").waitFor();
   await page.goto(`${BASE}/explore`);
