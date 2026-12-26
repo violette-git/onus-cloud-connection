@@ -1,0 +1,113 @@
+# Records what the ONUS Radio hosts say, ahead of time, with the free voices the owner picked
+# (/admin/radio). Looks every hour for lines that have no recording yet: new songs, a new voice, new
+# wording. The files go to the host-clips branch (one commit, replaced each time), where the site picks
+# them up. No secrets: it reads public data and writes to this repository.
+# GitHub only runs the schedule from the default branch, so this file is also on main.
+name: Record host lines
+on:
+  push:
+    branches: [host-voices]
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+    inputs:
+      voices:
+        description: "Record these voices instead of the owner's choice, as a,b"
+        required: false
+concurrency:
+  group: host-lines
+  cancel-in-progress: false
+permissions:
+  contents: read
+env:
+  SOURCE: ${{ github.event_name == 'schedule' && 'onus-v2' || github.ref }}
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      shards: ${{ steps.lines.outputs.shards }}
+      samples: ${{ steps.samples.outputs.missing }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ env.SOURCE }}" }
+      - name: Recordings so far
+        run: git fetch --depth 1 origin host-clips && git worktree add --detach "$RUNNER_TEMP/clips" FETCH_HEAD || mkdir -p "$RUNNER_TEMP/clips"
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - id: lines
+        env:
+          HOST_VOICES: ${{ inputs.voices }}
+        run: node --experimental-strip-types --no-warnings scripts/host-clips/lines.mjs "$RUNNER_TEMP/clips" plan 8 >> "$GITHUB_OUTPUT"
+      - id: samples
+        run: if [ -d "$RUNNER_TEMP/clips/samples" ]; then echo missing=no; else echo missing=yes; fi >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with: { name: plan, path: plan, retention-days: 1 }
+  record:
+    needs: plan
+    if: needs.plan.outputs.shards != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ env.SOURCE }}" }
+      - uses: actions/download-artifact@v4
+        with: { name: plan, path: plan }
+      - uses: actions/cache@v4
+        with:
+          path: models
+          key: host-models-${{ hashFiles('scripts/host-clips/record.py') }}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && pip install -q sherpa-onnx==1.13.8 numpy
+      - name: Record
+        run: |
+          python - <<'P'
+          import json
+          d = json.load(open("plan/todo-${{ matrix.shard }}.json"))
+          for i in range(4): json.dump(d[i::4], open(f"part-{i}.json", "w"))
+          # Fetch the models once, before four recorders need them.
+          json.dump([next(x for x in d if x["voice"] == v) for v in sorted({x["voice"] for x in d})], open("first.json", "w"))
+          P
+          python scripts/host-clips/record.py first.json made
+          pids=(); for i in 0 1 2 3; do python scripts/host-clips/record.py part-$i.json made & pids+=($!); done
+          for p in "${pids[@]}"; do wait "$p"; done
+      - uses: actions/upload-artifact@v4
+        with: { name: "made-${{ matrix.shard }}", path: made, retention-days: 1 }
+  samples:
+    needs: plan
+    if: needs.plan.outputs.samples == 'yes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ env.SOURCE }}" }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && pip install -q sherpa-onnx==1.13.8 numpy
+      - run: python scripts/host-clips/record.py --samples made
+      - uses: actions/upload-artifact@v4
+        with: { name: made-samples, path: made, retention-days: 1 }
+  publish:
+    needs: [plan, record, samples]
+    if: always() && needs.plan.result == 'success' && needs.record.result != 'cancelled'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ env.SOURCE }}" }
+      - uses: actions/download-artifact@v4
+        with: { path: got }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Update the host-clips branch
+        run: |
+          C="$RUNNER_TEMP/clips"
+          if git fetch --depth 1 origin host-clips; then git worktree add --detach "$C" FETCH_HEAD; OLD=$(git rev-parse FETCH_HEAD); else git worktree add --detach "$C"; (cd "$C" && git rm -rfq .); OLD=""; fi
+          node scripts/host-clips/publish.mjs "$C" got/plan/want.json got/made-*
+          cd "$C"
+          git add -A
+          if [ -n "$OLD" ] && git diff --cached --quiet; then echo "Nothing new."; exit 0; fi
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          NEW=$(git commit-tree "$(git write-tree)" -m "Host lines")
+          git push --force-with-lease="refs/heads/host-clips:$OLD" origin "$NEW:refs/heads/host-clips"

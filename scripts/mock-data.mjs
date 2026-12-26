@@ -537,6 +537,7 @@ const rpcs = {
     waiting.forEach((r) => Object.assign(r, { stream_license_at: new Date().toISOString(), stream_license_grace_until: null, pro_group: args.p_pro }));
     return waiting.length;
   },
+  radio_host_voice: () => ({ enabled: true, second_host: true, voice_a: "kokoro-bella", voice_b: "kokoro-michael", prev_a: null, prev_b: null }),
   ...(NO_LINEUP ? {} : { radio_lineup: () => radioLineup(), radio_channel_now: (args) => radioChannelNow(args.p_channel) }),
   profile_collaborators: (args) => COLLABORATORS[args.p_profile] ?? [],
   set_profile_features: (args) => (Array.isArray(args.p_items) ? args.p_items.length : 0),

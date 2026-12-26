@@ -1,10 +1,11 @@
-// Cloud host break checks (src/radio/hosts.ts): off means 204, only the current or next song of the
-// channel's clock can be voiced, the R2 cache answers without calling ElevenLabs, the daily cap and
-// the channel lock hold, and the script uses only the allowed facts.
+// AI host checks (src/radio/hosts.ts, hostLines.ts): only the current or next song's own lines can be
+// voiced, sentences are kept in R2 and never made twice, recorded voices are only played, live voices
+// stay inside the daily allowance, a half-made line is never played, and a new voice waits until it is
+// recorded.
 //
 //   node scripts/hosts-test.mjs   (part of npm run test:radio)
 //
-// Everything here is local: a fake Supabase, a fake ElevenLabs and a fake R2. All data is demo data.
+// Everything here is local: a fake Supabase, a fake clips branch, a fake Workers AI and a fake R2. Demo data only.
 import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -21,6 +22,10 @@ const hostsFile = join(tmp, `hosts-${Date.now()}.mjs`);
 await build({ input: join(root, "src/radio/hosts.ts"), platform: "node", logLevel: "warn", output: { file: hostsFile, format: "esm" } });
 const hosts = await import(pathToFileURL(hostsFile).href);
 
+const linesFile = join(tmp, `host-lines-${Date.now()}.mjs`);
+await build({ input: join(root, "src/radio/hostLines.ts"), platform: "node", logLevel: "warn", output: { file: linesFile, format: "esm" } });
+const L = await import(pathToFileURL(linesFile).href);
+
 const SUPA = "https://demo-project.supabase.co";
 const KEY = "sb_publishable_demo";
 const cfg = { supabaseUrl: SUPA, supabaseKey: KEY };
@@ -28,6 +33,7 @@ const T1 = "11111111-1111-4111-8111-111111111111";
 const T2 = "22222222-2222-4222-8222-222222222222";
 const T3 = "33333333-3333-4333-8333-333333333333";
 const S1 = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+const RAW = "https://raw.githubusercontent.com/violette-git/onus-cloud-connection/host-clips/";
 const NOW = Date.now();
 
 class FakeBucket {
@@ -49,217 +55,207 @@ class FakeBucket {
   }
 }
 
+const LINE1 = "Here's Demo Porch Song, from @demo_artist.";
+const LINE2 = "That was Demo Porch Song from @demo_artist. Now, Demo Song B by @demo_artist.";
+
 function clock() {
-  const item = (id, track, kind, s, e) => ({ id, kind, starts_ms: s, ends_ms: e, line: null, track: { id: track, song_id: S1, title: "Demo Porch Song", handle: "demo_artist", audio_key: "radio/x.mp3", duration_ms: e - s } });
+  const item = (id, track, kind, s, e, line = null) => ({ id, kind, starts_ms: s, ends_ms: e, line, track: { id: track, song_id: S1, title: "Demo", handle: "demo_artist", audio_key: "radio/x.mp3", duration_ms: e - s } });
   return {
     server_now_ms: NOW,
     on_air: true,
     channel: { id: "drift", name: "Drift", live: false },
-    block: { name: "Late Night", ends_ms: NOW + 3600_000 },
     items: [
-      item(1, T1, "song", NOW - 10_000, NOW + 170_000),
-      item(2, T2, "host", NOW + 170_000, NOW + 175_000),
-      item(3, T2, "song", NOW + 175_000, NOW + 355_000),
-      item(4, T3, "song", NOW + 355_000, NOW + 535_000),
+      item(1, T1, "song", NOW - 10_000, NOW + 170_000, LINE1),
+      item(2, T2, "host", NOW + 170_000, NOW + 175_000, LINE2),
+      item(3, T2, "song", NOW + 175_000, NOW + 355_000, LINE2),
+      item(4, T3, "song", NOW + 355_000, NOW + 535_000, "Not yet."),
     ],
   };
 }
+const SET = { enabled: true, second_host: true, voice_a: "kokoro-bella", voice_b: "kokoro-michael", prev_a: null, prev_b: null };
+const CLIP = new Uint8Array(3000).fill(0xff);
 
-function harness({ shareLyrics = true, hostsMay = true, maxChars, elevenFails = false } = {}) {
-  const calls = { eleven: 0, elevenBodies: [], supa: [] };
+function harness({ set = SET, index = { "kokoro-bella": [100, 100], "kokoro-michael": [50, 50] }, lost = [], ai = true, aiFails = false, maxChars, lyrics = false } = {}) {
+  const calls = { raw: [], ai: [], supa: [] };
   const realFetch = globalThis.fetch;
-  globalThis.fetch = async (url, init = {}) => {
+  hosts.forgetHosts();
+  routes.forgetHosts?.();
+  globalThis.fetch = async (url) => {
     const u = String(url);
-    if (u.startsWith("https://api.elevenlabs.io/v1/text-to-dialogue")) {
-      calls.eleven++;
-      assert.ok(init.headers["xi-api-key"], "the key goes in the xi-api-key header");
-      calls.elevenBodies.push(JSON.parse(init.body));
-      if (elevenFails) return new Response(JSON.stringify({ detail: { message: "nope" } }), { status: 401 });
-      return new Response(new Uint8Array(20_000).fill(0xff), { status: 200, headers: { "content-type": "audio/mpeg" } });
+    if (u.startsWith(RAW)) {
+      const path = u.slice(RAW.length);
+      calls.raw.push(path);
+      const i = path.match(/^([a-z0-9-]+)\/index\.json$/);
+      if (i) return index[i[1]] ? Response.json({ done: index[i[1]][0], total: index[i[1]][1] }) : new Response("no", { status: 404 });
+      return lost.some((x) => path.includes(x)) ? new Response("no", { status: 404 }) : new Response(CLIP);
     }
     if (u.startsWith(SUPA)) {
       calls.supa.push(u);
+      if (u.includes("/rpc/radio_host_voice")) return set === null ? new Response("{}", { status: 404 }) : Response.json(set);
       if (u.includes("/rpc/radio_channel_now")) return Response.json(clock());
-      if (u.includes("/rest/v1/songs?")) return Response.json([{ genres: ["Bayou Soul"], share_lyrics: shareLyrics, hosts_may_use_lyrics: hostsMay }]);
-      if (u.includes("/rest/v1/song_lyrics?")) return Response.json([{ lyrics: "[Verse]\nthe porch light and the cicadas\nyour cicadas cicadas" }]);
+      if (u.includes("/rest/v1/songs?")) return Response.json([{ genres: ["R&B"], share_lyrics: lyrics, hosts_may_use_lyrics: lyrics }]);
+      if (u.includes("/rest/v1/song_lyrics?")) return Response.json([{ lyrics: "the cicadas" }]);
     }
     throw new Error(`unexpected fetch ${u}`);
   };
   const bucket = new FakeBucket();
   const env = {
     RADIO: bucket,
-    ELEVENLABS_API_KEY: "demo_eleven_key_0123456789",
-    HOSTS_ENABLED: "1",
-    HOST_VOICE_A: "DemoVoiceAAAA1111",
-    HOST_VOICE_B: "DemoVoiceBBBB2222",
+    ...(ai ? { AI: { run: async (model, input) => { calls.ai.push({ model, ...input }); return aiFails ? new Response("busy", { status: 429 }) : new Response(CLIP); } } } : {}),
     ...(maxChars !== undefined ? { HOSTS_MAX_CHARS_PER_DAY: String(maxChars) } : {}),
   };
-  const waits = [];
-  const ctx = { waitUntil: (p) => waits.push(p) };
-  const run = async (q, e = env) => {
-    const res = await routes.handleRadio(new Request(`https://onus.social/radio/host-break?${q}`), e, ctx, cfg);
-    await Promise.all(waits.splice(0));
-    return res;
-  };
-  return { run, env, bucket, calls, restore: () => (globalThis.fetch = realFetch) };
+  const get = (path, e = env) => routes.handleRadio(new Request(`https://onus.social${path}`), e, { waitUntil() {} }, cfg);
+  return { get, run: (q, e) => get(`/radio/host-break?${q}`, e), env, bucket, calls, restore: () => (globalThis.fetch = realFetch) };
 }
+const clips = (h) => [...h.bucket.objects.keys()].filter((k) => k.startsWith("hosts/clips/"));
+const LIVE = { ...SET, voice_a: "aura-thalia", voice_b: "aura-apollo" };
 
 let passed = 0;
 const failures = [];
-async function test(name, fn) {
+async function test(name, fn, opts) {
+  const h = harness(opts);
   try {
-    await fn();
+    await fn(h);
     passed++;
   } catch (e) {
     failures.push(`${name}: ${e?.stack ?? e}`);
+  } finally {
+    h.restore();
   }
 }
-const q = (track, at) => `ch=drift&item=${track}&at=${at}`;
+const q = (track, at, part = "line") => `ch=drift&item=${track}&at=${at}&part=${part}`;
 
-await test("host-break is a radio route", () => {
+await test("both routes are radio routes", async () => {
   assert.equal(routes.isRadioApi("/radio/host-break"), true);
+  assert.equal(routes.isRadioApi("/radio/host-sample"), true);
 });
 
-await test("off: no key, no HOSTS_ENABLED, or no voices answers 204 and calls nobody", async () => {
-  const h = harness();
-  try {
-    for (const off of [{ ELEVENLABS_API_KEY: undefined }, { HOSTS_ENABLED: "0" }, { HOST_VOICE_B: "" }, { RADIO: undefined }]) {
-      const res = await h.run(q(T1, NOW - 10_000), { ...h.env, ...off });
-      assert.equal(res.status, 204);
-    }
-    assert.equal(h.calls.eleven, 0);
-    assert.equal(h.calls.supa.length, 0);
-  } finally {
-    h.restore();
+await test("quiet when switched off, without storage, or before the database knows about hosts", async (h) => {
+  assert.equal((await h.run(q(T1, NOW - 10_000))).status, 204);
+  assert.equal((await h.run(q(T1, NOW - 10_000), { AI: h.env.AI })).status, 204);
+  assert.equal(h.calls.raw.length, 0);
+}, { set: { ...SET, enabled: false } });
+await test("no radio_host_voice() yet means quiet", async (h) => {
+  assert.equal((await h.run(q(T1, NOW - 10_000))).status, 204);
+}, { set: null });
+
+await test("refuses any item that is not the current or next song at its own start", async (h) => {
+  assert.equal((await h.run(q(T3, NOW + 355_000))).status, 404, "third song is too far ahead");
+  assert.equal((await h.run(q(T1, NOW - 9_000))).status, 404, "start time must match");
+  assert.equal((await h.run(q("not-a-uuid", NOW))).status, 404);
+  assert.equal((await h.run(q("44444444-4444-4444-8444-444444444444", NOW))).status, 404);
+  assert.equal((await h.run(q(T1, NOW - 10_000, "anything"))).status, 404);
+  assert.equal(clips(h).length, 0);
+});
+
+await test("recorded voice: the schedule's own line, sentence by sentence, stored once, no AI call", async (h) => {
+  const res = await h.run(q(T2, NOW + 175_000));
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get("content-type"), "audio/mpeg");
+  assert.equal((await res.arrayBuffer()).byteLength, 6000, "two sentences joined");
+  const want = await Promise.all(["That was Demo Porch Song from demo artist.", "Now, Demo Song B by demo artist."].map(L.clipHash));
+  assert.deepEqual(clips(h).sort(), want.map((x) => `hosts/clips/kokoro-bella/${x}.mp3`).sort());
+  const before = h.calls.raw.length;
+  assert.equal((await h.run(q(T2, NOW + 175_000))).status, 200);
+  assert.equal(h.calls.raw.length, before, "the second time comes from R2");
+  assert.equal(h.calls.ai.length, 0);
+});
+
+const second = await L.clipHash("Now, Demo Song B by demo artist.");
+await test("a line with a sentence missing is not played, and the found half is kept", async (h) => {
+  const res = await h.run(q(T2, NOW + 175_000));
+  assert.equal(res.status, 204);
+  assert.equal(res.headers.get("cache-control"), "no-store", "it may be recorded in a while");
+  assert.equal(clips(h).length, 1);
+}, { lost: [second] });
+
+await test("a new voice waits: the one before it stays on until 95% is recorded", async (h) => {
+  assert.equal((await h.run(q(T1, NOW - 10_000))).status, 200);
+  assert.ok(clips(h).every((k) => k.includes("/kokoro-bella/")));
+  const s = (await (await h.get("/radio/status")).json()).hosts;
+  assert.deepEqual(s.on_air, { a: "kokoro-bella", b: "kokoro-michael" });
+  assert.deepEqual(s.recorded.a, { done: 40, total: 100 });
+}, { set: { ...SET, voice_a: "supertonic-f1", prev_a: "kokoro-bella" }, index: { "supertonic-f1": [40, 100], "kokoro-bella": [98, 100], "kokoro-michael": [50, 50] } });
+await test("no voice ready at all is quiet, and the status says so", async (h) => {
+  assert.equal((await h.run(q(T1, NOW - 10_000))).status, 204);
+  assert.equal((await (await h.get("/radio/status")).json()).hosts.enabled, false);
+}, { index: {} });
+
+await test("live voice: speaks with the right speaker, counts its characters, never says a sentence twice", async (h) => {
+  assert.equal((await h.run(q(T2, NOW + 175_000))).status, 200);
+  assert.equal(h.calls.ai.length, 2);
+  assert.equal(h.calls.ai[0].speaker, "thalia");
+  assert.equal(h.calls.ai[0].model, "@cf/deepgram/aura-2-en");
+  const said = h.calls.ai.reduce((n, c) => n + c.text.length, 0);
+  assert.equal((await (await h.get("/radio/status")).json()).hosts.chars_today, said);
+  assert.equal((await h.run(q(T2, NOW + 175_000))).status, 200);
+  assert.equal(h.calls.ai.length, 2);
+}, { set: LIVE });
+await test("live voice over the daily allowance: quiet, and nobody is called", async (h) => {
+  assert.equal((await h.run(q(T2, NOW + 175_000))).status, 204);
+  assert.equal(h.calls.ai.length, 0);
+}, { set: LIVE, maxChars: 30 });
+await test("live voice that fails, or no AI binding: quiet, nothing stored", async (h) => {
+  assert.equal((await h.run(q(T1, NOW - 10_000))).status, 204);
+  assert.equal(clips(h).length, 0);
+}, { set: LIVE, aiFails: true });
+await test("live voice without the AI binding is quiet", async (h) => {
+  assert.equal((await h.run(q(T1, NOW - 10_000))).status, 204);
+}, { set: LIVE, ai: false });
+
+await test("Rook speaks on some songs only, in his own voice, and only when he is on", async (h) => {
+  const speaks = L.rookSpeaks(T1, NOW - 10_000);
+  const res = await h.run(q(T1, NOW - 10_000, "tag"));
+  assert.equal(res.status, speaks ? 200 : 204);
+  assert.ok(clips(h).every((k) => k.includes("/kokoro-michael/")));
+});
+await test("Rook off: his part is quiet, Vesper still talks", async (h) => {
+  assert.equal((await h.run(q(T1, NOW - 10_000, "tag"))).status, 204);
+  assert.equal((await h.run(q(T1, NOW - 10_000))).status, 200);
+}, { set: { ...SET, second_host: false } });
+
+await test("samples: any listed voice, live ones once, nothing else", async (h) => {
+  assert.equal((await h.get("/radio/host-sample?voice=kitten-luna")).status, 200);
+  assert.ok(h.calls.raw.includes("samples/kitten-luna.mp3"));
+  assert.equal((await h.get("/radio/host-sample?voice=aura-zeus")).status, 200);
+  const n = h.calls.ai.length;
+  assert.equal((await h.get("/radio/host-sample?voice=aura-zeus")).status, 200);
+  assert.equal(h.calls.ai.length, n);
+  assert.equal((await h.get("/radio/host-sample?voice=../../x")).status, 404);
+});
+
+await test("mp3 pieces are joined without the first piece's tag", async () => {
+  const tagged = new Uint8Array([0x49, 0x44, 0x33, 4, 0, 0, 0, 0, 0, 2, 9, 9, 0xff, 0xf3]);
+  assert.deepEqual([...hosts.joinMp3([tagged, new Uint8Array([0xff, 1])])], [0xff, 0xf3, 0xff, 1]);
+});
+
+await test("words: handles, brackets, emoji, accents and capitals are said, links are not", async () => {
+  assert.deepEqual(L.sentences("Here's so\u00fcle mel\u1ecbd\u1ecb \ud83d\udc94 (Cover), from @demo_artist. ONUS Radio."), ["Here's soule melidi, Cover, from demo artist.", "Onus Radio."]);
+  assert.deepEqual(L.sentences("Next up, coffin.. Sent in by @demo."), ["Next up, coffin.", "Sent in by demo."]);
+  assert.deepEqual(L.sentences("From the stack, coffin. by @demo."), ["From the stack, coffin by demo."]);
+  assert.doesNotMatch(L.spokenText("See https://x.example <b>Loud</b> [x]"), /https?:|<|\[/);
+  assert.equal(L.lyricImageWord("[Chorus]\nthe porch the porch", 3), "porch");
+  assert.equal(L.lyricImageWord(null, 1), null);
+});
+
+await test("the recorder's list holds every sentence the site can ask for", async () => {
+  const songs = [["Demo A (Cover)", "demo_one"], ["coffin.", "demo_two"], ["Know How - @x x @y - Mix", "demo_one"]].map(([title, handle], i) => ({ songId: `s${i}`, title, handle, genres: [["R&B"], ["House"], []][i], lyrics: i === 1 ? "the cicadas cicadas" : null }));
+  const src = {
+    templates: ["{prev_title}, ladies. Thank you, {prev_handle}. Next, {handle} and {title}.", "From {prev_handle} to {handle}. That was {prev_title}. And this is {title}.", "Welcome to {block} on {station}. {handle} opens the set with {title}.", "{station}. One clock.", "{title}. That's the name. {handle} made it."],
+    stations: ["ONUS Radio", "ONUS Drift"],
+    blocks: ["Late Night"],
+    songs,
+  };
+  const all = L.vesperSentences(src);
+  for (const t of src.templates) for (const a of songs) for (const b of songs) for (const station of src.stations) {
+    const line = L.renderLine(t, { title: b.title, handle: b.handle, prevTitle: a.title, prevHandle: a.handle, station, block: "Late Night" });
+    for (const s of L.sentences(line)) assert.ok(all.has(s), `not recorded: ${s}`);
   }
+  const rook = L.rookSentences(src);
+  for (const s of songs) for (let i = 0; i < 200; i++) for (const x of L.sentences(L.rookLine(s, NOW + i * 1000, i % 24))) assert.ok(rook.has(x), `not recorded: ${x}`);
 });
 
-await test("refuses an item that is not the current or next song, and a wrong start time", async () => {
-  const h = harness();
-  try {
-    assert.equal((await h.run(q(T3, NOW + 355_000))).status, 404, "third song is too far ahead");
-    assert.equal((await h.run(q(T1, NOW - 9_000))).status, 404, "start time must match");
-    assert.equal((await h.run(`ch=drift&item=not-a-uuid&at=${NOW}`)).status, 404);
-    assert.equal((await h.run(q("44444444-4444-4444-8444-444444444444", NOW))).status, 404);
-    assert.equal(h.calls.eleven, 0);
-  } finally {
-    h.restore();
-  }
-});
-
-await test("makes the current break, stores it, warms the next song, then serves both from R2", async () => {
-  const h = harness();
-  try {
-    const res = await h.run(q(T1, NOW - 10_000));
-    assert.equal(res.status, 200);
-    assert.equal(res.headers.get("content-type"), "audio/mpeg");
-    assert.match(res.headers.get("cache-control"), /max-age=86400/);
-    assert.equal((await res.arrayBuffer()).byteLength, 20_000);
-    assert.equal(h.calls.eleven, 2, "current plus the warmed next song");
-    const keys = [...h.bucket.objects.keys()];
-    assert.ok(keys.some((k) => k.startsWith(`hosts/drift/${T1}-`) && k.endsWith(".mp3")));
-    assert.ok(keys.some((k) => k.startsWith(`hosts/drift/${T2}-`)));
-    assert.ok(!keys.some((k) => k.startsWith("hosts/_lock/")), "lock released");
-    const body = h.calls.elevenBodies[0];
-    assert.equal(body.model_id, "eleven_v3");
-    assert.deepEqual([...new Set(body.inputs.map((i) => i.voice_id))].sort(), ["DemoVoiceAAAA1111", "DemoVoiceBBBB2222"]);
-    const text = body.inputs.map((i) => i.text).join(" ");
-    assert.ok(text.length <= hosts.BREAK_MAX_CHARS);
-    assert.match(text, /Demo Porch Song/);
-    assert.match(text, /@demo artist/);
-    // cache hit: no new ElevenLabs call
-    const again = await h.run(q(T1, NOW - 10_000));
-    assert.equal(again.status, 200);
-    const next = await h.run(q(T2, NOW + 175_000));
-    assert.equal(next.status, 200);
-    assert.equal(h.calls.eleven, 2);
-  } finally {
-    h.restore();
-  }
-});
-
-await test("lyrics are used only when share_lyrics and hosts_may_use_lyrics are both true", async () => {
-  const allowed = harness();
-  try {
-    await allowed.run(q(T1, NOW - 10_000));
-    assert.ok(allowed.calls.supa.some((u) => u.includes("song_lyrics")));
-  } finally {
-    allowed.restore();
-  }
-  for (const flags of [{ hostsMay: false }, { shareLyrics: false }]) {
-    const denied = harness(flags);
-    try {
-      await denied.run(q(T1, NOW - 10_000));
-      assert.ok(!denied.calls.supa.some((u) => u.includes("song_lyrics")));
-      const said = denied.calls.elevenBodies[0].inputs.map((i) => i.text).join(" ");
-      assert.doesNotMatch(said, /cicadas|porch light/);
-    } finally {
-      denied.restore();
-    }
-  }
-});
-
-await test("daily character cap: over it, 204 and no ElevenLabs call", async () => {
-  const h = harness({ maxChars: 50 });
-  try {
-    const res = await h.run(q(T1, NOW - 10_000));
-    assert.equal(res.status, 204);
-    assert.equal(h.calls.eleven, 0);
-  } finally {
-    h.restore();
-  }
-});
-
-await test("a fresh lock on the channel means 204 (one break in flight per channel)", async () => {
-  const h = harness();
-  try {
-    await h.bucket.put("hosts/_lock/drift.json", new TextEncoder().encode(JSON.stringify({ at: Date.now() })));
-    const res = await h.run(q(T1, NOW - 10_000));
-    assert.equal(res.status, 204);
-    assert.equal(h.calls.eleven, 0);
-  } finally {
-    h.restore();
-  }
-});
-
-await test("an ElevenLabs error never breaks the radio: 204, nothing stored", async () => {
-  const h = harness({ elevenFails: true });
-  try {
-    const res = await h.run(q(T1, NOW - 10_000));
-    assert.equal(res.status, 204);
-    assert.ok(![...h.bucket.objects.keys()].some((k) => k.endsWith(".mp3")));
-  } finally {
-    h.restore();
-  }
-});
-
-await test("/radio/status reports hosts { enabled, chars_today } and never the key", async () => {
-  const h = harness();
-  try {
-    await h.run(q(T1, NOW - 10_000));
-    const res = await routes.handleRadio(new Request("https://onus.social/radio/status"), h.env, { waitUntil() {} }, cfg);
-    const text = await res.text();
-    const j = JSON.parse(text);
-    assert.equal(j.hosts.enabled, true);
-    assert.ok(j.hosts.chars_today > 0);
-    assert.doesNotMatch(text, /demo_eleven_key/);
-    const off = await routes.handleRadio(new Request("https://onus.social/radio/status"), { RADIO: h.bucket }, { waitUntil() {} }, cfg);
-    assert.equal((await off.json()).hosts.enabled, false);
-  } finally {
-    h.restore();
-  }
-});
-
-await test("script: capped, clean, no links or brackets from a title", () => {
-  const turns = hosts.writeBreak({ title: "[Verse] https://x.example <b>Loud</b> Title", handle: "demo", genres: ["Swamp Pop"], channel: "Drift", show: null, hour: 2, lyricWord: null }, "Vesper", "Rook");
-  const text = turns.map((t) => t.text).join(" ");
-  assert.ok(text.length <= hosts.BREAK_MAX_CHARS);
-  assert.doesNotMatch(text, /https?:|<|\[/);
-  assert.equal(hosts.lyricImageWord("[Chorus]\nthe porch the porch", 3), "porch");
-  assert.equal(hosts.lyricImageWord(null, 1), null);
-});
-
-console.log(`host break checks: ${passed} passed, ${failures.length} failed`);
+console.log(`host checks: ${passed} passed, ${failures.length} failed`);
 if (failures.length) {
   for (const f of failures) console.error(`\nFAIL ${f}`);
   process.exit(1);

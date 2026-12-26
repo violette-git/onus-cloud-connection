@@ -1,0 +1,27 @@
+name: Host voices check
+on:
+  push:
+    branches: [host-voices, host-voices-app]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npm run build:pages
+      - if: always()
+        run: npm run test:radio
+      - if: always()
+        run: npm run test:channels
+      - if: always()
+        run: npm run test:stream-sync
+      - if: always()
+        run: npm run check:ssr
+      - if: always()
+        run: npm run test:admin
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: dist, path: dist }

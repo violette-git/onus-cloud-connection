@@ -71,7 +71,7 @@ const WORDS: Array<[string, ReactNode]> = [
     "Time blocks",
     "Parts of the day on a channel, like Late Night from 12 AM to 6 AM or Drive Time in the afternoon. Each block leans toward a different sound. The radio page shows them in your own time; the station keeps Central Time.",
   ],
-  ["Host voice", "On the radio, your device reads the host's lines out loud in its own built-in voice. Turn it off to just read them on screen."],
+  ["Hosts", "Vesper talks between songs on the radio, and Rook adds a word now and then. Both are AI voices. Turn Hosts off to just read the lines on screen."],
   ["Me too", "A button on a happy accident. Press it if you heard the same surprise. The vault shows the ones with the most me too votes first."],
   ["Case", "A Prompt Detective game: a song whose style prompt is hidden. Players guess the style tags and get one point for each real tag they match."],
   ["Reveal", "The moment a case ends. Guessing stops, and everyone can see the real prompt and the top detectives."],
