@@ -7,7 +7,7 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { friendlyError } from "../../lib/errors";
-import { discordKeys, fetchDiscordStatus, runDiscordSetup, type DiscordStatus, type SetupResult } from "../../lib/features/discordAdmin";
+import { discordKeys, fetchDiscordStatus, postTesterCallNow, runDiscordSetup, type DiscordStatus, type SetupResult, type TesterCallNow } from "../../lib/features/discordAdmin";
 import { centralTime } from "../../lib/features/discordStatus";
 import { Button } from "../../components/ui";
 import { AdminHeader, CapGate, HealthCheck, Loadable, Panel, Pill, ago } from "./kit";
@@ -27,6 +27,14 @@ function DiscordBody() {
   const q = useQuery({ queryKey: discordKeys.status, queryFn: fetchDiscordStatus, staleTime: 30_000 });
   const qc = useQueryClient();
   const [result, setResult] = useState<SetupResult | null>(null);
+  const [callResult, setCallResult] = useState<TesterCallNow | null>(null);
+  const callNow = useMutation({
+    mutationFn: postTesterCallNow,
+    onSuccess: (r) => {
+      setCallResult(r);
+      void qc.invalidateQueries({ queryKey: discordKeys.status });
+    },
+  });
   const setup = useMutation({
     mutationFn: runDiscordSetup,
     onSuccess: (r) => {
@@ -73,6 +81,26 @@ function DiscordBody() {
             </p>
           )}
           {result && <StepList result={result} />}
+        </Panel>
+        <Panel title="Tester call in #general" id="discord-tester-call">
+          <p className="text-sm text-fg-muted">
+            Goes up by itself at noon and 7 PM Central while it is switched on in Flags, and each new one replaces the last. Use this only to post the newest time's call now, for
+            example when one was missed. It posts once per time; pressing again does nothing.
+          </p>
+          <Button className="mt-4" onClick={() => callNow.mutate()} loading={callNow.isPending} disabled={q.data?.tester_call?.on !== true}>
+            {callNow.isPending ? "Posting..." : "Post the tester call now"}
+          </Button>
+          {q.data?.tester_call?.on !== true && <p className="mt-2 text-sm text-fg-subtle">Switch it on in Flags first.</p>}
+          {callNow.isError && (
+            <p role="alert" className="mt-3 text-sm text-warn">
+              {friendlyError(callNow.error)}
+            </p>
+          )}
+          {callResult && (
+            <p className="mt-3 text-sm text-fg-muted">
+              {callResult.action === "posted" ? "Posted in #general." : callResult.action === "already-posted" ? "Already posted for this time." : callResult.action === "off" ? "It is switched off." : callResult.detail ?? `Result: ${callResult.action}`}
+            </p>
+          )}
         </Panel>
       </div>
     </>

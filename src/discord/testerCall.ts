@@ -21,9 +21,7 @@ export const TESTER_CALL_FLAG = "discord_tester_call";
 /** The channel it goes in ("main chat"). */
 export const TESTER_CALL_CHANNEL = "general";
 
-export const TESTER_CALL_MARK = "onus-panel:tester-call";
 const KEY_RE = /^tc-\d{8}-\d{4}$/;
-const MARK_RE = /onus-panel:tester-call (tc-\d{8}-\d{4})/;
 
 export interface Slot {
   /** "tc-YYYYMMDD-HHMM" in Central time, also the Discord nonce (25 characters at most). */
@@ -119,63 +117,76 @@ export function nextSlot(nowMs: number, times: readonly string[] = TESTER_CALL_T
 
 /* ------------------------------------------------------------------ the message */
 
+/**
+ * The owner's approved words, one per time (Dec 26 2026), posted as they are, as plain text. "#app-testers" becomes
+ * a real channel link. No embed, no button, no download link.
+ */
+export const TESTER_CALL_TEXTS: Record<string, string> = {
+  "12:00": "Got an Android phone? Help test the ONUS app before anyone else gets it. Request a spot in #app-testers. iPhone is on the way.",
+  "19:00": "We're looking for people to try the ONUS app on Android and tell us what breaks. Ask to join in #app-testers and we'll get you in.",
+};
+const ASK_TAG = "#app-testers";
+
 export interface TesterCallMessage {
   content: string;
-  embeds: Array<{ title: string; description: string; color: number; footer: { text: string } }>;
-  components: Array<{ type: 1; components: Array<{ type: 2; style: 5; label: string; url: string }> }>;
   allowed_mentions: { parse: never[] };
 }
 
 const SNOWFLAKE = /^[0-9]{15,22}$/;
-export const TESTER_CALL_INVITE = "https://discord.gg/CVFN7fKTy3";
 
-/**
- * The post. Embed only: the ONUS chat bridge copies a message's text, so an embed-only post would not cross to
- * ONUS chat even without the bridge's own skip (see isTesterCall). The channel mention works inside an embed.
- */
-export function buildTesterCall(slotKey: string, askChannelId: string | null, guildId: string | null = null): TesterCallMessage {
-  const key = KEY_RE.test(slotKey) ? slotKey : "tc-00000000-0000";
+/** "HH:MM" of a slot key ("tc-YYYYMMDD-HHMM"). */
+function slotTime(slotKey: string): string | null {
+  const m = /-(\d{2})(\d{2})$/.exec(slotKey);
+  return m ? `${m[1]}:${m[2]}` : null;
+}
+
+/** The words for one slot, with #app-testers as a working channel link when its id is known. */
+export function testerCallText(slotKey: string, askChannelId: string | null): string {
+  const t = KEY_RE.test(slotKey) ? slotTime(slotKey) : null;
+  const words = (t && TESTER_CALL_TEXTS[t]) || TESTER_CALL_TEXTS["12:00"]!;
   const ask = askChannelId && SNOWFLAKE.test(askChannelId) ? askChannelId : null;
-  const where = ask ? `<#${ask}>` : "#app-testers";
-  const description = [
-    "We're looking for people to try the ONUS phone app before everyone else gets it.",
-    "",
-    "**Android:** available now.",
-    "**iPhone:** on the way.",
-    "",
-    `To join, open ${where} and press **Ask to test**. Once you're approved, a tester channel opens up for you with the download.`,
-    "",
-    `Not in the server yet? Join here: ${TESTER_CALL_INVITE}, then open #app-testers.`,
-  ].join("\n");
-  const components: TesterCallMessage["components"] =
-    ask && guildId && SNOWFLAKE.test(guildId) ? [{ type: 1, components: [{ type: 2, style: 5, label: "Open #app-testers", url: `https://discord.com/channels/${guildId}/${ask}` }] }] : [];
-  return {
-    content: "",
-    embeds: [{ title: "Help test the ONUS app", description, color: 0x8b5cf6, footer: { text: `${TESTER_CALL_MARK} ${key}` } }],
-    components,
-    allowed_mentions: { parse: [] },
-  };
+  return ask ? words.replace(ASK_TAG, `<#${ask}>`) : words;
+}
+
+/** The post: plain text, nobody pinged. */
+export function buildTesterCall(slotKey: string, askChannelId: string | null): TesterCallMessage {
+  return { content: testerCallText(slotKey, askChannelId), allowed_mentions: { parse: [] } };
 }
 
 interface MaybeCall {
   id?: string;
   webhook_id?: string | null;
   author?: { id?: string; bot?: boolean };
-  embeds?: Array<{ footer?: { text?: string } | null } | null> | null;
+  content?: string | null;
+  timestamp?: string | null;
 }
 
-/** The slot key of a tester call post, from its embed footer, or null. Only embeds count (people cannot make them). */
-export function readCallKey(msg: MaybeCall | null | undefined): string | null {
-  for (const e of msg?.embeds ?? []) {
-    const m = MARK_RE.exec(e?.footer?.text ?? "");
-    if (m) return m[1] ?? null;
-  }
-  return null;
+/** True when the text is one of the approved calls (with #app-testers as a tag or a channel link). */
+export function isCallText(content: string | null | undefined): boolean {
+  const c = String(content ?? "").replace(/<#[0-9]{15,22}>/g, ASK_TAG).trim();
+  return Object.values(TESTER_CALL_TEXTS).some((t) => t === c);
 }
 
-/** Is this one of the bot's own tester calls? (author is a bot, not a webhook, and the embed carries the marker) */
+/** Is this one of the bot's own tester calls? (author is a bot, not a webhook, and the text is an approved call) */
 export function isTesterCall(msg: MaybeCall | null | undefined, botId: string | null = null): boolean {
   if (!msg || msg.webhook_id) return false;
   if (botId ? msg.author?.id !== botId : msg.author?.bot !== true) return false;
-  return readCallKey(msg) !== null;
+  return isCallText(msg.content);
+}
+
+/** The slot a moment belongs to: the newest slot that started at or before it (today's or yesterday's). */
+export function slotAt(ms: number, times: readonly string[] = TESTER_CALL_TIMES): Slot | null {
+  const w = centralWall(ms);
+  let best: Slot | null = null;
+  for (const s of [...daySlots(w.y, w.mo, w.d - 1, times), ...daySlots(w.y, w.mo, w.d, times)]) {
+    if (s.startMs <= ms && (!best || s.startMs > best.startMs)) best = s;
+  }
+  return best;
+}
+
+/** The slot key of a tester call post, from when it was posted, or null. */
+export function readCallKey(msg: MaybeCall | null | undefined, times: readonly string[] = TESTER_CALL_TIMES): string | null {
+  const at = Date.parse(msg?.timestamp ?? "");
+  if (!Number.isFinite(at)) return null;
+  return slotAt(at, times)?.key ?? null;
 }

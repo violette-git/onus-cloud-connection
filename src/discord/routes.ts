@@ -38,7 +38,7 @@ import {
   type TrendingRow,
 } from "./panels";
 import { ASK_CHANNEL, LOUNGE_CHANNEL, REQUEST_CHANNEL, TESTER_ROLE, buildAskPanel, buildLoungePanel, parseTester, testerInteraction, type TesterInteraction } from "./testers";
-import { TESTER_CALL_CHANNEL, TESTER_CALL_FLAG, TESTER_CALL_TIMES, buildTesterCall, chicagoSlot, isTesterCall, nextSlot, readCallKey } from "./testerCall";
+import { TESTER_CALL_CHANNEL, TESTER_CALL_FLAG, TESTER_CALL_TIMES, buildTesterCall, chicagoSlot, isTesterCall, nextSlot, readCallKey, slotAt } from "./testerCall";
 
 export const DISCORD_API = "https://discord.com/api/v10";
 export const INTERACTIONS_URL = `${SITE}/api/discord/interactions`;
@@ -78,7 +78,8 @@ export function isDiscordApi(pathname: string): boolean {
     pathname === "/api/discord/tick" ||
     pathname === "/api/discord/interactions" ||
     pathname === "/api/admin/discord/setup" ||
-    pathname === "/api/admin/discord/status"
+    pathname === "/api/admin/discord/status" ||
+    pathname === "/api/admin/discord/tester-call"
   );
 }
 
@@ -328,6 +329,15 @@ export async function handleDiscord(request: Request, env: DiscordEnv, ctx: Disc
       if (who instanceof Response) return who;
       return setup ? await runSetup(api, guild, cfg, fetcher, activityOn(env)) : await status(api, guild, env, cfg, fetcher, ctx.now?.() ?? Date.now());
     }
+    if (path === "/api/admin/discord/tester-call") {
+      // Owner only: post the newest slot's call now (once per slot), e.g. when today's noon post was missed.
+      if (request.method !== "POST") return json(405, { error: "Use POST." });
+      const who = await requireOwner(request, cfg, fetcher);
+      if (who instanceof Response) return who;
+      const botId = await botUserId(api);
+      const result = await runTesterCall(api, await guildChannels(api, guild), botId, cfg, fetcher, ctx.now?.() ?? Date.now(), true);
+      return json(result.action === "failed" ? 502 : 200, { tester_call: result });
+    }
     return json(404, { error: "Not found." });
   } catch (e) {
     if (e instanceof RateLimited) return json(429, { error: "Discord asked ONUS to slow down. Try again in a minute.", retry_after: e.wait });
@@ -348,7 +358,7 @@ async function tick(api: Api, guild: string, env: DiscordEnv, ctx: DiscordCtx, c
   const chs = await guildChannels(api, guild);
   const panels = await refresh(api, chs, botId, ["now-playing", "trending"], cfg, fetcher, activityOn(env));
   // never lets the panels or the chat sync down: every failure is caught and reported
-  const testerCall = await runTesterCall(api, chs, botId, guild, cfg, fetcher, ctx.now?.() ?? now);
+  const testerCall = await runTesterCall(api, chs, botId, cfg, fetcher, ctx.now?.() ?? now);
   return json(200, { ok: panels.every((p) => p.action !== "failed"), at: state.lastTickAt, panels, tester_call: testerCall, chat: await rooms, live: await live });
 }
 
@@ -376,7 +386,7 @@ interface CallMsg {
   id: string;
   webhook_id?: string | null;
   author?: { id?: string; bot?: boolean };
-  embeds?: Array<{ footer?: { text?: string } }>;
+  content?: string;
   timestamp?: string;
 }
 /** The bot's own tester calls among a channel's messages (never a person's or another bot's message). */
@@ -395,8 +405,9 @@ function ownCalls(list: unknown, botId: string): Array<CallMsg & { key: string }
  * When a slot is due and the switch is on: post the call in #general once for that slot (Discord's nonce refuses a
  * second copy from two ticks running together), then take down the bot's own older calls so only the newest shows.
  */
-export async function runTesterCall(api: Api, chs: Channel[], botId: string, guild: string, cfg: DiscordConfig, fetcher: typeof fetch, nowMs: number): Promise<TesterCallResult> {
-  const slot = chicagoSlot(nowMs, TESTER_CALL_TIMES);
+export async function runTesterCall(api: Api, chs: Channel[], botId: string, cfg: DiscordConfig, fetcher: typeof fetch, nowMs: number, now = false): Promise<TesterCallResult> {
+  // now: the owner's "post it now" button, for the newest slot that has started, even after its window
+  const slot = now ? slotAt(nowMs, TESTER_CALL_TIMES) : chicagoSlot(nowMs, TESTER_CALL_TIMES);
   if (!slot) return { action: "not-due" };
   try {
     if (!(await testerCallOn(cfg, fetcher))) return { action: "off", slot: slot.key };
@@ -414,7 +425,7 @@ export async function runTesterCall(api: Api, chs: Channel[], botId: string, gui
       result = { action: "already-posted", slot: slot.key, message_id: have.id };
     } else {
       const ask = findText(chs, ASK_CHANNEL);
-      const msg = buildTesterCall(slot.key, ask?.id ?? null, guild);
+      const msg = buildTesterCall(slot.key, ask?.id ?? null);
       const made = await api("POST", `/channels/${general.id}/messages`, { ...msg, nonce: slot.key, enforce_nonce: true });
       const id = (made.data as { id?: string } | null)?.id;
       if (!made.ok || !id || !SNOWFLAKE.test(id)) return { action: "failed", slot: slot.key, detail: `Discord refused the post (${made.status}).` };

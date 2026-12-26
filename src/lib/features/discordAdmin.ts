@@ -42,3 +42,18 @@ export async function runDiscordSetup(): Promise<SetupResult> {
   }
   return { ok: r.body.ok === true, steps: r.body.steps as SetupStep[] };
 }
+
+export interface TesterCallNow {
+  action: string;
+  slot?: string;
+  detail?: string;
+}
+
+/** Owner's "post it now": the newest slot's tester call in #general, once per slot (the server refuses a second). */
+export async function postTesterCallNow(): Promise<TesterCallNow> {
+  if (ADMIN_DEMO) return { action: "posted", slot: "demo" };
+  const r = await call("/api/admin/discord/tester-call", "POST");
+  const tc = (r.body?.tester_call ?? null) as TesterCallNow | null;
+  if (!tc || typeof tc.action !== "string") throw new Error(typeof r.body?.error === "string" ? r.body.error : `The post did not go out (${r.status}).`);
+  return tc;
+}

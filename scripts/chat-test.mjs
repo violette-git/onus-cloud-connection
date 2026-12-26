@@ -98,18 +98,17 @@ await test("which Discord messages are copied in", () => {
 
 await test("the bot's tester call stays on Discord; other bot and human messages are copied", () => {
   const bot = { id: ID(950), username: "ONUS", bot: true };
-  const footer = { text: "onus-panel:tester-call tc-20261226-1200" };
-  const call = msg(10, { content: "", author: bot, embeds: [{ title: "Help test the ONUS app", description: "x", footer }] });
+  const words = "Got an Android phone? Help test the ONUS app before anyone else gets it. Request a spot in <#1100000000000000020>. iPhone is on the way.";
+  const call = msg(10, { content: words, author: bot });
   assert.equal(B.discordToIngest(call, null), null, "the tester call is not copied");
-  // even if it ever carried text, the marker keeps it on Discord
-  assert.equal(B.discordToIngest({ ...call, content: "Help test the ONUS app" }, null), null);
+  const seven = msg(16, { content: "We're looking for people to try the ONUS app on Android and tell us what breaks. Ask to join in #app-testers and we'll get you in.", author: bot });
+  assert.equal(B.discordToIngest(seven, null), null, "the 7 PM one either");
   // the same bot's other posts, and a person typing the same words, are copied as before
   assert.ok(B.discordToIngest(msg(11, { author: bot, content: "Demo bot hello" }), null), "a normal bot post is copied");
-  assert.ok(B.discordToIngest(msg(12, { author: bot, content: "Demo panel", embeds: [{ footer: { text: "onus-panel:now-playing v=0123abcd" } }] }), null), "another bot post with text is copied");
-  const human = msg(13, { content: "onus-panel:tester-call tc-20261226-1200 Help test the ONUS app", embeds: [{ footer }] });
-  assert.ok(B.discordToIngest(human, null), "a person is never skipped, whatever they type");
-  // a webhook post with the marker is not ours either (only the bot posts the call)
-  assert.ok(B.discordToIngest(msg(14, { author: { ...bot, id: ID(951) }, webhook_id: ID(951), content: "Demo hook", embeds: [{ footer }] }), ID(77)));
+  assert.ok(B.discordToIngest(msg(12, { author: bot, content: words + " Demo extra" }), null), "other words from the bot are copied");
+  assert.ok(B.discordToIngest(msg(13, { content: words }), null), "a person is never skipped, whatever they type");
+  // a webhook post with the same words is not ours either (only the bot posts the call)
+  assert.ok(B.discordToIngest(msg(14, { author: { ...bot, id: ID(951) }, webhook_id: ID(951), content: words }), ID(77)));
   // in a sync round the call is seen (so deleting it later changes nothing on ONUS) but never sent in
   const round = B.buildIngest([call, msg(15)], [], null);
   assert.deepEqual(round.messages.map((m) => m.id), [ID(15)]);
