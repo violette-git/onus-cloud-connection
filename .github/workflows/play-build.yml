@@ -138,6 +138,7 @@ jobs:
           - { name: fold, kind: book, profile: pixel_fold, api: 34 }
           - { name: fold-newest, kind: book, profile: pixel_fold, api: "37.2" }
           - { name: flip, kind: flip, profile: "6.7in Foldable", api: 34 }
+          - { name: pictures, kind: pictures, profile: pixel_7_pro, api: 36 }
           - { name: car, kind: car, profile: pixel_6, api: 34 }
     steps:
       - uses: actions/checkout@v4

@@ -199,6 +199,40 @@ for _ in range(12):  # a simulated phone can take a while to get online after it
     time.sleep(5)
 print("online:", ping.strip().split("\n")[0])
 
+# ---- pictures for the store page ----
+if KIND == "pictures":
+    sh(f"pm grant {PKG} android.permission.POST_NOTIFICATIONS; settings put global sysui_demo_allowed 1")
+    for size, density, name in (("1080x1920", 420, "phone"), ("1200x1920", 320, "small-tablet"), ("1600x2560", 320, "tablet")):
+        sh(f"am force-stop {PKG}; wm size {size}; wm density {density}")
+        time.sleep(5)
+        demo = "am broadcast -a com.android.systemui.demo -e command"
+        sh(f"{demo} enter; {demo} clock -e hhmm 0900; {demo} notifications -e visible false; "
+           f"{demo} battery -e level 100 -e plugged false; {demo} network -e wifi show -e level 4 -e fully true")
+        sh(f"am start -W -n {PKG}/.MainActivity", 60)
+        time.sleep(25)
+        go("/radio")
+        time.sleep(10)
+        tap(r"^Tune in$", f"{name}-tune-in")
+        on = playing()
+        time.sleep(6)
+        shot(f"{name}-radio")
+        check(f"{name}: radio on", bool(on), on and on[2])
+        for path, called in (("/explore", "explore"), ("/explore?tab=trending", "trending"), ("/guess", "guess"), ("/library", "library")):
+            go(path)
+            time.sleep(12)
+            if called == "library":
+                sh("cmd media_session dispatch pause")
+            shot(f"{name}-{called}")
+            if called == "trending":
+                tap(r"^Play .+ by ", f"{name}-song")
+                on = playing(30)
+                go("/radio")
+                time.sleep(6)
+                shot(f"{name}-song")
+                check(f"{name}: a song on", bool(on), on and on[2])
+    print("Pictures taken")
+    sys.exit(bool(failed))
+
 # ---- open ----
 said = sh(f"am start -W -n {PKG}/.MainActivity", 60)
 time.sleep(25)
