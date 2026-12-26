@@ -1,0 +1,24 @@
+name: Update heal check
+on:
+  push:
+    branches: [play-heal-check]
+permissions:
+  contents: read
+jobs:
+  heal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build:pages
+      - run: npm run test:update-heal
+      - name: The version before the fix gets stuck
+        run: |
+          git fetch -q --depth=1 origin app-gaps
+          git checkout -q FETCH_HEAD -- src index.html public
+          npm run build:pages
+          npm run test:update-heal || echo "stuck, as seen on the simulated phones"
