@@ -703,6 +703,57 @@
       background-position-x: -24.27px;
     }
   }
+  /* ONUS Featured: the station's color is the paper itself. Its card has a month's grid printed off the right
+     edge with one day filled in; its box holds the month's calendar leaf, with room for one cover. */
+  .radio-channel[data-channel="featured"] {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+  html:not([data-simple]) .radio-channel[data-channel="featured"]::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0 -6px 0 auto;
+    width: 122px;
+    pointer-events: none;
+    opacity: 0.42;
+    background:
+      linear-gradient(#f3eee2 0 0) 71px 47px / 17px 17px no-repeat,
+      repeating-linear-gradient(90deg, #f3eee2 0 1.5px, transparent 1.5px 24px) 68px 0,
+      repeating-linear-gradient(0deg, #f3eee2 0 1.5px, transparent 1.5px 24px) 0 20px;
+    -webkit-mask-image: linear-gradient(100deg, transparent 15%, #000 110%);
+    mask-image: linear-gradient(100deg, transparent 15%, #000 110%);
+  }
+  .featured-leaf {
+    @apply flex w-28 shrink-0 flex-col bg-paper text-accent-fg sm:w-32;
+    border-radius: 12px 3px 12px 3px;
+    box-shadow: 4px 4px 0 0 #ff5aa8;
+  }
+  html:not([data-simple]) .featured-leaf {
+    transform: rotate(-2deg);
+  }
+  html[data-simple] .featured-leaf {
+    box-shadow: none;
+  }
+  .featured-leaf-month {
+    @apply font-display uppercase;
+    padding: 8px 10px 5px;
+    font-weight: 850;
+    font-stretch: 75%;
+    font-size: 1.9rem;
+    line-height: 0.9;
+    border-bottom: 2.5px dashed #0e0d0b;
+  }
+  .featured-leaf-slot {
+    @apply grid place-items-center font-mono text-xs font-semibold uppercase;
+    margin: 10px;
+    aspect-ratio: 1;
+    border: 1.5px dashed #0e0d0b;
+  }
+  .featured-leaf-slot:has(> div) {
+    border: 0;
+  }
   .radio-opening-bars {
     display: flex;
     gap: 4px;
