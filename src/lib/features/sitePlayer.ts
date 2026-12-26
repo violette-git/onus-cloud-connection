@@ -8,7 +8,7 @@ import { parseEmbedSong, type EmbedSong } from "./new/embed";
 export * from "./new/embed";
 
 /** What turning the switch on gives ONUS. The same words everywhere it is offered. */
-export const SITE_PLAYER_GRANT = "You give ONUS a free, non-exclusive permission to play your song files in the ONUS player on other websites. Turn it off any time and it stops at once.";
+export const SITE_PLAYER_GRANT = "You give ONUS a free, non-exclusive permission to play your song files in the ONUS player on other websites. Turn it off any time and it stops within a minute.";
 
 export const sitePlayerKeys = {
   mine: (uid: string) => ["site-player", "mine", uid] as const,

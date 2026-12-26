@@ -64,7 +64,7 @@ export function ProfileBadges({ profileId, owner, className }: { profileId: stri
             <FlyerButton
               path={`/u/${owner.handle}`}
               label="Share my badge"
-              className="min-h-11"
+              className="!min-h-[44px]"
               flyer={{ kind: "Founding artist", title: owner.name, seed: profileId, plateTitle: owner.name, handle: owner.handle, stamp: foundingNo(b.rank) ?? "First 100" }}
             />
           ) : null}

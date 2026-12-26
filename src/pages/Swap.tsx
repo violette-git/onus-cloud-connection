@@ -90,7 +90,7 @@ function Standing({ mine }: { mine: SwapMine }) {
             {standingLine(mine.owed, mine.songs.length)}
           </p>
           {mine.owed === 0 && mine.can_add.length > 0 && (
-            <button type="button" onClick={() => goTo(YOURS_H)} className="link inline-flex min-h-11 items-center text-sm font-semibold">
+            <button type="button" onClick={() => goTo(YOURS_H)} className="link inline-flex !min-h-[44px] items-center text-sm font-semibold">
               Put a song in line
             </button>
           )}
@@ -133,6 +133,8 @@ function ReviewForm({ held, busy, onSent, onSkip, onAgain }: { held: Held; busy:
   const [r, setR, draft] = useDraft<ReviewText>(`swap:${turn.id}`, NO_REVIEW);
   const [errors, setErrors] = useState<ReturnType<typeof reviewErrors>>({});
   const [refused, setRefused] = useState<{ text: string; gone: boolean } | null>(null);
+  // The same song handed out again: the form stays, with every word in it.
+  useEffect(() => setRefused(null), [held.gotAt]);
   const left = useListenLeft(held);
   const set = (part: Partial<ReviewText>) => {
     setR((v) => ({ ...v, ...part }));
@@ -175,7 +177,7 @@ function ReviewForm({ held, busy, onSent, onSkip, onAgain }: { held: Held; busy:
         </h3>
         <MadeTags id={song.id} song={song} />
         <SongMedia song={song} />
-        <Link to={`/songs/${song.id}`} className="link inline-flex min-h-11 items-center text-sm font-semibold">
+        <Link to={`/songs/${song.id}`} className="link inline-flex !min-h-[44px] items-center text-sm font-semibold">
           Open the song page
         </Link>
       </div>
@@ -263,7 +265,7 @@ function ReviewNext({ uid, mine, onMine }: { uid: string; mine: SwapMine; onMine
         Review a song
       </h2>
       {held ? (
-        <ReviewForm key={`${held.turn.id}:${held.gotAt}`} held={held} busy={next.isPending} onSent={sent} onAgain={() => ask()} onSkip={() => ask([...skipped, held.turn.id])} />
+        <ReviewForm key={held.turn.id} held={held} busy={next.isPending} onSent={sent} onAgain={() => ask()} onSkip={() => ask([...skipped, held.turn.id])} />
       ) : after === "none" ? (
         skipped.length ? (
           <EmptyState
@@ -282,7 +284,7 @@ function ReviewNext({ uid, mine, onMine }: { uid: string; mine: SwapMine; onMine
             title="Nothing waiting right now"
             body={canAdd ? "Every song in line has its reviewers. Put in one of yours, or share this page so more songs come in." : "Every song in line has its reviewers. Share this page so more songs come in, or look again later."}
             action={
-              <div className="flex flex-wrap justify-center gap-2 [&_button]:min-h-11">
+              <div className="flex flex-wrap justify-center gap-2 [&_button]:!min-h-[44px]">
                 {canAdd && <Button onClick={() => goTo(YOURS_H)}>Put a song in line</Button>}
                 <ShareButton path="/swap" label="Copy the link" />
                 <Button variant="ghost" onClick={() => ask()} loading={next.isPending}>
@@ -319,11 +321,11 @@ function ReviewCard({ review, songId, onHelpful, onReport }: { review: SwapRevie
   return (
     <li className="border-t border-ink-600 pt-4" data-testid="swap-review">
       <div className="flex flex-wrap items-center justify-between gap-x-3">
-        <Link to={`/u/${review.handle}`} className="inline-flex min-h-11 min-w-0 items-center rounded-md hover:opacity-90">
+        <Link to={`/u/${review.handle}`} className="inline-flex !min-h-[44px] min-w-0 items-center rounded-md hover:opacity-90">
           <PersonLine profile={{ handle: review.handle, display_name: review.display_name, avatar_url: review.avatar_url }} suffix={timeAgo(review.sent_at)} />
         </Link>
         {review.at_ms !== null && (
-          <Link to={`/songs/${songId}`} className="link inline-flex min-h-11 items-center font-mono text-xs font-semibold">
+          <Link to={`/songs/${songId}`} className="link inline-flex !min-h-[44px] items-center font-mono text-xs font-semibold">
             At {formatAt(review.at_ms)}
           </Link>
         )}
@@ -339,11 +341,11 @@ function ReviewCard({ review, songId, onHelpful, onReport }: { review: SwapRevie
         </div>
       </dl>
       <div className="-ml-2.5 mt-1 flex flex-wrap items-center">
-        <button type="button" aria-pressed={review.helpful} onClick={() => onHelpful(!review.helpful)} className={cx("btn-quiet min-h-11", review.helpful && "text-accent-text")}>
+        <button type="button" aria-pressed={review.helpful} onClick={() => onHelpful(!review.helpful)} className={cx("btn-quiet !min-h-[44px]", review.helpful && "text-accent-text")}>
           <ThumbsUp className={cx("h-4 w-4", review.helpful && "fill-current")} aria-hidden /> Helpful
           <span className="sr-only">, thanks {displayName(review)}</span>
         </button>
-        <ReportButton className="min-h-11" onSend={onReport} />
+        <ReportButton className="!min-h-[44px]" onSend={onReport} />
       </div>
     </li>
   );
@@ -413,7 +415,7 @@ function EntryCard({ entry, uid, onMine }: { entry: SwapEntry; uid: string; onMi
         <p className="text-sm text-fg-muted">{open ? "No reviews yet. You get a notification for each one." : "No reviews came in."}</p>
       )}
       {open && (
-        <Button variant="ghost" size="sm" className="-ml-3 min-h-11" onClick={() => setTaking(true)}>
+        <Button variant="ghost" size="sm" className="-ml-3 !min-h-[44px]" onClick={() => setTaking(true)}>
           Take out of line
         </Button>
       )}
