@@ -1,24 +1,17 @@
-name: Update heal check
+name: Navigation check
 on:
   push:
     branches: [play-heal-check]
 permissions:
   contents: read
 jobs:
-  heal:
+  nav:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix: { site: ["https://app.onus.social", "https://android-preview.onus-2rv.pages.dev", "https://onus.social"] }
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 24, cache: npm }
-      - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      - run: npm run build:pages
-      - run: npm run test:update-heal
-      - name: The version before the fix gets stuck
-        run: |
-          git fetch -q --depth=1 origin app-gaps
-          git checkout -q FETCH_HEAD -- src index.html public
-          npm run build:pages
-          npm run test:update-heal || echo "stuck, as seen on the simulated phones"
+      - run: npm i --no-save playwright@1.66.0 --ignore-scripts && npx playwright install --with-deps chromium
+      - run: node scripts/nav-hang.mjs ${{ matrix.site }}
