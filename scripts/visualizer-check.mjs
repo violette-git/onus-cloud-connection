@@ -206,6 +206,8 @@ if (!APP) {
     await p.getByRole("region", { name: "Radio player" }).screenshot({ path: `${out}/site-bar-radio.png` });
     say("The radio's bar has it too", (await strip(p).isVisible()) && (await ink(p)) > 0.01);
     const s = await open(`/songs/${id}`, { width: 1280, height: 900, dpr: 1 });
+    // Pressed before its file is known, a song opens in Suno's player instead.
+    await s.getByText("This song can play in the ONUS app.").waitFor();
     await s.locator("main").getByRole("button", { name: /^Play / }).first().click();
     await sounding(s);
     await s.waitForTimeout(1500);
