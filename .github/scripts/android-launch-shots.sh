@@ -21,9 +21,9 @@ shoot() {
     for i in 01 02 03 04 05 06 07 08 09 10 11 12 13 14; do adb pull "/sdcard/s$i.png" "$OUT/$name-$round-$i.png" > /dev/null 2>&1; done
   done
   adb shell pidof "$PKG" > /dev/null || { echo "$name is not running after its start"; FAILED=1; }
-  adb shell input keyevent KEYCODE_HOME; sleep 2
-  adb shell input swipe 500 1900 500 300 250; sleep 4
-  adb exec-out screencap -p > "$OUT/$name-icons.png"
+  # The phone's own page about the app shows its icon big.
+  adb shell am start -a android.settings.APPLICATION_DETAILS_SETTINGS -d "package:$PKG" > /dev/null; sleep 5
+  adb exec-out screencap -p > "$OUT/$name-icon.png"
 }
 adb shell getprop ro.build.version.release; adb shell wm size; adb shell wm density
 shoot "$1" before
