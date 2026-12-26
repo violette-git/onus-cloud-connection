@@ -173,7 +173,8 @@ begin
 
   -- Which accounts are one person: looked at every 10 minutes.
   if st.links_at is null or st.links_at < now() - interval '10 minutes' then
-    delete from trending_private.links;
+    -- Every "where true" here is needed: the site's own connection refuses a delete or update without a where.
+    delete from trending_private.links where true;
     insert into trending_private.links (user_id, person)
     with recursive seen as (
       select distinct a.anon_id, a.user_id from public.analytics_events a join public.profiles p on p.id = a.user_id
@@ -188,7 +189,7 @@ begin
     update trending_private.notes set started = null where started is not null and day < v_today - 1;
     update trending_private.state set links_at = now(), active = (
       select count(distinct a.user_id) from public.analytics_events a where a.user_id is not null and a.at > now() - interval '14 days')
-      returning * into st;
+      where true returning * into st;
   end if;
 
   -- The first build of a new day keeps yesterday's last chart.
@@ -197,7 +198,7 @@ begin
     select st.built_day, c.rank, c.song_id, c.score from trending_private.chart c on conflict do nothing;
   end if;
 
-  delete from trending_private.chart;
+  delete from trending_private.chart where true;
   insert into trending_private.chart (rank, song_id, score, play_count, finish_count)
   with who as (
     select p.id, coalesce(l.person, p.id) as person, p.created_at from public.profiles p left join trending_private.links l on l.user_id = p.id
@@ -288,7 +289,7 @@ begin
   from placed p left join (select he.song_id, count(*) as n, count(*) filter (where he.finished) as done from heard he group by he.song_id) h on h.song_id = p.id
   where p.rank <= 100;
 
-  update trending_private.state set built_at = now(), built_day = v_day, again_at = now() + greatest(interval '20 seconds', 30 * (clock_timestamp() - now()));
+  update trending_private.state set built_at = now(), built_day = v_day, again_at = now() + greatest(interval '20 seconds', 30 * (clock_timestamp() - now())) where true;
 end $$;
 
 drop function if exists public.hot_songs(int, int);
