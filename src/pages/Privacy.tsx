@@ -25,7 +25,7 @@ export default function PrivacyPage() {
           <li>Your public profile: handle, display name, bio, avatar link, Suno handle, genres and skills.</li>
           <li>What you post: requests, pitches, deliveries, collab posts, replies and messages.</li>
           <li>Reports you send, so we can review them.</li>
-          <li>Who you block. Only you can see that list, and the person isn't told.</li>
+          <li>Who you block. ONUS never shows that list to other members, and the person gets no notice.</li>
         </ul>
       </section>
       <section>

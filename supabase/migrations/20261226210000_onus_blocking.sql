@@ -7,7 +7,7 @@
 --     or pitches
 --   * nothing they do makes a notification for you, and the ones you had from them are hidden
 -- Chat rooms already hide them in the page, and collab asks and alerts already stop (20261221062000).
--- Their songs stay: the radio plays the same song for everyone. The person is never told. Unblocking brings
+-- Their songs stay: the radio plays the same song for everyone. The person gets no notice. Unblocking brings
 -- everything back, because nothing is deleted.
 --
 -- Additive: two functions, two triggers and read rules that only ever hide rows from the person who blocked.
