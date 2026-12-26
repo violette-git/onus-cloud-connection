@@ -334,6 +334,9 @@ if KIND == "phone":
     time.sleep(15)
     shot("browser")
     top = lambda: re.search(r"(?:topResumedActivity|mResumedActivity)[^\n]*", sh("dumpsys activity activities"))
+    if any("Chrome to send you notifications" in n[0] for n in nodes()):  # Chrome's own first question
+        tap(r"^(No thanks|Not now|Don.t allow)$", "chrome-asks")
+        time.sleep(6)
     if PKG not in (top() or [""])[0]:
         tap(r"^(Open the ONUS app|Continue|Open)$", "hand-over")
         time.sleep(8)

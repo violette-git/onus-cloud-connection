@@ -20,8 +20,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: fold, profile: pixel_fold, api: "37.2" }
-          - { name: fold-14, profile: pixel_fold, api: "34" }
+          - { name: phone, kind: phone, profile: pixel_7_pro, api: "36" }
+          - { name: fold-14, kind: book, profile: pixel_fold, api: "34" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -50,7 +50,7 @@ jobs:
           force-avd-creation: true
           emulator-options: -no-snapshot -no-window -gpu swangle_indirect -no-boot-anim -camera-back none
           disable-animations: true
-          script: python3 -I .github/scripts/android-release-check.py app/onus-release.apk results fold-pictures 1004
+          script: python3 -I .github/scripts/android-release-check.py app/onus-release.apk results ${{ matrix.kind }} 1004
       - uses: actions/upload-artifact@v4
         if: always()
         with:
