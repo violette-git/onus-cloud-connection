@@ -49,6 +49,7 @@ const FLAG_SEE: Record<string, { to: string; label: string }> = {
   discord_link: { to: "/chat", label: "Chat rooms" },
   signups: { to: "/admin/users?since=7d", label: "Newest members" },
   song_files: { to: "/admin/songs?filter=has_file", label: "Songs with a file" },
+  discord_tester_call: { to: "/admin/discord", label: "Tester call on the Discord page" },
 };
 
 function FlagRow({ flag }: { flag: FeatureFlag }) {

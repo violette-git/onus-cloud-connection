@@ -26,6 +26,7 @@ const R = await bundle("src/discord/routes.ts", "routes");
 const W = await bundle("src/lib/features/discordWidget.ts", "widget");
 const T = await bundle("src/discord/testers.ts", "testers");
 const A = await bundle("src/lib/features/discordStatus.ts", "status");
+const C = await bundle("src/discord/testerCall.ts", "tester-call");
 const TICK = await import(pathToFileURL(join(root, "discord-tick/worker.js")).href);
 
 let passed = 0;
@@ -123,6 +124,14 @@ function world(opts = {}) {
         return ok(ids.map((id) => ({ id, title: `Demo trending ${id.slice(-3)}`, owner: { handle: "demo_maker" } })));
       }
       if (p.startsWith("/rest/v1/collab_posts")) return ok([]);
+      if (p.startsWith("/rest/v1/feature_flags?")) {
+        d.flagReads = (d.flagReads ?? 0) + 1;
+        if (d.flag === "error") return ok({ message: "down" }, 500);
+        if (d.flag === "throw") throw new TypeError("fetch failed");
+        if (d.flag === "on" || d.flag === "off") return ok([{ enabled: d.flag === "on" }]);
+        if (d.flag === "weird") return ok([{ enabled: "yes" }]);
+        return ok([]);
+      }
       return ok({}, 404);
     }
     // ---------- Discord
@@ -155,7 +164,12 @@ function world(opts = {}) {
     if ((m = p.match(/^\/channels\/(\d+)\/messages\?limit=(?:50|100)$/))) return ok([...(d.messages.get(m[1]) ?? [])].slice(-50).reverse());
     if ((m = p.match(/^\/channels\/(\d+)\/pins$/))) return ok(d.pins.get(m[1]) ?? []);
     if ((m = p.match(/^\/channels\/(\d+)\/messages$/)) && method === "POST") {
-      const msg = { id: newId(), author: { id: BOT }, ...body };
+      if (d.refusePostIn === m[1]) return ok({ message: "Missing Permissions" }, 403);
+      if (body.enforce_nonce && body.nonce) {
+        const dup = (d.messages.get(m[1]) ?? []).find((x) => x.nonce === body.nonce);
+        if (dup) return ok(dup);
+      }
+      const msg = { id: newId(), author: { id: BOT }, timestamp: new Date(d.clock ?? Date.now()).toISOString(), ...body };
       d.messages.set(m[1], [...(d.messages.get(m[1]) ?? []), msg]);
       return ok(msg);
     }
@@ -165,6 +179,14 @@ function world(opts = {}) {
       if (i < 0) return ok({ code: 10008 }, 404);
       list[i] = { ...list[i], ...body };
       return ok(list[i]);
+    }
+    if ((m = p.match(/^\/channels\/(\d+)\/messages\/(\d+)$/)) && method === "DELETE") {
+      const list = d.messages.get(m[1]) ?? [];
+      const i = list.findIndex((x) => x.id === m[2]);
+      if (i < 0) return ok({ code: 10008 }, 404);
+      d.deleted = [...(d.deleted ?? []), list[i]];
+      list.splice(i, 1);
+      return ok(null, 204);
     }
     if ((m = p.match(/^\/channels\/(\d+)\/pins\/(\d+)$/)) && method === "PUT") return ok(null, 204);
     if ((m = p.match(/^\/channels\/(\d+)\/permissions\/(\d+)$/)) && method === "PUT") {
@@ -742,6 +764,255 @@ await test("activity: the tick posts the button only when DISCORD_ACTIVITY=1", a
     const has = (msg.components ?? []).some((r) => r.components.some((b) => b.custom_id === "activity:open"));
     assert.equal(has, want);
   }
+});
+
+/* ------------------------------------------------------------------ tester call in #general */
+
+const Z = (iso) => Date.parse(iso);
+const MIN = 60_000;
+
+await test("tester call: slot math on normal days, Central time", () => {
+  // Dec 26 2026 is standard time (UTC-6): noon is 18:00 UTC, 7 PM is 01:00 UTC the next day
+  const noon = Z("2026-12-26T18:00:00Z");
+  assert.equal(C.chicagoSlot(noon - MIN), null, "11:59 is not due");
+  assert.deepEqual(C.chicagoSlot(noon), { key: "tc-20261226-1200", startMs: noon }, "12:00 is due");
+  assert.equal(C.chicagoSlot(noon + 49 * MIN).key, "tc-20261226-1200", "12:49 is still due");
+  assert.equal(C.chicagoSlot(noon + 50 * MIN), null, "12:50 is over");
+  assert.equal(C.chicagoSlot(noon + 51 * MIN), null, "12:51 is over");
+  const seven = Z("2026-12-27T01:00:00Z");
+  assert.equal(C.chicagoSlot(seven).key, "tc-20261226-1900", "7 PM keeps its Central date");
+  assert.equal(C.chicagoSlot(seven - MIN), null);
+  assert.equal(C.chicagoSlot(seven + 30 * MIN).key, "tc-20261226-1900");
+  assert.equal(C.chicagoSlot(Z("2026-12-26T08:00:00Z")), null, "2 AM nothing");
+  // summer is daylight time (UTC-5)
+  assert.equal(C.chicagoSlot(Z("2027-07-01T17:00:00Z")).key, "tc-20270701-1200");
+  assert.equal(C.chicagoSlot(Z("2027-07-01T18:00:00Z")), null, "an hour late in summer is past the window");
+  for (const t of [noon, seven, Z("2027-07-01T17:00:00Z")]) assert.ok(C.chicagoSlot(t).key.length <= 25, "fits a Discord nonce");
+  // the times come from one list
+  assert.deepEqual([...C.TESTER_CALL_TIMES], ["12:00", "19:00"]);
+  assert.equal(C.chicagoSlot(Z("2026-12-26T15:30:00Z"), ["09:30"]).key, "tc-20261226-0930");
+  // a late time whose window runs past midnight still counts for its own date
+  assert.equal(C.chicagoSlot(Z("2026-12-27T06:10:00Z"), ["23:40"]).key, "tc-20261226-2340");
+});
+
+await test("tester call: slot math across both 2027 daylight saving changes", () => {
+  // Mar 14 2027: clocks go forward at 2 AM. Noon is 18:00 UTC the day before and 17:00 UTC that day.
+  assert.equal(C.chicagoSlot(Z("2027-03-13T18:00:00Z")).key, "tc-20270313-1200");
+  assert.equal(C.chicagoSlot(Z("2027-03-13T17:00:00Z")), null);
+  assert.equal(C.chicagoSlot(Z("2027-03-14T17:00:00Z")).key, "tc-20270314-1200");
+  assert.equal(C.chicagoSlot(Z("2027-03-14T16:59:00Z")), null, "11:59 CDT");
+  assert.equal(C.chicagoSlot(Z("2027-03-14T17:49:00Z")).key, "tc-20270314-1200", "12:49 CDT");
+  assert.equal(C.chicagoSlot(Z("2027-03-14T17:51:00Z")), null, "12:51 CDT");
+  assert.equal(C.chicagoSlot(Z("2027-03-14T18:00:00Z")), null, "the old offset would be an hour late");
+  assert.equal(C.chicagoSlot(Z("2027-03-15T00:00:00Z")).key, "tc-20270314-1900", "7 PM CDT");
+  // Nov 7 2027: clocks go back at 2 AM. Noon is 17:00 UTC the day before and 18:00 UTC that day.
+  assert.equal(C.chicagoSlot(Z("2027-11-06T17:00:00Z")).key, "tc-20271106-1200");
+  assert.equal(C.chicagoSlot(Z("2027-11-07T17:00:00Z")), null, "11:00 CST is not noon");
+  assert.equal(C.chicagoSlot(Z("2027-11-07T17:59:00Z")), null, "11:59 CST");
+  assert.equal(C.chicagoSlot(Z("2027-11-07T18:00:00Z")).key, "tc-20271107-1200");
+  assert.equal(C.chicagoSlot(Z("2027-11-07T18:51:00Z")), null, "12:51 CST");
+  assert.equal(C.chicagoSlot(Z("2027-11-08T01:00:00Z")).key, "tc-20271107-1900", "7 PM CST");
+  // next post times
+  assert.equal(C.nextSlot(Z("2027-03-14T08:00:00Z")).startMs, Z("2027-03-14T17:00:00Z"));
+  assert.equal(C.nextSlot(Z("2027-11-07T17:30:00Z")).startMs, Z("2027-11-07T18:00:00Z"));
+  assert.equal(C.nextSlot(Z("2026-12-26T18:00:00Z")).key, "tc-20261226-1900", "the next one after a start is the next start");
+  assert.equal(C.nextSlot(Z("2026-12-27T02:00:00Z")).key, "tc-20261227-1200");
+});
+
+await test("tester call: the owner's approved words, plain text, #app-testers as a link, never a download", () => {
+  const ASK = "1100000000000000020";
+  const noon = C.buildTesterCall("tc-20261226-1200", ASK);
+  const seven = C.buildTesterCall("tc-20261226-1900", ASK);
+  assert.deepEqual(noon, { content: `Got an Android phone? Help test the ONUS app before anyone else gets it. Request a spot in <#${ASK}>. iPhone is on the way.`, allowed_mentions: { parse: [] } });
+  assert.equal(seven.content, `We're looking for people to try the ONUS app on Android and tell us what breaks. Ask to join in <#${ASK}> and we'll get you in.`);
+  assert.equal(noon.embeds, undefined, "no embed");
+  assert.equal(noon.components, undefined, "no button");
+  for (const m of [noon, seven]) {
+    const text = JSON.stringify(m);
+    for (const bad of [/https?:/i, /github/i, /\.apk/i, /releases/i, /download/i]) assert.ok(!bad.test(text), `no ${bad}`);
+    assert.ok(!/\u2014/.test(text), "no em-dashes");
+  }
+  // without the channel id the words stay exactly as approved
+  assert.equal(C.buildTesterCall("tc-20261226-1200", null).content, C.TESTER_CALL_TEXTS["12:00"]);
+  // the bot's own call is recognised by its author and its exact words, with the link or the plain tag
+  const ts = "2026-12-26T18:03:00.000Z";
+  assert.equal(C.isTesterCall({ ...noon, id: "1", author: { id: BOT }, timestamp: ts }, BOT), true);
+  assert.equal(C.isTesterCall({ content: C.TESTER_CALL_TEXTS["19:00"], id: "1", author: { id: BOT } }, BOT), true);
+  assert.equal(C.isTesterCall({ ...noon, id: "1", author: { id: "1400000000000000009" } }, BOT), false, "a person posting the same words");
+  assert.equal(C.isTesterCall({ ...noon, id: "1", author: { id: BOT }, webhook_id: "1" }, BOT), false);
+  assert.equal(C.isTesterCall({ content: noon.content + " extra", id: "1", author: { id: BOT } }, BOT), false);
+  // its slot comes from when it was posted
+  assert.equal(C.readCallKey({ ...noon, timestamp: ts }), "tc-20261226-1200");
+  assert.equal(C.readCallKey({ ...noon, timestamp: "2026-12-26T20:40:00.000Z" }), "tc-20261226-1200", "a late noon post still counts as noon");
+  assert.equal(C.readCallKey({ ...noon, timestamp: "2026-12-27T01:01:00.000Z" }), "tc-20261226-1900");
+  assert.equal(C.readCallKey({ ...noon, timestamp: "2026-12-27T15:00:00.000Z" }), "tc-20261226-1900", "the next morning is still the 7 PM slot");
+});
+
+const TC_ASK = "1100000000000000020";
+function callWorld() {
+  const w = world();
+  w.d.channels.push({ id: "1100000000000000013", name: "trending", type: 0, parent_id: null, permission_overwrites: [] });
+  w.d.channels.push({ id: TC_ASK, name: "app-testers", type: 0, parent_id: null, permission_overwrites: [] });
+  return w;
+}
+const GEN = "1100000000000000012";
+const at = (ms) => ({ ...ctx(), now: () => ms });
+const tickAt = async (w, ms, env = ENV) => {
+  R.resetDiscordState();
+  w.d.clock = ms;
+  return (await call(w, "/api/discord/tick", tickReq(), env, at(ms))).json();
+};
+const NOON = Z("2026-12-26T18:00:00Z");
+const posts = (w) => (w.d.messages.get(GEN) ?? []).filter((m) => C.isCallText(m.content));
+
+await test("tester call: no post when the switch is off, missing, odd or unreadable", async () => {
+  for (const flag of [undefined, "off", "error", "throw", "weird"]) {
+    const w = callWorld();
+    w.d.flag = flag;
+    const out = await tickAt(w, NOON + 5 * MIN);
+    assert.equal(out.tester_call.action, "off", `flag ${flag}`);
+    assert.equal(posts(w).length, 0);
+    assert.equal(out.panels.length, 2, "the panels still ran");
+  }
+  // and when no slot is due, the switch is not even read
+  const w = callWorld();
+  w.d.flag = "on";
+  const out = await tickAt(w, NOON - 2 * MIN);
+  assert.equal(out.tester_call.action, "not-due");
+  assert.equal(w.d.flagReads ?? 0, 0);
+});
+
+await test("tester call: posts once a slot with its nonce, then only the bot's own older calls go", async () => {
+  const w = callWorld();
+  w.d.flag = "on";
+  const old = C.buildTesterCall("tc-20261225-1900", TC_ASK);
+  w.d.messages.set(GEN, [
+    { id: "1600000000000000001", author: { id: BOT }, timestamp: "2026-12-26T01:01:00.000Z", ...old },
+    { id: "1600000000000000002", author: { id: "1400000000000000009" }, timestamp: "2026-12-26T02:00:00.000Z", ...old },
+    { id: "1600000000000000003", author: { id: "1400000000000000010", bot: true }, timestamp: "2026-12-26T02:00:00.000Z", ...old },
+    { id: "1600000000000000004", author: { id: BOT }, timestamp: "2026-12-26T02:00:00.000Z", content: "Demo other bot post", embeds: [] },
+  ]);
+  const first = await tickAt(w, NOON + 3 * MIN);
+  assert.equal(first.tester_call.action, "posted", JSON.stringify(first.tester_call));
+  assert.equal(first.tester_call.slot, "tc-20261226-1200");
+  assert.equal(first.tester_call.deleted, 1);
+  assert.deepEqual(w.d.deleted.map((m) => m.id), ["1600000000000000001"], "only the bot's own older call was deleted");
+  const sent = w.calls.find((c) => c.method === "POST" && c.url.endsWith(`/channels/${GEN}/messages`));
+  assert.equal(sent.body.nonce, "tc-20261226-1200");
+  assert.equal(sent.body.enforce_nonce, true);
+  assert.deepEqual(sent.body.allowed_mentions, { parse: [] });
+  assert.equal(sent.body.content, C.TESTER_CALL_TEXTS["12:00"].replace("#app-testers", `<#${TC_ASK}>`));
+  assert.ok(!w.calls.some((c) => c.method === "DELETE" && !c.url.endsWith("/messages/1600000000000000001")), "nothing else was deleted");
+  assert.equal(first.ok, true, "panels fine");
+  // a later tick in the same slot (new isolate, so it looks in Discord) does not post again
+  const n = posts(w).length;
+  const again = await tickAt(w, NOON + 10 * MIN);
+  assert.equal(again.tester_call.action, "already-posted");
+  assert.equal(posts(w).length, n);
+  // within a minute the tick's own guard stops it before anything is asked
+  const before = w.calls.length;
+  const guarded = await (await call(w, "/api/discord/tick", tickReq(), ENV, at(NOON + 20 * MIN))).json();
+  assert.match(guarded.skipped ?? "", /less than a minute/, "the 60 s guard");
+  assert.equal(w.calls.length, before);
+  // two ticks racing past the list: Discord's nonce hands back the same message
+  const race = posts(w).at(-1);
+  R.resetDiscordState();
+  const dupe = await R.handleDiscord(new Request("https://onus.social/api/discord/tick", tickReq()), ENV, at(NOON + 12 * MIN), CFG, async (input, init) => {
+    if (String(input).endsWith(`/channels/${GEN}/messages?limit=50`)) return new Response("[]", { status: 200 });
+    return w.fetcher(input, init);
+  });
+  const body = await dupe.json();
+  assert.equal(body.tester_call.action, "posted");
+  assert.equal(body.tester_call.message_id, race.id, "the same message, not a second one");
+  assert.equal(posts(w).length, n);
+  // the 7 PM slot posts the 7 PM words and takes the noon one down
+  const seven = await tickAt(w, Z("2026-12-27T01:02:00Z"));
+  assert.equal(seven.tester_call.action, "posted");
+  const mine = posts(w).filter((m) => m.author.id === BOT);
+  assert.equal(mine.length, 1, "one call of the bot's own left");
+  assert.equal(mine[0].content, C.TESTER_CALL_TEXTS["19:00"].replace("#app-testers", `<#${TC_ASK}>`));
+  assert.ok(w.d.messages.get(GEN).some((m) => m.id === "1600000000000000002"), "the person's message is still there");
+  assert.ok(w.d.messages.get(GEN).some((m) => m.id === "1600000000000000003"), "the other bot's message is still there");
+  assert.ok(w.d.messages.get(GEN).some((m) => m.id === "1600000000000000004"), "the bot's other post is still there");
+});
+
+await test("tester call: the owner's Post now button posts the missed noon call once, and 7 PM replaces it", async () => {
+  const w = callWorld();
+  w.d.flag = "on";
+  const LATE = Z("2026-12-26T20:40:00Z"); // 2:40 PM Central, noon's window is over
+  R.resetDiscordState();
+  w.d.clock = LATE;
+  assert.equal((await tickAt(w, LATE)).tester_call.action, "not-due", "the timer does not post late on its own");
+  w.d.clock = LATE;
+  const res = await call(w, "/api/admin/discord/tester-call", { method: "POST", headers: { authorization: `Bearer ${ADMIN_TOKEN}` } }, ENV, at(LATE));
+  const b = await res.json();
+  assert.equal(b.tester_call.action, "posted", JSON.stringify(b));
+  assert.equal(b.tester_call.slot, "tc-20261226-1200");
+  assert.equal(posts(w).at(-1).content, C.TESTER_CALL_TEXTS["12:00"].replace("#app-testers", `<#${TC_ASK}>`), "the noon words");
+  const again = await (await call(w, "/api/admin/discord/tester-call", { method: "POST", headers: { authorization: `Bearer ${ADMIN_TOKEN}` } }, ENV, at(LATE + 60_000))).json();
+  assert.equal(again.tester_call.action, "already-posted", "a second press does nothing");
+  assert.equal(posts(w).length, 1);
+  // only the owner
+  assert.equal((await call(w, "/api/admin/discord/tester-call", { method: "POST" }, ENV, at(LATE))).status, 401);
+  // switched off, the button does nothing
+  w.d.flag = undefined;
+  const off = await (await call(w, "/api/admin/discord/tester-call", { method: "POST", headers: { authorization: `Bearer ${ADMIN_TOKEN}` } }, ENV, at(LATE))).json();
+  assert.equal(off.tester_call.action, "off");
+  w.d.flag = "on";
+  const seven = await tickAt(w, Z("2026-12-27T01:01:00Z"));
+  assert.equal(seven.tester_call.action, "posted");
+  assert.equal(seven.tester_call.deleted, 1, "the 7 PM call replaced the late noon one");
+  assert.equal(posts(w).length, 1);
+});
+
+await test("tester call: a failed post never stops the panels or the chat sync", async () => {
+  const w = callWorld();
+  w.d.flag = "on";
+  w.d.refusePostIn = GEN;
+  const out = await tickAt(w, NOON + 1 * MIN);
+  assert.equal(out.tester_call.action, "failed");
+  assert.match(out.tester_call.detail, /refused the post \(403\)/);
+  assert.deepEqual(out.panels.map((p) => p.action), ["posted", "posted"]);
+  assert.equal(out.ok, true);
+  // Discord or ONUS throwing while it runs is caught too
+  const w2 = callWorld();
+  w2.d.flag = "on";
+  R.resetDiscordState();
+  const res = await R.handleDiscord(new Request("https://onus.social/api/discord/tick", tickReq()), ENV, at(NOON + 1 * MIN), CFG, async (input, init) => {
+    if (String(input).includes(`/channels/${GEN}/`)) throw new TypeError("network down");
+    return w2.fetcher(input, init);
+  });
+  assert.equal(res.status, 200);
+  const b2 = await res.json();
+  assert.equal(b2.tester_call.action, "failed");
+  assert.equal(b2.panels.length, 2);
+  // no #general: reported, nothing else breaks
+  const w3 = callWorld();
+  w3.d.flag = "on";
+  w3.d.channels = w3.d.channels.filter((c) => c.name !== "general");
+  const b3 = await tickAt(w3, NOON + 1 * MIN);
+  assert.equal(b3.tester_call.action, "failed");
+  assert.equal(b3.panels.length, 2);
+});
+
+await test("tester call: /admin/discord status says on or off, the next post and the last one", async () => {
+  const w = callWorld();
+  w.d.flag = "on";
+  await tickAt(w, NOON + 3 * MIN);
+  R.resetDiscordState();
+  const res = await call(w, "/api/admin/discord/status", { headers: { authorization: `Bearer ${ADMIN_TOKEN}` } }, ENV, at(NOON + 30 * MIN));
+  const body = await res.json();
+  assert.equal(body.tester_call.on, true);
+  assert.equal(body.tester_call.next_at, "2026-12-27T01:00:00.000Z");
+  assert.ok(body.tester_call.last_at, "the newest call's time, read from #general");
+  const s = A.readStatus(200, body);
+  assert.equal(s.tester_call.on, true);
+  assert.equal(A.centralTime(s.tester_call.next_at), "Sat, Dec 26, 7:00 PM");
+  w.d.flag = undefined;
+  R.resetDiscordState();
+  const off = await (await call(w, "/api/admin/discord/status", { headers: { authorization: `Bearer ${ADMIN_TOKEN}` } }, ENV, at(NOON + 30 * MIN))).json();
+  assert.equal(off.tester_call.on, false, "a missing switch reads as off");
+  assert.equal(A.readStatus(200, { discord: "on" }).tester_call, null, "an older worker that says nothing");
 });
 
 await test("discord-tick Worker: POSTs the secret header, does nothing without it", async () => {

@@ -27,7 +27,7 @@ async function call(path: string, method: "GET" | "POST"): Promise<{ status: num
 
 export async function fetchDiscordStatus(): Promise<DiscordStatus> {
   if (ADMIN_DEMO) {
-    return { ...OFF, on: true, token: true, tick_secret: true, public_key: "set", interactions_url: "https://onus.social/api/discord/interactions", interactions_ok: true, widget: { enabled: true, online: 12 }, guild_id: "1584665726160212010", invite: "https://discord.gg/CVFN7fKTy3", server_url: "https://discord.com/channels/1584665726160212010", last_tick: new Date().toISOString() };
+    return { ...OFF, on: true, token: true, tick_secret: true, public_key: "set", interactions_url: "https://onus.social/api/discord/interactions", interactions_ok: true, widget: { enabled: true, online: 12 }, guild_id: "1584665726160212010", invite: "https://discord.gg/CVFN7fKTy3", server_url: "https://discord.com/channels/1584665726160212010", last_tick: new Date().toISOString(), tester_call: { on: false, next_at: new Date(Date.now() + 3 * 3600_000).toISOString(), last_at: null } };
   }
   const r = await call("/api/admin/discord/status", "GET");
   return readStatus(r.status, r.body);
@@ -41,4 +41,19 @@ export async function runDiscordSetup(): Promise<SetupResult> {
     throw new Error(typeof r.body?.error === "string" ? r.body.error : `Set up did not finish (${r.status}).`);
   }
   return { ok: r.body.ok === true, steps: r.body.steps as SetupStep[] };
+}
+
+export interface TesterCallNow {
+  action: string;
+  slot?: string;
+  detail?: string;
+}
+
+/** Owner's "post it now": the newest slot's tester call in #general, once per slot (the server refuses a second). */
+export async function postTesterCallNow(): Promise<TesterCallNow> {
+  if (ADMIN_DEMO) return { action: "posted", slot: "demo" };
+  const r = await call("/api/admin/discord/tester-call", "POST");
+  const tc = (r.body?.tester_call ?? null) as TesterCallNow | null;
+  if (!tc || typeof tc.action !== "string") throw new Error(typeof r.body?.error === "string" ? r.body.error : `The post did not go out (${r.status}).`);
+  return tc;
 }

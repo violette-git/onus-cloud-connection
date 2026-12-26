@@ -2,12 +2,13 @@
  * /admin/discord: the live ONUS Discord parts. Shows what is configured (bot token, tick secret,
  * interactions endpoint, server widget) and runs the one-button setup, which only adds what is missing
  * (forums, #trending, the ONUS Live stage, #pick-your-roles, the three panels, the widget, the
- * interactions address and the /onus command). Owner only, same as the server check (radio_is_admin).
+ * interactions address and the /onus command), and whether the twice-a-day tester call in #general is on. Owner only, same as the server check (radio_is_admin).
  */
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { friendlyError } from "../../lib/errors";
-import { discordKeys, fetchDiscordStatus, runDiscordSetup, type DiscordStatus, type SetupResult } from "../../lib/features/discordAdmin";
+import { discordKeys, fetchDiscordStatus, postTesterCallNow, runDiscordSetup, type DiscordStatus, type SetupResult, type TesterCallNow } from "../../lib/features/discordAdmin";
+import { centralTime } from "../../lib/features/discordStatus";
 import { Button } from "../../components/ui";
 import { AdminHeader, CapGate, HealthCheck, Loadable, Panel, Pill, ago } from "./kit";
 
@@ -26,6 +27,14 @@ function DiscordBody() {
   const q = useQuery({ queryKey: discordKeys.status, queryFn: fetchDiscordStatus, staleTime: 30_000 });
   const qc = useQueryClient();
   const [result, setResult] = useState<SetupResult | null>(null);
+  const [callResult, setCallResult] = useState<TesterCallNow | null>(null);
+  const callNow = useMutation({
+    mutationFn: postTesterCallNow,
+    onSuccess: (r) => {
+      setCallResult(r);
+      void qc.invalidateQueries({ queryKey: discordKeys.status });
+    },
+  });
   const setup = useMutation({
     mutationFn: runDiscordSetup,
     onSuccess: (r) => {
@@ -73,6 +82,26 @@ function DiscordBody() {
           )}
           {result && <StepList result={result} />}
         </Panel>
+        <Panel title="Tester call in #general" id="discord-tester-call">
+          <p className="text-sm text-fg-muted">
+            Goes up by itself at noon and 7 PM Central while it is switched on in Flags, and each new one replaces the last. Use this only to post the newest time's call now, for
+            example when one was missed. It posts once per time; pressing again does nothing.
+          </p>
+          <Button className="mt-4" onClick={() => callNow.mutate()} loading={callNow.isPending} disabled={q.data?.tester_call?.on !== true}>
+            {callNow.isPending ? "Posting..." : "Post the tester call now"}
+          </Button>
+          {q.data?.tester_call?.on !== true && <p className="mt-2 text-sm text-fg-subtle">Switch it on in Flags first.</p>}
+          {callNow.isError && (
+            <p role="alert" className="mt-3 text-sm text-warn">
+              {friendlyError(callNow.error)}
+            </p>
+          )}
+          {callResult && (
+            <p className="mt-3 text-sm text-fg-muted">
+              {callResult.action === "posted" ? "Posted in #general." : callResult.action === "already-posted" ? "Already posted for this time." : callResult.action === "off" ? "It is switched off." : callResult.detail ?? `Result: ${callResult.action}`}
+            </p>
+          )}
+        </Panel>
       </div>
     </>
   );
@@ -108,6 +137,16 @@ function StatusList({ s }: { s: DiscordStatus }) {
         value={s.widget?.enabled ? (s.widget.online != null ? `${s.widget.online} online` : "On") : "Off"}
         why={s.widget?.enabled ? "The /chat page shows who is online." : "Press Set up to switch it on. /chat keeps the plain invite link until then."}
       />
+      {s.tester_call && (
+        <HealthCheck
+          state={s.tester_call.on ? "ok" : "warn"}
+          label="Tester call"
+          value={s.tester_call.on ? "On" : "Off"}
+          why={`${s.tester_call.on ? `Next post at ${centralTime(s.tester_call.next_at) ?? "unknown"} Central.` : `Nothing posts while it is off. Switched on, the next post would go up at ${centralTime(s.tester_call.next_at) ?? "unknown"} Central.`} Last post: ${centralTime(s.tester_call.last_at) ?? "none"}.`}
+          to="/admin/flags#flag-discord_tester_call"
+          toLabel="Switch it on Flags"
+        />
+      )}
       <p className="flex flex-wrap items-center gap-2 px-4 py-3 text-xs text-fg-subtle sm:px-5">
         Public key: <Pill tone="muted">{s.public_key ?? "unknown"}</Pill>
       </p>

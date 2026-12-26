@@ -7,6 +7,7 @@
  * env. Every webhook post sends allowed_mentions {parse: []} so nobody on ONUS can ping @everyone, a role
  * or a person on Discord.
  */
+import { isTesterCall } from "../discord/testerCall";
 
 export const DISCORD_API = "https://discord.com/api/v10";
 export const DISCORD_CDN = "https://cdn.discordapp.com";
@@ -35,6 +36,7 @@ export interface DiscordMessage {
   attachments?: Array<{ url?: string; filename?: string }>;
   sticker_items?: Array<{ name?: string }>;
   message_reference?: { message_id?: string };
+  embeds?: Array<{ footer?: { text?: string } | null } | null>;
 }
 
 /** One Discord message as chat_bridge_ingest wants it. */
@@ -118,7 +120,7 @@ const TALK_TYPES = new Set([0, 19]);
 
 /**
  * One Discord message to an ONUS row, or null when it should not be copied in: our own webhook's posts
- * (those are ONUS messages already), system messages and messages with nothing to show.
+ * (those are ONUS messages already), system messages, the bot's tester call and messages with nothing to show.
  */
 export function discordToIngest(msg: DiscordMessage, ownWebhookId: string | null): IngestMessage | null {
   if (!msg || !SNOWFLAKE.test(msg.id ?? "")) return null;
@@ -126,6 +128,10 @@ export function discordToIngest(msg: DiscordMessage, ownWebhookId: string | null
   // also when the webhook's id is not known here yet: every ONUS post is named "<name> (ONUS)"
   if (msg.webhook_id && / \(ONUS\)$/.test(msg.author?.username ?? "")) return null;
   if (!TALK_TYPES.has(msg.type ?? 0)) return null;
+  // The ONUS bot's twice-a-day tester call in #general points to Discord-only channels and would pile up in the
+  // General room, so it stays on Discord. Only a bot's post with the marker in its embed: people and other posts
+  // are copied as before.
+  if (isTesterCall(msg)) return null;
   const parts: string[] = [];
   const text = cleanDiscordContent(msg.content ?? "", msg.mentions ?? []).trim();
   if (text) parts.push(text);
