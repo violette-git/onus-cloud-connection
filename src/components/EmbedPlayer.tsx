@@ -13,8 +13,10 @@ import { EmbedPlayerContext, useEmbedPlayer, type EmbedPlayer, type FilePlay } f
 import { clockText } from "../lib/features/radio";
 import { RADIO_MEDIA_ATTR, playLock } from "../lib/playLock";
 import { track } from "../lib/track";
+import { useLevels } from "../lib/levels/levels";
 import { SongCoverPlate } from "./CoverPlate";
 import { MadeTags } from "./MadeTags";
+import { Signal } from "./Signal";
 import { useToast } from "./Toast";
 
 const LOCK_ID = "embed-bar";
@@ -208,13 +210,19 @@ function FileBar({ player, song }: { player: EmbedPlayer; song: FilePlay }) {
     on.forEach((t) => a.addEventListener(t, read));
     return () => on.forEach((t) => a.removeEventListener(t, read));
   }, [audio, song.songId]);
+  const levels = useLevels(song.songId);
+  const sound = () => {
+    const a = audio?.current;
+    return a && levels ? { levels, t: a.currentTime, p: a.currentTime / (Number.isFinite(a.duration) && a.duration > 0 ? a.duration : levels.seconds), on: !a.paused && a.readyState > 2 } : null;
+  };
   const seek = (v: number) => {
     if (audio?.current) audio.current.currentTime = v;
     setAt(v);
   };
   return (
     <Bar label={`Song player: ${song.title}`} room={81}>
-      <div className="container-onus flex h-20 items-center gap-3">
+      {levels && <Signal get={sound} hang line={2} pitch={5} className="pointer-events-none absolute inset-x-0 top-0 h-[17px]" />}
+      <div className="container-onus relative flex h-20 items-center gap-3">
         <button
           type="button"
           onClick={player.toggle}

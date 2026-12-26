@@ -43,12 +43,12 @@ function fft(re, im) {
   }
 }
 
-/** pcm: mono samples at RATE. Returns the packed levels, 6 bytes for each moment. */
-export function measure(pcm) {
-  const hop = RATE / FPS;
+/** pcm: mono samples, at RATE unless told. Returns the packed levels, 6 bytes for each moment. */
+export function measure(pcm, rate = RATE) {
+  const hop = rate / FPS;
   const frames = Math.floor(pcm.length / hop);
   const win = Float64Array.from({ length: SIZE }, (_, i) => 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / SIZE));
-  const edge = Array.from({ length: BANDS + 1 }, (_, b) => Math.max(b + 2, Math.round((LOW_HZ * (HIGH_HZ / LOW_HZ) ** (b / BANDS) * SIZE) / RATE)));
+  const edge = Array.from({ length: BANDS + 1 }, (_, b) => Math.max(b + 2, Math.round((LOW_HZ * (HIGH_HZ / LOW_HZ) ** (b / BANDS) * SIZE) / rate)));
   const db = Array.from({ length: BANDS }, () => new Float32Array(frames));
   const re = new Float64Array(SIZE);
   const im = new Float64Array(SIZE);
