@@ -33,6 +33,14 @@ jobs:
           java-version: 21
       - uses: gradle/actions/setup-gradle@v4
       - run: npm ci --ignore-scripts --no-audit --no-fund
+      # The Google Play version loads app.onus.social, so tries on the test address never reach its people.
+      - name: Point the app at app.onus.social
+        run: |
+          old=https://android-preview.onus-2rv.pages.dev new=https://app.onus.social
+          grep -q "\"$old\"" capacitor.config.json && grep -q "\"$old\"" android-shell/offline.html
+          sed -i "s|\"$old\"|\"$new\"|" capacitor.config.json android-shell/offline.html
+          jq '.server.allowNavigation = ["app.onus.social"]' capacitor.config.json > config.tmp && mv config.tmp capacitor.config.json
+          cat capacitor.config.json
       - run: npx cap sync android
 
       # Google wants a higher number for every upload. Starts at 1001, far above the test builds' 1.

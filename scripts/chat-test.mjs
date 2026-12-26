@@ -321,6 +321,7 @@ await test("the timer: bridge off does nothing, a 429 stops the run, a dead data
 
 await test("the app's address asks onus.social to sync; the website and local copies ask themselves", () => {
   assert.deepEqual(L.chatSyncUrl("general", "android-preview.onus-2rv.pages.dev"), { url: "https://onus.social/api/chat/sync?room=general", cross: true });
+  assert.deepEqual(L.chatSyncUrl("general", "app.onus.social"), { url: "https://onus.social/api/chat/sync?room=general", cross: true });
   for (const h of ["onus.social", "www.onus.social", "localhost", "evil-onus-2rv.pages.dev"]) assert.deepEqual(L.chatSyncUrl("general", h), { url: "/api/chat/sync?room=general", cross: false });
 });
 

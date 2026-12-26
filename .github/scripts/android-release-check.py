@@ -75,7 +75,7 @@ def nodes():
                     box = [int(x) for x in re.findall(r"\d+", n.get("bounds", ""))]
                     if words and len(box) == 4 and box[2] > box[0] and box[3] > box[1]:
                         found.append((words, *box))
-                if len(found) > 3:
+                if len(found) > 2:
                     return found
             except ET.ParseError:
                 pass
@@ -94,6 +94,17 @@ def tap(pattern, name):
     with open(f"{OUT}/no-{name}.txt", "w") as f:
         f.write("\n".join(map(str, seen)))
     return None
+
+
+def answer():
+    """Android asks about notifications the first time something plays. Says yes, the way most people do."""
+    time.sleep(3)
+    for words, l, t, r, b in nodes():
+        if words == "Allow":
+            shot("android-asks")
+            sh(f"input tap {(l + r) // 2} {(t + b) // 2}")
+            return True
+    return False
 
 
 def player():
@@ -186,7 +197,6 @@ said = sh(f"am start -W -n {PKG}/.MainActivity", 60)
 time.sleep(25)
 shot("home")
 check("opens", bool(pid()), (re.search(r"TotalTime: \d+", said) or [""])[0] + " ms")
-tap(r"^(Don.t allow|Not now)$", "ask") if any("send you notifications" in n[0] for n in nodes()) else None
 words = [n[0] for n in nodes()]
 check("the ONUS screens load", any(re.search(r"Listen|Explore", w) for w in words), f"{len(words)} things on screen")
 
@@ -194,9 +204,10 @@ check("the ONUS screens load", any(re.search(r"Listen|Explore", w) for w in word
 go("/radio")
 time.sleep(12)
 pressed = tap(r"^Tune in$", "tune-in")
+asked = answer()
 on = playing()
 shot("radio")
-check("radio plays when Tune in is pressed", bool(pressed and on), f"{on[2] if on else player()}")
+check("radio plays when Tune in is pressed", bool(pressed and on), f"pressed {pressed!r}, asked about notifications: {asked}, {on[2] if on else player()}")
 first = pid()
 sh("input keyevent KEYCODE_HOME")
 time.sleep(15)

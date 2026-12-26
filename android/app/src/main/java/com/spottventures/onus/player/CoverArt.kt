@@ -28,7 +28,7 @@ object CoverArt {
 
     /** Suno's image host and ONUS's own site (and its preview addresses). */
     private val ALLOWED = Regex(
-        "^https://(cdn[0-9]?\\.suno\\.ai|onus-2rv\\.pages\\.dev|[a-z0-9-]{1,63}\\.onus-2rv\\.pages\\.dev)/[A-Za-z0-9._~/%-]{1,200}(\\?[A-Za-z0-9._~=&%-]{0,180})?$"
+        "^https://(cdn[0-9]?\\.suno\\.ai|app\\.onus\\.social|onus-2rv\\.pages\\.dev|[a-z0-9-]{1,63}\\.onus-2rv\\.pages\\.dev)/[A-Za-z0-9._~/%-]{1,200}(\\?[A-Za-z0-9._~=&%-]{0,180})?$"
     )
     private val SUNO_COVER = Regex("^https://cdn[0-9]?\\.suno\\.ai/[A-Za-z0-9._~/-]{1,200}(\\?[A-Za-z0-9._~=&%-]{0,180})?$")
 
