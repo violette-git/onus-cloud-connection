@@ -90,7 +90,7 @@ const corr = (a, b) => {
   return ab / Math.sqrt(aa * bb + 1e-9);
 };
 async function follows(p, id, name) {
-  const { got, fps } = await watch(p, 12);
+  const { got, fps } = await watch(p, 20);
   const raw = Buffer.from(await (await fetch(`${LEVELS}/${id.slice(0, 2)}/${id}`)).arrayBuffer());
   const loud = (t) => {
     const f = Math.max(0, Math.min(raw.length / 6 - 1, Math.round(t * 20)));
@@ -100,7 +100,9 @@ async function follows(p, id, name) {
   };
   const by = [-0.6, -0.4, -0.2, 0, 0.2, 0.4, 0.6].map((lag) => [lag, corr(got.map((g) => g[1]), got.map((g) => loud(g[0] + lag)))]);
   const best = by.reduce((x, y) => (y[1] > x[1] ? y : x));
-  say(`${name}: the dots follow the sound`, Math.abs(best[0]) <= 0.2 && best[1] > 0.45, `best at ${best[0]} s (${best[1].toFixed(2)}), ${fps.toFixed(0)} looks a second`);
+  // A steady passage gives a low match everywhere, so what counts is that the right moment beats the wrong ones clearly.
+  const off = by.filter(([lag]) => Math.abs(lag) >= 0.4).reduce((x, y) => x + y[1], 0) / 4;
+  say(`${name}: the dots follow the sound`, Math.abs(best[0]) <= 0.2 && best[1] > off + 0.15, `best at ${best[0]} s (${best[1].toFixed(2)}, others ${off.toFixed(2)}), ${fps.toFixed(0)} looks a second`);
 }
 const songOn = (p) => p.evaluate(() => [...document.querySelectorAll('a[href^="/songs/"]')].map((a) => a.getAttribute("href").split("/")[2])[0]);
 /** Waits out a host break, so a song is on. */
@@ -116,7 +118,7 @@ let last = null;
 const job = (name, fn) =>
   jobs.push(
     fn().catch(async (e) => {
-      say(name, false, e.message.split("\n")[0]);
+      say(name, false, e.message.split("\n").slice(0, 4).join(" "));
       await last?.screenshot({ path: `${out}/failed-${name.replace(/\W+/g, "-")}.png` }).catch(() => undefined);
     }),
   );
@@ -193,6 +195,7 @@ if (!APP) {
   });
   job("Bars", async () => {
     const p = await open("/radio?ch=beats", { width: 1280, height: 900, dpr: 1 });
+    last = p;
     await strip(p).waitFor();
     const id = await songOn(p);
     await go(p).click();
