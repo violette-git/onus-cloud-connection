@@ -71,8 +71,9 @@ export default function PrivacyPage() {
         <h2>ONUS Radio</h2>
         <p>
           When you send a song to the radio, ONUS stores the audio file you upload, with your account and the song it belongs to, on Cloudflare R2, and plays it to
-          anyone who tunes in. Reports on radio songs are private and record who sent them. Taking your song off the radio deletes the file. Your volume, Host voice and
-          channel choices stay on your device, and the host's voice is made by your own browser, so its words are not sent anywhere.
+          anyone who tunes in. Reports on radio songs are private and record who sent them. Taking your song off the radio deletes the file. Your volume, Hosts and
+          channel choices stay on your device. The hosts are AI voices: what they say is made from the public song page (title, artist, genre and lyrics), and nothing about you as
+          a listener goes into it.
         </p>
       </section>
       <section>

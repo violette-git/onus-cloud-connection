@@ -398,6 +398,8 @@ export interface HostsStatus {
 /** For GET /radio/status. "enabled" means listeners can hear a host right now. */
 export async function hostsStatus(env: HostsEnv, cfg: RadioConfig): Promise<HostsStatus> {
   const base = { chars_today: 0, max_chars_per_day: maxCharsPerDay(env), live_voices: Boolean(env.AI) };
+  const off: HostsStatus = { ...base, enabled: false, second_host: false, on_air: { a: null, b: null }, recorded: { a: null, b: null } };
+  if (!env.RADIO) return off;
   try {
     const set = await hostSettings(cfg);
     const [a, b, chars] = await Promise.all([voiceOnAir(set.voice_a, set.prev_a, env), voiceOnAir(set.voice_b, set.prev_b, env), charsToday(env)]);
@@ -407,13 +409,13 @@ export async function hostsStatus(env: HostsEnv, cfg: RadioConfig): Promise<Host
     };
     return {
       ...base,
-      enabled: Boolean(env.RADIO) && set.enabled && a !== null,
+      enabled: set.enabled && a !== null,
       chars_today: chars,
       second_host: set.second_host,
       on_air: { a: a?.id ?? null, b: b?.id ?? null },
       recorded: { a: await index(set.voice_a), b: await index(set.voice_b) },
     };
   } catch {
-    return { ...base, enabled: false, second_host: false, on_air: { a: null, b: null }, recorded: { a: null, b: null } };
+    return off;
   }
 }

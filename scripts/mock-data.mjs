@@ -741,7 +741,7 @@ export const MOCK_ROUTES = [
   ["song-file-owner", `/songs/${uuid(701)}`, "Audio file attached"],
   ["song-file-other", `/songs/${uuid(702)}`, "This song can play in the ONUS app"],
   ["play-radio", "/play", "ONUS Radio"],
-  ["help-radio", "/help", "Host voice"],
+  ["help-radio", "/help", "Both are AI voices"],
   ["radio-channels", "/radio", NO_LINEUP ? "One station for everyone" : "ONUS Heavy"],
   ["radio-schedule", "/radio", NO_LINEUP ? "Demo song: Night Bus Home" : "Today on ONUS Radio"],
   ["radio-channel-heavy", "/radio?ch=heavy", NO_LINEUP ? "Demo song: Night Bus Home" : "Coming up on ONUS Heavy"],

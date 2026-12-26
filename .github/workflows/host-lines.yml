@@ -5,8 +5,6 @@
 # GitHub only runs the schedule from the default branch, so this file is also on main.
 name: Record host lines
 on:
-  push:
-    branches: [host-voices]
   schedule:
     - cron: "23 * * * *"
   workflow_dispatch:
