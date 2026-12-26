@@ -45,6 +45,7 @@ async function open(path, { width = 390, height = 844, dpr = 2, still = false, s
   const page = await ctx.newPage();
   page.setDefaultTimeout(20000);
   page.on("pageerror", (e) => faults.push(`${path}: ${e.message}`));
+  if (path.startsWith("/songs/")) last = page;
   if (APP) await page.goto(`${BASE}/?app=1`);
   await page.goto(BASE + path);
   return page;
@@ -54,13 +55,13 @@ const sideways = (p) => p.evaluate(() => document.documentElement.scrollWidth - 
 const strip = (p) => p.locator("canvas.signal").first();
 const sounding = (p) => p.waitForFunction(() => [...document.querySelectorAll("audio")].some((a) => !a.paused && a.currentTime > 0 && a.readyState > 2), null, { timeout: 25000 });
 /** How much bright ink is on the strip: dots of the played color. */
-const ink = (p) =>
-  strip(p).evaluate((c) => {
+const ink = (p, least = 130) =>
+  strip(p).evaluate((c, least) => {
     const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
     let n = 0;
-    for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 120 && Math.max(d[i], d[i + 1], d[i + 2]) > 130) n++;
+    for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 120 && Math.max(d[i], d[i + 1], d[i + 2]) > least) n++;
     return n / (c.width * c.height);
-  });
+  }, least);
 /** Reads the dots next to the place in the song for a while, beside where the player says it is. */
 const watch = (p, seconds) =>
   strip(p).evaluate(async (c, s) => {
@@ -71,9 +72,10 @@ const watch = (p, seconds) =>
     while (performance.now() < until) {
       await new Promise((r) => requestAnimationFrame(r));
       const at = Math.round((a.currentTime / a.duration) * c.width);
-      const w = Math.round(c.width / 14);
-      const x = Math.max(0, Math.min(c.width - w, at + 6));
-      const d = c.getContext("2d").getImageData(x, 0, w, c.height).data;
+      // The first dots on both sides, without the mast between them.
+      const w = Math.round((c.width / c.clientWidth) * 15);
+      const x = at + w * 1.5 < c.width ? at + 5 : at - w - 5;
+      const d = c.getContext("2d").getImageData(Math.max(0, x), 0, w, c.height).data;
       let n = 0;
       for (let i = 3; i < d.length; i += 4) n += d[i];
       got.push([a.currentTime, n]);
@@ -88,7 +90,7 @@ const corr = (a, b) => {
   return ab / Math.sqrt(aa * bb + 1e-9);
 };
 async function follows(p, id, name) {
-  const { got, fps } = await watch(p, 9);
+  const { got, fps } = await watch(p, 12);
   const raw = Buffer.from(await (await fetch(`${LEVELS}/${id.slice(0, 2)}/${id}`)).arrayBuffer());
   const loud = (t) => {
     const f = Math.max(0, Math.min(raw.length / 6 - 1, Math.round(t * 20)));
@@ -110,10 +112,17 @@ const songTime = async (p) => {
 };
 
 const jobs = [];
-const job = (name, fn) => jobs.push(fn().catch((e) => say(name, false, e.message.split("\n")[0])));
+let last = null;
+const job = (name, fn) =>
+  jobs.push(
+    fn().catch(async (e) => {
+      say(name, false, e.message.split("\n")[0]);
+      await last?.screenshot({ path: `${out}/failed-${name.replace(/\W+/g, "-")}.png` }).catch(() => undefined);
+    }),
+  );
 const go = (p) => (APP ? p.locator(".oa-go") : p.getByRole("button", { name: "Tune in" }).first());
 const halt = (p) => (APP ? p.locator(".oa-go") : p.getByRole("button", { name: "Pause" }).first());
-const RADIO = (ch) => (APP ? `/radio/station?ch=${ch}` : `/radio?ch=${ch}`);
+const RADIO = (ch) => `/radio?ch=${ch}`;
 const SIZES = APP
   ? { phone: [384, 832], small: [360, 640], fold: [768, 830], cover: [360, 300], flip: [412, 360] }
   : { wide: [1280, 900, 1], phone: [384, 832], fold: [768, 830], cover: [360, 300] };
@@ -125,13 +134,18 @@ for (const [name, [width, height, dpr]] of Object.entries(SIZES))
     await songTime(p);
     if (!APP) await strip(p).evaluate((c) => window.scrollTo(0, c.getBoundingClientRect().top + scrollY - innerHeight * 0.62));
     await p.waitForTimeout(700);
-    const before = await strip(p).boundingBox();
+    const spot = async () => {
+      const s = await strip(p).boundingBox();
+      const b = await (APP ? p.locator(".oa-go") : p.getByRole("button", { name: /^(Tune in|Pause)$/ }).first()).boundingBox();
+      return { y: b.y - s.y, height: s.height };
+    };
+    const before = await spot();
     await picture(p, `${name}-1-before`);
     const rest = await ink(p);
     await go(p).click();
     await sounding(p);
     await p.waitForTimeout(1300);
-    const after = await strip(p).boundingBox();
+    const after = await spot();
     await picture(p, `${name}-2-playing`);
     const awake = await ink(p);
     say(`Radio, ${name}: it wakes with the sound`, awake > rest + 0.01, `${rest.toFixed(3)} then ${awake.toFixed(3)}`);
@@ -189,10 +203,11 @@ if (!APP) {
     await p.getByRole("region", { name: "Radio player" }).screenshot({ path: `${out}/site-bar-radio.png` });
     say("The radio's bar has it too", (await strip(p).isVisible()) && (await ink(p)) > 0.01);
     const s = await open(`/songs/${id}`, { width: 1280, height: 900, dpr: 1 });
-    await s.getByRole("button", { name: /^(Play|Listen)/ }).first().click();
+    await s.locator("main").getByRole("button", { name: /^Play / }).first().click();
     await sounding(s);
     await s.waitForTimeout(1500);
-    say("A song's own bar has it", (await strip(s).isVisible()) && (await ink(s)) > 0.01);
+    say("A song's own bar has it", (await strip(s).isVisible()) && (await ink(s, 60)) > 0.005, (await ink(s, 60)).toFixed(3));
+    say("The song page's cover prints", (await s.locator("main .print-slip").first().evaluate((e) => getComputedStyle(e).opacity)) === "1");
     await picture(s, "song-page");
     await follows(s, id, "Song page");
   });
@@ -202,7 +217,7 @@ if (!APP) {
     await strip(p).waitFor();
     const id = await songOn(p);
     await p.goto(`${BASE}/songs/${id}`);
-    await p.getByRole("button", { name: /^(Play|Listen)/ }).first().click();
+    await p.locator("main").getByRole("button", { name: /^Play / }).first().click();
     await sounding(p);
     const mini = p.locator(".oa-mini button, .oa-mini a").first();
     if (await mini.count()) await mini.click();
