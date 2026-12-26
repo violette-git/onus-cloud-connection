@@ -1,15 +1,19 @@
-# ONUS Tape Deck for Windows, test build 0.1.16
+# ONUS Tape Deck for Windows, test build 0.1.17
 
 This branch holds only the Windows build. GitHub does not take files over 100 MB, so files are split into parts.
 
-New in 0.1.16: a real installer, ONUS-Tape-Deck-Setup-0.1.16.exe (3 parts). Put it back together on Windows (PowerShell, in the folder with the parts):
+The installer, ONUS-Tape-Deck-Setup-0.1.17.exe (3 parts). Put it back together on Windows (PowerShell, in the folder with the parts):
 
-    cmd /c copy /b ONUS-Tape-Deck-Setup-0.1.16.exe.part00+ONUS-Tape-Deck-Setup-0.1.16.exe.part01+ONUS-Tape-Deck-Setup-0.1.16.exe.part02 ONUS-Tape-Deck-Setup-0.1.16.exe
-    Get-FileHash ONUS-Tape-Deck-Setup-0.1.16.exe   # should match SHA256.txt
+    cmd /c copy /b ONUS-Tape-Deck-Setup-0.1.17.exe.part00+ONUS-Tape-Deck-Setup-0.1.17.exe.part01+ONUS-Tape-Deck-Setup-0.1.17.exe.part02 ONUS-Tape-Deck-Setup-0.1.17.exe
+    Get-FileHash ONUS-Tape-Deck-Setup-0.1.17.exe   # should match SHA256.txt
 
-Close the deck first, then run the setup. It installs for your Windows user only (no admin prompt) into %LOCALAPPDATA%\Programs\ONUS Tape Deck, adds an "ONUS Tape Deck" icon on the desktop and in the Start menu, lists it in Settings > Apps, and starts the deck. Later setups install over it and keep the icons. Settings, keys, library and base.txt are not touched. It is unsigned, so SmartScreen may warn: More info, then Run anyway. Silent: ONUS-Tape-Deck-Setup-0.1.16.exe /S (add /NOLAUNCH to not start it).
+Close the deck first, then run the setup. It installs for your Windows user only (no admin prompt) into %LOCALAPPDATA%\Programs\ONUS Tape Deck, adds an "ONUS Tape Deck" icon on the desktop and in the Start menu, lists it in Settings > Apps, and starts the deck. Later setups install over it and keep the icons. Settings, keys, library and base.txt are not touched. It is unsigned, so SmartScreen may warn: More info, then Run anyway. Silent: ONUS-Tape-Deck-Setup-0.1.17.exe /S (add /NOLAUNCH to not start it).
 
-The zip is still here too (3 parts, same files): join ONUS-Tape-Deck-0.1.16-win-x64.zip.part00..02 the same way.
+The zip is still here too (3 parts, same files): join ONUS-Tape-Deck-0.1.17-win-x64.zip.part00..02 the same way.
+
+0.1.17
+- The ONUS logo (white, see-through) is the icon of the program, its window and taskbar button, the desktop and Start menu shortcuts, the installer and the Apps list.
+- After an update or a new install the deck always comes back on air mid-song; a PAUSE or STOP pressed in an older version is not kept. A PAUSE still holds across a normal restart of the same version.
 
 0.1.16
 - Real per-user installer with desktop and Start menu icons and an uninstaller.
