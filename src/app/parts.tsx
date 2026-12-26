@@ -101,7 +101,8 @@ export function SongRows({ songs, from, numbered = false }: { songs: Song[]; fro
         const pageOnly = files.data ? !files.data.has(s.id) && !embedOf(s) : false;
         const cur = on === s.id;
         return (
-          <li key={s.id} className="oa-row" data-on={cur || undefined} data-embed={(files.data && !files.data.has(s.id) && !pageOnly) || undefined}>
+          // A long list draws the rows far down only when they come near the screen.
+          <li key={s.id} className={i >= 16 ? "oa-row [contain-intrinsic-size:auto_68px] [content-visibility:auto]" : "oa-row"} data-on={cur || undefined} data-embed={(files.data && !files.data.has(s.id) && !pageOnly) || undefined}>
             <button type="button" className="oa-main" onClick={() => void tap(s)} aria-label={pageOnly ? `Open ${s.title}` : `${stateWord[cur ? state : "idle"]} ${s.title}${s.owner ? ` by ${s.owner.handle}` : ""}`}>
               {numbered && (
                 <span className="oa-num" aria-hidden>

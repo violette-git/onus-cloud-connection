@@ -1,10 +1,11 @@
 import { useId, useState, type CSSProperties, type ReactNode } from "react";
 import { SongMedia } from "./SongMedia";
 import { Link } from "react-router-dom";
-import { ArrowRight, ChevronDown, Flame, Heart, Info, MessageCircle, Play, TrendingUp } from "lucide-react";
-import type { SongStats } from "../lib/types";
+import { ArrowRight, ChevronDown, Flame, Headphones, Heart, Info, MessageCircle, Play, TrendingUp } from "lucide-react";
+import type { Song, SongStats } from "../lib/types";
+import { chartPressed } from "../lib/trendSignals";
 import { displayName, timeAgo } from "../lib/format";
-import { HOW_TRENDING_WORKS, meterFill, signalsLabel, topScore, type TrendingSong, type TrendingSource } from "../lib/trending";
+import { HOW_TRENDING_WORKS, NEXT_LINE, NEXT_TITLE, meterFill, signalsLabel, topScore, type TrendingSong, type TrendingSource } from "../lib/trending";
 import { useSongStats } from "../hooks/useSocial";
 import { useOverflowFade } from "../hooks/useOverflowFade";
 import { Avatar } from "./Avatar";
@@ -52,6 +53,7 @@ export function TrendingSignals({ item, compact = false, className }: { item: Tr
   return (
     <span aria-hidden className={cx("flex shrink-0 items-center gap-1.5", className)}>
       {heat > 0 && <Signal icon={<Flame className="h-3.5 w-3.5 fill-current" />} value={heat} tone="heat" title={`${heat} heat`} />}
+      {!compact && Boolean(item.listeners) && <Signal icon={<Headphones className="h-3.5 w-3.5" />} value={item.listeners!} title={`${item.listeners} ${item.listeners === 1 ? "person" : "people"} listened lately`} />}
       {item.likes !== null && <Signal icon={<Heart className="h-3.5 w-3.5" />} value={item.likes} title={`${item.likes} likes`} />}
       {!compact && item.comments !== null && <Signal icon={<MessageCircle className="h-3.5 w-3.5" />} value={item.comments} title={`${item.comments} comments`} />}
     </span>
@@ -186,9 +188,10 @@ export function TrendingList({ items, label = "Trending songs" }: { items: Trend
   const filled = useFilledItems(items);
   const top = topScore(filled);
   return (
-    <ol className="space-y-3" aria-label={label}>
+    <ol className="space-y-0.5" aria-label={label} onClickCapture={chartPressed}>
       {filled.map((item, i) => (
-        <li key={item.song.id}>
+        // Rows far down the list are only drawn when they come near the screen. The room on top is for the on-air mark.
+        <li key={item.song.id} data-chart-song={item.song.id} className={cx("pt-2.5", i >= 12 && "[contain-intrinsic-size:auto_100px] [content-visibility:auto]")}>
           <TrendingRow item={item} rank={i + 1} top={top} />
         </li>
       ))}
@@ -227,64 +230,109 @@ export function TrendingMiniRow({ item, rank }: { item: TrendingSong; rank?: num
   );
 }
 
-/** Side rail list, with counts filled in for the older ranking. */
-export function TrendingMiniList({ items, ranked }: { items: TrendingSong[]; ranked: boolean }) {
-  const filled = useFilledItems(items);
+/** The words between the ranked songs and the ones that fill the list. */
+export function NextHeading({ small = false, className }: { small?: boolean; className?: string }) {
   return (
-    <ol className="flex flex-col">
-      {filled.map((item, i) => (
-        <li key={item.song.id}>
-          <TrendingMiniRow item={item} rank={ranked ? i + 1 : undefined} />
-        </li>
-      ))}
-    </ol>
+    <div className={className}>
+      <h3 className={cx("font-display font-extrabold stretch-87 text-fg", small ? "text-sm" : "text-lg")}>{NEXT_TITLE}</h3>
+      {!small && <p className="mt-1 max-w-prose text-sm text-fg-muted">{NEXT_LINE}</p>}
+    </div>
   );
 }
 
-/** Sideways row of small cards for the top songs, for phones where the side rail sits far below the feed. */
-export function TrendingStrip({ items, ranked, className }: { items: TrendingSong[]; ranked: boolean; className?: string }) {
+function NextMiniRow({ song }: { song: Song }) {
+  return (
+    <Link to={`/songs/${song.id}`} className="flex items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-ink-800">
+      <SongCoverPlate song={song} title={song.title} className="h-10 w-10" />
+      <span className="min-w-0 flex-1">
+        <span className="block truncate font-display text-sm font-bold stretch-87 text-fg">{song.title}</span>
+        <span className="flex min-w-0 items-center gap-1.5 font-mono text-xs text-fg-muted">
+          <span className="truncate">{displayName(song.owner)}</span>
+          <MadeTags id={song.id} song={song} />
+        </span>
+      </span>
+    </Link>
+  );
+}
+
+/** Side rail list: the ranked songs, then the ones that fill it. It scrolls by itself, so the rail stays short. */
+export function TrendingMiniList({ items, next = [] }: { items: TrendingSong[]; next?: Song[] }) {
+  const filled = useFilledItems(items);
+  return (
+    <div tabIndex={0} role="group" aria-label="Trending songs, a list that scrolls" className="max-h-[27rem] overflow-y-auto overscroll-contain rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring" onClickCapture={chartPressed}>
+      {filled.length > 0 && (
+        <ol className="flex flex-col">
+          {filled.map((item, i) => (
+            <li key={item.song.id} data-chart-song={item.song.id}>
+              <TrendingMiniRow item={item} rank={i + 1} />
+            </li>
+          ))}
+        </ol>
+      )}
+      {next.length > 0 && (
+        <>
+          {filled.length > 0 && <NextHeading small className="px-2 pb-1 pt-3" />}
+          <ul className="flex flex-col">
+            {next.map((song) => (
+              <li key={song.id}>
+                <NextMiniRow song={song} />
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </div>
+  );
+}
+
+/** Sideways row of small cards, for phones where the side rail sits far below the feed. */
+export function TrendingStrip({ items, next = [], className }: { items: TrendingSong[]; next?: Song[]; className?: string }) {
   const filled = useFilledItems(items);
   const headingId = useId();
-  const { ref, fadeClass } = useOverflowFade<HTMLOListElement>();
-  if (!filled.length) return null;
+  const { ref, fadeClass } = useOverflowFade<HTMLDivElement>();
+  if (!filled.length && !next.length) return null;
+  const card = (song: Song, rank?: number, item?: TrendingSong) => {
+    const spoken = item ? signalsLabel(item) : "";
+    return (
+      <li key={song.id} data-chart-song={rank ? song.id : undefined} className="w-[9.5rem] shrink-0 snap-start">
+        <Link to={`/songs/${song.id}`} className="card card-hover block h-full p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring">
+          <span className="relative block">
+            <SongCoverPlate song={song} title={song.title} className="aspect-square h-auto w-full" />
+            {rank && (
+              <span className={cx("boxnum absolute left-1.5 top-1.5", rank <= 3 && "!bg-flare")} aria-hidden>
+                {String(rank).padStart(2, "0")}
+              </span>
+            )}
+          </span>
+          {rank && <span className="sr-only">Rank {rank}. </span>}
+          <span className="mt-2 block truncate font-display text-sm font-bold stretch-87 text-fg">{song.title}</span>
+          <span className="block truncate font-mono text-xs text-fg-muted">{displayName(song.owner)}</span>
+          <MadeTags id={song.id} song={song} className="sr-only" />
+          {item && <TrendingSignals item={item} compact className="mt-2" />}
+          {spoken && <span className="sr-only">{spoken}</span>}
+        </Link>
+      </li>
+    );
+  };
   return (
     <section aria-labelledby={headingId} className={className}>
       <div className="mb-3 flex items-center justify-between gap-3">
         <h2 id={headingId} className="flex items-center gap-2 text-sm font-[750]">
           <Flame className="h-4 w-4 text-flare-text" aria-hidden />
-          {ranked ? "Trending now" : "New songs"}
+          {filled.length ? "Trending now" : NEXT_TITLE}
         </h2>
         <Link to="/explore" className="flex items-center gap-1 rounded-md px-1 py-1 text-sm font-medium text-accent-text hover:underline">
-          See all <span className="sr-only">trending songs</span>
+          Top 100 <span className="sr-only">trending songs</span>
           <ArrowRight className="h-3.5 w-3.5" aria-hidden />
         </Link>
       </div>
-      <ol ref={ref} className={cx("no-scrollbar -mx-1 flex snap-x gap-3 overflow-x-auto px-1 pb-1", fadeClass)}>
-        {filled.map((item, i) => {
-          const rank = i + 1;
-          const spoken = signalsLabel(item);
-          return (
-            <li key={item.song.id} className="w-[9.5rem] shrink-0 snap-start">
-              <Link to={`/songs/${item.song.id}`} className="card card-hover block h-full p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring">
-                <span className="relative block">
-                  <SongCoverPlate song={item.song} title={item.song.title} className="aspect-square h-auto w-full" />
-                  {ranked && (
-                    <span className={cx("boxnum absolute left-1.5 top-1.5", rank <= 3 && "!bg-flare")} aria-hidden>
-                      {String(rank).padStart(2, "0")}
-                    </span>
-                  )}
-                </span>
-                {ranked && <span className="sr-only">Rank {rank}. </span>}
-                <span className="mt-2 block truncate font-display text-sm font-bold stretch-87 text-fg">{item.song.title}</span>
-                <span className="block truncate font-mono text-xs text-fg-muted">{displayName(item.song.owner)}</span>
-                <MadeTags id={item.song.id} song={item.song} className="sr-only" />
-                <TrendingSignals item={item} compact className="mt-2" />
-                {spoken && <span className="sr-only">{spoken}</span>}
-              </Link>
-            </li>
-          );
-        })}
-      </ol>
+      <div ref={ref} className={cx("no-scrollbar -mx-1 flex snap-x scroll-px-1 gap-3 overflow-x-auto px-1 pb-1", fadeClass)} onClickCapture={chartPressed}>
+        {filled.length > 0 && <ol className="flex gap-3">{filled.map((item, i) => card(item.song, i + 1, item))}</ol>}
+        {filled.length > 0 && next.length > 0 && (
+          <p className="flex w-[6.5rem] shrink-0 snap-start items-center border-l-2 border-ink-600 pl-3 font-display text-base font-extrabold leading-tight stretch-87 text-fg">{NEXT_TITLE}</p>
+        )}
+        {next.length > 0 && <ul className="flex gap-3">{next.map((song) => card(song))}</ul>}
+      </div>
     </section>
   );
 }

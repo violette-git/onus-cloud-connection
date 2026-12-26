@@ -99,6 +99,12 @@ export default function PrivacyPage() {
           person's listening. Counts and error notes are deleted after 90 days.
         </p>
         <p>
+          Trending has its own count. When you are signed in and play a song, hear it out, open it from a shared link or follow its artist from it, ONUS notes the
+          song and the day with a code in place of your name. The code is different for every song, so it can't be read as a list of what you listen to, and only
+          totals are ever shown. The notes are deleted after 14 days; the totals for each song stay. To keep votes fair, ONUS also uses the counts above to notice
+          when several accounts use one browser, and counts them as one person. Nothing about that is shown on the site.
+        </p>
+        <p>
           To switch it off, turn off Share anonymous usage counts in Settings, or turn on Do Not Track in your browser. Then this browser sends nothing.
         </p>
       </section>

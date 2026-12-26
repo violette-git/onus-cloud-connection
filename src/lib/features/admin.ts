@@ -436,6 +436,19 @@ export async function fetchListeners(): Promise<AdminListeners> {
   return { channels: arr(d?.channels), total_now: num(d?.total_now), hourly: arr(d?.hourly) };
 }
 
+/** What trending's fairness rules left out. Public votes only: listening is never in here. */
+export interface TrendingGuard {
+  /** Accounts that used one browser, so they count as one person. */
+  linked: string[][];
+  left_out: Array<{ song_id: string; title: string; artist: string; handle: string; kind: string; at: string; reason: "artist" | "twice" }>;
+  /** Songs where many accounts made the same day voted: past a point each further vote counts a quarter. */
+  bursts: Array<{ song_id: string; title: string; artist: string; accounts: number }>;
+}
+export async function fetchTrendingGuard(): Promise<TrendingGuard> {
+  const d = await rpc<Partial<TrendingGuard> | null>("admin_trending_guard");
+  return { linked: arr(d?.linked), left_out: arr(d?.left_out), bursts: arr(d?.bursts) };
+}
+
 export async function fetchModQueue(status: ModStatus | "all"): Promise<ModItem[]> {
   return arr<ModItem>(await rpc("admin_mod_queue", { p_status: status }));
 }
@@ -698,6 +711,7 @@ export const adminKeys = {
   analytics: (days: number) => ["admin", "analytics", days] as const,
   signupSources: ["admin", "signup-sources"] as const,
   listeners: ["admin", "listeners"] as const,
+  trendingGuard: ["admin", "trending-guard"] as const,
   mod: (status: ModStatus | "all") => ["admin", "mod", status] as const,
   provenance: ["admin", "provenance"] as const,
   songs: (query: string, filter: SongFilter, offset: number) => ["admin", "songs", query, filter, offset] as const,
