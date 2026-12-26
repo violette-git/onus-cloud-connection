@@ -241,7 +241,7 @@ public/         brand/ (the ONUS mark, white and black), favicon.png, apple-touc
 
 ## AI hosts and the Discord bot
 
-- The AI hosts, Vesper and Rook, on the shared clock channels. `src/radio/voices.ts` lists 56 voices; the owner picks two at `/admin/radio` (`radio_host_voice()`, `admin_host_voice_set()`, migration `20261226040000_onus_host_voices.sql`).
+- The AI hosts, Vesper and Rook, on the shared clock channels. `src/radio/voices.ts` lists 56 voices; the owner picks two at `/admin/radio` (`radio_host_voice()`, `admin_host_voice_set()`, migration `20261226050000_onus_host_voices.sql`).
   - Lines: `src/radio/hostLines.ts`. Vesper says the schedule's own line in the break; Rook adds a few words over the start of about 2 songs in 5, with the song turned down. Lines are voiced sentence by sentence, so each song is recorded once.
   - `GET /radio/host-break?ch=&item=&at=&part=line|tag` and `GET /radio/host-sample?voice=` (`src/radio/hosts.ts`). Each sentence is one mp3 in R2 at `hosts/clips/<voice>/<hash>.mp3`.
   - Recorded voices (Kokoro, Supertonic, Kitten, Piper: free, open licenses): the workflow "Record host lines" (`.github/workflows/host-lines.yml`, `scripts/host-clips/`) looks every hour for lines with no recording and keeps the files on the `host-clips` branch. A newly picked voice goes on air when 95% of its lines are there.

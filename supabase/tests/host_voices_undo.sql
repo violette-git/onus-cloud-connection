@@ -1,4 +1,4 @@
--- Takes 20261226040000_onus_host_voices.sql back out. With it gone the site keeps the hosts quiet.
+-- Takes 20261226050000_onus_host_voices.sql back out. With it gone the site keeps the hosts quiet.
 drop function if exists public.admin_host_voice_set(boolean, boolean, text, text);
 drop function if exists public.radio_host_voice();
 drop table if exists public.radio_host_settings;
