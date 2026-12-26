@@ -91,6 +91,15 @@ html[data-onus-app] body { overflow-x: hidden; overscroll-behavior-y: none; }
 .oa-run { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; min-height: 28px; margin-top: 6px; font: 500 0.82rem/1 "JetBrains Mono Variable", monospace; color: var(--mute); font-variant-numeric: tabular-nums; }
 .oa-rail { height: 5px; background: var(--edge); }
 .oa-rail span { display: block; height: 100%; background: var(--ink); }
+/* The visualizer stands on the time bar (components/Signal.tsx). The cover above gives it the room. */
+.oa-mid { display: grid; min-width: 0; }
+.oa-mid .signal { height: 30px; pointer-events: none; }
+.oa-run:has(.signal) { align-items: end; }
+.oa-run:has(.signal) .oa-rail { margin-block: 0 4px; }
+.oa-run:has(.signal + input) > span:not(.oa-mid) { padding-bottom: 7px; }
+.oa-mid .signal + input { margin-top: -20px; }
+.oa-whole { grid-column: 1 / -1; }
+.oa-whole .signal { height: 35px; margin-bottom: 4px; }
 .oa-run input { appearance: none; -webkit-appearance: none; width: 100%; min-width: 0; height: 44px; margin: -8px 0; background: linear-gradient(90deg, var(--ink) var(--p, 0%), var(--edge) var(--p, 0%)) center / 100% 5px no-repeat; touch-action: none; }
 .oa-run input::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 26px; background: var(--paper); border-radius: 3px; }
 .oa-run input::-moz-range-thumb { width: 10px; height: 26px; background: var(--paper); border: 0; border-radius: 3px; }
@@ -108,6 +117,8 @@ html[data-onus-app] body { overflow-x: hidden; overscroll-behavior-y: none; }
 .oa-go:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--flare); }
 .oa-go:disabled { opacity: 0.45; }
 @media (max-height: 690px) {
+  .oa-mid .signal { height: 18px; }
+  .oa-whole .signal { height: 23px; }
   .oa-name, .oa-name[data-size] { font-size: 1.95rem; -webkit-line-clamp: 1; }
   .oa-go { height: 58px; }
   .oa-keys { padding-block: 4px 8px; }

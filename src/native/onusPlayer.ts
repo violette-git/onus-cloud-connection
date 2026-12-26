@@ -21,6 +21,8 @@ export interface NativePlayerState {
   artist?: string | null;
   /** True while the phone plays ONUS Radio on the shared clock. */
   radio?: boolean;
+  /** On the live stream: the program time being heard (UTC epoch ms), else null. Missing in builds before Dec 27, 2026. */
+  programTime?: number | null;
   /** While radio is true: the channel on air (id and name) and its time block name, if any. */
   channel?: string | null;
   channelName?: string | null;

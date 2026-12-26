@@ -20,7 +20,7 @@ import { useAuth } from "../auth/AuthProvider";
 import { SongCoverPlate } from "../components/CoverPlate";
 import { Modal } from "../components/Dialog";
 import { TextArea, Toggle } from "../components/Field";
-import { ListeningTape, SignalBars } from "../components/OnAir";
+import { ListeningTape } from "../components/OnAir";
 import { MyRadioTracks, RadioSendForm } from "../components/RadioSend";
 import { RadioVoicePanel } from "../components/RadioVoicePanel";
 import { ExplicitBadge } from "../components/SongFile";
@@ -50,6 +50,8 @@ import { FEATURED_CHANNEL_ID } from "../lib/features/featured";
 import { isFeatureMissing } from "../lib/features/weatherTakes";
 import { InstallBanner } from "../components/InstallApp";
 import { MadeTags } from "../components/MadeTags";
+import { PrintCover, Signal } from "../components/Signal";
+import type { Sound } from "../lib/levels/levels";
 
 export default function RadioPage() {
   const { user, profile } = useAuth();
@@ -85,6 +87,8 @@ export default function RadioPage() {
     channelId,
     channelName,
     lineupQuery,
+    sound,
+    measured,
   } = useRadioPlayer();
   const opening = lineupQuery.data?.opening ?? [];
   const multi = channels.length > 1;
@@ -197,6 +201,7 @@ export default function RadioPage() {
               </Link>
             </p>
           )}
+          {measured && <Signal get={sound} line={6} className="mt-5 h-[54px] max-w-xl" />}
           <div className="mt-6 flex flex-wrap items-center gap-3">
             {tunedIn ? (
               <Button size="lg" variant="secondary" onClick={pause}>
@@ -259,14 +264,11 @@ export default function RadioPage() {
       ) : cur && song ? (
         <>
           <section aria-labelledby="now-h" className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)] lg:items-start">
-            <SongCoverPlate song={{ id: song.track.song_id, cover_url: song.track.cover_url ?? null }} title={song.track.title} cut="lg" className="w-56 sm:w-72 lg:w-full">
-              {playing && (
-                <>
-                  <ListeningTape className="absolute -left-2 -top-3 z-10" />
-                  <SignalBars className="absolute bottom-3 right-3 h-8 rounded-sm bg-ink-950/85 p-1.5 text-flare-text" />
-                </>
-              )}
-            </SongCoverPlate>
+            <PrintCover get={sound} className="w-56 sm:w-72 lg:w-full">
+              <SongCoverPlate song={{ id: song.track.song_id, cover_url: song.track.cover_url ?? null }} title={song.track.title} cut="lg" className="w-full">
+                {playing && <ListeningTape className="absolute -left-2 -top-3 z-10" />}
+              </SongCoverPlate>
+            </PrintCover>
             <div className="min-w-0">
               <p className="label flex items-center gap-2 text-flare-text">
                 {cur.kind === "song" ? (
@@ -295,7 +297,7 @@ export default function RadioPage() {
                 </p>
               )}
 
-              <TimeLine item={cur} song={song} t={t} />
+              <TimeLine item={cur} song={song} t={t} sound={measured === false ? null : sound} />
 
               <div className="mt-6 flex flex-wrap items-center gap-3">
                 {tunedIn ? (
@@ -424,16 +426,23 @@ export default function RadioPage() {
   );
 }
 
-function TimeLine({ item, song, t }: { item: RadioItem; song: RadioItem; t: number }) {
+/** sound: what the strip over the bar follows, or null for a song with no levels, which keeps the plain bar. */
+function TimeLine({ item, song, t, sound }: { item: RadioItem; song: RadioItem; t: number; sound: (() => Sound | null) | null }) {
   if (item.kind === "host") {
     const left = Math.max(0, (item.ends_ms - t) / 1000);
-    return <p className="mt-5 font-mono text-sm text-fg-muted">{`${item.host?.name ?? "The host"} is on the mic. The song starts in ${clockText(left)}.`}</p>;
+    return (
+      <div className="mt-5 max-w-xl">
+        {sound && <Signal get={sound} line={6} className="h-[54px]" />}
+        <p className="mt-2 font-mono text-sm text-fg-muted">{`${item.host?.name ?? "The host"} is on the mic. The song starts in ${clockText(left)}.`}</p>
+      </div>
+    );
   }
   const total = song.track.duration_ms / 1000;
   const done = Math.min(total, offsetSeconds(item, t));
   const pct = total > 0 ? (done / total) * 100 : 0;
   return (
     <div className="mt-5 max-w-xl">
+      {sound && <Signal get={sound} className="h-12" />}
       <div className="h-1.5 w-full bg-ink-700" aria-hidden>
         <div className="h-full bg-flare" style={{ width: `${pct}%` }} />
       </div>
