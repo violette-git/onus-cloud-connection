@@ -63,6 +63,8 @@
     "test:pwa": "node --experimental-strip-types --no-warnings --test scripts/pwa-test.mjs",
     "test:guess": "node --experimental-strip-types --no-warnings --test src/lib/features/guessLogic.test.mjs",
     "test:social-login": "node --experimental-strip-types --no-warnings --test src/lib/socialAuthCore.test.mjs",
+    "test:blocking-db": "bash scripts/blocking-db-test.sh",
+    "test:update-heal": "node scripts/update-heal-test.mjs",
     "test:chunk-reload": "node --test src/lib/chunkReload.test.mjs"
   },
   "dependencies": {
