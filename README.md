@@ -41,7 +41,7 @@ ONUS is independent and isn't affiliated with Suno.
 | `/inbox`, `/inbox/:handle` | Messages (signed in) |
 | `/settings` | Profile, accent, links, pinned song, followed genres, account |
 | `/chat`, `/chat/:slug` | Chat rooms; rooms linked to the ONUS Discord server also show on Discord |
-| `/radio` | ONUS Radio (24/7): channels of creator-sent songs with a host, Vesper, and time blocks like Late Night; `?ch=<id>` opens a channel |
+| `/radio` | ONUS Radio (24/7): channels of creator-sent songs with a host per channel and time blocks like Late Night; `?ch=<id>` opens a channel |
 | `/auth`, `/reset`, `/terms`, `/privacy`, `/copyright` | Sign in, password reset, legal, copyright takedown steps |
 
 ## Brand
@@ -240,9 +240,14 @@ scripts/        mock-data.mjs (labeled demo data), screenshots.mjs (Playwright),
 public/         brand/ (the ONUS mark, white and black), favicon.png, apple-touch-icon.png, _redirects
 ```
 
-## Cloud hosts and the Discord bot (branch rm-hosts)
+## AI hosts and the Discord bot
 
-- `GET /radio/host-break?ch=<channel>&item=<track id>&at=<starts_ms>` (src/radio/hosts.ts): a two-host intro voiced by ElevenLabs text-to-dialogue for the current or next song of a shared clock channel, cached in R2 at `hosts/<channel>/<track>-<day>.mp3`. Off (204) until these Pages settings exist: `ELEVENLABS_API_KEY` (secret), `HOST_VOICE_A`, `HOST_VOICE_B`, `HOSTS_ENABLED=1`; optional `HOST_NAME_A`/`HOST_NAME_B` (Vesper, Rook), `HOSTS_MAX_CHARS_PER_DAY` (20000), `HOSTS_MODEL` (eleven_v3). `/radio/status` adds `hosts: { enabled, chars_today, max_chars_per_day }`; `/admin/radio` shows it. The player plays the break over the song's first seconds with the song turned down 12 dB; listeners can switch Hosts off on /radio.
+- The AI hosts on the shared clock channels. `src/radio/voices.ts` lists 56 voices; the owner sets each host's name, voice and channels at `/admin/radio` (`radio_hosts_cast()`, `admin_hosts_set()`, migration `20261226050000_onus_host_voices.sql`).
+  - Lines: `src/radio/hostLines.ts`. The channel's host says the schedule's own line in the break, often with a remark about the song after it (table `radio_song_remarks`; remarks about lyrics only with the artist's permission); a second host adds a few words over the start of about 2 songs in 5, with the song turned down. Lines are voiced sentence by sentence, so each song is recorded once.
+  - `GET /radio/host-break?ch=&item=&at=&part=line|tag` and `GET /radio/host-sample?voice=` (`src/radio/hosts.ts`). Each sentence is one mp3 in R2 at `hosts/clips/<voice>/<hash>.mp3`.
+  - Recorded voices (Kokoro, Supertonic, Kitten, Piper: free, open licenses): the workflow "Record host lines" (`.github/workflows/host-lines.yml`, `scripts/host-clips/`) looks every hour for lines with no recording and keeps the files on the `host-clips` branch. A newly picked voice goes on air when 95% of its lines are there.
+  - Live voices (Deepgram Aura 2): need the Workers AI binding `AI` on the Pages project; capped at `HOSTS_MAX_CHARS_PER_DAY` (3400) new characters a UTC day, inside Cloudflare's free allowance.
+  - The device's own speech is no longer used. Listeners can switch Hosts off on /radio, and the page says the hosts are AI.
 - `discord-bot/`: one Cloudflare Worker for `/onus lookingfor|find|radio|song` (HTTP interactions, Ed25519 check). Setup steps: `onus-roadmap/DISCORD-BOT-GUIDE.md` in the project files. `npm run test:discord`.
 
 ## Songs from any AI music tool (branch rm-uploads)

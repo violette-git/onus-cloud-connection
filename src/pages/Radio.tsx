@@ -2,8 +2,8 @@
  * ONUS Radio, 24/7. One station with a few channels, the same for everyone: the database keeps a
  * shared schedule per channel and every listener seeks to the same second of it. The flagship channel
  * can also come live from the Tape Deck stream. Channels and their time blocks (Late Night, First
- * Light and so on) come from radio_lineup(); /radio?ch=<id> opens a channel. Between songs the host, Vesper, says a line (shown as
- * a big caption, and spoken by the browser's own voice when Host voice is on).
+ * Light and so on) come from radio_lineup(); /radio?ch=<id> opens a channel. Between songs the channel's host says a line (shown as
+ * a big caption, and spoken by an AI voice when the hosts are on, see hostBreak.ts).
  *
  * Browsers only start sound after a tap, so nothing plays until Tune in. Pausing and tuning in again
  * jumps back to the live moment. The station re-syncs at every song and when the tab comes back.
@@ -34,9 +34,7 @@ import { NowPlayingRoom } from "../components/conversation/NowPlayingRoom";
 import { SongVoteBar } from "../components/conversation/SongVoteBar";
 import { friendlyError } from "../lib/errors";
 import {
-  HOST_NAME,
   RADIO_REPORTS_TO_HIDE,
-  canSpeak,
   clockText,
   fetchRadioStatus,
   listMyRadioReports,
@@ -76,15 +74,12 @@ export default function RadioPage() {
     blocked,
     failedId,
     volume,
-    voice,
     hosts,
     hostsAvailable,
-    hostsVoicing,
     changeHosts,
     tuneIn,
     tuneInStream,
     pause,
-    changeVoice,
     changeVolume,
     channels,
     channelId,
@@ -124,6 +119,7 @@ export default function RadioPage() {
     .filter((x) => x.kind === "song" && x.id !== song?.id)
     .slice(0, 4);
   const caption = cur?.line ?? null;
+  const hostName = cur?.host?.name ?? sync?.now.host?.name ?? "Your host";
   const announce = tunedIn && cur?.kind === "song" ? `Now playing on ${channelName}: ${cur.track.title}${cur.track.handle ? ` by @${cur.track.handle}` : ""}` : "";
   const showError = !loading && transmitterOn && now.isError && !featureMissing;
   const offAir = !loading && !showError && (!transmitterOn || featureMissing || !sync || !sync.now.on_air);
@@ -167,7 +163,7 @@ export default function RadioPage() {
           {multi
             ? `One station for everyone, on all day and all night, with ${channels.length} channels to choose from. `
             : "One station for everyone, on all day and all night. "}
-          Songs are sent in by the people who made them, and {HOST_NAME}, the station's host, talks between them. Wherever you are, you hear the same second as everyone else
+          Songs are sent in by the people who made them, and an AI host talks between them. Wherever you are, you hear the same second as everyone else
           {multi ? " on your channel." : "."}
         </p>
       </header>
@@ -332,20 +328,10 @@ export default function RadioPage() {
                 </p>
               )}
               {!tunedIn && !blocked && <p className="mt-3 text-sm text-fg-muted">Tune in to hear the station live. Pausing and tuning in again jumps back to the live moment.</p>}
-              {hostsVoicing && (
-                <p role="status" className="mt-3 text-sm text-fg-muted">
-                  {HOSTS_CREDIT}
-                </p>
-              )}
               <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
-                {hostsAvailable && (
+                {hostsAvailable && !native && (
                   <div className="w-full max-w-xs">
-                    <Toggle checked={hosts} onChange={changeHosts} label="Hosts" description="Two AI hosts introduce each song over its first few seconds, with the song turned down under them." />
-                  </div>
-                )}
-                {canSpeakSafe() && !(hostsAvailable && hosts) && (
-                  <div className="w-full max-w-xs">
-                    <Toggle checked={voice} onChange={changeVoice} label="Host voice" description={`${HOST_NAME} reads the lines out loud, in your device's own voice.`} />
+                    <Toggle checked={hosts} onChange={changeHosts} label="Hosts" description={`They talk between songs. ${HOSTS_CREDIT}`} />
                   </div>
                 )}
                 <RadioReport item={song} reported={reports.data?.includes(song.track.id) ?? false} isMine={Boolean(profile && song.track.handle === profile.handle)} />
@@ -367,9 +353,9 @@ export default function RadioPage() {
       {clockView && (
         <>
           {caption && (
-            <section aria-label={`${HOST_NAME} on the mic`} className="mt-10">
+            <section aria-label={`${hostName} on the mic`} className="mt-10">
               <div className="radio-caption">
-                <p className="font-mono text-label font-semibold uppercase text-accent-fg">On the mic: {HOST_NAME}</p>
+                <p className="font-mono text-label font-semibold uppercase text-accent-fg">On the mic: {hostName} (AI)</p>
                 <p className="radio-caption-line mt-2">{caption}</p>
               </div>
             </section>
@@ -420,7 +406,7 @@ export default function RadioPage() {
         </h2>
         <span className="tape-rule" aria-hidden />
         <p className="mt-4 max-w-2xl text-fg-soft">
-          Add one of your ONUS songs to the station with the audio file you downloaded from the tool you made it with. It joins the shuffle for everyone, and {HOST_NAME} will
+          Add one of your ONUS songs to the station with the audio file you downloaded from the tool you made it with. It joins the shuffle for everyone, and the host will
           introduce it. The file also goes on the song's page, so it can play in the ONUS app. You can take it off the radio at any time.
         </p>
         <div className="mt-6 max-w-xl">
@@ -438,14 +424,10 @@ export default function RadioPage() {
   );
 }
 
-function canSpeakSafe(): boolean {
-  return typeof window === "undefined" ? true : canSpeak();
-}
-
 function TimeLine({ item, song, t }: { item: RadioItem; song: RadioItem; t: number }) {
   if (item.kind === "host") {
     const left = Math.max(0, (item.ends_ms - t) / 1000);
-    return <p className="mt-5 font-mono text-sm text-fg-muted">{`${HOST_NAME} is on the mic. The song starts in ${clockText(left)}.`}</p>;
+    return <p className="mt-5 font-mono text-sm text-fg-muted">{`${item.host?.name ?? "The host"} is on the mic. The song starts in ${clockText(left)}.`}</p>;
   }
   const total = song.track.duration_ms / 1000;
   const done = Math.min(total, offsetSeconds(item, t));

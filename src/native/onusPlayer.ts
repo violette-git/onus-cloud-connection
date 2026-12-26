@@ -65,21 +65,17 @@ export interface NativeRadioLineup {
   }>;
 }
 
-/** Settings for Vesper, the radio host voice (the phone's own text to speech). */
+/** Settings for the radio hosts in the Android app. */
 export interface VoiceSettings {
   enabled: boolean;
-  voiceName: string;
-  speed: number;
-  pitch: number;
   fadeOutMs: number;
   fadeInMs: number;
-  duckLevel: number;
 }
 
 export interface VoiceInfo extends VoiceSettings {
-  /** False when the phone has no working text to speech. */
   available: boolean;
-  voices: string[];
+  /** Only app builds from before the recorded hosts send this: they still speak with the phone's own voice. */
+  voices?: string[];
 }
 
 /** Car settings kept on the phone. autoplay: start the radio when Android Auto connects. */
@@ -107,7 +103,6 @@ interface OnusPlayerPlugin {
   getState(): Promise<NativePlayerState>;
   getVoiceSettings(): Promise<VoiceInfo>;
   setVoiceSettings(options: Partial<VoiceSettings>): Promise<void>;
-  previewVoice(options: { line?: string }): Promise<{ spoken: boolean }>;
   getCarSettings(): Promise<CarSettings>;
   setCarSettings(options: { autoplay: boolean }): Promise<{ autoplay: boolean }>;
   setSession(options: { access_token: string | null; refresh_token: string | null; expires_at: number | null }): Promise<void>;
@@ -165,8 +160,6 @@ export const nativePlayer = {
   getState: async (): Promise<NativePlayerState | null> => (hasNativePlayer() ? (last = await OnusPlayer.getState()) : null),
   getVoiceSettings: async (): Promise<VoiceInfo | null> => (hasNativePlayer() ? OnusPlayer.getVoiceSettings() : null),
   setVoiceSettings: (s: Partial<VoiceSettings>) => (hasNativePlayer() ? OnusPlayer.setVoiceSettings(s) : skip()),
-  previewVoice: async (line?: string): Promise<boolean> =>
-    hasNativePlayer() ? (await OnusPlayer.previewVoice({ line })).spoken : false,
   getCarSettings: async (): Promise<CarSettings | null> => (hasNativePlayer() ? OnusPlayer.getCarSettings() : null),
   setCarSettings: async (autoplay: boolean): Promise<void> => {
     if (hasNativePlayer()) await OnusPlayer.setCarSettings({ autoplay });

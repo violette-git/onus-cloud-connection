@@ -320,12 +320,12 @@ function radioNow() {
     "First time on the air for @demo_creator. This is Demo song: Paper Boats. Welcome to the station.",
   ];
   RADIO_TRACKS.forEach((tr, i) => {
-    items.push({ id: id++, kind: "host", starts_ms: at, ends_ms: at + 7000, line: lines[i], track: tr });
+    items.push({ id: id++, kind: "host", starts_ms: at, ends_ms: at + 7000, line: lines[i], host: { id: "main", name: "Dez" }, track: tr });
     at += 7000;
-    items.push({ id: id++, kind: "song", starts_ms: at, ends_ms: at + tr.duration_ms, line: lines[i], track: tr });
+    items.push({ id: id++, kind: "song", starts_ms: at, ends_ms: at + tr.duration_ms, line: lines[i], host: { id: "main", name: "Dez" }, track: tr });
     at += tr.duration_ms;
   });
-  return { server_now_ms: t, on_air: true, track_count: RADIO_TRACKS.length, host: { name: "Vesper" }, items: items.filter((x) => x.ends_ms > t) };
+  return { server_now_ms: t, on_air: true, track_count: RADIO_TRACKS.length, host: { name: "Dez" }, items: items.filter((x) => x.ends_ms > t) };
 }
 /* radio_tracks rows double as song files (song files migration): ME's Porch Light (still waits for the streaming permission), and Demo Creator's explicit Night Bus Home */
 const songFileRow = (n, songId, uploader, title, ms, extra = {}) => ({
@@ -400,7 +400,7 @@ const RADIO_CHANNELS = [
 ];
 const openChannels = () => RADIO_CHANNELS.filter((c) => c.live || (c.id === "rush" ? RUSH_OPEN : c.track_count > 0));
 function radioLineup() {
-  return { version: 1, station: "ONUS Radio", tz: "America/Chicago", host: { name: "Vesper" }, channels: openChannels(),
+  return { version: 1, station: "ONUS Radio", tz: "America/Chicago", host: { name: "Dez" }, channels: openChannels(),
     opening: RADIO_CHANNELS.filter((c) => (c.id === "rush" && !RUSH_OPEN) || (c.id === "featured" && FEATURED_SOON)).map(({ id, name, tagline, genres, sort, track_count }) => ({ id, name, tagline, genres, sort, have: track_count, need: id === "featured" ? 1 : 5 })) };
 }
 function radioChannelNow(id) {
@@ -565,6 +565,11 @@ const rpcs = {
     waiting.forEach((r) => Object.assign(r, { stream_license_at: new Date().toISOString(), stream_license_grace_until: null, pro_group: args.p_pro }));
     return waiting.length;
   },
+  radio_hosts_cast: () => ({
+    enabled: true, second_host: true, host: "main", second: "second",
+    hosts: [["main", "Dez", "kokoro-aoede"], ["chill", "Hush", "kokoro-nicole"], ["loud", "Pepper", "supertonic-f2"], ["second", "Pops", "supertonic-m5"]].map(([id, name, voice]) => ({ id, name, voice, prev_voice: null })),
+    cast: [["beats", "main", "second", ["R&B", "Soul"], "chill"], ["drift", "chill", "second"], ["indie", "chill", "second"], ["experimental", "loud", "second"], ["rush", "loud", null], ["heavy", "loud", null]].map(([channel, host, second, swap_genres = [], swap_host = null]) => ({ channel, host, second, swap_genres, swap_host })),
+  }),
   ...(NO_LINEUP ? {} : { radio_lineup: () => radioLineup(), radio_channel_now: (args) => radioChannelNow(args.p_channel) }),
   profile_collaborators: (args) => COLLABORATORS[args.p_profile] ?? [],
   set_profile_features: (args) => (Array.isArray(args.p_items) ? args.p_items.length : 0),
@@ -764,12 +769,12 @@ export const MOCK_ROUTES = [
   /* Late Night Radio routes */
   ["radio", "/radio", "Demo song: Night Bus Home"],
   ["radio-up-next", "/radio", "Demo song: Paper Boats"],
-  ["radio-host-caption", "/radio", "On the mic: Vesper"],
+  ["radio-host-caption", "/radio", "On the mic: Dez"],
   ["radio-my-tracks", "/radio", "Your songs on the radio"],
   ["song-file-owner", `/songs/${uuid(701)}`, "Audio file attached"],
   ["song-file-other", `/songs/${uuid(702)}`, "This song can play in the ONUS app"],
   ["play-radio", "/play", "ONUS Radio"],
-  ["help-radio", "/help", "Host voice"],
+  ["help-radio", "/help", "All of them are AI voices"],
   ["radio-channels", "/radio", NO_LINEUP ? "One station for everyone" : "ONUS Heavy"],
   ["radio-schedule", "/radio", NO_LINEUP ? "Demo song: Night Bus Home" : "Today on ONUS Radio"],
   ["radio-channel-heavy", "/radio?ch=heavy", NO_LINEUP ? "Demo song: Night Bus Home" : "Coming up on ONUS Heavy"],

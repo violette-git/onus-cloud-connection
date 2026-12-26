@@ -296,13 +296,9 @@ if device_ok; then
     sleep 4
   done
   timeout 15 adb logcat -d -s OnusRadio:V OnusDebugPlay:V OnusVesper:V > "$OUT/radio-log.txt" 2>&1 || true
-  # Vesper (phone text to speech): a host break may not come up in a short test, which is fine.
-  note "$(grep -oE 'host voice ready: [a-z]+' "$OUT/radio-log.txt" | tail -1)"
-  if grep -q "tts ready" "$OUT/radio-log.txt"; then note "host voice: phone text to speech ready ($(grep -oE 'tts ready.*' "$OUT/radio-log.txt" | tail -1))"; else note "host voice: no tts ready line"; fi
-  if grep -q "tts not available" "$OUT/radio-log.txt"; then note "host voice: phone has no working text to speech"; fi
   HREADY=$(grep -E "host line ready ahead" "$OUT/radio-log.txt" | tail -1 | cut -c1-18)
   HPLAY=$(grep -E "host item played" "$OUT/radio-log.txt" | tail -1)
-  note "host line rendered ahead: ${HREADY:-not in this test}"
+  note "host line fetched ahead: ${HREADY:-not in this test}"
   note "host item played: ${HPLAY:-not in this test}"
   RTITLE=$(grep -oE "radio start: .* at [0-9]+ ms" "$OUT/radio-log.txt" | tail -1 | sed -E "s/radio start: (.*) at ([0-9]+) ms/\1/")
   RPOS=$(grep -oE "radio start: .* at [0-9]+ ms, offset -?[0-9]+ ms" "$OUT/radio-log.txt" | tail -1 | sed -E "s/.* at //")

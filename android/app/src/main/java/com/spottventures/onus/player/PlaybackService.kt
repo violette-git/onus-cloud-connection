@@ -88,11 +88,11 @@ class PlaybackService : MediaLibraryService() {
             if (RadioChannelStore.cached() == null) RadioChannelStore.lineup(appCtx)
             else try { work.execute { RadioChannelStore.lineup(appCtx) } } catch (e: java.util.concurrent.RejectedExecutionException) { }
         }
-        // Vesper: the phone's own text to speech, rendered to a file and played in this queue.
-        val vesper = HostVoice.get(this)
-        clock.voice = vesper
-        clock.onHostBreak = { line, ms -> vesper.onBreak(player, line, ms) }
-        clock.onUpcomingHost = { line -> vesper.prerender(line) }
+        // The radio hosts: their lines are files from the ONUS site, played in this queue.
+        val hosts = HostVoice.get(this)
+        clock.voice = hosts
+        clock.onHostBreak = { slot, ms -> hosts.onBreak(player, slot, ms) }
+        clock.onUpcomingHost = { slot -> hosts.prefetch(slot) }
         // The session sees a guarded player: while the radio plays, no seeking, no skipping.
         val guarded = RadioGuardPlayer(player, { clock.active }, { clock.resumeLive() })
         session = MediaLibrarySession.Builder(this, guarded, LibraryCallback(this, clock))
@@ -360,11 +360,11 @@ class PlaybackService : MediaLibraryService() {
 
     private val work: ListeningExecutorService = MoreExecutors.listeningDecorator(Executors.newSingleThreadExecutor())
 
-    /** The ONUS song now playing (null for Vesper breaks), kept here so worker threads can read it. */
+    /** The ONUS song now playing (null for host breaks), kept here so worker threads can read it. */
     @Volatile private var currentSongId: String? = null
     @Volatile private var currentTitle: String? = null
 
-    /** Updates the heart button to match the song now playing. Vesper breaks get no heart. */
+    /** Updates the heart button to match the song now playing. Host breaks get no heart. */
     private fun refreshLike() {
         val s = session ?: return
         val id = s.player.currentMediaItem?.mediaMetadata?.extras?.getString("song_id")
