@@ -208,12 +208,13 @@ print("online:", ping.strip().split("\n")[0])
 
 # ---- pictures for the store page ----
 if KIND == "pictures":
-    sh(f"pm grant {PKG} android.permission.POST_NOTIFICATIONS; settings put global sysui_demo_allowed 1")
+    sh(f"pm grant {PKG} android.permission.POST_NOTIFICATIONS; settings put global sysui_demo_allowed 1; "
+       "settings put global auto_time_zone 0; service call alarm 3 s16 America/Chicago >/dev/null")
     for size, density, name in (("1080x1920", 420, "phone"), ("1200x1920", 320, "small-tablet"), ("1600x2560", 320, "tablet")):
         sh(f"am force-stop {PKG}; wm size {size}; wm density {density}")
         time.sleep(5)
         demo = "am broadcast -a com.android.systemui.demo -e command"
-        sh(f"{demo} enter; {demo} clock -e hhmm 0900; {demo} notifications -e visible false; "
+        sh(f"{demo} enter; {demo} clock -e hhmm $(date +%H%M); {demo} notifications -e visible false; "
            f"{demo} battery -e level 100 -e plugged false; {demo} network -e wifi show -e level 4 -e fully true")
         sh(f"am start -W -n {PKG}/.MainActivity", 60)
         time.sleep(25)

@@ -22,6 +22,8 @@ jobs:
         include:
           - { name: phone, kind: phone, profile: pixel_7_pro, api: "36" }
           - { name: fold-14, kind: book, profile: pixel_fold, api: "34" }
+          - { name: flip, kind: flip, profile: "6.7in Foldable", api: "34" }
+          - { name: pictures, kind: pictures, profile: pixel_7_pro, api: "36" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
