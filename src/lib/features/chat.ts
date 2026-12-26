@@ -5,7 +5,7 @@
  * it is on screen, and after a new message. Without the bridge the chat works the same inside ONUS.
  */
 import { supabase } from "../supabase";
-import type { ChatMessage, ChatRoom } from "./chatLogic";
+import { chatSyncUrl, type ChatMessage, type ChatRoom } from "./chatLogic";
 
 export type { ChatMessage, ChatRoom } from "./chatLogic";
 
@@ -81,12 +81,15 @@ export async function linkChatRoom(roomId: string, channelId: string | null): Pr
 
 /**
  * Ask the bridge for one sync round. Best effort: any failure (no worker in local dev, bridge off, network)
- * is ignored, because the chat works without it.
+ * is ignored, because the chat works without it. `sent`: this person just sent or removed a message, so pass it
+ * to Discord now instead of waiting for a round.
  */
-export async function pokeChatBridge(slug: string): Promise<void> {
+export async function pokeChatBridge(slug: string, sent = false): Promise<void> {
   if (typeof window === "undefined") return;
   try {
-    await fetch(`/api/chat/sync?room=${encodeURIComponent(slug)}`, { method: "POST", headers: { accept: "application/json" } });
+    const { url, cross } = chatSyncUrl(slug, window.location.hostname, sent);
+    // no-cors: a plain "please sync" whose answer nobody reads
+    await fetch(url, { method: "POST", headers: { accept: "application/json" }, ...(cross ? { mode: "no-cors" as const, credentials: "omit" as const } : {}) });
   } catch {
     /* the chat works without the bridge */
   }

@@ -10,15 +10,18 @@ import { Capacitor } from "@capacitor/core";
 import { useRadioPlayer } from "../components/radio-player/RadioPlayerProvider";
 import { useToast } from "../components/Toast";
 import { playLock } from "../lib/playLock";
+import { clearOnAirIf, setOnAir } from "../lib/onAir";
 import { track as count } from "../lib/track";
 import type { Song } from "../lib/types";
 import { hasNativePlayer, isRadioItem, nativePlayer, type NativePlayerState, type NativeTrack } from "../native/onusPlayer";
 import { SongPlayerContext, type Repeat, type SongPlayer } from "./context";
+import { embedOf, type EmbedPlay } from "./embed";
 import { SongRows } from "./parts";
 import { EMPTY_QUEUE, current, makeQueue, nextIndex, nudge, playLast, playNext, readQueue, shuffleRest, takeOut, unshuffle, type QueueTrack, type SongQueue } from "./queue";
 import { fetchPlayables, lockArt, notePlayed, toTrack } from "./songs";
 
 const LOCK_ID = "app-songs";
+const EMBED_LOCK_ID = "app-embed";
 const SAVED = "onus:app-queue";
 const SAVED_AT = "onus:app-queue-at";
 
@@ -57,6 +60,11 @@ export function SongPlayerProvider({ children }: { children: ReactNode }) {
   const [shuffled, setShuffledState] = useState(false);
   const [source, setSource] = useState<"radio" | "song">("radio");
   const [borrowed, setBorrowed] = useState(false);
+  const [embed, setEmbed] = useState<EmbedPlay | null>(null);
+  const embedRef = useRef<EmbedPlay | null>(null);
+  const [embedSounds, setEmbedSounds] = useState<boolean | null>(null);
+  /** For a moment after an embed starts, the phone still reports the song it was told to pause. */
+  const embedSettles = useRef(0);
 
   const queueRef = useRef(queue);
   const repeatRef = useRef<Repeat>("off");
@@ -95,6 +103,7 @@ export function SongPlayerProvider({ children }: { children: ReactNode }) {
     let off: (() => void) | undefined;
     const apply = (st: NativePlayerState | null) => {
       if (gone || !st) return;
+      if (st.playing && embedRef.current && Date.now() < embedSettles.current) return;
       if (!st.currentId || isRadioItem(st)) {
         // Between two queues the phone is empty for a moment.
         if (asked.current && Date.now() < asked.current.until) return;
@@ -170,6 +179,43 @@ export function SongPlayerProvider({ children }: { children: ReactNode }) {
     });
   }, [native]);
 
+  /* ---------------- songs with no file: their own site's player ---------------- */
+  const stopEmbed = useCallback(() => {
+    const e = embedRef.current;
+    if (!e) return;
+    embedRef.current = null;
+    setEmbed(null);
+    setEmbedSounds(null);
+    if (e.songId) clearOnAirIf(e.songId);
+    playLock.release(EMBED_LOCK_ID);
+  }, []);
+  // That player can't be paused from here, so when another one starts it goes away, which silences it.
+  useEffect(() => playLock.register(EMBED_LOCK_ID, stopEmbed), [stopEmbed]);
+  const playEmbed = useCallback(
+    (e: EmbedPlay) => {
+      if (embedRef.current?.key === e.key) return;
+      stopEmbed();
+      embedRef.current = e;
+      embedSettles.current = Date.now() + 2500;
+      setEmbed(e);
+      playLock.claim(EMBED_LOCK_ID);
+      if (!e.songId) return;
+      notePlayed(e.songId);
+      setOnAir({ id: e.songId, title: e.title, href: `/songs/${e.songId}` });
+      count("song_play", { song_id: e.songId, props: { player: e.site === "Suno" ? "suno" : "link" } });
+    },
+    [stopEmbed],
+  );
+
+  const toggleEmbed = useCallback(() => undefined, []);
+  const showEmbed = useCallback(() => {
+    const dock = document.querySelector<HTMLElement>(".oa-dock");
+    if (!dock) return;
+    dock.focus({ preventScroll: true });
+    dock.dataset.shown = "";
+    window.setTimeout(() => delete dock.dataset.shown, 1600);
+  }, []);
+
   // The radio was tuned in (here, in the car, on the lock screen): it is the one in use now.
   useEffect(() => {
     if (radio.tunedIn) setSource("radio");
@@ -243,14 +289,19 @@ export function SongPlayerProvider({ children }: { children: ReactNode }) {
         return f ? [toTrack(s, f)] : [];
       });
       const first = startId ?? tracks[shuffled ? Math.floor(Math.random() * tracks.length) : 0]?.id;
-      if (!first || !files.has(first)) return false;
+      if (!first || !files.has(first)) {
+        const other = startId ? songs.find((s) => s.id === startId) : songs.find((s) => embedOf(s));
+        const e = other ? embedOf(other) : null;
+        if (e) playEmbed(e);
+        return Boolean(e);
+      }
       let q = makeQueue(tracks, first, from);
       order.current = q.list.map((t) => t.id);
       if (shuffled) q = shuffleRest(q);
       start(q);
       return true;
     },
-    [shuffled, start, toast],
+    [playEmbed, shuffled, start, toast],
   );
 
   const pause = useCallback(() => {
@@ -377,6 +428,12 @@ export function SongPlayerProvider({ children }: { children: ReactNode }) {
     shuffled,
     source,
     borrowed,
+    embed,
+    playEmbed,
+    stopEmbed,
+    embedSounds,
+    toggleEmbed,
+    showEmbed,
     playSongs,
     toggle,
     pause,

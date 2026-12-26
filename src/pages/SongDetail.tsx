@@ -12,8 +12,7 @@ import { useTitle } from "../hooks/useDocumentTitle";
 import { useSongStats } from "../hooks/useSocial";
 import { Avatar } from "../components/Avatar";
 import { SongCoverPlate } from "../components/CoverPlate";
-import { ListeningTape, SignalBars } from "../components/OnAir";
-import { useIsOnAir } from "../lib/onAir";
+import { MarkTape, SignalBars, useSongMark } from "../components/OnAir";
 import { ConfirmDialog, Modal } from "../components/Dialog";
 import { AddToPlaylistButton } from "../components/Playlists";
 import { ReportButton } from "../components/ReportButton";
@@ -39,6 +38,7 @@ import { ExplicitBadge, SongFileNote, SongFilePanel, useSongFile } from "../comp
 import { AiLabelQuickPick, SongRadioLine, SongToolBadges } from "../components/SongToolFields";
 import { updateSongTool } from "../lib/features/songTools";
 import { toolInfo } from "../lib/tools";
+import { FeaturedSongPanel } from "../components/radio-player/Featured";
 import { CuratorSendPanel, SongPicks } from "../components/growth/CuratorSend";
 import { SongVideos } from "../components/Videos";
 import { GuessHookPanel, SongFoolRate } from "../components/growth/GuessHook";
@@ -235,6 +235,7 @@ export default function SongDetail() {
               radioOk={song.radio_ok !== false}
             />
           )}
+          {isOwner && <FeaturedSongPanel songId={song.id} />}
           {isOwner && <CuratorSendPanel songId={song.id} />}
           {isOwner && <GuessHookPanel songId={song.id} previewKey={file?.status === "active" ? file.car_r2_key : null} />}
 
@@ -331,13 +332,13 @@ export default function SongDetail() {
 
 /** The big cover plate; while the song is marked as listening it carries the tape and the level bars. */
 function SongPlate({ song }: { song: Song }) {
-  const onAir = useIsOnAir(song.id);
+  const onAir = useSongMark(song.id);
   return (
-    <SongCoverPlate song={song} title={song.title} cut="lg" className={cx("w-40 sm:w-56", onAir && "moving:bold:animate-plate-misregister")}>
+    <SongCoverPlate song={song} title={song.title} cut="lg" className={cx("w-40 sm:w-56", onAir === "playing" && "moving:bold:animate-plate-misregister")}>
       {onAir && (
         <>
-          <ListeningTape className="absolute -left-2 -top-3 z-10" />
-          <SignalBars className="absolute bottom-2.5 right-2.5 h-7 rounded-sm bg-ink-950/85 p-1.5 text-flare-text" />
+          <MarkTape mark={onAir} className="absolute -left-2 -top-3 z-10" />
+          {onAir === "playing" && <SignalBars className="absolute bottom-2.5 right-2.5 h-7 rounded-sm bg-ink-950/85 p-1.5 text-flare-text" />}
         </>
       )}
     </SongCoverPlate>

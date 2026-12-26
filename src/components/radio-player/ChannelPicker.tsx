@@ -6,6 +6,7 @@
  * clock reads differently from the station's (Central Time), a short note says so.
  */
 import { useEffect, useMemo, useRef, type KeyboardEvent } from "react";
+import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Clock3, Radio as RadioIcon } from "lucide-react";
 import { fetchChannelNow, itemAt, radioKeys } from "../../lib/features/radio";
@@ -14,17 +15,22 @@ import {
   currentBlock,
   genreListText,
   listenerTimeZone,
+  openingText,
   rangeText,
   songCountText,
   timeText,
   untilText,
   zoneDiffers,
   zoneName,
+  type OpeningChannel,
   type RadioChannel,
 } from "../../lib/features/radioChannels";
+import { FEATURED_CHANNEL_ID } from "../../lib/features/featured";
 import { cx } from "../ui";
 import { useRadioPlayer } from "./RadioPlayerProvider";
 
+/** What a channel plays, in words. Artists pick the songs on ONUS Featured, so genres say nothing there. */
+const plays = (c: Pick<RadioChannel, "id" | "genres">, max?: number) => (c.id === FEATURED_CHANNEL_ID ? "Songs their artists picked" : genreListText(c.genres, max));
 /** Whole rows where the count allows it: 3 across for 5, 6 or 9 channels, 4 across for 4, 7, 8 and more. */
 const deskColumns = (n: number) => (n < 4 ? "lg:grid-cols-[repeat(auto-fit,minmax(13rem,1fr))]" : n === 5 || n === 6 || n === 9 ? "lg:grid-cols-3" : "lg:grid-cols-4");
 
@@ -35,7 +41,10 @@ const deskColumns = (n: number) => (n < 4 ? "lg:grid-cols-[repeat(auto-fit,minma
 export function ChannelPicker() {
   const p = useRadioPlayer();
   const row = useRef<HTMLDivElement>(null);
-  const count = p.channels.length;
+  const opening = p.lineupQuery.data?.opening ?? [];
+  const count = p.channels.length + opening.length;
+  // Stations about to open sit where they will be once they do.
+  const cards = [...p.channels.map((c) => ({ sort: c.sort, open: c, soon: null })), ...opening.map((c) => ({ sort: c.sort, open: null, soon: c }))].sort((a, b) => a.sort - b.sort);
   // Bring the chosen channel into the strip's view (from a link, or the last choice). Sideways only, never the page.
   useEffect(() => {
     const strip = row.current;
@@ -46,7 +55,7 @@ export function ChannelPicker() {
     if (c.left >= s.left && c.right <= s.right) return;
     strip.scrollLeft += c.left - s.left - (parseFloat(getComputedStyle(strip).paddingLeft) || 0);
   }, [p.channelId, count]);
-  if (count < 2) return null;
+  if (p.channels.length < 2) return null;
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     const keys = ["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp", "Home", "End"];
@@ -77,9 +86,9 @@ export function ChannelPicker() {
           deskColumns(count),
         )}
       >
-        {p.channels.map((c) => (
-          <ChannelCard key={c.id} channel={c} selected={c.id === p.channelId} />
-        ))}
+        {cards.map(({ open, soon }) =>
+          open ? <ChannelCard key={open.id} channel={open} selected={open.id === p.channelId} /> : <OpeningCard key={soon!.id} channel={soon!} />,
+        )}
       </div>
     </section>
   );
@@ -92,7 +101,7 @@ function ChannelCard({ channel, selected }: { channel: RadioChannel; selected: b
   // so while it is not chosen it shows its block instead.
   const onNow = selected && p.info.title ? `${p.info.title}${p.info.artist ? `, ${p.info.artist}` : ""}` : null;
   const block = selected ? p.block : currentBlock(channel, p.t, p.tz);
-  const fallback = block ? untilText(block) : genreListText(channel.genres, 3);
+  const fallback = block ? untilText(block) : plays(channel, 3);
 
   return (
     <button
@@ -123,6 +132,67 @@ function ChannelCard({ channel, selected }: { channel: RadioChannel; selected: b
         <span className="mt-0.5 block text-fg-subtle">{channel.id === "picks" && channel.track_count === 0 ? "First picks coming soon" : songCountText(channel.track_count)}</span>
       </span>
     </button>
+  );
+}
+
+/** A station that is not on yet: what it will play, and one bar for each song it needs, lit for the ones it has. */
+function OpeningCard({ channel }: { channel: OpeningChannel }) {
+  return (
+    <div data-channel={channel.id} data-opening className="radio-channel relative flex snap-start flex-col gap-1.5 rounded-cut-sm border-[1.5px] border-dashed border-ink-500 bg-ink-950 p-4">
+      <span className="flex items-center gap-2">
+        <span className="font-display text-lg font-[800] leading-tight text-fg">{channel.name}</span>
+        <span className="ml-auto rounded-sm border border-ink-500 px-1.5 py-px font-mono text-[0.65rem] font-semibold uppercase tracking-wide text-fg-soft">Soon</span>
+      </span>
+      {channel.tagline && <span className="line-clamp-2 text-sm leading-snug text-fg-soft">{channel.tagline}</span>}
+      <span className="mt-auto pt-2">
+        {channel.id === FEATURED_CHANNEL_ID ? (
+          <Link to={`?ch=${FEATURED_CHANNEL_ID}#featured-h`} preventScrollReset className="link inline-flex min-h-[36px] items-center font-semibold">
+            Add the first song
+          </Link>
+        ) : (
+          <>
+            <OpeningBars channel={channel} />
+            <span className="mt-1.5 block font-mono text-xs text-fg-muted">{openingText(channel)}</span>
+          </>
+        )}
+      </span>
+    </div>
+  );
+}
+
+function OpeningBars({ channel }: { channel: OpeningChannel }) {
+  // More than 12 would be hairlines: one bar then stands for a share of them.
+  const bars = Math.min(channel.need, 12);
+  const lit = Math.floor((channel.have / channel.need) * bars);
+  return (
+    <span className="radio-opening-bars" role="img" aria-label={`${channel.have} of ${channel.need} songs in`}>
+      {Array.from({ length: bars }, (_, i) => (
+        <span key={i} data-lit={i < lit || undefined} />
+      ))}
+    </span>
+  );
+}
+
+/** Under the picker when someone asked for a station that is not on yet (/radio?ch=rush): what it is and what is playing instead. */
+export function OpeningNotice({ asked, onSend }: { asked: string | null; onSend: () => void }) {
+  const p = useRadioPlayer();
+  const c = p.lineupQuery.data?.opening.find((x) => x.id === asked);
+  // ONUS Featured has its own box, with the way to add a song in it.
+  if (!c || c.id === FEATURED_CHANNEL_ID) return null;
+  return (
+    <section aria-labelledby="opening-h" data-channel={c.id} data-testid="radio-opening" className="radio-opening mt-5 rounded-cut-sm border-[1.5px] border-ink-500 bg-ink-900 p-5 sm:flex sm:items-center sm:gap-6">
+      <div className="min-w-0 flex-1">
+        <h2 id="opening-h" className="text-xl font-[800] leading-tight">
+          {c.name} isn't on yet
+        </h2>
+        <p className="mt-1 text-fg-soft">
+          It opens by itself once {c.need} songs with audio are in{c.have > 0 ? `, and it has ${c.have}` : ""}. It plays {genreListText(c.genres).toLowerCase()}. You're hearing {p.channelName} for now.
+        </p>
+      </div>
+      <button type="button" onClick={onSend} className="link mt-3 min-h-[44px] font-semibold sm:mt-0">
+        Send a song
+      </button>
+    </section>
   );
 }
 
@@ -173,7 +243,7 @@ export function BlockNow() {
       ) : (
         <p className="text-fg">
           <span className="label mr-2 text-accent-text">All day</span>
-          <span className="font-semibold">{c ? genreListText(c.genres) : "Every genre"}</span>
+          <span className="font-semibold">{c ? plays(c) : "Every genre"}</span>
         </p>
       )}
       {p.nextBlock && p.nextBlock.id !== p.block?.id && (

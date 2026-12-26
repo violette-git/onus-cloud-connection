@@ -9,6 +9,9 @@ export const GENRE_PRESETS = [
   "Country",
   "Electronic",
   "House",
+  "Drum and bass",
+  "Hardstyle",
+  "Jungle",
   "Lo-fi",
   "Experimental",
   "Jazz",
@@ -27,6 +30,9 @@ export const GENRE_PRESETS = [
   "Children's",
   "Comedy",
 ] as const;
+
+/** The genre chips on Explore and the requests board: the list down to Metal. */
+export const GENRE_FILTERS = GENRE_PRESETS.slice(0, 18);
 
 export const LOOKING_FOR = [
   "Vocals",

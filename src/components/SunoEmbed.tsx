@@ -5,6 +5,8 @@ import { clearOnAirIf, setOnAir, type OnAirSong } from "../lib/onAir";
 import { useClickToLoad } from "../lib/usePlayLock";
 import { track } from "../lib/track";
 import { PlayCard } from "./PlayCard";
+import { embedState, pressSongOn, useSongPlayer } from "../app/context";
+import { sunoEmbed } from "../app/embed";
 import { cx } from "./ui";
 
 /**
@@ -39,7 +41,8 @@ function useMarkOnAir(ref: RefObject<HTMLIFrameElement | null>, song: OnAirSong 
 /**
  * Official Suno embed player, with a plain link below as a fallback. Suno's player cannot be paused from
  * the page, so it loads only when the listener presses Play (one sound at a time on ONUS), and goes
- * back to the Play card when another player starts.
+ * back to the Play card when another player starts. In the phone app the player opens at the bottom of the
+ * app instead, starts from that one press and stays while you move between pages (src/app/EmbedDock.tsx).
  */
 export function SunoEmbed({
   id,
@@ -68,10 +71,14 @@ export function SunoEmbed({
   useEffect(() => {
     if (loaded) frame.current?.focus();
   }, [loaded]);
+  const app = useSongPlayer();
+  const countId = playCountId ?? onAir?.id;
+  const inApp = app ? sunoEmbed(id, title ?? "This song", countId ?? null) : null;
+  const on = Boolean(inApp && app?.embed?.key === inApp.key);
   const play = () => {
+    if (app && inApp) return on ? pressSongOn(app) : app.playEmbed(inApp);
     load();
     if (onAir) setOnAir(onAir);
-    const countId = playCountId ?? onAir?.id;
     if (countId) track("song_play", { song_id: countId, props: { player: "suno" } });
   };
   return (
@@ -88,7 +95,7 @@ export function SunoEmbed({
             className="block w-full border-0"
           />
         ) : (
-          <PlayCard title={title ?? "This song"} source="Suno" onPlay={play} />
+          <PlayCard title={title ?? "This song"} source="Suno" onPlay={play} state={on && app ? embedState(app) : "idle"} />
         )}
       </div>
       <div className="flex items-center justify-between gap-3 border-t border-ink-600 px-4 py-2.5">

@@ -54,7 +54,7 @@ function hex(buf: ArrayBuffer): string {
   return [...new Uint8Array(buf)].map((x) => x.toString(16).padStart(2, "0")).join("");
 }
 
-export type BridgeAction = "begin" | "ingest" | "pending" | "mark" | "webhook";
+export type BridgeAction = "begin" | "ingest" | "pending" | "mark" | "webhook" | "remove";
 
 /**
  * '<expires>.<HMAC-SHA256 hex>' over 'cb1|action|room|expires|payload' with the shared upload secret,
@@ -123,6 +123,8 @@ const TALK_TYPES = new Set([0, 19]);
 export function discordToIngest(msg: DiscordMessage, ownWebhookId: string | null): IngestMessage | null {
   if (!msg || !SNOWFLAKE.test(msg.id ?? "")) return null;
   if (msg.webhook_id && ownWebhookId && msg.webhook_id === ownWebhookId) return null;
+  // also when the webhook's id is not known here yet: every ONUS post is named "<name> (ONUS)"
+  if (msg.webhook_id && / \(ONUS\)$/.test(msg.author?.username ?? "")) return null;
   if (!TALK_TYPES.has(msg.type ?? 0)) return null;
   const parts: string[] = [];
   const text = cleanDiscordContent(msg.content ?? "", msg.mentions ?? []).trim();
@@ -151,7 +153,7 @@ export function discordToIngest(msg: DiscordMessage, ownWebhookId: string | null
  * oldest id starts the window in which a Discord message missing from the page counts as deleted. When the
  * page was not full the whole channel is in view, so the window starts at 0.
  */
-export function buildIngest(latest: DiscordMessage[], extra: DiscordMessage[], ownWebhookId: string | null, pageSize = 50) {
+export function buildIngest(latest: DiscordMessage[], extra: DiscordMessage[], ownWebhookId: string | null, readAt: number | null = null, pageSize = 50) {
   const byId = new Map<string, DiscordMessage>();
   for (const m of [...extra, ...latest]) if (m && SNOWFLAKE.test(m.id ?? "")) byId.set(m.id, m);
   const seen = latest.filter((m) => m && SNOWFLAKE.test(m.id ?? "")).map((m) => m.id);
@@ -160,7 +162,9 @@ export function buildIngest(latest: DiscordMessage[], extra: DiscordMessage[], o
     .sort((a, b) => compareSnowflakes(a.id, b.id))
     .map((m) => discordToIngest(m, ownWebhookId))
     .filter((m): m is IngestMessage => m !== null);
-  return { window_from: windowFrom, seen, messages };
+  // messages from the last 10 seconds before the read may be missing from it without being deleted
+  const before = readAt === null ? {} : { window_before: new Date(readAt - 10_000).toISOString() };
+  return { window_from: windowFrom, ...before, seen, messages };
 }
 
 /* ------------------------------------------------------------------ ONUS to Discord */

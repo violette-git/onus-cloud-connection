@@ -325,7 +325,7 @@ function usePlayList() {
   const player = useSongs();
   const toast = useToast();
   return async (songs: Song[], from: string) => {
-    if (!(await player.playSongs(songs, null, from))) toast.show("None of these songs have a file on ONUS yet. Tap one to open its page.");
+    if (!(await player.playSongs(songs, null, from))) toast.show("None of these songs can play here. Tap one to open its page.");
   };
 }
 

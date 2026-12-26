@@ -2,7 +2,7 @@
  * The phone app's frame: the screen, the small player and five tabs. Every page of the website also
  * opens inside it, without the site's header, menu and footer.
  */
-import { Suspense, useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
+import { Suspense, useEffect, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { Link, Outlet, useLocation, useNavigate, useNavigationType } from "react-router-dom";
 import { ChevronLeft, CircleUser, Compass, Headphones, Heart, Library, Pause, Play, SkipForward, Users } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
@@ -13,6 +13,7 @@ import { PageLoading } from "../components/States";
 import { useUnreadCount } from "../hooks/useUnread";
 import { touchLastActive } from "../lib/features/collabFinding";
 import { AppSheets } from "./AppSheets";
+import { EmbedDock } from "./EmbedDock";
 import { listenFace } from "./Listen";
 import { dialName, inkVar, radioFace } from "./Player";
 import { startShape, useSamePlace } from "./shape";
@@ -84,7 +85,8 @@ function MiniBar() {
   const id = isSong ? songs.song!.id : face.songId;
   const vote = useVote(isSong || radio.engaged ? id : null);
 
-  if (pathname === "/player") return null;
+  // One small player at a time: another site's player stands here while it plays (EmbedDock).
+  if (songs.embed || pathname === "/player") return null;
   if (!isSong && !radio.engaged) return null;
   // On Listen the player on screen is already this one.
   if ((pathname === "/" || pathname === "/radio") && listenFace() === (isSong ? "song" : "radio")) return null;
@@ -192,6 +194,7 @@ function useScrollMemory() {
 function Frame({ children }: { children: ReactNode }) {
   const location = useLocation();
   const { user } = useAuth();
+  const { embed, stopEmbed } = useSongs();
   const path = location.pathname.replace(/\/+$/, "") || "/";
   useScrollMemory();
   useSamePlace();
@@ -213,7 +216,7 @@ function Frame({ children }: { children: ReactNode }) {
 
   const player = isPlayer(path);
   return (
-    <div className="oa-app" data-player={player || undefined} data-full={path === "/player" || undefined}>
+    <div className="oa-app" data-player={player || undefined} data-full={path === "/player" || undefined} style={embed ? ({ "--oa-dock": `${embed.height}px` } as CSSProperties) : undefined}>
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-accent focus:px-3 focus:py-2 focus:font-semibold focus:text-accent-fg">
         Skip to content
       </a>
@@ -222,6 +225,7 @@ function Frame({ children }: { children: ReactNode }) {
         {children}
       </main>
       <div className="oa-foot">
+        {embed && <EmbedDock embed={embed} onClose={stopEmbed} />}
         <MiniBar />
         {path !== "/player" && <TabBar tab={tab} />}
       </div>

@@ -13,7 +13,7 @@
  */
 import { HOSTS_CREDIT } from "../components/radio-player/hostBreak";
 import { useEffect, useState } from "react";
-import { Link, useLocation, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Flag, Mic, Pause, Play, Radio as RadioIcon, Send } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
@@ -28,7 +28,8 @@ import { EmptyState, ErrorState, PageLoading } from "../components/States";
 import { Button, ButtonLink, cx } from "../components/ui";
 import { useRadioNow, useRadioPlayer } from "../components/radio-player/RadioPlayerProvider";
 import { VolumeControl } from "../components/radio-player/VolumeControl";
-import { BlockNow, BlockSchedule, ChannelPicker } from "../components/radio-player/ChannelPicker";
+import { BlockNow, BlockSchedule, ChannelPicker, OpeningNotice } from "../components/radio-player/ChannelPicker";
+import { FeaturedPanel } from "../components/radio-player/Featured";
 import { NowPlayingRoom } from "../components/conversation/NowPlayingRoom";
 import { SongVoteBar } from "../components/conversation/SongVoteBar";
 import { friendlyError } from "../lib/errors";
@@ -45,8 +46,9 @@ import {
   startsIn,
   type RadioItem,
 } from "../lib/features/radio";
-import { FLAGSHIP_CHANNEL } from "../lib/features/radioChannels";
+import { FLAGSHIP_CHANNEL, normalizeChannelId } from "../lib/features/radioChannels";
 import { CURATOR_CHANNEL_ID } from "../lib/features/curators";
+import { FEATURED_CHANNEL_ID } from "../lib/features/featured";
 import { isFeatureMissing } from "../lib/features/weatherTakes";
 import { InstallBanner } from "../components/InstallApp";
 import { MadeTags } from "../components/MadeTags";
@@ -87,10 +89,19 @@ export default function RadioPage() {
     channels,
     channelId,
     channelName,
+    lineupQuery,
   } = useRadioPlayer();
+  const opening = lineupQuery.data?.opening ?? [];
   const multi = channels.length > 1;
   // Keep the address in step with the channel, so it can be shared: /radio?ch=heavy (none for the flagship).
-  const [params, setParams] = useSearchParams();
+  const [params] = useSearchParams();
+  const navigate = useNavigate();
+  // The channel the address asked for. One that is not open yet plays the main station, and a note says so.
+  const [asked, setAsked] = useState(() => normalizeChannelId(params.get("ch")));
+  const inAddress = normalizeChannelId(params.get("ch"));
+  useEffect(() => {
+    if (inAddress) setAsked(inAddress);
+  }, [inAddress]);
   useEffect(() => {
     if (!channels.length) return;
     const want = channelId === FLAGSHIP_CHANNEL ? null : channelId;
@@ -98,8 +109,9 @@ export default function RadioPage() {
     const next = new URLSearchParams(params);
     if (want) next.set("ch", want);
     else next.delete("ch");
-    setParams(next, { replace: true, preventScrollReset: true });
-  }, [channels.length, channelId, params, setParams]);
+    // Keeps the #section, so a link like /radio?ch=featured#featured-h still lands on it.
+    navigate({ search: next.toString(), hash: location.hash }, { replace: true, preventScrollReset: true });
+  }, [channels.length, channelId, params, navigate, location.hash]);
   const { songId: nowSongId } = useRadioNow();
   const transmitterOn = status.data?.on === true;
 
@@ -117,6 +129,10 @@ export default function RadioPage() {
   const offAir = !loading && !showError && (!transmitterOn || featureMissing || !sync || !sync.now.on_air);
   // The shared clock's now playing block is showing (same order as the branches below).
   const clockView = !(useStream && showing) && !loading && !showError && !offAir && Boolean(cur && song);
+
+  // ONUS Featured takes one song a month from each artist: its box shows on that station, and when it was asked for before it opens.
+  const featuredOpen = channelId === FEATURED_CHANNEL_ID;
+  const showFeatured = featuredOpen || (asked === FEATURED_CHANNEL_ID && opening.some((c) => c.id === FEATURED_CHANNEL_ID));
 
   const scrollToSend = () => {
     const el = document.getElementById("send-h");
@@ -158,6 +174,8 @@ export default function RadioPage() {
 
       <InstallBanner />
       <ChannelPicker />
+      <OpeningNotice asked={asked} onSend={scrollToSend} />
+      {showFeatured && <FeaturedPanel open={featuredOpen} onSend={scrollToSend} />}
       <BlockNow />
 
       {useStream && showing ? (
