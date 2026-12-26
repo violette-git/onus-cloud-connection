@@ -30,9 +30,9 @@ function signal(c,s){
       const t=s.t-d/speed,fall=Math.exp(-d/far)*s.wake;if(fall<.04)continue;
       for(let r=0;r<rows;r++){
         const b=r/(rows-1)*(BANDS-1.6),i0=Math.floor(b),v0=s.lv.at(i0,t),v=v0+(s.lv.at(Math.min(BANDS-1,i0+1),t)-v0)*(b-i0);
-        const e=Math.pow(v,1.9)*fall*(1.12-r/rows*.42),rad=e*3.5;
-        if(rad<.42)continue;
-        const cy=h-P/2-r*P;x.moveTo(cx+rad,cy);x.arc(cx,cy,Math.min(rad,3.1),0,7)
+        const e=Math.pow(v,1.7)*fall*(1.12-r/rows*.36),rad=e*4.1;
+        if(rad<.5)continue;
+        const cy=h-P/2-r*P;x.moveTo(cx+Math.min(rad,3.2),cy);x.arc(cx,cy,Math.min(rad,3.2),0,7)
       }
     }
     x.fillStyle=side?s.rest:s.ink;x.fill()
@@ -45,7 +45,7 @@ function inks(c,s){
   const[x,w,h]=fit(c);if(!w||!h)return;
   const mid=h/2,A=h/2-3,slip=s.lv.hit(s.t)*6*s.wake,v=s.feel.speed*1.25;
   x.lineWidth=2.4;x.lineJoin="round";x.globalCompositeOperation="lighter";
-  for(const[ink,f,len,run,dx,dy]of[[FLARE,t=>Math.pow(s.lv.low(t),1.6),46,2.1,slip,slip*.6],[ACID,t=>Math.pow(s.lv.high(t),1.7)*.72,11,7,-slip,-slip*.6]]){
+  for(const[ink,f,len,run,dx,dy]of[[FLARE,t=>Math.pow(s.lv.low(t),1.25),46,2.1,slip,slip*.6],[ACID,t=>Math.pow(s.lv.high(t),1.35)*.8,13,7,-slip,-slip*.6]]){
     x.beginPath();
     for(let i=0;i<=w;i+=1.5){const a=f(s.t-(w-i)/v)*A*s.wake*Math.min(1,i/40,(w-i+8)/30);const y=mid+dy*Math.min(1,i/40)+a*Math.sin((i/len-s.t*run)*6.283);i?x.lineTo(i+dx,y):x.moveTo(i+dx,y)}
     x.strokeStyle=ink;x.stroke()
@@ -65,21 +65,22 @@ function needles(c,s){
     x.lineWidth=h*.055;x.strokeStyle=NIGHT;x.beginPath();x.arc(cx,cy,R,a0,at(.74));x.stroke();
     x.lineWidth=h*.12;x.strokeStyle=FLARE;x.beginPath();x.arc(cx,cy,R,at(.76),a1);x.stroke();
     x.lineWidth=1.3;x.strokeStyle=NIGHT;x.beginPath();for(let q=0;q<=10;q++){const a=at(q/10),l=q%5?h*.07:h*.12;x.moveTo(cx+Math.cos(a)*(R-l),cy+Math.sin(a)*(R-l));x.lineTo(cx+Math.cos(a)*R,cy+Math.sin(a)*R)}x.stroke();
-    x.fillStyle=NIGHT;x.font=`600 ${Math.max(9,h*.17)}px Mono,monospace`;x.textAlign="left";x.fillText(name,L+7,h-6);
-    x.beginPath();x.arc(L+W-10,h-10,h*.065,0,7);x.fillStyle=v>.76?FLARE:"#c9c2b1";x.fill();
-    const a=at(v);x.lineWidth=2.2;x.strokeStyle=NIGHT;x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+Math.cos(a)*(R*1.0),cy+Math.sin(a)*(R*1.0));x.stroke();
+    const a=at(v);x.lineWidth=2.2;x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+Math.cos(a)*R,cy+Math.sin(a)*R);x.stroke();
+    const f=Math.max(13,h*.27);x.fillStyle=NIGHT;x.fillRect(L+3,h-f,W-6,f-3);
+    x.fillStyle=PAPER;x.font=`600 ${Math.max(9,h*.16)}px Mono,monospace`;x.textAlign="left";x.textBaseline="middle";x.fillText(name,L+9,h-f/2-1);
+    x.beginPath();x.arc(L+W-13,h-f/2-1.5,Math.max(3,h*.055),0,7);x.fillStyle=v>.76?FLARE:"#4e4a3e";x.fill();
     x.restore()
   })
 }
-/* 4. The cover's own two inks slip out from behind it. On the phone the cover melts into halftone at the foot. */
+/* 4. The cover's own two inks slip out from behind it. On the phone the cover fills the screen, so pink ink climbs up from its foot instead. */
 function print(web,melt,s){
   if(web){const u=web.clientWidth/340,l=Math.pow(s.lv.low(s.t),1.5)*s.wake,g=Math.pow(s.lv.high(s.t),1.5)*s.wake,[a,b]=web.querySelectorAll(".slip");
     a.style.opacity=b.style.opacity=s.wake?1:0;
     a.style.transform=`translate(${(3*s.wake+l*15)*u}px,${(3*s.wake+l*15)*u}px) rotate(${s.lv.hit(s.t)*1.6*s.wake}deg)`;
     b.style.transform=`translate(${-(2*s.wake+g*13)*u}px,${(g*9-2*s.wake)*u}px)`}
-  if(melt){const[x,w,h]=fit(melt);if(!w)return;const P=9,rows=Math.ceil(h/P),cols=Math.ceil(w/P);x.fillStyle=NIGHT;x.beginPath();
+  if(melt){const[x,w,h]=fit(melt);if(!w)return;const P=9,rows=Math.ceil(h/P),cols=Math.ceil(w/P);x.fillStyle=FLARE;x.beginPath();
     for(let i=0;i<=cols;i++){const cx=i*P,q=Math.abs(cx-w/2)/(w/2),b=q*(BANDS-1.01),i0=Math.floor(b),v=(s.lv.at(i0,s.t)*(1-(b-i0))+s.lv.at(i0+1,s.t)*(b-i0))*s.wake;
-      for(let r=0;r<rows;r++){const e=.35+Math.pow(v,1.5)*1.25-r/rows*1.35,rad=Math.min(1,Math.max(0,e))*P*.72;if(rad>.6){const X=cx+(r&1?P/2:0),Y=h-r*P;x.moveTo(X+rad,Y);x.arc(X,Y,rad,0,7)}}}
+      for(let r=0;r<rows;r++){const e=.12+Math.pow(v,1.5)*1.3-r/rows*1.3,rad=Math.min(1,Math.max(0,e))*P*.72;if(rad>.6){const X=cx+(r&1?P/2:0),Y=h-r*P;x.moveTo(X+rad,Y);x.arc(X,Y,rad,0,7)}}}
     x.fill()}
 }
 window.VZ={Levels,FEEL,fit,signal,inks,needles,print};
