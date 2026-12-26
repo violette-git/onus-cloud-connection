@@ -468,7 +468,9 @@ if device_ok; then
   note "station tiles drawn: $(grep -cE 'station tile .*: [0-9]+ bytes' "$OUT/stations-log.txt") of ${WANT:-?}"
   SN=$(echo "$SLAST" | grep -oE "^car stations: [0-9]+" | grep -oE "[0-9]+$")
   F4=$(echo "$SFIRST" | grep -oE "^car stations: [0-9]+" | grep -oE "[0-9]+$")
-  if [ -n "$WANT" ] && [ "$SN" = "$WANT" ] && [ "$F4" = 4 ]; then note "car stations check: pass (4 grew to $SN, server has $WANT)"; else fail "car stations check: fail (first ${F4:-none}, last ${SN:-none}, server ${WANT:-none})"; fi
+  # Only a debug build can start from a short list (CHECK_RELEASE=1 is the shrunk release code).
+  if [ "${CHECK_RELEASE:-}" = 1 ] && [ -n "$WANT" ] && [ "$SN" = "$WANT" ]; then note "car stations check: pass ($SN, server has $WANT)"
+  elif [ -n "$WANT" ] && [ "$SN" = "$WANT" ] && [ "$F4" = 4 ]; then note "car stations check: pass (4 grew to $SN, server has $WANT)"; else fail "car stations check: fail (first ${F4:-none}, last ${SN:-none}, server ${WANT:-none})"; fi
   # The tiles themselves, as pictures.
   mkdir -p "$OUT/tiles"
   for T in $(timeout 15 adb shell run-as "$PKG" ls cache/stationart 2>/dev/null | tr -d '\r' | grep '\.png$'); do
