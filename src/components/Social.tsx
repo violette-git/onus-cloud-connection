@@ -4,7 +4,8 @@ import { Heart, MessageCircle, UserCheck, UserPlus } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { supabase } from "../lib/supabase";
 import { friendlyError } from "../lib/errors";
-import { track } from "../lib/track";
+import { signal, track } from "../lib/track";
+import { songThatLedTo } from "../lib/trendSignals";
 import { useSignInRedirect, type LikeKind } from "../hooks/useSocial";
 import { useToast } from "./Toast";
 import { buttonClass, cx } from "./ui";
@@ -140,7 +141,7 @@ export function FollowButton({
     if (res.error && res.error.code !== "23505") {
       setState(prev);
       toast.error(`Could not ${prev ? "unfollow" : "follow"}. ${friendlyError(res.error)}`);
-    }
+    } else if (!prev) signal("follow", songThatLedTo(profileId));
     await Promise.all([
       qc.invalidateQueries({ queryKey: ["following-set"] }),
       qc.invalidateQueries({ queryKey: ["profile-stats"] }),

@@ -124,14 +124,14 @@ export function SongRow({
 }
 
 /** A list of song rows with their stats and the viewer's likes loaded in one go. */
-export function SongList({ songs, ranked = false, showOwner = true }: { songs: Song[]; ranked?: boolean; showOwner?: boolean }) {
+export function SongList({ songs, ranked = false, showOwner = true, long = false }: { songs: Song[]; ranked?: boolean; showOwner?: boolean; /** Rows far down are only drawn when they come near the screen. */ long?: boolean }) {
   const ids = songs.map((s) => s.id);
   const stats = useSongStats(ids);
   const liked = useLikedSet("song", ids);
   return (
-    <ul className="space-y-3">
+    <ul className={long ? "space-y-0.5" : "space-y-3"}>
       {songs.map((s, i) => (
-        <li key={s.id}>
+        <li key={s.id} className={long ? cx("pt-2.5", i >= 12 && "[contain-intrinsic-size:auto_100px] [content-visibility:auto]") : undefined}>
           <SongRow song={s} stats={stats.data?.get(s.id)} liked={liked.data?.has(s.id)} rank={ranked ? i + 1 : undefined} showOwner={showOwner} />
         </li>
       ))}
