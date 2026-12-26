@@ -1,0 +1,1 @@
+function e(e=typeof window>`u`?void 0:window.location){var t;return!e||(t=e.hostname)===`app.onus.social`||t.endsWith(`.onus-2rv.pages.dev`)?`https://onus.social`:e.origin}export{e as t};

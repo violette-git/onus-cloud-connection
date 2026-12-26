@@ -1,0 +1,9 @@
+# Static files only (paths in _routes.json run _worker.js and do not get these).
+# The service worker and the app manifest must never be held in a cache, so updates reach people.
+/sw.js
+  Cache-Control: no-cache
+/manifest.webmanifest
+  Cache-Control: no-cache
+# The phone app's address shows the same pages as onus.social: search engines should list only the website.
+https://app.onus.social/*
+  X-Robots-Tag: noindex
