@@ -149,7 +149,7 @@ export default function ThreadPage() {
                 <span className="block truncate text-xs text-fg-subtle">@{other.handle}</span>
               </span>
             </Link>
-            <span className="flex shrink-0 items-center gap-3">
+            <span className="-mr-2 flex shrink-0 items-center sm:gap-2">
               {me && <BlockButton userId={me} otherId={other.id} name={displayName(other)} />}
               <ReportButton targetType="profile" targetId={other.id} />
             </span>
