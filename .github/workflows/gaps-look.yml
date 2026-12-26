@@ -1,0 +1,28 @@
+# Pictures of the pages this branch changes, with demo data. Touches nothing live and uses no secrets.
+name: Gaps look
+on:
+  push:
+    branches: [play-gaps-look]
+permissions:
+  contents: write
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: npx vite build
+      - run: OUT_DIR=$PWD/out/in ONLY=inbox-thread,profile-other,settings,terms,privacy,child-safety npm run -s screenshots:mock
+      - run: OUT_DIR=$PWD/out/out SIGNED_OUT=1 ONLY=auth-signup npm run -s screenshots:mock
+      - run: OUT_DIR=$PWD/out/block CLICK=Block ONLY=inbox-thread,profile-other npm run -s screenshots:mock
+      - if: always()
+        run: |
+          cd out; git init -q; git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A; git commit -q -m "Gaps look"
+          git push -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "HEAD:refs/onus-shots/gaps-${{ github.run_number }}"

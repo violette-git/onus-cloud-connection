@@ -104,6 +104,10 @@ async function main() {
         await page.waitForFunction(() => !document.querySelector('[aria-busy="true"]'), null, { timeout: 25000 }).catch(() => problems.push("still loading after 25s"));
         await page.evaluate(() => document.fonts.ready);
         await page.waitForTimeout(400);
+        if (process.env.CLICK) {
+          await page.getByRole("button", { name: process.env.CLICK, exact: true }).first().click();
+          await page.waitForTimeout(500);
+        }
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
         if (overflow > 0) problems.push(`horizontal overflow of ${overflow}px`);
         const file = join(OUT, `${slug}-${name}.png`);
