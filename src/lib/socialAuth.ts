@@ -14,7 +14,7 @@
  * random number (the nonce) that this browser (or the app) kept.
  */
 import { Capacitor, registerPlugin } from "@capacitor/core";
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { createClient, type SignInWithIdTokenCredentials, type SupabaseClient } from "@supabase/supabase-js";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "./supabase";
 import {
@@ -205,7 +205,7 @@ export function finishSocial(search: string, hash: string): Promise<SocialFinish
 async function checkGoogleAnswer(token: string, state: string | null, trip: Pending) {
   const none = { session: null, user: null };
   if (trip.provider !== "google" || !trip.nonce || !trip.state || state !== trip.state) return { data: none, error: { code: "bad_oauth_state", message: "" } };
-  const answer = { provider: "google" as const, token, nonce: trip.nonce };
+  const answer: SignInWithIdTokenCredentials = { provider: "google", token, nonce: trip.nonce };
   if (!trip.linkTo) return tripClient().auth.signInWithIdToken(answer);
   // Connecting: only for the person who asked, in case someone else signed in meanwhile.
   const { data: now } = await supabase.auth.getSession();

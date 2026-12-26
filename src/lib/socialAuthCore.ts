@@ -50,10 +50,11 @@ const PASS_ON = ["code", "sb_flow_id", "id_token", "state", "error", "error_code
 
 /** Supabase answers in the query, Google in the # part. The app gets both as a query, the only part it opens. */
 function passOn(search: string, hash = ""): string {
-  const from = [new URLSearchParams(search), new URLSearchParams(hash.replace(/^#/, ""))];
+  const q = new URLSearchParams(search);
+  const h = new URLSearchParams(hash.replace(/^#/, ""));
   const to = new URLSearchParams();
   for (const key of PASS_ON) {
-    const v = from[0].get(key) || from[1].get(key);
+    const v = q.get(key) || h.get(key);
     // A signed answer from Google is long, and cutting it would spoil it.
     if (v) to.set(key, v.slice(0, key === "id_token" ? 4000 : 600));
   }
