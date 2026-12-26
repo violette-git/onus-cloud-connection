@@ -25,10 +25,10 @@ jobs:
       - run: npm run build:pages
       - run: npm run test:social-login && npm run test:safe-next && npm run test:track && npm run test:errors
       - run: code=0; npm run check:ssr > ssr.log 2>&1 || code=$?; grep -A4 "^!!" ssr.log || true; tail -5 ssr.log; exit $code
-  # The built site with its Cloudflare Pages file list, on branch social-login-dist, ready to upload.
+  # The built site with its Cloudflare Pages file list, on branch social-login-app-dist, ready to upload.
   dist:
     name: Built site for upload
-    if: github.ref == 'refs/heads/social-login'
+    if: github.ref == 'refs/heads/social-login-app'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -49,7 +49,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A -f && git commit -q -m "Built site of ${{ github.sha }}"
-          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "HEAD:refs/heads/social-login-dist"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "HEAD:refs/heads/social-login-app-dist"
   logins:
     name: Every login path in Chrome
     runs-on: ubuntu-latest
