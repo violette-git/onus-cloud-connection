@@ -113,7 +113,20 @@ test("sw.js never keeps the home page in place of a site file", () => {
   assert.equal(ok("/assets/index-abc.css", "text/css"), true);
   assert.equal(ok("/offline.html", "text/html"), true);
   assert.equal(ok("/assets/Explore-abc.js", null), true);
-  assert.match(swSource, /const VERSION = "v2"/, "VERSION bumped so caches from before the fix are dropped");
+  assert.match(swSource, /const VERSION = "v3"/, "VERSION bumped so caches from before the fix are dropped");
+});
+
+test("sw.js keeps the offline page's content, not Cloudflare's redirect to it", async () => {
+  const kept = new Map();
+  const cache = { put: async (path, res) => void kept.set(path, res) };
+  ctx.Response = Response;
+  ctx.fetch = async () => ({ ok: true, redirected: true, headers: new Headers({ "content-type": "text/html" }), blob: async () => new Blob(["Dead air"]) });
+  await ctx.keepPlain(cache, "/offline.html");
+  assert.equal(kept.get("/offline.html").redirected, false);
+  assert.equal(await kept.get("/offline.html").text(), "Dead air");
+  ctx.fetch = async () => ({ ok: false, status: 500 });
+  await assert.rejects(ctx.keepPlain(cache, "/offline.html"));
+  assert.equal(ctx.cacheable({ ok: true, status: 200, type: "basic", redirected: true, headers: new Headers() }, "/offline.html"), false);
 });
 
 test("sw.js handles page loads, hashed assets and icons", () => {
@@ -183,8 +196,7 @@ test("sw.js fetch handler: offline page when the network fails, untouched reques
   const store = new Map();
   const cache = {
     match: async (r) => store.get(typeof r === "string" ? r : new URL(r.url).pathname) ?? undefined,
-    put: async (r, res) => store.set(new URL(r.url).pathname, res),
-    addAll: async (list) => list.forEach((p) => store.set(p, new Response(`cached ${p}`))),
+    put: async (r, res) => store.set(typeof r === "string" ? r : new URL(r.url).pathname, res),
     keys: async () => [...store.keys()],
     delete: async (k) => store.delete(k),
   };
@@ -197,7 +209,7 @@ test("sw.js fetch handler: offline page when the network fails, untouched reques
     caches: { open: async () => cache, match: cache.match, keys: async () => ["onus-shell-v0", "other-app"], delete: async () => true },
     fetch: async (r) => {
       if (!online) throw new TypeError("Failed to fetch");
-      return new Response(`net ${r.url}`, { status: 200 });
+      return new Response(typeof r === "string" ? `cached ${r}` : `net ${r.url}`, { status: 200 });
     },
   });
   vm.runInContext(swSource, c);

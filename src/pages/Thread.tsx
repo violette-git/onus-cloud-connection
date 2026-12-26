@@ -15,6 +15,7 @@ import { ReportButton } from "../components/ReportButton";
 import { EmptyState, ErrorState, PageLoading } from "../components/States";
 import { Button, ButtonLink, cx } from "../components/ui";
 import { Breadcrumbs } from "../components/Breadcrumbs";
+import { BlockButton } from "../components/CollabFinding";
 
 export default function ThreadPage() {
   const { handle = "" } = useParams();
@@ -148,7 +149,10 @@ export default function ThreadPage() {
                 <span className="block truncate text-xs text-fg-subtle">@{other.handle}</span>
               </span>
             </Link>
-            <ReportButton targetType="profile" targetId={other.id} />
+            <span className="-mr-2 flex shrink-0 items-center sm:gap-2">
+              {me && <BlockButton userId={me} otherId={other.id} name={displayName(other)} />}
+              <ReportButton targetType="profile" targetId={other.id} />
+            </span>
           </header>
 
           <div className="flex-1 overflow-y-auto px-4 py-5 sm:px-5" aria-live="polite">

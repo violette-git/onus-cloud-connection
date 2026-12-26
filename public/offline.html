@@ -25,5 +25,13 @@
       <p>ONUS Radio needs a connection to play. Check your signal or Wi-Fi, then try again.</p>
       <button type="button" onclick="location.reload()">Try again</button>
     </main>
+    <script>
+      // Comes back by itself as soon as ONUS answers again.
+      addEventListener("online", () => location.reload());
+      setInterval(() => {
+        if (document.hidden) return;
+        fetch("/sw.js", { method: "HEAD", cache: "no-store" }).then((r) => r.ok && location.reload(), () => {});
+      }, 4000);
+    </script>
   </body>
 </html>
