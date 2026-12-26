@@ -2,7 +2,7 @@
 name: Featured check
 on:
   push:
-    branches: ["site-featured*", "app-featured*"]
+    branches: ["site-featured*", "app-fold-featured*"]
   workflow_dispatch:
 concurrency:
   group: featured-${{ github.ref }}
