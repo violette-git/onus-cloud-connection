@@ -1,0 +1,35 @@
+# The radio's visualizer on the built site or app, with the real public schedule, sound and levels. No secrets, nothing live is changed.
+name: Visualizer check
+on:
+  push:
+    branches: ["radio-visualizer*", "app-fold-visualizer*"]
+  workflow_dispatch:
+concurrency:
+  group: visualizer-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: write
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      KIND: ${{ startsWith(github.ref_name, 'app') && 'app' || 'site' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npx tsc --noEmit 2>&1 | tee tsc.txt; exit ${PIPESTATUS[0]}
+      - run: npm run test:levels && npx vite build
+      - name: Look
+        run: node scripts/visualizer-check.mjs "$KIND" out
+      - name: Save the pictures to a git ref
+        if: always()
+        run: |
+          mkdir -p out; cp tsc.txt out/ || true; cd out; cat *.md >> "$GITHUB_STEP_SUMMARY" || true
+          git init -q; git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A; git commit -q --allow-empty -m "Visualizer check, $KIND (${{ github.sha }})"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "HEAD:refs/onus-shots/visualizer-$KIND"

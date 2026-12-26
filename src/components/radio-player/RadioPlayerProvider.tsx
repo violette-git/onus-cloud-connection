@@ -62,6 +62,8 @@ import { hasNativePlayer, nativePlayer, songLoaded, type NativePlayerState } fro
 import { canTurnDown, fetchHost, hostBreakUrl, HostSpeaker, lineFits, lineToFetch, readHostsPref, saveHostsPref, tagFits } from "./hostBreak";
 import { useFlag } from "../../lib/flags";
 import { track } from "../../lib/track";
+import { Levels, useLevels, type Sound } from "../../lib/levels/levels";
+import { measure } from "../../lib/levels/measure.mjs";
 import { NOTHING_ON, clockNowInfo, isRadioPath, sameNow, streamFallbackTitle, streamNowInfo, type RadioNowInfo } from "./radioNow";
 
 /** The radio's id in the play lock. */
@@ -153,6 +155,11 @@ export interface RadioPlayer {
   info: RadioNowInfo;
   /** Cover image for what is on air, when there is one. */
   cover: string | null;
+
+  /** What the listener hears at this instant, for the visualizer (Signal.tsx). Null with nothing measured to follow. */
+  sound: () => Sound | null;
+  /** The song on air has measured levels (undefined while they load). */
+  measured: boolean | undefined;
 
   tuneIn: () => void;
   tuneInStream: () => void;
@@ -345,6 +352,11 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
   const useStream = liveChannel && streamAllowed(streamNow.data, streamNow.isError) && !streamCoolingDown;
   // Program time of what the stream player is playing, so the title follows the audio, not /now.
   const [streamPdt, setStreamPdt] = useState<number | null>(null);
+  const pdtRef = useRef<{ pdt: number; at: number } | null>(null);
+  const heardPdt = useCallback((pdt: number | null) => {
+    pdtRef.current = pdt === null ? null : { pdt, at: performance.now() };
+    setStreamPdt(pdt);
+  }, []);
   const rawShowing = streamNow.data ? streamShowing(streamNow.data, streamPdt) : null;
   const showing = useResolvedShowing(rawShowing, active);
 
@@ -701,6 +713,35 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
   const coverSong = useStream ? (showing?.song_id ? { id: showing.song_id, cover_url: null } : null) : song?.track.song_id ? { id: song.track.song_id, cover_url: song.track.cover_url ?? null } : null;
   const cover = useSongCover(active ? coverSong : null);
 
+  /* ---------------- what is heard this instant, for the visualizer ---------------- */
+  const onAirId = coverSong?.id ?? null;
+  const levels = useLevels(active ? onAirId : null);
+  const lineLevels = useRef<{ of: AudioBuffer; levels: Levels } | null>(null);
+  const soundRef = useRef<() => Sound | null>(() => null);
+  soundRef.current = () => {
+    const now = Date.now() + skewRef.current;
+    const station = channelId;
+    if (useStream) {
+      if (!levels || !showing?.started_at || !pdtRef.current) return levels ? { levels, t: 0, p: 0, on: false, station } : null;
+      const t = (pdtRef.current.pdt + (performance.now() - pdtRef.current.at) - showing.started_at) / 1000;
+      return { levels, t, p: t / levels.seconds, on: tunedIn && t < levels.seconds, station };
+    }
+    if (!cur) return null;
+    if (cur.kind === "host") {
+      // The host's line is already decoded to be played, so it is measured here, once.
+      const said = speakerRef.current?.saying();
+      if (!said) return null;
+      if (lineLevels.current?.of !== said.buffer) lineLevels.current = { of: said.buffer, levels: new Levels(measure(said.buffer.getChannelData(0), said.buffer.sampleRate)) };
+      return { levels: lineLevels.current.levels, t: said.t, p: Math.min(1, said.t / said.buffer.duration), on: true, station };
+    }
+    if (!levels) return null;
+    const audio = audioRef.current;
+    const heard = tunedIn && audio !== null && !audio.paused && audio.readyState > 2 && loadedFor.current === cur.id;
+    const t = heard ? audio.currentTime : Math.min(levels.seconds, offsetSeconds(cur, now));
+    return { levels, t, p: t / (cur.track.duration_ms / 1000), on: heard, station };
+  };
+  const sound = useCallback(() => soundRef.current(), []);
+
   /* ---------------- listening time for the owner console (src/lib/track.ts) ---------------- */
   // One radio_listen ping a minute while radio audio is actually sounding (a clock host break counts:
   // the listener is tuned in and the song comes right after). Pausing stops the pings.
@@ -835,6 +876,8 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
     showing,
     info,
     cover,
+    sound,
+    measured: levels === undefined ? undefined : levels !== null,
     tuneIn,
     tuneInStream,
     resume,
@@ -861,7 +904,7 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
           playing={useStream && webOn}
           volume={volume}
           onFail={() => setStreamFailedAt(Date.now())}
-          onProgramTime={setStreamPdt}
+          onProgramTime={heardPdt}
           onBlocked={() => {
             setTunedIn(false);
             setBlocked(true);

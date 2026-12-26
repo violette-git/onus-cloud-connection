@@ -111,6 +111,7 @@ export class HostSpeaker {
   private source: AudioBufferSourceNode | null = null;
   private level = 1;
   private timer: ReturnType<typeof setInterval> | null = null;
+  private said: { buffer: AudioBuffer; from: number } | null = null;
 
   private setLevel: (level: number) => void;
 
@@ -138,6 +139,11 @@ export class HostSpeaker {
     return this.source !== null;
   }
 
+  /** The line being said and the second of it that is heard now, for the visualizer. Null when nobody talks. */
+  saying(): { buffer: AudioBuffer; t: number } | null {
+    return this.source && this.said && this.ctx ? { buffer: this.said.buffer, t: this.ctx.currentTime - this.said.from } : null;
+  }
+
   /** Decode and play, with the song turned down when duck is set. fits() gets the real length. False when nothing played. */
   async play(bytes: ArrayBuffer, volume: number, fits: (seconds: number) => boolean, duck: boolean): Promise<boolean> {
     const ctx = this.ctx;
@@ -157,6 +163,7 @@ export class HostSpeaker {
       this.source = voice;
       if (duck) this.duck();
       voice.start();
+      this.said = { buffer, from: ctx.currentTime };
       return true;
     } catch {
       this.finish();
@@ -185,6 +192,7 @@ export class HostSpeaker {
 
   private finish(): void {
     this.source = null;
+    this.said = null;
     this.ramp(1, DUCK_UP_S);
   }
 
