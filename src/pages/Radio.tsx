@@ -318,7 +318,7 @@ export default function RadioPage() {
               )}
               {!tunedIn && !blocked && <p className="mt-3 text-sm text-fg-muted">Tune in to hear the station live. Pausing and tuning in again jumps back to the live moment.</p>}
               <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
-                {hostsAvailable && (
+                {hostsAvailable && !native && (
                   <div className="w-full max-w-xs">
                     <Toggle checked={hosts} onChange={changeHosts} label="Hosts" description={`${HOST_NAME} talks between songs. ${HOSTS_CREDIT}`} />
                   </div>

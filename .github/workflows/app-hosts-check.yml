@@ -1,0 +1,27 @@
+# TEMPORARY, removed before the merge: does the app with the recorded hosts build?
+name: App hosts check
+on:
+  push:
+    branches: [host-voices-app]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@v4
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npx tsc --noEmit -p .
+      - run: npx vite build
+      - run: npm run test:channels
+      - run: npm run test:radio
+      - run: npx cap sync android
+      - name: Build the app and run its unit tests
+        working-directory: android
+        run: ./gradlew --no-daemon assembleDebug testDebugUnitTest

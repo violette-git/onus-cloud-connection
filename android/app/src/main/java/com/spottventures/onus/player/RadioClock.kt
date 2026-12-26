@@ -29,6 +29,8 @@ data class RadioSlot(
     val audioUrl: String,
     val explicit: Boolean,
     val hostLine: String?,
+    /** The radio track, which names the host line's file on the site. */
+    val trackId: String? = null,
     /** The ONUS song this slot plays, so the heart and Add to playlist work on the radio. */
     val songId: String? = null,
     /** Cover art of the song on air, when radio_now gives one (else the radio tile). */
@@ -51,13 +53,13 @@ data class ClockFetch(val slots: List<RadioSlot>, val info: ChannelNowInfo)
  */
 class RadioClock(private val player: Player) {
 
-    /** Called when a host break is due. Vesper (device text to speech) plugs in here next. */
-    var onHostBreak: ((line: String, durationMs: Long) -> Unit)? = null
+    /** Called when the host break before a song is due. */
+    var onHostBreak: ((slot: RadioSlot, durationMs: Long) -> Unit)? = null
 
-    /** Called with the next song's host line while the current song plays, so it can be rendered ahead. */
-    var onUpcomingHost: ((line: String) -> Unit)? = null
+    /** Called with the next song while the current one plays, so its host line can be fetched ahead. */
+    var onUpcomingHost: ((slot: RadioSlot) -> Unit)? = null
 
-    /** Voice settings for fades and ducking (null: no fades). */
+    /** Host settings, for the fades (null: no fades). */
     var voice: HostVoice? = null
 
     /** The channel this clock plays. Read from channelSource at every load (the saved pick). */
@@ -178,8 +180,7 @@ class RadioClock(private val player: Player) {
 
     /**
      * Volume ramps, every 100 ms on the main thread: the song fades out over its last moments
-     * before the next break, the next song fades in, and the music is lowered while the host
-     * voice talks over it (a voice preview).
+     * before the next break, and the next song fades in.
      */
     private val ramp = object : Runnable {
         override fun run() {
@@ -198,7 +199,6 @@ class RadioClock(private val player: Player) {
                     val since = System.currentTimeMillis() - songStartedAt
                     if (since < s.fadeInMs) vol = minOf(vol, (since.toFloat() / s.fadeInMs).coerceIn(0f, 1f))
                 }
-                if (v.previewing) vol = minOf(vol, s.duckLevel)
             }
             if (abs(player.volume - vol) > 0.01f) player.volume = vol
             main.postDelayed(this, 100)
@@ -208,7 +208,7 @@ class RadioClock(private val player: Player) {
     private fun upcoming() {
         val i = slots.indexOfFirst { it.playId == player.currentMediaItem?.mediaId }
         val next = if (i >= 0) slots.getOrNull(i + 1) else slots.firstOrNull { it.startsMs > nowMs() }
-        next?.hostLine?.let { onUpcomingHost?.invoke(it) }
+        next?.takeIf { it.hostLine != null }?.let { onUpcomingHost?.invoke(it) }
     }
 
     private val listener = object : Player.Listener {
@@ -252,7 +252,7 @@ class RadioClock(private val player: Player) {
                 // Host break between songs: hold the next song until its scheduled start.
                 player.pause()
                 player.seekTo(0)
-                slot.hostLine?.let { onHostBreak?.invoke(it, wait) }
+                if (slot.hostLine != null) onHostBreak?.invoke(slot, wait)
                 main.removeCallbacks(startAtSlot)
                 main.postDelayed(startAtSlot, wait)
             }
@@ -337,9 +337,8 @@ class RadioClock(private val player: Player) {
                     RadioOnAir.set(s.channelId, s.channelName, s.block)
                     Log.i(TAG, "radio start: ${s.title} at ${pos} ms, offset ${offsetMs} ms")
                     Log.i(TAG, "radio on air: ${stationLabel(s.channelName, s.block?.name)}")
-                    Log.i(TAG, "host voice ready: ${voice?.available() ?: false}")
                     out.set(MediaSession.MediaItemsWithStartPosition(got.map { toItem(it) }, idx, pos))
-                    got.getOrNull(idx + 1)?.hostLine?.let { onUpcomingHost?.invoke(it) }
+                    got.getOrNull(idx + 1)?.takeIf { it.hostLine != null }?.let { onUpcomingHost?.invoke(it) }
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "radio load failed", e)
@@ -534,7 +533,7 @@ class RadioClock(private val player: Player) {
                 else if (now >= s.startsMs) player.play() else { main.removeCallbacks(startAtSlot); main.postDelayed(startAtSlot, s.startsMs - now) }
                 main.removeCallbacks(tick); main.postDelayed(tick, 60_000)
                 main.removeCallbacks(ramp); main.post(ramp)
-                got.getOrNull(idx + 1)?.hostLine?.let { onUpcomingHost?.invoke(it) }
+                got.getOrNull(idx + 1)?.takeIf { it.hostLine != null }?.let { onUpcomingHost?.invoke(it) }
             }
         }
     }
@@ -691,6 +690,7 @@ class RadioClock(private val player: Player) {
                     audioUrl = BuildConfig.RADIO_AUDIO_BASE + key2.removePrefix("radio/").split('/').joinToString("/") { Uri.encode(it) },
                     explicit = t.optBoolean("explicit", false),
                     hostLine = o.optString("line").takeIf { it.isNotEmpty() && it != "null" },
+                    trackId = t.optString("id").takeIf { it.isNotEmpty() && it != "null" },
                     songId = t.optString("song_id").takeIf { it.isNotEmpty() && it != "null" },
                     artUrl = CoverArt.sunoCover(t.optString("cover_url")) ?: CarLibrary.abs(t.optString("art_path")),
                     channelId = info.channelId,

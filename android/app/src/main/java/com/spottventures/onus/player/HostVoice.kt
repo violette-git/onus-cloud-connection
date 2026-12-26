@@ -2,171 +2,119 @@ package com.spottventures.onus.player
 
 import android.content.Context
 import android.net.Uri
-import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.speech.tts.TextToSpeech
-import android.speech.tts.UtteranceProgressListener
 import android.util.Log
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
 import java.io.File
-import java.security.MessageDigest
-import java.util.Locale
+import java.net.HttpURLConnection
+import java.net.URL
+import java.util.concurrent.Executors
 
-/** Saved radio voice settings. Defaults match the web host voice. */
+/** Radio host settings kept on this phone. */
 data class VoiceSettings(
     val enabled: Boolean = true,
-    val voiceName: String = "",
-    val speed: Float = 0.96f,
-    val pitch: Float = 0.88f,
     val fadeOutMs: Long = 1500,
-    val fadeInMs: Long = 800,
-    val duckLevel: Float = 0.3f
+    val fadeInMs: Long = 800
 )
 
 /**
- * Vesper, the ONUS radio host, spoken by the phone's own text to speech engine.
- * Nothing goes to any outside voice service: lines are rendered to a file in the app cache
- * and played in the same player queue as the songs, so the notification and Android Auto
- * show "Vesper" while the host talks.
+ * Vesper, the ONUS radio host. Her line for each break is an mp3 from the ONUS site
+ * (/radio/host-break, the same file the website plays), fetched while the song before it plays and
+ * played in the same player queue as the songs, so the notification and Android Auto show "Vesper"
+ * while she talks. The phone's own text to speech is not used: with no file, the break is quiet.
  */
 class HostVoice private constructor(private val ctx: Context) {
 
     private val main = Handler(Looper.getMainLooper())
-    private val prefs = ctx.getSharedPreferences("onus_radio_voice", Context.MODE_PRIVATE)
-    private var tts: TextToSpeech? = null
-    @Volatile private var ready = false
-    @Volatile private var failed = false
-    private val rendered = HashMap<String, File>()
+    private val net = Executors.newSingleThreadExecutor()
+    // A new file name: the old one held the phone voice's settings, and "off" there was about that voice.
+    private val prefs = ctx.getSharedPreferences("onus_radio_hosts", Context.MODE_PRIVATE)
+    private val dir = File(ctx.cacheDir, "hosts")
+    /** Lines being fetched now, by file name, with who is waiting (main thread only). */
     private val pending = HashMap<String, MutableList<(File?) -> Unit>>()
-    private var lastLine: String? = null
-    /** True while a preview line is being spoken over the music (the music is lowered). */
-    @Volatile var previewing = false
-        private set
-    private var lastAt = 0L
-
-    /** For the CI log: when a host line was last rendered and played. */
-    var lastRenderedAt = 0L
-        private set
+    private var lastKey: String? = null
 
     init {
-        tts = TextToSpeech(ctx.applicationContext) { status ->
-            if (status == TextToSpeech.SUCCESS) {
-                ready = true
-                applySettings()
-                Log.i(TAG, "tts ready, ${tts?.voices?.size ?: 0} voices")
-            } else {
-                failed = true
-                Log.w(TAG, "tts not available (status $status), host breaks stay silent")
-            }
-        }
-        tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-            override fun onStart(utteranceId: String?) {
-                if (utteranceId?.startsWith("preview") == true) previewing = true
-            }
-            override fun onDone(utteranceId: String?) = finish(utteranceId, true)
-            @Deprecated("old api") override fun onError(utteranceId: String?) = finish(utteranceId, false)
-            override fun onError(utteranceId: String?, errorCode: Int) = finish(utteranceId, false)
-        })
+        // Rendered lines of the old phone voice.
+        net.execute { File(ctx.cacheDir, "vesper").deleteRecursively() }
     }
 
     fun settings(): VoiceSettings = VoiceSettings(
         enabled = prefs.getBoolean("enabled", true),
-        voiceName = prefs.getString("voice", "") ?: "",
-        speed = prefs.getFloat("speed", 0.96f),
-        pitch = prefs.getFloat("pitch", 0.88f),
         fadeOutMs = prefs.getLong("fadeOutMs", 1500),
-        fadeInMs = prefs.getLong("fadeInMs", 800),
-        duckLevel = prefs.getFloat("duck", 0.3f)
+        fadeInMs = prefs.getLong("fadeInMs", 800)
     )
 
     fun save(s: VoiceSettings) {
         prefs.edit()
             .putBoolean("enabled", s.enabled)
-            .putString("voice", s.voiceName)
-            .putFloat("speed", s.speed.coerceIn(0.5f, 2f))
-            .putFloat("pitch", s.pitch.coerceIn(0.5f, 2f))
             .putLong("fadeOutMs", s.fadeOutMs.coerceIn(0, 10_000))
             .putLong("fadeInMs", s.fadeInMs.coerceIn(0, 10_000))
-            .putFloat("duck", s.duckLevel.coerceIn(0f, 1f))
             .apply()
-        main.post { applySettings() }
     }
 
-    /** Installed voices for the phone's language (all voices if none match). */
-    fun voices(): List<String> {
-        val all = tts?.voices?.filter { !it.isNetworkConnectionRequired } ?: return emptyList()
-        val lang = Locale.getDefault().language
-        val mine = all.filter { it.locale.language == lang }
-        return (mine.ifEmpty { all }).map { it.name }.sorted()
-    }
+    private fun keyOf(s: RadioSlot) = "${s.channelId}-${s.trackId}-${s.startsMs}".replace(Regex("[^A-Za-z0-9-]"), "_")
 
-    fun available(): Boolean = ready && !failed
-
-    private fun applySettings() {
-        val t = tts ?: return
-        if (!ready) return
-        val s = settings()
-        t.setSpeechRate(s.speed)
-        t.setPitch(s.pitch)
-        // Only voices on the phone: a voice that needs the internet would leave the device.
-        val pick = t.voices?.firstOrNull { it.name == s.voiceName && !it.isNetworkConnectionRequired }
-        if (pick != null) t.voice = pick else t.language = Locale.getDefault()
-    }
-
-    private fun keyOf(text: String): String {
-        val s = settings()
-        val raw = "$text|${s.voiceName}|${s.speed}|${s.pitch}"
-        return MessageDigest.getInstance("SHA-1").digest(raw.toByteArray())
-            .joinToString("") { "%02x".format(it) }
-    }
-
-    /** Renders a line to a file in the cache (or reuses it), then calls done on the main thread. */
-    fun render(line: String, done: (File?) -> Unit) {
-        val t = tts
-        if (t == null || !ready || failed || !settings().enabled) { done(null); return }
-        val text = spoken(line)
-        val key = keyOf(text)
-        rendered[key]?.takeIf { it.exists() && it.length() > 0 }?.let { done(it); return }
+    /** Fetches the line before a song (or reuses the file), then calls done on the main thread. */
+    fun fetch(slot: RadioSlot, done: (File?) -> Unit) {
+        val track = slot.trackId
+        if (track == null || slot.hostLine == null || !settings().enabled) { done(null); return }
+        val key = keyOf(slot)
+        val file = File(dir, "$key.mp3")
+        if (file.length() > 0) { done(file); return }
         pending[key]?.let { it.add(done); return }
         pending[key] = mutableListOf(done)
-        applySettings()
-        val dir = File(ctx.cacheDir, "vesper").apply { mkdirs() }
-        val file = File(dir, "$key.wav")
-        val res = t.synthesizeToFile(text, Bundle(), file, key)
-        if (res != TextToSpeech.SUCCESS) finish(key, false)
-    }
-
-    private fun finish(id: String?, ok: Boolean) {
-        if (id == null) return
-        if (id.startsWith("preview")) { previewing = false; return }
-        main.post {
-            val file = File(File(ctx.cacheDir, "vesper"), "$id.wav")
-            val good = ok && file.exists() && file.length() > 0
-            if (good) rendered[id] = file else Log.w(TAG, "host line render failed")
-            if (good) lastRenderedAt = System.currentTimeMillis()
-            pending.remove(id)?.forEach { it(if (good) file else null) }
+        net.execute {
+            val ok = try {
+                download(hostLineUrl(BuildConfig.RADIO_AUDIO_BASE, slot.channelId, track, slot.startsMs), file)
+            } catch (e: Exception) {
+                Log.w(TAG, "host line failed: ${e.message}")
+                false
+            }
+            main.post { pending.remove(key)?.forEach { it(if (ok) file else null) } }
         }
     }
 
-    /** Renders the next line ahead of time while a song plays. */
-    fun prerender(line: String) = render(line) { f -> if (f != null) Log.i(TAG, "host line ready ahead") }
+    private fun download(url: String, file: File): Boolean {
+        dir.mkdirs()
+        // Lines are for one break: yesterday's are of no use.
+        val old = System.currentTimeMillis() - 24 * 3600_000L
+        dir.listFiles()?.forEach { if (it.lastModified() < old) it.delete() }
+        val c = URL(url).openConnection() as HttpURLConnection
+        try {
+            c.connectTimeout = 8000
+            c.readTimeout = 10_000
+            if (c.responseCode != 200 || c.contentType?.startsWith("audio/") != true) return false
+            val part = File(dir, file.name + ".part")
+            c.inputStream.use { from -> part.outputStream().use { from.copyTo(it) } }
+            return part.length() in 500L..1_000_000L && part.renameTo(file)
+        } finally {
+            c.disconnect()
+        }
+    }
+
+    /** Fetches the next line ahead of time while a song plays. */
+    fun prefetch(slot: RadioSlot) = fetch(slot) { f -> if (f != null) Log.i(TAG, "host line ready ahead") }
 
     /**
-     * A host break is due before the song at the current queue spot. Plays Vesper there if the
-     * line renders in time, otherwise the break stays silent and the clock carries on.
+     * A host break is due before the song at the current queue spot. Plays Vesper there if her
+     * file is here in time, otherwise the break stays quiet and the clock carries on.
      */
-    fun onBreak(player: Player, line: String, durationMs: Long) {
-        val now = System.currentTimeMillis()
-        if (line == lastLine && now - lastAt < 120_000) return
-        lastLine = line
-        lastAt = now
+    fun onBreak(player: Player, slot: RadioSlot, durationMs: Long) {
+        val key = keyOf(slot)
+        if (key == lastKey) return
+        lastKey = key
         if (durationMs < 1500) return
-        render(line) { file ->
-            if (file == null) { Log.i(TAG, "host break silent (no voice)"); return@render }
-            if (!UserPlay.wants) { Log.i(TAG, "host break skipped (user paused)"); return@render }
+        val asked = System.currentTimeMillis()
+        fetch(slot) { file ->
+            if (file == null) { Log.i(TAG, "host break quiet (no line)"); return@fetch }
+            if (!UserPlay.wants) { Log.i(TAG, "host break skipped (user paused)"); return@fetch }
+            // It came so late that the song has started or moved on: say nothing.
+            val left = durationMs - (System.currentTimeMillis() - asked)
+            if (left < 1500 || player.currentMediaItem?.mediaId != slot.playId) { Log.i(TAG, "host break quiet (line came late)"); return@fetch }
             val idx = player.currentMediaItemIndex
             val item = MediaItem.Builder()
                 .setMediaId(HOST_PREFIX + file.nameWithoutExtension)
@@ -189,15 +137,6 @@ class HostVoice private constructor(private val ctx: Context) {
         }
     }
 
-    /** Speaks a sample line straight away, for the settings panel. */
-    fun preview(line: String): Boolean {
-        val t = tts ?: return false
-        if (!ready || failed) return false
-        applySettings()
-        t.speak(spoken(line), TextToSpeech.QUEUE_FLUSH, Bundle(), "preview-" + System.nanoTime())
-        return true
-    }
-
     companion object {
         private const val TAG = "OnusVesper"
         const val HOST_PREFIX = "host:"
@@ -205,8 +144,8 @@ class HostVoice private constructor(private val ctx: Context) {
         fun get(ctx: Context): HostVoice =
             one ?: synchronized(this) { one ?: HostVoice(ctx.applicationContext).also { one = it } }
 
-        /** Same as the web: handles are read as names ("@night_owl" says "night owl"). */
-        fun spoken(line: String): String =
-            Regex("@([A-Za-z0-9_]+)").replace(line) { m -> m.groupValues[1].replace(Regex("_+"), " ") }
+        /** Where the site keeps the line before a song ("https://site/radio/audio/" is the audio base). */
+        fun hostLineUrl(audioBase: String, channel: String, track: String, startsMs: Long): String =
+            audioBase.trimEnd('/').removeSuffix("/audio") + "/host-break?ch=$channel&item=$track&at=$startsMs&part=line"
     }
 }

@@ -88,11 +88,11 @@ class PlaybackService : MediaLibraryService() {
             if (RadioChannelStore.cached() == null) RadioChannelStore.lineup(appCtx)
             else try { work.execute { RadioChannelStore.lineup(appCtx) } } catch (e: java.util.concurrent.RejectedExecutionException) { }
         }
-        // Vesper: the phone's own text to speech, rendered to a file and played in this queue.
+        // Vesper: her lines are files from the ONUS site, played in this queue.
         val vesper = HostVoice.get(this)
         clock.voice = vesper
-        clock.onHostBreak = { line, ms -> vesper.onBreak(player, line, ms) }
-        clock.onUpcomingHost = { line -> vesper.prerender(line) }
+        clock.onHostBreak = { slot, ms -> vesper.onBreak(player, slot, ms) }
+        clock.onUpcomingHost = { slot -> vesper.prefetch(slot) }
         // The session sees a guarded player: while the radio plays, no seeking, no skipping.
         val guarded = RadioGuardPlayer(player, { clock.active }, { clock.resumeLive() })
         session = MediaLibrarySession.Builder(this, guarded, LibraryCallback(this, clock))
