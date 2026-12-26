@@ -91,11 +91,11 @@ export function parseChannelInput(raw: string): { ok: true; value: string | null
 }
 
 /**
- * Where to ask for a sync with Discord. onus.social holds the Discord settings; the app opens a
- * *.onus-2rv.pages.dev address, which has none, so from there the chat asks onus.social itself.
+ * Where to ask for a sync with Discord. onus.social holds the Discord settings; the app opens
+ * app.onus.social or a *.onus-2rv.pages.dev address, which have none, so from there the chat asks onus.social itself.
  */
 export function chatSyncUrl(slug: string, host: string, sent = false): { url: string; cross: boolean } {
   const path = `/api/chat/sync?room=${encodeURIComponent(slug)}${sent ? "&sent=1" : ""}`;
-  const cross = host.endsWith(".onus-2rv.pages.dev");
+  const cross = host === "app.onus.social" || host.endsWith(".onus-2rv.pages.dev");
   return { url: cross ? `https://onus.social${path}` : path, cross };
 }

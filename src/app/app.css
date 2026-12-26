@@ -152,6 +152,7 @@ html[data-onus-app] body { overflow-x: hidden; overscroll-behavior-y: none; }
 .oa-row[data-past] .oa-main { opacity: 0.62; }
 .oa-end { flex: none; padding-right: 12px; color: var(--mute); font-size: 0.9rem; }
 .oa-num { width: 34px; flex: none; text-align: center; font-weight: 800; font-stretch: 62%; font-size: 2.6rem; line-height: 1; text-shadow: 2px 2px 0 rgb(255 90 168 / 0.75); }
+.oa-num[data-long] { font-size: 1.25rem; }
 html[data-simple] .oa-num { text-shadow: none; }
 .oa-lead { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 60px; padding: 8px 16px; border-top: 1px solid var(--raise); text-align: left; }
 .oa-lead > svg { width: 24px; height: 24px; flex: none; }

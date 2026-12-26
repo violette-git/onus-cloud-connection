@@ -39,8 +39,9 @@ import { supabase } from "../lib/supabase";
 import { listPersonCredits, listSongCredits, removeMyCredit, roomKeys } from "../lib/features/collabRooms";
 import { Avatar } from "./Avatar";
 import { ChipInput } from "./ChipInput";
-import { Modal } from "./Dialog";
+import { ConfirmDialog, Modal } from "./Dialog";
 import { FormError, TextField, Toggle } from "./Field";
+import { useToast } from "./Toast";
 import { Badge, Button, Chip, Tag, cx } from "./ui";
 import { MadeTags } from "./MadeTags";
 
@@ -457,7 +458,7 @@ export function CollabSettings({ profile }: { profile: WithExtras }) {
   );
 }
 
-/** People you blocked: no asks or alerts between you. */
+/** People you blocked, with a way back (migration 20261226210000_onus_blocking.sql says what a block does). */
 function BlockedPeople({ userId }: { userId: string }) {
   const qc = useQueryClient();
   const q = useQuery({
@@ -471,13 +472,14 @@ function BlockedPeople({ userId }: { userId: string }) {
   });
   const unblock = useMutation({
     mutationFn: (other: string) => unblockPerson(userId, other),
-    onSuccess: () => qc.invalidateQueries({ queryKey: collabFindKeys.blocks(userId) }),
+    // their posts, comments and requests come back everywhere
+    onSuccess: () => qc.invalidateQueries(),
   });
   const list = q.data ?? [];
   return (
     <div className="border-t border-ink-600 pt-5">
       <h3 className="font-semibold">Blocked people</h3>
-      <p className="mt-1 text-sm text-fg-muted">Blocking stops collab asks and alerts between you. Block someone from the menu on their profile.</p>
+      <p className="mt-1 text-sm text-fg-muted">{BLOCK_DOES} To block someone, open their profile or your messages with them.</p>
       {list.length === 0 ? (
         <p className="mt-3 text-sm text-fg-subtle">{q.isLoading ? "Loading..." : "You have not blocked anyone."}</p>
       ) : (
@@ -501,28 +503,55 @@ function BlockedPeople({ userId }: { userId: string }) {
 
 /* ------------------------------------------------------------------ block, credits */
 
-/** Visitor control on a profile: block stops collab asks and alerts both ways. */
+const BLOCK_DOES = "Blocking stops private messages and collab asks between you, and hides their posts, comments, chat and requests from you. Their songs still play. They don't get a notice.";
+
+/** Block or unblock a person, on their profile and in your messages with them. Asks first when blocking. */
 export function BlockButton({ userId, otherId, name }: { userId: string; otherId: string; name: string }) {
   const qc = useQueryClient();
+  const toast = useToast();
+  const [asking, setAsking] = useState(false);
   const q = useQuery({ queryKey: collabFindKeys.blocks(userId), queryFn: () => listBlocks(userId) });
   const blocked = (q.data ?? []).some((b) => b.blocked_id === otherId);
   const m = useMutation({
-    mutationFn: () => (blocked ? unblockPerson(userId, otherId) : blockPerson(userId, otherId)),
-    onSuccess: () => qc.invalidateQueries({ queryKey: collabFindKeys.blocks(userId) }),
+    mutationFn: async (block: boolean) => {
+      await (block ? blockPerson(userId, otherId) : unblockPerson(userId, otherId));
+      return block;
+    },
+    onSuccess: (block) => {
+      setAsking(false);
+      toast.success(block ? `You blocked ${name}.` : `You unblocked ${name}.`);
+      // what they wrote goes, or comes back, everywhere
+      void qc.invalidateQueries();
+    },
   });
   return (
-    <button
-      type="button"
-      className="inline-flex min-h-[28px] items-center gap-1 rounded-md text-xs text-fg-subtle hover:text-fg"
-      onClick={() => m.mutate()}
-      disabled={q.isLoading || m.isPending}
-      title={blocked ? `Unblock ${name}` : `Block ${name}: no collab asks or alerts between you`}
-    >
-      <UserX className="h-3.5 w-3.5" aria-hidden /> {blocked ? "Unblock" : "Block"}
-    </button>
+    <>
+      <button
+        type="button"
+        className="btn-quiet"
+        onClick={() => (blocked ? m.mutate(false) : setAsking(true))}
+        disabled={q.isLoading || m.isPending}
+      >
+        <UserX className="h-3.5 w-3.5" aria-hidden /> {blocked ? "Unblock" : "Block"}
+      </button>
+      <ConfirmDialog
+        open={asking}
+        onClose={() => {
+          setAsking(false);
+          m.reset();
+        }}
+        onConfirm={() => m.mutate(true)}
+        title={`Block ${name}?`}
+        description={`${BLOCK_DOES} You can unblock them any time in Settings.`}
+        confirmLabel="Block"
+        cancelLabel="Not now"
+        danger
+        loading={m.isPending}
+        error={m.isError ? friendlyError(m.error) : null}
+      />
+    </>
   );
 }
-
 
 /** Songs this person is credited on, from accepted takes in collab rooms. */
 export function ProfileCredits({ personId, isMe }: { personId: string; isMe: boolean }) {

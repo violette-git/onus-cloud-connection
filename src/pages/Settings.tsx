@@ -30,6 +30,7 @@ import { setUsageCountsShared, usageCountsShared } from "../lib/track";
 import { CollabSettings } from "../components/CollabFinding";
 import { deleteMyAccount, handleMatches } from "../lib/features/account";
 import { InstallCard } from "../components/InstallApp";
+import { shareOrigin } from "../lib/siteAddress";
 
 type Errors = Partial<Record<"handle" | "display_name" | "bio" | "avatar_url" | "suno_handle" | "banner_url" | "location" | "links" | "accent_custom", string>>;
 
@@ -454,7 +455,7 @@ function ProfileForm({ profile }: { profile: Profile }) {
             onChange={(e) => setHandle(e.target.value.replace(/\s/g, ""))}
             maxLength={LIMITS.handle.max}
             autoComplete="username"
-            hint={`Your public name, used in your page link: ${typeof window === "undefined" ? "" : window.location.host}/u/${handle || "handle"}. If you change it, old links to your page stop working.`}
+            hint={`Your public name, used in your page link: ${new URL(shareOrigin()).host}/u/${handle || "handle"}. If you change it, old links to your page stop working.`}
             error={errors.handle}
           />
           <TextField

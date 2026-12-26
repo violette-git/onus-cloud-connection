@@ -18,6 +18,7 @@ import { useTitle } from "../hooks/useDocumentTitle";
 import { friendlyError } from "../lib/errors";
 import { aiLevelInfo, toolInfo } from "../lib/tools";
 import { usePlaySource } from "../lib/usePlayLock";
+import { shareOrigin } from "../lib/siteAddress";
 import {
   clipUrl,
   fetchDaily,
@@ -285,7 +286,7 @@ function Summary({ daily, uid }: { daily: GuessDaily; uid: string }) {
   const right = items.filter((i) => i.guess && i.guess === i.truth).length;
   const points = items.reduce((n, i) => n + (i.points ?? 0), 0);
   const streak = me.data?.streak ?? 0;
-  const text = shareText({ day: daily.day, items, streak, origin: typeof window === "undefined" ? "https://onus.social" : window.location.origin });
+  const text = shareText({ day: daily.day, items, streak, origin: shareOrigin() });
   const cal = me.data ? calibrationLine(me.data.by_confidence) : null;
 
   const share = async () => {

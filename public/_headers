@@ -4,3 +4,6 @@
   Cache-Control: no-cache
 /manifest.webmanifest
   Cache-Control: no-cache
+# The phone app's address shows the same pages as onus.social: search engines should list only the website.
+https://app.onus.social/*
+  X-Robots-Tag: noindex

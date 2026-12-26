@@ -15,6 +15,7 @@ import { useToast } from "../components/Toast";
 import { FlyerButton } from "../components/ShareButton";
 import { Badge, Button, ButtonLink } from "../components/ui";
 import { HiddenLabel, KeepUnlistedNote, ReactionCard, isLocked, longDate } from "../components/Seals";
+import { shareOrigin } from "../lib/siteAddress";
 
 type Confirm = { kind: "rotate"; seal: Seal } | { kind: "delete"; seal: Seal } | { kind: "hide"; seal: Seal } | null;
 
@@ -22,7 +23,7 @@ function CopyLink({ seal }: { seal: Seal }) {
   const toast = useToast();
   const [copied, setCopied] = useState(false);
   const copy = async () => {
-    const url = `${window.location.origin}${sealPath(seal.token)}`;
+    const url = `${shareOrigin()}${sealPath(seal.token)}`;
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
