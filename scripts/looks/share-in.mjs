@@ -118,6 +118,7 @@ export default async ({ open, say, picture, sideways, APP, BASE, workerFetch, ou
     const p = await open("/radio", { signedIn: false, routes: house.routes });
     await ready(p);
     await share(p, { title: "Demo Later", text: linkOf(47), file: song({ title: "Demo ferry", n: 48 }) });
+    await p.waitForURL((u) => u.pathname === "/auth");
     const next = new URL(p.url()).searchParams.get("next");
     say("signed out it asks to sign in first", new URL(p.url()).pathname === "/auth" && next === "/songs/new?shared=1", p.url());
     await p.evaluate(([k, s]) => localStorage.setItem(k, s), [STORAGE_KEY, JSON.stringify(fakeSession())]);
