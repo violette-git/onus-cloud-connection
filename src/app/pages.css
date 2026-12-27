@@ -244,7 +244,7 @@ html[data-fold="half"][data-crease="horizontal"] .fixed.inset-0:has(> [role="dia
 html[data-fold="half"][data-crease="horizontal"] { --pic-h: var(--fold-y); }
 html[data-shape="mini"] .pic-crop[data-kind="avatar"] .pic-stage { width: min(100%, max(112px, calc(100dvh - 262px))); }
 html[data-shape="wide"][data-fold="half"][data-crease="horizontal"] .pic-crop[data-kind="avatar"] { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 20px; }
-html[data-shape="wide"][data-fold="half"][data-crease="horizontal"] .pic-crop[data-kind="avatar"] .pic-stage { width: min(200px, calc(var(--fold-y) - 150px)); }
+html[data-shape="wide"][data-fold="half"][data-crease="horizontal"] .pic-crop[data-kind="avatar"] .pic-stage { width: min(190px, calc(var(--fold-y) - 150px)); }
 
 html[data-onus-app][data-shape="mini"] [aria-live="polite"].fixed { bottom: calc(126px + env(safe-area-inset-bottom)); }
 html[data-shape][data-tabs="side"] [aria-live="polite"].fixed { left: var(--pg-left); right: env(safe-area-inset-right); bottom: calc(84px + env(safe-area-inset-bottom)); }
