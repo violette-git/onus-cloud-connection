@@ -18,7 +18,7 @@ export const START_GUIDES: Guide[] = [
           "Find people on [Explore](/explore) and follow them.",
           "[Make songs with others](/make), ask for a song, or trade reviews.",
           "Talk in the [chat rooms](/chat) and the [forum](/forum).",
-          "[Play](/play) listening games, like guessing how a song was made.",
+          "[Play](/play) listening games, like guessing a song's label.",
         ],
       },
       { k: "p", t: "ONUS is free. No money changes hands between members." },
