@@ -106,6 +106,7 @@ export function GuessHookPanel({ songId, previewKey }: { songId: string; preview
               ref={audio}
               src={audioUrl(previewKey)}
               preload="none"
+              data-onus-radio="" /* it claims the play lock itself, so the site-wide lock leaves it alone */
               onPlay={() => setPlaying(true)}
               onPause={() => {
                 setPlaying(false);

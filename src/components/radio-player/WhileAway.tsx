@@ -2,37 +2,19 @@
  * "While you were away" in the app: under the player on Listen, and on the station page. Its songs go to the app's
  * player as a queue. AwayNote is the label on the cover that leads there, because the player fills the first screen.
  */
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowDown, ArrowUpRight } from "lucide-react";
-import { pressSongOn, songOn, stateWord, useSongPlayer } from "../../app/context";
+import { ArrowDown } from "lucide-react";
+import { useSongPlayer } from "../../app/context";
 import { fetchSongsByIds } from "../../app/songs";
-import { useAway, type MissedSong } from "../../lib/features/away";
+import { useAway } from "../../lib/features/away";
 import { useRadioVisit } from "../../lib/radioVisits";
-import { StateIcon } from "../PlayCard";
 import { useToast } from "../Toast";
-import { AwayPanel, playKeyClass } from "./AwayPanel";
+import { AwayPanel } from "./AwayPanel";
+import { PlayKey } from "./PlayKey";
 import { useRadioPlayer } from "./RadioPlayerProvider";
 
 const FROM = "While you were away";
-
-function PlayKey({ song, onPlay }: { song: MissedSong; onPlay: () => void }) {
-  const player = useSongPlayer();
-  // The website's own frame has no such player: there the song's page plays it.
-  if (!player)
-    return (
-      <Link to={`/songs/${song.id}`} className={playKeyClass(false)} aria-label={`Open ${song.title}`}>
-        <ArrowUpRight className="h-5 w-5" aria-hidden />
-      </Link>
-    );
-  const now = songOn(player);
-  const state = now.id === song.id ? now.state : "idle";
-  return (
-    <button type="button" onClick={state === "idle" ? onPlay : () => pressSongOn(player)} className={playKeyClass(state !== "idle")} aria-label={`${stateWord[state]} ${song.title}`}>
-      <StateIcon state={state} className="h-5 w-5" />
-    </button>
-  );
-}
 
 export function WhileAway({ className }: { className?: string }) {
   const radio = useRadioPlayer();
