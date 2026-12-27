@@ -5,10 +5,11 @@
 // Writes, next to the static site in dist/:
 //   dist/_worker.js    advanced-mode Pages worker, one ES module, no WASM, no imports
 //   dist/_routes.json  only the link preview, radio and song cover routes run the worker; everything else stays static
+//   dist/embed-assets/ the two fonts of the player for other websites, under an address that never changes
 //
 // Neither file may be uploaded as a static asset: see DEPLOY-NOTES in
 // /mnt/project-files/onus/design/link-previews.md (and the README section "Link previews").
-import { readFileSync, writeFileSync, existsSync, statSync } from "node:fs";
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync, existsSync, statSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
@@ -40,22 +41,37 @@ if (!existsSync(join(dist, "og-default.png"))) throw new Error("dist/og-default.
 
 export const ROUTES = {
   version: 1,
-  description: "ONUS link previews, ONUS Radio, song covers, chat, Discord and account (/api/*), and /sitemap.xml: only these paths run _worker.js",
-  include: ["/songs/*", "/u/*", "/requests/*", "/collabs/*", "/og/*", "/radio/*", "/api/*", "/collab/*", "/sitemap.xml"],
+  description: "ONUS link previews, the player for other websites, ONUS Radio, song covers, chat, Discord and account (/api/*), and /sitemap.xml: only these paths run _worker.js",
+  include: ["/songs/*", "/u/*", "/requests/*", "/collabs/*", "/og/*", "/radio/*", "/api/*", "/collab/*", "/embed/*", "/sitemap.xml"],
   exclude: [],
 };
+
+const define = { __SUPABASE_URL__: JSON.stringify(url), __SUPABASE_KEY__: JSON.stringify(key) };
+
+/** The code inside the player for other websites (src/embed/client.ts), as text: the worker writes it into that page. */
+async function embedClient() {
+  const file = join(root, "node_modules", ".cache", "embed", "client.js");
+  mkdirSync(dirname(file), { recursive: true });
+  await build({ input: join(root, "src/embed/client.ts"), platform: "browser", logLevel: "warn", transform: { define }, output: { file, format: "iife", minify: true, codeSplitting: false } });
+  const js = readFileSync(file, "utf8").trim();
+  if (js.length > 60_000) throw new Error(`the embed player is ${js.length} characters: it must not pull in the site's libraries`);
+  return js;
+}
 
 export async function bundleWorker(outFile, minify = true) {
   await build({
     input: join(root, "src/og/worker.ts"),
     platform: "browser",
     logLevel: "warn",
-    transform: { define: { __SUPABASE_URL__: JSON.stringify(url), __SUPABASE_KEY__: JSON.stringify(key) } },
+    transform: { define: { ...define, __EMBED_JS__: JSON.stringify(await embedClient()) } },
     output: { file: outFile, format: "esm", minify, codeSplitting: false },
   });
 }
 
 await bundleWorker(join(dist, "_worker.js"));
+mkdirSync(join(dist, "embed-assets"), { recursive: true });
+for (const [name, from] of [["archivo", "archivo/files/archivo-latin-wdth-normal"], ["jetbrains-mono", "jetbrains-mono/files/jetbrains-mono-latin-wght-normal"]])
+  copyFileSync(join(root, "node_modules/@fontsource-variable", `${from}.woff2`), join(dist, "embed-assets", `${name}.woff2`));
 writeFileSync(join(dist, "_routes.json"), `${JSON.stringify(ROUTES, null, 2)}\n`);
 
 const js = readFileSync(join(dist, "_worker.js"));

@@ -114,6 +114,10 @@ function describe(n: AppNotification, titles: Titles | undefined): { text: strin
       const room = n.room_id ? clip(titles?.room.get(n.room_id)) : null;
       return { text: "accepted your take in", target: room ?? "their room", to: n.room_id ? `/rooms/${n.room_id}` : "/rooms" };
     }
+    case "swap_review":
+      return { text: "reviewed your song", target: song, to: "/swap#yours" };
+    case "swap_thanks":
+      return { text: "found your review helpful. You wrote it for", target: song ?? "their song", to: "/swap" };
     default:
       return { text: "did something new", target: null, to: actor };
   }

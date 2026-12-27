@@ -20,6 +20,7 @@ ONUS plays songs with the official `suno.com/embed/<id>` player and links to sun
 - **Links** to your songs on suno.com.
 - **Song files you upload yourself**, for the ONUS app, the car app and ONUS Radio. Each file needs your confirmation that it is your own song, downloaded from Suno with a paid plan download (Pro, Premier or Platinum). Files only play on the radio and in the car app once confirmed. Files added before Dec 21 2026 keep playing until Jan 4 2027 so you have time to confirm them.
 - **Your streaming permission for each song file**: a free, non-exclusive permission for ONUS to stream it on ONUS Radio, onus.social and the ONUS apps, which you take back by removing the file, and whether you belong to a songwriters' rights group (BMI, ASCAP, SESAC, GMR, other or none). Files play on the radio and in the car app only with it. Files added before Dec 21 2026 keep playing until Jan 4 2027 so you have time to give it in Settings.
+- **Whether your songs may play on other websites** (`artist_permissions`): off until you turn it on in Settings, where turning it off stops it at once. The player there keeps nothing in a visitor's browser.
 - **Lyrics, style words and covers saved on songs**, which the artist can edit. The ONUS Radio hosts (AI voices) only read a song's lyrics when you say you wrote them and opt in.
 
 ONUS is independent and isn't affiliated with Suno.
@@ -42,6 +43,7 @@ ONUS is independent and isn't affiliated with Suno.
 | `/settings` | Profile, accent, links, pinned song, followed genres, account |
 | `/chat`, `/chat/:slug` | Chat rooms; rooms linked to the ONUS Discord server also show on Discord |
 | `/radio` | ONUS Radio (24/7): channels of creator-sent songs with a host per channel and time blocks like Late Night; `?ch=<id>` opens a channel |
+| `/embed/song/:id`, `/embed/radio/:station` | The ONUS player for other websites (iframe, `?theme=paper` for light pages), drawn by the worker from `src/embed`; `GET /api/oembed?url=` answers with its code |
 | `/auth`, `/reset`, `/terms`, `/privacy`, `/copyright` | Sign in, password reset, legal, copyright takedown steps |
 
 ## Brand
@@ -108,7 +110,7 @@ Renders every route through Vite's SSR loader in three passes: signed in with th
 
 Shared links to songs, profiles, requests and collabs show their own card (title, description and a 1200 x 630 Pirate Signal image) on Instagram, X, iMessage, Discord, Slack and the rest. Every other page shows the site card, `public/og-default.png`.
 
-- `npm run build:pages` builds the site, then `scripts/build-worker.mjs` adds `dist/_worker.js` (a Pages advanced-mode worker, one file, no WASM) and `dist/_routes.json` (only `/songs/*`, `/u/*`, `/requests/*`, `/collabs/*`, `/og/*` and `/radio/*` run it).
+- `npm run build:pages` builds the site, then `scripts/build-worker.mjs` adds `dist/_worker.js` (a Pages advanced-mode worker, one file, no WASM) and `dist/_routes.json` (only the paths listed there run it).
 - The worker reads the public row with the publishable key (RLS decides what it can see), rewrites the `<!--og:start-->` block in `index.html`, and draws `/og/<kind>/<id>.png` with its own small rasterizer (`src/og/`). Missing, hidden or failing items get the site card.
 - `_worker.js` and `_routes.json` are not static assets: a direct upload sends them as their own form parts. See DEPLOY-NOTES in `design/link-previews.md` in the project files.
 - `npm run test:og` tests the head rewriting, escaping and the worker end to end, and writes sample cards. `npm run og:default` redraws the site card. `python3 -I scripts/og-fonts.py` regenerates the glyph outlines in `src/og/fonts.gen.ts` (needs `fonttools` and `brotli`).

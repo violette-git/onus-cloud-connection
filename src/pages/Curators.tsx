@@ -337,6 +337,13 @@ export default function CuratorsPage() {
         <aside className="min-w-0 space-y-4 lg:sticky lg:top-24 lg:self-start">
           <CuratorList />
           <section className="card p-5 text-sm text-fg-soft">
+            <h2 className="mb-2 label">Want words, not a pick?</h2>
+            <p>Three artists review your song in private, and you review three back.</p>
+            <ButtonLink to="/swap" variant="secondary" size="sm" className="mt-3 min-h-11">
+              Review swap
+            </ButtonLink>
+          </section>
+          <section className="card p-5 text-sm text-fg-soft">
             <h2 className="mb-2 label">How it works</h2>
             <p>Each artist can send {CURATOR_WEEKLY_SENDS} songs a week. Curators never see their own songs in the queue. A pick puts the song on Curator Picks radio; a pass just moves on. Nobody pays and nobody gets paid.</p>
           </section>
