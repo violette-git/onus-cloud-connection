@@ -75,6 +75,8 @@ export default async ({ open, say, picture, seen, sideways, APP }) => {
     await p.waitForTimeout(6000);
     await p.getByRole("button", { name: "Play Demo song: Night Bus Home" }).first().click();
     await p.waitForTimeout(6000);
+    // On a busy computer the sound starts late: go by the song's own time, not the clock's.
+    await p.waitForFunction(() => [...document.querySelectorAll("audio")].some((x) => !x.paused && x.currentTime >= 20), undefined, { timeout: 30000 }).catch(() => undefined);
     await leave(p);
     const one = listeningDemo.sent;
     say("one listen, its real seconds, no pause counted", one.length === 1 && one[0].song === uuid(702) && one[0].channel === "" && one[0].seconds >= 14 && one[0].seconds <= 25, JSON.stringify(one));
