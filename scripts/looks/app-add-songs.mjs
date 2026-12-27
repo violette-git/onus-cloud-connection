@@ -118,9 +118,9 @@ export default async ({ APP, open, say, picture, seen, sideways }) => {
     say("the address is clean again, the phone let go of it, and nothing was added", !p.url().includes("shared") && (await p.evaluate(() => window.__phone.done.join())) === "1" && house.log.songs.length === 0, p.url());
     await picture(p, "shared-link");
     await p.evaluate((x) => { window.__phone.waiting = [x]; window.__phone.heard({}); }, { id: "2", text: "", title: "", lost: 0, files: [{ path: "/__phone/song", name: "whatever.wav", mime: "audio/wav", size: wav.buffer.length }, { path: "/__phone/gone", name: "gone.wav", mime: "audio/wav", size: 5 }] });
-    await p.waitForFunction(() => document.querySelectorAll("[data-add-list] > li").length === 2).catch(() => undefined);
+    await seen(rows(p).filter({ hasText: "Demo shared file" }));
     const now = (await rows(p).allInnerTexts()).join(" / ");
-    say("a file shared while the box is open joins the list", (await rows(p).count()) === 2 && /Demo shared file/.test(now), `${now} ${await p.evaluate(() => fetch("/__phone/song").then(async (r) => `${r.status} ${(await r.blob()).size}`, String))} of ${wav.buffer.length}`);
+    say("a file shared while the box is open joins the list", (await rows(p).count()) === 2 && /Demo shared file/.test(now), now);
     say("one that didn't come over is said", await seen(p.getByText("Your phone didn't hand the file over. Choose it here instead.")));
     await p.locator(".oa-tabs a", { hasText: "Explore" }).click();
     await p.locator("[data-add-list]").waitFor({ state: "detached" });
