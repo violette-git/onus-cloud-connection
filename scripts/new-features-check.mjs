@@ -1,6 +1,6 @@
 // Runs every look in scripts/looks/*.mjs on the built site or app with demo data, in Chrome, and saves pictures and
 // results.md. Nothing live is touched. A look is `export default async ({ open, say, picture, seen, APP, BASE, out, sideways }) => {}`.
-//   npx vite build && node scripts/build-worker.mjs && node scripts/new-features-check.mjs <site|app> <out dir> [only this look]
+//   npx vite build && node scripts/build-worker.mjs && node scripts/new-features-check.mjs <site|app> <out dir> [only this look, or 2/4 for the second of four parts]
 import { createServer } from "node:http";
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { extname, join } from "node:path";
@@ -9,7 +9,7 @@ import { chromium } from "playwright";
 import { STORAGE_KEY, SUPABASE, fakeSession, mockRest } from "./mock-data.mjs";
 const [where = "site", out = "out", only] = process.argv.slice(2);
 const APP = where === "app";
-const PORT = 4173;
+const PORT = Number(process.env.PORT ?? 4173);
 const BASE = `http://localhost:${PORT}`;
 mkdirSync(out, { recursive: true });
 
@@ -58,7 +58,8 @@ const server = createServer(async (req, res) => {
 
 const browser = await chromium.launch({ channel: "chrome", args: ["--mute-audio", "--autoplay-policy=no-user-gesture-required"] });
 let bad = 0;
-for (const f of readdirSync("scripts/looks").filter((x) => x.endsWith(".mjs") && (!only || x === `${only}.mjs`)).sort()) {
+const [part, parts] = /^\d+\/\d+$/.test(only ?? "") ? only.split("/").map(Number) : [1, 1];
+for (const f of readdirSync("scripts/looks").filter((x) => x.endsWith(".mjs") && (!only || parts > 1 || x === `${only}.mjs`)).sort().filter((_, i) => i % parts === part - 1)) {
   const name = f.replace(/\.mjs$/, "");
   const rows = [];
   const faults = [];
