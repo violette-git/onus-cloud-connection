@@ -117,8 +117,4 @@
     <!-- Only for a wake-up song someone sets. From Android 14 on the person allows it in the phone's settings first. -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <!-- Only for a voice message to the radio. The phone asks when someone presses Record. -->
-    <uses-permission android:name="android.permission.RECORD_AUDIO" />
-    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
-    <uses-feature android:name="android.hardware.microphone" android:required="false" />
 </manifest>
