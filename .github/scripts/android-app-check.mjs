@@ -173,5 +173,10 @@ if (target) {
 } else console.log("CHECK no app to pick on this phone:", names.map((n) => n[1]).join(", ").slice(0, 160));
 const crash = sh("logcat -d -b crash").includes(PKG);
 say(!crash, "no crash");
+if (failed) {
+  console.log("CHECK   process now", sh(`pidof ${PKG}`).trim() || "none");
+  const why = sh("logcat -d -b main,system,events,crash").split("\n").filter((l) => /onus/i.test(l) ? /kill|died|gone|crash|am_proc|finish|anr|not responding/i.test(l) : /lowmemorykiller|RenderProcessGone|chromium.*(crash|fatal|oom)/i.test(l));
+  for (const l of why.slice(-30)) console.log("CHECK   why", l.slice(6, 240));
+}
 writeFileSync(`${out}/log.txt`, sh("logcat -d -s ONUS:* OnusShare:* Capacitor:*"));
 process.exit(failed ? 1 : 0);

@@ -9,7 +9,7 @@ on:
       - '.github/scripts/android-app-check.mjs'
       - '.github/workflows/app-files-check.yml'
   push:
-    branches: [app-files]
+    branches: [app-files, app-files-34]
   workflow_dispatch:
 
 permissions:
