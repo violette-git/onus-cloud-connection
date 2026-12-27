@@ -4,6 +4,7 @@ export const WORDS: Word[] = [
   { term: "Accept a claim", t: "The requester picks one artist. The request then moves to In progress and stops taking claims." },
   { term: "AI label", t: "One of four names an artist puts on a song: AI, AI+Human, Human+AI or Human. Which one is the artist's own choice. See [how to choose or change it](/help/ai-label)." },
   { term: "Album", t: "Songs of your own in the order you choose, with one cover, a release day and a few words. Make one on your own profile, under Songs." },
+  { term: "API", t: "A way for other apps to look things up on ONUS, like songs, artists and what is on the radio. The docs are at onus.social/developers." },
   { term: "Approve", t: "The requester says the delivered song is right. The request is then Completed." },
   { term: "Audio file", t: "The mp3, m4a or wav of a song, added by its artist. A song needs one to play on ONUS Radio and in the app's own player." },
   { term: "Available now", t: "A switch in [Settings](/settings), under Collaborating. It shows on Find people that you are up for a project, and people who need your role can ask you." },

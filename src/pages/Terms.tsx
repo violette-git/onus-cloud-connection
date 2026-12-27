@@ -78,6 +78,17 @@ export default function TermsPage() {
         </ul>
       </section>
       <section>
+        <h2 id="api" className="scroll-mt-24">The ONUS API</h2>
+        <p>The API lets other apps look things up on ONUS. It is free, with your own key.</p>
+        <ul>
+          <li>Keep the key private, and don't make extra accounts or keys to get around the limits.</li>
+          <li>Link to the ONUS page of anything you show, and look it up again within 24 hours, so what is gone from ONUS leaves your app too.</li>
+          <li>Don't use it to get song files, to contact people in bulk, to copy ONUS as a whole, or to train AI.</li>
+          <li>What you look up still belongs to the artists. The API gives you no rights in their songs.</li>
+          <li>We may change the limits, switch off a key or switch off the API at any time.</li>
+        </ul>
+      </section>
+      <section>
         <h2>Be decent</h2>
         <p>These rules cover everything people add: songs, lyrics, covers, posts, comments, chat, messages, names and pictures. Don't add:</p>
         <ul>

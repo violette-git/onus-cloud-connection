@@ -96,6 +96,21 @@ export default function PrivacyPage() {
         </p>
       </section>
       <section>
+        <h2 id="other-apps" className="scroll-mt-24">Other apps and the ONUS API</h2>
+        <p>
+          Other apps can look up what anyone can see on ONUS: song titles, descriptions, genres, labels, likes and links, artist names, bios and pages, playlists, and what is on the radio. They never get
+          song files, lyrics, emails or messages. To keep your songs, page and playlists out, turn off Let other apps look up my songs in{" "}
+          <Link to="/settings#other-apps" className="link">
+            Settings
+          </Link>
+          . It works at once for new look-ups, and the rules ask apps to take out what they already have within 24 hours.
+        </p>
+        <p>
+          If you make a key for the API, ONUS keeps its name, a fingerprint of the key, its last 4 characters, the day it was last used and how many calls it made each day. The daily
+          counts are deleted after 90 days. ONUS does not keep what you look up, or your internet address with it.
+        </p>
+      </section>
+      <section>
         <h2>ONUS Radio</h2>
         <p>
           When you send a song to the radio, ONUS stores the audio file you upload, with your account and the song it belongs to, on Cloudflare R2, and plays it to
