@@ -193,7 +193,7 @@ function Card({ y, handle }: { y: Year; handle: string }) {
       ) : card ? (
         <img src={card.url} alt={`Your ${y.year} in ONUS as a card`} width={1080} height={1350} className="mt-4 h-auto w-full max-w-sm border border-ink-600" data-testid="year-card" />
       ) : (
-        <div className="skeleton mt-4 aspect-[4/5] w-full max-w-sm" aria-busy="true" />
+        <div className="skeleton mt-4 aspect-[4/5] w-full max-w-sm" aria-hidden />
       )}
       {canKeepFiles() ? (
         <div className="mt-4 flex flex-wrap gap-3">
