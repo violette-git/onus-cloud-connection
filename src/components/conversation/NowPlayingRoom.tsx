@@ -8,6 +8,7 @@ import type { Song } from "../../lib/types";
 import { displayName } from "../../lib/format";
 import { SignalBars } from "../OnAir";
 import { Button, cx } from "../ui";
+import { SendSongButton } from "../send/SendSongButton";
 import { CommentTree } from "./CommentTree";
 import { SongVoteBar } from "./SongVoteBar";
 import { MadeTags } from "../MadeTags";
@@ -167,6 +168,7 @@ export function NowPlayingRoom({ songId, voteBar = true }: { songId: string | nu
             </p>
           </div>
           {voteBar && <SongVoteBar songId={s.id} ownerId={s.owner_id} compact className="mt-3" />}
+          <SendSongButton song={s} className="mt-3" />
           <CommentTree songId={s.id} ownerId={s.owner_id} compact headingLevel={3} className={cx("mt-5 border-t border-ink-700 pt-4")} />
         </div>
       )}

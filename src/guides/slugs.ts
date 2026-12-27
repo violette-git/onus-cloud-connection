@@ -26,6 +26,8 @@ export const GUIDE_SLUGS: string[] = [
   "listening-parties",
   "crews-mentors-cities",
   "play-the-games",
+  "send-a-song",
+  "tag-someone",
   "chat-forum-messages",
   "share-a-song",
   "press-kit-and-website-player",

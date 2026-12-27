@@ -34,6 +34,7 @@ import { useToast } from "../Toast";
 import { Button, cx } from "../ui";
 import { ConversationComposer } from "./Composer";
 import { CommentNode, TreeContext, type TreeCtx } from "./CommentNode";
+import { useCommentInAddress } from "./useCommentInAddress";
 import { CONVO_POLL_MS, convoKeys, fetchThread, reactionKey, useConversationLive, type ThreadData } from "./data";
 
 const SORT_KEY = "onus:convo-sort";
@@ -191,6 +192,15 @@ export function CommentTree({
   }, [toggled, songId, data]);
 
   const total = data ? countAll(tree) : 0;
+
+  // An alert leads to one comment: open the talk around it, however deep it sits.
+  useCommentInAddress(compact ? undefined : data?.comments, (id) => {
+    const above = ancestorIds(data?.comments ?? [], id);
+    setOpened((s) => new Set([...s, ...above]));
+    const folded = [id, ...above].filter((x) => collapsed.has(x));
+    if (folded.length) setToggled((s) => folded.reduce((acc, x) => toggleCollapsed(acc, x), s));
+    setTopLimit((l) => Math.max(l, tree.findIndex((n) => n.comment.id === (above[above.length - 1] ?? id)) + 1));
+  });
 
   /* ---------- votes ---------- */
   const getVote = (id: string) => {

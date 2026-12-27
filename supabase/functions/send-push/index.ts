@@ -87,6 +87,8 @@ function describe(n: Row, handle: string | null): { body: string; path: string }
       return { body: n.song_id ? "Commented on your song." : "Commented on your post.", path: item };
     case "reply":
       return { body: "Replied to your comment.", path: item };
+    case "tag":
+      return { body: "Tagged you in a comment.", path: n.comment_id ? `${item}#comment-${n.comment_id}` : item };
     case "forum_reply":
       return { body: "Replied to your topic.", path: at("/forum", n.topic_id) };
     case "pitch":
