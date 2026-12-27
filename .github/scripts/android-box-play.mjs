@@ -130,11 +130,16 @@ adb("reverse", "tcp:4173", "tcp:4173");
 note(adb("install", "-r", apk).trim().split("\n").pop()); note(adb("install", "-r", other).trim().split("\n").pop());
 sh(`pm grant ${PKG} android.permission.POST_NOTIFICATIONS`);
 quietOldWebView(sh);
+// A simulated phone can doze off while it is being set up. ONUS then opens behind a dark lock screen, where no finger reaches it.
+const lit = () => /mWakefulness=Awake/.test(sh("dumpsys power")) && !/mDreamingLockscreen=true|isKeyguardShowing=true/.test(sh("dumpsys window"));
+const wake = async () => { for (let i = 0; i < 5 && !lit(); i++) { sh("input keyevent KEYCODE_WAKEUP"); sh("wm dismiss-keyguard"); await sleep(2000); } return lit(); };
+if (!(await wake())) note("the simulated phone would not wake up");
 sh(`am start -W -n ${PKG}/.MainActivity`);
 const opened = Date.now(); let there = false;
 while (!there && Date.now() - opened < 150000) { await sleep(5000); there = await connect().then(() => true, () => false); }
 if (!there) { picture("not-open"); say("The app opens", false); await finish(); }
 await sleep(6000);
+if (!lit()) { note("the screen had gone dark"); if (!(await wake())) { picture("dark"); say("the simulated phone is awake", false); await finish(); } }
 await ask(`localStorage.setItem("onus.noTrack", "1")`);
 await go("/explore?tab=new");
 if (!(await until(() => ask(`document.querySelectorAll("main .oa-row").length`), 40000))) { picture("no-list"); say("a list of songs", false); await finish(); }
@@ -210,7 +215,7 @@ if (kind === "first") {
   let good = 0; const slow = [];
   for (let i = 0; i < 12; i++) {
     try { ws.close(); } catch { /* gone already */ }
-    sh(`pm clear ${PKG}`); sh(`pm grant ${PKG} android.permission.POST_NOTIFICATIONS`); sh(`am start -W -n ${PKG}/.MainActivity`);
+    await wake(); sh(`pm clear ${PKG}`); sh(`pm grant ${PKG} android.permission.POST_NOTIFICATIONS`); sh(`am start -W -n ${PKG}/.MainActivity`);
     let up = false; const t0 = Date.now(); while (!up && Date.now() - t0 < 60000) { await sleep(3000); up = await connect().then(() => true, () => false); }
     await sleep(5000); await ask(`localStorage.setItem("onus.noTrack", "1")`); await go("/explore?tab=new"); await until(() => ask(`!!${embedRow(0)}`), 30000); await sleep(2000);
     for (let f = 0; f < 4; f++) { await tap(embedRow(0)); if (await until(() => box(), 5000)) break; }
