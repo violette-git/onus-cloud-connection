@@ -1,0 +1,62 @@
+name: Try version 1006 again
+
+# Throwaway: the same built app, with the repaired check.
+on:
+  push:
+    branches: [play-retry]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  try:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: phone-newest, kind: phone, profile: pixel_6, api: "37.2" }
+          - { name: fold, kind: book, profile: pixel_fold, api: 34, copy: elsewhere }
+          - { name: flip, kind: flip, profile: "6.7in Foldable", api: 34, copy: elsewhere }
+          - { name: fold-b, kind: book, profile: pixel_fold, api: 34, copy: elsewhere }
+          - { name: flip-b, kind: flip, profile: "6.7in Foldable", api: 34, copy: elsewhere }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: play-build
+          path: app
+          run-id: '52042865060'
+          github-token: ${{ github.token }}
+      - name: Turn on KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Try the app
+        timeout-minutes: 28
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          QEMU_AUDIO_DRV: none
+          CHECK_RELEASE: 1
+          ELSEWHERE: ${{ matrix.copy }}
+        with:
+          ram-size: 4096M
+          cores: 4
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: ${{ matrix.profile }}
+          force-avd-creation: true
+          emulator-options: -no-snapshot -no-window -gpu swangle_indirect -no-boot-anim -camera-back none
+          disable-animations: true
+          # The car stand-in needs the test hooks, so it runs the check version: the same shrunk code plus the hooks.
+          script: ${{ matrix.kind == 'car' && 'bash .github/scripts/android-emulator-shots.sh app/onus-check.apk results/car' || format('python3 -I .github/scripts/android-release-check.py app/onus-{3}.apk results/{0} {1} {2}', matrix.name, matrix.kind, '1006', matrix.copy || 'release') }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: try-${{ matrix.name }}
+          path: results
+          if-no-files-found: warn
+
