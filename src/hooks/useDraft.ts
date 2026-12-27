@@ -13,6 +13,11 @@ function storage(): Storage | null {
   }
 }
 
+/** What is saved for a form, without opening it. */
+export function peekDraft<T>(uid: string | null | undefined, name: string): T | null {
+  return uid ? (load<T | null>(`${PREFIX}${uid}:${name}`, null).value ?? null) : null;
+}
+
 /** Removes every saved draft on this device (used on sign out). */
 export function clearAllDrafts() {
   open.clear();
