@@ -14,7 +14,7 @@ import { clockText } from "../lib/features/radio";
 import { heardFrom } from "../lib/history";
 import { RADIO_MEDIA_ATTR, playLock } from "../lib/playLock";
 import { registerSleepTarget } from "../lib/sleepTimer";
-import { track } from "../lib/track";
+import { noteProgress, track } from "../lib/track";
 import { useLevels, type Sound } from "../lib/levels/levels";
 import { SongCoverPlate } from "./CoverPlate";
 import { MadeTags } from "./MadeTags";
@@ -222,6 +222,7 @@ export function EmbedPlayerProvider({ children }: { children: ReactNode }) {
           playAll(rest.current);
         }}
         onError={() => setPlaying(false)}
+        onTimeUpdate={(e) => now.current.file && noteProgress(now.current.file.songId, e.currentTarget.currentTime, e.currentTarget.duration)}
       />
     </EmbedPlayerContext.Provider>
   );

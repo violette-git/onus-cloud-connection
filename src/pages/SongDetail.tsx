@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect, useState } from "react";
-import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Clapperboard, Gift, Music2, Pencil, Trash2 } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
@@ -7,6 +7,8 @@ import { supabase } from "../lib/supabase";
 import { SONG_SELECT } from "../lib/selects";
 import type { ProfileMini, Song } from "../lib/types";
 import { displayName, formatDate } from "../lib/format";
+import { signal } from "../lib/track";
+import { rememberArrival, rememberSong, takeArrival } from "../lib/trendSignals";
 import { friendlyError } from "../lib/errors";
 import { useTitle } from "../hooks/useDocumentTitle";
 import { useSongStats } from "../hooks/useSocial";
@@ -128,6 +130,20 @@ export default function SongDetail() {
     const t = window.setTimeout(() => document.getElementById("song-file")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
     return () => window.clearTimeout(t);
   }, [hash, song]);
+
+  // What trending counts from this page: someone a shared link brought in, and a follow that follows.
+  const [search, setSearch] = useSearchParams();
+  const shared = search.get("via") === "share";
+  const ownerId = song?.owner_id;
+  useEffect(() => {
+    if (!ownerId || !valid) return;
+    rememberSong(ownerId, id);
+    if (shared) {
+      rememberArrival(id);
+      setSearch((p) => (p.delete("via"), p), { replace: true, preventScrollReset: true });
+    }
+    if (user && takeArrival(id)) signal("share", id);
+  }, [id, ownerId, setSearch, shared, user, valid]);
 
   if (!valid) return <Missing />;
   if (q.isLoading) return <PageLoading />;

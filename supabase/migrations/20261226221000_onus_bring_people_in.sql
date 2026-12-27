@@ -27,12 +27,33 @@ begin
   perform pg_advisory_xact_lock(hashtextextended('onus:founding', 0));
   select f.number into v_no from public.founding_artists f where f.profile_id = p_profile;
   if found then return v_no; end if;
-  select coalesce(max(f.number), 0) + 1 into v_no from public.founding_artists f;
-  if v_no > 100 then return null; end if;
+  -- The lowest number nobody has: one given by hand (founding_hold) is passed over.
+  select min(n) into v_no from generate_series(1, 100) n where not exists (select 1 from public.founding_artists f where f.number = n);
+  if v_no is null then return null; end if;
   insert into public.founding_artists (number, profile_id) values (v_no, p_profile);
   return v_no;
 end $$;
 revoke all on function public.founding_award(uuid) from public, anon, authenticated;
+
+-- A number given by hand, with or without a song. Moves the person if they had another number; never takes someone else's.
+create or replace function public.founding_hold(p_profile uuid, p_number int) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  perform pg_advisory_xact_lock(hashtextextended('onus:founding', 0));
+  if exists (select 1 from public.founding_artists f where f.number = p_number and f.profile_id is distinct from p_profile) then
+    raise exception 'Number % is taken', p_number;
+  end if;
+  delete from public.founding_artists where profile_id = p_profile and number <> p_number;
+  insert into public.founding_artists (number, profile_id) values (p_number, p_profile) on conflict (number) do nothing;
+end $$;
+revoke all on function public.founding_hold(uuid, int) from public, anon, authenticated;
+
+-- Given by the owner. Nothing happens where this account does not exist.
+do $$ begin
+  if exists (select 1 from public.profiles where id = '6bb0149c-247a-4926-9e4b-d985e4013ca0') then
+    perform public.founding_hold('6bb0149c-247a-4926-9e4b-d985e4013ca0', 2);
+  end if;
+end $$;
 
 -- Artists already here, in the order of their first song.
 do $$
@@ -57,7 +78,7 @@ create or replace trigger songs_founding_artist after insert on public.songs for
 
 create or replace function public.founding_left() returns int
 language sql stable security definer set search_path = '' as $$
-  select greatest(0, 100 - coalesce(max(number), 0))::int from public.founding_artists;
+  select greatest(0, 100 - count(*))::int from public.founding_artists;
 $$;
 revoke all on function public.founding_left() from public;
 grant execute on function public.founding_left() to anon, authenticated;

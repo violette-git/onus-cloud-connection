@@ -113,6 +113,11 @@ const songs = [
     id: uuid(709), owner_id: P3.id, title: "Demo song: Porch Session Take Two", description: "Demo description. Recorded live, no AI.", genres: ["Folk"], mins: 60 * 24 * 40,
     tool: { made_with: "other", source_url: "https://soundcloud.com/demo-listener/porch-session-take-two", made_plan: null, model_version: null, ai_level: "no_ai" },
   },
+  // MANY_SONGS=120: enough demo songs for a full chart (scripts/trending-check.mjs).
+  ...Array.from({ length: Number(globalThis.process?.env?.MANY_SONGS ?? 0) }, (_, i) => ({
+    id: uuid(70000 + i), owner_id: [ME.id, P2.id, P3.id][i % 3], n: 71000 + i, title: `Demo song ${i + 10}: ${["Slow Kettle", "Porch Radio", "Left on Read Again and Again", "Tin Roof", "Six Missed Calls"][i % 5]}`,
+    description: null, genres: [["Folk"], ["House", "Electronic"], ["Pop"]][i % 3], mins: 60 * 24 * (i % 2 ? 1 : 400), tool: { model_version: "v5.5" },
+  })),
 ].map((s) => ({
   id: s.id,
   owner_id: s.owner_id,

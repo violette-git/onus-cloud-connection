@@ -1,4 +1,4 @@
-/** How many of the 100 founding artist badges are left (migration 20261226220000_onus_bring_people_in.sql). */
+/** How many of the 100 founding artist badges are left (migration 20261226221000_onus_bring_people_in.sql). */
 import { supabase } from "../supabase";
 
 export const foundingKeys = { left: ["founding", "left"] as const };
