@@ -64,7 +64,7 @@ def black_edges():
 
 def nodes():
     """Everything on screen with words, as (words, left, top, right, bottom)."""
-    for _ in range(8):
+    for _ in range(3):
         # The old file goes first: on a screen that never rests, like the radio, no new one is written.
         text = sh("rm -f /sdcard/ui.xml; uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; cat /sdcard/ui.xml", 40)
         start = text.find("<?xml")
@@ -92,7 +92,7 @@ def nodes():
 
 
 def tap(pattern, name):
-    for _ in range(5):
+    for _ in range(3):
         seen = nodes()
         for words, l, t, r, b in seen:
             if re.search(pattern, words):
