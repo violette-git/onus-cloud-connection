@@ -187,9 +187,16 @@ object SongArt {
         return f
     }
 
-    /** The song's measured sound, or null when it has none or the site did not answer. */
+    /** The song's measured sound, or null when it has none or the site did not answer. A slip gets one more try. */
     private fun levels(id: String): ByteArray? {
         if ((askAgainAt[id] ?: 0L) > SystemClock.elapsedRealtime()) return null
+        ask(id)?.let { return it }
+        if ((askAgainAt[id] ?: 0L) - SystemClock.elapsedRealtime() > FAILED_MS) return null
+        SystemClock.sleep(400)
+        return ask(id)
+    }
+
+    private fun ask(id: String): ByteArray? {
         fun later(ms: Long): ByteArray? { askAgainAt[id] = SystemClock.elapsedRealtime() + ms; return null }
         return try {
             val conn = URL("$SITE/radio/levels/$id").openConnection() as HttpURLConnection
@@ -198,6 +205,7 @@ object SongArt {
             conn.readTimeout = 3000
             try {
                 val code = conn.responseCode
+                if (code != 200) Log.w(TAG, "measured sound: the site answered $code")
                 if (code == 404) return later(NONE_MS)
                 if (code != 200 || conn.contentType?.startsWith("application/octet-stream") != true) return later(FAILED_MS)
                 val out = ByteArrayOutputStream()

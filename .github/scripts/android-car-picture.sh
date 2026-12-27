@@ -7,6 +7,7 @@ OUT="$3"; mkdir -p "$OUT"
 adb install -r -g "$1" && adb install -r "$2" || exit 1
 adb logcat -c
 timeout 240 adb shell am instrument -w -r -e class com.spottventures.onus.player.SongArtTest "$PKG.test/androidx.test.runner.AndroidJUnitRunner" | tee "$OUT/tests.txt"
+adb root >/dev/null 2>&1; sleep 3; adb wait-for-device
 adb pull "/sdcard/Android/data/$PKG/files/art" "$OUT/" || true
 cat "$OUT/art/notes.txt" || true
 # The notification and the lock screen, with the radio on.
