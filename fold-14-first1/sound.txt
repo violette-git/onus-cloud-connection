@@ -1,0 +1,645 @@
+Events log: audio services lifecycle
+12-27 21:56:33:826 AudioService()
+
+Message handler (watch for unhandled messages):
+  Handler (com.android.server.audio.AudioService$AudioHandler) {fff444c} @ 315968
+    Looper (AudioService, tid 124) {33d03a}
+      (Total messages: 0, polling=true, quitting=false)
+
+MediaFocusControl dump time: 10:01:30 PM
+
+Audio Focus stack entries (last is top of stack):
+  source:android.os.BinderProxy@5476c95 -- pack: com.spottventures.onus -- client: android.media.AudioManager@d0b2647org.chromium.content.browser.AudioFocusDelegate@5531e74 -- gain: GAIN -- flags:  -- loss: none -- notified: true -- limbofalse -- uid: 10192 -- attr: AudioAttributes: usage=USAGE_MEDIA content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null -- sdk:37
+
+
+No external focus policy
+
+
+
+ Notify on duck:  true
+
+ In ring or call: false
+
+
+
+Events log: focus commands as seen by MediaFocusControl
+12-27 21:57:12:171 requestAudioFocus() from uid/pid 10168/913 AA=USAGE_NOTIFICATION/CONTENT_TYPE_SONIFICATION clientId=android.media.AudioManager@f8ce67a callingPack=com.android.systemui req=3 flags=0x0 sdk=34
+12-27 21:57:12:772 abandonAudioFocus() from uid/pid 10168/913 clientId=android.media.AudioManager@f8ce67a
+12-27 21:57:47:398 requestAudioFocus() from uid/pid 10192/5624 AA=USAGE_MEDIA/CONTENT_TYPE_UNKNOWN clientId=android.media.AudioManager@79b5cb1org.chromium.content.browser.AudioFocusDelegate@54a9596 callingPack=com.spottventures.onus req=1 flags=0x0 sdk=37
+12-27 21:57:47:546 focus requester:android.media.AudioManager@79b5cb1org.chromium.content.browser.AudioFocusDelegate@54a9596 in uid:10192 pack:com.spottventures.onus died
+12-27 21:58:08:424 requestAudioFocus() from uid/pid 10192/6591 AA=USAGE_MEDIA/CONTENT_TYPE_UNKNOWN clientId=android.media.AudioManager@d0b2647org.chromium.content.browser.AudioFocusDelegate@5531e74 callingPack=com.spottventures.onus req=1 flags=0x0 sdk=37
+12-27 21:58:08:988 focus requester:android.media.AudioManager@d0b2647org.chromium.content.browser.AudioFocusDelegate@5531e74 in uid:10192 pack:com.spottventures.onus died
+12-27 21:58:28:539 requestAudioFocus() from uid/pid 10192/6908 AA=USAGE_MEDIA/CONTENT_TYPE_UNKNOWN clientId=android.media.AudioManager@d0b2647org.chromium.content.browser.AudioFocusDelegate@5531e74 callingPack=com.spottventures.onus req=1 flags=0x0 sdk=37
+12-27 21:58:28:935 focus requester:android.media.AudioManager@d0b2647org.chromium.content.browser.AudioFocusDelegate@5531e74 in uid:10192 pack:com.spottventures.onus died
+12-27 21:58:48:430 requestAudioFocus() from uid/pid 10192/7125 AA=USAGE_MEDIA/CONTENT_TYPE_UNKNOWN clientId=android.media.AudioManager@e2d0bc3org.chromium.content.browser.AudioFocusDelegate@e959c40 callingPack=com.spottventures.onus req=1 flags=0x0 sdk=37
+12-27 21:58:49:431 focus requester:android.media.AudioManager@e2d0bc3org.chromium.content.browser.AudioFocusDelegate@e959c40 in uid:10192 pack:com.spottventures.onus died
+12-27 21:59:09:045 requestAudioFocus() from uid/pid 10192/7460 AA=USAGE_MEDIA/CONTENT_TYPE_UNKNOWN clientId=android.media.AudioManager@5fd7899org.chromium.content.browser.AudioFocusDelegate@701275e callingPack=com.spottventures.onus req=1 flags=0x0 sdk=37
+12-27 21:59:09:943 focus requester:android.media.AudioManager@5fd7899org.chromium.content.browser.AudioFocusDelegate@701275e in uid:10192 pack:com.spottventures.onus died
+12-27 21:59:29:312 requestAudioFocus() from uid/pid 10192/7698 AA=USAGE_MEDIA/CONTENT_TYPE_UNKNOWN clientId=android.media.AudioManager@5fd7899org.chromium.content.browser.AudioFocusDelegate@701275e callingPack=com.spottventures.onus req=1 flags=0x0 sdk=37
+12-27 21:59:30:284 focus requester:android.media.AudioManager@5fd7899org.chromium.content.browser.AudioFocusDelegate@701275e in uid:10192 pack:com.spottventures.onus died
+12-27 21:59:49:367 requestAudioFocus() from uid/pid 10192/7926 AA=USAGE_MEDIA/CONTENT_TYPE_UNKNOWN clientId=android.media.AudioManager@5fd7899org.chromium.content.browser.AudioFocusDelegate@701275e callingPack=com.spottventures.onus req=1 flags=0x0 sdk=37
+12-27 21:59:50:237 focus requester:android.media.AudioManager@5fd7899org.chromium.content.browser.AudioFocusDelegate@701275e in uid:10192 pack:com.spottventures.onus died
+12-27 22:00:09:897 requestAudioFocus() from uid/pid 10192/8159 AA=USAGE_MEDIA/CONTENT_TYPE_UNKNOWN clientId=android.media.AudioManager@5fd7899org.chromium.content.browser.AudioFocusDelegate@701275e callingPack=com.spottventures.onus req=1 flags=0x0 sdk=37
+12-27 22:00:10:477 focus requester:android.media.AudioManager@5fd7899org.chromium.content.browser.AudioFocusDelegate@701275e in uid:10192 pack:com.spottventures.onus died
+12-27 22:00:29:563 requestAudioFocus() from uid/pid 10192/8380 AA=USAGE_MEDIA/CONTENT_TYPE_UNKNOWN clientId=android.media.AudioManager@d0b2647org.chromium.content.browser.AudioFocusDelegate@5531e74 callingPack=com.spottventures.onus req=1 flags=0x0 sdk=37
+12-27 22:00:30:202 focus requester:android.media.AudioManager@d0b2647org.chromium.content.browser.AudioFocusDelegate@5531e74 in uid:10192 pack:com.spottventures.onus died
+12-27 22:00:49:701 requestAudioFocus() from uid/pid 10192/8588 AA=USAGE_MEDIA/CONTENT_TYPE_UNKNOWN clientId=android.media.AudioManager@bbdade0org.chromium.content.browser.AudioFocusDelegate@5fd7899 callingPack=com.spottventures.onus req=1 flags=0x0 sdk=37
+12-27 22:00:50:337 focus requester:android.media.AudioManager@bbdade0org.chromium.content.browser.AudioFocusDelegate@5fd7899 in uid:10192 pack:com.spottventures.onus died
+12-27 22:01:09:615 requestAudioFocus() from uid/pid 10192/8803 AA=USAGE_MEDIA/CONTENT_TYPE_UNKNOWN clientId=android.media.AudioManager@f82d235org.chromium.content.browser.AudioFocusDelegate@bdd6ca callingPack=com.spottventures.onus req=1 flags=0x0 sdk=37
+12-27 22:01:10:268 focus requester:android.media.AudioManager@f82d235org.chromium.content.browser.AudioFocusDelegate@bdd6ca in uid:10192 pack:com.spottventures.onus died
+12-27 22:01:29:185 requestAudioFocus() from uid/pid 10192/9034 AA=USAGE_MEDIA/CONTENT_TYPE_UNKNOWN clientId=android.media.AudioManager@d0b2647org.chromium.content.browser.AudioFocusDelegate@5531e74 callingPack=com.spottventures.onus req=1 flags=0x0 sdk=37
+Multi Audio Focus enabled :false
+
+Stream volumes (device: index)
+- STREAM_VOICE_CALL:
+   Muted: false
+   Muted Internally: false
+   Min: 1
+   Max: 5
+   streamVolume:3
+   Current: 2 (speaker): 3, 40000000 (default): 3
+   Devices: speaker(2)
+   Volume Group: AUDIO_STREAM_VOICE_CALL
+
+- STREAM_SYSTEM (aliased to: STREAM_RING):
+   Muted: false
+   Muted Internally: false
+   Min: 0
+   Max: 7
+   streamVolume:5
+   Current: 2 (speaker): 5, 40000000 (default): 5
+   Devices: speaker(2)
+   Volume Group: AUDIO_STREAM_SYSTEM
+
+- STREAM_RING:
+   Muted: false
+   Muted Internally: false
+   Min: 0
+   Max: 7
+   streamVolume:5
+   Current: 2 (speaker): 5, 40000000 (default): 5
+   Devices: speaker(2)
+   Volume Group: AUDIO_STREAM_RING
+
+- STREAM_MUSIC:
+   Muted: false
+   Muted Internally: false
+   Min: 0
+   Max: 15
+   streamVolume:5
+   Current: 2 (speaker): 5, 40000000 (default): 5
+   Devices: speaker(2)
+   Volume Group: AUDIO_STREAM_MUSIC
+
+- STREAM_ALARM:
+   Muted: false
+   Muted Internally: false
+   Min: 1
+   Max: 7
+   streamVolume:6
+   Current: 2 (speaker): 6, 40000000 (default): 6
+   Devices: speaker(2)
+   Volume Group: AUDIO_STREAM_ALARM
+
+- STREAM_NOTIFICATION:
+   Muted: false
+   Muted Internally: false
+   Min: 0
+   Max: 7
+   streamVolume:5
+   Current: 2 (speaker): 5, 40000000 (default): 5
+   Devices: speaker(2)
+   Volume Group: AUDIO_STREAM_NOTIFICATION
+
+- STREAM_BLUETOOTH_SCO:
+   Muted: false
+   Muted Internally: false
+   Min: 0
+   Max: 15
+   streamVolume:7
+   Current: 2 (speaker): 7, 40000000 (default): 7
+   Devices: speaker(2)
+   Volume Group: AUDIO_STREAM_BLUETOOTH_SCO
+
+- STREAM_SYSTEM_ENFORCED (aliased to: STREAM_RING):
+   Muted: false
+   Muted Internally: false
+   Min: 0
+   Max: 7
+   streamVolume:5
+   Current: 2 (speaker): 5, 40000000 (default): 5
+   Devices: speaker(2)
+   Volume Group: AUDIO_STREAM_ENFORCED_AUDIBLE
+
+- STREAM_DTMF (aliased to: STREAM_RING):
+   Muted: false
+   Muted Internally: false
+   Min: 0
+   Max: 15
+   streamVolume:11
+   Current: 2 (speaker): 11, 40000000 (default): 11
+   Devices: speaker(2)
+   Volume Group: AUDIO_STREAM_DTMF
+
+- STREAM_TTS (aliased to: STREAM_MUSIC):
+   Muted: false
+   Muted Internally: false
+   Min: 0
+   Max: 15
+   streamVolume:5
+   Current: 2 (speaker): 5, 40000000 (default): 5
+   Devices: speaker(2)
+   Volume Group: AUDIO_STREAM_TTS
+
+- STREAM_ACCESSIBILITY (aliased to: STREAM_MUSIC):
+   Muted: false
+   Muted Internally: false
+   Min: 1
+   Max: 15
+   streamVolume:6
+   Current: 2 (speaker): 6, 40000000 (default): 6
+   Devices: speaker(2)
+   Volume Group: AUDIO_STREAM_ACCESSIBILITY
+
+- STREAM_ASSISTANT (aliased to: STREAM_MUSIC):
+   Muted: false
+   Muted Internally: false
+   Min: 0
+   Max: 15
+   streamVolume:5
+   Current: 2 (speaker): 5, 40000000 (default): 5
+   Devices: speaker(2)
+   Volume Group: AUDIO_STREAM_ASSISTANT
+
+
+- mute affected streams = 0x6f
+
+Volume Groups (device: index)
+- VOLUME GROUP AUDIO_STREAM_ACCESSIBILITY:
+   Muted: false
+   Min: 1
+   Max: 15
+   Current: 2 (speaker): 6, 40000000 (default): 6
+   Devices: speaker
+   Streams: STREAM_ACCESSIBILITY 
+- VOLUME GROUP AUDIO_STREAM_ALARM:
+   Muted: false
+   Min: 1
+   Max: 7
+   Current: 40000000 (default): 6
+   Devices: speaker
+   Streams: STREAM_ALARM 
+- VOLUME GROUP AUDIO_STREAM_ASSISTANT:
+   Muted: false
+   Min: 0
+   Max: 15
+   Current: 40000000 (default): 5
+   Devices: speaker
+   Streams: STREAM_ASSISTANT 
+- VOLUME GROUP AUDIO_STREAM_BLUETOOTH_SCO:
+   Muted: false
+   Min: 0
+   Max: 15
+   Current: 40000000 (default): 7
+   Devices: speaker
+   Streams: STREAM_BLUETOOTH_SCO 
+- VOLUME GROUP AUDIO_STREAM_DTMF:
+   Muted: false
+   Min: 0
+   Max: 15
+   Current: 2 (speaker): 11, 40000000 (default): 11
+   Devices: speaker
+   Streams: STREAM_DTMF 
+- VOLUME GROUP AUDIO_STREAM_ENFORCED_AUDIBLE:
+   Muted: false
+   Min: 0
+   Max: 7
+   Current: 40000000 (default): 5
+   Devices: speaker
+   Streams: STREAM_SYSTEM_ENFORCED 
+- VOLUME GROUP AUDIO_STREAM_MUSIC:
+   Muted: false
+   Min: 0
+   Max: 15
+   Current: 40000000 (default): 5
+   Devices: speaker
+   Streams: STREAM_MUSIC 
+- VOLUME GROUP AUDIO_STREAM_NOTIFICATION:
+   Muted: false
+   Min: 0
+   Max: 7
+   Current: 40000000 (default): 5
+   Devices: speaker
+   Streams: STREAM_NOTIFICATION 
+- VOLUME GROUP AUDIO_STREAM_PATCH:
+   Muted: false
+   Min: 0
+   Max: 15
+   Current: 40000000 (default): 5
+   Devices: speaker
+   Streams: UNKNOWN_STREAM_13 
+- VOLUME GROUP AUDIO_STREAM_REROUTING:
+   Muted: false
+   Min: 0
+   Max: 15
+   Current: 40000000 (default): 5
+   Devices: speaker
+   Streams: UNKNOWN_STREAM_12 
+- VOLUME GROUP AUDIO_STREAM_RING:
+   Muted: false
+   Min: 0
+   Max: 7
+   Current: 40000000 (default): 5
+   Devices: speaker
+   Streams: STREAM_RING 
+- VOLUME GROUP AUDIO_STREAM_SYSTEM:
+   Muted: false
+   Min: 0
+   Max: 7
+   Current: 40000000 (default): 5
+   Devices: speaker
+   Streams: STREAM_SYSTEM 
+- VOLUME GROUP AUDIO_STREAM_TTS:
+   Muted: false
+   Min: 0
+   Max: 15
+   Current: 40000000 (default): 5
+   Devices: speaker
+   Streams: STREAM_TTS 
+- VOLUME GROUP AUDIO_STREAM_VOICE_CALL:
+   Muted: false
+   Min: 1
+   Max: 5
+   Current: 40000000 (default): 3
+   Devices: speaker
+   Streams: STREAM_VOICE_CALL 
+- VOLUME GROUP AUDIO_STREAM_CALL_ASSISTANT:
+   Muted: false
+   Min: 0
+   Max: 15
+   Current: 40000000 (default): 5
+   Devices: speaker
+   Streams: UNKNOWN_STREAM_14 
+
+Ringer mode: 
+- mode (internal) = NORMAL
+- mode (external) = NORMAL
+- zen mode:ZEN_MODE_OFF
+- ringer mode affected streams = 0x1a6 (STREAM_SYSTEM,STREAM_RING,STREAM_NOTIFICATION,STREAM_SYSTEM_ENFORCED,STREAM_DTMF)
+- ringer mode muted streams = 0x0
+- delegate = ZenModeHelper
+
+Audio mode: 
+- Requested mode = MODE_NORMAL
+- Actual mode = MODE_NORMAL
+- Mode owner: 
+   None
+- Mode owner stack: 
+   Empty
+
+Audio routes:
+  mMainType=0x0
+  mBluetoothName=null
+
+Other state:
+  mUseVolumeGroupAliases=false
+  mVolumeController=VolumeController(android.os.BinderProxy@2bcd1aa,mVisible=false)
+  mEnableCsd=false
+  mSafeMediaVolumeState=SAFE_MEDIA_VOLUME_DISABLED
+  mSafeMediaVolumeIndex=100
+  mSafeMediaVolumeIndex[4]=100
+  mSafeMediaVolumeIndex[8]=100
+  mSafeMediaVolumeIndex[256]=30
+  mSafeMediaVolumeIndex[67108864]=30
+  mSafeMediaVolumeIndex[536870912]=30
+  mSafeMediaVolumeIndex[536870914]=30
+  mSafeMediaVolumeDbfs=-37.0
+  mMusicActiveMs=0
+  mMcc=310
+  mPendingVolumeCommand=null
+
+Events log: CSD updates
+
+  sIndependentA11yVolume=false
+  mCameraSoundForced=false
+  mHasVibrator=true
+  mVolumePolicy=VolumePolicy[volumeDownToEnterSilent=false,volumeUpToExitSilent=false,doNotDisturbWhenSilent=false,vibrateToSilentDebounce=400]
+  mAvrcpAbsVolSupported=false
+  mBtScoOnByApp=false
+  mIsSingleVolume=false
+  mUseFixedVolume=false
+  mNotifAliasRing=false
+  mFixedVolumeDevices=0x800,0x200000
+  mFullVolumeDevices=0x40000,0x40001
+  absolute volume devices=
+  adjust-only absolute volume devices=
+  mExtVolumeController=null
+  mHdmiAudioSystemClient=null
+  mHdmiPlaybackClient=null
+  mHdmiTvClient=null
+  mHdmiSystemAudioSupported=false
+  mHdmiCecVolumeControlEnabled=false
+  mIsCallScreeningModeSupported=false
+  mic mute FromSwitch=false FromRestrictions=false FromApi=false from system=false  No accessibility service Uids.
+  Assistant service UIDs:
+  - 10132
+  supportsBluetoothVariableLatency=false
+  isBluetoothVariableLatencyEnabled=true
+
+Audio policies:
+Events log: dynamic policy events (logged when command received by AudioService)
+
+PlaybackActivityMonitor dump time: 10:01:30 PM
+
+  playback listeners:
+ (S)com.android.server.audio.PlaybackActivityMonitor$PlayMonitorClient@5c3419b (S)com.android.server.audio.PlaybackActivityMonitor$PlayMonitorClient@b025938 (S)com.android.server.audio.PlaybackActivityMonitor$PlayMonitorClient@7f3d11 (S)com.android.server.audio.PlaybackActivityMonitor$PlayMonitorClient@6ee5e76 (P)com.android.server.audio.PlaybackActivityMonitor$PlayMonitorClient@98a5c77
+
+
+  players:
+(not logged)  AudioPlaybackConfiguration piid:79 deviceId:0 type:android.media.SoundPool u/pid:1000/551 state:idle attr:AudioAttributes: usage=USAGE_ASSISTANCE_SONIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null sessionId:0 mutedState:none  FormatInfo{isSpatialized=false, channelMask=0x0, sampleRate=0}
+  AudioPlaybackConfiguration piid:87 deviceId:0 type:android.media.SoundPool u/pid:10168/913 state:idle attr:AudioAttributes: usage=USAGE_ASSISTANCE_SONIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null sessionId:0 mutedState:none  FormatInfo{isSpatialized=false, channelMask=0x0, sampleRate=0}
+  AudioPlaybackConfiguration piid:95 deviceId:0 type:android.media.MediaPlayer u/pid:10130/2943 state:idle attr:AudioAttributes: usage=USAGE_UNKNOWN content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null sessionId:89 mutedState:none  FormatInfo{isSpatialized=false, channelMask=0x0, sampleRate=0}
+  AudioPlaybackConfiguration piid:287 deviceId:0 type:AAudio u/pid:10192/9034 state:idle attr:AudioAttributes: usage=USAGE_MEDIA content=CONTENT_TYPE_UNKNOWN source=DEFAULT flags=0x0 tags= bundle=null sessionId:-1 mutedState:none  FormatInfo{isSpatialized=false, channelMask=0x0, sampleRate=0}
+  AudioPlaybackConfiguration piid:295 deviceId:2 type:AAudio u/pid:10192/9034 state:started attr:AudioAttributes: usage=USAGE_MEDIA content=CONTENT_TYPE_UNKNOWN source=DEFAULT flags=0x0 tags= bundle=null sessionId:-1 mutedState:none  FormatInfo{isSpatialized=false, channelMask=0x3, sampleRate=48000}
+
+  ducked players piids:
+
+  faded out players piids:
+
+  muted player piids due to call/ring:
+
+  banned uids:
+
+
+  muted players (piids) awaiting device connection:
+
+
+  current portId to piid map:
+  portId: 38 piid: 287
+  portId: 39 piid: 295
+
+
+Events log: playback activity as reported through PlayerBase
+12-27 21:56:34:286 new player piid:79 uid/pid:1000/551 type:android.media.SoundPool attr:AudioAttributes: usage=USAGE_ASSISTANCE_SONIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null session:0
+12-27 21:56:35:418 new player piid:87 uid/pid:10168/913 type:android.media.SoundPool attr:AudioAttributes: usage=USAGE_ASSISTANCE_SONIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null session:0
+12-27 21:56:44:956 new player piid:95 uid/pid:10130/2943 type:android.media.MediaPlayer attr:AudioAttributes: usage=USAGE_UNKNOWN content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null session:89
+12-27 21:57:11:845 new player piid:103 uid/pid:10168/913 type:android.media.MediaPlayer attr:AudioAttributes: usage=USAGE_UNKNOWN content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null session:113
+12-27 21:57:11:845 player piid:103 new AudioAttributes:AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null
+12-27 21:57:12:730 player piid:103 event:started
+12-27 21:57:12:732 player piid:103 event:stopped
+12-27 21:57:12:732 releasing player piid:103
+12-27 21:57:43:842 new player piid:111 uid/pid:10192/5624 type:AAudio attr:AudioAttributes: usage=USAGE_MEDIA content=CONTENT_TYPE_UNKNOWN source=DEFAULT flags=0x0 tags= bundle=null session:-1
+12-27 21:57:43:843 port updated portId:16 mapped to player piid:111
+12-27 21:57:46:519 new player piid:119 uid/pid:10192/5624 type:AAudio attr:AudioAttributes: usage=USAGE_MEDIA content=CONTENT_TYPE_UNKNOWN source=DEFAULT flags=0x0 tags= bundle=null session:-1
+12-27 21:57:46:526 port updated portId:17 mapped to player piid:119
+12-27 21:57:46:526 player piid:119 event:started
+12-27 21:57:47:539 releasing player piid:119
+12-27 21:57:47:546 releasing player piid:111
+12-27 21:58:06:695 new player piid:127 uid/pid:10192/6591 type:AAudio attr:AudioAttributes: usage=USAGE_MEDIA content=CONTENT_TYPE_UNKNOWN source=DEFAULT flags=0x0 tags= bundle=null session:-1
+12-27 21:58:06:695 port updated portId:18 mapped to player piid:127
+12-27 21:58:08:376 new player piid:135 uid/pid:10192/6591 type:AAudio attr:AudioAttributes: usage=USAGE_MEDIA content=CONTENT_TYPE_UNKNOWN source=DEFAULT flags=0x0 tags= bundle=null session:-1
+12-27 21:58:08:376 port updated portId:19 mapped to player piid:135
+12-27 21:58:08:379 player piid:135 event:started
+12-27 21:58:08:381 player piid:135 format update:FormatInfo{isSpatialized=false, channelMask=0x3, sampleRate=48000}
+12-27 21:58:08:981 releasing player piid:135
+12-27 21:58:08:988 releasing player piid:127
+12-27 21:58:26:928 new player piid:143 uid/pid:10192/6908 type:AAudio attr:AudioAttributes: usage=USAGE_MEDIA content=CONTENT_TYPE_UNKNOWN source=DEFAULT flags=0x0 tags= bundle=null session:-1
+12-27 21:58:26:928 port updated portId:20 mapped to player piid:143
+12-27 21:58:28:406 new player piid:151 uid/pid:10192/6908 type:AAudio attr:AudioAttributes: usage=USAGE_MEDIA content=CONTENT_TYPE_UNKNOWN source=DEFAULT flags=0x0 tags= bundle=null session:-1
+12-27 21:58:28:406 port updated portId:21 mapped to player piid:151
+12-27 21:58:28:409 player piid:151 format update:FormatInfo{isSpatialized=false, channelMask=0x3, sampleRate=48000}
+12-27 21:58:28:410 player piid:151 event:started
+12-27 21:58:28:927 releasing player piid:143
+12-27 21:58:28:927 releasing player piid:151
+12-27 21:58:46:419 new player piid:159 uid/pid:10192/7125 type:AAudio attr:AudioAttributes: usage=USAGE_MEDIA content=CONTENT_TYPE_UNKNOWN source=DEFAULT flags=0x0 tags= bundle=null session:-1
+12-27 21:58:46:420 port updated portId:22 mapped to player piid:159
+12-27 21:58:48:099 new player piid:167 uid/pid:10192/7125 type:AAudio attr:AudioAttributes: usage=USAGE_MEDIA content=CONTENT_TYPE_UNKNOWN source=DEFAULT flags=0x0 tags= bundle=null session:-1
+12-27 21:58:48:099 port updated portId:23 mapped to player piid:167
+12-27 21:58:48:101 player piid:167 format update:FormatInfo{isSpatialized=false, channelMask=0x3, sampleRate=48000}
+12-27 21:58:48:102 player piid:167 event:started
+12-27 21:58:49:431 releasing player piid:167
+12-27 21:58:49:433 releasing player piid:159
+12-27 21:59:07:171 new player piid:175 uid/pid:10192/7460 type:AAudio attr:AudioAttributes: usage=USAGE_MEDIA content=CONTENT_TYPE_UNKNOWN source=DEFAULT flags=0x0 tags= bundle=null session:-1
+12-27 21:59:07:171 port updated portId:24 mapped to player piid:175
+12-27 21:59:08:921 new player piid:183 uid/pid:10192/7460 type:AAudio attr:AudioAttributes: usage=USAGE_MEDIA content=CONTENT_TYPE_UNKNOWN source=DEFAULT flags=0x0 tags= bundle=null session:-1
+12-27 21:59:08:921 port updated portId:25 mapped to player piid:183
+12-27 21:59:08:923 player piid:183 format update:FormatInfo{isSpatialized=false, channelMask=0x3, sampleRate=48000}
+12-27 21:59:08:929 player piid:183 event:started
+12-27 21:59:09:939 releasing player piid:183
+12-27 21:59:09:943 releasing player piid:175
+12-27 21:59:27:440 new player piid:191 uid/pid:10192/7698 type:AAudio attr:AudioAttributes: usage=USAGE_MEDIA content=CONTENT_TYPE_UNKNOWN source=DEFAULT flags=0x0 tags= bundle=null session:-1
+12-27 21:59:27:440 port updated portId:26 mapped to player piid:191
+12-27 21:59:29:340 new player piid:199 uid/pid:10192/7698 type:AAudio attr:AudioAttributes: usage=USAGE_MEDIA content=CONTENT_TYPE_UNKNOWN source=DEFAULT flags=0x0 tags= bundle=null session:-1
+12-27 21:59:29:340 port updated portId:27 mapped to player piid:199
+12-27 21:59:29:342 player piid:199 format update:FormatInfo{isSpatialized=false, channelMask=0x3, sampleRate=48000}
+12-27 21:59:29:344 player piid:199 event:started
+12-27 21:59:30:284 releasing player piid:191
+12-27 21:59:30:284 releasing player piid:199
+12-27 21:59:47:811 new player piid:207 uid/pid:10192/7926 type:AAudio attr:AudioAttributes: usage=USAGE_MEDIA content=CONTENT_TYPE_UNKNOWN source=DEFAULT flags=0x0 tags= bundle=null session:-1
+12-27 21:59:47:812 port updated portId:28 mapped to player piid:207
+12-27 21:59:49:249 new player piid:215 uid/pid:10192/7926 type:AAudio attr:AudioAttributes: usage=USAGE_MEDIA content=CONTENT_TYPE_UNKNOWN source=DEFAULT flags=0x0 tags= bundle=null session:-1
+12-27 21:59:49:252 port updated portId:29 mapped to player piid:215
+12-27 21:59:49:255 player piid:215 event:started
+12-27 21:59:50:237 releasing player piid:207
+12-27 21:59:50:237 releasing player piid:215
+12-27 22:00:08:095 new player piid:223 uid/pid:10192/8159 type:AAudio attr:AudioAttributes: usage=USAGE_MEDIA content=CONTENT_TYPE_UNKNOWN source=DEFAULT flags=0x0 tags= bundle=null session:-1
+12-27 22:00:08:095 port updated portId:30 mapped to player piid:223
+12-27 22:00:09:896 new player piid:231 uid/pid:10192/8159 type:AAudio attr:AudioAttributes: usage=USAGE_MEDIA content=CONTENT_TYPE_UNKNOWN source=DEFAULT flags=0x0 tags= bundle=null session:-1
+12-27 22:00:09:896 port updated portId:31 mapped to player piid:231
+12-27 22:00:09:901 player piid:231 format update:FormatInfo{isSpatialized=false, channelMask=0x3, sampleRate=48000}
+12-27 22:00:09:902 player piid:231 event:started
+12-27 22:00:10:468 releasing player piid:223
+12-27 22:00:10:470 releasing player piid:231
+12-27 22:00:27:892 new player piid:239 uid/pid:10192/8380 type:AAudio attr:AudioAttributes: usage=USAGE_MEDIA content=CONTENT_TYPE_UNKNOWN source=DEFAULT flags=0x0 tags= bundle=null session:-1
+12-27 22:00:27:892 port updated portId:32 mapped to player piid:239
+12-27 22:00:29:586 new player piid:247 uid/pid:10192/8380 type:AAudio attr:AudioAttributes: usage=USAGE_MEDIA content=CONTENT_TYPE_UNKNOWN source=DEFAULT flags=0x0 tags= bundle=null session:-1
+12-27 22:00:29:587 port updated portId:33 mapped to player piid:247
+12-27 22:00:29:612 player piid:247 event:started
+12-27 22:00:29:612 player piid:247 format update:FormatInfo{isSpatialized=false, channelMask=0x3, sampleRate=48000}
+12-27 22:00:30:190 releasing player piid:239
+12-27 22:00:30:190 releasing player piid:247
+12-27 22:00:47:830 new player piid:255 uid/pid:10192/8588 type:AAudio attr:AudioAttributes: usage=USAGE_MEDIA content=CONTENT_TYPE_UNKNOWN source=DEFAULT flags=0x0 tags= bundle=null session:-1
+12-27 22:00:47:830 port updated portId:34 mapped to player piid:255
+12-27 22:00:49:564 new player piid:263 uid/pid:10192/8588 type:AAudio attr:AudioAttributes: usage=USAGE_MEDIA content=CONTENT_TYPE_UNKNOWN source=DEFAULT flags=0x0 tags= bundle=null session:-1
+12-27 22:00:49:564 port updated portId:35 mapped to player piid:263
+12-27 22:00:49:568 player piid:263 format update:FormatInfo{isSpatialized=false, channelMask=0x3, sampleRate=48000}
+12-27 22:00:49:580 player piid:263 event:started
+12-27 22:00:50:308 releasing player piid:255
+12-27 22:00:50:309 releasing player piid:263
+12-27 22:01:07:751 new player piid:271 uid/pid:10192/8803 type:AAudio attr:AudioAttributes: usage=USAGE_MEDIA content=CONTENT_TYPE_UNKNOWN source=DEFAULT flags=0x0 tags= bundle=null session:-1
+12-27 22:01:07:752 port updated portId:36 mapped to player piid:271
+12-27 22:01:09:188 new player piid:279 uid/pid:10192/8803 type:AAudio attr:AudioAttributes: usage=USAGE_MEDIA content=CONTENT_TYPE_UNKNOWN source=DEFAULT flags=0x0 tags= bundle=null session:-1
+12-27 22:01:09:192 port updated portId:37 mapped to player piid:279
+12-27 22:01:09:198 player piid:279 format update:FormatInfo{isSpatialized=false, channelMask=0x3, sampleRate=48000}
+12-27 22:01:09:200 player piid:279 event:started
+12-27 22:01:10:268 releasing player piid:271
+12-27 22:01:10:268 releasing player piid:279
+12-27 22:01:27:551 new player piid:287 uid/pid:10192/9034 type:AAudio attr:AudioAttributes: usage=USAGE_MEDIA content=CONTENT_TYPE_UNKNOWN source=DEFAULT flags=0x0 tags= bundle=null session:-1
+12-27 22:01:27:551 port updated portId:38 mapped to player piid:287
+12-27 22:01:29:220 new player piid:295 uid/pid:10192/9034 type:AAudio attr:AudioAttributes: usage=USAGE_MEDIA content=CONTENT_TYPE_UNKNOWN source=DEFAULT flags=0x0 tags= bundle=null session:-1
+12-27 22:01:29:228 port updated portId:39 mapped to player piid:295
+12-27 22:01:29:238 player piid:295 format update:FormatInfo{isSpatialized=false, channelMask=0x3, sampleRate=48000}
+12-27 22:01:29:239 player piid:295 event:started
+
+  allowed capture policies:
+
+RecordActivityMonitor dump time: 10:01:30 PM
+
+
+Events log: recording activity received by AudioService
+
+AudioDeviceBroker:
+  Message handler (watch for unhandled messages):
+    Handler (com.android.server.audio.AudioDeviceBroker$BrokerHandler) {31fd0e4} @ 315981
+      Looper (AudioDeviceBroker, tid 125) {9478f22}
+        (Total messages: 0, polling=true, quitting=false)
+
+  BECOMING_NOISY_INTENT_DEVICES_SET=
+ 0x400 0x800 0x8000000 0x20000000 0x80 0x100 0x200 0x2000 0x4000 0x4000000 0x20000001 0x20000 0x20000002 0x4 0x8
+  Preferred devices for strategy:
+
+  Non-default devices for strategy:
+
+  Connected devices:
+
+  APM Connected device (A2DP sink only):
+
+  Preferred devices for capture preset:
+
+  Applied devices roles for strategies (from API):
+
+  Applied devices roles for strategies (internal):
+
+  Applied devices roles for presets (from API):
+
+  Applied devices roles for presets (internal:
+
+  Communication route clients:
+
+  Computed Preferred communication device: null
+
+  Applied Preferred communication device: null
+  Active communication device: AudioDeviceAttributes: role:output type:speaker addr: name:sdk_gphone64_x86_64 profiles:[] descriptors:[]
+  mCommunicationStrategyId: 15
+  mAccessibilityStrategyId: 18
+
+  mAudioModeOwner: AudioModeInfo: mMode=MODE_NORMAL, mPid=0, mUid=0
+
+  mBluetoothHeadset: android.bluetooth.BluetoothHeadset@a89994d
+  mBluetoothHeadsetDevice: null
+  mScoAudioState: SCO_STATE_INACTIVE
+  mScoAudioMode: SCO_MODE_VIRTUAL_CALL
+
+  mHearingAid: android.bluetooth.BluetoothHearingAid@7d9ec02
+
+  mLeAudio: null
+  mA2dp: android.bluetooth.BluetoothA2dp@93e4913
+  mAvrcpAbsVolSupported: false
+
+SoundEffects:
+  Message handler (watch for unhandled messages):
+  Handler (com.android.server.audio.SoundEffectsHelper$SfxHandler) {17b1750} @ 315982
+    Looper (AS.SfxWorker, tid 123) {a637d49}
+      (Total messages: 0, polling=true, quitting=false)
+  Default attenuation (dB): -6
+Events log: Sound Effects Loading
+12-27 21:56:34:286 effects loading started
+12-27 21:56:34:393 effect Effect_Tick.ogg loaded
+12-27 21:56:34:404 effect KeypressStandard.ogg loaded
+12-27 21:56:34:439 effect KeypressDelete.ogg loaded
+12-27 21:56:34:463 effect KeypressSpacebar.ogg loaded
+12-27 21:56:34:509 effect KeypressReturn.ogg loaded
+12-27 21:56:34:510 effect KeypressInvalid.ogg loaded
+12-27 21:56:34:510 effects loading completed
+
+
+
+Event logs:
+Events log: phone state (logged after successful call to AudioSystem.setPhoneState(int, int))
+
+
+Events log: wired/A2DP/hearing aid device connection
+12-27 21:56:34:283 updateCommunicationRoute, preferredCommunicationDevice: null eventSource: resetBluetoothSco
+12-27 21:56:36:343 BT profile service: connecting HEARING_AID profile
+12-27 21:56:36:343 BT profile service: connecting A2DP profile
+12-27 21:56:36:354 BT profile service: connecting HEADSET profile
+
+
+Events log: force use (logged before setForceUse() is executed)
+12-27 21:56:33:835 setForceUse(FOR_ENCODED_SURROUND, FORCE_NONE) due to readPersistedSettings
+12-27 21:56:33:835 setForceUse(FOR_DOCK, FORCE_DIGITAL_DOCK) due to readDockAudioSettings
+12-27 21:56:33:845 setForceUse(FOR_SYSTEM, FORCE_NONE) due to AudioService ctor
+12-27 21:56:33:857 setForceUse(FOR_VIBRATE_RINGING, FORCE_NONE) due to muteRingerModeStreams() from u/pid:1000/551
+12-27 21:56:34:288 setForceUse(FOR_VIBRATE_RINGING, FORCE_NONE) due to muteRingerModeStreams() from u/pid:1000/551
+12-27 21:56:35:080 setForceUse(FOR_DOCK, FORCE_DIGITAL_DOCK) due to readDockAudioSettings
+12-27 21:56:35:082 setForceUse(FOR_DOCK, FORCE_DIGITAL_DOCK) due to readDockAudioSettings
+12-27 21:56:35:082 setForceUse(FOR_DOCK, FORCE_DIGITAL_DOCK) due to readDockAudioSettings
+12-27 21:56:35:183 setForceUse(FOR_DOCK, FORCE_DIGITAL_DOCK) due to readDockAudioSettings
+12-27 21:56:35:721 setForceUse(FOR_ENCODED_SURROUND, FORCE_NONE) due to readPersistedSettings
+12-27 21:56:35:721 setForceUse(FOR_DOCK, FORCE_DIGITAL_DOCK) due to readDockAudioSettings
+12-27 21:56:35:735 setForceUse(FOR_VIBRATE_RINGING, FORCE_NONE) due to muteRingerModeStreams() from u/pid:1000/551
+12-27 21:56:35:745 setForceUse(FOR_DOCK, FORCE_DIGITAL_DOCK) due to readDockAudioSettings
+12-27 21:56:35:746 setForceUse(FOR_DOCK, FORCE_DIGITAL_DOCK) due to readDockAudioSettings
+12-27 21:56:38:338 setForceUse(FOR_DOCK, FORCE_DIGITAL_DOCK) due to readDockAudioSettings
+12-27 22:00:00:005 setForceUse(FOR_DOCK, FORCE_DIGITAL_DOCK) due to readDockAudioSettings
+
+
+Events log: volume changes (logged when command received by AudioService)
+
+
+Events log: mute commands
+12-27 21:56:33:844 RingerZenMutedStreams 0x0 from onInitStreamsAndVolumes
+
+
+Supported System Usages:
+	USAGE_CALL_ASSISTANT
+
+
+
+Spatial audio:
+mHasSpatializerEffect:false (effect present)
+isSpatializerEnabled:false (routing dependent)
+SpatializerHelper:
+	mState:1
+	mSpatLevel:0
+	mCapableSpatLevel:0
+	mIsHeadTrackingSupported:false
+	supported head tracking modes:
+	mDesiredHeadTrackingMode:HEAD_TRACKING_MODE_RELATIVE_WORLD
+	mActualHeadTrackingMode:HEAD_TRACKING_MODE_UNSUPPORTED
+	headtracker available:false
+	supports binaural:false / transaural:false
+	mSpatOutput:0
+	devices:
+Events log: spatial audio
+12-27 21:56:33:845 init effectExpected=false
+12-27 21:56:33:845 init(): setting state to STATE_NOT_SUPPORTED due to effect not expected
+12-27 21:56:33:845 setFeatureEnabled(false) was featureEnabled:false
+
+AudioSystemAdapter:
+ last cache clear time: 12-27 22:00:00:005
+ mDevicesForAttrCache:
+	AudioAttributes: usage=USAGE_ASSISTANCE_SONIFICATION content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null forVolume: true stream: STREAM_SYSTEM(1)
+		AudioDeviceAttributes: role:output type:speaker addr: name: profiles:[] descriptors:[]
+	AudioAttributes: usage=USAGE_UNKNOWN content=CONTENT_TYPE_UNKNOWN flags=0x801 tags= bundle=null forVolume: true stream: STREAM_SYSTEM(1)
+		AudioDeviceAttributes: role:output type:speaker addr: name: profiles:[] descriptors:[]
+	AudioAttributes: usage=USAGE_ASSISTANCE_ACCESSIBILITY content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null forVolume: true stream: STREAM_ACCESSIBILITY(10)
+		AudioDeviceAttributes: role:output type:speaker addr: name: profiles:[] descriptors:[]
+	AudioAttributes: usage=USAGE_NOTIFICATION_RINGTONE content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null forVolume: true stream: STREAM_RING(2)
+		AudioDeviceAttributes: role:output type:speaker addr: name: profiles:[] descriptors:[]
+	AudioAttributes: usage=USAGE_ALARM content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null forVolume: true stream: STREAM_ALARM(4)
+		AudioDeviceAttributes: role:output type:speaker addr: name: profiles:[] descriptors:[]
+	AudioAttributes: usage=USAGE_ASSISTANT content=CONTENT_TYPE_SPEECH flags=0x800 tags= bundle=null forVolume: true stream: STREAM_ASSISTANT(11)
+		AudioDeviceAttributes: role:output type:speaker addr: name: profiles:[] descriptors:[]
+	AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null forVolume: true stream: STREAM_NOTIFICATION(5)
+		AudioDeviceAttributes: role:output type:speaker addr: name: profiles:[] descriptors:[]
+	AudioAttributes: usage=USAGE_VOICE_COMMUNICATION content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null forVolume: true stream: STREAM_VOICE_CALL(0)
+		AudioDeviceAttributes: role:output type:speaker addr: name: profiles:[] descriptors:[]
+	AudioAttributes: usage=USAGE_VOICE_COMMUNICATION_SIGNALLING content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null forVolume: true stream: STREAM_DTMF(8)
+		AudioDeviceAttributes: role:output type:speaker addr: name: profiles:[] descriptors:[]
+	AudioAttributes: usage=USAGE_MEDIA content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null forVolume: true stream: STREAM_MUSIC(3)
+		AudioDeviceAttributes: role:output type:speaker addr: name: profiles:[] descriptors:[]
+	AudioAttributes: usage=USAGE_UNKNOWN content=CONTENT_TYPE_UNKNOWN flags=0x804 tags= bundle=null forVolume: true stream: STREAM_VOICE_CALL(0)
+		AudioDeviceAttributes: role:output type:speaker addr: name: profiles:[] descriptors:[]
+	AudioAttributes: usage=USAGE_UNKNOWN content=CONTENT_TYPE_UNKNOWN flags=0x808 tags= bundle=null forVolume: true stream: STREAM_MUSIC(3)
+		AudioDeviceAttributes: role:output type:speaker addr: name: profiles:[] descriptors:[]

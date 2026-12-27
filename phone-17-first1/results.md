@@ -1,0 +1,72 @@
+## first: Android 17, web view 149.0.7827.5
+
+| Check | Result | Seen |
+|---|---|---|
+| The first song after a fresh install | FAIL | 0 of 12 started, after  s |
+
+- Success
+- Install command complete in 1205 ms
+- time 1 did not start: boxes 0, Suno's page never came, box 0
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[0]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[0]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[0]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[0]
+- time 2 did not start: boxes 0, Suno's page never came, box 0
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[0]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[0]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[0]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[0]
+- time 3 did not start: boxes 0, Suno's page never came, box 0
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[0]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[0]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[0]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[0]
+- time 4 did not start: boxes 0, Suno's page never came, box 0
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[0]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[0]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[0]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[0]
+- time 5 did not start: boxes 0, Suno's page never came, box 0
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[0]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[0]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[0]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[0]
+- time 6 did not start: boxes 0, Suno's page never came, box 0
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[0]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[0]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[0]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[0]
+- time 7 did not start: boxes 0, Suno's page never came, box 0
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[0]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[0]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[0]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[0]
+- time 8 did not start: boxes 0, Suno's page never came, box 0
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[0]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[0]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[0]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[0]
+- time 9 did not start: boxes 0, Suno's page never came, box 0
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[0]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[0]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[0]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[0]
+- time 10 did not start: boxes 0, Suno's page never came, box 0
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[0]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[0]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[0]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[0]
+- time 11 did not start: boxes 0, Suno's page never came, box 0
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[0]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[0]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[0]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[0]
+- time 12 did not start: boxes 0, Suno's page never came, box 0
+- earlier end of ONUS: process=com.spottventures.onus:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=13 (OTHER KILLS BY SYSTEM) subreason=17 (ISOLATED NOT NEEDED) status=0
+- earlier end of ONUS: description=isolated not needed
+- earlier end of ONUS: process=com.spottventures.onus reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+- earlier end of ONUS: description=stop com.spottventures.onus due to clear data
+- earlier end of ONUS: process=com.spottventures.onus:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=13 (OTHER KILLS BY SYSTEM) subreason=17 (ISOLATED NOT NEEDED) status=0
+- earlier end of ONUS: description=isolated not needed
+- earlier end of ONUS: process=com.spottventures.onus reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+- earlier end of ONUS: description=stop com.spottventures.onus due to clear data
