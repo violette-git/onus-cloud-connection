@@ -1,0 +1,658 @@
+27 21:03:02.842 W/ActivityManager(  661): finishReceiver: no app for android.os.BinderProxy@34b4b15
+12-27 21:03:02.915 W/ActivityManager(  661): Slow operation: 75ms so far, now at startProcess: asking zygote to start proc
+12-27 21:03:02.921 W/ActivityManager(  661): Slow operation: 80ms so far, now at startProcess: returned from zygote!
+12-27 21:03:02.922 W/ActivityManager(  661): Slow operation: 82ms so far, now at startProcess: done updating battery stats
+12-27 21:03:02.922 W/ActivityManager(  661): Slow operation: 82ms so far, now at startProcess: building log message
+12-27 21:03:02.923 I/ActivityManager(  661): Start proc 4545:com.google.android.settings.intelligence/u0a158 for broadcast {com.google.android.settings.intelligence/com.google.android.settings.intelligence.modules.batterywidget.impl.BatteryWidgetBootBroadcastReceiver}
+12-27 21:03:02.923 W/ActivityManager(  661): Slow operation: 82ms so far, now at startProcess: starting to update pids map
+12-27 21:03:02.923 W/ActivityManager(  661): Slow operation: 82ms so far, now at startProcess: done updating pids map
+12-27 21:03:03.148 W/ActivityManager(  661): pid 1525 com.google.android.gms.persistent sent binder code 3 with flags 0 and got error -32
+12-27 21:03:03.569 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10158, TargetPkg: com.google.android.settings.intelligence
+12-27 21:03:04.034 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: 10222, SourcePkg: null, TargetUid: 10222, TargetPkg: com.google.android.gms
+12-27 21:03:04.353 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10158, TargetPkg: com.google.android.settings.intelligence
+12-27 21:03:04.398 W/ActivityManager(  661): pid 4545 com.google.android.settings.intelligence sent binder code 6 with flags 2 and got error -74
+12-27 21:03:04.441 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: 10222, SourcePkg: null, TargetUid: 10222, TargetPkg: com.google.android.gms
+12-27 21:03:04.934 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10222, TargetPkg: com.google.android.gms
+12-27 21:03:04.960 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10222, TargetPkg: com.google.android.gms
+12-27 21:03:05.088 I/ActivityManager(  661): Process com.google.android.nfc (pid 4466) has died: pers PER 
+12-27 21:03:05.088 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 4466:com.google.android.nfc/1027}
+12-27 21:03:05.098 I/ActivityManager(  661): Start proc 4616:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:03:05.924 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: 10222, SourcePkg: null, TargetUid: 10222, TargetPkg: com.google.android.gms
+12-27 21:03:06.263 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10222, TargetPkg: com.google.android.gms
+12-27 21:03:06.291 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10222, TargetPkg: com.google.android.gms
+12-27 21:03:06.375 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10222, TargetPkg: com.google.android.gms
+12-27 21:03:06.384 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10222, TargetPkg: com.google.android.gms
+12-27 21:03:06.797 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: 10222, SourcePkg: null, TargetUid: 10222, TargetPkg: com.google.android.gms
+12-27 21:03:07.474 I/ActivityManager(  661): Process com.google.android.googlequicksearchbox:googleapp (pid 2135) has died: cch CEM 
+12-27 21:03:08.225 I/ActivityManager(  661): Start proc 4700:com.google.android.adservices.api/u0a231 for bound-service {com.google.android.adservices.api/com.android.adservices.common.AdServicesCommonService}
+12-27 21:03:08.341 I/ActivityManager(  661): Process com.google.android.nfc (pid 4616) has died: pers PER 
+12-27 21:03:08.342 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 4616:com.google.android.nfc/1027}
+12-27 21:03:08.348 I/ActivityManager(  661): Start proc 4720:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:03:08.582 I/ActivityManager(  661): Force stopping com.spottventures.onus appid=10237 user=0: clear data
+12-27 21:03:08.588 I/ActivityManager(  661): Killing 3680:com.spottventures.onus/u0a237 (adj 0): stop com.spottventures.onus due to clear data
+12-27 21:03:08.594 I/ActivityManager(  661): Killing 3846:com.spottventures.onus:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a237i0 (adj 0): isolated not needed
+12-27 21:03:08.627 I/ActivityManager(  661): Force stopping com.spottventures.onus appid=10237 user=0: clearApplicationUserData
+12-27 21:03:08.669 I/ActivityManager(  661): Start proc 4748:com.google.android.googlequicksearchbox:googleapp/u0a149 for bound-service {com.google.android.googlequicksearchbox/com.google.android.libraries.notifications.entrypoints.scheduled.ScheduledTaskService}
+12-27 21:03:08.757 W/ActivityManager(  661): setHasOverlayUi called on unknown pid: 3680
+12-27 21:03:09.089 W/ActivityManager(  661): Slow operation: 135ms so far, now at startProcess: returned from zygote!
+12-27 21:03:09.089 W/ActivityManager(  661): Slow operation: 135ms so far, now at startProcess: done updating battery stats
+12-27 21:03:09.089 W/ActivityManager(  661): Slow operation: 135ms so far, now at startProcess: building log message
+12-27 21:03:09.089 I/ActivityManager(  661): Start proc 4760:com.google.android.ext.services/u0a207 for bound-service {com.google.android.ext.services/android.ext.services.storage.CacheQuotaServiceImpl}
+12-27 21:03:09.089 W/ActivityManager(  661): Slow operation: 135ms so far, now at startProcess: starting to update pids map
+12-27 21:03:09.356 W/ActivityManager(  661): Slow operation: 402ms so far, now at startProcess: done updating pids map
+12-27 21:03:09.638 W/ActivityManager(  661): Slow operation: 272ms so far, now at attachApplicationLocked: immediately after bindApplication
+12-27 21:03:09.638 W/ActivityManager(  661): Slow operation: 272ms so far, now at attachApplicationLocked: after updateLruProcessLocked
+12-27 21:03:09.645 W/ActivityManager(  661): Slow operation: 280ms so far, now at attachApplicationLocked: after updateOomAdjLocked
+12-27 21:03:09.683 W/ActivityManager(  661): pid 661 system sent binder code 7 with flags 1 and got error -32
+12-27 21:03:10.341 I/ActivityManager(  661): Start proc 4796:com.spottventures.onus/u0a237 for next-top-activity {com.spottventures.onus/com.spottventures.onus.MainActivity}
+12-27 21:03:10.688 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: 10222, SourcePkg: null, TargetUid: 10222, TargetPkg: com.google.android.gms
+12-27 21:03:11.286 W/ActivityManager(  661): Slow operation: 94ms so far, now at finishAttachApplicationInner: after mServices.attachApplicationLocked
+12-27 21:03:11.286 W/ActivityManager(  661): Slow operation: 94ms so far, now at finishAttachApplicationInner: after dispatching broadcasts
+12-27 21:03:11.726 I/ActivityManager(  661): Process com.google.android.nfc (pid 4720) has died: pers PER 
+12-27 21:03:11.726 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 4720:com.google.android.nfc/1027}
+12-27 21:03:11.737 I/ActivityManager(  661): Start proc 4840:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:03:11.767 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: 10222, SourcePkg: null, TargetUid: 10222, TargetPkg: com.google.android.gms
+12-27 21:03:11.969 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: 10222, SourcePkg: null, TargetUid: 10222, TargetPkg: com.google.android.gms
+12-27 21:03:12.176 I/ActivityManager(  661): Start proc 4901:com.spottventures.onus:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i1 for bound-service {com.spottventures.onus/org.chromium.content.app.SandboxedProcessService0:0}
+12-27 21:03:12.368 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: 10222, SourcePkg: null, TargetUid: 10222, TargetPkg: com.google.android.gms
+12-27 21:03:12.449 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: 10222, SourcePkg: null, TargetUid: 10222, TargetPkg: com.google.android.gms
+12-27 21:03:12.669 W/ActivityManager(  661): Unable to start service Intent { act=com.google.android.gms.home.wifipresence.service.START xflg=0x4 pkg=com.google.android.gms } U=0: not found
+12-27 21:03:12.679 W/ActivityManager(  661): Unbind failed: could not find connection for android.os.BinderProxy@c5f3957
+12-27 21:03:12.781 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10237, TargetPkg: com.spottventures.onus
+12-27 21:03:12.782 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10237, TargetPkg: com.spottventures.onus
+12-27 21:03:12.914 I/OnusPlayer( 4796): car autoplay setting: default=on now=on
+12-27 21:03:13.114 E/chromium( 4901): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:03:13.114 E/chromium( 4901): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:03:13.445 E/chromium( 4901): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:03:13.445 E/chromium( 4901): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:03:13.534 E/chromium( 4901): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:03:13.534 E/chromium( 4901): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:03:13.535 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: 10222, SourcePkg: null, TargetUid: 10222, TargetPkg: com.google.android.gms
+12-27 21:03:15.089 W/ActivityManager(  661): pid 1525 com.google.android.gms.persistent sent binder code 2 with flags 1 and got error -32
+12-27 21:03:15.157 I/ActivityManager(  661): Process com.google.android.nfc (pid 4840) has died: pers PER 
+12-27 21:03:15.167 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 4840:com.google.android.nfc/1027}
+12-27 21:03:15.182 I/ActivityManager(  661): Start proc 5009:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:03:18.688 I/ActivityManager(  661): Process com.google.android.nfc (pid 5009) has died: pers PER 
+12-27 21:03:18.704 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 5009:com.google.android.nfc/1027}
+12-27 21:03:18.806 W/ActivityManager(  661): Slow operation: 101ms so far, now at startProcess: returned from zygote!
+12-27 21:03:18.811 W/ActivityManager(  661): Slow operation: 106ms so far, now at startProcess: done updating battery stats
+12-27 21:03:18.814 W/ActivityManager(  661): Slow operation: 108ms so far, now at startProcess: building log message
+12-27 21:03:18.814 I/ActivityManager(  661): Start proc 5066:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:03:18.814 W/ActivityManager(  661): Slow operation: 108ms so far, now at startProcess: starting to update pids map
+12-27 21:03:18.815 W/ActivityManager(  661): Slow operation: 110ms so far, now at startProcess: done updating pids map
+12-27 21:03:18.932 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10222, TargetPkg: com.google.android.gms
+12-27 21:03:19.433 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10222, TargetPkg: com.google.android.gms
+12-27 21:03:22.217 I/ActivityManager(  661): Process com.google.android.nfc (pid 5066) has died: pers PER 
+12-27 21:03:22.224 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 5066:com.google.android.nfc/1027}
+12-27 21:03:22.239 I/ActivityManager(  661): Start proc 5141:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:03:22.987 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10222, TargetPkg: com.google.android.gms
+12-27 21:03:23.033 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: 10222, SourcePkg: null, TargetUid: 10222, TargetPkg: com.google.android.gms
+12-27 21:03:23.505 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10222, TargetPkg: com.google.android.gms
+12-27 21:03:25.517 I/ActivityManager(  661): Process com.google.android.nfc (pid 5141) has died: pers PER 
+12-27 21:03:25.518 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 5141:com.google.android.nfc/1027}
+12-27 21:03:25.526 I/ActivityManager(  661): Start proc 5193:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:03:27.352 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: 10222, SourcePkg: null, TargetUid: 10222, TargetPkg: com.google.android.gms
+12-27 21:03:28.778 I/ActivityManager(  661): Process com.google.android.nfc (pid 5193) has died: pers PER 
+12-27 21:03:28.781 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 5193:com.google.android.nfc/1027}
+12-27 21:03:28.793 I/ActivityManager(  661): Start proc 5239:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:03:32.264 I/ActivityManager(  661): Process com.google.android.nfc (pid 5239) has died: pers PER 
+12-27 21:03:32.265 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 5239:com.google.android.nfc/1027}
+12-27 21:03:32.282 I/ActivityManager(  661): Start proc 5293:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:03:32.539 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: 10222, SourcePkg: null, TargetUid: 10222, TargetPkg: com.google.android.gms
+12-27 21:03:32.871 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: 10222, SourcePkg: null, TargetUid: 10222, TargetPkg: com.google.android.gms
+12-27 21:03:33.635 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: 10222, SourcePkg: null, TargetUid: 10222, TargetPkg: com.google.android.gms
+12-27 21:03:34.654 I/ActivityManager(  661): Force stopping com.spottventures.onus appid=10237 user=0: clear data
+12-27 21:03:34.655 I/ActivityManager(  661): Killing 4796:com.spottventures.onus/u0a237 (adj 0): stop com.spottventures.onus due to clear data
+12-27 21:03:34.670 I/ActivityManager(  661): Killing 4901:com.spottventures.onus:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a237i1 (adj 0): isolated not needed
+12-27 21:03:34.704 I/ActivityManager(  661): Force stopping com.spottventures.onus appid=10237 user=0: clearApplicationUserData
+12-27 21:03:34.905 W/ActivityManager(  661): setHasOverlayUi called on unknown pid: 4796
+12-27 21:03:35.531 W/ActivityManager(  661): pid 661 system sent binder code 7 with flags 1 and got error -32
+12-27 21:03:35.675 I/ActivityManager(  661): Process com.google.android.nfc (pid 5293) has died: pers PER 
+12-27 21:03:35.686 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 5293:com.google.android.nfc/1027}
+12-27 21:03:35.744 W/ActivityManager(  661): Slow operation: 59ms so far, now at startProcess: returned from zygote!
+12-27 21:03:35.745 W/ActivityManager(  661): Slow operation: 59ms so far, now at startProcess: done updating battery stats
+12-27 21:03:35.745 W/ActivityManager(  661): Slow operation: 59ms so far, now at startProcess: building log message
+12-27 21:03:35.745 I/ActivityManager(  661): Start proc 5366:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:03:35.745 W/ActivityManager(  661): Slow operation: 60ms so far, now at startProcess: starting to update pids map
+12-27 21:03:35.745 W/ActivityManager(  661): Slow operation: 60ms so far, now at startProcess: done updating pids map
+12-27 21:03:36.073 W/ActivityManager(  661): Slow operation: 67ms so far, now at startProcess: returned from zygote!
+12-27 21:03:36.073 W/ActivityManager(  661): Slow operation: 67ms so far, now at startProcess: done updating battery stats
+12-27 21:03:36.074 W/ActivityManager(  661): Slow operation: 67ms so far, now at startProcess: building log message
+12-27 21:03:36.074 I/ActivityManager(  661): Start proc 5388:com.spottventures.onus/u0a237 for next-top-activity {com.spottventures.onus/com.spottventures.onus.MainActivity}
+12-27 21:03:36.074 W/ActivityManager(  661): Slow operation: 67ms so far, now at startProcess: starting to update pids map
+12-27 21:03:36.093 W/ActivityManager(  661): Slow operation: 87ms so far, now at startProcess: done updating pids map
+12-27 21:03:36.289 W/ActivityManager(  661): Slow operation: 79ms so far, now at attachApplicationLocked: after updateOomAdjLocked
+12-27 21:03:37.196 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: 10222, SourcePkg: null, TargetUid: 10222, TargetPkg: com.google.android.gms
+12-27 21:03:37.427 I/ActivityManager(  661): Start proc 5415:com.spottventures.onus:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i2 for bound-service {com.spottventures.onus/org.chromium.content.app.SandboxedProcessService0:0}
+12-27 21:03:38.247 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10237, TargetPkg: com.spottventures.onus
+12-27 21:03:38.249 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10237, TargetPkg: com.spottventures.onus
+12-27 21:03:38.332 I/OnusPlayer( 5388): car autoplay setting: default=on now=on
+12-27 21:03:38.365 I/ActivityManager(  661): Process PhantomProcessRecord {83d0d9 5463:5415:com.spottventures.onus:com.google.android.webview:sandboxed_process0:org.chromium.content.app.Sand/u0a89002i2} died
+12-27 21:03:38.503 E/chromium( 5415): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:03:38.503 E/chromium( 5415): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:03:38.539 E/chromium( 5415): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:03:38.539 E/chromium( 5415): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:03:39.010 I/ActivityManager(  661): Process com.google.android.nfc (pid 5366) has died: pers PER 
+12-27 21:03:39.018 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 5366:com.google.android.nfc/1027}
+12-27 21:03:39.034 I/ActivityManager(  661): Start proc 5486:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:03:42.256 I/ActivityManager(  661): Process com.google.android.nfc (pid 5486) has died: pers PER 
+12-27 21:03:42.256 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 5486:com.google.android.nfc/1027}
+12-27 21:03:42.274 I/ActivityManager(  661): Start proc 5520:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:03:45.380 I/ActivityManager(  661): Process com.google.android.nfc (pid 5520) has died: pers PER 
+12-27 21:03:45.380 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 5520:com.google.android.nfc/1027}
+12-27 21:03:45.385 I/ActivityManager(  661): Start proc 5538:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:03:48.431 I/ActivityManager(  661): Process com.google.android.nfc (pid 5538) has died: pers PER 
+12-27 21:03:48.432 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 5538:com.google.android.nfc/1027}
+12-27 21:03:48.437 I/ActivityManager(  661): Start proc 5556:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:03:51.043 I/ActivityManager(  661): Process com.google.android.googlequicksearchbox:googleapp (pid 4748) has died: cch CEM 
+12-27 21:03:51.044 W/ActivityManager(  661): Scheduling restart of crashed service com.google.android.googlequicksearchbox/com.google.frameworks.client.data.android.server.tiktok.search.GoogleappProcessEndpointService in 1397ms for connection
+12-27 21:03:51.044 I/ActivityManager(  661): Process com.google.android.googlequicksearchbox:search (pid 2220) has died: cch CEM 
+12-27 21:03:51.494 I/ActivityManager(  661): Process com.google.android.nfc (pid 5556) has died: pers PER 
+12-27 21:03:51.495 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 5556:com.google.android.nfc/1027}
+12-27 21:03:51.500 I/ActivityManager(  661): Start proc 5576:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:03:54.541 I/ActivityManager(  661): Process com.google.android.nfc (pid 5576) has died: pers PER 
+12-27 21:03:54.542 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 5576:com.google.android.nfc/1027}
+12-27 21:03:54.553 I/ActivityManager(  661): Start proc 5618:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:03:57.686 I/ActivityManager(  661): Force stopping com.spottventures.onus appid=10237 user=0: clear data
+12-27 21:03:57.687 I/ActivityManager(  661): Killing 5388:com.spottventures.onus/u0a237 (adj 0): stop com.spottventures.onus due to clear data
+12-27 21:03:57.693 I/ActivityManager(  661): Killing 5415:com.spottventures.onus:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a237i2 (adj 0): isolated not needed
+12-27 21:03:57.707 W/ActivityManager(  661): pid 661 system sent binder code 4 with flags 1 and got error -32
+12-27 21:03:57.717 I/ActivityManager(  661): Force stopping com.spottventures.onus appid=10237 user=0: clearApplicationUserData
+12-27 21:03:57.719 I/ActivityManager(  661): Process com.google.android.nfc (pid 5618) has died: pers PER 
+12-27 21:03:57.720 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 5618:com.google.android.nfc/1027}
+12-27 21:03:57.737 I/ActivityManager(  661): Start proc 5654:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:03:57.976 W/ActivityManager(  661): pid 661 system sent binder code 1 with flags 1 and got error -32
+12-27 21:03:57.987 W/ActivityManager(  661): pid 661 system sent binder code 1 with flags 1 and got error -32
+12-27 21:03:58.033 W/ActivityManager(  661): setHasOverlayUi called on unknown pid: 5388
+12-27 21:03:58.327 W/ActivityManager(  661): pid 661 system sent binder code 7 with flags 1 and got error -32
+12-27 21:03:58.396 I/ActivityManager(  661): Start proc 5702:com.spottventures.onus/u0a237 for next-top-activity {com.spottventures.onus/com.spottventures.onus.MainActivity}
+12-27 21:03:58.512 W/ActivityManager(  661): Slow operation: 57ms so far, now at attachApplicationLocked: after updateOomAdjLocked
+12-27 21:03:58.805 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: 10222, SourcePkg: null, TargetUid: 10222, TargetPkg: com.google.android.gms
+12-27 21:03:59.672 I/ActivityManager(  661): Start proc 5733:com.spottventures.onus:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i3 for bound-service {com.spottventures.onus/org.chromium.content.app.SandboxedProcessService0:0}
+12-27 21:04:00.183 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10237, TargetPkg: com.spottventures.onus
+12-27 21:04:00.294 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10237, TargetPkg: com.spottventures.onus
+12-27 21:04:00.329 I/OnusPlayer( 5702): car autoplay setting: default=on now=on
+12-27 21:04:00.363 E/chromium( 5733): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:04:00.363 E/chromium( 5733): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:04:00.467 E/chromium( 5733): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:04:00.467 E/chromium( 5733): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:04:00.543 E/chromium( 5733): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:04:00.543 E/chromium( 5733): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:04:00.956 I/ActivityManager(  661): Process com.google.android.nfc (pid 5654) has died: pers PER 
+12-27 21:04:00.956 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 5654:com.google.android.nfc/1027}
+12-27 21:04:00.997 I/ActivityManager(  661): Start proc 5804:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:04:04.362 I/ActivityManager(  661): Process com.google.android.nfc (pid 5804) has died: pers PER 
+12-27 21:04:04.367 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 5804:com.google.android.nfc/1027}
+12-27 21:04:04.418 I/ActivityManager(  661): Start proc 5853:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:04:04.418 W/ActivityManager(  661): Slow operation: 51ms so far, now at startProcess: done updating pids map
+12-27 21:04:05.292 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: 10222, SourcePkg: null, TargetUid: 10222, TargetPkg: com.google.android.gms
+12-27 21:04:07.530 I/ActivityManager(  661): Process com.google.android.nfc (pid 5853) has died: pers PER 
+12-27 21:04:07.531 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 5853:com.google.android.nfc/1027}
+12-27 21:04:07.536 I/ActivityManager(  661): Start proc 5880:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:04:10.609 I/ActivityManager(  661): Process com.google.android.nfc (pid 5880) has died: pers PER 
+12-27 21:04:10.610 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 5880:com.google.android.nfc/1027}
+12-27 21:04:10.624 I/ActivityManager(  661): Start proc 5901:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:04:13.739 I/ActivityManager(  661): Process com.google.android.nfc (pid 5901) has died: pers PER 
+12-27 21:04:13.740 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 5901:com.google.android.nfc/1027}
+12-27 21:04:13.744 I/ActivityManager(  661): Start proc 5918:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:04:15.082 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10158, TargetPkg: com.google.android.settings.intelligence
+12-27 21:04:15.085 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10158, TargetPkg: com.google.android.settings.intelligence
+12-27 21:04:15.120 E/ActivityManager(  661): Unable to freeze binder for 4545: -11
+12-27 21:04:15.122 I/ActivityManager(  661): Killing 4545:com.google.android.settings.intelligence/u0a158 (adj 0): change com.google.android.settings.intelligence
+12-27 21:04:15.128 W/ActivityManager(  661): Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.worker.RoutinesJobIntentService in 1159ms for connection
+12-27 21:04:15.158 W/ActivityManager(  661): ProcessRecord{22a43a3 0:com.google.android.settings.intelligence/u0a158} is attached to a previous process 4545
+12-27 21:04:15.200 W/ActivityManager(  661): pid 1525 com.google.android.gms.persistent sent binder code 3 with flags 0 and got error -32
+12-27 21:04:15.217 W/ActivityManager(  661): Slow operation: 59ms so far, now at startProcess: asking zygote to start proc
+12-27 21:04:15.224 W/ActivityManager(  661): Slow operation: 65ms so far, now at startProcess: returned from zygote!
+12-27 21:04:15.224 W/ActivityManager(  661): Slow operation: 66ms so far, now at startProcess: done updating battery stats
+12-27 21:04:15.224 W/ActivityManager(  661): Slow operation: 66ms so far, now at startProcess: building log message
+12-27 21:04:15.224 I/ActivityManager(  661): Start proc 5958:com.google.android.settings.intelligence/u0a158 for bound-service {com.google.android.settings.intelligence/androidx.work.impl.background.systemjob.SystemJobService}
+12-27 21:04:15.224 W/ActivityManager(  661): Slow operation: 66ms so far, now at startProcess: starting to update pids map
+12-27 21:04:15.224 W/ActivityManager(  661): Slow operation: 66ms so far, now at startProcess: done updating pids map
+12-27 21:04:15.313 W/ActivityManager(  661): pid 661 system sent binder code 2 with flags 1 and got error -32
+12-27 21:04:15.318 W/ActivityManager(  661): pid 661 system sent binder code 2 with flags 1 and got error -32
+12-27 21:04:15.318 W/ActivityManager(  661): pid 661 system sent binder code 2 with flags 1 and got error -32
+12-27 21:04:15.318 W/ActivityManager(  661): pid 661 system sent binder code 2 with flags 1 and got error -32
+12-27 21:04:15.318 W/ActivityManager(  661): pid 661 system sent binder code 2 with flags 1 and got error -32
+12-27 21:04:15.318 W/ActivityManager(  661): pid 661 system sent binder code 2 with flags 1 and got error -32
+12-27 21:04:15.318 W/ActivityManager(  661): pid 661 system sent binder code 2 with flags 1 and got error -32
+12-27 21:04:15.318 W/ActivityManager(  661): pid 661 system sent binder code 2 with flags 1 and got error -32
+12-27 21:04:15.318 W/ActivityManager(  661): pid 661 system sent binder code 2 with flags 1 and got error -32
+12-27 21:04:15.318 W/ActivityManager(  661): pid 661 system sent binder code 2 with flags 1 and got error -32
+12-27 21:04:15.318 W/ActivityManager(  661): pid 661 system sent binder code 2 with flags 1 and got error -32
+12-27 21:04:15.318 W/ActivityManager(  661): pid 661 system sent binder code 2 with flags 1 and got error -32
+12-27 21:04:15.318 W/ActivityManager(  661): pid 661 system sent binder code 2 with flags 1 and got error -32
+12-27 21:04:15.318 W/ActivityManager(  661): pid 661 system sent binder code 2 with flags 1 and got error -32
+12-27 21:04:15.337 W/ActivityManager(  661): pid 661 system sent binder code 2 with flags 1 and got error -32
+12-27 21:04:15.337 W/ActivityManager(  661): pid 661 system sent binder code 2 with flags 1 and got error -32
+12-27 21:04:15.362 W/ActivityManager(  661): pid 661 system sent binder code 2 with flags 1 and got error -32
+12-27 21:04:15.362 W/ActivityManager(  661): pid 661 system sent binder code 2 with flags 1 and got error -32
+12-27 21:04:15.364 W/ActivityManager(  661): pid 661 system sent binder code 2 with flags 1 and got error -32
+12-27 21:04:15.364 W/ActivityManager(  661): pid 661 system sent binder code 2 with flags 1 and got error -32
+12-27 21:04:15.364 W/ActivityManager(  661): pid 661 system sent binder code 2 with flags 1 and got error -32
+12-27 21:04:15.380 W/ActivityManager(  661): pid 661 system sent binder code 2 with flags 1 and got error -32
+12-27 21:04:15.380 W/ActivityManager(  661): pid 661 system sent binder code 2 with flags 1 and got error -32
+12-27 21:04:15.496 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10158, TargetPkg: com.google.android.settings.intelligence
+12-27 21:04:15.497 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10158, TargetPkg: com.google.android.settings.intelligence
+12-27 21:04:15.553 W/ActivityManager(  661): Unable to start service Intent { act=com.google.android.gms.home.wifipresence.service.START xflg=0x4 pkg=com.google.android.gms } U=0: not found
+12-27 21:04:15.555 W/ActivityManager(  661): Unbind failed: could not find connection for android.os.BinderProxy@f6e2be6
+12-27 21:04:15.583 W/ActivityManager(  661): Unable to start service Intent { act=com.google.android.gms.home.wifipresence.service.START xflg=0x4 pkg=com.google.android.gms } U=0: not found
+12-27 21:04:15.583 W/ActivityManager(  661): Unbind failed: could not find connection for android.os.BinderProxy@20073d4
+12-27 21:04:15.777 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10158, TargetPkg: com.google.android.settings.intelligence
+12-27 21:04:15.778 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10158, TargetPkg: com.google.android.settings.intelligence
+12-27 21:04:15.856 W/ActivityManager(  661): pid 5958 com.google.android.settings.intelligence sent binder code 6 with flags 2 and got error -74
+12-27 21:04:15.866 W/ActivityManager(  661): Unable to start service Intent { act=com.google.android.gms.home.wifipresence.service.START xflg=0x4 pkg=com.google.android.gms } U=0: not found
+12-27 21:04:15.870 W/ActivityManager(  661): Unbind failed: could not find connection for android.os.BinderProxy@4c8ff59
+12-27 21:04:15.878 W/ActivityManager(  661): Unable to start service Intent { act=com.google.android.gms.home.wifipresence.service.START xflg=0x4 pkg=com.google.android.gms } U=0: not found
+12-27 21:04:15.879 W/ActivityManager(  661): Unbind failed: could not find connection for android.os.BinderProxy@f38071e
+12-27 21:04:16.787 I/ActivityManager(  661): Process com.google.android.nfc (pid 5918) has died: pers PER 
+12-27 21:04:16.788 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 5918:com.google.android.nfc/1027}
+12-27 21:04:16.794 I/ActivityManager(  661): Start proc 6009:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:04:19.155 I/ActivityManager(  661): Force stopping com.spottventures.onus appid=10237 user=0: clear data
+12-27 21:04:19.157 I/ActivityManager(  661): Killing 5702:com.spottventures.onus/u0a237 (adj 0): stop com.spottventures.onus due to clear data
+12-27 21:04:19.158 I/ActivityManager(  661): Killing 5733:com.spottventures.onus:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a237i3 (adj 0): isolated not needed
+12-27 21:04:19.201 I/ActivityManager(  661): Force stopping com.spottventures.onus appid=10237 user=0: clearApplicationUserData
+12-27 21:04:19.303 W/ActivityManager(  661): setHasOverlayUi called on unknown pid: 5702
+12-27 21:04:19.694 W/ActivityManager(  661): pid 661 system sent binder code 7 with flags 1 and got error -32
+12-27 21:04:19.868 I/ActivityManager(  661): Process com.google.android.nfc (pid 6009) has died: pers PER 
+12-27 21:04:19.872 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 6009:com.google.android.nfc/1027}
+12-27 21:04:19.896 I/ActivityManager(  661): Start proc 6063:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:04:20.365 I/ActivityManager(  661): Start proc 6084:com.spottventures.onus/u0a237 for next-top-activity {com.spottventures.onus/com.spottventures.onus.MainActivity}
+12-27 21:04:20.494 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: 10222, SourcePkg: null, TargetUid: 10222, TargetPkg: com.google.android.gms
+12-27 21:04:21.458 I/ActivityManager(  661): Start proc 6113:com.spottventures.onus:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i4 for bound-service {com.spottventures.onus/org.chromium.content.app.SandboxedProcessService0:0}
+12-27 21:04:21.868 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10237, TargetPkg: com.spottventures.onus
+12-27 21:04:21.869 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10237, TargetPkg: com.spottventures.onus
+12-27 21:04:21.915 I/OnusPlayer( 6084): car autoplay setting: default=on now=on
+12-27 21:04:22.134 E/chromium( 6113): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:04:22.134 E/chromium( 6113): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:04:22.259 E/chromium( 6113): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:04:22.261 E/chromium( 6113): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:04:22.476 E/chromium( 6113): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:04:22.478 E/chromium( 6113): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:04:22.541 E/chromium( 6113): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:04:22.541 E/chromium( 6113): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:04:22.597 E/chromium( 6113): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:04:22.597 E/chromium( 6113): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:04:22.645 E/chromium( 6113): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:04:22.645 E/chromium( 6113): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:04:23.051 I/ActivityManager(  661): Process com.google.android.nfc (pid 6063) has died: pers PER 
+12-27 21:04:23.052 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 6063:com.google.android.nfc/1027}
+12-27 21:04:23.067 I/ActivityManager(  661): Start proc 6192:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:04:25.077 W/ActivityManager(  661): pid 661 system sent binder code 2 with flags 1 and got error -32
+12-27 21:04:26.198 I/ActivityManager(  661): Process com.google.android.nfc (pid 6192) has died: pers PER 
+12-27 21:04:26.198 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 6192:com.google.android.nfc/1027}
+12-27 21:04:26.203 I/ActivityManager(  661): Start proc 6214:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:04:29.244 I/ActivityManager(  661): Process com.google.android.nfc (pid 6214) has died: pers PER 
+12-27 21:04:29.245 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 6214:com.google.android.nfc/1027}
+12-27 21:04:29.250 I/ActivityManager(  661): Start proc 6232:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:04:32.296 I/ActivityManager(  661): Process com.google.android.nfc (pid 6232) has died: pers PER 
+12-27 21:04:32.297 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 6232:com.google.android.nfc/1027}
+12-27 21:04:32.301 I/ActivityManager(  661): Start proc 6249:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:04:35.358 I/ActivityManager(  661): Process com.google.android.nfc (pid 6249) has died: pers PER 
+12-27 21:04:35.358 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 6249:com.google.android.nfc/1027}
+12-27 21:04:35.362 I/ActivityManager(  661): Start proc 6269:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:04:38.402 I/ActivityManager(  661): Process com.google.android.nfc (pid 6269) has died: pers PER 
+12-27 21:04:38.403 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 6269:com.google.android.nfc/1027}
+12-27 21:04:38.407 I/ActivityManager(  661): Start proc 6288:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:04:41.457 I/ActivityManager(  661): Process com.google.android.nfc (pid 6288) has died: pers PER 
+12-27 21:04:41.457 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 6288:com.google.android.nfc/1027}
+12-27 21:04:41.462 I/ActivityManager(  661): Start proc 6310:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:04:44.513 I/ActivityManager(  661): Process com.google.android.nfc (pid 6310) has died: pers PER 
+12-27 21:04:44.513 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 6310:com.google.android.nfc/1027}
+12-27 21:04:44.519 I/ActivityManager(  661): Start proc 6356:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:04:46.627 I/ActivityManager(  661): Force stopping com.spottventures.onus appid=10237 user=0: clear data
+12-27 21:04:46.636 I/ActivityManager(  661): Killing 6084:com.spottventures.onus/u0a237 (adj 0): stop com.spottventures.onus due to clear data
+12-27 21:04:46.638 I/ActivityManager(  661): Killing 6113:com.spottventures.onus:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a237i4 (adj 0): isolated not needed
+12-27 21:04:46.655 I/ActivityManager(  661): Force stopping com.spottventures.onus appid=10237 user=0: clearApplicationUserData
+12-27 21:04:47.127 W/ActivityManager(  661): setHasOverlayUi called on unknown pid: 6084
+12-27 21:04:47.136 W/ActivityManager(  661): pid 661 system sent binder code 7 with flags 1 and got error -32
+12-27 21:04:47.397 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: 10222, SourcePkg: null, TargetUid: 10222, TargetPkg: com.google.android.gms
+12-27 21:04:47.515 W/ActivityManager(  661): Slow operation: 93ms so far, now at startProcess: returned from zygote!
+12-27 21:04:47.515 W/ActivityManager(  661): Slow operation: 93ms so far, now at startProcess: done updating battery stats
+12-27 21:04:47.515 W/ActivityManager(  661): Slow operation: 93ms so far, now at startProcess: building log message
+12-27 21:04:47.515 I/ActivityManager(  661): Start proc 6422:com.spottventures.onus/u0a237 for next-top-activity {com.spottventures.onus/com.spottventures.onus.MainActivity}
+12-27 21:04:47.515 W/ActivityManager(  661): Slow operation: 93ms so far, now at startProcess: starting to update pids map
+12-27 21:04:47.515 W/ActivityManager(  661): Slow operation: 93ms so far, now at startProcess: done updating pids map
+12-27 21:04:47.631 I/ActivityManager(  661): Process com.google.android.nfc (pid 6356) has died: pers PER 
+12-27 21:04:47.659 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 6356:com.google.android.nfc/1027}
+12-27 21:04:47.738 W/ActivityManager(  661): Slow operation: 79ms so far, now at startProcess: returned from zygote!
+12-27 21:04:47.738 W/ActivityManager(  661): Slow operation: 79ms so far, now at startProcess: done updating battery stats
+12-27 21:04:47.738 W/ActivityManager(  661): Slow operation: 79ms so far, now at startProcess: building log message
+12-27 21:04:47.738 I/ActivityManager(  661): Start proc 6437:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:04:47.738 W/ActivityManager(  661): Slow operation: 79ms so far, now at startProcess: starting to update pids map
+12-27 21:04:47.739 W/ActivityManager(  661): Slow operation: 80ms so far, now at startProcess: done updating pids map
+12-27 21:04:47.866 W/ActivityManager(  661): Slow operation: 90ms so far, now at attachApplicationLocked: immediately after bindApplication
+12-27 21:04:47.866 W/ActivityManager(  661): Slow operation: 90ms so far, now at attachApplicationLocked: after updateLruProcessLocked
+12-27 21:04:47.866 W/ActivityManager(  661): Slow operation: 91ms so far, now at attachApplicationLocked: after updateOomAdjLocked
+12-27 21:04:48.063 I/ActivityManager(  661): binder error: kill 2216 Sync transaction while frozen
+12-27 21:04:48.078 I/ActivityManager(  661): Killing 2216:android.process.acore/u0a109 (adj 905): Sync transaction while frozen
+12-27 21:04:48.080 I/ActivityManager(  661): binder error: kill 2216 Sync transaction while frozen
+12-27 21:04:48.084 W/ActivityManager(  661): pid 3736 com.google.android.dialer sent binder code 24 with flags 0 and got error -2147483639
+12-27 21:04:48.125 I/ActivityManager(  661): Process android.process.acore (pid 2216) early provider death
+12-27 21:04:48.701 I/ActivityManager(  661): Start proc 6465:com.spottventures.onus:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i5 for bound-service {com.spottventures.onus/org.chromium.content.app.SandboxedProcessService0:0}
+12-27 21:04:49.256 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10237, TargetPkg: com.spottventures.onus
+12-27 21:04:49.257 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10237, TargetPkg: com.spottventures.onus
+12-27 21:04:49.395 I/OnusPlayer( 6422): car autoplay setting: default=on now=on
+12-27 21:04:49.485 E/chromium( 6465): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:04:49.485 E/chromium( 6465): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:04:49.579 E/chromium( 6465): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:04:49.580 E/chromium( 6465): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:04:51.171 I/ActivityManager(  661): Process com.google.android.nfc (pid 6437) has died: pers PER 
+12-27 21:04:51.175 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 6437:com.google.android.nfc/1027}
+12-27 21:04:51.198 I/ActivityManager(  661): Start proc 6544:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:04:54.339 I/ActivityManager(  661): Process com.google.android.nfc (pid 6544) has died: pers PER 
+12-27 21:04:54.339 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 6544:com.google.android.nfc/1027}
+12-27 21:04:54.353 I/ActivityManager(  661): Start proc 6566:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:04:57.459 I/ActivityManager(  661): Process com.google.android.nfc (pid 6566) has died: pers PER 
+12-27 21:04:57.459 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 6566:com.google.android.nfc/1027}
+12-27 21:04:57.479 I/ActivityManager(  661): Start proc 6584:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:05:00.523 I/ActivityManager(  661): Process com.google.android.nfc (pid 6584) has died: pers PER 
+12-27 21:05:00.524 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 6584:com.google.android.nfc/1027}
+12-27 21:05:00.529 I/ActivityManager(  661): Start proc 6604:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:05:03.639 I/ActivityManager(  661): Process com.google.android.nfc (pid 6604) has died: pers PER 
+12-27 21:05:03.640 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 6604:com.google.android.nfc/1027}
+12-27 21:05:03.659 I/ActivityManager(  661): Start proc 6641:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:05:06.757 I/ActivityManager(  661): Process com.google.android.nfc (pid 6641) has died: pers PER 
+12-27 21:05:06.757 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 6641:com.google.android.nfc/1027}
+12-27 21:05:06.779 I/ActivityManager(  661): Start proc 6691:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:05:07.307 I/ActivityManager(  661): Force stopping com.spottventures.onus appid=10237 user=0: clear data
+12-27 21:05:07.308 I/ActivityManager(  661): Killing 6422:com.spottventures.onus/u0a237 (adj 0): stop com.spottventures.onus due to clear data
+12-27 21:05:07.312 I/ActivityManager(  661): Killing 6465:com.spottventures.onus:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a237i5 (adj 0): isolated not needed
+12-27 21:05:07.341 I/ActivityManager(  661): Force stopping com.spottventures.onus appid=10237 user=0: clearApplicationUserData
+12-27 21:05:07.407 W/ActivityManager(  661): setHasOverlayUi called on unknown pid: 6422
+12-27 21:05:07.857 W/ActivityManager(  661): pid 661 system sent binder code 7 with flags 1 and got error -32
+12-27 21:05:08.596 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: 10222, SourcePkg: null, TargetUid: 10222, TargetPkg: com.google.android.gms
+12-27 21:05:08.619 I/ActivityManager(  661): Start proc 6746:com.spottventures.onus/u0a237 for next-top-activity {com.spottventures.onus/com.spottventures.onus.MainActivity}
+12-27 21:05:09.575 I/ActivityManager(  661): Start proc 6772:com.spottventures.onus:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i6 for bound-service {com.spottventures.onus/org.chromium.content.app.SandboxedProcessService0:0}
+12-27 21:05:09.990 I/ActivityManager(  661): Process com.google.android.nfc (pid 6691) has died: pers PER 
+12-27 21:05:09.996 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 6691:com.google.android.nfc/1027}
+12-27 21:05:10.010 I/ActivityManager(  661): Start proc 6827:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:05:10.042 I/ActivityManager(  661): Process PhantomProcessRecord {15efa9c 6818:6772:com.spottventures.onus:com.google.android.webview:sandboxed_process0:org.chromium.content.app.Sand/u0a89006i6} died
+12-27 21:05:10.046 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10237, TargetPkg: com.spottventures.onus
+12-27 21:05:10.060 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10237, TargetPkg: com.spottventures.onus
+12-27 21:05:10.102 I/OnusPlayer( 6746): car autoplay setting: default=on now=on
+12-27 21:05:10.147 E/chromium( 6772): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:05:10.147 E/chromium( 6772): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:05:10.386 E/chromium( 6772): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:05:10.387 E/chromium( 6772): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:05:10.495 E/chromium( 6772): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:05:10.495 E/chromium( 6772): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:05:10.693 E/chromium( 6772): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:05:10.693 E/chromium( 6772): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:05:10.735 E/chromium( 6772): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:05:10.735 E/chromium( 6772): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:05:13.120 I/ActivityManager(  661): Process com.google.android.nfc (pid 6827) has died: pers PER 
+12-27 21:05:13.121 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 6827:com.google.android.nfc/1027}
+12-27 21:05:13.129 I/ActivityManager(  661): Start proc 6869:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:05:16.252 I/ActivityManager(  661): Process com.google.android.nfc (pid 6869) has died: pers PER 
+12-27 21:05:16.252 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 6869:com.google.android.nfc/1027}
+12-27 21:05:16.258 I/ActivityManager(  661): Start proc 6889:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:05:19.403 I/ActivityManager(  661): Process com.google.android.nfc (pid 6889) has died: pers PER 
+12-27 21:05:19.405 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 6889:com.google.android.nfc/1027}
+12-27 21:05:19.426 I/ActivityManager(  661): Start proc 6909:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:05:22.527 I/ActivityManager(  661): Process com.google.android.nfc (pid 6909) has died: pers PER 
+12-27 21:05:22.528 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 6909:com.google.android.nfc/1027}
+12-27 21:05:22.533 I/ActivityManager(  661): Start proc 6926:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:05:25.580 I/ActivityManager(  661): Process com.google.android.nfc (pid 6926) has died: pers PER 
+12-27 21:05:25.581 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 6926:com.google.android.nfc/1027}
+12-27 21:05:25.590 I/ActivityManager(  661): Start proc 6970:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:05:27.995 I/ActivityManager(  661): Force stopping com.spottventures.onus appid=10237 user=0: clear data
+12-27 21:05:28.000 I/ActivityManager(  661): Killing 6746:com.spottventures.onus/u0a237 (adj 0): stop com.spottventures.onus due to clear data
+12-27 21:05:28.002 I/ActivityManager(  661): Killing 6772:com.spottventures.onus:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a237i6 (adj 0): isolated not needed
+12-27 21:05:28.068 I/ActivityManager(  661): Force stopping com.spottventures.onus appid=10237 user=0: clearApplicationUserData
+12-27 21:05:28.076 W/ActivityManager(  661): setHasOverlayUi called on unknown pid: 6746
+12-27 21:05:28.463 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: 10222, SourcePkg: null, TargetUid: 10222, TargetPkg: com.google.android.gms
+12-27 21:05:28.624 W/ActivityManager(  661): pid 661 system sent binder code 7 with flags 1 and got error -32
+12-27 21:05:28.685 W/ActivityManager(  661): Slow operation: 94ms so far, now at startProcess: done creating new process record
+12-27 21:05:28.685 W/ActivityManager(  661): Slow operation: 94ms so far, now at startProcess: stepping in to startProcess
+12-27 21:05:28.697 W/ActivityManager(  661): Slow operation: 107ms so far, now at startProcess: done starting proc!
+12-27 21:05:28.784 W/ActivityManager(  661): Slow operation: 100ms so far, now at startProcess: asking zygote to start proc
+12-27 21:05:28.815 W/ActivityManager(  661): Slow operation: 130ms so far, now at startProcess: returned from zygote!
+12-27 21:05:28.815 W/ActivityManager(  661): Slow operation: 131ms so far, now at startProcess: done updating battery stats
+12-27 21:05:28.815 W/ActivityManager(  661): Slow operation: 131ms so far, now at startProcess: building log message
+12-27 21:05:28.815 I/ActivityManager(  661): Start proc 7037:com.spottventures.onus/u0a237 for next-top-activity {com.spottventures.onus/com.spottventures.onus.MainActivity}
+12-27 21:05:28.815 W/ActivityManager(  661): Slow operation: 131ms so far, now at startProcess: starting to update pids map
+12-27 21:05:28.818 W/ActivityManager(  661): Slow operation: 133ms so far, now at startProcess: done updating pids map
+12-27 21:05:28.826 I/ActivityManager(  661): Process com.google.android.nfc (pid 6970) has died: pers PER 
+12-27 21:05:28.827 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 6970:com.google.android.nfc/1027}
+12-27 21:05:28.854 I/ActivityManager(  661): Start proc 7038:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:05:30.017 I/ActivityManager(  661): Start proc 7077:com.spottventures.onus:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i7 for bound-service {com.spottventures.onus/org.chromium.content.app.SandboxedProcessService0:0}
+12-27 21:05:30.593 I/ActivityManager(  661): Process PhantomProcessRecord {6a0a564 7125:7077:com.spottventures.onus:com.google.android.webview:sandboxed_process0:org.chromium.content.app.Sand/u0a89007i7} died
+12-27 21:05:30.646 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10237, TargetPkg: com.spottventures.onus
+12-27 21:05:30.648 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10237, TargetPkg: com.spottventures.onus
+12-27 21:05:30.723 I/OnusPlayer( 7037): car autoplay setting: default=on now=on
+12-27 21:05:30.805 E/chromium( 7077): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:05:30.805 E/chromium( 7077): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:05:30.870 E/chromium( 7077): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:05:30.870 E/chromium( 7077): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:05:32.153 I/ActivityManager(  661): Process com.google.android.nfc (pid 7038) has died: pers PER 
+12-27 21:05:32.154 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 7038:com.google.android.nfc/1027}
+12-27 21:05:32.174 I/ActivityManager(  661): Start proc 7154:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:05:35.412 I/ActivityManager(  661): Process com.google.android.nfc (pid 7154) has died: pers PER 
+12-27 21:05:35.412 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 7154:com.google.android.nfc/1027}
+12-27 21:05:35.417 I/ActivityManager(  661): Start proc 7180:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:05:38.470 I/ActivityManager(  661): Process com.google.android.nfc (pid 7180) has died: pers PER 
+12-27 21:05:38.471 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 7180:com.google.android.nfc/1027}
+12-27 21:05:38.476 I/ActivityManager(  661): Start proc 7198:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:05:41.516 I/ActivityManager(  661): Process com.google.android.nfc (pid 7198) has died: pers PER 
+12-27 21:05:41.517 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 7198:com.google.android.nfc/1027}
+12-27 21:05:41.521 I/ActivityManager(  661): Start proc 7218:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:05:44.567 I/ActivityManager(  661): Process com.google.android.nfc (pid 7218) has died: pers PER 
+12-27 21:05:44.567 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 7218:com.google.android.nfc/1027}
+12-27 21:05:44.576 I/ActivityManager(  661): Start proc 7254:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:05:47.700 I/ActivityManager(  661): Process com.google.android.nfc (pid 7254) has died: pers PER 
+12-27 21:05:47.701 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 7254:com.google.android.nfc/1027}
+12-27 21:05:47.705 I/ActivityManager(  661): Start proc 7290:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:05:49.133 I/ActivityManager(  661): Force stopping com.spottventures.onus appid=10237 user=0: clear data
+12-27 21:05:49.139 I/ActivityManager(  661): Killing 7037:com.spottventures.onus/u0a237 (adj 0): stop com.spottventures.onus due to clear data
+12-27 21:05:49.144 I/ActivityManager(  661): Killing 7077:com.spottventures.onus:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a237i7 (adj 0): isolated not needed
+12-27 21:05:49.200 I/ActivityManager(  661): Force stopping com.spottventures.onus appid=10237 user=0: clearApplicationUserData
+12-27 21:05:49.268 W/ActivityManager(  661): setHasOverlayUi called on unknown pid: 7037
+12-27 21:05:49.743 W/ActivityManager(  661): pid 661 system sent binder code 7 with flags 1 and got error -32
+12-27 21:05:49.917 I/ActivityManager(  661): Start proc 7346:com.spottventures.onus/u0a237 for next-top-activity {com.spottventures.onus/com.spottventures.onus.MainActivity}
+12-27 21:05:50.025 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: 10222, SourcePkg: null, TargetUid: 10222, TargetPkg: com.google.android.gms
+12-27 21:05:50.860 I/ActivityManager(  661): Process com.google.android.nfc (pid 7290) has died: pers PER 
+12-27 21:05:50.865 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 7290:com.google.android.nfc/1027}
+12-27 21:05:50.892 I/ActivityManager(  661): Start proc 7366:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:05:50.969 W/ActivityManager(  661): Unable to start service Intent { act=com.google.android.play.core.splitinstall.BIND_SPLIT_INSTALL_SERVICE xflg=0x4 pkg=com.android.vending } U=0: not found
+12-27 21:05:51.576 I/ActivityManager(  661): Start proc 7414:com.spottventures.onus:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i8 for bound-service {com.spottventures.onus/org.chromium.content.app.SandboxedProcessService0:0}
+12-27 21:05:51.887 I/ActivityManager(  661): Process PhantomProcessRecord {f4e38d 7454:7414:/u0a89008i8} died
+12-27 21:05:52.127 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10237, TargetPkg: com.spottventures.onus
+12-27 21:05:52.133 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10237, TargetPkg: com.spottventures.onus
+12-27 21:05:52.182 I/OnusPlayer( 7346): car autoplay setting: default=on now=on
+12-27 21:05:52.286 E/chromium( 7414): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:05:52.287 E/chromium( 7414): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:05:52.385 E/chromium( 7414): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:05:52.385 E/chromium( 7414): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:05:54.294 I/ActivityManager(  661): Process com.google.android.nfc (pid 7366) has died: pers PER 
+12-27 21:05:54.299 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 7366:com.google.android.nfc/1027}
+12-27 21:05:54.310 I/ActivityManager(  661): Start proc 7488:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:05:57.475 I/ActivityManager(  661): Process com.google.android.nfc (pid 7488) has died: pers PER 
+12-27 21:05:57.476 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 7488:com.google.android.nfc/1027}
+12-27 21:05:57.480 I/ActivityManager(  661): Start proc 7509:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:06:00.520 I/ActivityManager(  661): Process com.google.android.nfc (pid 7509) has died: pers PER 
+12-27 21:06:00.520 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 7509:com.google.android.nfc/1027}
+12-27 21:06:00.525 I/ActivityManager(  661): Start proc 7526:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:06:03.579 I/ActivityManager(  661): Process com.google.android.nfc (pid 7526) has died: pers PER 
+12-27 21:06:03.580 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 7526:com.google.android.nfc/1027}
+12-27 21:06:03.584 I/ActivityManager(  661): Start proc 7547:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:06:06.662 I/ActivityManager(  661): Process com.google.android.nfc (pid 7547) has died: pers PER 
+12-27 21:06:06.662 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 7547:com.google.android.nfc/1027}
+12-27 21:06:06.677 I/ActivityManager(  661): Start proc 7588:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:06:09.814 I/ActivityManager(  661): Process com.google.android.nfc (pid 7588) has died: pers PER 
+12-27 21:06:09.814 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 7588:com.google.android.nfc/1027}
+12-27 21:06:09.827 I/ActivityManager(  661): Start proc 7624:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:06:10.022 I/ActivityManager(  661): Force stopping com.spottventures.onus appid=10237 user=0: clear data
+12-27 21:06:10.023 I/ActivityManager(  661): Killing 7346:com.spottventures.onus/u0a237 (adj 0): stop com.spottventures.onus due to clear data
+12-27 21:06:10.026 I/ActivityManager(  661): Killing 7414:com.spottventures.onus:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a237i8 (adj 0): isolated not needed
+12-27 21:06:10.066 I/ActivityManager(  661): Force stopping com.spottventures.onus appid=10237 user=0: clearApplicationUserData
+12-27 21:06:10.212 W/ActivityManager(  661): setHasOverlayUi called on unknown pid: 7346
+12-27 21:06:10.803 W/ActivityManager(  661): pid 661 system sent binder code 7 with flags 1 and got error -32
+12-27 21:06:11.227 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: 10222, SourcePkg: null, TargetUid: 10222, TargetPkg: com.google.android.gms
+12-27 21:06:11.254 W/ActivityManager(  661): Slow operation: 69ms so far, now at startProcess: returned from zygote!
+12-27 21:06:11.254 W/ActivityManager(  661): Slow operation: 69ms so far, now at startProcess: done updating battery stats
+12-27 21:06:11.254 W/ActivityManager(  661): Slow operation: 69ms so far, now at startProcess: building log message
+12-27 21:06:11.254 I/ActivityManager(  661): Start proc 7676:com.spottventures.onus/u0a237 for next-top-activity {com.spottventures.onus/com.spottventures.onus.MainActivity}
+12-27 21:06:11.254 W/ActivityManager(  661): Slow operation: 69ms so far, now at startProcess: starting to update pids map
+12-27 21:06:11.255 W/ActivityManager(  661): Slow operation: 69ms so far, now at startProcess: done updating pids map
+12-27 21:06:12.101 I/ActivityManager(  661): Start proc 7702:com.spottventures.onus:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i9 for bound-service {com.spottventures.onus/org.chromium.content.app.SandboxedProcessService0:0}
+12-27 21:06:12.411 I/ActivityManager(  661): Process PhantomProcessRecord {36e76f9 7748:7702:com.spottventures.onus:com.google.android.webview:sandboxed_process0:org.chromium.content.app.Sand/u0a89009i9} died
+12-27 21:06:12.749 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10237, TargetPkg: com.spottventures.onus
+12-27 21:06:12.750 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10237, TargetPkg: com.spottventures.onus
+12-27 21:06:12.787 I/OnusPlayer( 7676): car autoplay setting: default=on now=on
+12-27 21:06:12.899 E/chromium( 7702): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:06:12.900 E/chromium( 7702): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:06:12.926 I/ActivityManager(  661): Process com.google.android.nfc (pid 7624) has died: pers PER 
+12-27 21:06:12.927 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 7624:com.google.android.nfc/1027}
+12-27 21:06:12.940 I/ActivityManager(  661): Start proc 7768:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:06:12.964 E/chromium( 7702): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:06:12.965 E/chromium( 7702): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:06:16.045 I/ActivityManager(  661): Process com.google.android.nfc (pid 7768) has died: pers PER 
+12-27 21:06:16.046 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 7768:com.google.android.nfc/1027}
+12-27 21:06:16.064 I/ActivityManager(  661): Start proc 7799:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:06:19.187 I/ActivityManager(  661): Process com.google.android.nfc (pid 7799) has died: pers PER 
+12-27 21:06:19.187 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 7799:com.google.android.nfc/1027}
+12-27 21:06:19.192 I/ActivityManager(  661): Start proc 7819:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:06:22.294 I/ActivityManager(  661): Process com.google.android.nfc (pid 7819) has died: pers PER 
+12-27 21:06:22.295 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 7819:com.google.android.nfc/1027}
+12-27 21:06:22.304 I/ActivityManager(  661): Start proc 7839:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:06:25.398 I/ActivityManager(  661): Process com.google.android.nfc (pid 7839) has died: pers PER 
+12-27 21:06:25.398 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 7839:com.google.android.nfc/1027}
+12-27 21:06:25.404 I/ActivityManager(  661): Start proc 7856:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:06:28.456 I/ActivityManager(  661): Process com.google.android.nfc (pid 7856) has died: pers PER 
+12-27 21:06:28.457 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 7856:com.google.android.nfc/1027}
+12-27 21:06:28.464 I/ActivityManager(  661): Start proc 7908:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:06:30.552 I/ActivityManager(  661): Force stopping com.spottventures.onus appid=10237 user=0: clear data
+12-27 21:06:30.557 I/ActivityManager(  661): Killing 7676:com.spottventures.onus/u0a237 (adj 0): stop com.spottventures.onus due to clear data
+12-27 21:06:30.564 I/ActivityManager(  661): Killing 7702:com.spottventures.onus:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a237i9 (adj 0): isolated not needed
+12-27 21:06:30.591 I/ActivityManager(  661): Force stopping com.spottventures.onus appid=10237 user=0: clearApplicationUserData
+12-27 21:06:30.639 W/ActivityManager(  661): setHasOverlayUi called on unknown pid: 7676
+12-27 21:06:31.088 W/ActivityManager(  661): pid 661 system sent binder code 7 with flags 1 and got error -32
+12-27 21:06:31.113 I/ActivityManager(  661): Start proc 7967:com.spottventures.onus/u0a237 for next-top-activity {com.spottventures.onus/com.spottventures.onus.MainActivity}
+12-27 21:06:31.606 I/ActivityManager(  661): Process com.google.android.nfc (pid 7908) has died: pers PER 
+12-27 21:06:31.607 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 7908:com.google.android.nfc/1027}
+12-27 21:06:31.639 I/ActivityManager(  661): Start proc 7980:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:06:31.796 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: 10222, SourcePkg: null, TargetUid: 10222, TargetPkg: com.google.android.gms
+12-27 21:06:32.441 I/ActivityManager(  661): Start proc 8011:com.spottventures.onus:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i10 for bound-service {com.spottventures.onus/org.chromium.content.app.SandboxedProcessService0:0}
+12-27 21:06:32.916 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10237, TargetPkg: com.spottventures.onus
+12-27 21:06:32.918 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10237, TargetPkg: com.spottventures.onus
+12-27 21:06:33.034 I/OnusPlayer( 7967): car autoplay setting: default=on now=on
+12-27 21:06:33.306 E/chromium( 8011): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:06:33.306 E/chromium( 8011): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:06:33.472 E/chromium( 8011): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:06:33.472 E/chromium( 8011): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:06:33.526 E/chromium( 8011): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:06:33.526 E/chromium( 8011): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:06:33.559 E/chromium( 8011): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:06:33.559 E/chromium( 8011): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:06:33.645 E/chromium( 8011): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:06:33.645 E/chromium( 8011): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:06:34.852 I/ActivityManager(  661): Process com.google.android.nfc (pid 7980) has died: pers PER 
+12-27 21:06:34.855 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 7980:com.google.android.nfc/1027}
+12-27 21:06:34.867 I/ActivityManager(  661): Start proc 8089:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:06:37.983 I/ActivityManager(  661): Process com.google.android.nfc (pid 8089) has died: pers PER 
+12-27 21:06:37.984 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 8089:com.google.android.nfc/1027}
+12-27 21:06:37.989 I/ActivityManager(  661): Start proc 8112:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:06:41.045 I/ActivityManager(  661): Process com.google.android.nfc (pid 8112) has died: pers PER 
+12-27 21:06:41.046 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 8112:com.google.android.nfc/1027}
+12-27 21:06:41.050 I/ActivityManager(  661): Start proc 8130:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:06:44.160 I/ActivityManager(  661): Process com.google.android.nfc (pid 8130) has died: pers PER 
+12-27 21:06:44.160 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 8130:com.google.android.nfc/1027}
+12-27 21:06:44.165 I/ActivityManager(  661): Start proc 8151:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:06:47.224 I/ActivityManager(  661): Process com.google.android.nfc (pid 8151) has died: pers PER 
+12-27 21:06:47.225 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 8151:com.google.android.nfc/1027}
+12-27 21:06:47.237 I/ActivityManager(  661): Start proc 8187:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:06:50.315 I/ActivityManager(  661): Process com.google.android.nfc (pid 8187) has died: pers PER 
+12-27 21:06:50.315 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 8187:com.google.android.nfc/1027}
+12-27 21:06:50.320 I/ActivityManager(  661): Start proc 8223:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:06:51.883 I/ActivityManager(  661): Force stopping com.spottventures.onus appid=10237 user=0: clear data
+12-27 21:06:51.892 I/ActivityManager(  661): Killing 7967:com.spottventures.onus/u0a237 (adj 0): stop com.spottventures.onus due to clear data
+12-27 21:06:51.904 I/ActivityManager(  661): Killing 8011:com.spottventures.onus:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a237i10 (adj 0): isolated not needed
+12-27 21:06:51.938 I/ActivityManager(  661): Force stopping com.spottventures.onus appid=10237 user=0: clearApplicationUserData
+12-27 21:06:51.976 W/ActivityManager(  661): setHasOverlayUi called on unknown pid: 7967
+12-27 21:06:52.578 W/ActivityManager(  661): Slow operation: 79ms so far, now at startProcess: returned from zygote!
+12-27 21:06:52.578 W/ActivityManager(  661): Slow operation: 79ms so far, now at startProcess: done updating battery stats
+12-27 21:06:52.578 W/ActivityManager(  661): Slow operation: 79ms so far, now at startProcess: building log message
+12-27 21:06:52.578 I/ActivityManager(  661): Start proc 8289:android.process.acore/u0a109 for content provider {com.android.providers.contacts/com.android.providers.contacts.VoicemailContentProvider}
+12-27 21:06:52.578 W/ActivityManager(  661): Slow operation: 79ms so far, now at startProcess: starting to update pids map
+12-27 21:06:52.643 W/ActivityManager(  661): Slow operation: 143ms so far, now at startProcess: done updating pids map
+12-27 21:06:52.760 W/ActivityManager(  661): pid 661 system sent binder code 7 with flags 1 and got error -32
+12-27 21:06:52.807 W/ActivityManager(  661): Slow operation: 119ms so far, now at startProcess: asking zygote to start proc
+12-27 21:06:52.834 W/ActivityManager(  661): Slow operation: 145ms so far, now at startProcess: returned from zygote!
+12-27 21:06:52.851 W/ActivityManager(  661): Slow operation: 163ms so far, now at startProcess: done updating battery stats
+12-27 21:06:52.851 W/ActivityManager(  661): Slow operation: 163ms so far, now at startProcess: building log message
+12-27 21:06:52.851 I/ActivityManager(  661): Start proc 8302:com.spottventures.onus/u0a237 for next-top-activity {com.spottventures.onus/com.spottventures.onus.MainActivity}
+12-27 21:06:52.851 W/ActivityManager(  661): Slow operation: 163ms so far, now at startProcess: starting to update pids map
+12-27 21:06:52.852 W/ActivityManager(  661): Slow operation: 163ms so far, now at startProcess: done updating pids map
+12-27 21:06:53.053 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: 10222, SourcePkg: null, TargetUid: 10222, TargetPkg: com.google.android.gms
+12-27 21:06:53.441 I/ActivityManager(  661): Process com.google.android.nfc (pid 8223) has died: pers PER 
+12-27 21:06:53.446 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 8223:com.google.android.nfc/1027}
+12-27 21:06:53.493 I/ActivityManager(  661): Start proc 8314:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:06:53.554 W/ActivityManager(  661): pid 661 system sent binder code 4 with flags 1 and got error -32
+12-27 21:06:54.380 I/ActivityManager(  661): Start proc 8355:com.spottventures.onus:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i11 for bound-service {com.spottventures.onus/org.chromium.content.app.SandboxedProcessService0:0}
+12-27 21:06:54.818 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10237, TargetPkg: com.spottventures.onus
+12-27 21:06:54.820 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10237, TargetPkg: com.spottventures.onus
+12-27 21:06:54.866 I/OnusPlayer( 8302): car autoplay setting: default=on now=on
+12-27 21:06:55.005 E/chromium( 8355): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:06:55.005 E/chromium( 8355): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:06:55.143 E/chromium( 8355): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:06:55.144 E/chromium( 8355): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:06:55.400 E/chromium( 8355): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:06:55.400 E/chromium( 8355): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:06:55.447 E/chromium( 8355): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:06:55.447 E/chromium( 8355): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:06:56.823 I/ActivityManager(  661): Process com.google.android.nfc (pid 8314) has died: pers PER 
+12-27 21:06:56.823 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 8314:com.google.android.nfc/1027}
+12-27 21:06:56.831 I/ActivityManager(  661): Start proc 8434:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:06:57.103 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: 10222, SourcePkg: null, TargetUid: 10222, TargetPkg: com.google.android.gms
+12-27 21:07:00.034 I/ActivityManager(  661): Process com.google.android.nfc (pid 8434) has died: pers PER 
+12-27 21:07:00.034 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 8434:com.google.android.nfc/1027}
+12-27 21:07:00.046 I/ActivityManager(  661): Start proc 8461:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:07:03.135 I/ActivityManager(  661): Process com.google.android.nfc (pid 8461) has died: pers PER 
+12-27 21:07:03.136 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 8461:com.google.android.nfc/1027}
+12-27 21:07:03.141 I/ActivityManager(  661): Start proc 8478:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:07:06.194 I/ActivityManager(  661): Process com.google.android.nfc (pid 8478) has died: pers PER 
+12-27 21:07:06.195 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 8478:com.google.android.nfc/1027}
+12-27 21:07:06.199 I/ActivityManager(  661): Start proc 8498:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:07:09.256 I/ActivityManager(  661): Process com.google.android.nfc (pid 8498) has died: pers PER 
+12-27 21:07:09.257 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 8498:com.google.android.nfc/1027}
+12-27 21:07:09.267 I/ActivityManager(  661): Start proc 8534:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:07:12.418 I/ActivityManager(  661): Process com.google.android.nfc (pid 8534) has died: pers PER 
+12-27 21:07:12.418 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 8534:com.google.android.nfc/1027}
+12-27 21:07:12.447 I/ActivityManager(  661): Start proc 8606:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:07:13.372 I/ActivityManager(  661): Force stopping com.spottventures.onus appid=10237 user=0: clear data
+12-27 21:07:13.374 I/ActivityManager(  661): Killing 8302:com.spottventures.onus/u0a237 (adj 0): stop com.spottventures.onus due to clear data
+12-27 21:07:13.378 I/ActivityManager(  661): Killing 8355:com.spottventures.onus:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a237i11 (adj 0): isolated not needed
+12-27 21:07:13.502 W/ActivityManager(  661): setHasOverlayUi called on unknown pid: 8302
+12-27 21:07:13.507 I/ActivityManager(  661): Force stopping com.spottventures.onus appid=10237 user=0: clearApplicationUserData
+12-27 21:07:13.814 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: 10222, SourcePkg: null, TargetUid: 10222, TargetPkg: com.google.android.gms
+12-27 21:07:13.922 I/ActivityManager(  661): Start proc 8656:com.spottventures.onus/u0a237 for next-top-activity {com.spottventures.onus/com.spottventures.onus.MainActivity}
+12-27 21:07:14.021 W/ActivityManager(  661): pid 661 system sent binder code 7 with flags 1 and got error -32
+12-27 21:07:15.226 I/ActivityManager(  661): Start proc 8681:com.spottventures.onus:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i12 for bound-service {com.spottventures.onus/org.chromium.content.app.SandboxedProcessService0:0}
+12-27 21:07:15.627 I/ActivityManager(  661): Process com.google.android.nfc (pid 8606) has died: pers PER 
+12-27 21:07:15.633 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 8606:com.google.android.nfc/1027}
+12-27 21:07:15.645 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10237, TargetPkg: com.spottventures.onus
+12-27 21:07:15.646 W/ActivityManager(  661): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10237, TargetPkg: com.spottventures.onus
+12-27 21:07:15.655 I/ActivityManager(  661): Start proc 8738:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:07:15.704 I/OnusPlayer( 8656): car autoplay setting: default=on now=on
+12-27 21:07:16.020 E/chromium( 8681): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:07:16.024 E/chromium( 8681): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:07:16.068 E/chromium( 8681): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:07:16.068 E/chromium( 8681): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:07:16.132 E/chromium( 8681): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:07:16.132 E/chromium( 8681): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 21:07:18.931 I/ActivityManager(  661): Process com.google.android.nfc (pid 8738) has died: pers PER 
+12-27 21:07:18.931 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 8738:com.google.android.nfc/1027}
+12-27 21:07:18.942 I/ActivityManager(  661): Start proc 8777:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:07:22.049 I/ActivityManager(  661): Process com.google.android.nfc (pid 8777) has died: pers PER 
+12-27 21:07:22.049 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 8777:com.google.android.nfc/1027}
+12-27 21:07:22.056 I/ActivityManager(  661): Start proc 8799:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:07:25.189 I/ActivityManager(  661): Process com.google.android.nfc (pid 8799) has died: pers PER 
+12-27 21:07:25.189 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 8799:com.google.android.nfc/1027}
+12-27 21:07:25.197 I/ActivityManager(  661): Start proc 8819:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:07:28.326 I/ActivityManager(  661): Process com.google.android.nfc (pid 8819) has died: pers PER 
+12-27 21:07:28.326 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 8819:com.google.android.nfc/1027}
+12-27 21:07:28.331 I/ActivityManager(  661): Start proc 8836:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 21:07:31.375 I/ActivityManager(  661): Process com.google.android.nfc (pid 8836) has died: pers PER 
+12-27 21:07:31.376 W/ActivityManager(  661): Re-adding persistent process ProcessRecord{3535a2b 8836:com.google.android.nfc/1027}
+12-27 21:07:31.382 I/ActivityManager(  661): Start proc 8884:com.google.android.nfc/1027 for restart com.google.android.nfc
