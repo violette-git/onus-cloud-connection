@@ -1,0 +1,154 @@
+## starts: Android 17, web view 149.0.7827.5
+
+| Check | Result | Seen |
+|---|---|---|
+| Thirty taps, thirty songs | FAIL | 0 of 30 started, after  s |
+
+- Success
+- Install command complete in 1882 ms
+- tap 1 (song 1) did not start: Suno's page never came, box 0
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[1]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[1]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[1]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[1]
+- tap 2 (song 2) did not start: Suno's page never came, box 0
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[2]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[2]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[2]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[2]
+- tap 3 (song 3) did not start: Suno's page never came, box 0
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[3]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[3]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[3]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[3]
+- tap 4 (song 4) did not start: Suno's page never came, box 0
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[4]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[4]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[4]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[4]
+- tap 5 (song 5) did not start: Suno's page never came, box 0
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[0]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[0]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[0]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[0]
+- tap 6 (song 1) did not start: Suno's page never came, box 0
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[1]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[1]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[1]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[1]
+- tap 7 (song 2) did not start: Suno's page never came, box 0
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[2]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[2]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[2]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[2]
+- tap 8 (song 3) did not start: Suno's page never came, box 0
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[3]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[3]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[3]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[3]
+- tap 9 (song 4) did not start: Suno's page never came, box 0
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[4]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[4]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[4]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[4]
+- tap 10 (song 5) did not start: Suno's page never came, box 0
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[0]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[0]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[0]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[0]
+- tap 11 (song 1) did not start: Suno's page never came, box 0
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[1]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[1]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[1]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[1]
+- tap 12 (song 2) did not start: Suno's page never came, box 0
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[2]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[2]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[2]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[2]
+- tap 13 (song 3) did not start: Suno's page never came, box 0
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[3]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[3]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[3]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[3]
+- tap 14 (song 4) did not start: Suno's page never came, box 0
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[4]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[4]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[4]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[4]
+- tap 15 (song 5) did not start: Suno's page never came, box 0
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[0]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[0]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[0]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[0]
+- tap 16 (song 1) did not start: Suno's page never came, box 0
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[1]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[1]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[1]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[1]
+- tap 17 (song 2) did not start: Suno's page never came, box 0
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[2]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[2]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[2]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[2]
+- tap 18 (song 3) did not start: Suno's page never came, box 0
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[3]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[3]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[3]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[3]
+- tap 19 (song 4) did not start: Suno's page never came, box 0
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[4]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[4]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[4]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[4]
+- tap 20 (song 5) did not start: Suno's page never came, box 0
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[0]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[0]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[0]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[0]
+- tap 21 (song 1) did not start: Suno's page never came, box 0
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[1]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[1]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[1]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[1]
+- tap 22 (song 2) did not start: Suno's page never came, box 0
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[2]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[2]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[2]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[2]
+- tap 23 (song 3) did not start: Suno's page never came, box 0
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[3]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[3]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[3]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[3]
+- tap 24 (song 4) did not start: Suno's page never came, box 0
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[4]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[4]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[4]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[4]
+- tap 25 (song 5) did not start: Suno's page never came, box 0
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[0]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[0]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[0]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[0]
+- tap 26 (song 1) did not start: Suno's page never came, box 0
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[1]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[1]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[1]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[1]
+- tap 27 (song 2) did not start: Suno's page never came, box 0
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[2]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[2]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[2]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[2]
+- tap 28 (song 3) did not start: Suno's page never came, box 0
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[3]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[3]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[3]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[3]
+- tap 29 (song 4) did not start: Suno's page never came, box 0
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[4]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[4]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[4]
+- could not tap document.querySelectorAll('main .oa-row[data-embed] .oa-main')[4]
+- tap 30 (song 5) did not start: Suno's page never came, box 0
