@@ -10,6 +10,7 @@ import { useLevels, type Sound } from "../lib/levels/levels";
 import { Signal } from "../components/Signal";
 import { SongCoverPlate } from "../components/CoverPlate";
 import { MadeTags } from "../components/MadeTags";
+import { MomentPeek, MomentTicks, useMomentMarks } from "../components/MomentMarks";
 import { formatCount } from "../components/Social";
 import { ExplicitBadge } from "../components/SongFile";
 import { useRadioPlayer, type RadioPlayer } from "../components/radio-player/RadioPlayerProvider";
@@ -138,7 +139,7 @@ const Art = memo(function Art({ id, title, cover }: { id: string; title: string;
 });
 
 /** The dial and the wall of covers under it. Swipe the cover, or tap a name, to change station. */
-function Dial({ channels, channelId, onPick, art }: { channels: RadioChannel[]; channelId: string; onPick: (id: string) => void; art: Map<string, { id: string; title: string; cover: string | null }> }) {
+function Dial({ channels, channelId, onPick, art, note }: { note?: ReactNode; channels: RadioChannel[]; channelId: string; onPick: (id: string) => void; art: Map<string, { id: string; title: string; cover: string | null }> }) {
   const index = Math.max(0, channels.findIndex((c) => c.id === channelId));
   const reel = useRef<HTMLDivElement>(null);
   const scale = useRef<HTMLDivElement>(null);
@@ -237,6 +238,7 @@ function Dial({ channels, channelId, onPick, art }: { channels: RadioChannel[]; 
             );
           })}
         </div>
+        {note}
       </div>
     </>
   );
@@ -244,7 +246,8 @@ function Dial({ channels, channelId, onPick, art }: { channels: RadioChannel[]; 
 
 /* ------------------------------------------------------------------ the two faces */
 
-export function RadioFaceView({ head }: { head: ReactNode }) {
+/** note: a label printed on the cover, over its lower edge. */
+export function RadioFaceView({ head, note }: { head: ReactNode; note?: ReactNode }) {
   const p = useRadioPlayer();
   const sheet = useSheet();
   const f = radioFace(p);
@@ -271,7 +274,7 @@ export function RadioFaceView({ head }: { head: ReactNode }) {
   return (
     <div className="oa-now" style={inkVar(f.songId)} data-live={f.live || undefined}>
       <div className="oa-field oa-head">{head}</div>
-      <Dial channels={channels} channelId={p.channelId} onPick={pick} art={art} />
+      <Dial channels={channels} channelId={p.channelId} onPick={pick} art={art} note={note} />
       <div className="oa-info">
         <p className="oa-status">
           {f.offAir ? <span className="oa-live" data-off>Off air</span> : <span className="oa-live">Live</span>}
@@ -328,6 +331,7 @@ export function SongFaceView({ head, song }: { head: ReactNode; song: QueueTrack
   const max = Math.max(1, Math.floor(s.duration));
   // The player says where it is one to four times a second. A player that goes quiet for longer is loading.
   const levels = useLevels(song.id);
+  const marks = useMomentMarks(song.id, vote.comments > 0);
   const place = useRef({ position: s.position, at: 0 });
   if (place.current.position !== s.position || !s.playing) place.current = { position: s.position, at: performance.now() };
   const sound = (): Sound | null => {
@@ -352,6 +356,7 @@ export function SongFaceView({ head, song }: { head: ReactNode; song: QueueTrack
         <div className="oa-panel">
           <Art id={song.id} title={song.title} cover={song.cover_url} />
         </div>
+        <MomentPeek marks={marks} at={at} playing={s.playing && drag === null} className="oa-moment" />
       </div>
       <div className="oa-info">
         <Name id={song.id} title={song.title} handle={song.handle} explicit={song.explicit} known={song.made_with || song.ai_level ? song : undefined} />
@@ -379,6 +384,7 @@ export function SongFaceView({ head, song }: { head: ReactNode; song: QueueTrack
               }}
               onBlur={() => setDrag(null)}
             />
+            <MomentTicks marks={marks} length={s.duration} className="oa-ticks" />
           </span>
           <span>{clockText(s.duration)}</span>
         </div>

@@ -37,9 +37,10 @@ test("share card shows squares and no song names", () => {
     { guess: null, truth: null, points: null },
   ];
   assert.equal([...shareSquares(items)].length, 4);
-  const t = shareText({ day: "2026-12-22", items, streak: 3, origin: "https://onus.social/" });
+  const t = shareText({ day: "2026-12-22", items, days: 3, origin: "https://onus.social/" });
   assert.match(t, /1\/4, 85 points/);
-  assert.match(t, /3 day streak/);
+  assert.match(t, /3 days played/);
+  assert.doesNotMatch(shareText({ day: "2026-12-22", items, days: 1, origin: "https://onus.social/" }), /played/);
   assert.match(t, /https:\/\/onus\.social\/guess$/);
   assert.doesNotMatch(t, /\u2014|\u2013/);
 });

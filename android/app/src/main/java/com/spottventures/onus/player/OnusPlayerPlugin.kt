@@ -33,6 +33,7 @@ import com.google.common.util.concurrent.ListenableFuture
  * and listens for "state" events. Song queue: replaceQueue({ queue, index }), jump({ index }),
  * seek({ position }), setRepeat({ mode }). Radio channels: startRadio({ channel? }), setRadioChannel,
  * getRadioChannel, getRadioLineup (contract: onus-radio-channels/ANDROID-BRIDGE.md).
+ * Sleep timer: setSleep({ minutes }) or setSleep({ endOfSong: true }), clearSleep(). Listening list: setHistory({ on }), takeHeard().
  */
 @CapacitorPlugin(
     name = "OnusPlayer",
@@ -44,6 +45,7 @@ class OnusPlayerPlugin : Plugin() {
     private var controller: MediaController? = null
     private val waiting = mutableListOf<(MediaController) -> Unit>()
     private val main = Handler(Looper.getMainLooper())
+    private val sleepChanged: () -> Unit = { sendState() }
 
     private val ticker = object : Runnable {
         override fun run() {
@@ -62,6 +64,7 @@ class OnusPlayerPlugin : Plugin() {
 
     override fun load() {
         SessionStore.webAlive = true
+        SleepTimer.changed = sleepChanged
         val token = SessionToken(context, ComponentName(context, PlaybackService::class.java))
         val future = MediaController.Builder(context, token).buildAsync()
         controllerFuture = future
@@ -77,6 +80,7 @@ class OnusPlayerPlugin : Plugin() {
 
     override fun handleOnDestroy() {
         SessionStore.webAlive = false
+        if (SleepTimer.changed === sleepChanged) SleepTimer.changed = null
         main.removeCallbacks(ticker)
         controller?.removeListener(listener)
         controllerFuture?.let { MediaController.releaseFuture(it) }
@@ -135,7 +139,7 @@ class OnusPlayerPlugin : Plugin() {
             val id = o.optString("id")
             val audio = o.optString("audioUrl")
             if (id.isEmpty() || audio.isEmpty()) continue
-            items.add(toMediaItem(id, o.optString("title"), o.optString("artist"), o.optString("artUrl"), audio, o.optBoolean("explicit", false)))
+            items.add(pageSong(id, o.optString("title"), o.optString("artist"), o.optString("artUrl"), audio, o.optBoolean("explicit", false)))
         }
         return items
     }
@@ -396,8 +400,68 @@ class OnusPlayerPlugin : Plugin() {
         val access = call.getString("access_token")
         val refresh = call.getString("refresh_token")
         val expires = (call.getDouble("expires_at") ?: 0.0).toLong()
+        // Signed out: the listening list is about the person who left.
+        if (access.isNullOrEmpty() || refresh.isNullOrEmpty()) HeardLog.later(context) { it.set(false) }
         Thread { SessionStore.save(context, access, refresh, expires) }.start()
         call.resolve()
+    }
+
+    /**
+     * The sleep timer: { minutes } from now (a part of a minute is fine), or { endOfSong: true }. A new one takes the place
+     * of the old one. State events carry sleepAt (clock time in ms, null while not known) and sleepEndOfSong.
+     */
+    @PluginMethod
+    fun setSleep(call: PluginCall) {
+        val minutes = call.getDouble("minutes")
+        val endOfSong = call.getBoolean("endOfSong", false) ?: false
+        if (!endOfSong && (minutes == null || minutes <= 0.0)) {
+            call.reject("minutes is missing")
+            return
+        }
+        withController {
+            val timer = SleepTimer.running
+            if (timer == null) {
+                call.reject("player is not ready")
+                return@withController
+            }
+            if (endOfSong) timer.setEndOfSong() else timer.set(minutes ?: 0.0)
+            call.resolve()
+        }
+    }
+
+    @PluginMethod
+    fun clearSleep(call: PluginCall) = withController {
+        SleepTimer.running?.clear()
+        call.resolve()
+    }
+
+    /** Keeps a list of the songs heard with the page asleep, or stops and empties it. Off until this is called. */
+    @PluginMethod
+    fun setHistory(call: PluginCall) {
+        val on = call.getBoolean("on", false) ?: false
+        HeardLog.later(context) {
+            try { it.set(on) } catch (e: Exception) { call.reject("could not keep the list"); return@later }
+            main.post { playbackService?.noteHeard() }
+            call.resolve()
+        }
+    }
+
+    /** { songs: [{ songId, channel, seconds, at }] }, oldest first, each heard for 10 seconds or more. They are handed over once. */
+    @PluginMethod
+    fun takeHeard(call: PluginCall) = HeardLog.later(context) { list ->
+        val songs = JSArray()
+        val taken = try { list.take() } catch (e: Exception) { call.reject("could not read the list"); return@later }
+        for (s in taken) {
+            val o = JSObject()
+            o.put("songId", s.songId)
+            o.put("channel", s.channel ?: org.json.JSONObject.NULL)
+            o.put("seconds", s.seconds)
+            o.put("at", s.at)
+            songs.put(o)
+        }
+        val out = JSObject()
+        out.put("songs", songs)
+        call.resolve(out)
     }
 
     /** Car settings: autoplay = start the radio when Android Auto connects. */
@@ -481,6 +545,9 @@ class OnusPlayerPlugin : Plugin() {
         s.put("channel", if (onRadio) RadioOnAir.channelId else null)
         s.put("channelName", if (onRadio) RadioOnAir.channelName else null)
         s.put("block", if (onRadio) RadioOnAir.blockName else null)
+        val sleep = SleepTimer.running
+        s.put("sleepAt", sleep?.at() ?: org.json.JSONObject.NULL)
+        s.put("sleepEndOfSong", sleep?.endOfSong == true)
         return s
     }
 
@@ -488,27 +555,28 @@ class OnusPlayerPlugin : Plugin() {
         val c = controller ?: return
         notifyListeners("state", stateOf(c))
     }
+}
 
-    private fun toMediaItem(id: String, title: String, artist: String, art: String, audio: String, explicit: Boolean): MediaItem {
-        val extras = Bundle()
-        // The page's id is the ONUS song id: the heart and the thumbs down (lock screen, car) read it here.
-        extras.putString("song_id", id)
-        // Android Auto shows an explicit badge for this key.
-        if (explicit) extras.putLong("android.media.IS_EXPLICIT", 1L)
-        val meta = MediaMetadata.Builder()
-            .setTitle(title.ifEmpty { "Untitled" })
-            .setArtist(artist)
-            .setIsBrowsable(false)
-            .setIsPlayable(true)
-            .setMediaType(MediaMetadata.MEDIA_TYPE_MUSIC)
-            .setExtras(extras)
-        if (art.startsWith("https://")) meta.setArtworkUri(CoverArt.uri(art))
-        val uri = Uri.parse(audio)
-        return MediaItem.Builder()
-            .setMediaId(id)
-            .setUri(uri)
-            .setRequestMetadata(MediaItem.RequestMetadata.Builder().setMediaUri(uri).build())
-            .setMediaMetadata(meta.build())
-            .build()
-    }
+/** A song the page picked, as the player, the lock screen and the car know it. */
+fun pageSong(id: String, title: String, artist: String, art: String, audio: String, explicit: Boolean): MediaItem {
+    val extras = Bundle()
+    // The page's id is the ONUS song id: the heart and the thumbs down (lock screen, car) read it here.
+    extras.putString("song_id", id)
+    // Android Auto shows an explicit badge for this key.
+    if (explicit) extras.putLong("android.media.IS_EXPLICIT", 1L)
+    val meta = MediaMetadata.Builder()
+        .setTitle(title.ifEmpty { "Untitled" })
+        .setArtist(artist)
+        .setIsBrowsable(false)
+        .setIsPlayable(true)
+        .setMediaType(MediaMetadata.MEDIA_TYPE_MUSIC)
+        .setExtras(extras)
+    if (art.startsWith("https://")) meta.setArtworkUri(CoverArt.uri(art))
+    val uri = Uri.parse(audio)
+    return MediaItem.Builder()
+        .setMediaId(id)
+        .setUri(uri)
+        .setRequestMetadata(MediaItem.RequestMetadata.Builder().setMediaUri(uri).build())
+        .setMediaMetadata(meta.build())
+        .build()
 }

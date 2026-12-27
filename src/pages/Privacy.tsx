@@ -96,8 +96,8 @@ export default function PrivacyPage() {
         <p>
           When you send a song to the radio, ONUS stores the audio file you upload, with your account and the song it belongs to, on Cloudflare R2, and plays it to
           anyone who tunes in. Reports on radio songs are private and record who sent them. Taking your song off the radio deletes the file. Your volume, Hosts and
-          channel choices stay on your device. The hosts are AI voices: what they say is made from the public song page (title, artist, genre and lyrics), and nothing about you as
-          a listener goes into it.
+          channel choices stay on your device. So does the time you last had each station on: the page sends it along to ask what you missed, and ONUS does not keep it. The
+          hosts are AI voices: what they say is made from the public song page (title, artist, genre and lyrics), and nothing about you as a listener goes into it.
         </p>
       </section>
       <section>
@@ -135,6 +135,17 @@ export default function PrivacyPage() {
           The ONUS player on other websites keeps nothing in your browser. It counts a song once when it has played for five seconds, with a random id that is gone when
           the page closes, and sends nothing with Do Not Track on. ONUS does not count or keep which site that was.
         </p>
+        <h3 id="listening-history" className="mb-2 mt-6 scroll-mt-24 font-semibold text-fg">
+          Your listening history, if you want one
+        </h3>
+        <p>
+          This one does carry your name, so it is off until you turn it on in{" "}
+          <Link to="/settings#listening-history" className="link">
+            Settings
+          </Link>
+          . While it is on, ONUS keeps which songs and radio stations you heard and for how many minutes each day, with your account. Only you can see it. It is there for your own
+          summary, and for a recap of your year. While it is off, nothing is kept. Delete my history in Settings removes all of it at any time.
+        </p>
       </section>
       <section>
         <h2>Your choices</h2>
@@ -163,6 +174,7 @@ export default function PrivacyPage() {
           <li>Your songs, the song files you uploaded (from ONUS Radio and from storage), covers, lyrics and style words.</li>
           <li>Your posts, comments, likes, reactions, votes, playlists, follows and messages, and comments others left on your songs and posts.</li>
           <li>Your requests, pitches, deliveries, collab posts, collab rooms and takes, chat messages and challenge entries.</li>
+          <li>Your listening history, if you turned it on.</li>
         </ul>
         <p>
           A few things stay: usage counts, which are no longer linked to your account and are deleted after 90 days anyway; reports other people sent about your account,

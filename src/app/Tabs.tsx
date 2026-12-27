@@ -6,6 +6,7 @@ import { Bell, BookOpen, CircleHelp, FileAudio, Flag, Flame, Gift, Heart, Histor
 import { useAuth } from "../auth/AuthProvider";
 import { Avatar } from "../components/Avatar";
 import { CoverPlate } from "../components/CoverPlate";
+import { DaysCard } from "../components/DaysCard";
 import { NewPlaylistButton, useMyPlaylists } from "../components/Playlists";
 import { ErrorState } from "../components/States";
 import { HowTrendingWorks } from "../components/Trending";
@@ -31,6 +32,7 @@ import { PlayAll } from "./Listen";
 import { Lead, Note, RowsLoading, Section, SongRows, TabHead } from "./parts";
 import { fetchSongsByIds, readPlayed, useLikedSongs } from "./songs";
 import { useSongs } from "./SongPlayer";
+import { WakeLead } from "./WakeSheet";
 import "./pages.css";
 
 const inkFor = (word: string) => PLATE_INKS[cyrb53(word) % PLATE_INKS.length]!;
@@ -102,7 +104,7 @@ export function AppExplore() {
       <Link to="/guess" className="oa-guess">
         <span>
           <span className="oa-big">Guess who made it</span>
-          <small>Five clips a day. Call the label, keep your streak.</small>
+          <small>Five clips a day. Call the label. Every day you play adds up.</small>
         </span>
         <span className="oa-blob" aria-hidden>
           <Play className="fill-current" />
@@ -511,14 +513,17 @@ export function YouPage() {
               </span>
             </Link>
           )}
+          <DaysCard className="mx-4 my-3" />
           <Lead icon={<Bell aria-hidden />} title="Notifications" note={notes ? `${notes} new` : "All caught up"} to="/notifications" />
           <Lead icon={<Inbox aria-hidden />} title="Messages" note={mail ? `${mail} unread` : undefined} to="/inbox" />
           <Lead icon={<Music2 aria-hidden />} title="Your songs" to="/my-songs" />
           <Lead icon={<Plus aria-hidden />} title="Add a song" note="A link or a file, from any AI music tool" to="/songs/new" />
           <Lead icon={<FileAudio aria-hidden />} title="Add song files in bulk" note="Put audio on songs you already added" to="/me/song-files" />
           <Lead icon={<Radio aria-hidden />} title="Send a song to the radio" note="It joins the shuffle for everyone" to="/radio/station#send-h" />
+          <Lead icon={<History aria-hidden />} title="Your listening history" note="Only you can see it, and only if you turn it on" to="/settings#listening-history" />
         </>
       )}
+      <WakeLead />
       <Lead icon={<Settings aria-hidden />} title="Settings" note={user ? "Profile, availability, text size, motion, car" : "Text size, motion, simpler look"} to={user ? "/settings" : "/help#display"} />
       <Lead icon={<Flame aria-hidden />} title="Every way to make something" to="/make" />
       <Lead icon={<Users aria-hidden />} title="Every game and listening room" to="/play" />

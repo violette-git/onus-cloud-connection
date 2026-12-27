@@ -21,7 +21,7 @@ export function SongConversation({
   return (
     <div className={className}>
       {voteBar && <SongVoteBar songId={songId} ownerId={ownerId} compact={compact} className="mb-6" />}
-      <CommentTree songId={songId} ownerId={ownerId} compact={compact} />
+      <CommentTree songId={songId} ownerId={ownerId} compact={compact} moments />
     </div>
   );
 }

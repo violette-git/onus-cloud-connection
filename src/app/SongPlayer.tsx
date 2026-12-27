@@ -10,7 +10,11 @@ import { Capacitor } from "@capacitor/core";
 import { useRadioPlayer } from "../components/radio-player/RadioPlayerProvider";
 import { useToast } from "../components/Toast";
 import { playLock } from "../lib/playLock";
+import { heardFrom } from "../lib/history";
+import { registerSleepTarget } from "../lib/sleepTimer";
 import { clearOnAirIf, setOnAir } from "../lib/onAir";
+import { SONG_SELECT } from "../lib/selects";
+import { supabase } from "../lib/supabase";
 import { noteProgress, track as count } from "../lib/track";
 import { markChartPress } from "../lib/trendSignals";
 import { CHART } from "../lib/trending";
@@ -19,6 +23,7 @@ import { hasNativePlayer, isRadioItem, nativePlayer, type NativePlayerState, typ
 import { SongPlayerContext, type Repeat, type SongPlayer } from "./context";
 import { embedOf, type EmbedPlay } from "./embed";
 import { SongRows } from "./parts";
+import { startPhoneSleep } from "./phoneSleep";
 import { EMPTY_QUEUE, current, makeQueue, nextIndex, nudge, playLast, playNext, readQueue, shuffleRest, takeOut, unshuffle, type QueueTrack, type SongQueue } from "./queue";
 import { fetchPlayables, lockArt, notePlayed, toTrack } from "./songs";
 
@@ -184,6 +189,39 @@ export function SongPlayerProvider({ children }: { children: ReactNode }) {
     });
   }, [native]);
 
+  // For the listening history: the song in the <audio> below. The phone's own player keeps its own log.
+  useEffect(() => {
+    if (native) return;
+    return heardFrom("songs", () => {
+      const a = audioRef.current;
+      const t = current(queueRef.current);
+      return t && a && !a.paused && a.readyState > 2 && !a.muted && a.volume > 0 ? { song: t.id, channel: "" } : null;
+    });
+  }, [native]);
+
+  // The sleep timer: on a phone its own player keeps the time. In a browser it needs the <audio> below, which has a
+  // new id in the play lock every time it starts.
+  useEffect(() => {
+    if (native) return startPhoneSleep();
+    const on = () => Boolean(audioRef.current && !audioRef.current.paused);
+    return registerSleepTarget(
+      LOCK_ID,
+      {
+        playing: on,
+        song: () => {
+          const t = current(queueRef.current);
+          const a = audioRef.current;
+          return t && a ? { key: t.id, leftMs: a.duration > 0 ? (a.duration - a.currentTime) * 1000 : null } : null;
+        },
+        level: (v) => {
+          if (audioRef.current) audioRef.current.volume = v;
+        },
+        pause: () => audioRef.current?.pause(),
+      },
+      on,
+    );
+  }, [native]);
+
   /* ---------------- songs with no file: their own site's player ---------------- */
   const stopEmbed = useCallback(() => {
     const e = embedRef.current;
@@ -281,7 +319,7 @@ export function SongPlayerProvider({ children }: { children: ReactNode }) {
   );
 
   const playSongs = useCallback(
-    async (songs: Song[], startId: string | null, from: string) => {
+    async (songs: Song[], startId: string | null, from: string, at = 0) => {
       let files;
       try {
         files = await fetchPlayables(songs.map((s) => s.id));
@@ -303,7 +341,7 @@ export function SongPlayerProvider({ children }: { children: ReactNode }) {
       let q = makeQueue(tracks, first, from);
       order.current = q.list.map((t) => t.id);
       if (shuffled) q = shuffleRest(q);
-      start(q);
+      start(q, at);
       return true;
     },
     [playEmbed, shuffled, start, toast],
@@ -350,6 +388,24 @@ export function SongPlayerProvider({ children }: { children: ReactNode }) {
       else if (audioRef.current) audioRef.current.currentTime = seconds;
     },
     [native],
+  );
+
+  const playFrom = useCallback(
+    async (songId: string, seconds: number) => {
+      const q = queueRef.current;
+      const on = current(q)?.id === songId;
+      if (on && loaded.current) {
+        seek(seconds);
+        if (!playing) toggle();
+        return;
+      }
+      const i = borrowedRef.current ? -1 : q.list.findIndex((t) => t.id === songId);
+      if (i >= 0) return start({ ...q, index: i }, seconds);
+      const { data } = await supabase.from("songs").select(SONG_SELECT).eq("id", songId).maybeSingle();
+      if (data) await playSongs([data as Song], songId, "One song", seconds);
+      else toast.error("Can't reach ONUS right now, so that song did not start.");
+    },
+    [playSongs, playing, seek, start, toast, toggle],
   );
 
   const next = useCallback(() => {
@@ -440,6 +496,7 @@ export function SongPlayerProvider({ children }: { children: ReactNode }) {
     toggleEmbed,
     showEmbed,
     playSongs,
+    playFrom,
     toggle,
     pause,
     next,
