@@ -12,6 +12,7 @@ import { Link } from "react-router-dom";
 import { AlertCircle, AudioLines, ExternalLink, Smartphone, Trash2, Upload } from "lucide-react";
 import { checkRadioFile, clockText, fetchRadioStatus, isWavFile, measureDuration, radioKeys, removeRadioTrack } from "../lib/features/radio";
 import {
+  HELD_WORDS,
   PRO_GROUPS,
   SONG_FILE_DAILY,
   confirmSongFile,
@@ -23,6 +24,7 @@ import {
   songFileKeys,
   updateSongFile,
   uploadSongFile,
+  type FileHeld,
   type ProGroup,
   type SongFile,
 } from "../lib/features/songFile";
@@ -134,7 +136,7 @@ export function RightsCheck({ plural, tool = "suno", ...props }: { checked: bool
 }
 
 /** A row of radio buttons with a legend, used for the Suno plan and the rights group. */
-function ChoicePicker<T extends string>({
+export function ChoicePicker<T extends string>({
   legend,
   hint,
   options,
@@ -164,7 +166,7 @@ function ChoicePicker<T extends string>({
           <label
             key={p.value}
             className={cx(
-              "inline-flex min-h-[36px] cursor-pointer items-center gap-2 rounded-sm border px-3 text-sm",
+              "inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-sm border px-3 text-sm",
               value === p.value ? "border-accent-text text-fg" : "border-ink-600 text-fg-soft hover:border-fg-muted",
             )}
           >
@@ -290,6 +292,16 @@ type Phase = { kind: "idle" } | { kind: "reading" } | { kind: "copying"; fractio
 
 export type SendPhase = Phase;
 
+export interface SentFile {
+  note: string | null;
+  rightsNote: string | null;
+  checking: boolean;
+  /** False when the owner's answers could not be saved: the file is up but waits for them on the song page. */
+  confirmed: boolean;
+  /** Set when ONUS takes a look before the file plays. */
+  held: FileHeld | null;
+}
+
 /**
  * Makes the car copy and sends the file with it. Used by the song page, the Radio page and the
  * "Add song files" screen. Returns a note when no copy could be made (the original was still sent).
@@ -309,7 +321,7 @@ export async function sendSongFileNow(args: {
   /** True when the owner's standing rights declaration covers this file: the database confirms it from that. */
   standing?: boolean;
   copyLock?: <T>(work: () => Promise<T>) => Promise<T>;
-}): Promise<{ note: string | null; rightsNote: string | null; checking: boolean }> {
+}): Promise<SentFile> {
   const { songId, file, seconds, explicit, onRadio, onPhase } = args;
   onPhase({ kind: "reading" });
   const copy = () => makeCarCopy(file, seconds, (stage, fraction) => onPhase(stage === "reading" ? { kind: "reading" } : { kind: "copying", fraction }));
@@ -331,15 +343,17 @@ export async function sendSongFileNow(args: {
   track("file_add", { song_id: songId });
   void fillModelFromFile(songId, file);
   const notes: string[] = car.kind === "failed" ? ["This device could not make the smaller copy, so phones and cars will play the full file."] : [];
+  let confirmed = false;
   try {
     const trackId = sent.trackId ?? (await fetchSongFile(songId))?.id ?? null;
     if (!trackId) throw new Error("no track");
     if (args.standing) await confirmSongFileStanding(trackId);
     else await confirmSongFile(trackId, args.plan, true, args.pro);
+    confirmed = true;
   } catch {
     notes.push("The file was added, but ONUS could not save your paid plan confirmation and streaming permission. Give them on the song's page so it can play on the radio.");
   }
-  return { note: notes.length ? notes.join(" ") : null, rightsNote: sent.rightsNote, checking: sent.checking };
+  return { note: notes.length ? notes.join(" ") : null, rightsNote: sent.rightsNote, checking: sent.checking, confirmed, held: sent.held };
 }
 
 /** Picks a file, measures it, makes the car copy and sends both. Shared by the song page and the Radio page. */
@@ -381,10 +395,11 @@ export function useSongFileSender() {
     onRadio: boolean,
     plan: string | null,
     pro: ProGroup,
-  ): Promise<{ note: string | null; rightsNote: string | null; checking: boolean }> => {
+    standing = false,
+  ): Promise<SentFile> => {
     if (!file) throw new Error("Choose the audio file first.");
     try {
-      return await sendSongFileNow({ songId, file, seconds, explicit, onRadio, plan, pro, onPhase: setPhase });
+      return await sendSongFileNow({ songId, file, seconds, explicit, onRadio, plan, pro, standing, onPhase: setPhase });
     } finally {
       setPhase({ kind: "idle" });
     }

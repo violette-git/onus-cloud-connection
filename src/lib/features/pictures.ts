@@ -57,7 +57,7 @@ export async function makePicture(photo: OpenPhoto, kind: PictureKind, crop: Cro
   throw new Error("This browser couldn't make the picture. Try another photo.");
 }
 
-async function post(path: string, body: BodyInit | null, type: string): Promise<{ url?: string }> {
+export async function post(path: string, body: BodyInit | null, type: string): Promise<{ url?: string }> {
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token;
   if (!token) throw new Error("Sign in to change your picture.");

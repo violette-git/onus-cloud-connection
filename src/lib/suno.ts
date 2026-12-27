@@ -52,6 +52,21 @@ export function findSunoLink(text: string): SunoLink | null {
   return best;
 }
 
+/** Every song link in pasted text, song pages and short links alike, in order and each one once. */
+export function findSunoLinks(text: string): { link: Extract<SunoLink, { kind: "song" | "short" }>; at: number; end: number }[] {
+  const out: { link: Extract<SunoLink, { kind: "song" | "short" }>; at: number; end: number }[] = [];
+  const seen = new Set<string>();
+  for (const m of text.matchAll(IN_TEXT)) {
+    const link = parseSunoUrl(`https://suno.com/${m[2]!.replace(AFTER_LINK, "")}`);
+    if (!link || link.kind === "other") continue;
+    const url = link.kind === "song" ? `https://suno.com/song/${link.id}` : `https://suno.com/s/${link.code}`;
+    if (seen.has(url)) continue;
+    seen.add(url);
+    out.push({ link: { ...link, url }, at: m.index + m[1]!.length, end: m.index + m[0].length });
+  }
+  return out;
+}
+
 /** Suno's own player. With autoplay it starts by itself, as long as it opens because of a press. */
 export function sunoEmbedUrl(id: string, autoplay = false): string {
   return `https://suno.com/embed/${id}${autoplay ? "?autoplay=1" : ""}`;
