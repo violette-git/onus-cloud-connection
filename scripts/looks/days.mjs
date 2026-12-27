@@ -72,6 +72,9 @@ export default async ({ open, say, picture, seen, sideways, APP }) => {
       await on.click();
       // The old button goes a moment later, so the last one is not waited for again.
       if (last) break;
+      // The answered clip leaves the page before the next one can be pressed.
+      await on.waitFor({ state: "detached", timeout: 5000 }).catch(() => undefined);
+      await p.waitForTimeout(700);
     }
     const tile = p.locator("dl > div").filter({ hasText: "Days played" });
     say("the result counts days played", (await seen(tile)) && (await tile.innerText()).includes("6"));
