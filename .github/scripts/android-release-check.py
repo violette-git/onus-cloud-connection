@@ -105,14 +105,15 @@ def tap(pattern, name):
 
 
 def play_button():
-    """The middle of the big lime play button, for when the radio screen moves too much for its words to be read."""
+    """The middle of the big lime play button, for when the radio screen moves too much for its words to be read.
+    Only the bottom quarter counts: the no-connection page has a lime button too, higher up."""
     d = screen()
     if len(d) < 100:
         return None
     w, h = struct.unpack("<II", d[:8])
     px, step = d[len(d) - w * h * 4:], 8
     lime = lambda x, y: (lambda r, g, b: r > 190 and g > 230 and b < 110)(*px[(y * w + x) * 4:(y * w + x) * 4 + 3])
-    left = {(x, y) for y in range(h * 11 // 20, h * 19 // 20, step) for x in range(0, w, step) if lime(x, y)}
+    left = {(x, y) for y in range(h * 3 // 4, h * 19 // 20, step) for x in range(0, w, step) if lime(x, y)}
     best = []
     while left:
         todo, blob = [left.pop()], []
@@ -318,7 +319,8 @@ time.sleep(25)
 shot("home")
 check("opens", bool(pid()), (re.search(r"TotalTime: \d+", said) or [""])[0] + " ms")
 words = [n[0] for n in nodes()]
-check("the ONUS screens load", any(re.search(r"Listen|Explore", w) for w in words), f"{len(words)} things on screen")
+moving = not words and bool(play_button())
+check("the ONUS screens load", moving or any(re.search(r"Listen|Explore", w) for w in words), "the radio, by its play button" if moving else f"{len(words)} things on screen")
 
 # ---- the tabs, touched the way a finger does (opening a page by its link does not find a tab that fails) ----
 for tab in ("Explore", "Library", "Community", "You", "Listen"):
