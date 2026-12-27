@@ -79,6 +79,8 @@ const SwapPage = lazy(() => import("./pages/Swap"));
 const PressKitPage = lazy(() => import("./pages/PressKit"));
 const StatsPage = lazy(() => import("./pages/Stats"));
 const BattlesPage = lazy(() => import("./pages/Battles"));
+const MoodPage = lazy(() => import("./pages/Mood"));
+const YearPage = lazy(() => import("./pages/Year"));
 const PartiesPage = lazy(() => import("./pages/Parties"));
 const PartyPage = lazy(() => import("./pages/Party"));
 const CrewsPage = lazy(() => import("./pages/Crews"));
@@ -404,6 +406,15 @@ export function App() {
           <Route path="curators" element={<CuratorsPage />} />
           <Route path="swap" element={<SwapPage />} />
           <Route path="battles" element={<BattlesPage />} />
+          <Route path="mood" element={<MoodPage />} />
+          <Route
+            path="year"
+            element={
+              <RequireAuth>
+                <YearPage />
+              </RequireAuth>
+            }
+          />
           <Route path="parties" element={<PartiesPage />} />
           <Route path="parties/:id" element={<PartyPage />} />
           <Route path="crews" element={<CrewsPage />} />
