@@ -10,6 +10,7 @@ import { Capacitor } from "@capacitor/core";
 import { useRadioPlayer } from "../components/radio-player/RadioPlayerProvider";
 import { useToast } from "../components/Toast";
 import { playLock } from "../lib/playLock";
+import { Blender } from "../lib/blend/blender";
 import { heardFrom } from "../lib/history";
 import { registerSleepTarget } from "../lib/sleepTimer";
 import { clearOnAirIf, setOnAir } from "../lib/onAir";
@@ -88,6 +89,30 @@ export function SongPlayerProvider({ children }: { children: ReactNode }) {
   const borrowedRef = useRef(false);
   /** The song just asked for. For a moment the phone still reports the old one, which must not undo the tap. */
   const asked = useRef<{ id: string; until: number } | null>(null);
+
+  // In a browser: lets one song of the queue run into the next.
+  const blender = useRef<Blender | null>(null);
+  const upNext = () => (repeatRef.current === "one" ? null : nextIndex(queueRef.current, repeatRef.current === "all"));
+  blender.current ??= new Blender({
+    audio: () => audioRef.current,
+    now: () => {
+      const t = current(queueRef.current);
+      return t ? { id: t.id, src: t.audio } : null;
+    },
+    next: () => {
+      const n = upNext();
+      const t = n === null ? null : queueRef.current.list[n];
+      return t ? { id: t.id, src: t.audio } : null;
+    },
+    moved: () => {
+      const n = upNext();
+      if (n === null) return;
+      resumeAt.current = 0;
+      lastSong.current = null;
+      setQueue({ ...queueRef.current, index: n });
+      setPosition(0);
+    },
+  });
 
   const setQueue = useCallback((q: SongQueue) => {
     queueRef.current = q;
@@ -299,6 +324,7 @@ export function SongPlayerProvider({ children }: { children: ReactNode }) {
       }
       const audio = audioRef.current;
       if (!audio) return;
+      blender.current?.stop();
       audio.src = t.audio;
       audio.play().catch(() => setPlaying(false));
     },
@@ -524,11 +550,17 @@ export function SongPlayerProvider({ children }: { children: ReactNode }) {
             if (t) noteStart(t.id);
             setPlaying(true);
           }}
-          onPause={() => setPlaying(false)}
+          onPause={(e) => {
+            // A song that is being moved on is no pause.
+            if (blender.current?.busy && !e.currentTarget.readyState) return;
+            blender.current?.stop();
+            setPlaying(false);
+          }}
           onTimeUpdate={(e) => {
             if (resumeAt.current === 0) setPosition(e.currentTarget.currentTime);
             const t = current(queueRef.current);
             if (t) noteProgress(t.id, e.currentTarget.currentTime, e.currentTarget.duration);
+            blender.current?.tick();
           }}
           onLoadedMetadata={(e) => {
             setDuration(e.currentTarget.duration || 0);
@@ -536,6 +568,7 @@ export function SongPlayerProvider({ children }: { children: ReactNode }) {
             resumeAt.current = 0;
           }}
           onEnded={() => {
+            blender.current?.stop();
             const n = repeatRef.current === "one" ? queueRef.current.index : nextIndex(queueRef.current, repeatRef.current === "all");
             if (n !== null) goTo(n);
           }}

@@ -54,6 +54,7 @@ class PlaybackService : MediaLibraryService() {
 
     private var loud: Loudness? = null
     private var sleep: SleepTimer? = null
+    private var blend: Blend? = null
     private val heard = HeardMeter()
 
     override fun onCreate() {
@@ -105,6 +106,8 @@ class PlaybackService : MediaLibraryService() {
         val timer = SleepTimer(player, volume) { guarded.pause() }
         sleep = timer
         SleepTimer.running = timer
+        val blends = Blend(this, player, volume, MEDIA_SOUND, work) { !clock.active && !player.pauseAtEndOfMediaItems }
+        blend = blends
         clock.onStreamSong = { timer.onStreamSong() }
         playbackService = this
         HeardLog.later(this) { it.adopt() }
@@ -116,7 +119,7 @@ class PlaybackService : MediaLibraryService() {
                 refreshLike()
                 applyRadioCommands()
                 checkStations(null) // moves the "Tuned in" mark to the station now playing
-                timer.onSong(reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO)
+                timer.onSong(reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO || blends.moving)
                 // The same song from the top is a new listen.
                 if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT) heard.end(SystemClock.elapsedRealtime())?.let { done -> HeardLog.later(this@PlaybackService) { it.add(done) } }
             }
@@ -441,6 +444,8 @@ class PlaybackService : MediaLibraryService() {
         if (debugService === this) debugService = null
         if (playbackService === this) playbackService = null
         if (SleepTimer.running === sleep) SleepTimer.running = null
+        blend?.release()
+        blend = null
         sleep?.release()
         sleep = null
         heard.end(SystemClock.elapsedRealtime())?.let { done -> HeardLog.later(this) { it.add(done) } }
@@ -837,6 +842,18 @@ class PlaybackService : MediaLibraryService() {
             }
             searchQueryOf(mediaItems)?.let { return playFromSearch(it) }
             radio.stop()
+            // A song tapped in one of the car's lists: the rest of that list plays after it.
+            val tapped = mediaItems.singleOrNull()?.takeIf { it.localConfiguration == null && it.requestMetadata.mediaUri == null }?.mediaId
+            if (tapped != null && CarLibrary.listOf(tapped) != null) {
+                val at = if (startPositionMs == C.TIME_UNSET) 0L else startPositionMs
+                CarLibrary.listWith(tapped)?.let { (list, i) ->
+                    return Futures.immediateFuture(MediaSession.MediaItemsWithStartPosition(list, i, at))
+                }
+                if (CarLibrary.known[tapped] == null) return work.submit<MediaSession.MediaItemsWithStartPosition> {
+                    val (list, i) = CarLibrary.readListWith(ctx, tapped) ?: throw UnsupportedOperationException("that song is not in its list any more")
+                    MediaSession.MediaItemsWithStartPosition(list, i, at)
+                }
+            }
             return super.onSetMediaItems(mediaSession, controller, mediaItems, startIndex, startPositionMs)
         }
 
