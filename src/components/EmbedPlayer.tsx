@@ -8,6 +8,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { Link, useLocation } from "react-router-dom";
 import { Music2, Pause, Play, X } from "lucide-react";
 import { safeCoverUrl } from "../lib/cover";
+import { Blender } from "../lib/blend/blender";
 import type { EmbedPlay } from "../lib/embedPlay";
 import { EmbedPlayerContext, useEmbedPlayer, type EmbedPlayer, type FilePlay } from "../lib/embedPlayer";
 import { clockText } from "../lib/features/radio";
@@ -66,7 +67,23 @@ export function EmbedPlayerProvider({ children }: { children: ReactNode }) {
     setEmbed(e);
     setFile(f);
   }, []);
+  // Lets one song of a list run into the next.
+  const blender = useRef<Blender | null>(null);
+  blender.current ??= new Blender({
+    audio: () => audio.current,
+    now: () => (now.current.file ? { id: now.current.file.songId, src: now.current.file.audio } : null),
+    next: () => (rest.current[0] ? { id: rest.current[0].songId, src: rest.current[0].audio } : null),
+    moved: () => {
+      const f = rest.current.shift();
+      if (!f) return;
+      startAt.current = 0;
+      put(null, f);
+      track("song_play", { song_id: f.songId, props: { player: "file" } });
+    },
+  });
+
   const stop = useCallback(() => {
+    blender.current?.stop();
     rest.current = [];
     if (!now.current.embed && !now.current.file) return;
     const a = audio.current;
@@ -216,13 +233,22 @@ export function EmbedPlayerProvider({ children }: { children: ReactNode }) {
           startAt.current = 0;
         }}
         onPlay={() => setPlaying(true)}
-        onPause={() => setPlaying(false)}
+        onPause={(e) => {
+          // A song that is being moved on is no pause.
+          if (blender.current?.busy && !e.currentTarget.readyState) return;
+          blender.current?.stop();
+          setPlaying(false);
+        }}
         onEnded={() => {
+          blender.current?.stop();
           setPlaying(false);
           playAll(rest.current);
         }}
         onError={() => setPlaying(false)}
-        onTimeUpdate={(e) => now.current.file && noteProgress(now.current.file.songId, e.currentTarget.currentTime, e.currentTarget.duration)}
+        onTimeUpdate={(e) => {
+          if (now.current.file) noteProgress(now.current.file.songId, e.currentTarget.currentTime, e.currentTarget.duration);
+          blender.current?.tick();
+        }}
       />
     </EmbedPlayerContext.Provider>
   );

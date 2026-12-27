@@ -441,6 +441,7 @@ function Footer() {
               <Link to="/invite" className={FOOTER_LINK}>Invite people</Link>
               <Link to="/play" className={FOOTER_LINK}>Play: listen, vote and guess</Link>
               <Link to="/radio" className={FOOTER_LINK}>ONUS Radio</Link>
+              <Link to="/mood" className={FOOTER_LINK}>Mood radio</Link>
               <Link to="/songs/new" className={FOOTER_LINK}>Add a song</Link>
             </div>
             <div className="flex flex-col">

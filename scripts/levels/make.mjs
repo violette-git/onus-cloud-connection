@@ -4,10 +4,12 @@
 //
 //   node scripts/levels/make.mjs <levels folder>        needs ffmpeg
 //
-// Writes <folder>/<first two of the id>/<song id> and <folder>/index.json, { song id: the file it was measured from }.
+// Writes <folder>/<first two of the id>/<song id>, <folder>/index.json, { song id: the file it was measured from }, and
+// <folder>/feel.json, { song id: how it feels and where its beats are } (src/lib/levels/feel.mjs).
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { feel } from "../../src/lib/levels/feel.mjs";
 import { RATE, measure } from "../../src/lib/levels/measure.mjs";
 
 const out = process.argv[2];
@@ -34,6 +36,8 @@ for (const t of tracks) if (!want.has(t.song_id)) want.set(t.song_id, t.content_
 
 const indexFile = join(out, "index.json");
 const have = existsSync(indexFile) ? JSON.parse(readFileSync(indexFile, "utf8")) : {};
+const feelFile = join(out, "feel.json");
+const feels = existsSync(feelFile) ? JSON.parse(readFileSync(feelFile, "utf8")) : {};
 const path = (id) => join(out, id.slice(0, 2), id);
 
 function decode(file) {
@@ -54,7 +58,7 @@ function decode(file) {
   });
 }
 
-const todo = [...want].filter(([id, key]) => have[id] !== key || !existsSync(path(id)));
+const todo = [...want].filter(([id, key]) => have[id] !== key || !existsSync(path(id)) || !(id in feels));
 let made = 0;
 const missed = [];
 await Promise.all(
@@ -64,7 +68,9 @@ await Promise.all(
       try {
         const r = await fetch(`${SITE}/radio/audio/${key.replace(/^radio\//, "")}`);
         if (!r.ok) throw new Error(`the file answered ${r.status}`);
-        const levels = measure(await decode(Buffer.from(await r.arrayBuffer())));
+        const pcm = await decode(Buffer.from(await r.arrayBuffer()));
+        const levels = measure(pcm);
+        feels[id] = feel(pcm);
         mkdirSync(dirname(path(id)), { recursive: true });
         writeFileSync(path(id), levels);
         have[id] = key;
@@ -76,8 +82,10 @@ await Promise.all(
   }),
 );
 for (const id of Object.keys(have)) if (!want.has(id)) delete have[id];
+for (const id of Object.keys(feels)) if (!have[id]) delete feels[id];
 for (const d of readdirSync(out, { withFileTypes: true })) if (d.isDirectory() && /^[0-9a-f]{2}$/.test(d.name)) for (const f of readdirSync(join(out, d.name))) if (!have[f]) rmSync(join(out, d.name, f));
 writeFileSync(indexFile, JSON.stringify(Object.fromEntries(Object.entries(have).sort())));
+writeFileSync(feelFile, JSON.stringify(Object.fromEntries(Object.entries(feels).sort())).replace(/\],/g, "],\n"));
 console.log(`${made} measured, ${Object.keys(have).length} of ${want.size} songs have levels`);
 if (missed.length) console.log(`Next run tries these again:\n${missed.join("\n")}`);
 if (missed.length > want.size / 4) process.exitCode = 1;

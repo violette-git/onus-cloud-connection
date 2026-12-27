@@ -1,6 +1,8 @@
 /**
  *   GET /radio/levels/<song id>   how loud the song is at every moment, for the visualizer (src/lib/levels)
  *
+ *   GET /radio/levels/feel        how every song feels and where its beats are, as JSON (src/lib/levels/feel.mjs)
+ *
  * The files are made by the "Measure song levels" workflow and kept on the song-levels branch. 404 when the
  * song has none: it has no file of its own, or was added in the last hour. Cloudflare keeps a copy for an hour.
  */
@@ -13,10 +15,12 @@ const none = (status: number, maxAge: number) => new Response(null, { status, he
 
 export async function handleLevels(request: Request): Promise<Response> {
   if (request.method !== "GET" && request.method !== "HEAD") return none(405, 0);
-  const id = new URL(request.url).pathname.match(PATH)?.[1];
-  if (!id) return none(404, 3600);
+  const path = new URL(request.url).pathname;
+  const all = path === "/radio/levels/feel";
+  const id = path.match(PATH)?.[1];
+  if (!id && !all) return none(404, 3600);
   try {
-    const res = await fetch(`${LEVELS_BASE}/${id.slice(0, 2)}/${id}`, {
+    const res = await fetch(all ? `${LEVELS_BASE}/feel.json` : `${LEVELS_BASE}/${id!.slice(0, 2)}/${id}`, {
       signal: AbortSignal.timeout(8000),
       cf: { cacheEverything: true, cacheTtlByStatus: { "200-299": 3600, "404": 600, "500-599": 0 } },
     } as RequestInit);
@@ -28,7 +32,7 @@ export async function handleLevels(request: Request): Promise<Response> {
     if (!bytes.byteLength || bytes.byteLength > MAX_BYTES) return none(404, 600);
     return new Response(request.method === "HEAD" ? null : bytes, {
       status: 200,
-      headers: { "content-type": "application/octet-stream", "content-length": String(bytes.byteLength), "cache-control": "public, max-age=86400", "x-content-type-options": "nosniff" },
+      headers: { "content-type": all ? "application/json" : "application/octet-stream", "content-length": String(bytes.byteLength), "cache-control": `public, max-age=${all ? 3600 : 86400}`, "x-content-type-options": "nosniff" },
     });
   } catch {
     return none(502, 0);

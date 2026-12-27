@@ -142,6 +142,11 @@ function Summary({ mine }: { mine: HistoryMine }) {
           </ol>
         </>
       )}
+      <p className="mt-6 text-sm">
+        <Link to="/year" className="link">
+          See your whole year
+        </Link>
+      </p>
       {mine.top_channels.length > 0 && (
         <>
           <h3 className="label mt-6">Stations you had on most</h3>

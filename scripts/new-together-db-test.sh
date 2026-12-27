@@ -6,8 +6,8 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 eval "$(sed -n '/^BIN=/,/^chmod a+r/p' "$ROOT/scripts/radio-rush-db-test.sh" | sed 's/55449/55466/')"
 HOSTS="$M/20261226050000_onus_host_voices.sql"; HOURS="$M/20261227040000_onus_radio_hours.sql"
-MINE="$M/20261227080000_onus_together.sql"
-cp "$HOSTS" "$HOURS" "$MINE" "$T"/together_{test,undo}.sql "$DIR/"; chmod a+r "$DIR"/*.sql
+MINE="$M/20261227080000_onus_together.sql"; FOUND="$M/20261227110000_onus_city_founders.sql"
+cp "$HOSTS" "$HOURS" "$MINE" "$FOUND" "$T"/together_{test,undo}.sql "$DIR/"; chmod a+r "$DIR"/*.sql
 "${PSQL[@]}" -f "$DIR/before.sql" >/dev/null 2>"$DIR/err" || { cat "$DIR/err"; exit 1; }
 "${PSQL[@]}" -c "create table if not exists public.feature_flags (key text primary key, description text); alter table public.songs add column if not exists share_lyrics boolean not null default true, add column if not exists hosts_may_use_lyrics boolean not null default false" >/dev/null
 "${PSQL[@]}" -f "$DIR/radio_genre_rebuild_seed.sql" >/dev/null
@@ -29,6 +29,7 @@ cp "$HOSTS" "$HOURS" "$MINE" "$T"/together_{test,undo}.sql "$DIR/"; chmod a+r "$
   create table if not exists public.blocks (blocker_id uuid, blocked_id uuid);
   create or replace function public.collab_blocked(a uuid, b uuid) returns boolean language sql stable security definer as \$\$ select exists (select 1 from public.blocks x where (x.blocker_id = a and x.blocked_id = b) or (x.blocker_id = b and x.blocked_id = a)) \$\$;
   alter table public.profiles add column if not exists created_at timestamptz not null default now();
+  create table if not exists public.founding_artists (number smallint primary key, profile_id uuid unique);
   create table if not exists public.reports (id uuid primary key default gen_random_uuid(), reporter_id uuid, target_type text, target_id uuid, reason text, status text not null default 'open', created_at timestamptz not null default now());
   alter table public.reports drop constraint if exists reports_target_type_check;
   alter table public.reports add constraint reports_target_type_check check (target_type = any ('{collab,comment,song,swap_review}'::text[]));
@@ -40,7 +41,7 @@ SNAP="select md5(string_agg(x, '|' order by x)) from (select row_to_json(l)::tex
   union all select table_name || column_name from information_schema.columns where table_schema = 'public') q"
 "${PSQL[@]}" -1 -f "$DIR/$(basename "$HOURS")" >/dev/null 2>&1
 BEFORE="$("${PSQL[@]}" -Atc "$SNAP")"
-for _ in 1 2; do "${PSQL[@]}" -1 -f "$DIR/$(basename "$MINE")" 2>&1 | grep -v skipping || true; done
+for _ in 1 2; do "${PSQL[@]}" -1 -f "$DIR/$(basename "$MINE")" -f "$DIR/$(basename "$FOUND")" 2>&1 | grep -v skipping || true; done
 "${PSQL[@]}" -o /dev/null -f "$DIR/together_test.sql" 2>&1 | sed 's/^psql:[^ ]* NOTICE:  /  /'
 "${PSQL[@]}" -1 -f "$DIR/together_undo.sql" 2>&1 | grep -v skipping || true
 [ "$BEFORE" = "$("${PSQL[@]}" -Atc "$SNAP")" ] && echo '  ok: the undo puts everything back' || { echo 'the undo left something'; exit 1; }
