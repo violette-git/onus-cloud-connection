@@ -40,6 +40,12 @@ jobs:
           s=open(p).read(); n=s.replace('boolean early = isEarlyFetch(request);','boolean early = false;'); assert s!=n; open(p,'w').write(n)
           P
           cd android && ./gradlew --no-daemon -q assembleDebug && cp app/build/outputs/apk/debug/*.apk ../apk/unfixed.apk
+      # The way older phones save, on a new phone: the only Android 9 image here has a web view too old to try it.
+      - run: |
+          git checkout -q android/app/src/main/java/com/spottventures/onus/MainActivity.java
+          f=android/app/src/main/java/com/spottventures/onus/share/OnusSharePlugin.kt
+          grep -q 'if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {' $f && sed -i 's/if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {/if (true || Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {/' $f
+          cd android && ./gradlew --no-daemon -q assembleDebug && cp app/build/outputs/apk/debug/*.apk ../apk/older.apk
       - uses: actions/upload-artifact@v4
         with: { name: apk, path: apk, retention-days: 3 }
   check:
@@ -54,6 +60,7 @@ jobs:
           - { api: 28, app: fixed, expect: good }
           - { api: 34, app: fixed, expect: good }
           - { api: 36, app: fixed, expect: good }
+          - { api: 36, app: older, expect: ask }
           - { api: "37.2", app: fixed, expect: good }
           - { api: "37.2", app: unfixed, expect: bad }
     steps:
