@@ -92,7 +92,7 @@ export default function MakePage() {
       </ul>
       <p className="mt-8 text-sm text-fg-muted">
         Made a song from someone else's song? Open your song page and press Name a parent song. It joins that song's{" "}
-        <Link to="/help#words" className="link">
+        <Link to="/help/family-tree-and-recipes" className="link">
           family tree
         </Link>
         , and both creators get credit.

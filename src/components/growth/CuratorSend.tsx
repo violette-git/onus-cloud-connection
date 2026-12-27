@@ -23,6 +23,7 @@ import { ConfirmDialog } from "../Dialog";
 import { FormError, TextArea } from "../Field";
 import { useToast } from "../Toast";
 import { Button, cx } from "../ui";
+import { GuideLink } from "../GuideLink";
 
 export function sendsLeftText(n: number): string {
   return `${n} of ${CURATOR_WEEKLY_SENDS} sends left this week`;
@@ -124,7 +125,8 @@ export function CuratorSendPanel({ songId }: { songId: string }) {
         </>
       ) : (
         <p className="text-sm text-fg-muted">
-          Curators pick songs for Curator Picks radio, so a song has to be able to play on ONUS Radio first. Add this song's file above and confirm it, then you can send it here.
+          Curators pick songs for Curator Picks radio, so a song has to be able to play on ONUS Radio first. Add this song's file above and confirm it, then you can send it here.{" "}
+          <GuideLink to="song-on-the-radio">How a song gets on the radio</GuideLink>
         </p>
       )}
       <FormError message={error} />
