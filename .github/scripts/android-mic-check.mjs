@@ -42,6 +42,7 @@ sh(`pm grant ${PKG} android.permission.POST_NOTIFICATIONS; svc power stayon true
 
 let ws, n = 0;
 const wait = new Map();
+let started = "", lost = 0;
 const send = (method, params = {}, limit = 15) => Promise.race([new Promise((r) => { wait.set(++n, r); ws.send(JSON.stringify({ id: n, method, params })); }), sleep(limit)]);
 const val = async (expression) => (await send("Runtime.evaluate", { expression, returnByValue: true, userGesture: true }))?.result?.value;
 async function open() {
@@ -53,8 +54,10 @@ async function open() {
       const page = (await (await fetch("http://localhost:9333/json")).json()).find((t) => t.type === "page");
       ws = new WebSocket(page.webSocketDebuggerUrl);
       await new Promise((r, no) => { ws.onopen = r; ws.onerror = no; });
+      const mine = ws;
+      ws.onclose = () => { if (mine === ws) console.log("CHECK   the page's line closed", new Date().toISOString().slice(11, 19)); };
       ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id) wait.get(d.id)?.(d.result ?? d.error); };
-      if (await val("document.body.innerText.includes('PAGE /')")) return;
+      if (await val("document.body.innerText.includes('PAGE /')")) { started = sh(`pidof ${PKG}`).trim(); return; }
     } catch { /* not up yet */ }
     if (i === 6) { console.log("CHECK   no page yet, starting the app again"); sh(`am force-stop ${PKG}; am start -W -n ${PKG}/.MainActivity`); }
   }
@@ -81,12 +84,29 @@ async function press(id) {
   console.log("CHECK   phone", sh("logcat -d -s ONUS:* Capacitor:* chromium:* GrantPermissionsActivity:* ActivityTaskManager:*").split("\n").slice(-12).join("\nCHECK   phone "));
   return false;
 }
+/** What became of the app when its page stops answering: the same process, a new one, a page that was drawn again, or a hang. */
+async function why() {
+  if (lost++) return;
+  const say2 = (what, text) => console.log(`CHECK   ${what}:`, String(text).trim().slice(0, 1500).split("\n").join("\nCHECK     ") || "nothing");
+  shot("silent");
+  say2("process", `${started} then, ${sh(`pidof ${PKG}`).trim() || "none"} now`);
+  say2("front", sh("dumpsys activity activities | grep -E 'topResumedActivity|mResumedActivity'").replace(/\s+/g, " "));
+  say2("pages", await fetch("http://localhost:9333/json").then((r) => r.text(), String));
+  say2("words", [...dump().matchAll(/ text="([^"]+)"/g)].map((m) => m[1]).join(" / "));
+  const all = sh("logcat -d -b main,system,events,crash").split("\n");
+  say2("events", all.filter((l) => /am_(kill|proc_died|anr|crash|proc_start)|ANR in|not responding/.test(l) && /onus|webview|audio/i.test(l)).slice(-8).join("\n"));
+  say2("log", all.filter((l) => /page process gone|RenderProcessGone|AudioRecord|audio_hw|AudioFlinger|chromium|cr_|GrantPermissions/.test(l)).slice(-16).map((l) => l.slice(6, 200)).join("\n"));
+  const pid = sh(`pidof ${PKG}`).trim();
+  if (pid) { sh(`su 0 kill -3 ${pid}`); await sleep(3); say2("main thread", sh("su 0 sh -c 'cat $(ls -t /data/anr/* | head -1)' | grep -A24 '\"main\" prio' | head -30")); }
+}
 async function answer(name = "__r", limit = 20) {
   for (let i = 0; i < limit; i++) {
+    if ((await val("1")) !== 1) { await why(); return {}; }
     const got = await val(`window.${name}`);
     if (typeof got === "string") return JSON.parse(got);
     await sleep(1);
   }
+  await why();
   return {};
 }
 
