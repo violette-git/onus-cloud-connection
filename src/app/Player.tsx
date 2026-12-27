@@ -356,7 +356,7 @@ export function SongFaceView({ head, song }: { head: ReactNode; song: QueueTrack
         <div className="oa-panel">
           <Art id={song.id} title={song.title} cover={song.cover_url} />
         </div>
-        <MomentPeek marks={marks} at={at} playing={s.playing && drag === null} className="oa-peek" />
+        <MomentPeek marks={marks} at={at} playing={s.playing && drag === null} className="oa-moment" />
       </div>
       <div className="oa-info">
         <Name id={song.id} title={song.title} handle={song.handle} explicit={song.explicit} known={song.made_with || song.ai_level ? song : undefined} />
