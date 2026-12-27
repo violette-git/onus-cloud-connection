@@ -28,7 +28,8 @@ export async function renderYear(y: Year, handle: string, simple = false): Promi
   const fit = fitTitle(ctx, big, W - 2 * M, 330, 1, 400, 160);
   ctx.fillStyle = ACID;
   drawText(ctx, fit.lines[0] ?? big, M, 152 + fit.size * 0.86, fit.squeeze);
-  let at = 152 + fit.size * 0.86 + 70;
+  // The comma of a big number hangs below the line.
+  let at = 152 + fit.size * 0.86 + (big.includes(",") ? 124 : 80);
   const sq = setDisplay(ctx, 56);
   ctx.fillStyle = C.paper;
   drawText(ctx, y.heard ? "minutes of music" : y.made.songs === 1 ? "song made" : "songs made", M, at, sq);
@@ -49,7 +50,7 @@ export async function renderYear(y: Year, handle: string, simple = false): Promi
   if (y.heard) {
     list("Most heard", (y.heard.top_songs ?? []).map((s) => s.title), M, 470, at);
     list("Artists", (y.heard.top_artists ?? []).map((a) => a.name), M + 500, 400, at);
-    at += 420;
+    at += 400;
   }
   const facts = [
     ...(y.heard ? [`${y.heard.songs} songs`, `${y.heard.artists} artists`, `${y.heard.days} days`] : []),
@@ -57,9 +58,13 @@ export async function renderYear(y: Year, handle: string, simple = false): Promi
     ...(y.made.likes ? [`${y.made.likes} likes`] : []),
     ...(!y.heard && y.made.followers ? [`${y.made.followers} followers`] : []),
   ];
-  setMono(ctx, 30, 600, 0);
+  const line = facts.join(" / ");
+  for (let size = 30; size >= 20; size -= 2) {
+    setMono(ctx, size, 600, 0);
+    if (ctx.measureText(line).width <= W - 2 * M) break;
+  }
   ctx.fillStyle = C.paper;
-  ctx.fillText(ellipsize(ctx, facts.join("  /  "), W - 2 * M, 1), M, Math.min(at, 1120));
+  ctx.fillText(ellipsize(ctx, line, W - 2 * M, 1), M, Math.min(at, 1120));
   ctx.fillStyle = C.rule;
   ctx.fillRect(M, 1190, W - 2 * M, 3);
   drawMark(ctx, M, 1220, 48, C.paper);
