@@ -1298,3 +1298,77 @@ html[data-simple] .step-stamp {
     border-radius: 3px;
   }
 }
+
+/* Fitting a picture or banner (PictureEditor.tsx). --pic-h is the height there is, less when the app is half-folded. */
+.pic-crop {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+}
+.pic-tools {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+}
+.pic-stage {
+  position: relative;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: grab;
+  background: #17150f;
+  border-radius: 4px;
+  aspect-ratio: 1;
+  width: min(100%, max(128px, calc(var(--pic-h, 100dvh) - 330px)));
+}
+.pic-stage[data-kind="banner"] {
+  aspect-ratio: 3;
+  width: 100%;
+}
+.pic-stage:active {
+  cursor: grabbing;
+}
+.pic-stage img {
+  position: absolute;
+  max-width: none;
+  pointer-events: none;
+}
+.pic-mask {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.pic-stage[data-kind="avatar"] .pic-mask {
+  border-radius: 50%;
+  box-shadow: 0 0 0 999px rgb(14 13 11 / 0.62);
+  outline: 2px solid rgb(243 238 226 / 0.9);
+  outline-offset: -2px;
+}
+/* The strip a wide screen shows of a banner: two thirds of its height. */
+.pic-stage[data-kind="banner"] .pic-mask {
+  inset: 16.5% 0;
+  border-block: 1.5px dashed rgb(243 238 226 / 0.9);
+  box-shadow: 0 0 0 999px rgb(14 13 11 / 0.4);
+}
+/* A phone on its side: the photo beside its buttons. */
+@media (max-height: 520px) and (min-width: 560px) {
+  .pic-crop[data-kind="avatar"] {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 16px;
+  }
+  .pic-crop[data-kind="avatar"] .pic-stage {
+    width: min(168px, calc(100dvh - 150px));
+  }
+  .pic-crop[data-kind="banner"] .pic-stage {
+    width: min(100%, calc((100dvh - 270px) * 3));
+    min-width: 240px;
+  }
+}
+@media (max-height: 420px) {
+  .pic-hint {
+    display: none;
+  }
+}
