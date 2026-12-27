@@ -1,10 +1,7 @@
 # Opens a real locked copy and restores it into a throwaway Supabase on the runner. Logs are public, so it
-# prints counts only. (Second run.) See tools/backups/prove-restore.sh. No secrets in this repository are used.
+# prints counts only. See tools/backups/prove-restore.sh. No secrets in this repository are used.
 name: Backup restore test
 on:
-  push:
-    branches: [nightly-backups]
-    paths: [".github/workflows/backup-restore-test.yml"]
   workflow_dispatch:
 permissions:
   contents: write
@@ -26,4 +23,3 @@ jobs:
           supabase start --workdir "$SUPA" -x studio,imgproxy,edge-runtime,logflare,vector,mailpit,realtime,storage-api > /dev/null
       - name: Prove it
         run: tools/backups/prove-restore.sh
-# Run 2: the data service refused raw bytes in run 1, fixed in 20261227140000_onus_backups_binary.sql

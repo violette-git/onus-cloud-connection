@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+Uint8Array.fromHex ??= (h) => new Uint8Array(Buffer.from(h, "hex")); // Node 22 lacks it, Cloudflare has it.
 import { run, due } from "./worker.js";
 
 const DAY = 864e5;
@@ -9,7 +10,7 @@ function bucket(name) {
   return {
     m,
     clock: 0,
-    async put(k, v) { const b = v instanceof ArrayBuffer ? v.byteLength : typeof v === "string" ? v.length : v.size; m.set(k, { key: k, size: b, etag: `${name}${++n}`, uploaded: new Date(this.clock), v }); },
+    async put(k, v) { const b = v instanceof ArrayBuffer || v instanceof Uint8Array ? v.byteLength : typeof v === "string" ? v.length : v.size; m.set(k, { key: k, size: b, etag: `${name}${++n}`, uploaded: new Date(this.clock), v }); },
     async head(k) { return m.get(k) ?? null; },
     async get(k, o) { const x = m.get(k); if (!x) return null; if (o?.onlyIf && o.onlyIf.etagMatches !== x.etag) return { ...x }; return { ...x, body: { size: x.size }, json: async () => JSON.parse(x.v) }; },
     async delete(ks) { for (const k of [].concat(ks)) m.delete(k); },
@@ -22,7 +23,7 @@ function world() {
   globalThis.fetch = async (url, init) => {
     const fn = url.split("/").pop(); const a = JSON.parse(init.body);
     if (fn === "backup_plan") return Response.json({ ready: db.ready, last_copy_at: db.last, keep_days: db.keep, not_covered: [] });
-    if (fn === "backup_copy") { if (db.fail) return new Response(db.fail, { status: 500 }); const b = new Uint8Array(5000); b[0] = db.first; return new Response(b); }
+    if (fn === "backup_copy") { if (db.fail) return new Response(db.fail, { status: 500 }); const b = new Uint8Array(5000); b[0] = db.first; return Response.json("\\x" + Buffer.from(b).toString("hex")); }
     db.reports.push(a); if (a.p_ok && a.p_detail.copy) db.last = new Date(env.now).toISOString(); return new Response(null, { status: 204 });
   };
   env.tick = async (t) => { env.now = t; env.SOURCE.clock = env.COPIES.clock = t; return run(env, t); };
@@ -42,8 +43,9 @@ test("copies keep 30 days, and never fewer than 7 when new ones stop", async () 
   const n = () => [...w.COPIES.m.keys()].filter((k) => k.startsWith("db/")).length;
   assert.equal(n(), 31);
   w.db.fail = "down";
-  assert.equal(await w.tick(T + 90 * DAY), "database");
-  assert.equal(w.db.reports.at(-1).p_ok, false);
+  assert.equal(await w.tick(T + 90 * DAY), "database failed");
+  assert.equal(w.db.reports.at(-2).p_ok, false);
+  assert.ok(w.db.reports.at(-1).p_detail.files, "files still get their turn");
   assert.equal(n(), 31);
   w.db.fail = null;
   await w.tick(T + 200 * DAY);
@@ -52,7 +54,7 @@ test("copies keep 30 days, and never fewer than 7 when new ones stop", async () 
 test("an unlocked copy is never stored", async () => {
   const w = world(); w.db.first = 0x2d;
   await w.tick(T);
-  assert.equal(w.COPIES.m.size, 0);
+  assert.equal([...w.COPIES.m.keys()].filter((k) => k.startsWith("db/")).length, 0);
   assert.match(w.db.reports[0].p_detail.error, /locked/);
 });
 test("before the owner makes a key: files are copied, the database is not", async () => {
@@ -60,6 +62,11 @@ test("before the owner makes a key: files are copied, the database is not", asyn
   await w.SOURCE.put("radio/1", { size: 10 });
   assert.equal(await w.tick(T), "files");
   assert.deepEqual([...w.COPIES.m.keys()].map((k) => k.split("/")[0]).sort(), ["files", "state.json"]);
+});
+test("a pause holds back the database copy only", async () => {
+  const w = world(); w.PAUSE_DATABASE = "yes";
+  assert.equal(await w.tick(T), "files");
+  assert.equal(w.db.last, null);
 });
 test("files: catch up in batches, keep deleted and replaced ones 30 days", async () => {
   const w = world(); w.db.last = new Date(T).toISOString();

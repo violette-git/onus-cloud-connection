@@ -19,7 +19,7 @@ const FREE_SPACE = 9.5e9; // Cloudflare's free storage is 10 GB for the whole ac
 const OTHER_BUCKETS = 0.2e9; // Room left for the other buckets.
 const MAX_FILES = 150; // Per run, so one run stays inside the free plan's limits.
 const MAX_BYTES = 600e6;
-const MAX_COPY_BYTES = 90e6; // The script's memory is 128 MB.
+const MAX_COPY_BYTES = 25e6; // The script's memory is 128 MB, and the text form takes four times this.
 
 export default {
   async scheduled(event, env) {
@@ -36,20 +36,24 @@ export async function run(env, now) {
     return "no plan";
   }
   const keepMs = plan.keep_days * DAY;
+  let failed = false;
   // Until the owner has made a key there is nothing to lock a copy with, so only the files are copied.
-  if (plan.ready && due(plan.last_copy_at, now)) {
+  // PAUSE_DATABASE=yes holds the database copies back while the key is being changed or tested.
+  if (plan.ready && env.PAUSE_DATABASE !== "yes" && due(plan.last_copy_at, now)) {
     try {
       const copy = await copyDatabase(env, now, keepMs);
       await report(env, true, { ...copy, not_covered: plan.not_covered });
+      return "database";
     } catch (e) {
+      // Tried again next hour. The files still get their turn below.
       await report(env, false, { error: clean(e), step: "database" });
+      failed = true;
     }
-    return "database";
   }
   try {
     const files = await copyFiles(env, now, keepMs);
     if (files) await report(env, true, { files });
-    return files ? "files" : "rest";
+    return failed ? "database failed" : files ? "files" : "rest";
   } catch (e) {
     await report(env, false, { error: clean(e), step: "files" });
     return "files failed";
@@ -64,11 +68,13 @@ export function due(last, now) {
 }
 
 async function copyDatabase(env, now, keepMs) {
-  const res = await call(env, "backup_copy", {}, "application/octet-stream");
-  const bytes = await res.arrayBuffer();
-  if (bytes.byteLength > MAX_COPY_BYTES) throw new Error("The copy is getting too big for this timer");
+  // The data service sends the locked bytes as text: "\\x" and two characters for each byte.
+  const text = await rpc(env, "backup_copy", {});
+  if (typeof text !== "string" || !text.startsWith("\\x")) throw new Error("The database did not send a locked copy");
+  if (text.length > 2 * MAX_COPY_BYTES) throw new Error("The copy is getting too big for this timer");
+  const bytes = Uint8Array.fromHex(text.slice(2));
   // An OpenPGP message starts with a "locked for this key" packet. Anything else is not stored.
-  const first = new Uint8Array(bytes, 0, 1)[0];
+  const first = bytes[0];
   if (bytes.byteLength < 1000 || ![0x84, 0x85, 0xc1].includes(first)) throw new Error("The database did not send a locked copy");
   const key = `db/onus-${new Date(now).toISOString().slice(0, 16).replace(":", "")}Z.sql.pgp`;
   await env.COPIES.put(key, bytes, { httpMetadata: { contentType: "application/pgp-encrypted" } });
@@ -142,10 +148,10 @@ async function list(bucket, prefix) {
 
 const sum = (objects) => objects.reduce((n, o) => n + o.size, 0);
 
-async function call(env, fn, args, accept = "application/json") {
+async function call(env, fn, args) {
   const res = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/${fn}`, {
     method: "POST",
-    headers: { apikey: env.SUPABASE_KEY, "Content-Type": "application/json", Accept: accept },
+    headers: { apikey: env.SUPABASE_KEY, "Content-Type": "application/json", Accept: "application/json" },
     body: JSON.stringify({ p_secret: env.BACKUP_SECRET, ...args }),
   });
   if (!res.ok) throw new Error(`${fn}: ${res.status} ${(await res.text()).slice(0, 200)}`);
