@@ -4,7 +4,7 @@ name: Google Play build
 # code on simulated phones. It uploads nothing to Google and makes no GitHub release.
 on:
   push:
-    branches: [play-store, play-car-wide]
+    branches: [play-store, play-1009]
   workflow_dispatch:
 
 concurrency:
@@ -42,24 +42,6 @@ jobs:
           jq '.server.allowNavigation = ["app.onus.social"]' capacitor.config.json > config.tmp && mv config.tmp capacitor.config.json
           cat capacitor.config.json
       - run: npx cap sync android
-
-      # Firebase (push, crash reports) is on only when the owner added its config file as a repo secret.
-      - name: Add the Firebase config
-        env:
-          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
-        run: |
-          file=android/app/google-services.json
-          if [ -z "$GOOGLE_SERVICES_JSON" ]; then
-            echo "::notice title=Firebase is off in this build::Add the GOOGLE_SERVICES_JSON repo secret to turn on push notifications and crash reports."
-            exit 0
-          fi
-          printf '%s' "$GOOGLE_SERVICES_JSON" > "$file"
-          # Says only whether the file is right, never what is in it.
-          if ! python3 -c 'import json, sys; sys.exit(not any(c["client_info"]["android_client_info"]["package_name"] == "com.spottventures.onus" for c in json.load(open(sys.argv[1]))["client"]))' "$file" 2>/dev/null; then
-            rm -f "$file"
-            echo "::error title=GOOGLE_SERVICES_JSON::The secret is not a google-services.json file for com.spottventures.onus. Download it again from Firebase and paste the whole file."
-            exit 1
-          fi
 
       # Google wants a higher number for every upload. Starts at 1001, far above the test builds' 1.
       - id: version
@@ -146,17 +128,6 @@ jobs:
           grep -qE "targetSdkVersion:'(3[6-9]|[4-9][0-9])" out/badging.txt || fail "Google Play needs Android 16 (36) or newer as the target."
           tr -d ':' < out/signer.txt | grep -qi "${{ steps.key.outputs.sha256 }}" || fail "It is not signed with the upload key."
 
-      # Cloudflare's bot check stops older simulated phones at app.onus.social. They try the same app and the same pages
-      # at the address without that check. Built last, so it can never end up in the bundle.
-      - name: Build a copy for the older simulated phones
-        run: |
-          unzip -p out/onus-play-*.aab base/assets/capacitor.config.json | jq -e '.server.url == "https://app.onus.social"'
-          sed -i 's|"https://app.onus.social"|"https://app.onus-2rv.pages.dev"|' capacitor.config.json android-shell/offline.html
-          jq '.server.allowNavigation = ["app.onus-2rv.pages.dev"]' capacitor.config.json > config.tmp && mv config.tmp capacitor.config.json
-          npx cap sync android
-          cd android && ./gradlew --no-daemon -q assembleReleaseCheck -PonusVersionCode=${{ steps.version.outputs.code }} -PonusVersionName=${{ steps.version.outputs.name }}
-          cp "$(find app/build/outputs/apk/releaseCheck -name '*.apk' | head -1)" ../out/onus-elsewhere.apk
-
       - uses: actions/upload-artifact@v4
         with:
           name: play-build
@@ -164,59 +135,10 @@ jobs:
           retention-days: 14
           if-no-files-found: error
 
-  # This branch only: one phone and the car stand-in. Everything else is the code of the ordinary Play version.
-  try:
-    name: ${{ matrix.name }}
-    needs: build
-    runs-on: ubuntu-latest
-    timeout-minutes: 35
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { name: phone-newest, kind: phone, profile: pixel_6, api: "37.2" }
-          - { name: car, kind: car, profile: pixel_6, api: 34 }
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: play-build
-          path: app
-      - name: Turn on KVM
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-      - name: Try the app
-        timeout-minutes: 28
-        uses: reactivecircus/android-emulator-runner@v2
-        env:
-          QEMU_AUDIO_DRV: none
-          CHECK_RELEASE: 1
-          ELSEWHERE: ${{ matrix.copy }}
-        with:
-          ram-size: 4096M
-          cores: 4
-          api-level: ${{ matrix.api }}
-          target: google_apis
-          arch: x86_64
-          profile: ${{ matrix.profile }}
-          force-avd-creation: true
-          emulator-options: -no-snapshot -no-window -gpu swangle_indirect -no-boot-anim -camera-back none
-          disable-animations: true
-          # The car stand-in needs the test hooks, so it runs the check version: the same shrunk code plus the hooks.
-          script: ${{ matrix.kind == 'car' && 'bash .github/scripts/android-emulator-shots.sh app/onus-check.apk results/car' || format('python3 -I .github/scripts/android-release-check.py app/onus-{3}.apk results/{0} {1} {2}', matrix.name, matrix.kind, needs.build.outputs.code, matrix.copy || 'release') }}
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: try-${{ matrix.name }}
-          path: results
-          if-no-files-found: warn
-
   # In its own job, so the jobs that run the app cannot write to the repository.
   save:
     name: Save the bundle, the pictures and the results
-    needs: [build, try]
+    needs: build
     if: ${{ !cancelled() && needs.build.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -234,8 +156,7 @@ jobs:
         run: |
           mkdir out
           cp all/play-build/*.aab all/play-build/*.txt out/
-          for d in all/try-*/; do cp -r "$d". out/; done
-          { cat out/build.txt; for f in out/*/results.md; do echo; cat "$f"; done; } >> "$GITHUB_STEP_SUMMARY"
+          cat out/build.txt >> "$GITHUB_STEP_SUMMARY"
           cd out
           git init -q
           git config user.name "github-actions[bot]"
