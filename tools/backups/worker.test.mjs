@@ -55,10 +55,11 @@ test("an unlocked copy is never stored", async () => {
   assert.equal(w.COPIES.m.size, 0);
   assert.match(w.db.reports[0].p_detail.error, /locked/);
 });
-test("nothing happens before the owner makes a key", async () => {
+test("before the owner makes a key: files are copied, the database is not", async () => {
   const w = world(); w.db.ready = false;
-  assert.equal(await w.tick(T), "not ready");
-  assert.equal(w.COPIES.m.size, 0);
+  await w.SOURCE.put("radio/1", { size: 10 });
+  assert.equal(await w.tick(T), "files");
+  assert.deepEqual([...w.COPIES.m.keys()].map((k) => k.split("/")[0]).sort(), ["files", "state.json"]);
 });
 test("files: catch up in batches, keep deleted and replaced ones 30 days", async () => {
   const w = world(); w.db.last = new Date(T).toISOString();

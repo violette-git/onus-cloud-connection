@@ -35,9 +35,9 @@ export async function run(env, now) {
     console.log("plan failed", String(e)); // Nothing to report to: the admin page notices the silence.
     return "no plan";
   }
-  if (!plan.ready) return "not ready";
   const keepMs = plan.keep_days * DAY;
-  if (due(plan.last_copy_at, now)) {
+  // Until the owner has made a key there is nothing to lock a copy with, so only the files are copied.
+  if (plan.ready && due(plan.last_copy_at, now)) {
     try {
       const copy = await copyDatabase(env, now, keepMs);
       await report(env, true, { ...copy, not_covered: plan.not_covered });
