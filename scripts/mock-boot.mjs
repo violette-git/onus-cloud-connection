@@ -8,7 +8,7 @@ globalThis.Buffer ??= {
 };
 
 const q = new URLSearchParams(location.search);
-if (q.get("signedout") === "1") localStorage.removeItem(STORAGE_KEY);
+if (q.get("signedout") === "1" || window.__ONUS_SIGNED_OUT__) localStorage.removeItem(STORAGE_KEY);
 else localStorage.setItem(STORAGE_KEY, JSON.stringify(fakeSession()));
 if (q.get("nofile") === "1") {
   const i = tables.radio_tracks.findIndex((r) => r.song_id === uuid(701));
