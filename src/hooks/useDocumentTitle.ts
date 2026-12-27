@@ -56,6 +56,7 @@ const TITLES: Array<[RegExp, string]> = [
   [/^\/challenges$/, "Weekly challenges · ONUS"],
   [/^\/curators$/, "Curators · ONUS"],
   [/^\/swap$/, "Review swap · ONUS"],
+  [/^\/shoutouts$/, "Call the station · ONUS"],
   [/^\/battles$/, "Song battles · ONUS"],
   [/^\/radio-hours$/, "Book the radio · ONUS"],
   [/^\/releases$/, "Release planner · ONUS"],

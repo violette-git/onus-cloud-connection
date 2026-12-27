@@ -90,6 +90,9 @@ export function Specials({ className }: { className?: string }) {
         <ButtonLink to="/radio-hours" variant="secondary" size="sm">
           Book an hour
         </ButtonLink>
+        <ButtonLink to="/shoutouts" variant="secondary" size="sm">
+          Dedicate a song
+        </ButtonLink>
         <ButtonLink to="/battles" variant="ghost" size="sm">
           Song battles
         </ButtonLink>

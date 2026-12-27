@@ -35,7 +35,7 @@ type TabPath = (typeof TABS)[number]["to"];
 
 /** Which tab a page belongs to when nobody came through a tab (a link, the car, a notification). */
 const HOME_OF: Array<[RegExp, TabPath]> = [
-  [/^\/(radio|player|radio-hours|battles)?(\/|$)/, "/"],
+  [/^\/(radio|player|radio-hours|battles|shoutouts)?(\/|$)/, "/"],
   [/^\/(explore|search|guess|play|lineups|detective|vault|challenges|curators|songs|radio)(\/|$)/, "/explore"],
   [/^\/(library|liked|played|my-songs|playlists|seals|sealed)(\/|$)/, "/library"],
   [/^\/(community|feed|forum|chat|find|collabs|rooms|requests|recipes|relays|swap|versions|releases|posts|make|u)(\/|$)/, "/community"],

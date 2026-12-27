@@ -30,6 +30,7 @@ import { useRadioNow, useRadioPlayer } from "../components/radio-player/RadioPla
 import { VolumeControl } from "../components/radio-player/VolumeControl";
 import { BlockNow, BlockSchedule, ChannelPicker, OpeningNotice } from "../components/radio-player/ChannelPicker";
 import { FeaturedPanel } from "../components/radio-player/Featured";
+import { ShoutNote } from "../components/radio-player/Shoutout";
 import { Specials } from "../components/radio-player/Specials";
 import { WhileAway } from "../components/radio-player/WhileAway";
 import { NowPlayingRoom } from "../components/conversation/NowPlayingRoom";
@@ -306,6 +307,8 @@ export default function RadioPage() {
                   </Link>
                 </p>
               )}
+
+              <ShoutNote shout={song.shout} className="mt-4 max-w-xl" />
 
               <TimeLine item={cur} song={song} t={t} sound={measured === false ? null : sound} />
 

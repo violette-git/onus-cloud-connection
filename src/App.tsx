@@ -80,6 +80,7 @@ const SwapPage = lazy(() => import("./pages/Swap"));
 const PressKitPage = lazy(() => import("./pages/PressKit"));
 const StatsPage = lazy(() => import("./pages/Stats"));
 const BattlesPage = lazy(() => import("./pages/Battles"));
+const ShoutoutsPage = lazy(() => import("./pages/Shoutouts"));
 const RadioHoursPage = lazy(() => import("./pages/RadioHours"));
 const ReleasesPage = lazy(() => import("./pages/Releases"));
 const VersionsPage = lazy(() => import("./pages/Versions"));
@@ -450,6 +451,14 @@ export function App() {
           <Route path="curators" element={<CuratorsPage />} />
           <Route path="swap" element={<SwapPage />} />
           <Route path="battles" element={<BattlesPage />} />
+          <Route
+            path="shoutouts"
+            element={
+              <RequireAuth>
+                <ShoutoutsPage />
+              </RequireAuth>
+            }
+          />
           <Route
             path="radio-hours"
             element={
