@@ -331,9 +331,9 @@ object CarLibrary {
             .setMediaType(MediaMetadata.MEDIA_TYPE_MUSIC)
             .setUserRating(androidx.media3.common.HeartRating(isLiked))
             .setExtras(extras)
-        // The song's Suno cover first, then ONUS's card image, then the plain song tile.
+        // The song's Suno cover first, then its ONUS design, then the plain song tile. The dots come when it plays.
         val art = CoverArt.sunoCover(o.optString("cover_url")) ?: abs(o.optString("art_path"))
-        meta.setArtworkUri(art?.let { CoverArt.uri(it) } ?: BrowseTree.art("tile_song"))
+        meta.setArtworkUri(art?.let { SongArt.uri(it, songId, false) } ?: BrowseTree.art("tile_song"))
         val dur = o.optLong("duration_ms", 0L)
         if (dur > 0) meta.setDurationMs(dur)
         val item = MediaItem.Builder()

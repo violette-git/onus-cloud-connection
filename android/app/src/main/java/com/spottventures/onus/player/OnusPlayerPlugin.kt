@@ -571,7 +571,7 @@ fun pageSong(id: String, title: String, artist: String, art: String, audio: Stri
         .setIsPlayable(true)
         .setMediaType(MediaMetadata.MEDIA_TYPE_MUSIC)
         .setExtras(extras)
-    if (art.startsWith("https://")) meta.setArtworkUri(CoverArt.uri(art))
+    if (art.startsWith("https://")) meta.setArtworkUri(SongArt.uri(art, id, true))
     val uri = Uri.parse(audio)
     return MediaItem.Builder()
         .setMediaId(id)

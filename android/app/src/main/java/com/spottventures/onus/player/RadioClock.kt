@@ -35,7 +35,7 @@ data class RadioSlot(
     val trackId: String? = null,
     /** The ONUS song this slot plays, so the heart and Add to playlist work on the radio. */
     val songId: String? = null,
-    /** Cover art of the song on air, when radio_now gives one (else the radio tile). */
+    /** Cover art of the song on air: its cover, else its ONUS design (else the radio tile). */
     val artUrl: String? = null,
     /** The channel this slot is on, and the time block it starts in (null: no block). */
     val channelId: String = FLAGSHIP_CHANNEL,
@@ -699,7 +699,8 @@ class RadioClock(private val player: Player, private val loud: Loudness = Loudne
                     hostName = o.optJSONObject("host")?.optString("name")?.takeIf { it.isNotEmpty() && it != "null" },
                     trackId = t.optString("id").takeIf { it.isNotEmpty() && it != "null" },
                     songId = t.optString("song_id").takeIf { it.isNotEmpty() && it != "null" },
-                    artUrl = CoverArt.sunoCover(t.optString("cover_url")) ?: CarLibrary.abs(t.optString("art_path")),
+                    artUrl = CoverArt.sunoCover(t.optString("cover_url")) ?: CarLibrary.abs(t.optString("art_path"))
+                        ?: SongArt.card(t.optString("song_id")),
                     channelId = info.channelId,
                     channelName = name,
                     block = info.blockFor(starts) ?: lineup?.blockAt(info.channelId, starts)
@@ -733,7 +734,7 @@ class RadioClock(private val player: Player, private val loud: Loudness = Loudne
                     .setAlbumTitle(label)
                     .setSubtitle(label)
                     .setStation(s.channelName)
-                    .setArtworkUri(s.artUrl?.let { CoverArt.uri(it) } ?: BrowseTree.art("tile_radio"))
+                    .setArtworkUri(s.artUrl?.let { SongArt.uri(it, s.songId, true) } ?: BrowseTree.art("tile_radio"))
                     .setIsPlayable(true)
                     .setIsBrowsable(false)
                     .setMediaType(MediaMetadata.MEDIA_TYPE_MUSIC)
