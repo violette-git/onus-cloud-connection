@@ -4,10 +4,11 @@ ONUS is a home for AI musicians on any tool (Suno, Treblo, Google Flow Music, El
 
 - **Profiles.** Banner (or a gradient in the profile's accent color), avatar, bio, location, up to 5 links, a Suno profile button, follower and following counts, a pinned song, and tabs for songs, posts, playlists, videos, delivered songs, requests and collabs. Follow and Message buttons for visitors; Add song, New playlist and Add video for the owner.
 - **Songs.** People add their own songs by pasting a `suno.com/song/<id>` link or the short `suno.com/s/<code>` one that Share, Copy link gives. Each song has a page with the official Suno player, likes, threaded comments (one reply level), add to playlist, share, report and "More from" the same musician.
-- **Feed.** Signed-in home: a post composer (text plus an optional song of your own), posts from you and the people you follow with likes and comment counts, and a side rail with who to follow, trending songs and open requests.
+- **Feed.** Signed-in home: a post composer (text plus an optional song of your own), then what you and the people you follow do: new songs (many at once as one card), posts, reposts with a line of their own, playlists and likes (each person can keep theirs out), all in one request, and a side rail with who to follow, trending songs and open requests.
 - **Explore.** Trending songs, new songs, a musician directory (search and genre filter) and genres you can follow.
 - **Forum.** Topics in six categories (general, feedback, prompts, showcase, collabs, help) with replies.
-- **Playlists and videos.** Ordered playlists of any songs on ONUS, and YouTube videos on profiles (privacy-enhanced embed).
+- **Reposts.** Pass someone else's song on to your followers, with a line of your own or without, and take it back.
+- **Playlists and videos.** Ordered playlists of any songs on ONUS, alone or built with friends who said yes to an invite, and YouTube videos on profiles (privacy-enhanced embed).
 - **Notifications.** Follows, likes, comments, replies, tags, pitches, deliveries and collab replies, created by database triggers. A bell in the navbar shows the unread count (polled every 30 seconds).
 - **Song requests.** Someone describes a custom song (story, genres, mood, optional budget and deadline). Creators pitch with a message, a price and a Suno sample. The requester picks one, the creator delivers a suno.com link that plays right on the request, and the requester approves it.
 - **Collabs.** A creator posts what a track needs (vocals, lyrics, beat or arrangement, cover art, video, mixing or mastering, a feature verse). Others reply with ideas and Suno links. The author closes the post when done.

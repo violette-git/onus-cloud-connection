@@ -52,7 +52,7 @@ test("every link leads somewhere", () => {
   const ids = g.WORDS.map((w) => g.wordId(w.term));
   assert.equal(new Set(ids).size, ids.length);
   // Links from the screens to a guide or a word.
-  for (const f of ["components/ChipIn.tsx", "components/Collaborators.tsx", "components/WeatherTakes.tsx", "components/Trending.tsx", "components/growth/CuratorSend.tsx", "components/send/SendSong.tsx", "pages/Radio.tsx", "pages/Make.tsx", "pages/Battles.tsx", "pages/RadioHours.tsx", "pages/SongDetail.tsx", "pages/Auth.tsx"]) {
+  for (const f of ["components/ChipIn.tsx", "components/Collaborators.tsx", "components/WeatherTakes.tsx", "components/Trending.tsx", "components/growth/CuratorSend.tsx", "components/send/SendSong.tsx", "components/repost/Repost.tsx", "components/together/PlaylistPeople.tsx", "components/together/NewGroup.tsx", "components/together/GroupSettings.tsx", "pages/Radio.tsx", "pages/Make.tsx", "pages/Battles.tsx", "pages/RadioHours.tsx", "pages/SongDetail.tsx", "pages/Auth.tsx"]) {
     const src = read(`src/${f}`);
     const found = [...src.matchAll(/"(\/help[/#][^"]+)"/g)].map((m) => m[1]).concat([...src.matchAll(/<GuideLink to="([^"]+)"/g)].map((m) => `/help/${m[1]}`));
     assert.ok(found.length, f);
@@ -74,7 +74,7 @@ test("the search finds the answer in everyday words", () => {
     "why cant i hear my song": "song-wont-play", "upload mp3": "add-a-song", "how do i get my song on the radio": "song-on-the-radio", "cant log in": "sign-in-problems", "forgot pasword": "sign-in-problems",
     "i need a singer": "find-collabs", "delete my acount": "delete-your-account", "take my song down": "edit-or-remove-a-song", "post my song on tiktok": "share-a-song", "someone stole my song": "report-or-block",
     "make the letters bigger": "calmer-display", "how do charts work": "how-trending-works", "change my picture": "your-profile", "feedback on my track": "reviews-and-two-versions", "turn off the host": "listen-to-the-radio",
-    "birthday song for my mom": "sealed-songs", "put onus on my iphone": "onus-on-your-phone", "guess the song": "play-the-games", "who can see what i listen to": "what-others-see", "sleep timer": "listen-to-the-radio", "block someone": "report-or-block", "send a song to my friend": "send-a-song", "mention someone": "tag-someone", "stop people tagging me": "tag-someone",
+    "birthday song for my mom": "sealed-songs", "put onus on my iphone": "onus-on-your-phone", "guess the song": "play-the-games", "who can see what i listen to": "what-others-see", "sleep timer": "listen-to-the-radio", "block someone": "report-or-block", "send a song to my friend": "send-a-song", "mention someone": "tag-someone", "stop people tagging me": "tag-someone", "group chat": "talk-in-a-group", "leave a group": "talk-in-a-group", "make a playlist with my friends": "build-a-playlist-together", "repost": "repost-a-song", "my feed is empty": "your-feed",
   };
   const wrong = Object.entries(ask).filter(([q, slug]) => !searchGuides(index, q).guides.slice(0, 2).some((h) => h.guide.slug === slug)).map(([q]) => `${q}: ${searchGuides(index, q).guides.slice(0, 3).map((h) => h.guide.slug)}`);
   assert.deepEqual(wrong, []);

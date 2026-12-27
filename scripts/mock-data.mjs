@@ -21,6 +21,7 @@ import { mock_together } from "./mock-together.mjs";
 import { mock_mood } from "./mock-mood.mjs";
 import { mock_moments } from "./mock-moments.mjs";
 import { mock_listening } from "./mock-listening.mjs";
+import { mock_more } from "./mock-more.mjs";
 import { mock_sends } from "./mock-sends.mjs";
 import { ADMIN_LIVE_ROUTES, ADMIN_MOCK_ROUTES, ADMIN_RPCS, ADMIN_TABLES } from "./mock-admin.mjs";
 import { SOCIAL_MOCK_ROUTES, SOCIAL_TABLES } from "./mock-social.mjs";
@@ -252,6 +253,8 @@ const HOURS = mock_hours({ uuid, iso, songs, ME, P2, P3 });
 const SHOUTS = mock_shouts({ uuid, iso, songs, ME, P2 });
 playlists.push(...TOOLS.playlists);
 playlistSongs.push(...TOOLS.playlistSongs);
+// The fuller feed, reposts, shared playlists and groups (scripts/mock-more.mjs).
+const MORE = mock_more({ uuid, iso, songs, profiles, ME, P2, P3, P4, posts, playlists, playlistSongs, notifications, songStats, postStats });
 // Lyric cards and comments that point at a moment (scripts/mock-moments.mjs).
 const MOMENTS = mock_moments({ uuid, comments });
 // While you were away, your days and the listening history (scripts/mock-listening.mjs).
@@ -537,8 +540,8 @@ export const tables = {
   genre_follows: genreFollows,
   ...HOURS.tables,
   // songs: what the album shelf on a profile embeds.
-  playlists: playlists.map((p) => ({ kind: "playlist", ...p, owner: mini(byId(p.owner_id)), songs: playlistSongs.filter((x) => x.playlist_id === p.id).map((x) => ({ position: x.position, song: songs.find((s) => s.id === x.song_id) })) })),
-  playlist_songs: playlistSongs.map((ps) => ({ ...ps, song: songWithOwner(songs.find((s) => s.id === ps.song_id)) })),
+  playlists: playlists.map((p) => ({ kind: "playlist", ...p, owner: mini(byId(p.owner_id)), people: MORE.peopleOf(p.id), songs: playlistSongs.filter((x) => x.playlist_id === p.id).map((x) => ({ position: x.position, song: songs.find((s) => s.id === x.song_id) })) })),
+  playlist_songs: playlistSongs.map((ps) => ({ ...ps, adder: MORE.adder(ps), song: songWithOwner(songs.find((s) => s.id === ps.song_id)) })),
   videos,
   forum_topics: topics.map((t) => ({ ...t, author: mini(byId(t.author_id)), song: songWithOwner(songs.find((s) => s.id === t.song_id)) })),
   forum_replies: forumReplies.map((r) => ({ ...r, author: mini(byId(r.author_id)) })),
@@ -575,6 +578,7 @@ export const tables = {
   ...GROWTH.tables,
   ...TRACK.tables,
   ...SENDS.tables,
+  ...MORE.tables,
   ...EMBED.tables,
   chat_rooms: chatRooms,
   chat_messages: chatMessages,
@@ -597,6 +601,7 @@ const rpcs = {
   ...GROWTH.rpcs,
   ...TRACK.rpcs,
   ...SENDS.rpcs,
+  ...MORE.rpcs,
   ...GUESS.rpcs,
   ...EMBED.rpcs,
   ...SWAP.rpcs,
@@ -640,7 +645,6 @@ const rpcs = {
       .filter((t) => t.lineup_id === uuid(1601))
       .reverse()
       .map((t, i) => ({ take_id: t.id, letter: String.fromCharCode(65 + i), suno_url: t.suno_url, is_my_vote: lineupVotes.some((v) => v.take_id === t.id && v.voter_id === ME.id) })),
-  home_feed: () => posts.filter((p) => p.author_id === ME.id || follows.some((f) => f.follower_id === ME.id && f.followee_id === p.author_id)).sort((a, b) => b.created_at.localeCompare(a.created_at)),
 };
 
 /* ---------------- tiny PostgREST ---------------- */
@@ -870,6 +874,7 @@ export const MOCK_ROUTES = [
   ...GROWTH.mockRoutes,
   ...TRACK.mockRoutes,
   ...SENDS.mockRoutes,
+  ...MORE.mockRoutes,
   /* chat (Discord bridge) */
   ["chat", "/chat", "Feedback on songs"],
   ["chat-last", "/chat", "Demo You: Demo reply: me, a slow one."],
