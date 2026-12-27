@@ -169,6 +169,11 @@ export default async ({ open, say, picture, seen: soon, sideways, workerFetch, o
       say("wide: Add songs is in the header", await seen(head));
       say("wide: and the header still fits", (await sideways(p)) <= 0 && (await p.evaluate(() => { const r = document.querySelector("header .container-onus").getBoundingClientRect(); const last = [...document.querySelectorAll("header .container-onus a, header .container-onus button")].filter((x) => x.offsetWidth).map((x) => x.getBoundingClientRect()); return last.every((x) => x.right <= r.right + 1 && x.height <= 50) && Math.max(...last.map((x) => x.right)) <= innerWidth; })));
       await picture(p.locator("header").first(), "wide-0-header");
+      await p.evaluate(() => (document.documentElement.dataset.text = "large"));
+      await p.waitForTimeout(200);
+      say("wide: the header fits with Larger text too", (await sideways(p)) <= 0 && (await p.evaluate(() => [...document.querySelectorAll("header .container-onus a, header .container-onus button")].filter((x) => x.offsetWidth).every((x) => x.getBoundingClientRect().right <= innerWidth - 20))) && (await head.boundingBox())?.width >= 44);
+      await picture(p.locator("header").first(), "wide-0-header-large");
+      await p.evaluate(() => delete document.documentElement.dataset.text);
       await press(head);
     }
     const choose = p.getByRole("button", { name: "Choose files" });
