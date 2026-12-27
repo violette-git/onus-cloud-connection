@@ -67,7 +67,11 @@ export default async ({ open, say, picture, seen, sideways, APP }) => {
       if (!(await lock.waitFor({ timeout: 4000 }).then(() => true, () => false))) break;
       await p.getByRole("button", { name: "Human", exact: true }).click();
       await lock.click();
-      await p.getByRole("button", { name: /^(Next clip|See today's result)$/ }).click();
+      const on = p.getByRole("button", { name: /^(Next clip|See today's result)$/ });
+      const last = /result/i.test(await on.innerText());
+      await on.click();
+      // The old button goes a moment later, so the last one is not waited for again.
+      if (last) break;
     }
     const tile = p.locator("dl > div").filter({ hasText: "Days played" });
     say("the result counts days played", (await seen(tile)) && (await tile.innerText()).includes("6"));
