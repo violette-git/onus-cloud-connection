@@ -731,7 +731,7 @@ class PlaybackService : MediaLibraryService() {
             if (items == null) r.load()
             else {
                 r.stop()
-                Futures.immediateFuture(MediaSession.MediaItemsWithStartPosition(items, 0, 0L))
+                Futures.immediateFuture(MediaSession.MediaItemsWithStartPosition(items.map { SongArt.playing(it) }, 0, 0L))
             }
         }, java.util.concurrent.Executor { main.post(it) })
     }
@@ -948,7 +948,7 @@ class PlaybackService : MediaLibraryService() {
                 return Futures.transform<SearchPick, MutableList<MediaItem>>(work.submit<SearchPick> { resolveSearch(q) }, { p ->
                     Log.i(TAG, "add from search: '${q.trim()}' -> ${p!!.chose}")
                     p.info?.let { msg -> main.post { showInfo(msg) } }
-                    (p.items ?: emptyList()).toMutableList()
+                    (p.items ?: emptyList()).map { SongArt.playing(it) }.toMutableList()
                 }, MoreExecutors.directExecutor())
             }
             val resolved = mediaItems.map { item ->
@@ -956,7 +956,7 @@ class PlaybackService : MediaLibraryService() {
                 when {
                     item.localConfiguration != null -> item
                     uri != null -> item.buildUpon().setUri(uri).build()
-                    else -> CarLibrary.known[item.mediaId] ?: item
+                    else -> CarLibrary.known[item.mediaId]?.let { SongArt.playing(it) } ?: item
                 }
             }.toMutableList()
             return Futures.immediateFuture(resolved)
