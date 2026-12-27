@@ -23,8 +23,8 @@ export const FORUM_REPLY_SELECT = `*, author:profiles!forum_replies_author_id_fk
 export const NOTIFICATION_SELECT = `*, actor:profiles!notifications_actor_id_fkey(${P})`;
 export const FOLLOWER_SELECT = `follower:profiles!follows_follower_id_fkey(${P}, bio, genres)`;
 export const FOLLOWEE_SELECT = `followee:profiles!follows_followee_id_fkey(${P}, bio, genres)`;
-export const PLAYLIST_SELECT = `*, owner:profiles!playlists_owner_id_fkey(${P})`;
-export const PLAYLIST_SONG_SELECT = `playlist_id, song_id, position, song:songs!playlist_songs_song_id_fkey(*, owner:profiles!songs_owner_id_fkey(${P}))`;
+export const PLAYLIST_SELECT = `*, owner:profiles!playlists_owner_id_fkey(${P}), people:playlist_people(state, user:profiles!playlist_people_user_id_fkey(${P}))`;
+export const PLAYLIST_SONG_SELECT = `playlist_id, song_id, position, added_by, adder:profiles!playlist_songs_added_by_fkey(${P}), song:songs!playlist_songs_song_id_fkey(*, owner:profiles!songs_owner_id_fkey(${P}))`;
 /** Columns for profile cards in lists (directory, followers, who to follow). */
 export const PROFILE_CARD = `${P}, bio, genres, open_to_requests, open_to_collabs, created_at`;
 
