@@ -43,7 +43,9 @@ export type NotificationKind =
   | "take_added"
   | "take_accepted"
   | "swap_review"
-  | "swap_thanks";
+  | "swap_thanks"
+  | "radio_soon"
+  | "battle_on";
 
 export interface Profile {
   id: string;
@@ -230,6 +232,12 @@ export interface Playlist {
   description: string | null;
   created_at?: string;
   owner?: ProfileMini | null;
+  /** An album holds only its owner's own songs. */
+  kind?: "playlist" | "album";
+  /** YYYY-MM-DD, albums only. */
+  released_on?: string | null;
+  /** The song whose cover the album carries, albums only. */
+  cover_song_id?: string | null;
 }
 
 export interface PlaylistSong {

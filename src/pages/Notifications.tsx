@@ -116,6 +116,10 @@ function describe(n: AppNotification, titles: Titles | undefined): { text: strin
     }
     case "swap_review":
       return { text: "reviewed your song", target: song, to: "/swap#yours" };
+    case "radio_soon":
+      return { text: n.actor ? "is on ONUS Radio in a few minutes. First up:" : "starts what you are waiting for in a few minutes. First up:", target: song ?? "the radio", to: "/radio" };
+    case "battle_on":
+      return { text: "is up against you in a song battle with", target: song ?? "your song", to: "/battles" };
     case "swap_thanks":
       return { text: "found your review helpful. You wrote it for", target: song ?? "their song", to: "/swap" };
     default:
@@ -146,7 +150,7 @@ function Row({ n, titles, onOpen }: { n: AppNotification; titles: Titles | undef
       <Avatar profile={n.actor} size="md" />
       <div className="min-w-0 flex-1">
         <p className="text-sm text-fg-soft">
-          <span className="font-semibold text-fg">{n.actor ? displayName(n.actor) : n.kind === "seal_reaction" ? "The person" : "Someone"}</span> {text}
+          <span className="font-semibold text-fg">{n.actor ? displayName(n.actor) : n.kind === "seal_reaction" ? "The person" : n.kind === "radio_soon" ? "ONUS Radio" : "Someone"}</span> {text}
           {target && (
             <>
               {" "}

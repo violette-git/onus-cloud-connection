@@ -19,7 +19,7 @@ export function FoundingStamp({ rank }: { rank: number | null }) {
   const no = foundingNo(rank);
   return (
     <span
-      title="One of the first 100 artists with a song on ONUS"
+      title="One of the first 100 artists on ONUS"
       data-testid="founding-stamp"
       className="inline-flex min-h-9 select-none items-stretch whitespace-nowrap rounded-cut-sm bg-accent font-display text-[0.9375rem] font-extrabold uppercase leading-none tracking-[0.03em] text-accent-fg stretch-75 bold:-rotate-1 bold:shadow-print simple:normal-case simple:tracking-normal"
     >
@@ -27,7 +27,7 @@ export function FoundingStamp({ rank }: { rank: number | null }) {
         <Mark className="h-4 w-auto shrink-0" /> Founding artist
       </span>
       {no && <span className="flex items-center border-l-2 border-dashed border-accent-fg/50 pl-2.5 pr-3 tabular-nums">{no}</span>}
-      <span className="sr-only">, one of the first 100 artists with a song on ONUS</span>
+      <span className="sr-only">, one of the first 100 artists on ONUS</span>
     </span>
   );
 }

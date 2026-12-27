@@ -2,6 +2,15 @@
 import { listeningDemo } from "../mock-listening.mjs";
 import { ME, P2 } from "../mock-data.mjs";
 
+/** Twenty quiet seconds. */
+const CLIP = (() => {
+  const n = 8000 * 20;
+  const b = Buffer.alloc(44 + n, 128);
+  b.write("RIFF", 0); b.writeUInt32LE(36 + n, 4); b.write("WAVEfmt ", 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22);
+  b.writeUInt32LE(8000, 24); b.writeUInt32LE(8000, 28); b.writeUInt16LE(1, 32); b.writeUInt16LE(8, 34); b.write("data", 36); b.writeUInt32LE(n, 40);
+  return b;
+})();
+
 export default async ({ open, say, picture, seen, sideways, APP }) => {
   const HOME = APP ? "/you" : "/";
   const card = (p) => p.getByTestId("days-card");
@@ -61,7 +70,10 @@ export default async ({ open, say, picture, seen, sideways, APP }) => {
 
     // ONUS Guess: finish today's five, then the result.
     listeningDemo.reset();
-    p = await open("/guess");
+    p = await open("/guess", { routes: [["**/game/clip/**", (route) => route.fulfill({ status: 200, contentType: "audio/wav", body: CLIP })]] });
+    await p.getByRole("button", { name: "Play the clip" }).click();
+    await p.waitForTimeout(1500);
+    say("a clip keeps playing after the press", (await p.getByRole("button", { name: "Pause the clip" }).count()) === 1);
     const lock = p.getByRole("button", { name: "Lock in my guess" });
     for (let i = 0; i < 5; i++) {
       if (!(await lock.waitFor({ timeout: 4000 }).then(() => true, () => false))) break;

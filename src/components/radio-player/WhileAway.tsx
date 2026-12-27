@@ -1,30 +1,13 @@
 /** "While you were away" on the Radio page. Its songs play in the bar at the bottom of the site, one after another. */
-import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowUpRight } from "lucide-react";
-import { stateWord, useEmbedPlayer, useSongButton, type FilePlay } from "../../lib/embedPlayer";
-import { useAway, type MissedSong } from "../../lib/features/away";
+import { useEmbedPlayer, type FilePlay } from "../../lib/embedPlayer";
+import { useAway } from "../../lib/features/away";
 import { loadSongFile } from "../../lib/songFiles";
 import { useRadioVisit } from "../../lib/radioVisits";
-import { StateIcon } from "../PlayCard";
 import { useToast } from "../Toast";
-import { AwayPanel, playKeyClass } from "./AwayPanel";
+import { AwayPanel } from "./AwayPanel";
+import { PlayKey } from "./PlayKey";
 import { useRadioPlayer } from "./RadioPlayerProvider";
-
-function PlayKey({ song }: { song: MissedSong }) {
-  const bar = useSongButton({ id: song.id, title: song.title, cover_url: song.cover_url, owner: song.handle ? { handle: song.handle, display_name: null, avatar_url: null } : null });
-  if (!bar)
-    return (
-      <Link to={`/songs/${song.id}`} className={playKeyClass(false)} aria-label={`Open ${song.title}`}>
-        <ArrowUpRight className="h-5 w-5" aria-hidden />
-      </Link>
-    );
-  return (
-    <button type="button" onClick={bar.press} className={playKeyClass(bar.state !== "idle")} aria-label={`${stateWord[bar.state]} ${song.title}`}>
-      <StateIcon state={bar.state} className="h-5 w-5" />
-    </button>
-  );
-}
 
 export function WhileAway({ className }: { className?: string }) {
   const { channelId, channelName, lineupQuery } = useRadioPlayer();
