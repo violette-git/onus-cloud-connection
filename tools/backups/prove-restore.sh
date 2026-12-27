@@ -46,7 +46,7 @@ psql "$DB" -XAt -v ON_ERROR_STOP=1 -c 'select backup_private.dump()' > "$W/again
 python3 tools/backups/compare.py "$W/copy.sql" "$W/again.sql"
 
 # The restored database behind Supabase's own sign-in and data services, as a visitor and as the owner.
-eval "$(supabase status -o env 2>/dev/null | grep -E '^(API_URL|ANON_KEY|SERVICE_ROLE_KEY)=')"
+eval "$(supabase status --workdir "$SUPA" -o env 2>/dev/null | grep -E '^(API_URL|ANON_KEY|SERVICE_ROLE_KEY)=')"
 echo "::add-mask::$SERVICE_ROLE_KEY"
 q "notify pgrst, 'reload schema'" ; sleep 5
 echo "Songs a visitor can read: $(curl -s "$API_URL/rest/v1/songs?select=id" -H "apikey: $ANON_KEY" -H "Authorization: Bearer $ANON_KEY" | jq 'if type=="array" then length else "refused" end')"

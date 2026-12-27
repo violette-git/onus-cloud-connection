@@ -13,6 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     env:
+      SUPA: /tmp/empty-supabase
       TIMER: https://onus-backups.boss-agent-office.workers.dev
     steps:
       - uses: actions/checkout@v4
@@ -20,8 +21,8 @@ jobs:
         with: { version: latest }
       - name: Start an empty Supabase
         run: |
-          mkdir -p "$RUNNER_TEMP/sb" && mv supabase "$RUNNER_TEMP/onus-supabase"
-          supabase init --force > /dev/null && sed -i 's/^major_version = .*/major_version = 17/' supabase/config.toml
-          supabase start -x studio,imgproxy,edge-runtime,logflare,vector,mailpit,realtime,storage-api > /dev/null
+          mkdir -p "$SUPA/supabase"
+          printf 'project_id = "proof"\n[db]\nmajor_version = 17\n' > "$SUPA/supabase/config.toml"
+          supabase start --workdir "$SUPA" -x studio,imgproxy,edge-runtime,logflare,vector,mailpit,realtime,storage-api > /dev/null
       - name: Prove it
         run: tools/backups/prove-restore.sh
