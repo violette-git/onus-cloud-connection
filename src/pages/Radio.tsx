@@ -30,6 +30,7 @@ import { useRadioNow, useRadioPlayer } from "../components/radio-player/RadioPla
 import { VolumeControl } from "../components/radio-player/VolumeControl";
 import { BlockNow, BlockSchedule, ChannelPicker, OpeningNotice } from "../components/radio-player/ChannelPicker";
 import { FeaturedPanel } from "../components/radio-player/Featured";
+import { Specials } from "../components/radio-player/Specials";
 import { WhileAway } from "../components/radio-player/WhileAway";
 import { NowPlayingRoom } from "../components/conversation/NowPlayingRoom";
 import { SongVoteBar } from "../components/conversation/SongVoteBar";
@@ -409,6 +410,8 @@ export default function RadioPage() {
         </>
       )}
 
+      {channelId === FLAGSHIP_CHANNEL && <Specials className="mt-12" />}
+
       <WhileAway className="mt-12" />
 
       <BlockSchedule />
@@ -421,7 +424,11 @@ export default function RadioPage() {
         <span className="tape-rule" aria-hidden />
         <p className="mt-4 max-w-2xl text-fg-soft">
           Add one of your ONUS songs to the station with the audio file you downloaded from the tool you made it with. It joins the shuffle for everyone, and the host will
-          introduce it. The file also goes on the song's page, so it can play in the ONUS app. You can take it off the radio at any time.
+          introduce it. The file also goes on the song's page, so it can play in the ONUS app. You can take it off the radio at any time. A song that has never been on can have its{" "}
+          <Link to="/radio-hours" className="link">
+            first play at an hour you pick
+          </Link>
+          .
         </p>
         <div className="mt-6 max-w-xl">
           {!user ? (

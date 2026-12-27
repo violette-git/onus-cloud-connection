@@ -43,7 +43,9 @@ export type NotificationKind =
   | "take_added"
   | "take_accepted"
   | "swap_review"
-  | "swap_thanks";
+  | "swap_thanks"
+  | "radio_soon"
+  | "battle_on";
 
 export interface Profile {
   id: string;

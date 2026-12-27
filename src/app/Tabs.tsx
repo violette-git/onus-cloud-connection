@@ -2,7 +2,37 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { Bell, BookOpen, CircleHelp, FileAudio, Flag, Flame, Gift, Heart, History, Inbox, ListMusic, Mic, Music2, Play, Plus, Radio, Scale, Search, Settings, ShieldCheck, Shuffle, Sparkles, Trophy, Users, Vote } from "lucide-react";
+import {
+  Bell,
+  BookOpen,
+  CalendarClock,
+  CalendarDays,
+  ChartColumn,
+  CircleHelp,
+  FileAudio,
+  Flag,
+  Flame,
+  Gift,
+  Heart,
+  History,
+  Inbox,
+  ListMusic,
+  Mic,
+  Music2,
+  Play,
+  Plus,
+  Radio,
+  Scale,
+  Search,
+  Settings,
+  ShieldCheck,
+  Shuffle,
+  Sparkles,
+  Swords,
+  Trophy,
+  Users,
+  Vote,
+} from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { Avatar } from "../components/Avatar";
 import { CoverPlate } from "../components/CoverPlate";
@@ -128,6 +158,7 @@ export function AppExplore() {
       <Section title="More to do with your ears">
         <Lead icon={<Trophy aria-hidden />} title="Weekly challenge" note="One theme, one week, everyone hears the entries" to="/challenges" />
         <Lead icon={<Mic aria-hidden />} title="Curators" note="Listeners who pick songs for everyone" to="/curators" />
+        <Lead icon={<Swords aria-hidden />} title="Song battles" note="Two songs meet on the radio, you pick the winner" to="/battles" />
         <Lead icon={<Vote aria-hidden />} title="Take Lineups" note="Hear the takes blind, vote for the keeper" to="/lineups" />
         <Lead icon={<Search aria-hidden />} title="Prompt Detective" note="Guess the style tags behind a song" to="/detective" />
         <Lead icon={<Sparkles aria-hidden />} title="Happy Accident Vault" note="Moments nobody asked the AI for" to="/vault" />
@@ -520,6 +551,9 @@ export function YouPage() {
           <Lead icon={<Plus aria-hidden />} title="Add a song" note="A link or a file, from any AI music tool" to="/songs/new" />
           <Lead icon={<FileAudio aria-hidden />} title="Add song files in bulk" note="Put audio on songs you already added" to="/me/song-files" />
           <Lead icon={<Radio aria-hidden />} title="Send a song to the radio" note="It joins the shuffle for everyone" to="/radio/station#send-h" />
+          <Lead icon={<CalendarClock aria-hidden />} title="Book the radio" note="A first play for a new song, or an hour of your picks" to="/radio-hours" />
+          <Lead icon={<CalendarDays aria-hidden />} title="Release planner" note="The steps up to the day your song comes out" to="/releases" />
+          <Lead icon={<ChartColumn aria-hidden />} title="Your numbers" note="How your songs are doing" to="/stats" />
           <Lead icon={<History aria-hidden />} title="Your listening history" note="Only you can see it, and only if you turn it on" to="/settings#listening-history" />
         </>
       )}

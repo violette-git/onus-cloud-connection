@@ -161,7 +161,8 @@ export function hostSentences(src: LineSource): Set<string> {
   };
   const handles = [...new Set(src.songs.map((s) => s.handle))];
   const handlesBefore = [...new Set(src.before.map((s) => s.handle))];
-  for (const t of src.templates) {
+  // {guest} is the artist whose hour it is: any artist with a song here, and always in a sentence of their own.
+  for (const t of src.templates.map((x) => x.replaceAll("{guest}", "{handle}"))) {
     const stations = has(t, "station") ? src.stations : [""];
     const blocks = has(t, "block") ? [...src.blocks, ...src.stations] : [""];
     const next = has(t, "title") || has(t, "handle");
