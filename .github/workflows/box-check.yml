@@ -78,7 +78,7 @@ jobs:
     name: ${{ matrix.phone.name }} ${{ matrix.kind }}
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 80
     strategy:
       fail-fast: false
       matrix:
@@ -87,6 +87,9 @@ jobs:
           - { name: fold-14, profile: pixel_fold, api: "34" }
           - { name: phone-16, profile: pixel_6, api: "36" }
           - { name: phone-17, profile: pixel_6, api: "37.2" }
+        include:
+          # One long night: forty minutes with the screen off.
+          - { kind: long, minutes: 40, phone: { name: phone-16, profile: pixel_6, api: "36" } }
     steps:
       - uses: actions/checkout@v4
 
@@ -110,7 +113,7 @@ jobs:
           sudo udevadm trigger --name-match=kvm
 
       - name: Play, leave, and look
-        timeout-minutes: 50
+        timeout-minutes: 70
         uses: reactivecircus/android-emulator-runner@v2
         env:
           # A sound card with a silent host side, as in android-test-apk.yml.
@@ -125,7 +128,7 @@ jobs:
           force-avd-creation: true
           emulator-options: -no-snapshot -no-window -gpu swangle_indirect -no-boot-anim -camera-back none
           disable-animations: true
-          script: bash .github/scripts/android-box-play.sh check/box.apk check/dist "results/${{ matrix.phone.name }}-${{ matrix.kind }}" ${{ matrix.kind }}
+          script: bash .github/scripts/android-box-play.sh check/box.apk check/dist "results/${{ matrix.phone.name }}-${{ matrix.kind }}" ${{ matrix.kind }} ${{ matrix.minutes || 6 }}
 
       - uses: actions/upload-artifact@v4
         if: always()

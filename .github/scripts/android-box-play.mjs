@@ -1,7 +1,7 @@
 // Plays songs in the ONUS app on a simulated phone and leaves the app: Home, screen off with the phone asleep, a call,
 // another app's music, headphones out, the notification's buttons, swiping ONUS away, the end of the song.
 // Asks Suno's own player only whether it is playing and how far it is. Nothing is saved from it.
-// Usage: node android-box-play.mjs <apk> <other-sound.apk> <out dir> <away|asleep|hands|end|file> [minutes]
+// Usage: node android-box-play.mjs <apk> <other-sound.apk> <out dir> <away|asleep|long|hands|end|file> [minutes]
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 const [apk, other, out, kind, minutes = "6"] = process.argv.slice(2);
@@ -14,7 +14,7 @@ const sh = (c) => adb("shell", c);
 const say = (name, ok, more = "") => { rows.push(`| ${name} | ${ok ? "pass" : "FAIL"} | ${more} |`); if (!ok) failed++; console.log(ok ? "pass" : "FAIL", name, more); };
 const note = (t) => { notes.push(t); console.log("note:", t); };
 let n = 0;
-const picture = (name) => { try { writeFileSync(`${out}/${String(++n).padStart(2, "0")}-${name}.png`, execFileSync("adb", ["exec-out", "screencap", "-p"], { timeout: 30000, maxBuffer: 64e6, stdio: ["ignore", "pipe", "ignore"] })); } catch { note(`no picture ${name}`); } };
+const picture = (name) => { try { const shot = execFileSync("adb", ["exec-out", "screencap", "-p"], { timeout: 30000, maxBuffer: 64e6, stdio: ["ignore", "pipe", "ignore"] }); /* a fold says a warning first */ writeFileSync(`${out}/${String(++n).padStart(2, "0")}-${name}.png`, shot.subarray(Math.max(0, shot.indexOf(Buffer.from([0x89, 0x50, 0x4e, 0x47]))))); } catch { note(`no picture ${name}`); } };
 
 let ws, seq = 0; const waiting = new Map(); let contexts = [];
 async function connect() {
@@ -66,7 +66,14 @@ function webBox() {
   }
   return [0, 0];
 }
+/** Another app's "isn't responding" box on a slow simulated phone covers ONUS: press Wait. */
+function clear() {
+  if (!/Application Not Responding|isn't responding/.test(sh("dumpsys window windows"))) return;
+  sh("uiautomator dump /sdcard/w.xml"); const m = sh("cat /sdcard/w.xml").match(/text="Wait"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/);
+  if (m) { note("pressed Wait on another app's box"); sh(`input tap ${(+m[1] + +m[3]) / 2} ${(+m[2] + +m[4]) / 2}`); }
+}
 async function tap(find) {
+  clear();
   const at = await ask(`(() => { const b = ${find}; if (!b) return null; b.scrollIntoView({ block: "center" }); return new Promise((ok) => setTimeout(() => { const r = b.getBoundingClientRect(); ok([(r.x + r.width * 0.3) * devicePixelRatio, (r.y + r.height / 2) * devicePixelRatio]); }, 400)); })()`);
   if (!at) { note(`could not tap ${find}`); return false; }
   origin = webBox();
@@ -147,11 +154,11 @@ if (kind === "away") {
   await front(); say("Back in ONUS it plays on", (await suno())?.on === true && (await box()) === 1); picture("back");
 }
 
-if (kind === "asleep") {
+if (kind === "asleep" || kind === "long") {
   await start(0);
   const ok = await away("Screen off, the phone asleep", SLEEP, ms);
   note(`asleep: ${sh("dumpsys deviceidle get deep").trim()}`);
-  AWAKE(); sh("input keyevent KEYCODE_WAKEUP"); await sleep(2500); picture("lock-screen");
+  AWAKE(); sh("input keyevent KEYCODE_WAKEUP"); await sleep(6000); picture("lock-screen");
   if (ok) { press("pause"); await sleep(2500); say("Pause on the lock screen", (await suno())?.on === false && session("box") === 2, `box ${session("box")}`); picture("lock-screen-paused"); press("play"); await sleep(3000); say("Play on the lock screen", (await suno())?.on === true && session("box") === 3, `box ${session("box")}`); }
   await front(); say("Back in ONUS it plays on", (await suno())?.on === true);
 }
@@ -172,6 +179,9 @@ if (kind === "hands") {
 
   sh("am start -n test.othersound/.Main --ei seconds 20 --ez moment true"); await sleep(9000); const during = await on(); await sleep(20000);
   say("Another app speaks for a moment: on again after", during === false && (await on()) === true && session("box") === 3 && service("BoxService"), `during ${during}, after ${await on()}, box ${session("box")}`);
+
+  sh("am start -n test.othersound/.Main --ei seconds 8 --ez chirp true"); await sleep(4500); press("pause"); await sleep(9000); const hush = await on(); press("play"); await sleep(3000);
+  say("Paused during another app's chirp, played again after", hush === false && (await on()) === true && session("box") === 3, `paused ${hush === false}, after ${await on()}, box ${session("box")}`);
 
   // In the app: Suno's own button, and the phone's idea of it.
   await front(); press("pause"); await sleep(2500); await inBox(); await sleep(3000); say("Paused outside, played again in the box", (await on()) === true && session("box") === 3, `box ${session("box")}`); picture("box-playing");

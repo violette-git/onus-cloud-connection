@@ -9,7 +9,7 @@ echo 'export default { preview: { proxy: { "/radio/audio": { target: "https://on
 npx vite preview --config one-tap-preview.config.mjs --host 127.0.0.1 --port 4173 --strictPort > "$3/web.txt" 2>&1 &
 WEB=$!
 for _ in 1 2 3 4 5 6 7 8 9 10; do curl -sf -o /dev/null http://127.0.0.1:4173/ && break; sleep 1; done
-timeout 2400 node .github/scripts/android-box-play.mjs "$1" check/other-sound.apk "$3" "$4" "${5:-6}"
+timeout 3600 node .github/scripts/android-box-play.mjs "$1" check/other-sound.apk "$3" "$4" "${5:-6}"
 CODE=$?
 cat "$3/results.md"
 kill "$WEB"

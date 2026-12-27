@@ -115,6 +115,10 @@ object BoxPlay {
     fun play() {
         if (!held) return
         Log.i(TAG, "play")
+        // Given back twice in one breath. When a chirp from another app came just before the pause, the web view takes the
+        // first time only as the end of that chirp and stays paused. Otherwise the second one is not heard.
+        audio.abandonAudioFocusRequest(ask)
+        audio.requestAudioFocus(ask)
         giveBack()
         sound.release(now)
         show()
