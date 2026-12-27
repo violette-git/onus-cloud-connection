@@ -111,8 +111,11 @@ say(await press("permission_allow_foreground_only_button|permission_allow_button
 const yes = await answer();
 say(yes.bytes > 0 && yes.seconds > 1.5 && yes.off, "a yes records", JSON.stringify(yes));
 await sleep(3);
-const recording = sh("dumpsys audio").split("\n").filter((l) => /rec start|rec stop|rec update/i.test(l) && l.includes(PKG)).slice(-1)[0] ?? "";
-say(!/rec start|rec update/i.test(recording), "the microphone is let go afterwards", recording.trim().slice(0, 160));
+// Older phones leave the app's name off the line that says it stopped, so the lines are followed by their session.
+const sound = sh("dumpsys audio").split("\n").filter((l) => /rec (start|stop|update)/i.test(l));
+const session = sound.filter((l) => l.includes(PKG)).slice(-1)[0]?.match(/session:(\d+)/)?.[1];
+const recording = sound.filter((l) => session && l.includes(`session:${session}`)).slice(-1)[0] ?? "";
+say(/rec stop/i.test(recording), "the microphone is let go afterwards", recording.trim().slice(0, 160));
 const mode = sh("dumpsys audio").match(/- (?:Actual )?mode ?[=:] ?(\S+)|mMode ?[=:] ?(\S+)/i);
 console.log("CHECK sound mode afterwards", mode?.[0] ?? "not shown");
 if (mode) say(!/COMMUNICATION|IN_CALL/i.test(mode[0]), "music goes back to its normal sound afterwards", mode[0]);
