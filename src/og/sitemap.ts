@@ -34,6 +34,7 @@ export const STATIC_PAGES: ReadonlyArray<{ path: string; changefreq: "daily" | "
   { path: "/relays", changefreq: "weekly", priority: "0.4" },
   { path: "/lineups", changefreq: "weekly", priority: "0.4" },
   { path: "/help", changefreq: "weekly", priority: "0.6" },
+  { path: "/developers", changefreq: "monthly", priority: "0.4" },
   { path: "/terms", changefreq: "monthly", priority: "0.2" },
   { path: "/privacy", changefreq: "monthly", priority: "0.2" },
   { path: "/copyright", changefreq: "monthly", priority: "0.2" },

@@ -790,6 +790,7 @@ export const MOCK_ROUTES = [
   ["copyright", "/copyright", "Copyright"],
   ["child-safety", "/child-safety", "Child safety"],
   ["help", "/help", "Words we use"],
+  ["developers", "/developers", "Page by page"],
   ["help-search", "/help?q=cant+log+in", "I can't sign in"],
   ["help-nothing", "/help?q=zzzzzz", "No guide for that yet"],
   ...GUIDE_SLUGS.map((s) => [`guide-${s}`, `/help/${s}`, "Read next"]),
@@ -920,6 +921,7 @@ export const LIVE_ROUTES = [
   ["child-safety", "/child-safety"],
   ["help", "/help"],
   ["guide", "/help/song-on-the-radio"],
+  ["developers", "/developers"],
   ["not-found", "/this-page-does-not-exist"],
   ...IDEAS_B.liveRoutes,
   /* ideas-c routes */

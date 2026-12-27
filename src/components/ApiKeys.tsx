@@ -18,7 +18,8 @@ import { Button, cx } from "./ui";
 
 const n = (v: number) => v.toLocaleString("en-US");
 
-export function ApiKeys({ className }: { className?: string }) {
+/** onKey: hands a new key to the page while it is open, so it can be tried at once. */
+export function ApiKeys({ className, onKey }: { className?: string; onKey?: (key: string) => void }) {
   const { user } = useAuth();
   const signIn = useSignInRedirect();
   return (
@@ -27,7 +28,7 @@ export function ApiKeys({ className }: { className?: string }) {
         <KeyRound className="h-5 w-5 text-accent-text" aria-hidden /> Your keys
       </h2>
       {user ? (
-        <Mine uid={user.id} />
+        <Mine uid={user.id} onKey={onKey} />
       ) : (
         <>
           <p className="mb-5 mt-1 text-sm text-fg-muted">A key is free and takes a moment. It belongs to your ONUS account.</p>
@@ -38,7 +39,7 @@ export function ApiKeys({ className }: { className?: string }) {
   );
 }
 
-function Mine({ uid }: { uid: string }) {
+function Mine({ uid, onKey }: { uid: string; onKey?: (key: string) => void }) {
   const qc = useQueryClient();
   const q = useQuery({ queryKey: publicApiKeys.mine(uid), queryFn: fetchMyApiKeys, staleTime: 15_000 });
   const [name, setName] = useState("");
@@ -64,7 +65,9 @@ function Mine({ uid }: { uid: string }) {
     setError(null);
     setNameError(null);
     try {
-      setMade(await createApiKey(name.trim()));
+      const fresh = await createApiKey(name.trim());
+      setMade(fresh);
+      onKey?.(fresh.key);
       setName("");
       await refresh();
     } catch (err) {

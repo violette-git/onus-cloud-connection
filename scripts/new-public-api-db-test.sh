@@ -33,7 +33,7 @@ SNAP="select md5(string_agg(x, '|' order by x)) from (select oid::regprocedure::
 BEFORE="$("${PSQL[@]}" -Atc "$SNAP")"
 for _ in 1 2; do "${PSQL[@]}" -1 -f "$DIR/$(basename "$API")" 2>&1 | grep -v skipping || true; done
 "${PSQL[@]}" -o /dev/null -f "$DIR/public_api_test.sql" 2>&1 | sed 's/^psql:[^ ]* NOTICE:  /  /'
-# The same questions through the worker's own code, each answer held against public/developers/openapi.json.
+# The same questions through the worker's own code, each answer held against src/publicApi/openapi.json.
 KEY="$("${PSQL[@]}" -Atc "select key from t.keys where who = 'dev2'")"
 "${PSQL[@]}" -c "delete from public.api_usage where true"
 PUBLIC_API_KEY="$KEY" PUBLIC_API_PSQL="$(printf '%s\n' "${PSQL[@]}" | node -e 'console.log(JSON.stringify(require("fs").readFileSync(0, "utf8").trim().split("\n")))')" \

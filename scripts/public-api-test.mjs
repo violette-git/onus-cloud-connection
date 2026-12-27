@@ -1,4 +1,4 @@
-// The public API's worker (src/publicApi/routes.ts), its description (public/developers/openapi.json) and the database's own
+// The public API's worker (src/publicApi/routes.ts), its description (src/publicApi/openapi.json) and the database's own
 // lists of what each path takes, checked against each other.
 //   npm run test:new, or node --experimental-strip-types --no-warnings --test scripts/public-api-test.mjs
 // With PUBLIC_API_PSQL (a psql command as JSON) and PUBLIC_API_KEY it also asks a real throwaway database and holds every
@@ -13,7 +13,7 @@ import { handlePublicApi, isPublicApi, keyFrom, matchRoute, publicApiFailed } fr
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => readFileSync(join(root, p), "utf8");
-const spec = JSON.parse(read("public/developers/openapi.json"));
+const spec = JSON.parse(read("src/publicApi/openapi.json"));
 const sql = read("supabase/migrations/20261227180000_onus_public_api.sql");
 const CFG = { supabaseUrl: "https://db.example", supabaseKey: "sb_publishable_test" };
 const KEY = `onus_${"a".repeat(40)}`;
@@ -195,7 +195,7 @@ test("its error codes are the ones the worker and the database give, and no file
   const codes = spec.components.schemas.Error.properties.error.properties.code.enum;
   const used = new Set([...`${sql}${read("src/publicApi/routes.ts")}`.matchAll(/(?:api_error\(\d+, '|problem\(request, \d+, ")(\w+)/g)].map((m) => m[1]));
   assert.deepEqual([...used].sort(), [...codes].sort());
-  for (const f of ["public/developers/openapi.json", "src/publicApi/routes.ts", "supabase/migrations/20261227180000_onus_public_api.sql", "supabase/migrations/20261227190000_onus_public_reads.sql"])
+  for (const f of ["src/publicApi/openapi.json", "src/publicApi/routes.ts", "supabase/migrations/20261227180000_onus_public_api.sql", "supabase/migrations/20261227190000_onus_public_reads.sql"])
     assert.ok(!/[\u2013\u2014]/.test(read(f)), f);
 });
 

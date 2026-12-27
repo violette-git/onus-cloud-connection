@@ -33,6 +33,7 @@ const PrivacyPage = lazy(() => import("./pages/Privacy"));
 const CopyrightPage = lazy(() => import("./pages/Copyright"));
 const ChildSafetyPage = lazy(() => import("./pages/ChildSafety"));
 const HelpPage = lazy(() => import("./pages/Help"));
+const DevelopersPage = lazy(() => import("./pages/Developers"));
 const HelpGuidePage = lazy(() => import("./pages/HelpGuide"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const Home = lazy(() => import("./pages/Home"));
@@ -404,6 +405,7 @@ export function App() {
           <Route path="copyright" element={<CopyrightPage />} />
           <Route path="child-safety" element={<ChildSafetyPage />} />
           <Route path="help" element={<HelpPage />} />
+          <Route path="developers" element={<DevelopersPage />} />
           <Route path="help/:slug" element={<HelpGuidePage />} />
           <Route path="challenges" element={<ChallengesPage />} />
           <Route path="challenges/:id" element={<ChallengeDetailPage />} />
