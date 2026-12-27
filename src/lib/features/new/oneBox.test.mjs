@@ -65,7 +65,7 @@ test("the odd corners of the format", () => {
   assert.equal(readTags(cat("ID3", [4, 0, 0x40], safe(60), safe(6), [1, 0], next(), new Uint8Array(40))).title, "Next", "an extended header");
   assert.equal(readTags(tag([frame("TPE1", cat([1, 0xff, 0x00, 0xfe], Buffer.from("Hi", "utf16le")), { how: 0x02 })])).artist, "Hi", "a frame with unsynchronisation");
   assert.equal(readTags(tag([frame("TPE1", cat(safe(3), utf8("Hi")), { how: 0x01 })])).artist, "Hi", "a frame that states its length");
-  assert.equal(readTags(cat("ID3", [3, 0, 0x80], safe(16), "TPE1", be(7), [0, 0, 1, 0xff, 0x00, 0xfe], Buffer.from("Hi", "utf16le"))).artist, "Hi", "a whole tag with it");
+  assert.equal(readTags(cat("ID3", [3, 0, 0x80], safe(18), "TPE1", be(7), [0, 0, 1, 0xff, 0x00, 0xfe], Buffer.from("Hi", "utf16le"))).artist, "Hi", "a whole tag with it");
   assert.equal(readTags(tag([frame("TPE1", utf8("x"), { how: 0x08 }), next()])).artist, null, "squeezed: left alone");
 });
 test("a WAV carries the same tags in its own part, before or after the sound", () => {
