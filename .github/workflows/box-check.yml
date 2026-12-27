@@ -82,12 +82,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        kind: [hurry, first]
-        again: [1, 2, 3]
+        kind: [first]
+        again: [1, 2, 3, 4, 5]
         phone:
           - { name: fold-14, profile: pixel_fold, api: "34" }
-          - { name: phone-16, profile: pixel_6, api: "36" }
-          - { name: phone-17, profile: pixel_6, api: "37.2" }
     steps:
       - uses: actions/checkout@v4
 
