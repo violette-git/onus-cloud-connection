@@ -654,8 +654,8 @@ export function NameParentForm({ child, onDone, onCancel }: { child: Song; onDon
     if (v.source === "mine" && !v.mySongId) next.song = "Pick one of your songs.";
     if (v.source === "mine" && v.mySongId === child.id) next.song = "A song cannot be its own parent. Pick another one.";
     if (v.source === "onus" && !v.otherSongId) next.song = "Search for the song, then pick it from the list.";
-    const link = v.source === "suno" ? await settleSunoLink(v.sunoUrl, setBusy) : null;
-    if (link && !SUNO_SONG_URL.test(link.url)) next.sunoUrl = link.url ? (link.error ?? SUNO_SONG_LINK_ERROR) : "Paste the Suno song link.";
+    const pasted = v.source === "suno" ? await settleSunoLink(v.sunoUrl, setBusy) : null;
+    if (pasted && !SUNO_SONG_URL.test(pasted.url)) next.sunoUrl = pasted.url ? (pasted.error ?? SUNO_SONG_LINK_ERROR) : "Paste the Suno song link.";
     if (!v.kind) next.kind = "Pick how the songs are related.";
     if (v.kind === "answered_request" && !v.requestId) next.request = "Pick the request your song answered.";
     if (v.kind === "from_collab" && !v.collabId) next.collab = "Pick the collab your song came from.";
@@ -671,7 +671,7 @@ export function NameParentForm({ child, onDone, onCancel }: { child: Song; onDon
       const link = await proposeSongLink(user!.id, {
         childSongId: child.id,
         parentSongId: v.source === "mine" ? v.mySongId : v.source === "onus" ? v.otherSongId : null,
-        parentSunoUrl: link?.url ?? null,
+        parentSunoUrl: pasted?.url ?? null,
         kind: v.kind as SongLinkKind,
         requestId: v.kind === "answered_request" ? v.requestId : null,
         collabId: v.kind === "from_collab" ? v.collabId : null,
