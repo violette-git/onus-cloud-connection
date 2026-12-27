@@ -65,7 +65,8 @@ def black_edges():
 def nodes():
     """Everything on screen with words, as (words, left, top, right, bottom)."""
     for _ in range(8):
-        text = sh("uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; cat /sdcard/ui.xml", 40)
+        # The old file goes first: on a screen that never rests, like the radio, no new one is written.
+        text = sh("rm -f /sdcard/ui.xml; uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; cat /sdcard/ui.xml", 40)
         start = text.find("<?xml")
         if start >= 0:
             try:
@@ -101,6 +102,32 @@ def tap(pattern, name):
     with open(f"{OUT}/no-{name}.txt", "w") as f:
         f.write("\n".join(map(str, seen)))
     return None
+
+
+def play_button():
+    """The middle of the big lime play button, for when the radio screen moves too much for its words to be read."""
+    d = screen()
+    if len(d) < 100:
+        return None
+    w, h = struct.unpack("<II", d[:8])
+    px, step = d[len(d) - w * h * 4:], 8
+    lime = lambda x, y: (lambda r, g, b: r > 190 and g > 230 and b < 110)(*px[(y * w + x) * 4:(y * w + x) * 4 + 3])
+    left = {(x, y) for y in range(h * 11 // 20, h * 19 // 20, step) for x in range(0, w, step) if lime(x, y)}
+    best = []
+    while left:
+        todo, blob = [left.pop()], []
+        while todo:
+            x, y = todo.pop()
+            blob.append((x, y))
+            for near in ((x + step, y), (x - step, y), (x, y + step), (x, y - step)):
+                if near in left:
+                    left.remove(near)
+                    todo.append(near)
+        best = max(best, blob, key=len)
+    if len(best) * step * step < 12000:
+        return None
+    xs, ys = [p[0] for p in best], [p[1] for p in best]
+    return (min(xs) + max(xs)) // 2, (min(ys) + max(ys)) // 2
 
 
 def answer():
@@ -300,12 +327,16 @@ for tab in ("Explore", "Library", "Community", "You", "Listen"):
     shot(f"tab-{tab.lower()}")
     words = [n[0] for n in nodes()]
     lost = any(re.search(r"[Dd]ead [Aa]ir|DEAD AIR|can't reach the internet", w) for w in words)
-    check(f"the {tab} tab opens", bool(pressed) and not lost and len(words) > 5, f"{len(words)} things on screen" + (", but it is the no-connection page" if lost else ""))
+    moving = tab == "Listen" and not words and bool(play_button())
+    check(f"the {tab} tab opens", bool(pressed) and not lost and (moving or len(words) > 5), "the radio, by its play button" if moving else f"{len(words)} things on screen" + (", but it is the no-connection page" if lost else ""))
 
 # ---- radio ----
 go("/radio")
 time.sleep(12)
 pressed = tap(r"^Tune in$", "tune-in")
+if not pressed and (at := play_button()):
+    sh(f"input tap {at[0]} {at[1]}")
+    pressed = "the play button"
 asked = answer()
 on = playing()
 shot("radio")
