@@ -38,7 +38,7 @@ import type { AiLevel } from "../lib/tools";
 
 export interface AddRow extends RowFacts {
   file: File | null;
-  /** The file's own name, or empty for a link. */
+  /** The file's own name, or the link as it was pasted. */
   name: string;
   seconds: number | null;
   cover: Blob | null;
@@ -219,7 +219,7 @@ export function useAddSongs({ uid, songs, sendFiles, names }: { uid: string; son
       const have = new Set(ref.current.map((r) => r.link));
       const fresh = links
         .filter((l) => !have.has(l.url))
-        .map((l): AddRow => ({ ...BLANK, key: nextKey(), kind: "link", link: l.url, title: l.title, finding: Boolean(l.code), match: l.sunoId ? matchOf("", null, l.sunoId) : { kind: "none" } }));
+        .map((l): AddRow => ({ ...BLANK, key: nextKey(), kind: "link", name: l.url.replace("https://", ""), link: l.url, title: l.title, finding: Boolean(l.code), match: l.sunoId ? matchOf("", null, l.sunoId) : { kind: "none" } }));
       const say: string[] = [];
       if (more) say.push(`That was a long list. The first ${links.length} links are in; paste the other ${more} after these.`);
       if (fresh.length < links.length) say.push(`${links.length - fresh.length} ${links.length - fresh.length === 1 ? "link was" : "links were"} already in your list.`);
