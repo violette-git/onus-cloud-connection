@@ -41,6 +41,7 @@ export function mock_together({ uuid, iso, songs, ME, P2, P3, radioTracks }) {
       invite_chain: () => (togetherDemo.none ? [] : [{ ...who(P2), by: ME.id, step: 1, since: iso(900), songs: 2, song: song(S[0]) }, { ...who(P3), by: P2.id, step: 2, since: iso(500), songs: 0, song: null }]),
       invite_from: () => null, invite_forget: () => null, invite_claim: ({ p_handle }) => { togetherDemo.claimed = p_handle; return true; },
     },
-    mockRoutes: [["parties", "/parties", "Coming up"], ["party", `/parties/${id}`, "The songs"], ["crews", "/crews", "Demo crew: Night Shift"], ["crew", `/crews/${uuid(6621)}`, "Who's in"], ["scenes", "/scenes", "Demo City"], ["scene", "/scenes/demo-city-al", "The artists"], ["mentors", "/mentors", "Help someone"], ["invite", "/invite", "Your link"]],
+    // A party itself loads after the page is up, so the browser check looks at it, not this list.
+    mockRoutes: [["parties", "/parties", "Coming up"], ["crews", "/crews", "Demo crew: Night Shift"], ["crew", `/crews/${uuid(6621)}`, "Who's in"], ["scenes", "/scenes", "Demo City"], ["scene", "/scenes/demo-city-al", "The artists"], ["mentors", "/mentors", "Help someone"], ["invite", "/invite", "Your link"]],
   };
 }
