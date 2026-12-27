@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect } from "react";
-import { Route, Routes, useLocation } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation, useSearchParams } from "react-router-dom";
 import { Layout } from "./components/Layout";
 import { RequireAuth } from "./components/RequireAuth";
 import { PageLoading } from "./components/States";
@@ -22,6 +22,7 @@ const RoomNew = lazy(() => import("./pages/RoomNew"));
 const RoomDetail = lazy(() => import("./pages/RoomDetail"));
 const ProfilePage = lazy(() => import("./pages/Profile"));
 const InboxPage = lazy(() => import("./pages/Inbox"));
+const GroupChatPage = lazy(() => import("./pages/GroupChat"));
 const ThreadPage = lazy(() => import("./pages/Thread"));
 const SettingsPage = lazy(() => import("./pages/Settings"));
 const AuthPage = lazy(() => import("./pages/Auth"));
@@ -34,9 +35,11 @@ const PrivacyPage = lazy(() => import("./pages/Privacy"));
 const CopyrightPage = lazy(() => import("./pages/Copyright"));
 const ChildSafetyPage = lazy(() => import("./pages/ChildSafety"));
 const HelpPage = lazy(() => import("./pages/Help"));
+const HelpGuidePage = lazy(() => import("./pages/HelpGuide"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const Home = lazy(() => import("./pages/Home"));
 const Explore = lazy(() => import("./pages/Explore"));
+const AddSongs = lazy(() => import("./pages/AddSongs"));
 const SongNew = lazy(() => import("./pages/SongNew"));
 const SongDetail = lazy(() => import("./pages/SongDetail"));
 const PostDetail = lazy(() => import("./pages/PostDetail"));
@@ -71,7 +74,6 @@ const SealEdit = lazy(() => import("./pages/SealEdit"));
 const SealedPage = lazy(() => import("./pages/Sealed"));
 /* ONUS Radio */
 const RadioPage = lazy(() => import("./pages/Radio"));
-const SongFilesPage = lazy(() => import("./pages/SongFiles"));
 /* Getting heard: weekly challenges and the curator queue */
 const ChallengesPage = lazy(() => import("./pages/Challenges"));
 const ChallengeDetailPage = lazy(() => import("./pages/ChallengeDetail"));
@@ -110,6 +112,7 @@ const AdminAnalytics = lazy(() => import("./pages/admin/Analytics"));
 const AdminListeners = lazy(() => import("./pages/admin/Listeners"));
 const AdminModeration = lazy(() => import("./pages/admin/Moderation"));
 const AdminProvenance = lazy(() => import("./pages/admin/Provenance"));
+const AdminSongChecks = lazy(() => import("./pages/admin/SongChecks"));
 const AdminSongs = lazy(() => import("./pages/admin/Songs"));
 const AdminSongDetail = lazy(() => import("./pages/admin/SongDetail"));
 const AdminLabels = lazy(() => import("./pages/admin/Labels"));
@@ -184,6 +187,12 @@ function IndexRoute() {
   return user ? <Home /> : <Landing />;
 }
 
+/** The one box for adding songs, or the full form when an address asks for a tool (/songs/new?tool=treblo). */
+function AddSongsRoute() {
+  const [params] = useSearchParams();
+  return params.get("tool") ? <SongNew /> : <AddSongs />;
+}
+
 /** After the first page settles, fetch the main menu pages in the background so the first tap opens at once. */
 const WARM = [
   () => import("./pages/Explore"),
@@ -247,6 +256,7 @@ export function App() {
           <Route path="listeners" element={<AdminListeners />} />
           <Route path="moderation" element={<AdminModeration />} />
           <Route path="provenance" element={<AdminProvenance />} />
+          <Route path="song-checks" element={<AdminSongChecks />} />
           <Route path="game" element={<AdminGame />} />
           <Route path="songs" element={<AdminSongs />} />
           <Route path="songs/:id" element={<AdminSongDetail />} />
@@ -271,10 +281,11 @@ export function App() {
             path="songs/new"
             element={
               <RequireAuth>
-                <SongNew />
+                <AddSongsRoute />
               </RequireAuth>
             }
           />
+          <Route path="songs/shared" element={<Navigate to="/songs/new?shared=1&missed=1" replace />} />
           <Route path="songs/:id" element={<SongDetail />} />
           <Route path="songs/:id/family" element={<SongFamily />} />
           <Route path="posts/:id" element={<PostDetail />} />
@@ -363,14 +374,7 @@ export function App() {
           {/* ideas-c routes: Take Lineup, Happy Accident Vault, Prompt Detective */}
           <Route path="play" element={<Play />} />
           <Route path="radio" element={app ? <ListenPage only="radio" /> : <RadioPage />} />
-          <Route
-            path="me/song-files"
-            element={
-              <RequireAuth>
-                <SongFilesPage />
-              </RequireAuth>
-            }
-          />
+          <Route path="me/song-files" element={<Navigate to="/songs/new" replace />} />
           <Route path="lineups" element={<LineupsBoard />} />
           <Route
             path="lineups/new"
@@ -431,6 +435,14 @@ export function App() {
             }
           />
           <Route
+            path="inbox/g/:id"
+            element={
+              <RequireAuth>
+                <GroupChatPage />
+              </RequireAuth>
+            }
+          />
+          <Route
             path="inbox/:handle"
             element={
               <RequireAuth>
@@ -457,6 +469,7 @@ export function App() {
           <Route path="copyright" element={<CopyrightPage />} />
           <Route path="child-safety" element={<ChildSafetyPage />} />
           <Route path="help" element={<HelpPage />} />
+          <Route path="help/:slug" element={<HelpGuidePage />} />
           <Route path="challenges" element={<ChallengesPage />} />
           <Route path="challenges/:id" element={<ChallengeDetailPage />} />
           <Route path="curators" element={<CuratorsPage />} />

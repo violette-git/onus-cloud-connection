@@ -9,7 +9,9 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowDown, ArrowUp, CloudSun, LocateFixed, MapPin, Plus, Search, Trash2, X } from "lucide-react";
 import type { Song } from "../lib/types";
 import { friendlyError } from "../lib/errors";
-import { SUNO_SONG_LINK_ERROR, SUNO_SONG_LINK_HINT } from "../lib/features/shared";
+import { SUNO_SONG_LINK_ERROR } from "../lib/features/shared";
+import { hasShortLink } from "../lib/features/new/sunoLink";
+import { settleSunoLink } from "../lib/features/sunoLink";
 import {
   MAX_TAKES,
   MOMENT_INFO,
@@ -34,6 +36,7 @@ import {
   type WeatherTake,
 } from "../lib/features/weatherTakes";
 import { FieldShell, FormError, TextField, focusFirstInvalid } from "./Field";
+import { SunoLinkField } from "./SunoLinkField";
 import { SunoEmbed } from "./SunoEmbed";
 import { useToast } from "./Toast";
 import { Button, cx } from "./ui";
@@ -467,7 +470,10 @@ function TakesEditor({ song, takes, onDone }: { song: Song; takes: WeatherTake[]
     headingRef.current?.focus();
   }, []);
 
-  const update = (key: string, patch: Partial<Row>) => setList((l) => l.map((r) => (r.key === key ? { ...r, ...patch } : r)));
+  const update = (key: string, patch: Partial<Row>) => {
+    setList((l) => l.map((r) => (r.key === key ? { ...r, ...patch } : r)));
+    if (patch.url !== undefined) setErrors((x) => (x[key]?.url ? { ...x, [key]: { ...x[key], url: undefined } } : x));
+  };
   const move = (i: number, by: -1 | 1) =>
     setList((l) => {
       const j = i + by;
@@ -482,13 +488,18 @@ function TakesEditor({ song, takes, onDone }: { song: Song; takes: WeatherTake[]
     const formEl = e.currentTarget;
     const next: Record<string, RowErrors> = {};
     const seen = new Set<string>();
-    for (const r of list) {
+    const short = list.some((r) => hasShortLink(r.url));
+    if (short) setBusy(true);
+    const links = await Promise.all(list.map((r) => settleSunoLink(r.url)));
+    if (short) setBusy(false);
+    for (const [i, r] of list.entries()) {
       const re: RowErrors = {};
       if (!r.moment) re.moment = "Pick a moment for this take.";
       else if (seen.has(r.moment)) re.moment = `Another take already has ${MOMENT_INFO[r.moment].label}. Each moment can have one take.`;
       if (r.moment) seen.add(r.moment);
-      if (!r.url.trim()) re.url = "Paste the Suno link of this take.";
-      else if (!takeSongId(r.url)) re.url = SUNO_SONG_LINK_ERROR;
+      const link = links[i]!;
+      if (!link.url) re.url = "Paste the Suno link of this take.";
+      else if (!takeSongId(link.url)) re.url = link.error ?? SUNO_SONG_LINK_ERROR;
       if (re.moment || re.url) next[r.key] = re;
     }
     setErrors(next);
@@ -501,7 +512,7 @@ function TakesEditor({ song, takes, onDone }: { song: Song; takes: WeatherTake[]
     try {
       await saveWeatherTakes(
         song.id,
-        list.map((r) => ({ moment: r.moment as TakeMoment, suno_url: r.url, label: r.label.trim() || null })),
+        list.map((r, i) => ({ moment: r.moment as TakeMoment, suno_url: links[i]!.url, label: r.label.trim() || null })),
       );
       await qc.invalidateQueries({ queryKey: weatherTakeKeys.song(song.id) });
       toast.success(list.length ? "Weather takes saved." : "Weather takes removed.");
@@ -565,7 +576,7 @@ function TakesEditor({ song, takes, onDone }: { song: Song; takes: WeatherTake[]
         </Button>
       </div>
       <p className="text-xs text-fg-subtle">
-        New to this? See <Link to="/help#words" className="link">Weather takes</Link> in Help.
+        New to this? See <Link to="/help#word-weather-takes" className="link">Weather takes</Link> in Help.
       </p>
     </form>
   );
@@ -624,16 +635,7 @@ function TakeRow({
             </optgroup>
           </select>
         </FieldShell>
-        <TextField
-          label="Suno link of this take"
-          type="url"
-          inputMode="url"
-          value={row.url}
-          onChange={(e) => onChange({ url: e.target.value })}
-          placeholder="https://suno.com/song/..."
-          hint={SUNO_SONG_LINK_HINT}
-          error={errors?.url}
-        />
+        <SunoLinkField label="Suno link of this take" value={row.url} onChange={(url) => onChange({ url })} error={errors?.url} />
         <TextField
           label="Short name"
           optional

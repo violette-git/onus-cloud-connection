@@ -32,6 +32,21 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="onus" android:host="open" />
             </intent-filter>
+
+            <!-- ONUS in other apps' Share menu: a song link (from the Suno app) or song files open in the box for
+                 adding songs (share/OnusShareInPlugin.kt). -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+                <data android:mimeType="audio/*" />
+                <data android:mimeType="application/zip" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="audio/*" />
+            </intent-filter>
         </activity>
 
         <!-- Background playback: notification, lock screen, audio focus, and Android Auto browsing. -->

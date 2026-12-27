@@ -3,7 +3,7 @@ import { Prose } from "../components/Prose";
 
 export default function PrivacyPage() {
   return (
-    <Prose title="Privacy" updated="December 26, 2026">
+    <Prose title="Privacy" updated="December 27, 2026">
       <section>
         <h2>Who we are</h2>
         <p>
@@ -37,7 +37,10 @@ export default function PrivacyPage() {
         <ul>
           <li>Profiles, requests, deliveries, collab posts and replies are public.</li>
           <li>A pitch is visible only to the person who sent it and the person who posted the request.</li>
-          <li>Messages are visible only to the two people in the conversation.</li>
+          <li>Messages, and the songs you send in them, are visible only to the two people in the conversation. What is said in a group is visible only to the people in it. If someone in the group reports a message, the ONUS team sees that message.</li>
+          <li>A comment that tags you links to your page for everyone who can read it. You can take the tag off, and Settings has who may tag you or send you songs.</li>
+          <li>People who follow you see your new songs, posts, reposts, playlists and likes in their feed. Settings has a switch that keeps your likes out of it.</li>
+          <li>A playlist you build with others shows your name on it and next to the songs you added.</li>
         </ul>
       </section>
       <section>
@@ -62,6 +65,10 @@ export default function PrivacyPage() {
           The Android app keeps your sign-in in its own storage on your phone, where other apps can't read it. It asks for permission to send notifications, so its player controls can
           show. It asks for the microphone only when you press Record for a voice message, and never for your location, contacts or camera. When you add a picture, the phone's own photo picker opens and the app gets only the photo you choose. Settings has the same choices as the website.
         </p>
+        <p>
+          Notifications on your phone while ONUS is closed are off until you turn them on in Settings. They then travel through Google's Firebase service, which gets an id for your
+          phone and the alert: a name and what happened, never what a message says. Turning them off or signing out removes that id from ONUS.
+        </p>
       </section>
       <section>
         <h2>Suno</h2>
@@ -71,6 +78,10 @@ export default function PrivacyPage() {
         <p>Here is what ONUS stores about your songs, whichever tool you made them with:</p>
         <ul>
           <li>Links to your songs on suno.com or on the site of the tool you used.</li>
+          <li>
+            When you paste a short Suno link (suno.com/s/...), ONUS asks Suno which song it leads to and saves the full link. Suno gets only the short link, from
+            ONUS, and nothing about you.
+          </li>
           <li>
             For songs made with Suno, ONUS asks Suno's free public content check whether your song file came from Suno, by sending Suno the file's public ONUS
             link. The answer shows on the song page.
@@ -83,6 +94,15 @@ export default function PrivacyPage() {
             Your permission for each song file you add: a free, non-exclusive permission for ONUS to stream it on ONUS Radio, onus.social and the ONUS apps, which
             you can take back by removing the file, and whether you belong to a songwriters' rights group (like BMI or ASCAP), and which one.
           </li>
+          <li>
+            When you add a song file, ONUS reads the details written inside it: the title, the Suno link, the Suno name, the lyrics and the small cover. The lyrics
+            go on your song only if you leave their switch on.
+          </li>
+          <li>
+            ONUS keeps the Suno names you confirm as yours, to check that songs belong to the person adding them. Other members can't see them. If a file names
+            someone else, it may wait until an ONUS owner looks at it, and ONUS keeps the name and link from that file with the check.
+          </li>
+          <li>The cover from your file, or one you add, is stored by ONUS and is public. You can take it off.</li>
           <li>Lyrics, style words and covers saved on your songs. The ONUS Radio hosts only read your lyrics if you say you wrote them and opt in.</li>
         </ul>
         <p>You can change the lyrics, style and cover on any of your songs.</p>
@@ -96,10 +116,25 @@ export default function PrivacyPage() {
         </p>
       </section>
       <section>
+        <h2 id="other-apps" className="scroll-mt-24">Other apps and the ONUS API</h2>
+        <p>
+          Other apps can look up what anyone can see on ONUS: song titles, descriptions, genres, labels, likes and links, artist names, bios and pages, playlists, and what is on the radio. They never get
+          song files, lyrics, emails or messages. To keep your songs, page and playlists out, turn off Let other apps look up my songs in{" "}
+          <Link to="/settings#other-apps" className="link">
+            Settings
+          </Link>
+          . It works at once for new look-ups, and the rules ask apps to take out what they already have within 24 hours.
+        </p>
+        <p>
+          If you make a key for the API, ONUS keeps its name, a fingerprint of the key, its last 4 characters, the day it was last used and how many calls it made each day. The daily
+          counts are deleted after 90 days. ONUS does not keep what you look up, or your internet address with it.
+        </p>
+      </section>
+      <section>
         <h2>ONUS Radio</h2>
         <p>
           When you send a song to the radio, ONUS stores the audio file you upload, with your account and the song it belongs to, on Cloudflare R2, and plays it to
-          anyone who tunes in. Reports on radio songs are private and record who sent them. Taking your song off the radio deletes the file. Your volume, Hosts and
+          anyone who tunes in. Reports on radio songs are private and record who sent them. Taking your song off the radio keeps the file on the song's page. Remove the file, on that page, deletes it. Your volume, Hosts and
           channel choices stay on your device. So does the time you last had each station on: the page sends it along to ask what you missed, and ONUS does not keep it. The
           hosts are AI voices: what they say is made from the public song page (title, artist, genre and lyrics), and nothing about you as a listener goes into it.
         </p>
@@ -189,7 +224,7 @@ export default function PrivacyPage() {
         </p>
         <ul>
           <li>Your sign-in (email address, password and any connected accounts), profile, handle, picture, banner and settings.</li>
-          <li>Your songs, the song files you uploaded (from ONUS Radio and from storage), covers, lyrics and style words.</li>
+          <li>Your songs, the song files you uploaded (from ONUS Radio and from storage), covers, lyrics and style words, and your confirmed Suno names.</li>
           <li>Your posts, comments, likes, reactions, votes, playlists, follows and messages, and comments others left on your songs and posts.</li>
           <li>Your requests, pitches, deliveries, collab posts, collab rooms and takes, chat messages and challenge entries.</li>
           <li>Your listening history, if you turned it on.</li>

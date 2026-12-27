@@ -43,6 +43,24 @@ jobs:
           cat capacitor.config.json
       - run: npx cap sync android
 
+      # Firebase (push, crash reports) is on only when the owner added its config file as a repo secret.
+      - name: Add the Firebase config
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          file=android/app/google-services.json
+          if [ -z "$GOOGLE_SERVICES_JSON" ]; then
+            echo "::notice title=Firebase is off in this build::Add the GOOGLE_SERVICES_JSON repo secret to turn on push notifications and crash reports."
+            exit 0
+          fi
+          printf '%s' "$GOOGLE_SERVICES_JSON" > "$file"
+          # Says only whether the file is right, never what is in it.
+          if ! python3 -c 'import json, sys; sys.exit(not any(c["client_info"]["android_client_info"]["package_name"] == "com.spottventures.onus" for c in json.load(open(sys.argv[1]))["client"]))' "$file" 2>/dev/null; then
+            rm -f "$file"
+            echo "::error title=GOOGLE_SERVICES_JSON::The secret is not a google-services.json file for com.spottventures.onus. Download it again from Firebase and paste the whole file."
+            exit 1
+          fi
+
       # Google wants a higher number for every upload. Starts at 1001, far above the test builds' 1.
       - id: version
         run: |

@@ -14,7 +14,9 @@ import { useTitle } from "../hooks/useDocumentTitle";
 import { useSongStats } from "../hooks/useSocial";
 import { usePlayables } from "../app/songs";
 import { Avatar } from "../components/Avatar";
+import { GuideLink } from "../components/GuideLink";
 import { SongCoverPlate } from "../components/CoverPlate";
+import { SongCoverTool } from "../components/SongCoverTool";
 import { MarkTape, SignalBars, useSongMark } from "../components/OnAir";
 import { ConfirmDialog, Modal } from "../components/Dialog";
 import { AddToPlaylistButton } from "../components/Playlists";
@@ -24,6 +26,8 @@ import { formatCount } from "../components/Social";
 import { SongConversation } from "../components/conversation/SongConversation";
 import { SongVoteBar } from "../components/conversation/SongVoteBar";
 import { SongEditForm } from "../components/SongForm";
+import { RepostButton } from "../components/repost/RepostButton";
+import { SendSongButton } from "../components/send/SendSongButton";
 import { SongMiniLink } from "../components/Songs";
 import { EmptyState, ErrorState, PageLoading } from "../components/States";
 import { WeatherTakesPlayer } from "../components/WeatherTakes";
@@ -122,6 +126,10 @@ export default function SongDetail() {
   useEffect(() => {
     if (hash === "#clip") setClipFor(id);
   }, [hash, id, visit]);
+  // /songs/<id>#edit opens the edit form for its owner (the "Finish these" list sends people there).
+  useEffect(() => {
+    if (hash === "#edit" && user && song?.owner_id === user.id) setEditing(true);
+  }, [hash, song?.owner_id, user, visit]);
   // Right after posting a song from another tool, /songs/<id>#song-file lands on the file box.
   useEffect(() => {
     if (hash !== "#song-file" || !song) return;
@@ -211,6 +219,7 @@ export default function SongDetail() {
               ) : null}
               {isOwner && !song.ai_level ? <AiLabelQuickPick songId={song.id} className="mt-3" /> : null}
               <SongRadioLine song={song} file={file} className="mt-3" />
+              {isOwner && file !== undefined && !(file?.status === "active" && file.on_radio) && <GuideLink to="song-not-on-the-radio" className="ml-3">Get it on the radio</GuideLink>}
               {!isOwner && <SongFileNote file={file} />}
               {(song.genres?.length ?? 0) > 0 && (
                 <div className="mt-4 flex flex-wrap gap-1.5">
@@ -232,6 +241,8 @@ export default function SongDetail() {
 
           <div className="flex flex-wrap items-center gap-2">
             <AddToPlaylistButton songId={song.id} songTitle={song.title} />
+            <SendSongButton song={song} />
+            <RepostButton song={song} ownerId={song.owner_id} />
             <ShareButton
               path={`/songs/${song.id}`}
               flyer={{ kind: "Song", title: song.title, seed: song.id, plateTitle: song.title, handle: song.owner?.handle, tags: song.genres }}
@@ -321,6 +332,7 @@ export default function SongDetail() {
       </div>
 
       <Modal open={editing} onClose={() => setEditing(false)} title="Edit song">
+        <SongCoverTool song={song} />
         <SongEditForm
           initial={{ title: song.title, description: song.description ?? "", genres: song.genres ?? [] }}
           tool={{

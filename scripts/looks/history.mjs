@@ -72,12 +72,14 @@ export default async ({ open, say, picture, seen, sideways, APP }) => {
     await p.waitForTimeout(1200);
     await hear(p);
     await p.getByRole("button", { name: "Pause Demo song: Night Bus Home" }).first().click();
-    await p.waitForTimeout(6000);
+    // The history looks every 5 seconds, so each start and stop can cost up to 5. These times leave 17 to 25 of the 29
+    // heard, whatever second the looks fall on, and 40 or more if the pause were counted.
+    await p.waitForTimeout(16000);
     await p.getByRole("button", { name: "Play Demo song: Night Bus Home" }).first().click();
-    await p.waitForTimeout(6000);
+    await p.waitForTimeout(12000);
     await leave(p);
     const one = listeningDemo.sent;
-    say("one listen, its real seconds, no pause counted", one.length === 1 && one[0].song === uuid(702) && one[0].channel === "" && one[0].seconds >= 14 && one[0].seconds <= 25, JSON.stringify(one));
+    say("one listen, its real seconds, no pause counted", one.length === 1 && one[0].song === uuid(702) && one[0].channel === "" && one[0].seconds >= 14 && one[0].seconds <= 30, JSON.stringify(one));
 
     listeningDemo.sent = [];
     p = await go(APP ? "/" : "/radio");

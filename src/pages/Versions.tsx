@@ -115,9 +115,9 @@ function Start({ list }: { list: VersionList }) {
     <div className="mt-4 space-y-8">
       {list.can.length < 2 ? (
         <div className="card p-5">
-          <p className="text-sm text-fg-soft">You need two songs with an audio file on ONUS. Add both versions as songs first.</p>
-          <ButtonLink to="/me/song-files" variant="secondary" size="sm" className="mt-4">
-            Add song files
+          <p className="text-sm text-fg-soft">You need two songs with an audio file on ONUS. Add the files of both versions first.</p>
+          <ButtonLink to="/songs/new" variant="secondary" size="sm" className="mt-4">
+            Add songs
           </ButtonLink>
         </div>
       ) : (

@@ -4,7 +4,9 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, ListMusic, Plus } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { supabase } from "../lib/supabase";
-import type { Playlist } from "../lib/types";
+import { myPlaylists } from "../lib/features/sharedPlaylists";
+import { displayName } from "../lib/format";
+import type { MyPlaylist, Playlist } from "../lib/types";
 import { LIMITS } from "../lib/constants";
 import { friendlyError } from "../lib/errors";
 import { useSignInRedirect } from "../hooks/useSocial";
@@ -14,21 +16,26 @@ import { ErrorState } from "./States";
 import { useToast } from "./Toast";
 import { Button, cx } from "./ui";
 
+/** Your own playlists and the ones you build with a friend, for adding songs and playing. Open invites are in `asked`. */
 export function useMyPlaylists(enabled = true) {
+  const q = useAllMyPlaylists(enabled);
+  return { ...q, data: q.data?.filter((p) => p.state !== "asked"), asked: q.data?.filter((p) => p.state === "asked") ?? [] };
+}
+
+/** "with Ada" on someone else's list, "with friends" on yours. */
+export const togetherLine = (p: MyPlaylist): string | null => (p.state === "mine" ? (p.people ? "Built with friends" : null) : `${displayName({ handle: p.owner_handle, display_name: p.owner_name })}'s, built together`);
+
+function useAllMyPlaylists(enabled: boolean) {
   const { user } = useAuth();
   return useQuery({
     queryKey: ["my-playlists", user?.id],
     enabled: Boolean(user) && enabled,
-    queryFn: async () => {
-      const { data, error } = await supabase.from("playlists").select("*").eq("owner_id", user!.id).limit(200);
-      if (error) throw error;
-      return sortPlaylists((data ?? []) as Playlist[]);
-    },
+    queryFn: async () => sortPlaylists(await myPlaylists()),
   });
 }
 
 /** Newest first when the table has created_at, otherwise by title. */
-export function sortPlaylists(list: Playlist[]): Playlist[] {
+export function sortPlaylists<P extends Pick<Playlist, "title" | "created_at">>(list: P[]): P[] {
   return [...list].sort((a, b) => (a.created_at && b.created_at ? b.created_at.localeCompare(a.created_at) : a.title.localeCompare(b.title)));
 }
 
@@ -134,7 +141,7 @@ export function AddToPlaylistButton({ songId, songTitle }: { songId: string; son
   const [error, setError] = useState<string | null>(null);
   const lists = useMyPlaylists(open);
 
-  const add = async (playlist: Playlist) => {
+  const add = async (playlist: MyPlaylist) => {
     setBusyId(playlist.id);
     setError(null);
     const err = await addSongToPlaylist(playlist.id, songId);
@@ -207,7 +214,10 @@ export function AddToPlaylistButton({ songId, songTitle }: { songId: string; son
                           done ? "border-accent/40 bg-accent-soft text-accent-text" : "border-ink-600 bg-ink-900 text-fg-soft hover:border-ink-500 hover:text-fg",
                         )}
                       >
-                        <span className="min-w-0 truncate">{p.title}</span>
+                        <span className="min-w-0">
+                          <span className="block truncate">{p.title}</span>
+                          {togetherLine(p) && <span className="block truncate text-xs text-fg-muted">{togetherLine(p)}</span>}
+                        </span>
                         {done ? <Check className="h-4 w-4 shrink-0" aria-label="Added" /> : busyId === p.id ? <span className="text-xs text-fg-subtle">Adding...</span> : <Plus className="h-4 w-4 shrink-0 text-fg-subtle" aria-hidden />}
                       </button>
                     </li>

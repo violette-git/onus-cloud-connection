@@ -12,6 +12,7 @@ import { Avatar } from "./Avatar";
 import { SongCoverPlate } from "./CoverPlate";
 import { MarkTape, SignalBars, useSongMark } from "./OnAir";
 import { formatCount } from "./Social";
+import { GuideLink } from "./GuideLink";
 import { cx } from "./ui";
 import { MadeTags } from "./MadeTags";
 
@@ -80,6 +81,7 @@ export function HowTrendingWorks({ source, className }: { source?: TrendingSourc
           </li>
         ))}
       </ul>
+      <GuideLink to="how-trending-works" className="mt-3">Read the whole guide</GuideLink>
       {source === "likes" && <p className="mt-3 text-xs text-fg-subtle">For now this list only counts recent likes. The full ranking switches on by itself.</p>}
     </details>
   );

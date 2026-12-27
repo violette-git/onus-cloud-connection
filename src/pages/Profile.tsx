@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import { SongMedia } from "../components/SongMedia";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { AudioLines, BarChart3, ExternalLink, FileText, Link2, ListMusic, Mail, MapPin, MessageSquare, Music2, Pencil, Pin, Plus, Trash2, UserX, Users, Video as VideoIcon } from "lucide-react";
+import { BarChart3, ExternalLink, FileText, Link2, ListMusic, Mail, MapPin, MessageSquare, Music2, Pencil, Pin, Plus, Trash2, UserX, Users, Video as VideoIcon } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { supabase } from "../lib/supabase";
 import { COLLAB_SELECT, DELIVERY_WITH_REQUEST_SELECT, POST_SELECT, REQUEST_LIST_SELECT, SONG_SELECT } from "../lib/selects";
@@ -19,7 +19,7 @@ import { MyAvatarButton, MyBannerButton } from "../components/PictureEditor";
 import { DaysCard } from "../components/DaysCard";
 import { CollabCard, RequestCard } from "../components/Cards";
 import { ConfirmDialog } from "../components/Dialog";
-import { NewPlaylistButton, sortPlaylists } from "../components/Playlists";
+import { NewPlaylistButton, sortPlaylists, togetherLine, useMyPlaylists } from "../components/Playlists";
 import { PostCard } from "../components/Posts";
 import { ReportButton } from "../components/ReportButton";
 import { FlyerButton } from "../components/ShareButton";
@@ -161,10 +161,7 @@ function ProfileSongs({ profileId, isMe }: { profileId: string; isMe: boolean })
       {isMe && (
         <OwnerBar>
           <ButtonLink to="/songs/new" variant="secondary" size="sm">
-            <Plus className="h-4 w-4" aria-hidden /> Add song
-          </ButtonLink>
-          <ButtonLink to="/me/song-files" variant="secondary" size="sm">
-            <AudioLines className="h-4 w-4" aria-hidden /> Add song files
+            <Plus className="h-4 w-4" aria-hidden /> Add songs
           </ButtonLink>
           <ButtonLink to="/stats" variant="secondary" size="sm">
             <BarChart3 className="h-4 w-4" aria-hidden /> Your numbers
@@ -181,10 +178,10 @@ function ProfileSongs({ profileId, isMe }: { profileId: string; isMe: boolean })
         <EmptyState
           icon={<Music2 className="h-5 w-5" aria-hidden />}
           title="No songs yet"
-          body={isMe ? "Add a song you made with Suno or another AI music tool so people can listen, like and comment." : undefined}
+          body={isMe ? "Add songs you made with Suno or another AI music tool so people can listen, like and comment." : undefined}
           variant="flyer"
           kicker="Dead air"
-          tabs={isMe ? [{ label: "Post your first song", to: "/songs/new" }] : undefined}
+          tabs={isMe ? [{ label: "Add your first songs", to: "/songs/new" }] : undefined}
         />
       ) : (
         <SongList songs={q.data} showOwner={false} from={q.data[0]?.owner ? `@${q.data[0].owner.handle}` : "their songs"} />
@@ -236,6 +233,14 @@ function ProfilePlaylists({ profileId, isMe }: { profileId: string; isMe: boolea
       return sortPlaylists((data ?? []) as Playlist[]);
     },
   });
+  // On your own page also the ones you build with a friend, and open invites first.
+  const together = useMyPlaylists(isMe);
+  const theirs = isMe ? [...together.asked, ...(together.data ?? []).filter((p) => p.state === "in")] : [];
+  const mine = new Map((together.data ?? []).map((p) => [p.id, togetherLine(p)]));
+  const rows = [
+    ...theirs.map((p) => ({ p, note: p.state === "asked" ? `${displayName({ handle: p.owner_handle, display_name: p.owner_name })} wants to build it with you` : togetherLine(p) })),
+    ...(q.data ?? []).map((p) => ({ p, note: mine.get(p.id) ?? null })),
+  ];
   return (
     <div>
       {isMe && (
@@ -247,7 +252,7 @@ function ProfilePlaylists({ profileId, isMe }: { profileId: string; isMe: boolea
         <SkeletonCards count={3} />
       ) : q.isError ? (
         <ErrorState error={q.error} onRetry={() => q.refetch()} />
-      ) : !q.data?.length ? (
+      ) : !rows.length ? (
         <EmptyState
           icon={<ListMusic className="h-5 w-5" aria-hidden />}
           title="No playlists yet"
@@ -255,13 +260,14 @@ function ProfilePlaylists({ profileId, isMe }: { profileId: string; isMe: boolea
         />
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {q.data.map((p) => (
+          {rows.map(({ p, note }) => (
             <li key={p.id}>
               <Link to={`/playlists/${p.id}`} className="card card-hover flex h-full items-start gap-4 p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring">
                 <CoverPlate seed={p.id} title={p.title} className="h-12 w-12" />
                 <span className="min-w-0">
                   <span className="block truncate font-semibold text-fg">{p.title}</span>
                   {p.description && <span className="mt-1 line-clamp-2 block text-sm text-fg-muted">{p.description}</span>}
+                  {note && <span className="mt-1 block text-xs font-medium text-accent-text">{note}</span>}
                 </span>
               </Link>
             </li>

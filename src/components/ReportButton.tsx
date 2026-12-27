@@ -21,6 +21,7 @@ export function ReportButton({
   className,
   onSend,
   quick,
+  iconOnly = false,
 }: {
   targetType?: ReportTarget;
   targetId?: string;
@@ -29,6 +30,8 @@ export function ReportButton({
   onSend?: (reason: string) => Promise<void>;
   /** What people report here most: a press is reason enough, words are extra. */
   quick?: string[];
+  /** Only the flag, with the label for screen readers. */
+  iconOnly?: boolean;
 }) {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -86,9 +89,10 @@ export function ReportButton({
       <button
         type="button"
         onClick={start}
-        className={cx("btn-quiet", className)}
+        aria-label={iconOnly ? label : undefined}
+        className={cx(iconOnly ? "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-fg-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring" : "btn-quiet", className)}
       >
-        <Flag className="h-3.5 w-3.5" aria-hidden /> {label}
+        <Flag className="h-3.5 w-3.5" aria-hidden /> {iconOnly ? null : label}
       </button>
       <Modal
         open={open}

@@ -19,7 +19,7 @@ import { describeIdeasC, loadIdeasCTitles, type IdeasCTitles } from "../componen
 import { describeGift, loadGiftTitles, type GiftTitles } from "../components/giftNotifications";
 import { MadeTags } from "../components/MadeTags";
 
-type Titles = Record<"song" | "post" | "topic" | "request" | "collab" | "recipe" | "relay" | "room", Map<string, string>> & { ideasC?: IdeasCTitles; gifts?: GiftTitles };
+type Titles = Record<"song" | "post" | "topic" | "request" | "collab" | "recipe" | "relay" | "room" | "playlist", Map<string, string>> & { ideasC?: IdeasCTitles; gifts?: GiftTitles };
 
 /** Titles for the linked items. Best effort: a sentence still reads well without them. */
 async function loadTitles(list: AppNotification[]): Promise<Titles> {
@@ -30,7 +30,7 @@ async function loadTitles(list: AppNotification[]): Promise<Titles> {
     if (error) return new Map<string, string>();
     return new Map(((data ?? []) as unknown as Array<Record<string, string>>).map((r) => [r.id!, r[col] ?? ""]));
   };
-  const [song, post, topic, request, collab, recipe, relay, ideasC, gifts, room] = await Promise.all([
+  const [song, post, topic, request, collab, recipe, relay, ideasC, gifts, room, playlist] = await Promise.all([
     fetchMap("songs", "title", ids((n) => n.song_id)),
     fetchMap("posts", "body", ids((n) => n.post_id)),
     fetchMap("forum_topics", "title", ids((n) => n.topic_id)),
@@ -41,8 +41,9 @@ async function loadTitles(list: AppNotification[]): Promise<Titles> {
     loadIdeasCTitles(list),
     loadGiftTitles(list),
     fetchMap("collab_rooms", "title", ids((n) => n.room_id ?? null)),
+    fetchMap("playlists", "title", ids((n) => n.playlist_id ?? null)),
   ]);
-  return { song, post, topic, request, collab, recipe, relay, ideasC, gifts, room };
+  return { song, post, topic, request, collab, recipe, relay, ideasC, gifts, room, playlist };
 }
 
 function clip(text: string | undefined, max = 60): string | null {
@@ -76,6 +77,10 @@ function describe(n: AppNotification, titles: Titles | undefined): { text: strin
       return { text: n.song_id ? "commented on your song" : "commented on your post", target: n.song_id ? song : post, to: onItem };
     case "reply":
       return { text: "replied to your comment on", target: itemName, to: onItem };
+    case "tag": {
+      const at = n.comment_id ? `#comment-${n.comment_id}` : "#comments";
+      return { text: "tagged you in a comment on", target: n.song_id ? song ?? "a song" : post ? `the post "${post}"` : "a post", to: n.song_id ? `/songs/${n.song_id}${at}` : n.post_id ? `/posts/${n.post_id}${at}` : actor };
+    }
     case "forum_reply":
       return { text: "replied to your topic", target: topic, to: n.topic_id ? `/forum/${n.topic_id}` : "/forum" };
     case "pitch":
@@ -114,6 +119,19 @@ function describe(n: AppNotification, titles: Titles | undefined): { text: strin
       const room = n.room_id ? clip(titles?.room.get(n.room_id)) : null;
       return { text: "accepted your take in", target: room ?? "their room", to: n.room_id ? `/rooms/${n.room_id}` : "/rooms" };
     }
+    case "repost":
+      return { text: "reposted your song", target: song, to: n.post_id ? `/posts/${n.post_id}` : n.song_id ? `/songs/${n.song_id}` : actor };
+    case "playlist_ask":
+    case "playlist_in":
+    case "playlist_song": {
+      const playlist = n.playlist_id ? clip(titles?.playlist.get(n.playlist_id)) : null;
+      const to = n.playlist_id ? `/playlists/${n.playlist_id}` : actor;
+      if (n.kind === "playlist_ask") return { text: "wants you to build a playlist together:", target: playlist ?? "see the invite", to };
+      if (n.kind === "playlist_in") return { text: "now builds a playlist with you:", target: playlist, to };
+      return { text: song ? `added ${song} to` : "added songs to", target: playlist ?? "your playlist", to };
+    }
+    case "group_in":
+      return { text: "added you to a group.", target: "Open it", to: n.group_id ? `/inbox/g/${n.group_id}` : "/inbox" };
     case "swap_review":
       return { text: "reviewed your song", target: song, to: "/swap#yours" };
     case "radio_soon":
@@ -122,6 +140,10 @@ function describe(n: AppNotification, titles: Titles | undefined): { text: strin
       return { text: "sent the station a dedication or a voice message with", target: song ?? "a song", to: "/admin/radio#radio-shouts" };
     case "shout_on":
       return { text: "plays your dedication or voice message in a few minutes, with", target: song ?? "your song", to: "/radio" };
+    case "file_cleared":
+      return { text: "checked your song file. It's clear and can play now:", target: song ?? "your song", to: n.song_id ? `/songs/${n.song_id}` : "/notifications" };
+    case "file_kept_off":
+      return { text: "checked your song file and kept it off, because it looks like someone else's. If it is yours, write to hello@onus.social. The song:", target: song ?? "your song", to: n.song_id ? `/songs/${n.song_id}` : "/notifications" };
     case "party_soon":
       return { text: "starts a listening party in a few minutes:", target: "go to the party", to: "/parties" };
     case "crew_ask":
@@ -166,7 +188,7 @@ function Row({ n, titles, onOpen }: { n: AppNotification; titles: Titles | undef
       <Avatar profile={n.actor} size="md" />
       <div className="min-w-0 flex-1">
         <p className="text-sm text-fg-soft">
-          <span className="font-semibold text-fg">{n.actor ? displayName(n.actor) : n.kind === "seal_reaction" ? "The person" : n.kind === "radio_soon" || n.kind === "shout_on" ? "ONUS Radio" : "Someone"}</span> {text}
+          <span className="font-semibold text-fg">{n.actor ? displayName(n.actor) : n.kind === "seal_reaction" ? "The person" : n.kind === "radio_soon" || n.kind === "shout_on" ? "ONUS Radio" : n.kind === "file_cleared" || n.kind === "file_kept_off" ? "ONUS" : "Someone"}</span> {text}
           {target && (
             <>
               {" "}
@@ -268,7 +290,7 @@ export default function NotificationsPage() {
         <PageHeader
           eyebrow="Notifications"
           title="What is new"
-          description="Follows, likes, comments, replies and updates on your requests and collabs."
+          description="Follows, likes, reposts, comments, tags, invites and updates on your requests and collabs."
           actions={
             list.length > 0 ? (
               <Button variant="secondary" size="sm" onClick={() => void markAll()} disabled={!anyUnread}>

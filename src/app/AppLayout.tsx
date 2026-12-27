@@ -12,6 +12,7 @@ import { RadioPlayerProvider, useRadioPlayer } from "../components/radio-player/
 import { PageLoading } from "../components/States";
 import { useUnreadCount } from "../hooks/useUnread";
 import { touchLastActive } from "../lib/features/collabFinding";
+import { watchShareIn } from "../native/shareIn";
 import { AppSheets } from "./AppSheets";
 import { EmbedDock } from "./EmbedDock";
 import { listenFace } from "./Listen";
@@ -202,6 +203,10 @@ function Frame({ children }: { children: ReactNode }) {
     if (user) void touchLastActive();
   }, [user, path]);
   useLayoutEffect(() => startShape(), []);
+  const navigate = useNavigate();
+  const go = useRef(navigate);
+  go.current = navigate;
+  useEffect(() => watchShareIn((path) => go.current(path)), []);
   useEffect(() => {
     document.documentElement.setAttribute("data-onus-app", "");
     return () => document.documentElement.removeAttribute("data-onus-app");

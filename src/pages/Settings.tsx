@@ -25,6 +25,8 @@ import { ErrorState, PageLoading } from "../components/States";
 import { Button, ButtonLink, Chip, cx } from "../components/ui";
 import { fetchIsRadioAdmin, streamKeys } from "../lib/features/radioStream";
 import { SunoTermsCard } from "../components/SunoTerms";
+import { SocialPrefsCard } from "../components/send/SocialPrefsCard";
+import { ApiSharingCard } from "../components/ApiSharing";
 import { SitePlayerCard } from "../components/embed/SitePlayerSwitch";
 import { StandingRightsCard } from "../components/StandingRights";
 import { AiLabelPrompt } from "../components/AiLabelPrompt";
@@ -569,6 +571,7 @@ export default function SettingsPage() {
               <div className="mt-8">
                 <CollabSettings key={`collab-${profile.id}`} profile={profile} />
               </div>
+              <SocialPrefsCard uid={profile.id} />
               <div className="mt-8">
                 <FeaturedEditor profileId={profile.id} />
               </div>
@@ -578,6 +581,7 @@ export default function SettingsPage() {
               <SunoTermsCard uid={profile.id} />
               <StandingRightsCard uid={profile.id} />
               <SitePlayerCard uid={profile.id} />
+              <ApiSharingCard uid={profile.id} />
               <AiLabelPrompt uid={profile.id} />
             </>
           ) : (
