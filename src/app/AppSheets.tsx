@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { CalendarHeart, Clapperboard, Code, ArrowDown, ArrowLeftRight, ArrowRight, ArrowUp, AudioLines, Check, Disc3, FileAudio, Gift, HandHeart, Heart, ListEnd, ListMusic, ListPlus, MessageSquareText, Mic, Plus, Quote, Radio, ScrollText, Share2, User, Users, Waypoints, X } from "lucide-react";
+import { CalendarHeart, Clapperboard, Code, ArrowDown, ArrowLeftRight, ArrowRight, ArrowUp, AudioLines, Check, Disc3, FileAudio, Gift, HandHeart, Heart, ListEnd, ListMusic, ListPlus, MessageSquareText, Mic, Moon, Plus, Quote, Radio, ScrollText, Share2, User, Users, Waypoints, X } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { SongCoverPlate } from "../components/CoverPlate";
 import { CommentTree } from "../components/conversation/CommentTree";
@@ -13,6 +13,7 @@ import { PlaylistForm, addSongToPlaylist, useMyPlaylists } from "../components/P
 import { BlockSchedule } from "../components/radio-player/ChannelPicker";
 import { useRadioPlayer } from "../components/radio-player/RadioPlayerProvider";
 import { ReportButton } from "../components/ReportButton";
+import { SleepChoices } from "../components/SleepTimer";
 import { ErrorState, PageLoading } from "../components/States";
 import { useToast } from "../components/Toast";
 import { Button, cx } from "../components/ui";
@@ -21,6 +22,7 @@ import { friendlyError } from "../lib/errors";
 import { getSongLyrics, lyricsKeys } from "../lib/features/lyrics";
 import { cardLines, lyricRows } from "../lib/features/new/lyricCard";
 import { startsIn } from "../lib/features/radio";
+import { useSleep } from "../lib/sleepTimer";
 import { supabase } from "../lib/supabase";
 import { track } from "../lib/track";
 import type { Playlist } from "../lib/types";
@@ -30,6 +32,7 @@ import { usePlayables, useSongById } from "./songs";
 import { useSongs } from "./SongPlayer";
 import { songOn } from "./context";
 import { useVote } from "./useVote";
+import { WakeLead, WakeSheet } from "./WakeSheet";
 
 export function AppSheets() {
   const { open, close } = useSheet();
@@ -48,9 +51,30 @@ export function AppSheets() {
       return <QueueSheet key={key} onClose={close} />;
     case "make":
       return <MakeSheet key={key} onClose={close} />;
+    case "sleep":
+      return <SleepSheet key={key} onClose={close} />;
+    case "wake":
+      return <WakeSheet key={key} onClose={close} />;
     default:
       return null;
   }
+}
+
+function SleepSheet({ onClose }: { onClose: () => void }) {
+  return (
+    <Sheet title="Sleep timer" onClose={onClose}>
+      <div className="px-4 pb-6">
+        <SleepChoices onPick={onClose} />
+      </div>
+    </Sheet>
+  );
+}
+
+/** Opens the sleep timer, and says how long is left while it runs. */
+function SleepLead() {
+  const sheet = useSheet();
+  const sleep = useSleep();
+  return <Lead icon={<Moon aria-hidden />} title="Sleep timer" note={sleep.on ? `The sound stops ${sleep.text}` : "Stop the sound after a while"} onClick={() => sheet.show("sleep")} />;
 }
 
 const byLine = (title: string, handle: string | null | undefined) => (handle ? `${title} by @${handle}` : title);
@@ -179,6 +203,8 @@ function MoreSheet({ id, onClose }: { id: string | null; onClose: () => void }) 
           {hasFile && song && user?.id === song.owner_id && <Lead icon={<Clapperboard aria-hidden />} title="Make a video clip" note="15 seconds for TikTok, Reels and Shorts" onClick={() => sheet.leave(`/songs/${id}#clip`)} />}
         </>
       )}
+      <SleepLead />
+      <WakeLead />
       <Lead icon={<Radio aria-hidden />} title="Station, schedule and host voice" note="Also where you send a song to the radio" onClick={() => sheet.leave("/radio/station")} />
       {pathname !== "/player" && isPlayer(pathname) && <Lead icon={<Code aria-hidden />} title="Put this station on a website" note={radio.channelName} onClick={() => setEmbed("station")} />}
       {embed === "song" && song && <EmbedDialog target={{ kind: "song", id: song.id }} title={song.title} artist={elsewhere.artist} plays={elsewhere.plays} owner={owner} onClose={closeEmbed} />}

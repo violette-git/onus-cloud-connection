@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react"
 import { ChevronDown, ChevronUp, Download, ExternalLink, RotateCcw, Share2, X } from "lucide-react";
 import { useDisplayPrefs } from "../lib/displayPrefs";
 import { CARD_CHARS, CARD_LINES, cardChars, cardLimit, cardLines, cardText, growCard, lyricRows, pressLine, type CardLook, type CardShape, type Picked } from "../lib/features/new/lyricCard";
-import { download, flyerFilename, shareOrDownload } from "../lib/flyer";
+import { FLYER_STUCK, download, flyerFilename, shareOrDownload } from "../lib/flyer";
 import { canKeepFiles, inPhoneApp, savedPlace } from "../lib/keepFiles";
 import { renderLyricCard } from "../lib/lyricArt";
 import { aiTag, madeTag } from "../lib/models";
@@ -129,7 +129,8 @@ export default function LyricCardMaker({ song, lyrics, onClose }: { song: Song; 
     if (!card || moving) return;
     setMoving(true);
     try {
-      const how = way === "save" ? await Promise.resolve(download(card.blob, name)).then(() => "downloaded") : await shareOrDownload(card.blob, name, title, page);
+      const how = way === "save" ? await download(card.blob, name) : await shareOrDownload(card.blob, name, title, page);
+      if (how === "stuck") return toast.error(FLYER_STUCK);
       if (how !== "cancelled") track("share", { props: { via: "lyric_card" } });
       if (how === "downloaded") toast.success(`Card saved. ${savedPlace()}`);
     } catch {
