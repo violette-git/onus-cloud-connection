@@ -66,6 +66,13 @@ export default function TermsPage() {
             onus.social and the ONUS apps. You can take it back any time by removing the file. You also tell us whether you belong to a songwriters' rights group
             (like BMI, ASCAP, SESAC or GMR). ONUS never pays or charges for streams.
           </li>
+          <li>
+            Your song files play in the ONUS player on other websites only while Let my songs play on other websites is on in{" "}
+            <Link to="/settings#other-websites" className="link">
+              Settings
+            </Link>
+            . It is off until you turn it on. Turning it on gives ONUS a free, non-exclusive permission for that. Turn it off any time and it stops within a minute.
+          </li>
           <li>By sending a song, you let ONUS store the file and play it to anyone listening to the radio until you take it off. You can take it off at any time, and the file is then deleted.</li>
           <li>Songs that listeners report three times go off the air until they are reviewed. We may remove songs that break these terms.</li>
         </ul>

@@ -114,6 +114,30 @@ function describe(n: AppNotification, titles: Titles | undefined): { text: strin
       const room = n.room_id ? clip(titles?.room.get(n.room_id)) : null;
       return { text: "accepted your take in", target: room ?? "their room", to: n.room_id ? `/rooms/${n.room_id}` : "/rooms" };
     }
+    case "swap_review":
+      return { text: "reviewed your song", target: song, to: "/swap#yours" };
+    case "radio_soon":
+      return { text: n.actor ? "is on ONUS Radio in a few minutes. First up:" : "starts what you are waiting for in a few minutes. First up:", target: song ?? "the radio", to: "/radio" };
+    case "shout_new":
+      return { text: "sent the station a dedication or a voice message with", target: song ?? "a song", to: "/admin/radio#radio-shouts" };
+    case "shout_on":
+      return { text: "plays your dedication or voice message in a few minutes, with", target: song ?? "your song", to: "/radio" };
+    case "party_soon":
+      return { text: "starts a listening party in a few minutes:", target: "go to the party", to: "/parties" };
+    case "crew_ask":
+      return { text: "wants you in", target: "their crew", to: "/crews" };
+    case "crew_in":
+      return { text: "joined", target: "your crew", to: "/crews" };
+    case "mentor_ask":
+      return { text: "wants your help.", target: "Read the question", to: "/mentors" };
+    case "mentor_yes":
+      return { text: "said yes and helps you.", target: "Write to them", to: n.actor ? `/inbox/${n.actor.handle}` : "/mentors" };
+    case "invite_in":
+      return { text: "joined ONUS with your link.", target: "See your chain", to: "/invite" };
+    case "battle_on":
+      return { text: "is up against you in a song battle with", target: song ?? "your song", to: "/battles" };
+    case "swap_thanks":
+      return { text: "found your review helpful. You wrote it for", target: song ?? "their song", to: "/swap" };
     default:
       return { text: "did something new", target: null, to: actor };
   }
@@ -142,7 +166,7 @@ function Row({ n, titles, onOpen }: { n: AppNotification; titles: Titles | undef
       <Avatar profile={n.actor} size="md" />
       <div className="min-w-0 flex-1">
         <p className="text-sm text-fg-soft">
-          <span className="font-semibold text-fg">{n.actor ? displayName(n.actor) : n.kind === "seal_reaction" ? "The person" : "Someone"}</span> {text}
+          <span className="font-semibold text-fg">{n.actor ? displayName(n.actor) : n.kind === "seal_reaction" ? "The person" : n.kind === "radio_soon" || n.kind === "shout_on" ? "ONUS Radio" : "Someone"}</span> {text}
           {target && (
             <>
               {" "}

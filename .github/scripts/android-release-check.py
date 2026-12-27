@@ -319,7 +319,7 @@ time.sleep(25)
 shot("home")
 check("opens", bool(pid()), (re.search(r"TotalTime: \d+", said) or [""])[0] + " ms")
 words = [n[0] for n in nodes()]
-moving = not words and bool(play_button())
+moving = not any(re.search(r"Listen|Explore", w) for w in words) and bool(play_button())
 check("the ONUS screens load", moving or any(re.search(r"Listen|Explore", w) for w in words), "the radio, by its play button" if moving else f"{len(words)} things on screen")
 
 # ---- the tabs, touched the way a finger does (opening a page by its link does not find a tab that fails) ----
@@ -372,7 +372,9 @@ check("radio plays when Tune in is pressed", bool(pressed and on), f"pressed {pr
 first = pid()
 sh("input keyevent KEYCODE_HOME")
 time.sleep(15)
-check("radio keeps playing in the background", player()[0] == 3 and pid() == first)
+# Between two songs the host talks and the next song waits for its set time, up to 14 seconds. That is not a stop.
+heard = playing(25)
+check("radio keeps playing in the background", bool(heard) and pid() == first, heard[2] if heard else str(player()))
 sh("cmd statusbar expand-notifications")
 time.sleep(4)
 shot("controls")

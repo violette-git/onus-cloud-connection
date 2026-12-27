@@ -43,7 +43,7 @@ export async function addSongToPlaylist(playlistId: string, songId: string) {
 }
 
 /** Create a playlist. Returns its id. */
-export function PlaylistForm({ onCreated, submitLabel = "Create playlist" }: { onCreated: (id: string) => void; submitLabel?: string }) {
+export function PlaylistForm({ onCreated, album = false, submitLabel = album ? "Create album" : "Create playlist" }: { onCreated: (id: string) => void; album?: boolean; submitLabel?: string }) {
   const { user } = useAuth();
   const qc = useQueryClient();
   const [title, setTitle] = useState("");
@@ -64,7 +64,7 @@ export function PlaylistForm({ onCreated, submitLabel = "Create playlist" }: { o
     setServerError(null);
     const { data, error } = await supabase
       .from("playlists")
-      .insert({ owner_id: user!.id, title: t, description: description.trim() || null })
+      .insert({ owner_id: user!.id, title: t, description: description.trim() || null, ...(album ? { kind: "album" } : {}) })
       .select("id")
       .single();
     setBusy(false);
@@ -74,14 +74,15 @@ export function PlaylistForm({ onCreated, submitLabel = "Create playlist" }: { o
     }
     await qc.invalidateQueries({ queryKey: ["my-playlists"] });
     await qc.invalidateQueries({ queryKey: ["profile-playlists"] });
+    await qc.invalidateQueries({ queryKey: ["profile-albums"] });
     onCreated((data as { id: string }).id);
   };
 
   return (
     <form onSubmit={submit} noValidate className="space-y-4">
-      <TextField label="Playlist name" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={LIMITS.playlistTitle.max} showCount error={errors.title} />
+      <TextField label={album ? "Album name" : "Playlist name"} value={title} onChange={(e) => setTitle(e.target.value)} maxLength={LIMITS.playlistTitle.max} showCount error={errors.title} />
       <TextArea
-        label="Description"
+        label={album ? "Liner notes" : "Description"}
         optional
         rows={3}
         value={description}
@@ -99,16 +100,17 @@ export function PlaylistForm({ onCreated, submitLabel = "Create playlist" }: { o
   );
 }
 
-export function NewPlaylistButton({ className }: { className?: string }) {
+export function NewPlaylistButton({ className, album = false }: { className?: string; album?: boolean }) {
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
   return (
     <>
       <Button variant="secondary" size="sm" onClick={() => setOpen(true)} className={className}>
-        <Plus className="h-4 w-4" aria-hidden /> New playlist
+        <Plus className="h-4 w-4" aria-hidden /> {album ? "New album" : "New playlist"}
       </Button>
-      <Modal open={open} onClose={() => setOpen(false)} title="New playlist" description="Collect songs from anyone on ONUS, in the order you like.">
+      <Modal open={open} onClose={() => setOpen(false)} title={album ? "New album" : "New playlist"} description={album ? "Your own songs, in the order you want them heard." : "Collect songs from anyone on ONUS, in the order you like."}>
         <PlaylistForm
+          album={album}
           onCreated={(id) => {
             setOpen(false);
             navigate(`/playlists/${id}`);

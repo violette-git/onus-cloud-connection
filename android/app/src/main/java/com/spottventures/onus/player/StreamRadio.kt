@@ -158,7 +158,7 @@ object StreamRadio {
                     .setAlbumTitle(label)
                     .setSubtitle(label)
                     .setStation(channelName)
-                    .setArtworkUri(n?.coverUrl?.let { CoverArt.uri(it) } ?: BrowseTree.art("tile_radio"))
+                    .setArtworkUri((n?.coverUrl ?: SongArt.card(n?.songId))?.let { SongArt.uri(it, n?.songId, true) } ?: BrowseTree.art("tile_radio"))
                     .setIsPlayable(true)
                     .setIsBrowsable(false)
                     .setMediaType(MediaMetadata.MEDIA_TYPE_RADIO_STATION)

@@ -1,4 +1,4 @@
-import { Ear, ListMusic, Radio, Search, Sparkles } from "lucide-react";
+import { Ear, ListMusic, MapPin, PartyPopper, Radio, Search, Smile, Sparkles } from "lucide-react";
 import { HubCard, PageHeader } from "../components/Cards";
 
 /** Entry point for the listening games, so the main menu stays short. */
@@ -18,8 +18,29 @@ export default function Play() {
           to="/guess"
           icon={<Ear className="h-5 w-5" aria-hidden />}
           title="ONUS Guess"
-          body="Hear a short clip and call its label: AI, AI+Human, Human+AI or Human. Five a day, a streak to keep, and the answer only after you guess."
+          body="Hear a short clip and call its label: AI, AI+Human, Human+AI or Human. Five a day, every day you play adds up, and the answer only after you guess."
           cta="Play today's five"
+        />
+        <HubCard
+          to="/mood"
+          icon={<Smile className="h-5 w-5" aria-hidden />}
+          title="Mood radio"
+          body="Pick a feeling or what you're doing. ONUS plays the songs that sound like it."
+          cta="Pick a mood"
+        />
+        <HubCard
+          to="/parties"
+          icon={<PartyPopper className="h-5 w-5" aria-hidden />}
+          title="Listening parties"
+          body="Everyone hears the same song at the same second, and talks while it plays."
+          cta="See the parties"
+        />
+        <HubCard
+          to="/scenes"
+          icon={<MapPin className="h-5 w-5" aria-hidden />}
+          title="City scenes"
+          body="The top 10 of a city, by the artists who stand for it."
+          cta="See the cities"
         />
         <HubCard
           to="/lineups"

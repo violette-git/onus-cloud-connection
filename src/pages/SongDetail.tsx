@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Gift, Music2, Pencil, Trash2 } from "lucide-react";
+import { Clapperboard, Gift, Music2, Pencil, Trash2 } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { supabase } from "../lib/supabase";
 import { SONG_SELECT } from "../lib/selects";
@@ -12,6 +12,7 @@ import { rememberArrival, rememberSong, takeArrival } from "../lib/trendSignals"
 import { friendlyError } from "../lib/errors";
 import { useTitle } from "../hooks/useDocumentTitle";
 import { useSongStats } from "../hooks/useSocial";
+import { usePlayables } from "../app/songs";
 import { Avatar } from "../components/Avatar";
 import { SongCoverPlate } from "../components/CoverPlate";
 import { MarkTape, SignalBars, useSongMark } from "../components/OnAir";
@@ -42,8 +43,12 @@ import { updateSongTool } from "../lib/features/songTools";
 import { toolInfo } from "../lib/tools";
 import { FeaturedSongPanel } from "../components/radio-player/Featured";
 import { CuratorSendPanel, SongPicks } from "../components/growth/CuratorSend";
+import { SwapSongPanel } from "../components/growth/SwapSong";
+import { SongEmbedButton } from "../components/embed/EmbedCode";
 import { SongVideos } from "../components/Videos";
 import { GuessHookPanel, SongFoolRate } from "../components/growth/GuessHook";
+
+const ClipMaker = lazy(() => import("../components/ClipMaker"));
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -87,7 +92,7 @@ function MoreFrom({ song }: { song: Song }) {
 
 export default function SongDetail() {
   const { id = "" } = useParams();
-  const { user } = useAuth();
+  const { user, loading: signingIn } = useAuth();
   const navigate = useNavigate();
   const qc = useQueryClient();
   const toast = useToast();
@@ -110,7 +115,13 @@ export default function SongDetail() {
   useTitle(song?.title);
   const stats = useSongStats(song ? [song.id] : []);
   const songFile = useSongFile(song?.id);
-  const { hash } = useLocation();
+  const audio = usePlayables(valid ? [id] : []).data?.get(id)?.audio;
+  const { hash, key: visit } = useLocation();
+  // /songs/<id>#clip opens the clip maker (the app's More sheet and the website use the same address).
+  const [clipFor, setClipFor] = useState<string | null>(null);
+  useEffect(() => {
+    if (hash === "#clip") setClipFor(id);
+  }, [hash, id, visit]);
   // Right after posting a song from another tool, /songs/<id>#song-file lands on the file box.
   useEffect(() => {
     if (hash !== "#song-file" || !song) return;
@@ -225,8 +236,14 @@ export default function SongDetail() {
               path={`/songs/${song.id}`}
               flyer={{ kind: "Song", title: song.title, seed: song.id, plateTitle: song.title, handle: song.owner?.handle, tags: song.genres }}
             />
+            <SongEmbedButton song={song} owner={isOwner ? song.owner_id : null} hasFile={file?.status === "active"} />
             {isOwner && (
               <>
+                {audio && (
+                  <Button variant="secondary" size="sm" className="min-h-11 sm:min-h-0" onClick={() => setClipFor(song.id)} aria-expanded={clipFor === song.id}>
+                    <Clapperboard className="h-4 w-4" aria-hidden /> Make a clip
+                  </Button>
+                )}
                 <Button variant="secondary" size="sm" onClick={() => setEditing(true)}>
                   <Pencil className="h-4 w-4" aria-hidden /> Edit
                 </Button>
@@ -241,6 +258,20 @@ export default function SongDetail() {
             {!isOwner && <ReportButton targetType="song" targetId={song.id} className="ml-auto" />}
           </div>
 
+          {isOwner && clipFor === song.id && audio && (
+            <Suspense fallback={<div className="skeleton h-64 w-full" aria-busy="true" />}>
+              <ClipMaker song={song} src={audio} durationMs={file?.duration_ms ?? 0} onClose={() => setClipFor(null)} />
+            </Suspense>
+          )}
+          {!user && !signingIn && hash === "#clip" && (
+            <section className="card p-5 sm:p-6">
+              <p className="text-sm text-fg-soft">Is this your song? Sign in to make a video clip of it.</p>
+              <ButtonLink to={`/auth?next=${encodeURIComponent(`/songs/${song.id}#clip`)}`} className="mt-3">
+                Sign in
+              </ButtonLink>
+            </section>
+          )}
+
           {isOwner && (
             <SongFilePanel
               songId={song.id}
@@ -253,6 +284,7 @@ export default function SongDetail() {
           )}
           {isOwner && <FeaturedSongPanel songId={song.id} />}
           {isOwner && <CuratorSendPanel songId={song.id} />}
+          {isOwner && <SwapSongPanel songId={song.id} />}
           {isOwner && <GuessHookPanel songId={song.id} previewKey={file?.status === "active" ? file.car_r2_key : null} />}
 
           {song.description && (

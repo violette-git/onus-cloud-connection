@@ -21,6 +21,7 @@
  * The host voices are free: recorded ahead, or spoken by Workers AI (binding AI) inside its free daily
  * allowance (capped by HOSTS_MAX_CHARS_PER_DAY).
  */
+import { handleCall, isCallPath } from "./calls";
 import { handleLevels } from "./levels";
 import { handleLyrics } from "./lyrics";
 import { handleHostBreak, handleHostSample, hostsStatus, type HostsEnv } from "./hosts";
@@ -109,6 +110,7 @@ export function isRadioApi(pathname: string): boolean {
     pathname === "/radio/song-file" ||
     pathname === "/radio/remove" ||
     pathname === "/radio/lyrics" ||
+    isCallPath(pathname) ||
     pathname === "/radio/host-break" ||
     pathname === "/radio/host-sample" ||
     pathname.startsWith("/radio/levels/") ||
@@ -138,6 +140,7 @@ export async function handleRadio(request: Request, env: RadioEnv, ctx: Ctx, cfg
     if (!m || !m[1] || !m[2]) return fail(404, "No such track.");
     return audio(request, env.RADIO, `radio/${m[1]}.${m[2]}`, m[2], ctx, cfg);
   }
+  if (isCallPath(path)) return env.RADIO ? handleCall(request, env.RADIO, env.RADIO_UPLOAD_SECRET, cfg, ctx) : fail(503, OFF_AIR);
   if (path === "/radio/upload") {
     if (method !== "POST") return fail(405, "Use POST.");
     if (!env.RADIO) return fail(503, OFF_AIR);
@@ -378,10 +381,11 @@ export function hex(buf: ArrayBuffer | Uint8Array): string {
   return [...new Uint8Array(buf)].map((x) => x.toString(16).padStart(2, "0")).join("");
 }
 
-export async function uploadTicket(secret: string, parts: Array<string | number>): Promise<string> {
+/** `sort` says what the ticket is for ("v1" a radio track, "pic1" a profile picture), so one never passes for another. */
+export async function uploadTicket(secret: string, parts: Array<string | number>, sort = "v1"): Promise<string> {
   const enc = new TextEncoder();
   const key = await crypto.subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  return hex(await crypto.subtle.sign("HMAC", key, enc.encode(["v1", ...parts].join("|"))));
+  return hex(await crypto.subtle.sign("HMAC", key, enc.encode([sort, ...parts].join("|"))));
 }
 
 async function upload(request: Request, bucket: R2BucketLike, secret: string, cfg: RadioConfig): Promise<Response> {

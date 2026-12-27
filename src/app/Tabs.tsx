@@ -2,10 +2,43 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { Bell, BookOpen, CircleHelp, FileAudio, Flag, Flame, Gift, Heart, History, Inbox, ListMusic, Mic, Music2, Play, Plus, Radio, Scale, Search, Settings, ShieldCheck, Shuffle, Sparkles, Trophy, Users, Vote } from "lucide-react";
+import {
+  Bell,
+  BookOpen,
+  CalendarClock,
+  CalendarDays,
+  ChartColumn,
+  CircleHelp,
+  FileAudio,
+  Flag,
+  Flame,
+  Gift,
+  Heart,
+  History,
+  Inbox,
+  ListMusic,
+  Mic,
+  PhoneCall,
+  Music2,
+  Play,
+  Plus,
+  Radio,
+  Scale,
+  Search,
+  Settings,
+  ShieldCheck,
+  Shuffle,
+  Smile,
+  Sparkles,
+  Swords,
+  Trophy,
+  Users,
+  Vote,
+} from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { Avatar } from "../components/Avatar";
 import { CoverPlate } from "../components/CoverPlate";
+import { DaysCard } from "../components/DaysCard";
 import { NewPlaylistButton, useMyPlaylists } from "../components/Playlists";
 import { ErrorState } from "../components/States";
 import { HowTrendingWorks } from "../components/Trending";
@@ -31,6 +64,7 @@ import { PlayAll } from "./Listen";
 import { Lead, Note, RowsLoading, Section, SongRows, TabHead } from "./parts";
 import { fetchSongsByIds, readPlayed, useLikedSongs } from "./songs";
 import { useSongs } from "./SongPlayer";
+import { WakeLead } from "./WakeSheet";
 import "./pages.css";
 
 const inkFor = (word: string) => PLATE_INKS[cyrb53(word) % PLATE_INKS.length]!;
@@ -102,7 +136,7 @@ export function AppExplore() {
       <Link to="/guess" className="oa-guess">
         <span>
           <span className="oa-big">Guess who made it</span>
-          <small>Five clips a day. Call the label, keep your streak.</small>
+          <small>Five clips a day. Call the label. Every day you play adds up.</small>
         </span>
         <span className="oa-blob" aria-hidden>
           <Play className="fill-current" />
@@ -124,8 +158,11 @@ export function AppExplore() {
       </Section>
       <People />
       <Section title="More to do with your ears">
+        <Lead icon={<Smile aria-hidden />} title="Mood radio" note="Pick a feeling, hear songs that sound like it" to="/mood" />
         <Lead icon={<Trophy aria-hidden />} title="Weekly challenge" note="One theme, one week, everyone hears the entries" to="/challenges" />
         <Lead icon={<Mic aria-hidden />} title="Curators" note="Listeners who pick songs for everyone" to="/curators" />
+        <Lead icon={<PhoneCall aria-hidden />} title="Call the station" note="Dedicate a song to someone, or say it yourself" to="/shoutouts" />
+        <Lead icon={<Swords aria-hidden />} title="Song battles" note="Two songs meet on the radio, you pick the winner" to="/battles" />
         <Lead icon={<Vote aria-hidden />} title="Take Lineups" note="Hear the takes blind, vote for the keeper" to="/lineups" />
         <Lead icon={<Search aria-hidden />} title="Prompt Detective" note="Guess the style tags behind a song" to="/detective" />
         <Lead icon={<Sparkles aria-hidden />} title="Happy Accident Vault" note="Moments nobody asked the AI for" to="/vault" />
@@ -447,12 +484,18 @@ function Rooms() {
 const WALL: Array<[string, string, string]> = [
   ["Feed", "Posts from people you follow", "/feed"],
   ["Forum", "Longer talks, by topic", "/forum"],
+  ["Listening parties", "The same song at the same second", "/parties"],
+  ["Crews", "Small groups with their own chart", "/crews"],
+  ["City scenes", "A city's top 10", "/scenes"],
+  ["Mentors", "Help from artists who did it before", "/mentors"],
   ["Find people", "Who is open to work together", "/find"],
   ["Collabs", "Songs that need a hand", "/collabs"],
+  ["Review swap", "Three honest reviews of your song", "/swap"],
   ["Rooms", "Songs being made out loud", "/rooms"],
   ["Requests", "Songs people want made", "/requests"],
   ["Recipes", "Prompts to copy or fork", "/recipes"],
   ["Relays", "One prompt, passed around", "/relays"],
+  ["Invite", "Bring people in and see what they make", "/invite"],
 ];
 
 export function CommunityPage() {
@@ -510,14 +553,21 @@ export function YouPage() {
               </span>
             </Link>
           )}
+          <DaysCard className="mx-4 my-3" />
           <Lead icon={<Bell aria-hidden />} title="Notifications" note={notes ? `${notes} new` : "All caught up"} to="/notifications" />
           <Lead icon={<Inbox aria-hidden />} title="Messages" note={mail ? `${mail} unread` : undefined} to="/inbox" />
           <Lead icon={<Music2 aria-hidden />} title="Your songs" to="/my-songs" />
           <Lead icon={<Plus aria-hidden />} title="Add a song" note="A link or a file, from any AI music tool" to="/songs/new" />
           <Lead icon={<FileAudio aria-hidden />} title="Add song files in bulk" note="Put audio on songs you already added" to="/me/song-files" />
           <Lead icon={<Radio aria-hidden />} title="Send a song to the radio" note="It joins the shuffle for everyone" to="/radio/station#send-h" />
+          <Lead icon={<CalendarClock aria-hidden />} title="Book the radio" note="A first play for a new song, or an hour of your picks" to="/radio-hours" />
+          <Lead icon={<CalendarDays aria-hidden />} title="Release planner" note="The steps up to the day your song comes out" to="/releases" />
+          <Lead icon={<ChartColumn aria-hidden />} title="Your numbers" note="How your songs are doing" to="/stats" />
+          <Lead icon={<Sparkles aria-hidden />} title="Your year in ONUS" note="What you heard and made, as a card to share" to="/year" />
+          <Lead icon={<History aria-hidden />} title="Your listening history" note="Only you can see it, and only if you turn it on" to="/settings#listening-history" />
         </>
       )}
+      <WakeLead />
       <Lead icon={<Settings aria-hidden />} title="Settings" note={user ? "Profile, availability, text size, motion, car" : "Text size, motion, simpler look"} to={user ? "/settings" : "/help#display"} />
       <Lead icon={<Flame aria-hidden />} title="Every way to make something" to="/make" />
       <Lead icon={<Users aria-hidden />} title="Every game and listening room" to="/play" />

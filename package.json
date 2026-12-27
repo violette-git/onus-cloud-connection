@@ -66,6 +66,9 @@
     "test:site-address": "node --experimental-strip-types --no-warnings --test src/lib/siteAddress.test.mjs",
     "test:blocking-db": "bash scripts/blocking-db-test.sh",
     "test:update-heal": "node scripts/update-heal-test.mjs",
+    "test:bring-people-in-db": "bash scripts/bring-people-in-db-test.sh",
+    "test:profile-pictures-db": "bash scripts/new-profile-pictures-db-test.sh",
+    "test:new": "node --experimental-strip-types --no-warnings --test src/lib/features/new/*.test.mjs",
     "test:chunk-reload": "node --test src/lib/chunkReload.test.mjs"
   },
   "dependencies": {

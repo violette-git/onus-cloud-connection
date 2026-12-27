@@ -86,11 +86,19 @@ html:is([data-shape="mini"], [data-shape="side"]) .oa-page .card:is(.p-5, .p-6) 
 html:is([data-shape="mini"], [data-shape="side"]) .oa-page .py-12:not(.container-onus) { padding-block: 20px; }
 /* A profile's banner is a strip here, and the plate of a song or playlist steps back */
 html:is([data-shape="mini"], [data-shape="side"]) .oa-page section.card > .relative.h-32 { height: 64px; }
+/* The row under a short banner reaches over it: keep the banner button on top, so every tap lands */
+html:is([data-shape="mini"], [data-shape="side"]) .oa-page section.card > .relative.h-32 > button { z-index: 10; }
 html:is([data-shape="mini"], [data-shape="side"]) .oa-page header > .cover-plate { width: 6.5rem; }
 html[data-shape="side"] .oa-page header.flex-col { flex-direction: row; align-items: flex-start; gap: 14px; }
 
 /* A row of filters bleeds to the screen's edge, and not past it */
 html[data-shape="mini"] .oa-page .-mx-6 { margin-inline: -16px; padding-inline: 16px; }
+
+/* While you were away (Listen, and the station page): two songs across, the gap on the crease */
+html:is([data-shape="wide"], [data-shape="side"]) .oa-away { padding-left: calc(var(--pg-pad) + var(--oa-l, 0px)); padding-right: calc(var(--pg-pad) + env(safe-area-inset-right, 0px)); }
+html:is([data-shape="wide"], [data-shape="side"]) .away-list { grid-template-columns: var(--pg-a) minmax(0, 1fr); column-gap: var(--pg-gap); }
+/* On its side the small player floats over the lower left corner: the last buttons can scroll clear of it */
+html[data-shape="side"] .oa-away { padding-bottom: 96px; }
 
 /* Boards: two across from the smallest open fold up (the website starts at 640), the gap on the crease */
 html:is([data-shape="wide"], [data-shape="side"]) .oa-page .grid[class*="sm:grid-cols-2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -240,6 +248,11 @@ html[data-shape="wide"] .fixed.inset-0 > [role="dialog"].max-w-md { max-width: 3
 html[data-fold="half"][data-crease="vertical"] .fixed.inset-0:has(> [role="dialog"].max-w-md) { padding-left: calc(var(--fold-x) + var(--fold-w) + 16px); }
 /* The top half: a keyboard takes the lower one */
 html[data-fold="half"][data-crease="horizontal"] .fixed.inset-0:has(> [role="dialog"].max-w-md) { align-items: flex-end; padding-bottom: calc(100dvh - var(--fold-y) + 12px); }
+/* Fitting a picture in the top half: only that half's height counts, and an open fold puts the photo beside its buttons */
+html[data-fold="half"][data-crease="horizontal"] { --pic-h: var(--fold-y); }
+html[data-shape="mini"] .pic-crop[data-kind="avatar"] .pic-stage { width: min(100%, max(112px, calc(100dvh - 262px))); }
+html[data-shape="wide"][data-fold="half"][data-crease="horizontal"] .pic-crop[data-kind="avatar"] { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 20px; }
+html[data-shape="wide"][data-fold="half"][data-crease="horizontal"] .pic-crop[data-kind="avatar"] .pic-stage { width: min(190px, calc(var(--fold-y) - 150px)); }
 
 html[data-onus-app][data-shape="mini"] [aria-live="polite"].fixed { bottom: calc(126px + env(safe-area-inset-bottom)); }
 html[data-shape][data-tabs="side"] [aria-live="polite"].fixed { left: var(--pg-left); right: env(safe-area-inset-right); bottom: calc(84px + env(safe-area-inset-bottom)); }

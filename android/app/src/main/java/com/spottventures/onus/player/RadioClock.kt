@@ -35,7 +35,7 @@ data class RadioSlot(
     val trackId: String? = null,
     /** The ONUS song this slot plays, so the heart and Add to playlist work on the radio. */
     val songId: String? = null,
-    /** Cover art of the song on air, when radio_now gives one (else the radio tile). */
+    /** Cover art of the song on air: its cover, else its ONUS design (else the radio tile). */
     val artUrl: String? = null,
     /** The channel this slot is on, and the time block it starts in (null: no block). */
     val channelId: String = FLAGSHIP_CHANNEL,
@@ -53,13 +53,16 @@ data class ClockFetch(val slots: List<RadioSlot>, val info: ChannelNowInfo)
  * (using half the round trip), starts the current song at the right spot and moves to each next
  * song at its scheduled start. Checks again on every song change and every 60 seconds.
  */
-class RadioClock(private val player: Player) {
+class RadioClock(private val player: Player, private val loud: Loudness = Loudness(player)) {
 
     /** Called when the host break before a song is due. */
     var onHostBreak: ((slot: RadioSlot, durationMs: Long) -> Unit)? = null
 
     /** Called with the next song while the current one plays, so its host line can be fetched ahead. */
     var onUpcomingHost: ((slot: RadioSlot) -> Unit)? = null
+
+    /** The live stream's next song has reached the ear (its title changes, the item stays). */
+    var onStreamSong: (() -> Unit)? = null
 
     /** Host settings, for the fades (null: no fades). */
     var voice: HostVoice? = null
@@ -186,7 +189,7 @@ class RadioClock(private val player: Player) {
      */
     private val ramp = object : Runnable {
         override fun run() {
-            if (!active || mode != Mode.CLOCK) { player.volume = 1f; return }
+            if (!active || mode != Mode.CLOCK) { loud.song = 1f; return }
             val v = voice
             var vol = 1f
             val id = player.currentMediaItem?.mediaId ?: ""
@@ -202,7 +205,7 @@ class RadioClock(private val player: Player) {
                     if (since < s.fadeInMs) vol = minOf(vol, (since.toFloat() / s.fadeInMs).coerceIn(0f, 1f))
                 }
             }
-            if (abs(player.volume - vol) > 0.01f) player.volume = vol
+            loud.song = vol
             main.postDelayed(this, 100)
         }
     }
@@ -360,7 +363,7 @@ class RadioClock(private val player: Player) {
         main.removeCallbacks(startAtSlot)
         main.removeCallbacks(ramp)
         main.removeCallbacks(retry)
-        player.volume = 1f
+        loud.song = 1f
     }
 
     fun release() {
@@ -435,7 +438,7 @@ class RadioClock(private val player: Player) {
         main.removeCallbacks(ramp)
         main.removeCallbacks(retry)
         main.removeCallbacks(clockRetry)
-        player.volume = 1f
+        loud.song = 1f
         active = true
         mode = Mode.STREAM
         pendingStream = false
@@ -483,6 +486,7 @@ class RadioClock(private val player: Player) {
                 // Same address, new title: ExoPlayer keeps playing without a rebuffer.
                 player.replaceMediaItem(i, streamItem(n))
                 Log.i(TAG, "stream now playing: ${n.title}")
+                onStreamSong?.invoke()
             }
         }, wait)
     }
@@ -695,7 +699,8 @@ class RadioClock(private val player: Player) {
                     hostName = o.optJSONObject("host")?.optString("name")?.takeIf { it.isNotEmpty() && it != "null" },
                     trackId = t.optString("id").takeIf { it.isNotEmpty() && it != "null" },
                     songId = t.optString("song_id").takeIf { it.isNotEmpty() && it != "null" },
-                    artUrl = CoverArt.sunoCover(t.optString("cover_url")) ?: CarLibrary.abs(t.optString("art_path")),
+                    artUrl = CoverArt.sunoCover(t.optString("cover_url")) ?: CarLibrary.abs(t.optString("art_path"))
+                        ?: SongArt.card(t.optString("song_id")),
                     channelId = info.channelId,
                     channelName = name,
                     block = info.blockFor(starts) ?: lineup?.blockAt(info.channelId, starts)
@@ -729,7 +734,7 @@ class RadioClock(private val player: Player) {
                     .setAlbumTitle(label)
                     .setSubtitle(label)
                     .setStation(s.channelName)
-                    .setArtworkUri(s.artUrl?.let { CoverArt.uri(it) } ?: BrowseTree.art("tile_radio"))
+                    .setArtworkUri(s.artUrl?.let { SongArt.uri(it, s.songId, true) } ?: BrowseTree.art("tile_radio"))
                     .setIsPlayable(true)
                     .setIsBrowsable(false)
                     .setMediaType(MediaMetadata.MEDIA_TYPE_MUSIC)

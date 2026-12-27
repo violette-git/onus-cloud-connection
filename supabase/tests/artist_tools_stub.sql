@@ -1,0 +1,6 @@
+-- What the artist tools need beside the stubs of the two migrations before them.
+alter table public.profiles add column if not exists bio text not null default '', add column if not exists banner_url text, add column if not exists genres text[] not null default '{}', add column if not exists links text[] not null default '{}', add column if not exists location text;
+create table public.playlists (id uuid primary key default gen_random_uuid(), owner_id uuid not null references public.profiles(id) on delete cascade, title text not null, description text, created_at timestamptz not null default now());
+create table public.playlist_songs (playlist_id uuid not null references public.playlists(id) on delete cascade, song_id uuid not null references public.songs(id) on delete cascade, position int not null, added_at timestamptz not null default now(), primary key (playlist_id, song_id));
+create table public.analytics_events (id bigint generated always as identity primary key, at timestamptz not null default now(), kind text not null, anon_id text not null default 'x', song_id uuid, props jsonb);
+create table public.follows (follower_id uuid, followee_id uuid, created_at timestamptz not null default now());
