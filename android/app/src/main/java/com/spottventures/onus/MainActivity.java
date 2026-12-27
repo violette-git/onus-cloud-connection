@@ -31,6 +31,7 @@ public class MainActivity extends BridgeActivity {
     /** Where a share opens (SHARED_PATH in src/lib/features/new/shareIn.ts). */
     private static final String SHARED_PATH = "/songs/new?shared=1";
 
+    private boolean made = false;
     private float fontScale = 1f;
     private final HiddenScreenFix hiddenScreen = new HiddenScreenFix(this);
 
@@ -55,6 +56,7 @@ public class MainActivity extends BridgeActivity {
         // apps list, it hands over the same old link, and a sign-in link only works once. The same goes for a share.
         boolean fromHistory = (getIntent().getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0;
         if (savedInstanceState == null && !fromHistory) follow(getIntent());
+        made = true;
     }
 
     @Override
@@ -79,7 +81,8 @@ public class MainActivity extends BridgeActivity {
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
-        follow(intent);
+        // Capacitor also calls this while the screen is made, with the intent onCreate looks at itself.
+        if (made) follow(intent);
     }
 
     private void follow(Intent intent) {

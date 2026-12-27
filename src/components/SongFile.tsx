@@ -747,11 +747,13 @@ function AttachedFile({ file, songTitle, tool, radioOk }: { file: SongFile; song
   const hidden = file.status === "hidden";
   return (
     <div className="mt-3">
-      <p className="text-base font-semibold text-fg">{hidden ? "The file is off for review" : "Audio file attached"}</p>
+      <p className="text-base font-semibold text-fg">{hidden ? (file.held_reason ? "The file waits for a quick check" : "The file is off for review") : "Audio file attached"}</p>
       <p className={cx("mt-1 text-sm", hidden ? "text-warn" : "text-fg-muted")}>
-        {hidden
-          ? "Listeners reported this song, so its file does not play anywhere until someone reviews it."
-          : `Plays for ${clockText(file.duration_ms / 1000)}. ${file.car_r2_key ? "A smaller copy for phones and cars is ready." : "Phones and cars play this file as it is."}`}
+        {hidden && file.held_reason
+          ? HELD_WORDS[file.held_reason]
+          : hidden
+            ? "Listeners reported this song, so its file does not play anywhere until someone reviews it."
+            : `Plays for ${clockText(file.duration_ms / 1000)}. ${file.car_r2_key ? "A smaller copy for phones and cars is ready." : "Phones and cars play this file as it is."}`}
       </p>
       {(!file.paid_download_confirmed_at || !file.stream_license_at) && file.status !== "removed" ? <ConfirmFileNotice file={file} tool={tool} /> : null}
       <div className="mt-5 flex max-w-md flex-col gap-4">
@@ -766,7 +768,7 @@ function AttachedFile({ file, songTitle, tool, radioOk }: { file: SongFile; song
           checked={file.on_radio}
           onChange={(v) => void change("radio", v)}
           label="Play it on ONUS Radio"
-          description={file.on_radio ? "On the station for everyone who tunes in." : "Only in the ONUS app for now."}
+          description={!file.on_radio ? "Only in the ONUS app for now." : hidden ? "Once the check is done." : "On the station for everyone who tunes in."}
           disabled={saving !== null || hidden || (!radioOk && !file.on_radio)}
         />
         {!radioOk ? <p className="-mt-2 text-xs text-fg-muted">This song can't play on ONUS Radio. {toolInfo(tool).rightsNote}</p> : null}

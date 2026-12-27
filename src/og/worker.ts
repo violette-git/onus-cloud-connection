@@ -6,6 +6,7 @@
  *
  * - Page routes: serve index.html with the item's og: and twitter: tags in the head.
  * - /og/<kind>/<key>.png: a 1200 x 630 card drawn from the item's public row, cached at the edge.
+ * - /songs/shared: where a share to the installed website lands when its service worker is asleep; on to the box.
  * - Anything unknown, private, missing or failing falls back to the default card, never an error page.
  * - /radio/status, /radio/upload, /radio/audio/<key>, /radio/remove: ONUS Radio (src/radio/routes.ts).
  *   They need the R2 binding RADIO; without it they answer 503 and nothing else changes.
@@ -344,6 +345,9 @@ export default {
         });
       }
     }
+    // Something shared to the installed website (manifest share_target) that its service worker did not catch, or this
+    // address opened by hand: the box for adding songs, never an error. What was shared stays unread.
+    if (pathname === "/songs/shared") return new Response(null, { status: 303, headers: { location: "/songs/new?shared=1&missed=1", "cache-control": "no-store" } });
     if (request.method !== "GET" && request.method !== "HEAD") return env.ASSETS.fetch(request);
     try {
       const img = matchImage(pathname);

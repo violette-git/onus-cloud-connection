@@ -17,8 +17,6 @@ interface Waiting {
   title?: string;
   /** Files the phone could not take: no song, too big, no room. */
   lost?: number;
-  /** Another share waits behind this one. */
-  more?: boolean;
   files?: Array<{ path: string; name: string; mime: string; size: number }>;
 }
 interface OnusShareInPlugin {
@@ -32,6 +30,8 @@ const OnusShareIn = registerPlugin<OnusShareInPlugin>("OnusShareIn");
 /** True only in an ONUS app that other apps can share to. */
 export const canShareIn = (): boolean => pluginCan("OnusShareIn", "take");
 
+const WAIT_MOST = 3 * 60_000;
+
 async function read(f: NonNullable<Waiting["files"]>[number]): Promise<File> {
   const res = await fetch(Capacitor.convertFileSrc(f.path));
   const blob = res.ok ? await res.blob() : null;
@@ -39,9 +39,14 @@ async function read(f: NonNullable<Waiting["files"]>[number]): Promise<File> {
   return new File([blob], f.name, { type: f.mime });
 }
 
-/** Takes one share from the phone, files and all. */
+/** Takes one share from the phone, files and all. takeShared() asks again until none waits. */
 async function fromPhone(): Promise<SharedIn | null> {
-  const w = await OnusShareIn.take();
+  let stop: ReturnType<typeof setTimeout> | undefined;
+  const w = await Promise.race([
+    OnusShareIn.take(),
+    // The other app may hand its file over very slowly, or never. The share stays on the phone for the next time.
+    new Promise<never>((_, no) => (stop = setTimeout(() => no(new Error("The phone is still waiting for the other app.")), WAIT_MOST))),
+  ]).finally(() => clearTimeout(stop));
   if (!w.id) return null;
   const files: File[] = [];
   let lost = (w.lost ?? 0) > 0;
@@ -54,8 +59,6 @@ async function fromPhone(): Promise<SharedIn | null> {
     }
   }
   await OnusShareIn.done({ id: w.id }).catch(() => undefined);
-  // The next one, once the box has this one.
-  if (w.more) setTimeout(tellShared, 300);
   return { text: w.text ?? "", title: w.title ?? "", files, lost };
 }
 

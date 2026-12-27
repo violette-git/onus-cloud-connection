@@ -92,7 +92,7 @@ class OnusShareInPlugin : Plugin() {
         return (from.openInputStream(uri) ?: throw FileNotFoundException()) to name
     }
 
-    /** The oldest share that waits: { id, text, title, lost, more, files: [{ path, name, mime, size }] }, or { id: null }. */
+    /** The oldest share that waits: { id, text, title, lost, files: [{ path, name, mime, size }] }, or { id: null }. */
     @PluginMethod
     fun take(call: PluginCall) {
         val shelf = shelf
@@ -104,7 +104,6 @@ class OnusShareInPlugin : Plugin() {
                 out.put("text", w.text)
                 out.put("title", w.title)
                 out.put("lost", w.lost)
-                out.put("more", ShareIn.count(shelf) > 1)
                 val files = JSArray()
                 for (s in w.songs) files.put(JSObject().put("path", s.file.absolutePath).put("name", s.name).put("mime", s.mime).put("size", s.file.length()))
                 out.put("files", files)

@@ -89,7 +89,8 @@ async function reach() {
   shot("no-page");
   return false;
 }
-const shot = (name) => writeFileSync(`${out}/${name}.png`, adbRaw("exec-out", "screencap", "-p"));
+// A fold has two screens, and says so in front of the picture.
+const shot = (name) => { const p = adbRaw("exec-out", "screencap", "-p"); writeFileSync(`${out}/${name}.png`, p.subarray(Math.max(0, p.indexOf(Buffer.from([0x89, 0x50, 0x4e, 0x47]))))); };
 const q = (s) => `'${s.replace(/'/g, `'\\''`)}'`;
 const kill = () => { run++; ws?.close(); sh(`am force-stop ${PKG}`); };
 const share = (extra, type = "text/plain", more = "") => sh(`am start -W -a android.intent.action.SEND -t ${type} ${extra} ${more} -n ${PKG}/.MainActivity`);
@@ -111,7 +112,18 @@ const shelf = () => sh(`run-as ${PKG} ls cache/incoming`).trim().split(/\s+/).fi
 const nothingSent = async () => ((await val("sessionStorage.sent ?? ''")) ?? "") === "";
 const dump = () => { sh("rm -f /sdcard/ui.xml; uiautomator dump /sdcard/ui.xml"); return adbRaw("exec-out", "cat", "/sdcard/ui.xml").toString(); };
 const nodes = () => [...dump().matchAll(/<node[^>]*>/g)].map(([t]) => { const a = (k) => (new RegExp(` ${k}="([^"]*)"`).exec(t)?.[1] ?? "").replace(/&amp;/g, "&"); const [x1, y1, x2, y2] = (a("bounds").match(/\d+/g) ?? [0, 0, 0, 0]).map(Number); return { text: a("text"), desc: a("content-desc"), id: a("resource-id"), x: (x1 + x2) / 2, y: (y1 + y2) / 2 }; });
+/** Slow simulated phones say that their own home screen hangs, on top of everything. */
+async function calm() {
+  for (let i = 0; i < 3; i++) {
+    const all = nodes();
+    if (!all.some((x) => /isn't responding|keeps stopping/.test(x.text))) return;
+    const go = all.find((x) => /^Close app$/.test(x.text)) ?? all.find((x) => /^Wait$/.test(x.text));
+    if (go) sh(`input tap ${go.x} ${go.y}`);
+    await sleep(3);
+  }
+}
 async function tapOn(re, { hold = false, tries = 8 } = {}) {
+  await calm();
   for (let i = 0; i < tries; i++) {
     const at = nodes().find((x) => re.test(x.text) || re.test(x.desc) || re.test(x.id));
     if (at) { sh(hold ? `input swipe ${at.x} ${at.y} ${at.x} ${at.y} 900` : `input tap ${at.x} ${at.y}`); await sleep(1.5); return true; }
@@ -119,6 +131,15 @@ async function tapOn(re, { hold = false, tries = 8 } = {}) {
   }
   console.log("CHECK   not on the screen:", String(re), "but", nodes().map((x) => x.text || x.desc).filter(Boolean).join(" / ").slice(0, 400));
   return false;
+}
+/** Opens the Downloads folder in the phone's picker or its Files app. Both begin at the newest files. */
+async function downloads() {
+  for (let i = 0; i < 4 && !nodes().some((x) => x.text === "Demo Kettle.wav"); i++) {
+    await tapOn(/^Show roots$/, { tries: 2 });
+    await sleep(2);
+    await tapOn(/^Downloads$/, { tries: 3 });
+    await sleep(2);
+  }
 }
 const front = () => sh("dumpsys activity activities | grep -E 'topResumedActivity|mResumedActivity'").trim().split("\n")[0] ?? "";
 
@@ -153,12 +174,31 @@ sh(`am start -W -n ${PKG}/.MainActivity`);
 await reach();
 await sleep(4);
 await val("window.__mark=1");
+// Somebody used that page: the web view's Back skips pages that nobody touched.
+sh("input tap 500 150");
+await sleep(2);
+const was = await place();
 share(words("https://suno.com/song/" + sid(3), "Demo From Elsewhere"));
 [ok, seen] = await holds(/Demo From Elsewhere/);
 say(ok && (await val("window.__mark")) === 1, "a share while ONUS shows another page goes to the box, without loading the page again", seen);
 sh("input keyevent 4");
 await sleep(2);
-say((await place()) === "/" && new RegExp(PKG).test(front()), "Back goes to the page from before", await place());
+say((await place()) === was && new RegExp(PKG).test(front()), "Back goes to the page from before", `${was}, then ${await place()}`);
+kill();
+share(words("https://suno.com/song/" + sid(5), "Demo Straight Back"));
+await reach();
+await holds(/Demo Straight Back/);
+sh("input keyevent 4");
+await sleep(3);
+console.log("CHECK   Back right after a share from cold, nothing touched:", await place(), front());
+
+kill();
+sh(`am start -W -n ${PKG}/.MainActivity`);
+await reach();
+await sleep(4);
+sh("input keyevent 4");
+await sleep(3);
+console.log("CHECK   Back right after an ordinary start:", await place(), front());
 
 /* ---------- the old intent again ---------- */
 kill();
@@ -240,21 +280,23 @@ kill();
 sh(`am start -W -a android.intent.action.VIEW -d 'onus://open/songs/new' ${PKG}`);
 await reach();
 await sleep(5);
+await calm();
 const btn = JSON.parse((await val(`(()=>{const b=[...document.querySelectorAll('main button')].find(b=>/Choose files/i.test(b.textContent));if(!b)return null;b.scrollIntoView({block:'center'});const r=b.getBoundingClientRect();return JSON.stringify({x:(r.x+r.width/2)*devicePixelRatio,y:(r.y+r.height/2)*devicePixelRatio})})()`)) ?? "null");
 if (btn) {
   const [, left, top] = dump().match(/class="android\.webkit\.WebView"[^>]*bounds="\[(\d+),(\d+)\]/) ?? [0, 0, 0];
   sh(`input tap ${Math.round(btn.x + +left)} ${Math.round(btn.y + +top)}`);
   await sleep(5);
+  await calm();
   shot("9-picker");
   say(/documentsui/.test(front()), "Choose files opens the phone's picker", front());
-  if (!nodes().some((x) => /Demo Lantern/.test(x.text))) { await tapOn(/^Show roots$/, { tries: 2 }); await tapOn(/^Downloads$/, { tries: 3 }); }
+  await downloads();
   const all = nodes().map((x) => x.text).filter((t) => /^Demo /.test(t));
   console.log("CHECK   files shown", all.join(" / "));
-  await tapOn(/^Demo Lantern\.mp3$/, { hold: true });
+  await tapOn(/^Demo Kettle\.wav$/, { hold: true });
   await tapOn(/^Demo songs\.zip$/);
   shot("10-picked");
   await tapOn(/^(Select|Open)$/i);
-  [ok, seen] = await holds(/Demo Lantern Tagged/, /Demo Zip One/, /Demo Zip Two/);
+  [ok, seen] = await holds(/Demo Kettle Tagged/, /Demo Zip One/, /Demo Zip Two/);
   shot("11-picked-in-the-box");
   say(ok, "a song and a ZIP picked together are both read", seen);
 } else say(false, "Choose files is on the page", (await text()).slice(0, 200));
@@ -262,9 +304,10 @@ if (btn) {
 kill();
 sh("am start -W -a android.intent.action.VIEW -t vnd.android.document/root -d content://com.android.providers.downloads.documents/root/downloads");
 await sleep(4);
-if (!nodes().some((x) => /Demo Lantern/.test(x.text))) { await tapOn(/^Show roots$/, { tries: 2 }); await tapOn(/^Downloads$/, { tries: 3 }); }
-if (await tapOn(/^Demo Lantern\.mp3$/, { hold: true, tries: 3 })) {
-  await tapOn(/^Demo Kettle\.wav$/);
+await calm();
+await downloads();
+if (await tapOn(/^Demo Kettle\.wav$/, { hold: true, tries: 3 })) {
+  await tapOn(/^Demo Big\.wav$/);
   await tapOn(/^Share$|action_menu_share/);
   await sleep(3);
   shot("12-share-sheet");
@@ -272,7 +315,7 @@ if (await tapOn(/^Demo Lantern\.mp3$/, { hold: true, tries: 3 })) {
   shot("13-share-sheet-onus");
   const picked = await tapOn(/^ONUS/, { tries: 3 });
   await reach();
-  [ok, seen] = await holds(/Demo Lantern Tagged/, /Demo Kettle Tagged/);
+  [ok, seen] = await holds(/Demo Big Tagged/, /Demo Kettle Tagged/);
   shot("14-two-files-shared");
   say(picked && ok, "two files shared from the phone's own Files app open in the box", seen);
 } else { shot("12-files-app"); say(false, "the phone's Files app shows the songs", front()); }

@@ -1,5 +1,5 @@
 /** The cover inside a song file becomes the song's cover on ONUS: made square and small on this device, then sent. */
-import { post } from "./pictures";
+import { openPhoto, post } from "./pictures";
 
 export const COVER_SIDE = 360;
 
@@ -24,6 +24,17 @@ async function square(cover: Blob): Promise<Blob> {
   } finally {
     URL.revokeObjectURL(url);
   }
+}
+
+/** The artist's own pick from the song page: takes the place of the cover there is. Throws plain words. */
+export async function changeSongCover(songId: string, file: File): Promise<void> {
+  URL.revokeObjectURL((await openPhoto(file)).url);
+  await post(`/api/picture?kind=cover&replace=1&song=${encodeURIComponent(songId)}`, await square(file), "image/jpeg");
+}
+
+/** Takes the cover off. The song then has its ONUS plate. */
+export async function clearSongCover(songId: string): Promise<void> {
+  await post(`/api/picture/remove?kind=cover&song=${encodeURIComponent(songId)}`, null, "text/plain");
 }
 
 /** Best effort: a song is fine without its cover, so this never throws. */

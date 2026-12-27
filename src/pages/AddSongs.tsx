@@ -3,6 +3,9 @@
  * Files say their own title, Suno link, name, cover and lyrics (read on this device), so a tagged Suno download needs
  * nothing typed. The person picks one AI label for them all, answers the rights questions once, and presses one button.
  *
+ * A song shared from another app (Share in the Suno app, then ONUS) lands here too, as /songs/new?shared=1: see
+ * src/lib/features/new/shareIn.ts. It only fills the list. Nothing goes up until the person presses Add.
+ *
  * Songs from other tools, and anyone who wants every field at once, use the full form: /songs/new?tool=...
  * (src/pages/SongNew.tsx). The list and the sending are in src/hooks/useAddSongs.ts.
  *
@@ -10,9 +13,9 @@
  * up as links, with the details read from the files.
  */
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertCircle, ArrowRight, ChevronDown, FolderOpen, Info, Plus } from "lucide-react";
+import { AlertCircle, ArrowRight, Check, ChevronDown, FolderOpen, Info, Plus } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { peekDraft, useDraft } from "../hooks/useDraft";
 import { useAddSongs, type AddRow } from "../hooks/useAddSongs";
@@ -35,7 +38,11 @@ import { confirmSunoName, fetchMySunoNames, sunoNameKeys } from "../lib/features
 import { goingNow, orderRows, type RowPlan } from "../lib/features/new/addSongs";
 import { readPaste } from "../lib/features/new/songLinks";
 import { looksPasted } from "../lib/features/new/sunoLink";
+import { justAdded, rememberAdded, type JustAdded } from "../lib/features/new/justAdded";
+import { SHARED_EVENT, giveBack, readShared, registerShareSource, takeShared, type SharedIn } from "../lib/features/new/shareIn";
+import { webShareSource } from "../lib/features/new/shareInWeb";
 import { toolInfo, type AiLevel } from "../lib/tools";
+import { canShareIn } from "../native/shareIn";
 import { AddSongRow, RowCover } from "../components/add/AddRow";
 import { BatchRights, NO_ANSWERS, StandingLine, rightsMissing, type RightsAnswers, type RightsErrors } from "../components/add/BatchRights";
 import { FinishSongs, lacksGenre, type FinishSong } from "../components/add/FinishSongs";
@@ -55,6 +62,11 @@ const FIRST = 12;
 const MORE = 40;
 const NO_LINKS = "There's no Suno song link in that. On Suno, open the song, choose Share, then Copy link.";
 const FULL_FORM = "/songs/new?tool=suno";
+const SHARED_NO_LINK = "What you shared has no Suno song link in it. On Suno, open the song, choose Share, then Copy link, and paste it here.";
+const SHARED_LOST = "Your phone didn't hand the file over. Choose it here instead.";
+const SHARED_MISSED = "The song didn't come along this time. Paste its Suno link here, or choose its file.";
+
+registerShareSource(() => webShareSource());
 
 const songs = (n: number) => `${n} ${n === 1 ? "song" : "songs"}`;
 const files = (n: number) => `${n} ${n === 1 ? "file" : "files"}`;
@@ -192,6 +204,62 @@ export default function AddSongsPage() {
     };
   }, []);
 
+  /* ---------- shared from another app ---------- */
+
+  const [params, setParams] = useSearchParams();
+  const [shareWaits, setShareWaits] = useState(false);
+  const [sharedNote, setSharedNote] = useState<string | null>(null);
+  /** This list has a shared song in it, so the next one probably comes the same way. */
+  const [byShare, setByShare] = useState(false);
+  const missed = useRef(false);
+  useEffect(() => {
+    if (params.get("shared") !== "1") return;
+    missed.current = params.get("missed") === "1";
+    setShareWaits(true);
+    // Out of the address, so a reload or the back button doesn't ask again.
+    setParams((p) => (p.delete("shared"), p.delete("missed"), p), { replace: true });
+  }, [params, setParams]);
+  useEffect(() => {
+    const told = (e: Event) => {
+      e.preventDefault(); // the box is open and takes it
+      setShareWaits(true);
+    };
+    window.addEventListener(SHARED_EVENT, told);
+    return () => window.removeEventListener(SHARED_EVENT, told);
+  }, []);
+  const addShared = (s: SharedIn | null) => {
+    const { links, more } = s ? readShared(s) : { links: [], more: 0 };
+    const some = Boolean(links.length || s?.files.length);
+    setSharedNote(s?.lost ? SHARED_LOST : some ? null : s ? SHARED_NO_LINK : missed.current ? SHARED_MISSED : null);
+    missed.current = false;
+    if (!some) return;
+    // From the last screen: what is up leaves the list, what still waits stays.
+    if (sentKeys) again();
+    else settle();
+    setByShare(true);
+    // One file with one link is one song: the link is for a file that doesn't hold its own.
+    const pair = s!.files.length === 1 && links.length === 1 ? links[0]! : undefined;
+    if (links.length && !pair) box.addLinks(links, more);
+    if (s!.files.length) void box.addFiles(s!.files, pair);
+    setTimeout(() => listRef.current?.querySelector<HTMLInputElement>("[data-ask]")?.focus(), 80);
+  };
+  const addSharedNow = useRef(addShared);
+  addSharedNow.current = addShared;
+  const here = useRef(true);
+  useEffect(() => {
+    here.current = true;
+    return () => void (here.current = false);
+  }, []);
+  useEffect(() => {
+    // While songs go up it waits its turn.
+    if (!shareWaits || !can) return;
+    setShareWaits(false);
+    void takeShared().then((s) => {
+      if (here.current) addSharedNow.current(s);
+      else if (s) giveBack(s);
+    });
+  }, [shareWaits, can]);
+
   /* ---------- sending ---------- */
 
   const submit = async (e: FormEvent) => {
@@ -242,6 +310,7 @@ export default function AddSongsPage() {
     box.clearDone();
     held.current = new Set();
     setSentKeys(null);
+    setSharedNote(null);
     setLevel(null);
     setShown(FIRST);
     window.scrollTo({ top: 0 });
@@ -255,7 +324,7 @@ export default function AddSongsPage() {
   );
 
   if (sentKeys && !running)
-    return page(<Done uid={uid} rows={rows} plans={plans} sent={sentKeys} songById={box.songById} onAgain={again} handle={profile?.handle ?? null} />);
+    return page(<Done uid={uid} rows={rows} plans={plans} sent={sentKeys} songById={box.songById} onAgain={again} handle={profile?.handle ?? null} byShare={byShare} />);
 
   const full = rows.length > 0;
   const total = rows.filter((r) => ["queued", "working", "done", "limit", "failed"].includes(r.state)).length;
@@ -274,9 +343,9 @@ export default function AddSongsPage() {
         <>
           {!full ? <LeftOver uid={uid} songs={mine} /> : null}
           <PickBox can={can} full={full} dragging={dragging} opening={box.opening} paused={paused} onFiles={addFiles} onText={addText} />
-          {box.notes.length || box.slow ? (
+          {box.notes.length || box.slow || sharedNote ? (
             <div role="status" className="flex flex-col gap-2 text-sm text-fg-soft">
-              {[...box.notes, ...(box.slow ? ["That's a lot of short links. ONUS looks them up a few at a time, so the last ones take a minute or two. You can type titles while you wait."] : [])].map((n) => (
+              {[...(sharedNote ? [sharedNote] : []), ...box.notes, ...(box.slow ? ["That's a lot of short links. ONUS looks them up a few at a time, so the last ones take a minute or two. You can type titles while you wait."] : [])].map((n) => (
                 <p key={n} className="flex items-start gap-2">
                   <Info className="mt-0.5 h-4 w-4 shrink-0 text-fg-muted" aria-hidden /> <span>{n}</span>
                 </p>
@@ -384,6 +453,7 @@ export default function AddSongsPage() {
               <NoFileYet songs={mine} />
             </>
           )}
+          {!running ? <JustAddedList songs={justAdded(uid)} /> : null}
           {!running ? (
             <p className="text-sm text-fg-muted">
               Made with another tool, or want to fill in everything?{" "}
@@ -517,6 +587,7 @@ function PickBox({
             <AlertCircle className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden /> <span>{NO_LINKS}</span>
           </p>
         ) : null}
+        {!full && canShareIn() ? <p className="mt-2 text-sm text-fg-muted">In the Suno app you can also press Share on a song and pick ONUS.</p> : null}
         {paused ? (
           <p className="mt-3 flex items-start gap-2 text-sm text-fg-soft" role="note">
             <Info className="mt-0.5 h-4 w-4 shrink-0 text-warn" aria-hidden />
@@ -598,6 +669,7 @@ function Done({
   songById,
   onAgain,
   handle,
+  byShare,
 }: {
   uid: string;
   rows: AddRow[];
@@ -606,6 +678,7 @@ function Done({
   songById: Map<string, MySongForFiles>;
   onAgain: () => void;
   handle: string | null;
+  byShare: boolean;
 }) {
   const head = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
@@ -624,6 +697,14 @@ function Done({
       .map((r) => ({ id: idOf(r), title: r.title.trim() || songById.get(idOf(r))?.title || "Untitled song", genres: songById.get(idOf(r))?.genres ?? [] }))
       .filter((s) => s.id && lacksGenre(s)),
   );
+  /* What went up before these, when songs come one at a time. */
+  const [before] = useState<JustAdded[]>(() => {
+    const now = up.map((r) => ({ id: idOf(r), title: r.title.trim() || songById.get(idOf(r))?.title || "Untitled song" })).filter((s) => s.id);
+    const ids = new Set(now.map((s) => s.id));
+    const old = justAdded(uid).filter((s) => !ids.has(s.id));
+    rememberAdded(uid, now);
+    return old;
+  });
   const line = (r: AddRow, wait: string | null) => (
     <li key={r.key} className="flex items-start gap-3 border-b border-ink-600 py-3 last:border-b-0">
       <RowCover row={r} className="h-11 w-11" />
@@ -698,8 +779,11 @@ function Done({
         </section>
       ) : null}
 
+      <JustAddedList songs={before} />
+
+      {byShare && !back.length ? <p className="-mb-3 text-sm text-fg-soft">Got more in the Suno app? Share the next song the same way, or add one here.</p> : null}
       <div className="flex flex-wrap gap-3">
-        {!back.length ? <Button onClick={onAgain}>Add more songs</Button> : null}
+        {!back.length ? <Button onClick={onAgain}>{up.length === 1 ? "Add another" : "Add more songs"}</Button> : null}
         {handle ? (
           <Link to={`/u/${handle}?tab=songs`} className={buttonClass("secondary")}>
             See your page <ArrowRight className="h-4 w-4" aria-hidden />
@@ -707,6 +791,28 @@ function Done({
         ) : null}
       </div>
     </>
+  );
+}
+
+/** Songs that went up a moment ago, so adding one after another never loses them from sight. */
+function JustAddedList({ songs: list }: { songs: JustAdded[] }) {
+  if (!list.length) return null;
+  return (
+    <section aria-labelledby="just-added">
+      <h2 id="just-added" className="text-xl">
+        Added just before
+      </h2>
+      <ul className="mt-2 border-t border-ink-600">
+        {list.slice(0, 10).map((s) => (
+          <li key={s.id} className="border-b border-ink-600">
+            <Link to={`/songs/${s.id}`} className="flex min-h-11 items-center gap-2 py-2 text-sm font-semibold text-fg-soft hover:text-fg hover:underline">
+              <Check className="h-4 w-4 shrink-0 text-accent-text" aria-hidden /> <span className="min-w-0 truncate">{s.title}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      {list.length > 10 ? <p className="mt-2 text-sm text-fg-muted">And {list.length - 10} more on your page.</p> : null}
+    </section>
   );
 }
 

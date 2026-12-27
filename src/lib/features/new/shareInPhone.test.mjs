@@ -22,7 +22,7 @@ const done = [];
 let heard = null;
 let has = false;
 const OnusShareIn = {
-  take: async () => (waiting[0] ? { ...waiting[0], more: waiting.length > 1 } : { id: null }),
+  take: async () => (waiting[0] ? { ...waiting[0] } : { id: null }),
   done: async ({ id }) => (done.push(id), void waiting.splice(0, waiting.findIndex((w) => w.id === id) + 1)),
   addListener: async (event, fn) => ((heard = event === "shared" ? fn : null), { remove: async () => void (heard = null) }),
 };
@@ -41,7 +41,7 @@ globalThis.fetch = async (url) => {
   return new Response(body ?? "", { status: body ? 200 : 404 });
 };
 const { canShareIn, setUpShareIn, watchShareIn } = await import("../../../native/shareIn.ts");
-const { SHARED_EVENT, SHARED_PATH, takeShared } = await import("./shareIn.ts");
+const { SHARED_EVENT, SHARED_PATH, readShared, takeShared } = await import("./shareIn.ts");
 const file = (path, name, size) => ({ path, name, mime: "audio/mpeg", size });
 
 test("an app without the plugin runs none of it", async () => {
@@ -72,7 +72,13 @@ test("a file that did not come over whole is said to be lost, and the rest still
   assert.equal((await takeShared()).lost, true);
 });
 
-test("an open box takes it, any other page goes to the box, and a second share follows the first", async () => {
+test("two shares that wait both come, each with its own words, and the phone lets go of both", async () => {
+  waiting.push({ id: "4", text: "https://suno.com/s/DemoShort1", title: "Demo one" }, { id: "5", text: "https://suno.com/s/DemoShort2", title: "Demo two" });
+  assert.deepEqual(readShared(await takeShared()).links.map((l) => l.title), ["Demo one", "Demo two"]);
+  assert.deepEqual([waiting.length, done.slice(-2)], [0, ["4", "5"]]);
+});
+
+test("an open box takes it, and any other page goes to the box", async () => {
   globalThis.window = new EventTarget();
   const went = [];
   const stop = watchShareIn((path) => went.push(path));
@@ -82,11 +88,6 @@ test("an open box takes it, any other page goes to the box, and a second share f
   window.addEventListener(SHARED_EVENT, (e) => { e.preventDefault(); told++; });
   heard();
   assert.deepEqual([went.length, told], [1, 1]);
-  waiting.push({ id: "4", text: "one" }, { id: "5", text: "two" });
-  assert.equal((await takeShared()).text, "one");
-  await new Promise((r) => setTimeout(r, 400));
-  assert.equal(told, 2);
-  assert.equal((await takeShared()).text, "two");
   stop();
   await null;
   await new Promise((r) => setTimeout(r));

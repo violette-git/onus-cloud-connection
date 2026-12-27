@@ -153,8 +153,9 @@ export function useAddSongs({ uid, songs, sendFiles, names }: { uid: string; son
 
   /* ---------- putting rows in ---------- */
 
+  /** `said`: the link and name that came along with one file (a share), for a file that holds none itself. */
   const addFiles = useCallback(
-    async (picked: File[]) => {
+    async (picked: File[], said?: { url: string; title: string }) => {
       if (!picked.length) return;
       setNotes([]);
       const say: string[] = [];
@@ -197,10 +198,10 @@ export function useAddSongs({ uid, songs, sendFiles, names }: { uid: string; son
           const sunoId = tags.sunoId ?? sunoIdInName(file.name);
           patch(r.key, {
             state: "idle",
-            title: (tags.title ?? newSongTitle(file.name)).slice(0, TITLE_MAX),
-            link: sunoId ? `https://suno.com/song/${sunoId}` : "",
+            title: (tags.title ?? (said?.title || newSongTitle(file.name))).slice(0, TITLE_MAX),
+            link: sunoId ? `https://suno.com/song/${sunoId}` : (said?.url ?? ""),
             match: matchOf(file.name, tags.title, tags.sunoId),
-            artist: tags.artist,
+            artist: tags.sunoId ? tags.artist : null,
             lyrics: tags.lyrics,
             cover: tags.cover,
             coverUrl: tags.cover ? URL.createObjectURL(tags.cover) : null,
