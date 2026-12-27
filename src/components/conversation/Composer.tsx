@@ -6,8 +6,11 @@ import { COMMENT_SELECT } from "../../lib/selects";
 import type { Comment } from "../../lib/types";
 import { LIMITS } from "../../lib/constants";
 import { friendlyError } from "../../lib/errors";
-import { conversationErrorText } from "../../lib/conversation";
+import { conversationErrorText, isMissingFeature } from "../../lib/conversation";
+import { momentTrouble, parseMoment } from "../../lib/features/new/moments";
+import { useMomentPlayer } from "../../lib/momentPlayer";
 import { Button, cx } from "../ui";
+import { MomentField } from "./MomentField";
 
 /** Write a comment or a reply on a song. Keeps a draft on this device until it posts. */
 export function ConversationComposer({
@@ -18,6 +21,7 @@ export function ConversationComposer({
   onCancel,
   autoFocus,
   compact,
+  moments = false,
 }: {
   songId: string;
   parentId?: string;
@@ -27,12 +31,20 @@ export function ConversationComposer({
   onCancel?: () => void;
   autoFocus?: boolean;
   compact?: boolean;
+  /** The comment may point at a moment of the song. */
+  moments?: boolean;
 }) {
   const { user } = useAuth();
   const [body, setBody, draft] = useDraft(`comment:song:${songId}:${parentId ?? "top"}`, "");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const id = `convo-${parentId ?? "root"}-${songId}`;
+  const timed = moments && !parentId;
+  const player = useMomentPlayer(songId);
+  const [time, setTime, timeDraft] = useDraft<string | null>(timed ? `comment:song:${songId}:top:time` : null, null);
+  const [timeWrong, setTimeWrong] = useState(false);
+  /** Where the song was at the first letter. */
+  const [typedAt, setTypedAt] = useState<number | null>(null);
   const label = parentId ? `Reply to ${replyingTo ?? "this comment"}` : "Add a comment";
 
   const submit = async (e?: FormEvent) => {
@@ -43,16 +55,31 @@ export function ConversationComposer({
       setError("Write something first.");
       return;
     }
+    // An empty box is no time at all.
+    const typed = timed ? (time?.trim() ?? "") : "";
+    const trouble = typed ? momentTrouble(typed, player.length()) : null;
+    setTimeWrong(Boolean(trouble));
+    if (trouble) {
+      setError(trouble);
+      document.getElementById(`${id}-time`)?.focus();
+      return;
+    }
+    const at = typed ? parseMoment(typed) : null;
     setBusy(true);
     setError(null);
     const row = { author_id: user.id, body: b, parent_id: parentId ?? null, song_id: songId, post_id: null };
-    const { data, error: err } = await supabase.from("comments").insert(row).select(COMMENT_SELECT).maybeSingle();
+    const send = (r: Record<string, unknown>) => supabase.from("comments").insert(r).select(COMMENT_SELECT).maybeSingle();
+    let { data, error: err } = await send(at === null ? row : { ...row, at_ms: at * 1000 });
+    // A database without moments still takes the words.
+    if (err && at !== null && isMissingFeature(err)) ({ data, error: err } = await send(row));
     setBusy(false);
     if (err) {
       setError(conversationErrorText(err) ?? friendlyError(err));
       return;
     }
     draft.clear();
+    timeDraft.clear();
+    setTypedAt(null);
     const c = data as Comment | null;
     onPosted(c && typeof c.body === "string" && c.id ? c : null);
   };
@@ -80,11 +107,15 @@ export function ConversationComposer({
         rows={parentId ? 2 : 3}
         value={body}
         maxLength={LIMITS.commentBody.max}
-        onChange={(e) => setBody(e.target.value)}
+        onChange={(e) => {
+          if (timed && !e.target.value) setTypedAt(null);
+          else if (timed && !body) setTypedAt(player.now());
+          setBody(e.target.value);
+        }}
         onKeyDown={onKeyDown}
         placeholder={parentId ? `Reply to ${replyingTo ?? "this comment"}` : "What do you hear? Say something kind and useful"}
         autoFocus={autoFocus}
-        aria-invalid={error ? true : undefined}
+        aria-invalid={error && !timeWrong ? true : undefined}
         aria-describedby={error ? `${id}-err` : undefined}
       />
       {error && (
@@ -92,7 +123,21 @@ export function ConversationComposer({
           {error}
         </p>
       )}
-      <div className="flex items-center justify-end gap-2">
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        {timed && (
+          <MomentField
+            id={`${id}-time`}
+            player={player}
+            value={time}
+            typedAt={typedAt}
+            wrong={timeWrong}
+            onChange={(v) => {
+              setTime(v);
+              if (timeWrong) setError(null);
+              setTimeWrong(false);
+            }}
+          />
+        )}
         <span className={cx("mr-auto text-xs tabular-nums", near ? "text-warn" : "text-fg-subtle")}>
           {body.length}/{LIMITS.commentBody.max}
         </span>

@@ -136,6 +136,9 @@ class CoverArtProvider : ContentProvider() {
         if (uri.pathSegments.firstOrNull() == StationTile.PATH) {
             return ParcelFileDescriptor.open(StationTile.file(ctx, uri), ParcelFileDescriptor.MODE_READ_ONLY)
         }
+        if (uri.pathSegments.firstOrNull() == SongArt.PATH) {
+            return ParcelFileDescriptor.open(SongArt.file(ctx, uri), ParcelFileDescriptor.MODE_READ_ONLY)
+        }
         val url = uri.getQueryParameter("u") ?: throw FileNotFoundException()
         return ParcelFileDescriptor.open(CoverArt.file(ctx, url), ParcelFileDescriptor.MODE_READ_ONLY)
     }

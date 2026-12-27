@@ -2,7 +2,8 @@ import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { ExternalLink } from "lucide-react";
-import { MOD_KIND_LABEL, adminKeys, fetchModQueue, modItemLink, useModResolve, type ModAction, type ModItem } from "../../lib/features/admin";
+import { adminKeys, fetchModQueue, fetchPictures, modItemLabel, modItemLink, useModResolve, usePictureRemove, type ModAction, type ModItem } from "../../lib/features/admin";
+import type { PictureKind } from "../../lib/features/pictures";
 import { ActionDialog } from "./ActionDialog";
 import { ActiveFilter, AdminHeader, AnyLink, CapGate, EmptyLine, Loadable, MoreLink, Panel, Pill, PillTabs, RowButton, UserLink, ago, dateTime, useCan, useTab } from "./kit";
 
@@ -79,7 +80,7 @@ function ModerationBody() {
           title={words.title}
           description={
             <>
-              <span className="block text-fg-soft">{pending.item.preview || MOD_KIND_LABEL[pending.item.kind]}</span>
+              <span className="block text-fg-soft">{pending.item.preview || modItemLabel(pending.item)}</span>
               <span className="mt-2 block">{words.body}</span>
             </>
           }
@@ -119,7 +120,7 @@ function ModRow({ item, onAction }: { item: ModItem; onAction: (a: ModAction) =>
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <Pill tone="accent">{MOD_KIND_LABEL[item.kind] ?? item.kind}</Pill>
+            <Pill tone="accent">{modItemLabel(item)}</Pill>
             {item.hidden && <Pill tone="warn">Hidden</Pill>}
             {item.status !== "open" && (
               <AnyLink to={`/admin/moderation?status=${item.status}`}>
@@ -136,6 +137,7 @@ function ModRow({ item, onAction }: { item: ModItem; onAction: (a: ModAction) =>
               item.preview || "No preview for this item."
             )}
           </blockquote>
+          {item.kind === "profile" && <MemberPictures user={item.target_id} name={item.preview ?? "this member"} />}
           <div className="mt-3 flex flex-wrap gap-1.5">
             {item.reasons.map((r) => (
               <span key={r} className="rounded-sm bg-ink-800 px-2 py-0.5 text-xs text-fg-soft">
@@ -178,7 +180,7 @@ function ModRow({ item, onAction }: { item: ModItem; onAction: (a: ModAction) =>
           )}
           {item.hidden ? (
             <RowButton onClick={() => onAction("unhide")}>Unhide</RowButton>
-          ) : (
+          ) : item.kind === "profile" ? null : (
             <RowButton tone="danger" onClick={() => onAction("hide")}>
               Hide
             </RowButton>
@@ -191,5 +193,38 @@ function ModRow({ item, onAction }: { item: ModItem; onAction: (a: ModAction) =>
         </div>
       </div>
     </li>
+  );
+}
+
+/** A reported member's picture and banner, each with its own way off ONUS. */
+function MemberPictures({ user, name }: { user: string; name: string }) {
+  const q = useQuery({ queryKey: [...adminKeys.all, "pictures", user], queryFn: () => fetchPictures(user) });
+  const remove = usePictureRemove();
+  const [asked, setAsked] = useState<PictureKind | null>(null);
+  const shown = ([["avatar", "Picture", q.data?.avatar_url], ["banner", "Banner", q.data?.banner_url]] as const).filter(([, , url]) => url);
+  if (shown.length === 0) return null;
+  return (
+    <div className="mt-3 flex flex-wrap items-end gap-4">
+      {shown.map(([kind, label, url]) => (
+        <div key={kind} className="flex flex-col items-start gap-2">
+          <img src={url!} alt={`${label} of ${name}`} className={kind === "avatar" ? "h-20 w-20 rounded-full object-cover" : "h-20 w-60 max-w-full rounded object-cover"} referrerPolicy="no-referrer" />
+          <RowButton tone="danger" onClick={() => setAsked(kind)}>
+            Remove {label.toLowerCase()}
+          </RowButton>
+        </div>
+      ))}
+      {asked && (
+        <ActionDialog
+          open
+          onClose={() => setAsked(null)}
+          title={asked === "avatar" ? "Remove their picture?" : "Remove their banner?"}
+          description="It comes off their page everywhere and the file is deleted. The open reports on this member are marked actioned."
+          confirmLabel="Remove it"
+          danger
+          note
+          onConfirm={(note) => remove.mutateAsync({ user, kind: asked, note })}
+        />
+      )}
+    </div>
   );
 }

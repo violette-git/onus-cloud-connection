@@ -11,7 +11,16 @@ import { mock_trending } from "./mock-trending.mjs";
 import { mock_collab } from "./mock-collab.mjs";
 import { mock_growth } from "./mock-growth.mjs";
 import { mock_guess } from "./mock-guess.mjs";
+import { mock_embed } from "./mock-embed.mjs";
 import { mock_track } from "./mock-track.mjs";
+import { mock_swap } from "./mock-swap.mjs";
+import { mock_tools } from "./mock-tools.mjs";
+import { mock_hours } from "./mock-hours.mjs";
+import { mock_shouts } from "./mock-shouts.mjs";
+import { mock_together } from "./mock-together.mjs";
+import { mock_mood } from "./mock-mood.mjs";
+import { mock_moments } from "./mock-moments.mjs";
+import { mock_listening } from "./mock-listening.mjs";
 import { ADMIN_LIVE_ROUTES, ADMIN_MOCK_ROUTES, ADMIN_RPCS, ADMIN_TABLES } from "./mock-admin.mjs";
 import { SOCIAL_MOCK_ROUTES, SOCIAL_TABLES } from "./mock-social.mjs";
 
@@ -227,6 +236,22 @@ const COLLAB = mock_collab({ uuid, iso, mini, byId, songs, profiles, collabs, ME
 const GROWTH = mock_growth({ uuid, iso, mini, byId, songs, videos, ME, P2, P3, P4 });
 // ONUS Guess fixtures (scripts/mock-guess.mjs).
 const GUESS = mock_guess({ uuid, ME, P2, P3 });
+// Review swaps and the founding artist badge (scripts/mock-swap.mjs).
+const SWAP = mock_swap({ uuid, iso, songs, ME, P2, P3 });
+// Albums, press kits, two versions and an artist's numbers (scripts/mock-tools.mjs).
+const TOOLS = mock_tools({ uuid, iso, songs, ME, P2 });
+// First plays, artist hours, battles and release plans (scripts/mock-hours.mjs).
+const HOURS = mock_hours({ uuid, iso, songs, ME, P2, P3 });
+// Dedications and voice messages for the radio (scripts/mock-shouts.mjs).
+const SHOUTS = mock_shouts({ uuid, iso, songs, ME, P2 });
+playlists.push(...TOOLS.playlists);
+playlistSongs.push(...TOOLS.playlistSongs);
+// Lyric cards and comments that point at a moment (scripts/mock-moments.mjs).
+const MOMENTS = mock_moments({ uuid, comments });
+// While you were away, your days and the listening history (scripts/mock-listening.mjs).
+const LISTENING = mock_listening({ uuid, songs, people: [ME, P2, P3] });
+GROWTH.tables.profile_badges.push(...SWAP.badges);
+notifications.push(...SWAP.notifications);
 // Usage counts, site errors and feature flags (scripts/mock-track.mjs).
 const TRACK = mock_track();
 /* ---------------- ideas-c: Take Lineup, Happy Accident Vault, Prompt Detective ---------------- */
@@ -314,6 +339,10 @@ const RADIO_TRACKS = [
   radioTrack(2, uuid(701), "Demo song: Porch Light", ME.handle, 151000),
   radioTrack(3, uuid(703), "Demo song: Paper Boats", P2.handle, 203000),
 ];
+// Parties, crews, city scenes, mentors and invites (scripts/mock-together.mjs).
+const TOGETHER = mock_together({ uuid, iso, songs, ME, P2, P3, radioTracks: RADIO_TRACKS });
+// Mood radio and the year (scripts/mock-mood.mjs).
+const MOOD = mock_mood({ uuid, songs, ME, P2, P3 });
 function radioNow() {
   const t = Date.now();
   const items = [];
@@ -327,7 +356,7 @@ function radioNow() {
   RADIO_TRACKS.forEach((tr, i) => {
     items.push({ id: id++, kind: "host", starts_ms: at, ends_ms: at + 7000, line: lines[i], host: { id: "main", name: "Dez" }, track: tr });
     at += 7000;
-    items.push({ id: id++, kind: "song", starts_ms: at, ends_ms: at + tr.duration_ms, line: lines[i], host: { id: "main", name: "Dez" }, track: tr });
+    items.push({ id: id++, kind: "song", starts_ms: at, ends_ms: at + tr.duration_ms, line: lines[i], host: { id: "main", name: "Dez" }, track: tr, ...(i === 0 ? { shout: SHOUTS.now } : {}) });
     at += tr.duration_ms;
   });
   return { server_now_ms: t, on_air: true, track_count: RADIO_TRACKS.length, host: { name: "Dez" }, items: items.filter((x) => x.ends_ms > t) };
@@ -429,6 +458,8 @@ function radioChannelNow(id) {
   return { ...base, track_count: ch.track_count, items: items.filter((x) => x.ends_ms > t), channel, block: null, next_block: null };
 }
 /* end Late Night Radio fixtures */
+// The player for other websites (scripts/mock-embed.mjs).
+const EMBED = mock_embed({ uuid, ME, P2, songs, radioTracks: RADIO_TRACKS, radioChannelNow });
 
 /* Profile extras fixtures: featured items (the view's shape) and collaborators from the demo request, relay and link */
 const featuredRow = (n, profileId, position, item) => {
@@ -498,7 +529,9 @@ export const tables = {
   post_likes: postLikes,
   follows: follows.map((f) => ({ ...f, follower: card(byId(f.follower_id)), followee: card(byId(f.followee_id)) })),
   genre_follows: genreFollows,
-  playlists: playlists.map((p) => ({ ...p, owner: mini(byId(p.owner_id)) })),
+  ...HOURS.tables,
+  // songs: what the album shelf on a profile embeds.
+  playlists: playlists.map((p) => ({ kind: "playlist", ...p, owner: mini(byId(p.owner_id)), songs: playlistSongs.filter((x) => x.playlist_id === p.id).map((x) => ({ position: x.position, song: songs.find((s) => s.id === x.song_id) })) })),
   playlist_songs: playlistSongs.map((ps) => ({ ...ps, song: songWithOwner(songs.find((s) => s.id === ps.song_id)) })),
   videos,
   forum_topics: topics.map((t) => ({ ...t, author: mini(byId(t.author_id)), song: songWithOwner(songs.find((s) => s.id === t.song_id)) })),
@@ -530,10 +563,12 @@ export const tables = {
   profile_featured: profileFeatured,
   ...GIFTS.tables,
   ...CONVO.tables,
+  ...MOMENTS.tables,
   ...TREND.tables,
   ...COLLAB.tables,
   ...GROWTH.tables,
   ...TRACK.tables,
+  ...EMBED.tables,
   chat_rooms: chatRooms,
   chat_messages: chatMessages,
   /* admin console: feature flags and roles (Demo You is an owner) */
@@ -555,6 +590,19 @@ const rpcs = {
   ...GROWTH.rpcs,
   ...TRACK.rpcs,
   ...GUESS.rpcs,
+  ...EMBED.rpcs,
+  ...SWAP.rpcs,
+  ...TOOLS.rpcs,
+  ...HOURS.rpcs,
+  ...SHOUTS.rpcs,
+  ...TOGETHER.rpcs,
+  ...MOOD.rpcs,
+  radio_shout_may: () => true,
+  radio_call_add: () => uuid(6507),
+  radio_calls_done: () => [],
+  radio_call_heard_by: () => true,
+  radio_shout_drop: ({ p_id }) => SHOUTS.drop(p_id),
+  ...LISTENING.rpcs,
   ...FEATURED_RPCS,
   /* admin console RPCs (scripts/mock-admin.mjs) */
   ...ADMIN_RPCS,
@@ -818,6 +866,15 @@ export const MOCK_ROUTES = [
   ["chat-missing", "/chat/nope", "That chat room was not found"],
   /* admin console */
   ...GUESS.routes,
+  ...EMBED.routes,
+  ...SWAP.mockRoutes,
+  ...TOOLS.mockRoutes,
+  ...HOURS.mockRoutes,
+  ...SHOUTS.mockRoutes,
+  ...TOGETHER.mockRoutes,
+  ...MOOD.mockRoutes,
+  ...MOMENTS.mockRoutes,
+  ...LISTENING.mockRoutes,
   ...ADMIN_MOCK_ROUTES,
   ...SOCIAL_MOCK_ROUTES,
 ];
@@ -879,5 +936,8 @@ export const LIVE_ROUTES = [
   ["chat", "/chat"],
   ["chat-room", "/chat/general"],
   ...GUESS.liveRoutes,
+  ...SWAP.liveRoutes,
+  ...TOOLS.liveRoutes,
+  ...HOURS.liveRoutes,
   ...ADMIN_LIVE_ROUTES,
 ];

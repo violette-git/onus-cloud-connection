@@ -13,7 +13,8 @@ export type ReportTarget =
   | "post"
   | "comment"
   | "forum_topic"
-  | "forum_reply";
+  | "forum_reply"
+  | "swap_review";
 export type Accent = "violet" | "blue" | "teal" | "green" | "amber" | "rose" | "mono";
 export type ForumCategory = "general" | "feedback" | "prompts" | "showcase" | "collabs" | "help";
 export type NotificationKind =
@@ -40,7 +41,19 @@ export type NotificationKind =
   | "relay_revealed"
   | "collab_match"
   | "take_added"
-  | "take_accepted";
+  | "take_accepted"
+  | "swap_review"
+  | "swap_thanks"
+  | "radio_soon"
+  | "battle_on"
+  | "shout_new"
+  | "shout_on"
+  | "party_soon"
+  | "crew_ask"
+  | "crew_in"
+  | "mentor_ask"
+  | "mentor_yes"
+  | "invite_in";
 
 export interface Profile {
   id: string;
@@ -215,6 +228,8 @@ export interface Comment {
   parent_id: string | null;
   body: string;
   created_at: string;
+  /** The moment of the song it is about. Only on a song's own comments, never on a reply. */
+  at_ms?: number | null;
   author?: ProfileMini | null;
 }
 
@@ -225,6 +240,12 @@ export interface Playlist {
   description: string | null;
   created_at?: string;
   owner?: ProfileMini | null;
+  /** An album holds only its owner's own songs. */
+  kind?: "playlist" | "album";
+  /** YYYY-MM-DD, albums only. */
+  released_on?: string | null;
+  /** The song whose cover the album carries, albums only. */
+  cover_song_id?: string | null;
 }
 
 export interface PlaylistSong {
@@ -989,7 +1010,7 @@ export interface CuratorPick {
   curator?: ProfileMini | null;
 }
 
-export type ProfileBadgeKind = "challenge_winner" | "curator";
+export type ProfileBadgeKind = "challenge_winner" | "curator" | "founding_artist";
 
 export interface ProfileBadge {
   profile_id: string;
@@ -997,6 +1018,7 @@ export interface ProfileBadge {
   label: string;
   challenge_id: string | null;
   challenge_title: string | null;
+  /** The place in a challenge, or the founding artist's number (1 to 100). */
   rank: number | null;
   song_id: string | null;
   awarded_at: string | null;

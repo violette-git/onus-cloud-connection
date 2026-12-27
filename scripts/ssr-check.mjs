@@ -129,13 +129,15 @@ const APP_ROUTES = [
   ["feed", "/feed", ""],
   ["you", "/you", "Notifications"],
 ];
+/** Site pages that say something else inside the app: there a song's player opens at the bottom of the app. */
+const IN_APP = { "song-detail-human-link": "Press play to load the SoundCloud player" };
 const passes = [
   { name: "mock-in", mode: "mock", auth: signedIn, routes: MOCK_ROUTES },
   { name: "live-out", mode: "live", auth: signedOut, routes: LIVE_ROUTES },
   { name: "live-in", mode: "live", auth: signedIn, routes: LIVE_ROUTES },
   // The phone app's frame (src/app): its own screens, and a few of the site's pages inside it.
   { name: "app-in", mode: "mock", auth: signedIn, routes: APP_ROUTES, app: true },
-  { name: "app-site", mode: "mock", auth: signedIn, routes: MOCK_ROUTES.filter(([slug, url]) => !["reset", "not-found"].includes(slug) && !url.startsWith("/admin") && !/^\/(\?|$)|^\/radio(\?|$)|^\/explore/.test(url)), app: true },
+  { name: "app-site", mode: "mock", auth: signedIn, routes: MOCK_ROUTES.filter(([slug, url]) => !["reset", "not-found"].includes(slug) && !url.startsWith("/admin") && !/^\/(\?|$)|^\/radio(\?|$)|^\/explore/.test(url)).map(([slug, url, expect]) => [slug, url, IN_APP[slug] ?? expect]), app: true },
   { name: "app-out", mode: "live", auth: signedOut, routes: APP_ROUTES, app: true },
 ];
 

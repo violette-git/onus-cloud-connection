@@ -20,6 +20,7 @@ import com.spottventures.onus.fold.HiddenScreenFix;
 import com.spottventures.onus.fold.OnusFoldPlugin;
 import com.spottventures.onus.player.OnusPlayerPlugin;
 import com.spottventures.onus.push.OnusPushPlugin;
+import com.spottventures.onus.wake.OnusWakePlugin;
 import com.spottventures.onus.share.OnusSharePlugin;
 import java.util.Map;
 
@@ -33,6 +34,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(OnusPlayerPlugin.class);
         registerPlugin(OnusPushPlugin.class);
         registerPlugin(OnusFoldPlugin.class);
+        registerPlugin(OnusWakePlugin.class);
         registerPlugin(OnusSharePlugin.class);
         super.onCreate(savedInstanceState);
         // ONUS is always dark. Without saying so, a phone in light mode with buttons at the bottom draws a pale strip there.

@@ -127,6 +127,11 @@ test("sorting applies inside replies too", () => {
   assert.deepEqual(findNode(buildTree(rows, { sort: "new", scores }), "p").children.map((x) => x.comment.id), ["r2", "r1"]);
 });
 
+test("by moment follows the song, and comments without one come after", () => {
+  const rows = [c("none", null, 9), { ...c("late", null, 0), at_ms: 90000 }, { ...c("start", null, 1), at_ms: 0 }];
+  assert.deepEqual(buildTree(rows, { sort: "moment" }).map((r) => r.comment.id), ["start", "late", "none"]);
+});
+
 test("ties are stable: newer first, then id", () => {
   const rows = [c("b", null, 0), c("a", null, 0), c("z", null, 5)];
   assert.deepEqual(buildTree(rows, { sort: "top" }).map((r) => r.comment.id), ["z", "a", "b"]);

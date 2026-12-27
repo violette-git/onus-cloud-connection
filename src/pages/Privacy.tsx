@@ -22,7 +22,11 @@ export default function PrivacyPage() {
             If you sign in with an account from another service (Google, GitHub, Facebook, Discord or Apple): your email address, your id there, and the name and
             picture link that service sends. ONUS uses them to sign you in, never shows them on your page, and never sees your password there or posts for you.
           </li>
-          <li>Your public profile: handle, display name, bio, avatar link, Suno handle, genres and skills.</li>
+          <li>Your public profile: handle, display name, bio, Suno handle, genres and skills.</li>
+          <li>
+            The profile picture and banner you add. They are public. ONUS keeps only the part you crop, made smaller, without hidden details such as where or when
+            the photo was taken. Changing or removing one deletes the old file.
+          </li>
           <li>What you post: requests, pitches, deliveries, collab posts, replies and messages.</li>
           <li>Reports you send, so we can review them.</li>
           <li>Who you block. ONUS never shows that list to other members, and the person gets no notice.</li>
@@ -41,7 +45,7 @@ export default function PrivacyPage() {
         <p>These companies store or carry your data for ONUS. They may use it only to do that job.</p>
         <ul>
           <li>Supabase keeps accounts, profiles, posts, messages and everything else you type.</li>
-          <li>Cloudflare delivers the website and the app's screens, and stores song files.</li>
+          <li>Cloudflare delivers the website and the app's screens, and stores song files, profile pictures and banners.</li>
         </ul>
         <p>Everything between your device and ONUS travels over an encrypted connection.</p>
       </section>
@@ -56,7 +60,7 @@ export default function PrivacyPage() {
         <h2>The phone app</h2>
         <p>
           The Android app keeps your sign-in in its own storage on your phone, where other apps can't read it. It asks for permission to send notifications, so its player controls can
-          show. It never asks for your location, contacts, photos, camera or microphone. Settings has the same choices as the website.
+          show. It never asks for your location, contacts, camera or microphone. When you add a picture, the phone's own photo picker opens and the app gets only the photo you choose. Settings has the same choices as the website.
         </p>
       </section>
       <section>
@@ -96,8 +100,8 @@ export default function PrivacyPage() {
         <p>
           When you send a song to the radio, ONUS stores the audio file you upload, with your account and the song it belongs to, on Cloudflare R2, and plays it to
           anyone who tunes in. Reports on radio songs are private and record who sent them. Taking your song off the radio deletes the file. Your volume, Hosts and
-          channel choices stay on your device. The hosts are AI voices: what they say is made from the public song page (title, artist, genre and lyrics), and nothing about you as
-          a listener goes into it.
+          channel choices stay on your device. So does the time you last had each station on: the page sends it along to ask what you missed, and ONUS does not keep it. The
+          hosts are AI voices: what they say is made from the public song page (title, artist, genre and lyrics), and nothing about you as a listener goes into it.
         </p>
       </section>
       <section>
@@ -123,6 +127,20 @@ export default function PrivacyPage() {
           person's listening. Counts and error notes are deleted after 90 days.
         </p>
         <p>
+          A dedication you send to the radio shows your handle, the name you typed and your words to everyone while the song plays. A voice message is heard on the radio with
+          your handle. Before that, only you and the people who run the radio can see or hear them. The recording is deleted after it has played, and you can take either back at any
+          time. Please use first names only, and leave out anything private about someone else.
+        </p>
+        <p>
+          In a listening party, your messages show your handle to everyone signed in there, and they are deleted when the host calls the party off or 30 days after it. A crew, the
+          city you type for a city scene and what you offer as a mentor can be seen by everyone, and you can take each back at any time. A question to a mentor is seen by the two of
+          you. If you join with someone's invite link, that person sees that you did, and the songs you put up. You can step out of that on the Invite page.
+        </p>
+        <p>
+          Artists see totals for their own songs: how often a song played, on which days, and whether that was on ONUS or on another website. One to four listens only show as "a
+          few", and it never says who listened.
+        </p>
+        <p>
           Trending has its own count. When you are signed in and play a song, hear it out, open it from a shared link or follow its artist from it, ONUS notes the
           song and the day with a code in place of your name. The code is different for every song, so it can't be read as a list of what you listen to, and only
           totals are ever shown. The notes are deleted after 14 days; the totals for each song stay. To keep votes fair, ONUS also uses the counts above to notice
@@ -130,6 +148,21 @@ export default function PrivacyPage() {
         </p>
         <p>
           To switch it off, turn off Share anonymous usage counts in Settings, or turn on Do Not Track in your browser. Then this browser sends nothing.
+        </p>
+        <p>
+          The ONUS player on other websites keeps nothing in your browser. It counts a song once when it has played for five seconds, with a random id that is gone when
+          the page closes, and sends nothing with Do Not Track on. ONUS does not count or keep which site that was.
+        </p>
+        <h3 id="listening-history" className="mb-2 mt-6 scroll-mt-24 font-semibold text-fg">
+          Your listening history, if you want one
+        </h3>
+        <p>
+          This one does carry your name, so it is off until you turn it on in{" "}
+          <Link to="/settings#listening-history" className="link">
+            Settings
+          </Link>
+          . While it is on, ONUS keeps which songs and radio stations you heard and for how many minutes each day, with your account. Only you can see it. It is there for your own
+          summary, and for a recap of your year. While it is off, nothing is kept. Delete my history in Settings removes all of it at any time.
         </p>
       </section>
       <section>
@@ -155,10 +188,11 @@ export default function PrivacyPage() {
           Go to Settings, scroll to Delete my account and type your handle to confirm. It happens right away and can't be undone. This is deleted:
         </p>
         <ul>
-          <li>Your sign-in (email address, password and any connected accounts), profile, handle and settings.</li>
+          <li>Your sign-in (email address, password and any connected accounts), profile, handle, picture, banner and settings.</li>
           <li>Your songs, the song files you uploaded (from ONUS Radio and from storage), covers, lyrics and style words.</li>
           <li>Your posts, comments, likes, reactions, votes, playlists, follows and messages, and comments others left on your songs and posts.</li>
           <li>Your requests, pitches, deliveries, collab posts, collab rooms and takes, chat messages and challenge entries.</li>
+          <li>Your listening history, if you turned it on.</li>
         </ul>
         <p>
           A few things stay: usage counts, which are no longer linked to your account and are deleted after 90 days anyway; reports other people sent about your account,

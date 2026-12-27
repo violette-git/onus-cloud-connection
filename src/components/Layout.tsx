@@ -39,6 +39,8 @@ const NAV_SIGNED_OUT: NavItem[] = [
   { to: "/collabs", label: "Collabs" },
   /* Finding collaborators: the artist search, in the Menu drawer (the wide row is full); linked from Collabs and Explore. */
   { to: "/find", label: "Find people", drawerOnly: true },
+  /* Together: parties, crews, city scenes, mentors and invites. In the Menu drawer and the footer; each page links the others. */
+  { to: "/parties", label: "Listening parties", drawerOnly: true },
   { to: "/make", label: "Make" },
   { to: "/forum", label: "Forum" },
   /* Chat (rooms linked to the ONUS Discord server): in the Menu drawer (the wide row is full); on wide screens it is reached from the footer and the Forum. */
@@ -431,8 +433,14 @@ function Footer() {
               <Link to="/forum" className={FOOTER_LINK}>Forum</Link>
               <Link to="/chat" className={FOOTER_LINK}>Chat</Link>
               {discordOn && <a href={DISCORD_INVITE} target="_blank" rel="noopener noreferrer" className={FOOTER_LINK}>ONUS Discord</a>}
+              <Link to="/parties" className={FOOTER_LINK}>Listening parties</Link>
+              <Link to="/crews" className={FOOTER_LINK}>Crews</Link>
+              <Link to="/scenes" className={FOOTER_LINK}>City scenes</Link>
+              <Link to="/mentors" className={FOOTER_LINK}>Mentors</Link>
+              <Link to="/invite" className={FOOTER_LINK}>Invite people</Link>
               <Link to="/play" className={FOOTER_LINK}>Play: listen, vote and guess</Link>
               <Link to="/radio" className={FOOTER_LINK}>ONUS Radio</Link>
+              <Link to="/mood" className={FOOTER_LINK}>Mood radio</Link>
               <Link to="/songs/new" className={FOOTER_LINK}>Add a song</Link>
             </div>
             <div className="flex flex-col">
@@ -443,6 +451,7 @@ function Footer() {
               <Link to="/collabs" className={FOOTER_LINK}>Collabs</Link>
               <Link to="/recipes" className={FOOTER_LINK}>Prompt recipes</Link>
               <Link to="/relays" className={FOOTER_LINK}>Prompt relays</Link>
+              <Link to="/swap" className={FOOTER_LINK}>Review swap</Link>
               <Link to="/seals" className={FOOTER_LINK}>Sealed songs</Link>
             </div>
             <div className="flex flex-col">

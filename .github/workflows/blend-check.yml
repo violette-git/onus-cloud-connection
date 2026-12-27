@@ -1,0 +1,108 @@
+name: Blend check
+
+# Lets one song run into the next in the Android app's own player, in an emulator, and reads the app's log. No release, no secrets.
+on:
+  push:
+    branches: ["app-blend-*"]
+  workflow_dispatch:
+
+concurrency:
+  group: blend-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build this branch's screens and an app that loads them
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Install packages
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Build the web app
+        run: npx vite build
+
+      - name: Put it in the app
+        run: npx cap sync android
+
+      - name: Build the debug app and run its unit tests
+        working-directory: android
+        run: |
+          set -o pipefail
+          if ! ./gradlew --no-daemon assembleDebug testDebugUnitTest 2>&1 | tee ../gradle-build.log; then
+            grep -E "error|Error|e: |FAILURE|FAILED|What went wrong|>" ../gradle-build.log | tail -40 | while IFS= read -r line; do echo "::error title=gradle::$line"; done
+            exit 1
+          fi
+
+      - name: Pack
+        run: |
+          mkdir -p check
+          cp android/app/build/outputs/apk/debug/app-debug.apk check/blend.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blend-app
+          path: check
+          retention-days: 3
+          if-no-files-found: error
+
+  emulator:
+    name: Blend in an emulator
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: blend-app
+          path: check
+
+      - name: Turn on KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Two songs in a row
+        timeout-minutes: 15
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          # A sound card with a silent host side, as in android-test-apk.yml.
+          QEMU_AUDIO_DRV: none
+        with:
+          ram-size: 4096M
+          cores: 4
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          force-avd-creation: true
+          emulator-options: -no-snapshot -no-window -gpu swangle_indirect -no-boot-anim -camera-back none
+          disable-animations: true
+          script: bash .github/scripts/android-blend.sh check/blend.apk results
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: blend-result
+          path: results
+          if-no-files-found: warn

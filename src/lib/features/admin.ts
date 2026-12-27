@@ -11,6 +11,7 @@
  */
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "../supabase";
+import { removeMemberPicture, type PictureKind } from "./pictures";
 import { fetchRadioSettings, fetchStreamNow, setRadioStream, type RadioSettings, type StreamNow } from "./radioStream";
 import { genreSetArgs, inWindow, memberMatches, type GenreMode, type PreviousGenres, type WindowFilter } from "./adminLogic";
 
@@ -148,6 +149,8 @@ export interface ModItem {
   author_handle: string | null;
   hidden: boolean;
   status: ModStatus;
+  /** What was reported when kind is "other", like swap_review. */
+  target_type?: string;
 }
 
 export type ProvenanceDecision = "approve" | "reject" | "reset";
@@ -337,6 +340,7 @@ export const MOD_KIND_LABEL: Record<ModKind, string> = {
   radio_track: "Song file",
   other: "Other",
 };
+export const modItemLabel = (item: Pick<ModItem, "kind" | "target_type">): string => (item.target_type === "swap_review" ? "Song review" : (MOD_KIND_LABEL[item.kind] ?? item.kind));
 
 export {
   FUNNEL_STEP_KEYS,
@@ -750,6 +754,14 @@ function useAdminWrite<A, R>(fn: (a: A) => Promise<R>, extra: ReadonlyArray<read
 }
 
 export const useModResolve = () => useAdminWrite(modResolve);
+/** Takes a member's picture or banner off and settles the open reports on their profile. */
+export const usePictureRemove = () => useAdminWrite((a: { user: string; kind: PictureKind; note: string | null }) => removeMemberPicture(a.user, a.kind, a.note), [["profile"]]);
+/** The pictures of a reported member, to judge the report by. */
+export async function fetchPictures(user: string): Promise<{ avatar_url: string | null; banner_url: string | null } | null> {
+  const { data, error } = await supabase.from("profiles").select("avatar_url,banner_url").eq("id", user).maybeSingle();
+  if (error) throw error;
+  return data as { avatar_url: string | null; banner_url: string | null } | null;
+}
 export const useProvenanceSet = () => useAdminWrite(provenanceSet);
 export const useUserBan = () => useAdminWrite(userBan);
 export const useUserUnban = () => useAdminWrite(userUnban);
