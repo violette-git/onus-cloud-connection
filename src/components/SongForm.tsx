@@ -4,6 +4,7 @@ import { ChipInput } from "./ChipInput";
 import { FormError, TextArea, TextField, focusFirstInvalid } from "./Field";
 import { SongToolDetails, ToolPicker } from "./SongToolFields";
 import { validateSongTool, type SongToolErrors, type SongToolFields } from "../lib/features/songToolRules";
+import { settleSunoLink } from "../lib/features/sunoLink";
 import { toolInfo } from "../lib/tools";
 import { Button } from "./ui";
 
@@ -83,7 +84,11 @@ export function SongEditForm({
   };
 }) {
   const [value, setValue] = useState(initial);
-  const [tf, setTf] = useState<SongToolFields | null>(tool?.initial ?? null);
+  const [tf, putTf] = useState<SongToolFields | null>(tool?.initial ?? null);
+  const setTf = (next: SongToolFields) => {
+    if (next.sunoUrl !== tf?.sunoUrl) setToolErrors((e) => (e.sunoUrl ? { ...e, sunoUrl: undefined } : e));
+    putTf(next);
+  };
   const [errors, setErrors] = useState<{ title?: string }>({});
   const [toolErrors, setToolErrors] = useState<SongToolErrors>({});
   const [serverError, setServerError] = useState<string | null>(null);
@@ -95,7 +100,10 @@ export function SongEditForm({
     e.preventDefault();
     const formEl = e.currentTarget;
     const errs = validateSongFields(value);
-    const tErr = tf ? validateSongTool(tf, { requireAiLevel: true }) : {};
+    const link = tf?.tool === "suno" ? await settleSunoLink(tf.sunoUrl ?? "", setBusy) : null;
+    const song = tf && link ? { ...tf, sunoUrl: link.url } : tf;
+    const tErr = song ? validateSongTool(song, { requireAiLevel: true }) : {};
+    if (link?.error) tErr.sunoUrl = link.error;
     if (linkOnlyWithFile) tErr.tool = `${toolInfo(tf!.tool).label} songs are links only. Remove the song's audio file first, then switch the tool.`;
     setErrors(errs);
     setToolErrors(tErr);
@@ -104,7 +112,7 @@ export function SongEditForm({
       return;
     }
     setBusy(true);
-    setServerError(await onSave(value, tf));
+    setServerError(await onSave(value, song));
     setBusy(false);
   };
   return (

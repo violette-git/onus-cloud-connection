@@ -5,8 +5,11 @@ import { EyeOff, Gift, Info } from "lucide-react";
 import { useDraft } from "../hooks/useDraft";
 import { listSealReactions, sealKeys } from "../lib/features/seals";
 import { SUNO_SONG_LINK_ERROR, SUNO_SONG_LINK_HINT, SUNO_SONG_URL } from "../lib/features/shared";
+import { settleSunoLink } from "../lib/features/sunoLink";
 import type { Seal, SealReaction } from "../lib/types";
 import { DraftNote, FormError, RequiredNote, TextArea, TextField, focusFirstInvalid } from "./Field";
+import { SunoLinkField } from "./SunoLinkField";
+import { isSunoSongUrl } from "../lib/suno";
 import { Button } from "./ui";
 
 export const SEAL_LIMITS = {
@@ -52,11 +55,10 @@ export function isLocked(seal: Pick<Seal, "unlock_at">, now = Date.now()): boole
   return Boolean(seal.unlock_at && new Date(seal.unlock_at).getTime() > now);
 }
 
-/** A full Suno song link from a stored link and, when known, the song id. Null when neither gives one. */
-export function fullSongUrl(url: string | null | undefined, songId?: string | null): string | null {
+/** The Suno song link to start a seal with, from a stored link and, when known, the song id. The form looks up a short one. */
+export function sealSongUrl(url: string | null | undefined, songId?: string | null): string | null {
   if (songId) return `https://suno.com/song/${songId}`;
-  if (url && SUNO_SONG_URL.test(url.trim())) return url.trim();
-  return null;
+  return url && isSunoSongUrl(url) ? url.trim() : null;
 }
 
 /** Plain reminder for the creator, shown on the form and the list. */
@@ -121,8 +123,9 @@ export function SealForm({
     const next: Errors = {};
     if (!v.recipientName.trim()) next.recipientName = "Write who the song is for, like their first name.";
     if (!v.title.trim()) next.title = "Give the song a title.";
-    const url = v.sunoUrl.trim();
+    const { url, error } = await settleSunoLink(v.sunoUrl, setBusy);
     if (!url) next.sunoUrl = "Paste the Suno song link.";
+    else if (error) next.sunoUrl = error;
     else if (!SUNO_SONG_URL.test(url)) next.sunoUrl = SUNO_SONG_LINK_ERROR;
     if (v.unlockDate) {
       const iso = dateInputToIso(v.unlockDate);
@@ -137,7 +140,7 @@ export function SealForm({
     }
     setBusy(true);
     setServerError(null);
-    const err = await onSubmit(v, () => draft.clear());
+    const err = await onSubmit({ ...v, sunoUrl: url }, () => draft.clear());
     setBusy(false);
     setServerError(err);
   };
@@ -186,13 +189,13 @@ export function SealForm({
           showCount
           error={errors.title}
         />
-        <TextField
+        <SunoLinkField
           label="Suno song link"
-          type="url"
-          inputMode="url"
           value={v.sunoUrl}
-          onChange={(e) => set({ sunoUrl: e.target.value })}
-          placeholder="https://suno.com/song/..."
+          onChange={(sunoUrl) => {
+            set({ sunoUrl });
+            setErrors((x) => ({ ...x, sunoUrl: undefined }));
+          }}
           hint={`${SUNO_SONG_LINK_HINT} It plays inside the page at the last step.`}
           error={errors.sunoUrl}
         />

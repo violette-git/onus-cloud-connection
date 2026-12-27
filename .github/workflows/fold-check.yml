@@ -15,6 +15,7 @@ on:
       - "package*.json"
       - ".github/workflows/fold-check.yml"
       - ".github/scripts/android-fold-shots.sh"
+      - ".github/scripts/android-share-in.mjs"
   workflow_dispatch:
 
 concurrency:
@@ -48,7 +49,7 @@ jobs:
         run: npm ci --ignore-scripts --no-audit --no-fund
 
       - name: Build the web app
-        run: npx vite build
+        run: npx vite build && node scripts/build-mock-dist.mjs
 
       # Only in this runner's copy, never committed: the app loads the emulator's own port 4173, which leads
       # to the web app built above, and may use http for it.
@@ -82,6 +83,7 @@ jobs:
         run: |
           cp android/app/build/outputs/apk/debug/app-debug.apk check/fold-check.apk
           cp -r dist check/dist
+          cp -r dist-mock check/dist-mock
 
       - uses: actions/upload-artifact@v4
         with:
@@ -100,7 +102,7 @@ jobs:
       matrix:
         # Android 17 has web view 149. From 140 on the page runs behind the clock and the camera hole, before that it stays clear of them.
         # A branch called fold-black... only opens and closes the fold, many times over.
-        include: ${{ fromJSON(startsWith(github.ref_name, 'fold-black') && '[{"name":"again-1","kind":"again","profile":"pixel_fold","api":34},{"name":"again-2","kind":"again","profile":"pixel_fold","api":34},{"name":"again-3","kind":"again","profile":"pixel_fold","api":34}]' || '[{"name":"book","kind":"book","profile":"pixel_fold","api":34},{"name":"flip","kind":"flip","profile":"6.7in Foldable","api":34},{"name":"sizes","kind":"sizes","profile":"pixel_6","api":34},{"name":"book-newest","kind":"book","profile":"pixel_fold","api":"37.2"},{"name":"sizes-newest","kind":"sizes","profile":"pixel_6","api":"37.2"}]') }}
+        include: ${{ fromJSON(startsWith(github.ref_name, 'fold-black') && '[{"name":"again-1","kind":"again","profile":"pixel_fold","api":34},{"name":"again-2","kind":"again","profile":"pixel_fold","api":34},{"name":"again-3","kind":"again","profile":"pixel_fold","api":34}]' || '[{"name":"book","kind":"book","profile":"pixel_fold","api":34},{"name":"flip","kind":"flip","profile":"6.7in Foldable","api":34},{"name":"sizes","kind":"sizes","profile":"pixel_6","api":34},{"name":"book-newest","kind":"book","profile":"pixel_fold","api":"37.2"},{"name":"sizes-newest","kind":"sizes","profile":"pixel_6","api":"37.2"},{"name":"share","kind":"share","profile":"pixel_6","api":34},{"name":"share-newest","kind":"share","profile":"pixel_6","api":"37.2"},{"name":"share-fold","kind":"share","profile":"pixel_fold","api":34}]') }}
     steps:
       - uses: actions/checkout@v4
 
@@ -139,7 +141,8 @@ jobs:
           force-avd-creation: true
           emulator-options: -no-snapshot -no-window -gpu swangle_indirect -no-boot-anim -camera-back none
           disable-animations: true
-          script: bash .github/scripts/android-fold-shots.sh check/fold-check.apk check/dist "results/${{ matrix.name }}" ${{ matrix.kind }}
+          # "share" sends songs to the app from the phone's Share menu, on the site with demo data (android-share-in.mjs).
+          script: ${{ matrix.kind == 'share' && format('node .github/scripts/android-share-in.mjs check/fold-check.apk check/dist-mock results/{0}', matrix.name) || format('bash .github/scripts/android-fold-shots.sh check/fold-check.apk check/dist "results/{0}" {1}', matrix.name, matrix.kind) }}
 
       - uses: actions/upload-artifact@v4
         if: always()

@@ -16,15 +16,20 @@ import androidx.activity.SystemBarStyle;
 import com.getcapacitor.Bridge;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.BridgeWebViewClient;
+import com.getcapacitor.PluginHandle;
 import com.spottventures.onus.fold.HiddenScreenFix;
 import com.spottventures.onus.fold.OnusFoldPlugin;
 import com.spottventures.onus.player.OnusPlayerPlugin;
 import com.spottventures.onus.push.OnusPushPlugin;
 import com.spottventures.onus.wake.OnusWakePlugin;
+import com.spottventures.onus.share.OnusShareInPlugin;
 import com.spottventures.onus.share.OnusSharePlugin;
 import java.util.Map;
 
 public class MainActivity extends BridgeActivity {
+
+    /** Where a share opens (SHARED_PATH in src/lib/features/new/shareIn.ts). */
+    private static final String SHARED_PATH = "/songs/new?shared=1";
 
     private float fontScale = 1f;
     private final HiddenScreenFix hiddenScreen = new HiddenScreenFix(this);
@@ -36,6 +41,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(OnusFoldPlugin.class);
         registerPlugin(OnusWakePlugin.class);
         registerPlugin(OnusSharePlugin.class);
+        registerPlugin(OnusShareInPlugin.class);
         super.onCreate(savedInstanceState);
         // ONUS is always dark. Without saying so, a phone in light mode with buttons at the bottom draws a pale strip there.
         SystemBarStyle clear = SystemBarStyle.dark(Color.TRANSPARENT);
@@ -46,9 +52,9 @@ public class MainActivity extends BridgeActivity {
             bridge.setWebViewClient(new OnusWebViewClient(bridge));
         }
         // Only a fresh start follows the link. When Android brings the screen back by itself, or from the recent
-        // apps list, it hands over the same old link, and a sign-in link only works once.
+        // apps list, it hands over the same old link, and a sign-in link only works once. The same goes for a share.
         boolean fromHistory = (getIntent().getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0;
-        if (savedInstanceState == null && !fromHistory) openDeepLink(getIntent());
+        if (savedInstanceState == null && !fromHistory) follow(getIntent());
     }
 
     @Override
@@ -73,7 +79,26 @@ public class MainActivity extends BridgeActivity {
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
-        openDeepLink(intent);
+        follow(intent);
+    }
+
+    private void follow(Intent intent) {
+        if (!openShare(intent)) openDeepLink(intent);
+    }
+
+    /**
+     * Something shared to ONUS from another app, a song from Suno most of all. It opens in the box for adding songs,
+     * where nothing is added before the person presses Add. An open page is asked to go there by itself, so a form
+     * or an upload on it is not thrown away. One that doesn't answer (it is still loading, or older) is sent there.
+     */
+    private boolean openShare(Intent intent) {
+        if (intent == null || bridge == null) return false;
+        PluginHandle handle = bridge.getPlugin("OnusShareIn");
+        if (handle == null || !(handle.getInstance() instanceof OnusShareInPlugin)) return false;
+        OnusShareInPlugin shareIn = (OnusShareInPlugin) handle.getInstance();
+        if (!shareIn.receive(intent)) return false;
+        if (!shareIn.tellPage()) openPath(SHARED_PATH);
+        return true;
     }
 
     /**
@@ -84,13 +109,17 @@ public class MainActivity extends BridgeActivity {
         if (intent == null || bridge == null) return;
         Uri data = intent.getData();
         if (data == null || !"onus".equals(data.getScheme()) || !"open".equals(data.getHost())) return;
-        String base = bridge.getServerUrl();
-        if (base == null) return;
-        if (base.endsWith("/")) base = base.substring(0, base.length() - 1);
         String path = data.getEncodedPath();
         if (path == null || path.isEmpty() || !path.startsWith("/") || path.startsWith("//")) path = "/";
         String query = data.getEncodedQuery();
-        String target = base + path + (query != null ? "?" + query : "");
+        openPath(path + (query != null ? "?" + query : ""));
+    }
+
+    private void openPath(String path) {
+        String base = bridge.getServerUrl();
+        if (base == null) return;
+        if (base.endsWith("/")) base = base.substring(0, base.length() - 1);
+        String target = base + path;
         bridge.getWebView().post(() -> bridge.getWebView().loadUrl(target));
     }
 

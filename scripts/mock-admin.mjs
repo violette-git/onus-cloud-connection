@@ -90,6 +90,16 @@ const provenance = [
   { song_id: uuid(9020), title: "Demo song: Seventh Floor 2", handle: "demo_mira", made_with: "treblo", made_plan: null, model_version: null, ai_level: "ai_generated", radio_ok: false, provenance_status: "error", provenance_source: "c2pa", file_id: uuid(7003), file_status: "active", rights_confirmed_at: null, stream_license_at: null, created_at: iso(60 * 26), blockers: ["Rights not confirmed by the artist", "The check failed, try again later"] },
 ];
 
+/* ---------------- song checks ---------------- */
+const songChecks = [
+  { id: uuid(7101), kind: "file", reason: "other_name", at: iso(35), song_id: uuid(9002), title: "Demo song: Paper Boats", suno_song_id: uuid(7201), handle: "demo_listener", names: ["Demo Listener"], file_name: "Demo Somebody Else", file_suno_id: uuid(7201), has_file: true, other_song: null, other_handle: null },
+  { id: uuid(7102), kind: "file", reason: "name_taken", at: iso(60 * 4), song_id: uuid(9003), title: "Demo song: Kitchen Radio", suno_song_id: uuid(7202), handle: "demo_newcomer", names: [], file_name: "Demo Tidewater", file_suno_id: uuid(7202), has_file: true, other_song: null, other_handle: "demo_tidewater" },
+  { id: uuid(7103), kind: "file", reason: "same_song", at: iso(60 * 7), song_id: uuid(9005), title: "Demo song: Harbor Lights", suno_song_id: uuid(7203), handle: "demo_static_bloom", names: ["Demo Static Bloom"], file_name: null, file_suno_id: uuid(7203), has_file: true, other_song: { id: uuid(9006), title: "Demo song: Slow Motor", at: iso(60 * 90) }, other_handle: "demo_porchlight" },
+  { id: uuid(7104), kind: "note", reason: "other_link", at: iso(60 * 20), song_id: uuid(9008), title: "Demo song: Moon Errand", suno_song_id: uuid(7204), handle: "demo_mira", names: ["Demo Mira"], file_name: "Demo Mira", file_suno_id: uuid(7205), has_file: true, other_song: null, other_handle: null },
+  { id: uuid(7105), kind: "link", reason: "same_song", at: iso(60 * 26), song_id: uuid(9011), title: "Demo song: Dry Season", suno_song_id: uuid(7206), handle: "demo_fieldnotes", names: [], file_name: null, file_suno_id: null, has_file: false, other_song: { id: uuid(9012), title: "Demo song: Second Ferry", at: iso(60 * 200) }, other_handle: "demo_you" },
+];
+const songChecksDone = [{ id: uuid(7100), reason: "other_name", status: "kept_off", at: iso(60 * 30), song_id: uuid(9014), title: "Demo song: Last Bus Out", handle: "demo_kestrel", by: "demo_you" }];
+
 /* ---------------- errors ---------------- */
 const errorGroups = [
   { fingerprint: "demo-fp-1", source: "web", message: "Demo error: Cannot read properties of undefined (reading 'title')", count: 41, first_seen: iso(60 * 24 * 5), last_seen: iso(9), last_path: "/songs/:id", last_release: "onus-v2 6cd6719", status: "open", spark: [2, 4, 3, 8, 6, 9, 9] },
@@ -111,7 +121,7 @@ export const ADMIN_FLAGS = [
   { key: "discord_link", enabled: true, label: "Discord link", description: "Off hides the Discord link and bridge mentions on the site.", updated_at: iso(60 * 24 * 3), updated_by: uuid(1) },
   { key: "hosts", enabled: true, label: "AI radio hosts", description: "Off skips host breaks on the radio even when the keys are set.", updated_at: iso(60 * 5), updated_by: uuid(1) },
   { key: "signups", enabled: true, label: "New sign-ups", description: "Off hides the sign-up form (sign-in still works).", updated_at: null, updated_by: null },
-  { key: "song_files", enabled: true, label: "Song file uploads", description: "Off pauses Add song files for everyone except owners.", updated_at: iso(45), updated_by: uuid(1) },
+  { key: "song_files", enabled: true, label: "Song file uploads", description: "Off pauses song files for everyone except owners. Songs can still be added as links.", updated_at: iso(45), updated_by: uuid(1) },
 ];
 
 const team = [
@@ -392,6 +402,16 @@ export const ADMIN_RPCS = {
     audit(`mod.${args.p_action}`, args.p_kind, args.p_target, args.p_note ? { note: args.p_note } : {});
     return null;
   },
+  admin_song_checks: () => ({ waiting: songChecks, decided: songChecksDone }),
+  admin_song_check_decide: (args) => {
+    const i = songChecks.findIndex((c) => c.id === args.p_id);
+    if (i < 0) return null;
+    const [c] = songChecks.splice(i, 1);
+    const status = args.p_action === "clear" ? "cleared" : "kept_off";
+    songChecksDone.unshift({ id: c.id, reason: c.reason, status, at: new Date().toISOString(), song_id: c.song_id, title: c.title, handle: c.handle, by: "demo_you" });
+    audit(`song_check.${args.p_action}`, "song", c.song_id, { reason: c.reason, ...(args.p_note ? { note: args.p_note } : {}) });
+    return { status, also_cleared: 0 };
+  },
   admin_provenance_queue: () => provenance,
   admin_provenance_set: (args) => {
     const i = provenance.findIndex((p) => p.song_id === args.p_song);
@@ -533,6 +553,7 @@ export const ADMIN_MOCK_ROUTES = [
   ["admin-listeners", "/admin/listeners", "ONUS Heavy"],
   ["admin-moderation", "/admin/moderation", "Demo song: Orange Room"],
   ["admin-provenance", "/admin/provenance", "Made on Suno's free plan"],
+  ["admin-song-checks", "/admin/song-checks", "Demo Somebody Else"],
   ["admin-songs", "/admin/songs", "Demo song: Night Bus Home"],
   ["admin-labels", "/admin/labels", "Demo song: Night Bus Home"],
   ["admin-labels-genres", "/admin/labels?missing=genres", "slow build, wide choir"],

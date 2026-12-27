@@ -27,14 +27,17 @@ const test = (name, fn) => {
   }
 };
 
-test("suno: needs a full song link, saved in its canonical form", () => {
+test("suno: needs a song link, saved in its canonical form", () => {
   assert.ok(R.validateSongTool({ tool: "suno", sunoUrl: "" }).sunoUrl);
   assert.ok(R.validateSongTool({ tool: "other", sourceUrl: "" }, { requireAiLevel: true }).aiLevel, "AI label required on the song forms");
   assert.equal(R.validateSongTool({ tool: "other", sourceUrl: "", aiLevel: "ai_core" }, { requireAiLevel: true }).aiLevel, undefined);
   assert.equal(R.validateSongTool({ tool: "other", sourceUrl: "" }).aiLevel, undefined, "bulk paths still allowed without");
   assert.ok(R.validateSongTool({ tool: "other", sourceUrl: "", credits: "x".repeat(201) }).credits);
   assert.equal(R.cleanCredits("  my  lyrics\n and vocals "), "my lyrics and vocals");
-  assert.match(R.validateSongTool({ tool: "suno", sunoUrl: "https://suno.com/s/abc" }).sunoUrl, /Short links/);
+  assert.match(R.validateSongTool({ tool: "suno", sunoUrl: "https://suno.com/s/abc" }).sunoUrl, /Couldn't reach Suno/, "a short link gets here only when its lookup failed");
+  assert.equal(R.canonicalSunoUrl("https://suno.com/s/abcd"), null);
+  assert.match(R.validateSongTool({ tool: "suno", sunoUrl: "https://suno.com/playlist/abc" }).sunoUrl, /Share, then Copy link/);
+  assert.equal(R.canonicalSunoUrl(`Listen to Demo on Suno suno.com/song/${ID}?sh=x.`), `https://suno.com/song/${ID}`);
   assert.deepEqual(R.validateSongTool({ tool: "suno", sunoUrl: `https://www.suno.com/song/${ID.toUpperCase()}?sh=1` }), {});
   const c = R.songToolColumns({ tool: "suno", sunoUrl: `https://www.suno.com/song/${ID}?sh=1`, sourceUrl: "https://x.example/" });
   assert.equal(c.suno_url, `https://suno.com/song/${ID}`);

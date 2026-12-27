@@ -48,6 +48,8 @@ export type NotificationKind =
   | "battle_on"
   | "shout_new"
   | "shout_on"
+  | "file_cleared"
+  | "file_kept_off"
   | "party_soon"
   | "crew_ask"
   | "crew_in"
