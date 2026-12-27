@@ -157,6 +157,19 @@ if (/hooser|esolver/.test(sh("dumpsys activity activities | grep -E 'topResumedA
 const shared = await answer();
 say(shared.r?.result === "cancelled", "closing the sheet says cancelled", JSON.stringify(shared));
 say(/PAGE/.test(String(await val("document.body.innerText"))), "the app is still on its page afterwards");
+await val(make("onus-flyer-check.png", "image/png", "shareFile({id,title:'A flyer',text:'Listen on ONUS'})"));
+await sleep(8);
+const names = [...dump().matchAll(/<node[^>]*text="([^"]+)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/g)];
+const target = names.find((n) => /^(Messages|Messaging|Bluetooth|Gmail|Drive|Photos|Markup|Files)$/.test(n[1]));
+if (target) {
+  sh(`input tap ${(+target[2] + +target[4]) / 2} ${(+target[3] + +target[5]) / 2}`);
+  await sleep(5);
+  const where = sh("dumpsys activity activities | grep -E 'topResumedActivity|mResumedActivity'").trim().split("\n")[0];
+  shot("share-picked");
+  for (let i = 0; i < 3 && !new RegExp(PKG).test(sh("dumpsys activity activities | grep -E 'topResumedActivity|mResumedActivity'")); i++) { sh("input keyevent 4"); await sleep(1); }
+  const sent = await answer(15);
+  say(sent.r?.result === "shared", `picking ${target[1]} says shared`, `${where} ${JSON.stringify(sent.r ?? sent.error ?? null)}`);
+} else console.log("CHECK no app to pick on this phone:", names.map((n) => n[1]).join(", ").slice(0, 160));
 const crash = sh("logcat -d -b crash").includes(PKG);
 say(!crash, "no crash");
 writeFileSync(`${out}/log.txt`, sh("logcat -d -s ONUS:* OnusShare:* Capacitor:*"));
