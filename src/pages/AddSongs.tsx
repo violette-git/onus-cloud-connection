@@ -42,6 +42,7 @@ import { justAdded, rememberAdded, type JustAdded } from "../lib/features/new/ju
 import { SHARED_EVENT, giveBack, readShared, registerShareSource, takeShared, type SharedIn } from "../lib/features/new/shareIn";
 import { webShareSource } from "../lib/features/new/shareInWeb";
 import { toolInfo, type AiLevel } from "../lib/tools";
+import { canShareIn } from "../native/shareIn";
 import { AddSongRow, RowCover } from "../components/add/AddRow";
 import { BatchRights, NO_ANSWERS, StandingLine, rightsMissing, type RightsAnswers, type RightsErrors } from "../components/add/BatchRights";
 import { FinishSongs, lacksGenre, type FinishSong } from "../components/add/FinishSongs";
@@ -586,6 +587,7 @@ function PickBox({
             <AlertCircle className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden /> <span>{NO_LINKS}</span>
           </p>
         ) : null}
+        {!full && canShareIn() ? <p className="mt-2 text-sm text-fg-muted">In the Suno app you can also press Share on a song and pick ONUS.</p> : null}
         {paused ? (
           <p className="mt-3 flex items-start gap-2 text-sm text-fg-soft" role="note">
             <Info className="mt-0.5 h-4 w-4 shrink-0 text-warn" aria-hidden />

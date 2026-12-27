@@ -17,8 +17,6 @@ interface Waiting {
   title?: string;
   /** Files the phone could not take: no song, too big, no room. */
   lost?: number;
-  /** Another share waits behind this one. */
-  more?: boolean;
   files?: Array<{ path: string; name: string; mime: string; size: number }>;
 }
 interface OnusShareInPlugin {
@@ -39,7 +37,7 @@ async function read(f: NonNullable<Waiting["files"]>[number]): Promise<File> {
   return new File([blob], f.name, { type: f.mime });
 }
 
-/** Takes one share from the phone, files and all. */
+/** Takes one share from the phone, files and all. takeShared() asks again until none waits. */
 async function fromPhone(): Promise<SharedIn | null> {
   const w = await OnusShareIn.take();
   if (!w.id) return null;
@@ -54,8 +52,6 @@ async function fromPhone(): Promise<SharedIn | null> {
     }
   }
   await OnusShareIn.done({ id: w.id }).catch(() => undefined);
-  // The next one, once the box has this one.
-  if (w.more) setTimeout(tellShared, 300);
   return { text: w.text ?? "", title: w.title ?? "", files, lost };
 }
 
