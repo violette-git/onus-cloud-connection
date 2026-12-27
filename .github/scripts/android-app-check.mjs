@@ -31,7 +31,8 @@ createServer((req, res) => {
   const link = (p) => `<a href="${p}" style="display:block;padding:34px;margin:10px;background:#444;color:#fff">${p}</a>`;
   res.end(`<!doctype html><meta name=viewport content="width=device-width"><title>site</title><body style="padding-top:70px;background:#111;color:#fff">
 <script type="speculationrules">{"prefetch":[{"source":"document","eagerness":"conservative"}]}</script>
-<h1>PAGE ${path}</h1>${["/one", "/two", "/missing", "/broken"].map(link).join("")}`);
+<h1>PAGE ${path}</h1>${["/one", "/two", "/missing", "/broken"].map(link).join("")}
+<script>for(const a of document.querySelectorAll('a[href="/one"],a[href="/two"]'))a.onclick=(e)=>{e.preventDefault();history.pushState(0,'',a.href);document.querySelector('h1').textContent='PAGE '+a.pathname}</script>`); // like ONUS, which changes its own page and loads nothing
 }).listen(8099);
 
 adbRaw("install", "-r", apk);
