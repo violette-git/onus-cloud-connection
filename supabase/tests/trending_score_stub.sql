@@ -1,0 +1,21 @@
+-- Minimal stand-ins for the tables trending reads (local test only, never the live database).
+create role anon nologin; create role authenticated nologin; create role service_role nologin;
+create schema extensions; create extension pgcrypto schema extensions;
+create schema auth;
+create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+grant usage on schema auth, public to anon, authenticated, service_role;
+alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
+create table public.profiles (id uuid primary key default gen_random_uuid(), handle text unique, created_at timestamptz not null default now() - interval '30 days');
+create table public.songs (id uuid primary key default gen_random_uuid(), owner_id uuid not null references public.profiles(id) on delete cascade, title text, genres text[] not null default '{}', hidden_at timestamptz, created_at timestamptz not null default now() - interval '20 days');
+create table public.song_likes (song_id uuid references public.songs(id) on delete cascade, user_id uuid, created_at timestamptz not null default now(), primary key (song_id, user_id));
+create table public.song_dislikes (like public.song_likes including all);
+create table public.heat_votes (user_id uuid primary key, song_id uuid, given_at timestamptz not null default now());
+create table public.comments (id uuid primary key default gen_random_uuid(), author_id uuid, song_id uuid, body text, created_at timestamptz not null default now(), hidden_at timestamptz);
+create table public.reactions (target_type text, target_id uuid, user_id uuid, emoji text, created_at timestamptz not null default now(), primary key (target_type, target_id, user_id, emoji));
+create table public.playlists (id uuid primary key default gen_random_uuid(), owner_id uuid);
+create table public.playlist_songs (playlist_id uuid, song_id uuid, added_at timestamptz not null default now(), primary key (playlist_id, song_id));
+create table public.follows (follower_id uuid, followee_id uuid, created_at timestamptz not null default now(), primary key (follower_id, followee_id));
+create table public.radio_tracks (id uuid primary key default gen_random_uuid(), song_id uuid references public.songs(id) on delete cascade, duration_ms int, status text default 'active');
+create table public.radio_plays (id bigserial primary key, kind text, track_id uuid, starts_at timestamptz, ends_at timestamptz);
+create table public.analytics_events (id bigserial primary key, at timestamptz not null default now(), kind text, anon_id text, user_id uuid);
+create function public.admin_need(p text) returns void language plpgsql as $$ begin if auth.uid() is distinct from '00000000-0000-4000-8000-000000000999' then raise exception 'Only ONUS admins can see this' using errcode = '42501'; end if; end $$;

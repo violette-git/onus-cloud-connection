@@ -1,7 +1,7 @@
 import { useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { ExternalLink, X } from "lucide-react";
-import { FUNNEL_STEP_KEYS, adminKeys, fetchAnalytics, fetchSignupSources, funnelPct, rangeForDay, realPath, sourceHost, type AdminAnalytics as AnalyticsData, type AnalyticsDay } from "../../lib/features/admin";
+import { FUNNEL_STEP_KEYS, adminKeys, fetchAnalytics, fetchSignupSources, fetchTrendingGuard, funnelPct, rangeForDay, realPath, sourceHost, type AdminAnalytics as AnalyticsData, type AnalyticsDay } from "../../lib/features/admin";
 import { foundViaLabel } from "../../lib/foundVia";
 import { Bars, FunnelBars, RetentionGrid, shortDay } from "./charts";
 import { AdminHeader, AnyLink, CapGate, EmptyLine, Kpi, KpiGrid, LinkRow, Loadable, MoreLink, Panel, PillTabs, SongLink, Table, Td, Th, UserLink, fmt, useCan, useTab } from "./kit";
@@ -98,6 +98,8 @@ function AnalyticsBody() {
                 ))}
               </div>
               <p className="-mt-3 text-xs text-fg-subtle">Click a bar to open that day.</p>
+
+              <TrendingGuardPanel />
 
               <div className="grid gap-6 lg:grid-cols-[1fr_1.3fr]">
                 <Panel title="Sign-up funnel" meta={`Last ${d.days} days`} id="an-funnel">
@@ -269,6 +271,62 @@ function DayPanel({ d, day, index, range, canUsers, canSongs, canLis }: { d: Ana
           </p>
         </>
       )}
+    </Panel>
+  );
+}
+
+/** What the chart did not count, so the owner can check it is fair. */
+function TrendingGuardPanel() {
+  const q = useQuery({ queryKey: adminKeys.trendingGuard, queryFn: fetchTrendingGuard });
+  return (
+    <Panel title="Trending: votes left out" meta="Last 14 days" id="an-trending">
+      <Loadable q={q} rows={3}>
+        {(d) =>
+          !d.linked.length && !d.left_out.length && !d.bursts.length ? (
+            <EmptyLine>Every vote counted.</EmptyLine>
+          ) : (
+            <div className="space-y-4 text-sm text-fg-soft">
+              {d.linked.map((g) => (
+                <p key={g.join()}>{g.map((h) => `@${h}`).join(" and ")} used the same browser, so they count as one person. It can be a family sharing a computer.</p>
+              ))}
+              {d.bursts.map((b) => (
+                <p key={b.song_id}>
+                  <AnyLink to={`/songs/${b.song_id}`} className="link">
+                    {b.title}
+                  </AnyLink>{" "}
+                  got votes from {b.accounts} accounts made the same day. After the first few, each counts a quarter.
+                </p>
+              ))}
+              {d.left_out.length > 0 && (
+                <Table label="Votes left out" minWidth={420}>
+                  <thead>
+                    <tr>
+                      <Th>Song</Th>
+                      <Th>Vote</Th>
+                      <Th>Why</Th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {d.left_out.map((v) => (
+                      <tr key={`${v.song_id}${v.handle}${v.kind}`}>
+                        <Td>
+                          <AnyLink to={`/songs/${v.song_id}`} className="link">
+                            {v.title}
+                          </AnyLink>
+                        </Td>
+                        <Td>
+                          {v.kind} by @{v.handle}
+                        </Td>
+                        <Td>{v.reason === "artist" ? `Same browser as @${v.artist}` : "Counted once for this browser"}</Td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </Table>
+              )}
+            </div>
+          )
+        }
+      </Loadable>
     </Panel>
   );
 }

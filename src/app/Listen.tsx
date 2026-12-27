@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { ChevronDown, Play, Plus } from "lucide-react";
 import { LogoSideLockup } from "../components/Logo";
 import { useTrendingSongs } from "../hooks/useDiscovery";
+import { CHART, HOME_TOP, NEXT_TITLE } from "../lib/trending";
 import { RadioFaceView, SongFaceView } from "./Player";
 import { SongRows, RowsLoading, Section } from "./parts";
 import { useSheet } from "./sheets";
@@ -55,8 +56,9 @@ export function ListenPage({ only }: { only?: "radio" }) {
 
 /** Songs, before anything was picked: something to press, not an empty player. */
 function PickFirst({ head }: { head: ReactNode }) {
-  const t = useTrendingSongs(8);
+  const t = useTrendingSongs(HOME_TOP);
   const songs = (t.data?.items ?? []).map((x) => x.song);
+  const next = t.data?.next ?? [];
   return (
     <div className="oa-pick pb-6">
       <div className="oa-field oa-head oa-paper">{head}</div>
@@ -64,9 +66,16 @@ function PickFirst({ head }: { head: ReactNode }) {
         <p className="oa-big">Pick a song and it starts here</p>
         <p className="mt-2 font-semibold">The rest of the list lines up behind it.</p>
       </div>
-      <Section title={t.data?.fallback ? "New songs" : "Trending"} to="/explore">
-        {t.isLoading ? <RowsLoading /> : <SongRows songs={songs} from={t.data?.fallback ? "New songs" : "Trending"} />}
-      </Section>
+      {(songs.length > 0 || t.isLoading) && (
+        <Section title={CHART} to="/explore?tab=trending" link="Top 100">
+          {t.isLoading ? <RowsLoading /> : <SongRows songs={songs} from={CHART} numbered />}
+        </Section>
+      )}
+      {next.length > 0 && (
+        <Section title={NEXT_TITLE} to={songs.length ? undefined : "/explore?tab=trending"}>
+          <SongRows songs={next} from={NEXT_TITLE} />
+        </Section>
+      )}
     </div>
   );
 }
