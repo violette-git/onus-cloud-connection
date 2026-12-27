@@ -240,6 +240,11 @@ html[data-shape="wide"] .fixed.inset-0 > [role="dialog"].max-w-md { max-width: 3
 html[data-fold="half"][data-crease="vertical"] .fixed.inset-0:has(> [role="dialog"].max-w-md) { padding-left: calc(var(--fold-x) + var(--fold-w) + 16px); }
 /* The top half: a keyboard takes the lower one */
 html[data-fold="half"][data-crease="horizontal"] .fixed.inset-0:has(> [role="dialog"].max-w-md) { align-items: flex-end; padding-bottom: calc(100dvh - var(--fold-y) + 12px); }
+/* Fitting a picture in the top half: only that half's height counts, and an open fold puts the photo beside its buttons */
+html[data-fold="half"][data-crease="horizontal"] { --pic-h: var(--fold-y); }
+html[data-shape="mini"] .pic-crop[data-kind="avatar"] .pic-stage { width: min(100%, max(112px, calc(100dvh - 262px))); }
+html[data-shape="wide"][data-fold="half"][data-crease="horizontal"] .pic-crop[data-kind="avatar"] { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 20px; }
+html[data-shape="wide"][data-fold="half"][data-crease="horizontal"] .pic-crop[data-kind="avatar"] .pic-stage { width: min(200px, calc(var(--fold-y) - 150px)); }
 
 html[data-onus-app][data-shape="mini"] [aria-live="polite"].fixed { bottom: calc(126px + env(safe-area-inset-bottom)); }
 html[data-shape][data-tabs="side"] [aria-live="polite"].fixed { left: var(--pg-left); right: env(safe-area-inset-right); bottom: calc(84px + env(safe-area-inset-bottom)); }
