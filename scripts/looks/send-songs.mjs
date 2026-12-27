@@ -102,10 +102,15 @@ export default async ({ open, say, picture, seen, sideways, APP, SUPABASE }) => 
   say("a song that is gone says so", await seen(t.getByText("This song isn't on ONUS right now.")));
   await picture(t, "phone-messages");
   await card.getByRole("button", { name: /Demo song: Night Bus Home$/ }).first().click();
-  const plays = await t.waitForFunction(() => [...document.querySelectorAll("audio")].some((a) => !a.paused && a.currentTime > 0.3)).then(() => true, () => false);
-  say("pressing it plays right there, and the button turns to Pause", plays && (await seen(card.getByRole("button", { name: "Pause Demo song: Night Bus Home" }))) && t.url().endsWith("/inbox/demo_creator"), `sound ${plays}`);
-  await card.getByRole("button", { name: "Pause Demo song: Night Bus Home" }).click();
-  say("and pauses again", await seen(card.getByRole("button", { name: "Play Demo song: Night Bus Home" })));
+  // The website shows Suno's own player for a song it can only play there, and that player says nothing back.
+  const suno = !APP && (await card.getByRole("button", { name: "Show the player for Demo song: Night Bus Home" }).waitFor({ timeout: 4000 }).then(() => true, () => false));
+  if (suno) say("pressing it opens the song's player on the same page", t.url().endsWith("/inbox/demo_creator"));
+  else {
+    const plays = await t.waitForFunction(() => [...document.querySelectorAll("audio")].some((a) => !a.paused && a.currentTime > 0.3)).then(() => true, () => false);
+    say("pressing it plays right there, and the button turns to Pause", plays && (await seen(card.getByRole("button", { name: "Pause Demo song: Night Bus Home" }))) && t.url().endsWith("/inbox/demo_creator"), `sound ${plays}`);
+    await card.getByRole("button", { name: "Pause Demo song: Night Bus Home" }).click();
+    say("and pauses again", await seen(card.getByRole("button", { name: "Play Demo song: Night Bus Home" })));
+  }
   await t.getByRole("button", { name: "Add a song", exact: true }).click();
   const pick = t.getByTestId("song-chooser");
   await pick.locator("button").first().waitFor();
@@ -167,9 +172,9 @@ export default async ({ open, say, picture, seen, sideways, APP, SUPABASE }) => 
   const gone = [];
   const said2 = [];
   const q = await open(POST, { routes: [listen("comment_tags", gone, "DELETE"), listen("comments", said2)] });
-  const mine = q.getByRole("link", { name: "@old_demo_name", exact: true });
+  const mine = q.locator("#comments").getByRole("link", { name: "@demo_you", exact: true });
   await mine.waitFor();
-  say("a tag still leads there after a new handle", (await mine.getAttribute("href")).endsWith("/u/demo_you"));
+  say("a tag made under an old handle shows and opens the new one", (await mine.getAttribute("href")).endsWith("/u/demo_you"));
   const area = q.locator("#comments textarea, form textarea").last();
   await area.click();
   await area.pressSequentially("@dem");
