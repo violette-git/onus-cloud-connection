@@ -15,6 +15,7 @@ import { accentStyle } from "../lib/accent";
 import { useTitle } from "../hooks/useDocumentTitle";
 import { useFollowingSet, useLikedSet, usePostStats, useProfileStats } from "../hooks/useSocial";
 import { Avatar } from "../components/Avatar";
+import { MyAvatarButton, MyBannerButton } from "../components/PictureEditor";
 import { DaysCard } from "../components/DaysCard";
 import { CollabCard, RequestCard } from "../components/Cards";
 import { ConfirmDialog } from "../components/Dialog";
@@ -33,7 +34,7 @@ import { AddVideoButton } from "../components/Videos";
 import { VideoEmbed } from "../components/VideoEmbed";
 import { fetchProfileVideos } from "../lib/features/videos";
 import { ProfileBadges } from "../components/growth/Badges";
-import { ButtonLink, Tag, buttonClass } from "../components/ui";
+import { ButtonLink, Tag, buttonClass, cx } from "../components/ui";
 import { ProfileSealReactions } from "../components/Seals";
 import { FeaturedPrompt, FeaturedSection, useFeatured } from "../components/Featured";
 import { ProfileCollaborators } from "../components/Collaborators";
@@ -537,7 +538,7 @@ export default function ProfilePage() {
   const [params, setParams] = useSearchParams();
   const rawTab = params.get("tab");
   const tab: TabKey = TAB_LIST.some((t) => t.key === rawTab) ? (rawTab as TabKey) : "songs";
-  const [bannerFailed, setBannerFailed] = useState(false);
+  const [bannerFailed, setBannerFailed] = useState<string | null>(null);
   const validHandle = /^[A-Za-z0-9_]{1,40}$/.test(handle);
 
   const q = useQuery({
@@ -574,16 +575,16 @@ export default function ProfilePage() {
     );
 
   const isMe = user?.id === profile.id;
-  const banner = profile.banner_url && profile.banner_url.startsWith("https://") && !bannerFailed ? profile.banner_url : null;
+  const banner = profile.banner_url && profile.banner_url.startsWith("https://") && bannerFailed !== profile.banner_url ? profile.banner_url : null;
   const links = (profile.links ?? []).filter((l) => /^https:\/\//.test(l)).slice(0, 5);
   const s = stats.data;
 
   return (
     <div className="container-onus py-8 sm:py-12" style={accentStyle(profile.accent, profile.accent_custom)}>
       <section className="card relative overflow-hidden">
-        <div className="relative h-32 sm:h-44">
+        <div className={cx("relative h-32 sm:h-44", banner && "lg:h-60")}>
           {banner ? (
-            <img src={banner} alt="" className="h-full w-full object-cover" referrerPolicy="no-referrer" onError={() => setBannerFailed(true)} />
+            <img src={banner} alt="" className="h-full w-full object-cover" referrerPolicy="no-referrer" onError={() => setBannerFailed(banner)} />
           ) : (
             <div
               className="h-full w-full bg-[radial-gradient(90%_140%_at_15%_0%,hsl(var(--acc)/0.60),transparent_60%),radial-gradient(70%_120%_at_95%_100%,hsl(var(--acc)/0.30),transparent_65%),linear-gradient(180deg,hsl(var(--acc)/0.10),transparent)]"
@@ -591,10 +592,11 @@ export default function ProfilePage() {
             />
           )}
           <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-ink-850 to-transparent" aria-hidden />
+          {isMe && <MyBannerButton profile={profile} className="absolute right-3 top-3" />}
         </div>
         <div className="relative px-5 pb-6 sm:px-8 sm:pb-8">
           <div className="-mt-12 flex flex-col gap-4 sm:-mt-14 sm:flex-row sm:items-end sm:justify-between">
-            <Avatar profile={profile} size="xl" className="ring-4 ring-ink-850" />
+            {isMe ? <MyAvatarButton profile={profile} /> : <Avatar profile={profile} size="xl" className="ring-4 ring-ink-850" />}
             <div className="flex flex-wrap gap-2">
               {isMe ? (
                 <>
@@ -715,7 +717,7 @@ export default function ProfilePage() {
             {!isMe && (
               <span className="flex items-center gap-3">
                 {user && <BlockButton userId={user.id} otherId={profile.id} name={displayName(profile)} />}
-                <ReportButton targetType="profile" targetId={profile.id} />
+                <ReportButton targetType="profile" targetId={profile.id} quick={["Their picture", "Their banner", "Their name or bio"]} />
               </span>
             )}
           </div>

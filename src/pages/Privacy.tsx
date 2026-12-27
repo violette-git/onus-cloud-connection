@@ -22,7 +22,11 @@ export default function PrivacyPage() {
             If you sign in with an account from another service (Google, GitHub, Facebook, Discord or Apple): your email address, your id there, and the name and
             picture link that service sends. ONUS uses them to sign you in, never shows them on your page, and never sees your password there or posts for you.
           </li>
-          <li>Your public profile: handle, display name, bio, avatar link, Suno handle, genres and skills.</li>
+          <li>Your public profile: handle, display name, bio, Suno handle, genres and skills.</li>
+          <li>
+            The profile picture and banner you add. They are public. ONUS keeps only the part you crop, made smaller, without hidden details such as where or when
+            the photo was taken. Changing or removing one deletes the old file.
+          </li>
           <li>What you post: requests, pitches, deliveries, collab posts, replies and messages.</li>
           <li>Reports you send, so we can review them.</li>
           <li>Who you block. ONUS never shows that list to other members, and the person gets no notice.</li>
@@ -41,7 +45,7 @@ export default function PrivacyPage() {
         <p>These companies store or carry your data for ONUS. They may use it only to do that job.</p>
         <ul>
           <li>Supabase keeps accounts, profiles, posts, messages and everything else you type.</li>
-          <li>Cloudflare delivers the website and the app's screens, and stores song files.</li>
+          <li>Cloudflare delivers the website and the app's screens, and stores song files, profile pictures and banners.</li>
         </ul>
         <p>Everything between your device and ONUS travels over an encrypted connection.</p>
       </section>
@@ -56,7 +60,7 @@ export default function PrivacyPage() {
         <h2>The phone app</h2>
         <p>
           The Android app keeps your sign-in in its own storage on your phone, where other apps can't read it. It asks for permission to send notifications, so its player controls can
-          show. It never asks for your location, contacts, photos, camera or microphone. Settings has the same choices as the website.
+          show. It never asks for your location, contacts, camera or microphone. When you add a picture, the phone's own photo picker opens and the app gets only the photo you choose. Settings has the same choices as the website.
         </p>
       </section>
       <section>
@@ -179,7 +183,7 @@ export default function PrivacyPage() {
           Go to Settings, scroll to Delete my account and type your handle to confirm. It happens right away and can't be undone. This is deleted:
         </p>
         <ul>
-          <li>Your sign-in (email address, password and any connected accounts), profile, handle and settings.</li>
+          <li>Your sign-in (email address, password and any connected accounts), profile, handle, picture, banner and settings.</li>
           <li>Your songs, the song files you uploaded (from ONUS Radio and from storage), covers, lyrics and style words.</li>
           <li>Your posts, comments, likes, reactions, votes, playlists, follows and messages, and comments others left on your songs and posts.</li>
           <li>Your requests, pitches, deliveries, collab posts, collab rooms and takes, chat messages and challenge entries.</li>

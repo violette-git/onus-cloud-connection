@@ -4,7 +4,7 @@
  *   POST /api/account/delete   body {"handle": "<your handle>"}, Authorization: Bearer <access token>
  *
  * Calls delete_my_account(p_handle) as the signed-in person. The database deletes the account (everything
- * else cascades) and returns the R2 keys of the person's song files, car copies and collab takes. The worker
+ * else cascades) and returns the R2 keys of the person's song files, car copies, collab takes and pictures. The worker
  * deletes those objects from the RADIO bucket, then calls account_files_purged(p_keys) with the same access
  * token (still signed until it expires) so they leave public.account_deleted_files. Keys that could not be
  * deleted, or every key when the bucket is not connected, stay in that table for the owner to purge.
@@ -12,8 +12,8 @@
 import { UUID, dbMessage, fail, json, rpc, whoIs, type RadioConfig, type RadioEnv } from "../radio/routes";
 
 export const ACCOUNT_DELETE_PATH = "/api/account/delete";
-/** The only R2 keys an account can own (radio song files and their car copies, collab takes). */
-export const OWNED_KEY = /^(radio|collab)\/[0-9a-f]{32}\.(mp3|m4a|wav)$/;
+/** The only R2 keys an account can own (radio song files and their car copies, collab takes, profile pictures and banners). */
+export const OWNED_KEY = /^((radio|collab)\/[0-9a-f]{32}\.(mp3|m4a|wav)|pics\/[0-9a-f]{32}\.jpg)$/;
 const HANDLE = /^@?[A-Za-z0-9_]{1,40}$/;
 
 export function isAccountApi(pathname: string): boolean {
