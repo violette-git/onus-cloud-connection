@@ -133,7 +133,7 @@ export default function HelpPage() {
           autoComplete="off"
           enterKeyHint="search"
           maxLength={120}
-          className="input h-14 py-0 pl-12 pr-12 text-lg [&::-webkit-search-cancel-button]:hidden"
+          className={`input h-14 py-0 pl-12 text-lg ${typed ? "pr-12" : "pr-3"} [&::-webkit-search-cancel-button]:hidden`}
         />
         {typed && (
           <button type="button" onClick={() => { setTyped(""); box.current?.focus(); }} aria-label="Clear search" className="absolute right-2 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-sm text-fg-muted hover:bg-ink-800 hover:text-fg">
