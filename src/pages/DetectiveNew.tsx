@@ -5,11 +5,13 @@ import { AlertCircle, Lock } from "lucide-react";
 import { useDraft } from "../hooks/useDraft";
 import { useMySongs } from "../hooks/useSocial";
 import { createCase, detectiveKeys } from "../lib/features/detective";
-import { SUNO_SONG_LINK_ERROR, SUNO_SONG_LINK_HINT, SUNO_SONG_URL } from "../lib/features/shared";
+import { SUNO_SONG_LINK_ERROR, SUNO_SONG_URL } from "../lib/features/shared";
+import { settleSunoLink } from "../lib/features/sunoLink";
 import { friendlyError } from "../lib/errors";
 import { PageHeader } from "../components/Cards";
 import { ChipInput } from "../components/ChipInput";
 import { DraftNote, FormError, RequiredNote, TextArea, TextField, focusFirstInvalid } from "../components/Field";
+import { SunoLinkField } from "../components/SunoLinkField";
 import { Breadcrumbs } from "../components/Breadcrumbs";
 import { Button, Chip } from "../components/ui";
 import { IDEAS_C_LIMITS as L, STYLE_TAG_PRESETS, localInputToIso, localInputValue } from "../components/ideasC/common";
@@ -43,10 +45,8 @@ export default function DetectiveNew() {
     const next: Errors = {};
     if (v.title.trim().length < L.title.min) next.title = "Write a title of at least 3 characters.";
     if (v.source === "mine" && !v.songId) next.songId = "Pick one of your songs, or choose Paste a Suno song link.";
-    if (v.source === "link") {
-      if (!v.url.trim()) next.url = "Paste the Suno song link.";
-      else if (!SUNO_SONG_URL.test(v.url.trim())) next.url = SUNO_SONG_LINK_ERROR;
-    }
+    const link = v.source === "link" ? await settleSunoLink(v.url, setBusy) : null;
+    if (link && !SUNO_SONG_URL.test(link.url)) next.url = link.url ? (link.error ?? SUNO_SONG_LINK_ERROR) : "Paste the Suno song link.";
     if (v.tags.length === 0) next.tags = "Add at least one real style tag. These are what players try to guess.";
     const revealIso = localInputToIso(v.revealAt);
     if (!revealIso) next.revealAt = "Pick a date and time for the reveal.";
@@ -65,7 +65,7 @@ export default function DetectiveNew() {
         trueTags: v.tags,
         trueStylePrompt: v.prompt,
         songId: v.source === "mine" ? v.songId : null,
-        sunoUrl: v.source === "link" ? v.url : null,
+        sunoUrl: link?.url ?? null,
       });
       draft.clear();
       await qc.invalidateQueries({ queryKey: detectiveKeys.all });
@@ -134,7 +134,7 @@ export default function DetectiveNew() {
                     return (
                       <option key={s.id} value={s.id} disabled={!ok}>
                         {s.title}
-                        {ok ? "" : s.suno_url ? " (needs a full song link)" : " (only Suno songs can be cases)"}
+                        {ok ? "" : s.suno_url ? " (its Suno link doesn't open a song)" : " (only Suno songs can be cases)"}
                       </option>
                     );
                   })}
@@ -151,7 +151,7 @@ export default function DetectiveNew() {
                       or paste a link instead.
                     </>
                   ) : (
-                    "Songs added with a short share link can't be used. Paste the full link instead."
+                    "Only songs you made with Suno can be cases."
                   )}
                 </p>
                 {errors.songId && (
@@ -162,14 +162,13 @@ export default function DetectiveNew() {
                 )}
               </div>
             ) : (
-              <TextField
+              <SunoLinkField
                 label="Suno song link"
-                type="url"
-                inputMode="url"
                 value={v.url}
-                onChange={(e) => set("url", e.target.value)}
-                placeholder="https://suno.com/song/..."
-                hint={SUNO_SONG_LINK_HINT}
+                onChange={(url) => {
+                  set("url", url);
+                  setErrors((x) => ({ ...x, url: undefined }));
+                }}
                 error={errors.url}
               />
             )}

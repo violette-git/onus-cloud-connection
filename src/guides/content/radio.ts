@@ -48,6 +48,7 @@ export const RADIO_GUIDES: Guide[] = [
       { k: "fix", q: "It says: The artist keeps it off the station for now", a: "Turn on **Play it on ONUS Radio** in the **Audio file** box." },
       { k: "fix", q: "It says: Can't play on ONUS Radio", a: "The tool or plan you picked doesn't allow it. The line gives the reason. If you picked the wrong one, press **Edit**." },
       { k: "fix", q: "The box asks me to confirm the file", a: "Answer the questions there, or for all your songs at once in [Settings](/settings), under **Your songs and Suno terms**." },
+      { k: "fix", q: "It says the file waits for a quick check", a: "The file names another Suno account, another artist uses that Suno name, or the same song is on another page. ONUS takes a look first. You get a notification with the answer." },
       { k: "fix", q: "The file is off for review", a: "Three listeners reported it. It stays off the air until someone has looked at it." },
       { k: "fix", q: "I booked a first play", a: "The station keeps that song off the air until the hour you picked." },
       { k: "fix", q: "It plays on the main channel but not on another one", a: "A song without a genre plays only on the main channel. [Add genres](/help/lyrics-credits-genres)." },
