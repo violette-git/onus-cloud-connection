@@ -18,6 +18,8 @@ back on the live spot). The rest of this list is written but not seen working ye
 ## Not built yet on iPhone
 
 - The hosts who talk between songs. The breaks are quiet. In a long quiet break with the screen off, iOS may put the app to sleep; press play and it is back on the live spot.
+- ONUS in other apps' Share menu (a song from the Suno app opens in the box for adding songs). It needs a Share extension that puts what came in into a shared app group, and an `OnusShareIn` plugin with the same `take`, `done` and `shared` as Android's; the page's half (`src/native/shareIn.ts`) is ready for it.
+- Covers uploaded to ONUS on the lock screen: `RadioStation.swift` still takes only Suno's.
 - The heart on the lock screen, push notifications, CarPlay, and song fades on the radio.
 
 ## Waits for the $99 a year membership

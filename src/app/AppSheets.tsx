@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { CalendarHeart, Clapperboard, Code, ArrowDown, ArrowLeftRight, ArrowRight, ArrowUp, AudioLines, Check, Disc3, FileAudio, Gift, HandHeart, Heart, ListEnd, ListMusic, ListPlus, MessageSquareText, Mic, Moon, Plus, Quote, Radio, ScrollText, Share2, User, Users, Waypoints, X } from "lucide-react";
+import { CalendarHeart, Clapperboard, Code, ArrowDown, ArrowLeftRight, ArrowRight, ArrowUp, AudioLines, Check, Disc3, Gift, HandHeart, Heart, ListEnd, ListMusic, ListPlus, MessageSquareText, Mic, Moon, Plus, Quote, Radio, ScrollText, Share2, User, Users, Waypoints, X } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { SongCoverPlate } from "../components/CoverPlate";
 import { CommentTree } from "../components/conversation/CommentTree";
@@ -413,8 +413,7 @@ function Queue() {
 
 /** Everything a person can add or make, one tap from the + on every tab. */
 export const MAKE: Array<{ to: string; title: string; note?: string; icon: typeof Plus }> = [
-  { to: "/songs/new", title: "Add a song", note: "A link or a file, from any AI music tool", icon: Plus },
-  { to: "/me/song-files", title: "Add song files in bulk", icon: FileAudio },
+  { to: "/songs/new", title: "Add songs", note: "Files, a ZIP or Suno links, one or many at once", icon: Plus },
   { to: "/radio/station#send-h", title: "Send a song to the radio", icon: Radio },
   { to: "/radio/station?ch=featured#featured-h", title: "Add your song of the month", note: "One song a month on ONUS Featured", icon: CalendarHeart },
   { to: "/swap#yours", title: "Get three reviews", note: "Review swap: three for you, then three back", icon: ArrowLeftRight },

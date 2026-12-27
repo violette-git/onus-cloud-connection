@@ -9,7 +9,7 @@ import { Breadcrumbs } from "../components/Breadcrumbs";
 import { PageHeader } from "../components/Cards";
 import { ErrorState, PageLoading } from "../components/States";
 import { useToast } from "../components/Toast";
-import { EMPTY_SEAL, SealForm, dateInputToIso, fullSongUrl, type SealFormValues } from "../components/Seals";
+import { EMPTY_SEAL, SealForm, dateInputToIso, sealSongUrl, type SealFormValues } from "../components/Seals";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -30,7 +30,7 @@ async function loadSource(userId: string, requestId: string | null, songId: stri
       if (dErr) throw dErr;
       const latest = (dels ?? [])[0] as Pick<Delivery, "suno_url" | "suno_song_id"> | undefined;
       return {
-        initial: { ...EMPTY_SEAL, title: r.title, sunoUrl: fullSongUrl(latest?.suno_url, latest?.suno_song_id) ?? "" },
+        initial: { ...EMPTY_SEAL, title: r.title, sunoUrl: sealSongUrl(latest?.suno_url, latest?.suno_song_id) ?? "" },
         requestId: r.id,
         note: `From the request "${r.title}". The person who asked for the song can share the private link, or you can send it yourself.`,
       };
@@ -50,7 +50,7 @@ async function loadSource(userId: string, requestId: string | null, songId: stri
     }
     if (s && s.owner_id === userId) {
       return {
-        initial: { ...EMPTY_SEAL, title: s.title, sunoUrl: fullSongUrl(s.suno_url, s.suno_song_id) ?? "" },
+        initial: { ...EMPTY_SEAL, title: s.title, sunoUrl: sealSongUrl(s.suno_url, s.suno_song_id) ?? "" },
         requestId: null,
         note: `From your song ${s.title}.`,
       };

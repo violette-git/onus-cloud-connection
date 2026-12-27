@@ -11,7 +11,8 @@
  */
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "../supabase";
-import { removeMemberPicture, type PictureKind } from "./pictures";
+import { removeMemberPicture, removeSongCover, type PictureKind } from "./pictures";
+import { safeCoverUrl } from "../cover";
 import { fetchRadioSettings, fetchStreamNow, setRadioStream, type RadioSettings, type StreamNow } from "./radioStream";
 import { genreSetArgs, inWindow, memberMatches, type GenreMode, type PreviousGenres, type WindowFilter } from "./adminLogic";
 
@@ -465,6 +466,47 @@ export async function fetchProvenanceQueue(): Promise<ProvenanceItem[]> {
   return arr<ProvenanceItem>(await rpc("admin_provenance_queue"));
 }
 
+/* Song files that may be someone else's (admin_song_checks, migration 20261227160000_onus_one_box.sql). */
+export type SongCheckReason = "other_name" | "name_taken" | "same_song" | "other_link";
+export type SongCheckAction = "clear" | "keep_off";
+export interface SongCheck {
+  id: string;
+  /** "file": waits and plays nowhere. "note": plays, its link differs. "link": someone else added this Suno song first. */
+  kind: "file" | "note" | "link";
+  reason: SongCheckReason;
+  at: string;
+  song_id: string;
+  title: string;
+  suno_song_id: string | null;
+  handle: string;
+  names: string[];
+  file_name: string | null;
+  file_suno_id: string | null;
+  has_file: boolean;
+  other_song: { id: string; title: string; at: string } | null;
+  other_handle: string | null;
+}
+export interface SongCheckDone {
+  id: string;
+  reason: SongCheckReason;
+  status: "cleared" | "kept_off";
+  at: string;
+  song_id: string;
+  title: string;
+  handle: string;
+  by: string | null;
+}
+export async function fetchSongChecks(): Promise<{ waiting: SongCheck[]; decided: SongCheckDone[] }> {
+  const d = await rpc<{ waiting?: unknown; decided?: unknown } | null>("admin_song_checks").catch((err: unknown) => {
+    if (isMissingRpc(err)) return null; // before the database change
+    throw err;
+  });
+  return { waiting: arr<SongCheck>(d?.waiting), decided: arr<SongCheckDone>(d?.decided) };
+}
+export async function songCheckDecide(p: { id: string; action: SongCheckAction; nameTheirs: boolean; note: string | null }): Promise<void> {
+  await rpc("admin_song_check_decide", { p_id: p.id, p_action: p.action, p_name_theirs: p.nameTheirs, p_note: p.note });
+}
+
 export async function provenanceSet(p: { song: string; decision: ProvenanceDecision; note?: string | null }): Promise<void> {
   await rpc("admin_provenance_set", { p_song: p.song, p_decision: p.decision, p_note: p.note ?? null });
 }
@@ -718,6 +760,7 @@ export const adminKeys = {
   trendingGuard: ["admin", "trending-guard"] as const,
   mod: (status: ModStatus | "all") => ["admin", "mod", status] as const,
   provenance: ["admin", "provenance"] as const,
+  songChecks: ["admin", "song-checks"] as const,
   songs: (query: string, filter: SongFilter, offset: number) => ["admin", "songs", query, filter, offset] as const,
   users: (query: string, offset: number) => ["admin", "users", query, offset] as const,
   user: (id: string) => ["admin", "user", id] as const,
@@ -762,6 +805,15 @@ export async function fetchPictures(user: string): Promise<{ avatar_url: string 
   if (error) throw error;
   return data as { avatar_url: string | null; banner_url: string | null } | null;
 }
+/** Takes a song's cover off. */
+export const useCoverRemove = () => useAdminWrite((a: { song: string; note: string | null }) => removeSongCover(a.song, a.note));
+export async function fetchSongCover(song: string): Promise<string | null> {
+  if (ADMIN_DEMO) return null;
+  const { data, error } = await supabase.from("songs").select("cover_url").eq("id", song).maybeSingle();
+  if (error) throw error;
+  return safeCoverUrl((data as { cover_url?: string | null } | null)?.cover_url);
+}
+export const useSongCheckDecide = () => useAdminWrite(songCheckDecide, [["song-file"]]);
 export const useProvenanceSet = () => useAdminWrite(provenanceSet);
 export const useUserBan = () => useAdminWrite(userBan);
 export const useUserUnban = () => useAdminWrite(userUnban);

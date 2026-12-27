@@ -3,7 +3,7 @@
 ONUS is a home for AI musicians on any tool (Suno, Treblo, Google Flow Music, Eleven Music, Udio and more): profiles, songs, a feed, a forum, collabs and custom song requests.
 
 - **Profiles.** Banner (or a gradient in the profile's accent color), avatar, bio, location, up to 5 links, a Suno profile button, follower and following counts, a pinned song, and tabs for songs, posts, playlists, videos, delivered songs, requests and collabs. Follow and Message buttons for visitors; Add song, New playlist and Add video for the owner.
-- **Songs.** People add their own songs by pasting a `suno.com/song/<id>` link. Each song has a page with the official Suno player, likes, threaded comments (one reply level), add to playlist, share, report and "More from" the same musician.
+- **Songs.** People add their own songs by pasting a `suno.com/song/<id>` link or the short `suno.com/s/<code>` one that Share, Copy link gives. Each song has a page with the official Suno player, likes, threaded comments (one reply level), add to playlist, share, report and "More from" the same musician.
 - **Feed.** Signed-in home: a post composer (text plus an optional song of your own), posts from you and the people you follow with likes and comment counts, and a side rail with who to follow, trending songs and open requests.
 - **Explore.** Trending songs, new songs, a musician directory (search and genre filter) and genres you can follow.
 - **Forum.** Topics in six categories (general, feedback, prompts, showcase, collabs, help) with replies.
@@ -126,6 +126,15 @@ Creators send an audio file (mp3 or m4a, up to 20 MB, 30 s to 10 min) for one of
 - Without the binding the routes answer 503 and `/radio` shows the station off the air; the rest of the site is unaffected. Without the secret the radio plays but uploads stay off.
 - Moderation: 3 reports hide a track until someone sets `status` back to `active` (or `removed`) in SQL.
 - `npm run test:radio` tests the worker routes; `npm run test:radio-db` runs the migration and its schedule tests on a throwaway local Postgres 16.
+
+### Short Suno links
+
+Every box that takes a Suno song link also takes the short one (`suno.com/s/<code>`), a link with words around it as phones paste it, and one without `https://`. ONUS saves only the full `https://suno.com/song/<id>` link, so the database has nothing new.
+
+- Worker route `GET /api/suno-link/<code>` (src/suno/route.ts, signed in only): asks Suno once where the short link leads and reads only the `Location` header of the redirect. It never follows it, never reads a page or any song data, sends no cookies and says it is ONUS. Good answers stay at the edge for a month, unknown ones for a minute; 30 new lookups a minute for each person; when Suno is busy nobody asks for a minute.
+- `findSunoLink` (src/lib/suno.ts) finds the link in pasted text. `SunoLinkField` (or `useSunoLink` for a box of your own) swaps the short link for the full one after a paste, on leaving the box and on Enter. A form's submit takes its link from `settleSunoLink(text, setBusy)`, which waits for a lookup that is still running.
+- A private song's short link can lead to its page like any other; Suno's player then decides whether it plays.
+- `src/lib/features/new/sunoLink.test.mjs` (in `npm run test:new`) tests it all with a made-up Suno; `scripts/looks/suno-links.mjs` pictures it.
 
 ### Song files (for the ONUS app and Android Auto)
 

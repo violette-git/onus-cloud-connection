@@ -57,7 +57,7 @@ export async function makePicture(photo: OpenPhoto, kind: PictureKind, crop: Cro
   throw new Error("This browser couldn't make the picture. Try another photo.");
 }
 
-async function post(path: string, body: BodyInit | null, type: string): Promise<{ url?: string }> {
+export async function post(path: string, body: BodyInit | null, type: string): Promise<{ url?: string }> {
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token;
   if (!token) throw new Error("Sign in to change your picture.");
@@ -77,3 +77,5 @@ export const removePicture = (kind: PictureKind) => post(`/api/picture/remove?ki
 /** For moderators: takes someone's picture off and settles the open reports on their profile. */
 export const removeMemberPicture = (user: string, kind: PictureKind, note: string | null) =>
   post(`/api/picture/remove?kind=${kind}&user=${encodeURIComponent(user)}`, note, "text/plain");
+/** For moderators: takes a song's cover off. */
+export const removeSongCover = (song: string, note: string | null) => post(`/api/picture/remove?kind=cover&song=${encodeURIComponent(song)}&moderate=1`, note, "text/plain");
