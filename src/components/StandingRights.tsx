@@ -90,7 +90,7 @@ export function StandingRightsCard({ uid }: { uid: string }) {
     }
   };
 
-  // the "Add song files" page links here (/settings#rights-for-all)
+  // the "Add songs" box links here (/settings#rights-for-all)
   const { hash } = useLocation();
   const loaded = !q.isLoading;
   useEffect(() => {

@@ -15,7 +15,7 @@ if (q.get("nofile") === "1") {
   if (i >= 0) tables.radio_tracks.splice(i, 1);
 }
 
-// ?bulk=1: demo songs with no file for the "Add song files" screen; ?left=N sets today's allowance;
+// ?bulk=1: demo songs with no file for the "Add songs" box; ?left=N sets today's allowance;
 // ?demofiles=1 drops demo files on the page (short silent wavs named like Suno downloads).
 const BULK = q.get("bulk") === "1";
 const LEFT = Number(q.get("left") ?? 14);

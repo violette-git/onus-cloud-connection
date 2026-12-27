@@ -26,6 +26,7 @@ import {
   UserCog,
   Users,
   Ear,
+  FileQuestion,
   Tags,
 } from "lucide-react";
 import { backupAlarm } from "../../lib/features/backups";
@@ -34,9 +35,9 @@ import { LogoMark } from "../../components/Logo";
 import { ErrorState } from "../../components/States";
 import { ButtonLink, cx } from "../../components/ui";
 import { SkeletonRows } from "./kit";
-import { ADMIN_DEMO, ROLE_LABEL, adminKeys, fetchBackups, fetchOverview, fetchWhoami, type AdminCap, type AdminWhoami } from "../../lib/features/admin";
+import { ADMIN_DEMO, ROLE_LABEL, adminKeys, fetchBackups, fetchOverview, fetchSongChecks, fetchWhoami, type AdminCap, type AdminWhoami } from "../../lib/features/admin";
 
-type BadgeKey = "open_reports" | "open_errors" | "provenance_waiting";
+type BadgeKey = "open_reports" | "open_errors" | "provenance_waiting" | "song_checks";
 interface NavItem {
   to: string;
   label: string;
@@ -60,6 +61,7 @@ const NAV: Array<{ group: string; items: NavItem[] }> = [
     items: [
       { to: "/admin/moderation", label: "Moderation", cap: "moderate", icon: ShieldAlert, badge: "open_reports" },
       { to: "/admin/provenance", label: "Provenance", cap: "provenance", icon: BadgeCheck, badge: "provenance_waiting" },
+      { to: "/admin/song-checks", label: "Song checks", cap: "roles", icon: FileQuestion, badge: "song_checks" },
       { to: "/admin/game", label: "Guess game", cap: "provenance", icon: Ear },
       { to: "/admin/errors", label: "Errors", cap: "errors", icon: Bug, badge: "open_errors" },
     ],
@@ -129,7 +131,8 @@ function Shell({ me }: { me: AdminWhoami }) {
   const navigate = useNavigate();
   const can = (c: AdminCap) => me.caps.includes(c);
   const counts = useQuery({ queryKey: adminKeys.overview, queryFn: fetchOverview, enabled: can("overview"), staleTime: 60_000 });
-  const k = counts.data?.kpis;
+  const checks = useQuery({ queryKey: adminKeys.songChecks, queryFn: fetchSongChecks, enabled: can("roles"), staleTime: 60_000 });
+  const k = counts.data ? { ...counts.data.kpis, song_checks: checks.data?.waiting.length ?? 0 } : undefined;
   const backups = useQuery({ queryKey: adminKeys.backups, queryFn: fetchBackups, enabled: can("health"), staleTime: 60_000 });
   const alarm = backupAlarm(backups.data, Date.now());
 

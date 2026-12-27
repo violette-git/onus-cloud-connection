@@ -36,7 +36,7 @@ const supabaseHost = (() => {
  * one), and the root mapping "/" (the player page itself) is listed in the README, not here.
  */
 export const URL_MAPPINGS: readonly UrlMapping[] = [
-  { prefix: "/onus", target: "onus.social", what: "Song audio files (/radio/audio/...) from the ONUS Pages worker (Cloudflare R2 behind it)" },
+  { prefix: "/onus", target: "onus.social", what: "Song audio files (/radio/audio/...) and covers artists uploaded (/api/picture/...) from the ONUS Pages worker (Cloudflare R2 behind it)" },
   { prefix: "/sb", target: supabaseHost, what: "Station list and shared clock (Supabase RPCs radio_lineup, radio_channel_now, radio_now)" },
   { prefix: "/stream", target: "radio.onus.social", what: "The Tape Deck live stream: /now and the HLS playlist and segments" },
   { prefix: "/cover0", target: "cdn.suno.ai", what: "Cover art stored on a song (Suno image host)" },

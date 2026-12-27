@@ -26,7 +26,7 @@ const WORDS: Array<[string, ReactNode]> = [
   ["Collaborator", "Someone a person has finished something with on ONUS: a delivered song request, a revealed relay or a confirmed song link. Listed on their profile."],
   ["Featured", "Up to 6 songs and videos a person picks to show first on their profile, in the order they choose. Set them in Settings."],
   ["Profile color", "The color that tints a profile's banner and badges. Pick one of the presets or any color you like; ONUS keeps text in it readable."],
-  ["Suno link", <>The web address of a song on Suno. It starts with https://suno.com/</>],
+  ["Suno link", <>The web address of a song on Suno. Open the song there and choose Share, then Copy link. It starts with https://suno.com/</>],
   ["Handle", "Your public name on ONUS, shown with an @ in front, like @your_name. It is also part of your page link."],
   ["Follow", "Puts someone's songs and posts in your Home feed. They get a notification."],
   ["Feed", "Your Home page: new songs and posts from people and genres you follow."],
@@ -236,11 +236,27 @@ export default function HelpPage() {
 
           <Section id="songs" title="Sharing your songs">
             <p>
-              On the{" "}
+              Everything goes in one box on the{" "}
               <Link to="/songs/new" className="link">
-                Add a song
+                Add songs
               </Link>{" "}
-              page, first pick the tool you made the song with. For a Suno song, paste its link (it starts with https://suno.com/) and it plays on ONUS with Suno's own player. Songs from Treblo, Google Flow Music, Eleven Music or another tool play from the audio file you add. Udio songs are links: they open on udio.com and don't play on ONUS Radio. You also pick each song's AI label. Which one fits is your call.
+              page. Choose the files you downloaded from Suno, as many as you like, or the ZIP from Suno's Download All. ONUS reads each song's title, Suno link, cover and lyrics from the file on your own device, so there is nothing to type. Pick the AI label that fits, and press Add. Which label fits is your call.
+            </p>
+            <ul className="mt-3">
+              <li>Songs with a file can play on ONUS Radio and in the app. You can add 20 files a day.</li>
+              <li>No file? Paste the Suno links instead, one or a whole list, and type each title. Those songs play in Suno's own player.</li>
+              <li>
+                Share from the Suno app: press Share on a song and pick ONUS, and it opens in the box. This works in the newest ONUS app, and with ONUS added to an Android home screen from Chrome. On an iPhone, choose Copy link in Suno and paste it.
+              </li>
+              <li>The first time you add files, ONUS asks which Suno plan you downloaded them on and whether the songs are yours. You can have it use the same answers every time.</li>
+              <li>Pick a genre when a song is up. Without one, it only plays on the main channel.</li>
+            </ul>
+            <p className="mt-3">
+              Made a song with Treblo, Google Flow Music, Eleven Music, Udio or another tool, or made it yourself?{" "}
+              <Link to="/songs/new?tool=treblo" className="link">
+                Use the full form
+              </Link>{" "}
+              and pick the tool first. Those songs play from the audio file you add. Udio songs are links: they open on udio.com and don't play on ONUS Radio.
             </p>
           </Section>
 

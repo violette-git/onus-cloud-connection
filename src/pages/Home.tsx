@@ -236,7 +236,7 @@ export default function Home() {
               <h1 className="normal-case text-2xl font-extrabold sm:text-3xl">{profile ? `Welcome back, ${displayName(profile)}` : "Welcome back"}</h1>
             </div>
             <ButtonLink to="/songs/new" variant="secondary" size="sm">
-              <Plus className="h-4 w-4" aria-hidden /> Add a song
+              <Plus className="h-4 w-4" aria-hidden /> Add songs
             </ButtonLink>
           </div>
           <TrendingNowStrip className="mt-6 lg:hidden" />
