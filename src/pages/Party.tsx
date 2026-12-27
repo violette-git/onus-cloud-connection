@@ -175,11 +175,11 @@ function Room({ look, gap, onChange }: { look: PartyLook; gap: number; onChange:
           </div>
           {spot.state === "on" && (
             <div className="mt-4 flex items-center gap-3 font-mono text-xs tabular-nums text-fg-muted">
-              <span>{clock(Math.max(0, spot.offset))}</span>
+              <span>{clock(Math.max(0, spot.offset) * 1000)}</span>
               <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-ink-600" aria-hidden>
                 <span className="block h-full bg-accent" style={{ width: `${Math.max(0, Math.min(100, (spot.offset / (song.duration_ms / 1000)) * 100))}%` }} />
               </span>
-              <span>{clock(song.duration_ms / 1000)}</span>
+              <span>{clock(song.duration_ms)}</span>
             </div>
           )}
           <Button className="mt-4 w-full" onClick={press} aria-pressed={on}>
@@ -220,7 +220,7 @@ function Room({ look, gap, onChange }: { look: PartyLook; gap: number; onChange:
           <li key={s.id} className={cx("flex items-center gap-3 py-2", spot.state === "on" && i === spot.index ? "font-semibold" : "text-fg-soft")} aria-current={spot.state === "on" && i === spot.index ? "true" : undefined}>
             <span className="w-6 shrink-0 text-center font-mono text-sm tabular-nums text-fg-muted">{i + 1}</span>
             <span className="min-w-0 flex-1 truncate">{s.title}</span>
-            <span className="font-mono text-xs tabular-nums text-fg-muted">{clock(s.duration_ms / 1000)}</span>
+            <span className="font-mono text-xs tabular-nums text-fg-muted">{clock(s.duration_ms)}</span>
           </li>
         ))}
       </ol>

@@ -126,6 +126,7 @@ export default async ({ open, say, picture, seen, sideways, APP }) => {
     for (const [path, words] of [["/parties", "Throw one"], [`/parties/${uuid(6601)}`, "The songs"], [`/crews/${uuid(6621)}`, "Who's in"], ["/scenes/demo-city-al", "The artists"], ["/mentors", "Help someone"], ["/invite", "Your link"]]) {
       p = await open(path, { size });
       await seen(p.getByText(words).first());
+      if (words === "The songs") say("a party shows how long each song is", await p.getByText("2:31", { exact: true }).count() > 0);
       const over = await sideways(p);
       say(`${path.split("/")[1]} fits ${size.join("x")}`, over <= 0, over);
       if (APP && path.startsWith("/parties/")) await picture(p, `size-${size[0]}`);
