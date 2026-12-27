@@ -65,6 +65,7 @@ export default async ({ APP, open, say, picture, seen, sideways }) => {
     await p.locator(".oa-tabs a", { hasText: "Listen" }).click();
     await p.getByRole("button", { name: /^Add or make/ }).first().click();
     const sheet = p.getByRole("dialog");
+    await sheet.getByText("Send a song to the radio").waitFor();
     say("one way in on the plus menu", (await sheet.getByText(/add songs?|song files/i).count()) === 1);
     await picture(p, "plus-menu");
   }

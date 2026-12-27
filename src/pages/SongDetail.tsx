@@ -26,6 +26,8 @@ import { formatCount } from "../components/Social";
 import { SongConversation } from "../components/conversation/SongConversation";
 import { SongVoteBar } from "../components/conversation/SongVoteBar";
 import { SongEditForm } from "../components/SongForm";
+import { RepostButton } from "../components/repost/RepostButton";
+import { SendSongButton } from "../components/send/SendSongButton";
 import { SongMiniLink } from "../components/Songs";
 import { EmptyState, ErrorState, PageLoading } from "../components/States";
 import { WeatherTakesPlayer } from "../components/WeatherTakes";
@@ -239,6 +241,8 @@ export default function SongDetail() {
 
           <div className="flex flex-wrap items-center gap-2">
             <AddToPlaylistButton songId={song.id} songTitle={song.title} />
+            <SendSongButton song={song} />
+            <RepostButton song={song} ownerId={song.owner_id} />
             <ShareButton
               path={`/songs/${song.id}`}
               flyer={{ kind: "Song", title: song.title, seed: song.id, plateTitle: song.title, handle: song.owner?.handle, tags: song.genres }}

@@ -14,7 +14,8 @@ export type ReportTarget =
   | "comment"
   | "forum_topic"
   | "forum_reply"
-  | "swap_review";
+  | "swap_review"
+  | "playlist";
 export type Accent = "violet" | "blue" | "teal" | "green" | "amber" | "rose" | "mono";
 export type ForumCategory = "general" | "feedback" | "prompts" | "showcase" | "collabs" | "help";
 export type NotificationKind =
@@ -55,7 +56,13 @@ export type NotificationKind =
   | "crew_in"
   | "mentor_ask"
   | "mentor_yes"
-  | "invite_in";
+  | "invite_in"
+  | "tag"
+  | "repost"
+  | "playlist_ask"
+  | "playlist_in"
+  | "playlist_song"
+  | "group_in";
 
 export interface Profile {
   id: string;
@@ -162,6 +169,10 @@ export interface Message {
   body: string;
   created_at: string;
   read_at: string | null;
+  /** A song sent along. has_song stays true when that song is gone, and then song is null. */
+  song_id?: string | null;
+  has_song?: boolean;
+  song?: Song | null;
   sender?: ProfileMini | null;
   recipient?: ProfileMini | null;
 }
@@ -218,6 +229,8 @@ export interface Post {
   song_id: string | null;
   created_at: string;
   edited_at: string | null;
+  /** Someone else's song passed on to the followers. The words may be empty. */
+  is_repost?: boolean;
   author?: ProfileMini | null;
   song?: Song | null;
 }
@@ -233,6 +246,8 @@ export interface Comment {
   /** The moment of the song it is about. Only on a song's own comments, never on a reply. */
   at_ms?: number | null;
   author?: ProfileMini | null;
+  /** The people it names with an @. */
+  tags?: import("./features/new/tags").CommentTag[] | null;
 }
 
 export interface Playlist {
@@ -248,12 +263,25 @@ export interface Playlist {
   released_on?: string | null;
   /** The song whose cover the album carries, albums only. */
   cover_song_id?: string | null;
+  /** The people who build it with its owner, as far as the viewer may see (playlist_people). */
+  people?: Array<{ state: "asked" | "in" | "no"; user: ProfileMini | null }>;
+}
+
+/** One of your playlists, or one you build with its owner (my_playlists). */
+export interface MyPlaylist extends Omit<Playlist, "people"> {
+  state: "mine" | "in" | "asked";
+  /** How many build it with the owner. */
+  people: number;
+  owner_handle: string;
+  owner_name: string | null;
 }
 
 export interface PlaylistSong {
   playlist_id: string;
   song_id: string;
   position: number;
+  added_by?: string | null;
+  adder?: ProfileMini | null;
   song?: Song | null;
 }
 
@@ -304,6 +332,10 @@ export interface AppNotification {
   seal_id?: string | null;
   relay_id?: string | null;
   room_id?: string | null;
+  /** The comment it is about (kind "tag"). */
+  comment_id?: string | null;
+  playlist_id?: string | null;
+  group_id?: string | null;
   read_at: string | null;
   created_at: string;
   actor?: ProfileMini | null;

@@ -1,29 +1,28 @@
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useEffect, useRef } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Send, UserX } from "lucide-react";
+import { UserX } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
-import { useDraft } from "../hooks/useDraft";
 import { supabase } from "../lib/supabase";
-import type { Message, Profile } from "../lib/types";
-import { LIMITS } from "../lib/constants";
+import { THREAD_SELECT } from "../lib/selects";
+import { sendSong } from "../lib/features/sendSong";
+import type { Message, Profile, Song } from "../lib/types";
 import { displayName, formatDate, formatDateTime } from "../lib/format";
 import { friendlyError } from "../lib/errors";
 import { useTitle } from "../hooks/useDocumentTitle";
 import { Avatar } from "../components/Avatar";
 import { ReportButton } from "../components/ReportButton";
 import { EmptyState, ErrorState, PageLoading } from "../components/States";
-import { Button, ButtonLink, cx } from "../components/ui";
+import { ButtonLink, cx } from "../components/ui";
 import { Breadcrumbs } from "../components/Breadcrumbs";
 import { BlockButton } from "../components/CollabFinding";
+import { MessageBox } from "../components/send/MessageBox";
+import { SongInMessage } from "../components/send/SongInMessage";
 
 export default function ThreadPage() {
   const { handle = "" } = useParams();
   const { user } = useAuth();
   const qc = useQueryClient();
-  const [body, setBody, draft] = useDraft(`message:${handle.toLowerCase()}`, "");
-  const [sending, setSending] = useState(false);
-  const [sendError, setSendError] = useState<string | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const lastCount = useRef(0);
 
@@ -48,12 +47,12 @@ export default function ThreadPage() {
       const o = other!.id;
       const { data, error } = await supabase
         .from("messages")
-        .select("*")
+        .select(THREAD_SELECT)
         .or(`and(sender_id.eq.${me},recipient_id.eq.${o}),and(sender_id.eq.${o},recipient_id.eq.${me})`)
         .order("created_at", { ascending: true })
         .limit(500);
       if (error) throw error;
-      return (data ?? []) as Message[];
+      return (data ?? []) as unknown as Message[];
     },
   });
   const messages = threadQ.data ?? [];
@@ -80,32 +79,18 @@ export default function ThreadPage() {
     }
   }, [messages.length]);
 
-  const send = async (e?: FormEvent) => {
-    e?.preventDefault();
-    const text = body.trim();
-    if (!text || !other || !me) return;
-    if (text.length > LIMITS.messageBody.max) {
-      setSendError(`Keep messages under ${LIMITS.messageBody.max} characters.`);
-      return;
+  const send = async (text: string, song: Song | null): Promise<string | null> => {
+    if (!other || !me) return null;
+    if (song) {
+      const why = (await sendSong(song.id, [other.id], text)).refused[0]?.why;
+      if (why) return why;
+    } else {
+      const { error } = await supabase.from("messages").insert({ sender_id: me, recipient_id: other.id, body: text });
+      if (error) return friendlyError(error);
     }
-    setSending(true);
-    setSendError(null);
-    const { error } = await supabase.from("messages").insert({ sender_id: me, recipient_id: other.id, body: text });
-    setSending(false);
-    if (error) {
-      setSendError(friendlyError(error));
-      return;
-    }
-    draft.clear();
     await qc.invalidateQueries({ queryKey: ["thread", me, other.id] });
     void qc.invalidateQueries({ queryKey: ["inbox"] });
-  };
-
-  const onKey = (e: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
-      e.preventDefault();
-      void send();
-    }
+    return null;
   };
 
   const back = <Breadcrumbs trail={[{ to: "/inbox", label: "Inbox" }]} current={other ? `Messages with ${displayName(other)}` : undefined} />;
@@ -155,7 +140,7 @@ export default function ThreadPage() {
             </span>
           </header>
 
-          <div className="flex-1 overflow-y-auto px-4 py-5 sm:px-5" aria-live="polite">
+          <div className="relative flex-1 overflow-y-auto px-4 py-5 sm:px-5" aria-live="polite">
             {threadQ.isLoading ? (
               <div className="space-y-3">
                 <div className="skeleton h-10 w-2/3" />
@@ -185,15 +170,18 @@ export default function ThreadPage() {
                           <span className="h-px flex-1 bg-ink-600" />
                         </div>
                       )}
-                      <div className={cx("flex", mine ? "justify-end" : "justify-start")}>
+                      <div className={cx("flex flex-col gap-1.5", mine ? "items-end" : "items-start")}>
+                        {m.has_song && <SongInMessage song={m.song} />}
+                        {/* A song on its own needs no empty bubble, but its line for screen readers stays. */}
                         <div
                           title={formatDateTime(m.created_at)}
                           className={cx(
+                            !m.body && "sr-only",
                             "max-w-[85%] whitespace-pre-line break-words rounded-2xl px-3.5 py-2 text-base leading-relaxed sm:max-w-[75%]",
                             mine ? "rounded-br-md bg-paper text-accent-fg" : "rounded-bl-md border border-ink-600 bg-ink-800 text-fg",
                           )}
                         >
-                          <span className="sr-only">{mine ? "You said" : `${displayName(other)} said`}, {formatDateTime(m.created_at)}: </span>
+                          <span className="sr-only">{mine ? "You said" : `${displayName(other)} said`}, {formatDateTime(m.created_at)}: {m.has_song ? "a song. " : ""}</span>
                           {m.body}
                         </div>
                       </div>
@@ -205,32 +193,7 @@ export default function ThreadPage() {
             <div ref={bottomRef} />
           </div>
 
-          <form onSubmit={send} className="border-t border-ink-600 p-3 sm:p-4">
-            {sendError && (
-              <p role="alert" className="mb-2 text-xs text-danger">
-                {sendError}
-              </p>
-            )}
-            <div className="flex items-end gap-2">
-              <label htmlFor="message-body" className="sr-only">
-                Message
-              </label>
-              <textarea
-                id="message-body"
-                rows={1}
-                value={body}
-                onChange={(e) => setBody(e.target.value)}
-                onKeyDown={onKey}
-                maxLength={LIMITS.messageBody.max}
-                placeholder={`Message ${displayName(other)}`}
-                className="input max-h-40 min-h-[44px] flex-1 resize-none py-2.5"
-              />
-              <Button type="submit" className="h-11 shrink-0" disabled={!body.trim()} loading={sending}>
-                {!sending && <Send className="h-4 w-4" aria-hidden />} Send
-              </Button>
-            </div>
-            <p className="mt-1.5 hidden text-xs text-fg-subtle sm:block">Enter to send, Shift and Enter for a new line.</p>
-          </form>
+          <MessageBox key={other.id} draftKey={`message:${handle.toLowerCase()}`} onSend={send} />
         </div>
       </div>
     </div>

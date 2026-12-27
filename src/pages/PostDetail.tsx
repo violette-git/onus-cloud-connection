@@ -8,6 +8,7 @@ import { POST_SELECT } from "../lib/selects";
 import type { Post, ProfileMini } from "../lib/types";
 import { LIMITS } from "../lib/constants";
 import { displayName } from "../lib/format";
+import { REPOST_WORDS } from "../lib/features/feed";
 import { friendlyError } from "../lib/errors";
 import { useTitle } from "../hooks/useDocumentTitle";
 import { useLikedSet, usePostStats } from "../hooks/useSocial";
@@ -30,7 +31,7 @@ function EditPost({ post, onDone }: { post: Post; onDone: () => void }) {
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     const b = body.trim();
-    if (!b) {
+    if (!b && !post.is_repost) {
       setError("A post cannot be empty.");
       return;
     }
@@ -47,7 +48,7 @@ function EditPost({ post, onDone }: { post: Post; onDone: () => void }) {
   };
   return (
     <form onSubmit={submit} noValidate className="space-y-4">
-      <TextArea label="Post" rows={6} value={body} onChange={(e) => setBody(e.target.value)} maxLength={LIMITS.postBody.max} showCount />
+      <TextArea label={post.is_repost ? "Your words" : "Post"} optional={post.is_repost} rows={6} value={body} onChange={(e) => setBody(e.target.value)} maxLength={post.is_repost ? REPOST_WORDS : LIMITS.postBody.max} showCount />
       <FormError message={error} />
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
         <Button variant="ghost" onClick={onDone}>
@@ -108,7 +109,8 @@ export default function PostDetail() {
       setDeleteError(friendlyError(error));
       return;
     }
-    toast.success("Post deleted.");
+    toast.success(post.is_repost ? "Your repost is gone." : "Post deleted.");
+    if (post.song_id) void qc.invalidateQueries({ queryKey: ["repost", post.song_id] });
     await qc.invalidateQueries({ queryKey: ["home-feed"] });
     await qc.invalidateQueries({ queryKey: ["profile-posts"] });
     navigate("/");
@@ -145,9 +147,9 @@ export default function PostDetail() {
           setDeleteError(null);
         }}
         onConfirm={() => void remove()}
-        title="Delete this post?"
-        description="It will be removed for everyone. This cannot be undone."
-        confirmLabel="Delete post"
+        title={post.is_repost ? "Take this repost back?" : "Delete this post?"}
+        description={post.is_repost ? "The song stays. Your words and the comments under them go." : "It will be removed for everyone. This cannot be undone."}
+        confirmLabel={post.is_repost ? "Take it back" : "Delete post"}
         danger
         loading={busy}
         error={deleteError}

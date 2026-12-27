@@ -7,11 +7,12 @@ ONUS is a home for AI musicians on any tool (Suno, Treblo, Google Flow Music, El
 - **Feed.** Signed-in home: a post composer (text plus an optional song of your own), posts from you and the people you follow with likes and comment counts, and a side rail with who to follow, trending songs and open requests.
 - **Explore.** Trending songs, new songs, a musician directory (search and genre filter) and genres you can follow.
 - **Forum.** Topics in six categories (general, feedback, prompts, showcase, collabs, help) with replies.
-- **Playlists and videos.** Ordered playlists of any songs on ONUS, and YouTube videos on profiles (privacy-enhanced embed).
+- **Reposts.** Pass someone else's song on to your followers, with a line of your own or without, and take it back.
+- **Playlists and videos.** Ordered playlists of any songs on ONUS, alone or built with friends who said yes to an invite, and YouTube videos on profiles (privacy-enhanced embed).
 - **Notifications.** Follows, likes, comments, replies, pitches, deliveries and collab replies, created by database triggers. A bell in the navbar shows the unread count (polled every 30 seconds).
 - **Song requests.** Someone describes a custom song (story, genres, mood, optional budget and deadline). Creators pitch with a message, a price and a Suno sample. The requester picks one, the creator delivers a suno.com link that plays right on the request, and the requester approves it.
 - **Collabs.** A creator posts what a track needs (vocals, lyrics, beat or arrangement, cover art, video, mixing or mastering, a feature verse). Others reply with ideas and Suno links. The author closes the post when done.
-- **Messages.** Private 1:1 messages.
+- **Messages.** Private 1:1 messages, and groups of up to 20 friends (`message_groups`, everything through the `group_` functions, migration `20261228000000`).
 
 Likes and follows update right away and roll back with a toast if the server refuses. Every count comes from the database views; the app never shows invented numbers or demo data.
 
@@ -39,7 +40,7 @@ ONUS is independent and isn't affiliated with Suno.
 | `/requests`, `/requests/new`, `/requests/:id` | Song requests |
 | `/collabs`, `/collabs/new`, `/collabs/:id` | Collabs |
 | `/u/:handle`, `/u/:handle/followers`, `/u/:handle/following` | Profiles and follow lists (`?tab=` picks a profile tab) |
-| `/inbox`, `/inbox/:handle` | Messages (signed in) |
+| `/inbox`, `/inbox/:handle`, `/inbox/g/:id` | Messages with one person or a group (signed in) |
 | `/settings` | Profile, accent, links, pinned song, followed genres, account |
 | `/chat`, `/chat/:slug` | Chat rooms; rooms linked to the ONUS Discord server also show on Discord |
 | `/radio` | ONUS Radio (24/7): channels of creator-sent songs with a host per channel and time blocks like Late Night; `?ch=<id>` opens a channel |
