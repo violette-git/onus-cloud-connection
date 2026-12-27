@@ -14,6 +14,8 @@ import { mock_guess } from "./mock-guess.mjs";
 import { mock_embed } from "./mock-embed.mjs";
 import { mock_track } from "./mock-track.mjs";
 import { mock_swap } from "./mock-swap.mjs";
+import { mock_moments } from "./mock-moments.mjs";
+import { mock_listening } from "./mock-listening.mjs";
 import { ADMIN_LIVE_ROUTES, ADMIN_MOCK_ROUTES, ADMIN_RPCS, ADMIN_TABLES } from "./mock-admin.mjs";
 import { SOCIAL_MOCK_ROUTES, SOCIAL_TABLES } from "./mock-social.mjs";
 
@@ -226,6 +228,10 @@ const GROWTH = mock_growth({ uuid, iso, mini, byId, songs, videos, ME, P2, P3, P
 const GUESS = mock_guess({ uuid, ME, P2, P3 });
 // Review swaps and the founding artist badge (scripts/mock-swap.mjs).
 const SWAP = mock_swap({ uuid, iso, songs, ME, P2, P3 });
+// Lyric cards and comments that point at a moment (scripts/mock-moments.mjs).
+const MOMENTS = mock_moments({ uuid, comments });
+// While you were away, your days and the listening history (scripts/mock-listening.mjs).
+const LISTENING = mock_listening({ uuid, songs, people: [ME, P2, P3] });
 GROWTH.tables.profile_badges.push(...SWAP.badges);
 notifications.push(...SWAP.notifications);
 // Usage counts, site errors and feature flags (scripts/mock-track.mjs).
@@ -533,6 +539,7 @@ export const tables = {
   profile_featured: profileFeatured,
   ...GIFTS.tables,
   ...CONVO.tables,
+  ...MOMENTS.tables,
   ...TREND.tables,
   ...COLLAB.tables,
   ...GROWTH.tables,
@@ -561,6 +568,7 @@ const rpcs = {
   ...GUESS.rpcs,
   ...EMBED.rpcs,
   ...SWAP.rpcs,
+  ...LISTENING.rpcs,
   ...FEATURED_RPCS,
   /* admin console RPCs (scripts/mock-admin.mjs) */
   ...ADMIN_RPCS,
@@ -826,6 +834,8 @@ export const MOCK_ROUTES = [
   ...GUESS.routes,
   ...EMBED.routes,
   ...SWAP.mockRoutes,
+  ...MOMENTS.mockRoutes,
+  ...LISTENING.mockRoutes,
   ...ADMIN_MOCK_ROUTES,
   ...SOCIAL_MOCK_ROUTES,
 ];

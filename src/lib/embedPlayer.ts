@@ -26,7 +26,12 @@ export interface EmbedPlayer {
   file: FilePlay | null;
   playing: boolean;
   play: (embed: EmbedPlay) => void;
-  playFile: (file: FilePlay) => void;
+  /** With `from`, it starts at that second, also when it is the song that is on. */
+  playFile: (file: FilePlay, from?: number) => void;
+  /** Where the song in the bar is, in seconds. The length is 0 until it is known. */
+  where: () => { at: number; length: number };
+  /** Plays these one after another. Any other song ends the list. */
+  playAll: (files: FilePlay[]) => void;
   /** Pause or go on. Only for a song with its own file. */
   toggle: () => void;
   stop: () => void;

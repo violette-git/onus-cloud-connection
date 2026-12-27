@@ -5,18 +5,22 @@
  * to this one while it is open.
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { Music2, Pause, Play, X } from "lucide-react";
 import { safeCoverUrl } from "../lib/cover";
 import type { EmbedPlay } from "../lib/embedPlay";
 import { EmbedPlayerContext, useEmbedPlayer, type EmbedPlayer, type FilePlay } from "../lib/embedPlayer";
 import { clockText } from "../lib/features/radio";
+import { heardFrom } from "../lib/history";
 import { RADIO_MEDIA_ATTR, playLock } from "../lib/playLock";
+import { registerSleepTarget } from "../lib/sleepTimer";
 import { track } from "../lib/track";
 import { useLevels, type Sound } from "../lib/levels/levels";
 import { SongCoverPlate } from "./CoverPlate";
 import { MadeTags } from "./MadeTags";
+import { MomentPeek, MomentTicks, useMomentMarks } from "./MomentMarks";
 import { Signal } from "./Signal";
+import { SleepButton } from "./SleepTimer";
 import { useToast } from "./Toast";
 
 const LOCK_ID = "embed-bar";
@@ -52,6 +56,10 @@ export function EmbedPlayerProvider({ children }: { children: ReactNode }) {
   const [playing, setPlaying] = useState(false);
   const now = useRef<{ embed: EmbedPlay | null; file: FilePlay | null }>({ embed: null, file: null });
   const audio = useRef<HTMLAudioElement | null>(null);
+  /** Where to start once the song has opened (seconds). */
+  const startAt = useRef(0);
+  /** What plays after this one, when a whole list was started. */
+  const rest = useRef<FilePlay[]>([]);
 
   const put = useCallback((e: EmbedPlay | null, f: FilePlay | null) => {
     now.current = { embed: e, file: f };
@@ -59,8 +67,10 @@ export function EmbedPlayerProvider({ children }: { children: ReactNode }) {
     setFile(f);
   }, []);
   const stop = useCallback(() => {
+    rest.current = [];
     if (!now.current.embed && !now.current.file) return;
     const a = audio.current;
+    startAt.current = 0;
     if (now.current.file && a) {
       a.pause();
       a.removeAttribute("src");
@@ -78,6 +88,24 @@ export function EmbedPlayerProvider({ children }: { children: ReactNode }) {
         const other = playLock.owner();
         if (now.current.file && (!other || other === LOCK_ID)) audio.current?.pause();
         else stop();
+      }),
+    [stop],
+  );
+
+  // The sleep timer. Another site's player takes no pause and no volume, so that one goes away at the end.
+  useEffect(
+    () =>
+      registerSleepTarget(LOCK_ID, {
+        playing: () => Boolean(now.current.embed || (now.current.file && audio.current && !audio.current.paused)),
+        song: () => {
+          const a = audio.current;
+          if (!now.current.file || !a) return null;
+          return { key: now.current.file.songId, leftMs: Number.isFinite(a.duration) && a.duration > 0 ? (a.duration - a.currentTime) * 1000 : null };
+        },
+        level: (v) => {
+          if (audio.current) audio.current.volume = v;
+        },
+        pause: () => (now.current.file ? audio.current?.pause() : stop()),
       }),
     [stop],
   );
@@ -103,21 +131,49 @@ export function EmbedPlayerProvider({ children }: { children: ReactNode }) {
     [put, stop],
   );
   const playFile = useCallback(
-    (f: FilePlay) => {
-      if (now.current.file?.songId === f.songId) return go();
+    (f: FilePlay, from?: number) => {
+      const a = audio.current;
+      if (now.current.file?.songId === f.songId) {
+        if (from !== undefined && a?.readyState) a.currentTime = from;
+        else if (from !== undefined) startAt.current = from;
+        return go();
+      }
       stop();
       put(null, f);
+      startAt.current = from ?? 0;
       if (audio.current) audio.current.src = f.audio;
       go();
       track("song_play", { song_id: f.songId, props: { player: "file" } });
     },
     [go, put, stop],
   );
+  const playAll = useCallback(
+    ([first, ...more]: FilePlay[]) => {
+      if (!first) return;
+      playFile(first);
+      rest.current = more;
+    },
+    [playFile],
+  );
+  // For the listening history: the song in the bar, while it really sounds.
+  useEffect(
+    () =>
+      heardFrom("bar", () => {
+        const a = audio.current;
+        const f = now.current.file;
+        return f && a && !a.paused && a.readyState > 2 && !a.muted && a.volume > 0 ? { song: f.songId, channel: "" } : null;
+      }),
+    [],
+  );
   const toggle = useCallback(() => {
     if (!now.current.file) return;
     if (audio.current?.paused) go();
     else audio.current?.pause();
   }, [go]);
+  const where = useCallback(() => {
+    const a = audio.current;
+    return { at: startAt.current || (a?.currentTime ?? 0), length: a && Number.isFinite(a.duration) ? a.duration : 0 };
+  }, []);
   const show = useCallback(() => {
     const bar = document.getElementById(BAR_ID);
     if (!bar) return;
@@ -144,13 +200,29 @@ export function EmbedPlayerProvider({ children }: { children: ReactNode }) {
     if (file && "mediaSession" in navigator) navigator.mediaSession.playbackState = playing ? "playing" : "paused";
   }, [file, playing]);
 
-  const value = useMemo<EmbedPlayer>(() => ({ embed, file, playing, play, playFile, toggle, stop, show }), [embed, file, playing, play, playFile, toggle, stop, show]);
+  const value = useMemo<EmbedPlayer>(() => ({ embed, file, playing, play, playFile, playAll, where, toggle, stop, show }), [embed, file, playing, play, playFile, playAll, where, toggle, stop, show]);
   // Every button reads what this element says about itself, never what a press was meant to do.
   const mark = { [RADIO_MEDIA_ATTR]: "" };
   return (
     <EmbedPlayerContext.Provider value={value}>
       <AudioRef.Provider value={audio}>{children}</AudioRef.Provider>
-      <audio ref={audio} preload="none" className="hidden" {...mark} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)} onError={() => setPlaying(false)} />
+      <audio
+        ref={audio}
+        preload="none"
+        className="hidden"
+        {...mark}
+        onLoadedMetadata={(e) => {
+          if (startAt.current > 0) e.currentTarget.currentTime = startAt.current;
+          startAt.current = 0;
+        }}
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+        onEnded={() => {
+          setPlaying(false);
+          playAll(rest.current);
+        }}
+        onError={() => setPlaying(false)}
+      />
     </EmbedPlayerContext.Provider>
   );
 }
@@ -233,6 +305,8 @@ function FileBar({ player, song }: { player: EmbedPlayer; song: FilePlay }) {
     return () => on.forEach((t) => a.removeEventListener(t, read));
   }, [audio, song.songId]);
   const sound = useFileSound(song.songId);
+  // Comments stand on the bar while the song's own page is open.
+  const marks = useMomentMarks(song.songId, useLocation().pathname === `/songs/${song.songId}`);
   const seek = (v: number) => {
     if (audio?.current) audio.current.currentTime = v;
     setAt(v);
@@ -240,6 +314,10 @@ function FileBar({ player, song }: { player: EmbedPlayer; song: FilePlay }) {
   return (
     <Bar label={`Song player: ${song.title}`} room={81}>
       {sound && <Signal get={sound} hang line={2} pitch={5} className="pointer-events-none absolute inset-x-0 top-0 h-[17px]" />}
+      {/* Above the bar, so it never lies on a control of the player. */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-full">
+        <MomentPeek marks={marks} at={at} playing={player.playing} className="container-onus pb-1.5" />
+      </div>
       <div className="container-onus relative flex h-20 items-center gap-3">
         <button
           type="button"
@@ -262,10 +340,14 @@ function FileBar({ player, song }: { player: EmbedPlayer; song: FilePlay }) {
           <label className="flex items-center gap-2 font-mono text-xs tabular-nums text-fg-muted">
             <span aria-hidden>{clockText(at)}</span>
             <span className="sr-only">Place in the song</span>
-            <input type="range" min={0} max={Math.max(1, Math.floor(length))} step={1} value={Math.floor(at)} disabled={!length} onChange={(e) => seek(Number(e.target.value))} aria-valuetext={`${clockText(at)} of ${clockText(length)}`} className="radio-volume !min-h-8 min-w-0 flex-1" />
+            <span className="relative flex min-w-0 flex-1">
+              <input type="range" min={0} max={Math.max(1, Math.floor(length))} step={1} value={Math.floor(at)} disabled={!length} onChange={(e) => seek(Number(e.target.value))} aria-valuetext={`${clockText(at)} of ${clockText(length)}`} className="radio-volume !min-h-8 min-w-0 flex-1" />
+              <MomentTicks marks={marks} length={length} className="inset-x-2 bottom-0.5 h-1.5" />
+            </span>
             <span aria-hidden>{clockText(length)}</span>
           </label>
         </div>
+        <SleepButton />
         <button type="button" onClick={player.stop} aria-label={`Stop ${song.title} and close its player`} className={KEY}>
           <X className="h-5 w-5" aria-hidden /> <span className="hidden sm:inline">Close</span>
         </button>

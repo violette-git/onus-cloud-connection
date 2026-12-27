@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "../lib/supabase";
 import type { Profile } from "../lib/types";
 import { clearAllDrafts } from "../hooks/useDraft";
+import { clearHistoryHere } from "../lib/history";
 
 export interface AuthState {
   session: Session | null;
@@ -55,6 +56,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         queryClient.removeQueries({ queryKey: ["home-feed"] });
         queryClient.removeQueries({ queryKey: ["liked"] });
         queryClient.removeQueries({ queryKey: ["following-set"] });
+        queryClient.removeQueries({ queryKey: ["history"] });
+        queryClient.removeQueries({ queryKey: ["days"] });
+        clearHistoryHere();
       }
     });
     return () => {
@@ -90,6 +94,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (result.error) await supabase.auth.signOut({ scope: "local" }).catch(() => undefined);
         // Unsent drafts stay private to the person who wrote them.
         clearAllDrafts();
+        clearHistoryHere();
         setSession(null);
       },
     }),

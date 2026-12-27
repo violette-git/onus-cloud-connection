@@ -4,6 +4,7 @@ import { Layout } from "./components/Layout";
 import { RequireAuth } from "./components/RequireAuth";
 import { PageLoading } from "./components/States";
 import { useDocumentTitle } from "./hooks/useDocumentTitle";
+import { useHistoryKeeper } from "./hooks/useHistoryKeeper";
 import { usePageViews } from "./hooks/usePageViews";
 import { useAuth } from "./auth/AuthProvider";
 import Landing from "./pages/Landing";
@@ -150,6 +151,7 @@ function Fallback() {
 export function App() {
   useDocumentTitle();
   usePageViews();
+  useHistoryKeeper();
   useWarmMainPages();
   return (
     <Suspense fallback={<Fallback />}>

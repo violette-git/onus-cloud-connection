@@ -29,6 +29,7 @@ import { useRadioNow, useRadioPlayer } from "../components/radio-player/RadioPla
 import { VolumeControl } from "../components/radio-player/VolumeControl";
 import { BlockNow, BlockSchedule, ChannelPicker, OpeningNotice } from "../components/radio-player/ChannelPicker";
 import { FeaturedPanel } from "../components/radio-player/Featured";
+import { WhileAway } from "../components/radio-player/WhileAway";
 import { NowPlayingRoom } from "../components/conversation/NowPlayingRoom";
 import { SongVoteBar } from "../components/conversation/SongVoteBar";
 import { friendlyError } from "../lib/errors";
@@ -50,6 +51,7 @@ import { isFeatureMissing } from "../lib/features/weatherTakes";
 import { InstallBanner } from "../components/InstallApp";
 import { MadeTags } from "../components/MadeTags";
 import { PrintCover, Signal } from "../components/Signal";
+import { SleepButton } from "../components/SleepTimer";
 import { StationEmbedButton } from "../components/embed/EmbedCode";
 import type { Sound } from "../lib/levels/levels";
 
@@ -216,6 +218,7 @@ export default function RadioPage() {
               </Button>
             )}
             <VolumeControl value={volume} onChange={changeVolume} />
+            <SleepButton wordy />
           </div>
           {showing.song_id && <SongVoteBar key={showing.song_id} songId={showing.song_id} compact className="mt-4" />}
           {blocked && (
@@ -313,6 +316,7 @@ export default function RadioPage() {
                   </Button>
                 )}
                 <VolumeControl value={volume} onChange={changeVolume} />
+                <SleepButton wordy />
               </div>
               {song.track.song_id && <SongVoteBar key={song.track.song_id} songId={song.track.song_id} compact className="mt-4" />}
               {blocked && (
@@ -389,6 +393,8 @@ export default function RadioPage() {
           )}
         </>
       )}
+
+      <WhileAway className="mt-12" />
 
       <BlockSchedule />
 
