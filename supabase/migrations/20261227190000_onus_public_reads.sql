@@ -13,6 +13,9 @@
 -- car_songs() (the song lists in the app and the car) reads whole radio_tracks rows as the caller, so it now reads them
 -- itself, with the same rules written out: active files, and hidden songs only for their owner.
 --
+-- BEFORE YOU APPLY THIS: a page that asks radio_tracks for every column ("*") stops getting an answer. The website and the
+-- app name their columns (SONG_FILE_SELECT in src/lib/features/songFile.ts); check that the version that is live does too.
+--
 -- Only permissions, one read rule and that one function change; no data does. Safe to run twice.
 -- Undo: supabase/tests/public_reads_undo.sql
 
@@ -113,6 +116,12 @@ grant execute on function public.car_songs(text, text, integer) to anon, authent
 revoke select on public.radio_tracks from anon, authenticated;
 grant select (id, song_id, uploader_id, r2_key, car_r2_key, content_type, byte_size, car_byte_size, duration_ms, status, on_radio, explicit, created_at, suno_plan, pro_group,
   paid_download_confirmed_at, radio_grace_until, stream_license_at, stream_license_grace_until) on public.radio_tracks to anon, authenticated;
+-- Why a song file is waiting (20261227160000_onus_one_box.sql), when that is in: the audio file card shows it.
+do $$ begin
+  if exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'radio_tracks' and column_name = 'held_reason') then
+    grant select (held_reason) on public.radio_tracks to anon, authenticated;
+  end if;
+end $$;
 
 -- ================================================================ 2. who liked what, for signed-out visitors
 -- The views that count these run as the visitor, and need only the columns left here.

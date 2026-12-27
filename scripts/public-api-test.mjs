@@ -1,6 +1,6 @@
 // The public API's worker (src/publicApi/routes.ts), its description (public/developers/openapi.json) and the database's own
 // lists of what each path takes, checked against each other.
-//   node --experimental-strip-types --no-warnings --test scripts/public-api-test.mjs
+//   npm run test:new, or node --experimental-strip-types --no-warnings --test scripts/public-api-test.mjs
 // With PUBLIC_API_PSQL (a psql command as JSON) and PUBLIC_API_KEY it also asks a real throwaway database and holds every
 // answer against the description: scripts/new-public-api-db-test.sh does that.
 import assert from "node:assert/strict";
