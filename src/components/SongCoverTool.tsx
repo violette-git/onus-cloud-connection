@@ -31,7 +31,7 @@ export function SongCoverTool({ song }: { song: Song }) {
   };
 
   return (
-    <section aria-label="Cover" className="mb-6 flex items-center gap-4 border-b border-ink-600 pb-6">
+    <section aria-label="Cover" className="mb-6 flex items-center gap-4 border-b border-ink-600 pb-6 max-[400px]:flex-col max-[400px]:items-start">
       <SongCoverPlate song={song} title={song.title} tags={false} className="w-20 shrink-0" />
       <div className="min-w-0 flex-1">
         <input
