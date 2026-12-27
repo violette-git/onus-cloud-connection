@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { CalendarHeart, Clapperboard, Code, ArrowDown, ArrowLeftRight, ArrowRight, ArrowUp, AudioLines, Check, Disc3, Gift, HandHeart, Heart, ListEnd, ListMusic, ListPlus, MessageSquareText, Mic, Moon, Plus, Quote, Radio, ScrollText, Share2, User, Users, Waypoints, X } from "lucide-react";
+import { CalendarHeart, Clapperboard, Code, ArrowDown, ArrowLeftRight, ArrowRight, ArrowUp, AudioLines, Check, Disc3, Gift, HandHeart, Heart, ListEnd, ListMusic, ListPlus, MessageSquareText, Mic, Moon, Plus, Quote, Radio, ScrollText, Send, Share2, User, Users, Waypoints, X } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { SongCoverPlate } from "../components/CoverPlate";
 import { CommentTree } from "../components/conversation/CommentTree";
@@ -13,6 +13,7 @@ import { PlaylistForm, addSongToPlaylist, useMyPlaylists } from "../components/P
 import { BlockSchedule } from "../components/radio-player/ChannelPicker";
 import { useRadioPlayer } from "../components/radio-player/RadioPlayerProvider";
 import { ReportButton } from "../components/ReportButton";
+import { SendSongPanel } from "../components/send/SendSong";
 import { SleepChoices } from "../components/SleepTimer";
 import { ErrorState, PageLoading } from "../components/States";
 import { useToast } from "../components/Toast";
@@ -45,6 +46,8 @@ export function AppSheets() {
       return <MoreSheet key={key} id={open.id ?? null} onClose={close} />;
     case "addto":
       return open.id ? <AddToSheet key={key} id={open.id} onClose={close} /> : null;
+    case "send":
+      return open.id ? <SendSheet key={key} id={open.id} onClose={close} /> : null;
     case "next":
       return <NextSheet key={key} onClose={close} />;
     case "queue":
@@ -194,10 +197,11 @@ function MoreSheet({ id, onClose }: { id: string | null; onClose: () => void }) 
         <>
           {hasFile && song && <Lead icon={<ListMusic aria-hidden />} title="Play next" end={null} onClick={() => void s.add(song, "next").then(onClose)} />}
           {hasFile && song && <Lead icon={<ListEnd aria-hidden />} title="Add to the end of the queue" end={null} onClick={() => void s.add(song, "last").then(onClose)} />}
+          <Lead icon={<Send aria-hidden />} title="Send to a friend" note="It plays right in your messages" onClick={() => sheet.show("send", id)} />
           <Lead icon={<ListPlus aria-hidden />} title="Add to a playlist" onClick={() => sheet.show("addto", id)} />
           <Lead icon={<Disc3 aria-hidden />} title="Song page" note="Credits, style, lyrics, family tree" onClick={() => sheet.leave(`/songs/${id}`)} />
           {song?.owner && <Lead icon={<User aria-hidden />} title={`@${song.owner.handle}`} note="Their songs, posts and playlists" onClick={() => sheet.leave(`/u/${song.owner!.handle}`)} />}
-          <Lead icon={<Share2 aria-hidden />} title="Share this song" end={null} onClick={() => void share()} />
+          <Lead icon={<Share2 aria-hidden />} title="Share outside ONUS" end={null} onClick={() => void share()} />
           {hasLyrics && <Lead icon={<Quote aria-hidden />} title="Make a lyric card" note="A picture of a few lines" onClick={() => sheet.leave(`/songs/${id}#lyric-card`)} />}
           {song && elsewhere.offered && <Lead icon={<Code aria-hidden />} title={EMBED_LABEL} note="A small player for a site or blog" onClick={() => setEmbed("song")} />}
           {hasFile && song && user?.id === song.owner_id && <Lead icon={<Clapperboard aria-hidden />} title="Make a video clip" note="15 seconds for TikTok, Reels and Shorts" onClick={() => sheet.leave(`/songs/${id}#clip`)} />}
@@ -214,6 +218,35 @@ function MoreSheet({ id, onClose }: { id: string | null; onClose: () => void }) 
           <ReportButton targetType="song" targetId={id} label="Report this song" />
         </div>
       )}
+    </Sheet>
+  );
+}
+
+/** Send the song to a friend, in ONUS itself. */
+function SendSheet({ id, onClose }: { id: string; onClose: () => void }) {
+  const { user } = useAuth();
+  const toSignIn = useSignInRedirect();
+  const q = useSongById(id);
+  return (
+    <Sheet title="Send to a friend" onClose={onClose} tall>
+      <div className="px-4 pb-6 pt-1">
+        {!user ? (
+          <>
+            <p className="oa-note">Sign in to send songs to your friends on ONUS.</p>
+            <Button className="mt-4" onClick={toSignIn}>
+              Sign in
+            </Button>
+          </>
+        ) : q.data ? (
+          <SendSongPanel song={q.data} onDone={onClose} />
+        ) : q.isError ? (
+          <ErrorState compact error={q.error} onRetry={() => void q.refetch()} />
+        ) : q.isSuccess ? (
+          <p className="oa-note">This song is not on ONUS any more.</p>
+        ) : (
+          <PageLoading />
+        )}
+      </div>
     </Sheet>
   );
 }

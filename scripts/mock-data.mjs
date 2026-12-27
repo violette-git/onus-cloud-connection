@@ -21,6 +21,7 @@ import { mock_together } from "./mock-together.mjs";
 import { mock_mood } from "./mock-mood.mjs";
 import { mock_moments } from "./mock-moments.mjs";
 import { mock_listening } from "./mock-listening.mjs";
+import { mock_sends } from "./mock-sends.mjs";
 import { ADMIN_LIVE_ROUTES, ADMIN_MOCK_ROUTES, ADMIN_RPCS, ADMIN_TABLES } from "./mock-admin.mjs";
 import { SOCIAL_MOCK_ROUTES, SOCIAL_TABLES } from "./mock-social.mjs";
 import { GUIDE_SLUGS } from "../src/guides/slugs.ts";
@@ -206,6 +207,10 @@ const notifications = [
   { id: uuid(1503), user_id: ME.id, actor_id: P2.id, kind: "pitch", song_id: null, post_id: null, topic_id: null, request_id: uuid(101), collab_id: null, read_at: iso(60 * 30), created_at: iso(60 * 31) },
   { id: uuid(1504), user_id: ME.id, actor_id: P3.id, kind: "forum_reply", song_id: null, post_id: null, topic_id: uuid(1302), request_id: null, collab_id: null, read_at: iso(60 * 40), created_at: iso(60 * 41) },
 ];
+
+// Songs in messages and tags in comments (scripts/mock-sends.mjs).
+const SENDS = mock_sends({ uuid, iso, songs, profiles, ME, P2, P3, P4, comments, messages });
+notifications.push(...SENDS.notifications);
 
 const count = (rows, pred) => rows.filter(pred).length;
 const songStats = songs.map((s) => ({
@@ -522,7 +527,7 @@ export const tables = {
   }),
   collab_posts: collabs.map((c) => ({ ...c, author: mini(byId(c.author_id)) })),
   collab_replies: collabReplies.map((r) => ({ ...r, author: mini(byId(r.author_id)) })),
-  messages: messages.map((m) => ({ ...m, sender: mini(byId(m.sender_id)), recipient: mini(byId(m.recipient_id)) })),
+  messages: messages.map((m) => ({ ...m, sender: mini(byId(m.sender_id)), recipient: mini(byId(m.recipient_id)), song: songWithOwner(songs.find((s) => s.id === m.song_id)) })),
   songs: songs.map(songWithOwner),
   posts: posts.map((p) => ({ ...p, author: mini(byId(p.author_id)), song: songWithOwner(songs.find((s) => s.id === p.song_id)) })),
   comments: comments.map((c) => ({ ...c, author: mini(byId(c.author_id)) })),
@@ -569,6 +574,7 @@ export const tables = {
   ...COLLAB.tables,
   ...GROWTH.tables,
   ...TRACK.tables,
+  ...SENDS.tables,
   ...EMBED.tables,
   chat_rooms: chatRooms,
   chat_messages: chatMessages,
@@ -590,6 +596,7 @@ const rpcs = {
   ...COLLAB.rpcs,
   ...GROWTH.rpcs,
   ...TRACK.rpcs,
+  ...SENDS.rpcs,
   ...GUESS.rpcs,
   ...EMBED.rpcs,
   ...SWAP.rpcs,
@@ -861,6 +868,7 @@ export const MOCK_ROUTES = [
   ...COLLAB.mockRoutes,
   ...GROWTH.mockRoutes,
   ...TRACK.mockRoutes,
+  ...SENDS.mockRoutes,
   /* chat (Discord bridge) */
   ["chat", "/chat", "Feedback on songs"],
   ["chat-last", "/chat", "Demo You: Demo reply: me, a slow one."],

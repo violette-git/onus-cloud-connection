@@ -55,7 +55,8 @@ export type NotificationKind =
   | "crew_in"
   | "mentor_ask"
   | "mentor_yes"
-  | "invite_in";
+  | "invite_in"
+  | "tag";
 
 export interface Profile {
   id: string;
@@ -162,6 +163,10 @@ export interface Message {
   body: string;
   created_at: string;
   read_at: string | null;
+  /** A song sent along. has_song stays true when that song is gone, and then song is null. */
+  song_id?: string | null;
+  has_song?: boolean;
+  song?: Song | null;
   sender?: ProfileMini | null;
   recipient?: ProfileMini | null;
 }
@@ -233,6 +238,8 @@ export interface Comment {
   /** The moment of the song it is about. Only on a song's own comments, never on a reply. */
   at_ms?: number | null;
   author?: ProfileMini | null;
+  /** The people it names with an @. */
+  tags?: import("./features/new/tags").CommentTag[] | null;
 }
 
 export interface Playlist {
@@ -304,6 +311,8 @@ export interface AppNotification {
   seal_id?: string | null;
   relay_id?: string | null;
   room_id?: string | null;
+  /** The comment it is about (kind "tag"). */
+  comment_id?: string | null;
   read_at: string | null;
   created_at: string;
   actor?: ProfileMini | null;

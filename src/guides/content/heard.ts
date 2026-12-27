@@ -9,7 +9,8 @@ export const HEARD_GUIDES: Guide[] = [
     words: ["promote my song", "post to tiktok", "instagram reel", "make a video", "video clip", "share link", "lyric video", "picture for social media", "flyer", "story", "youtube short", "download clip", "qr code", "advertise"],
     blocks: [
       { k: "p", on: "site", t: "Open the song's page and use the buttons under the player." },
-      { k: "p", on: "app", t: "In the app, play the song and press **More**. You find **Share this song**, **Make a lyric card** and **Make a video clip** there." },
+      { k: "p", on: "app", t: "In the app, play the song and press **More**. You find **Share outside ONUS**, **Make a lyric card** and **Make a video clip** there." },
+      { k: "p", t: "Is your friend on ONUS? [Send it to them here](/help/send-a-song) instead." },
       { k: "h", id: "link", t: "Link and flyer" },
       { k: "p", t: "On the song page, **Copy link** copies the address. **Share flyer** makes a picture with the song's name on it." },
       { k: "h", id: "clip", t: "Video clip" },
