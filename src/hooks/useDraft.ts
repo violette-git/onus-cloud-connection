@@ -18,6 +18,16 @@ export function peekDraft<T>(uid: string | null | undefined, name: string): T | 
   return uid ? (load<T | null>(`${PREFIX}${uid}:${name}`, null).value ?? null) : null;
 }
 
+/** Keeps something for a form on this device, or forgets it (null). Other pages use this to hand words over. */
+export function putDraft(uid: string, name: string, value: unknown): void {
+  try {
+    if (value === null) storage()?.removeItem(`${PREFIX}${uid}:${name}`);
+    else storage()?.setItem(`${PREFIX}${uid}:${name}`, JSON.stringify({ v: value, at: Date.now() }));
+  } catch {
+    // Storage full or blocked: nothing is kept.
+  }
+}
+
 /** Removes every saved draft on this device (used on sign out). */
 export function clearAllDrafts() {
   open.clear();
