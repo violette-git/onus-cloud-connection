@@ -1,0 +1,723 @@
+entures.onus/.player.PlaybackService }; code:PROC_STATE_TOP; tempAllowListReason:<8af208d android.intent.action.BOOT_COMPLETED/u0/0x20c1,reasonCode:BOOT_COMPLETED,duration:20000,callingUid:1000>; allowWiu:12; targetSdkVersion:37; callerTargetSdkVersion:37; startForegroundCount:0; bindFromPackage:null; isBindService:false]
+12-27 20:23:13.898 I/ActivityManager(  655): Background started FGS: Allowed [callingPackage: com.spottventures.onus; callingUid: 10237; uidState: TOP ; uidBFSL: [BFSL]; BFGS denied: false; intent: Intent { act=androidx.media3.session.MediaSessionService cmp=com.spottventures.onus/.player.PlaybackService }; code:PROC_STATE_TOP; tempAllowListReason:<8af208d android.intent.action.BOOT_COMPLETED/u0/0x20c1,reasonCode:BOOT_COMPLETED,duration:20000,callingUid:1000>; allowWiu:12; targetSdkVersion:37; callerTargetSdkVersion:37; startForegroundCount:0; bindFromPackage:null; isBindService:false]; startForegroundDelayMs:27945
+12-27 20:23:14.884 I/ActivityManager(  655): Background started FGS: Allowed [callingPackage: com.android.systemui; callingUid: 10197; uidState: PER ; uidBFSL: [BFSL]; BFGS denied: false; intent: Intent { act=android.media.browse.MediaBrowserService xflg=0x4 cmp=com.spottventures.onus/.player.PlaybackService }; code:PROC_STATE_PERSISTENT; tempAllowListReason:<null>; allowWiu:10; targetSdkVersion:37; callerTargetSdkVersion:37; startForegroundCount:1; bindFromPackage:null; isBindService:true]
+12-27 20:23:17.009 I/ActivityManager(  655): Process com.google.android.nfc (pid 4881) has died: pers PER 
+12-27 20:23:17.016 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 4881:com.google.android.nfc/1027}
+12-27 20:23:17.039 I/ActivityManager(  655): Start proc 4992:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:23:21.066 W/ActivityManager(  655): pid 655 system sent binder code 4 with flags 1 and got error -32
+12-27 20:23:21.209 I/ActivityManager(  655): Process com.google.android.nfc (pid 4992) has died: pers PER 
+12-27 20:23:21.212 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 4992:com.google.android.nfc/1027}
+12-27 20:23:21.352 W/ActivityManager(  655): Slow operation: 141ms so far, now at startProcess: asking zygote to start proc
+12-27 20:23:21.375 W/ActivityManager(  655): Slow operation: 164ms so far, now at startProcess: returned from zygote!
+12-27 20:23:21.375 W/ActivityManager(  655): Slow operation: 164ms so far, now at startProcess: done updating battery stats
+12-27 20:23:21.376 W/ActivityManager(  655): Slow operation: 164ms so far, now at startProcess: building log message
+12-27 20:23:21.376 I/ActivityManager(  655): Start proc 5105:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:23:21.376 W/ActivityManager(  655): Slow operation: 164ms so far, now at startProcess: starting to update pids map
+12-27 20:23:21.376 W/ActivityManager(  655): Slow operation: 165ms so far, now at startProcess: done updating pids map
+12-27 20:23:23.048 W/ActivityManager(  655): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10215, TargetPkg: com.google.android.gms
+12-27 20:23:23.480 W/ActivityManager(  655): Skipping manifest association check for null package. SourceUid: 10215, SourcePkg: null, TargetUid: 10215, TargetPkg: com.google.android.gms
+12-27 20:23:23.551 W/ActivityManager(  655): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10215, TargetPkg: com.google.android.gms
+12-27 20:23:24.851 I/ActivityManager(  655): Process com.google.android.nfc (pid 5105) has died: pers PER 
+12-27 20:23:24.852 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 5105:com.google.android.nfc/1027}
+12-27 20:23:24.886 I/ActivityManager(  655): Start proc 5170:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:23:28.236 I/ActivityManager(  655): Process com.google.android.nfc (pid 5170) has died: pers PER 
+12-27 20:23:28.238 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 5170:com.google.android.nfc/1027}
+12-27 20:23:28.253 I/ActivityManager(  655): Start proc 5202:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:23:31.201 W/ActivityManager(  655): Skipping manifest association check for null package. SourceUid: 10215, SourcePkg: null, TargetUid: 10215, TargetPkg: com.google.android.gms
+12-27 20:23:31.509 I/ActivityManager(  655): Process com.google.android.nfc (pid 5202) has died: pers PER 
+12-27 20:23:31.514 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 5202:com.google.android.nfc/1027}
+12-27 20:23:31.585 W/ActivityManager(  655): Slow operation: 70ms so far, now at startProcess: returned from zygote!
+12-27 20:23:31.585 W/ActivityManager(  655): Slow operation: 71ms so far, now at startProcess: done updating battery stats
+12-27 20:23:31.585 W/ActivityManager(  655): Slow operation: 71ms so far, now at startProcess: building log message
+12-27 20:23:31.585 I/ActivityManager(  655): Start proc 5234:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:23:31.585 W/ActivityManager(  655): Slow operation: 71ms so far, now at startProcess: starting to update pids map
+12-27 20:23:31.586 W/ActivityManager(  655): Slow operation: 71ms so far, now at startProcess: done updating pids map
+12-27 20:23:34.694 I/ActivityManager(  655): Process com.google.android.nfc (pid 5234) has died: pers PER 
+12-27 20:23:34.698 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 5234:com.google.android.nfc/1027}
+12-27 20:23:34.723 I/ActivityManager(  655): Start proc 5256:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:23:37.895 I/ActivityManager(  655): Process com.google.android.nfc (pid 5256) has died: pers PER 
+12-27 20:23:37.896 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 5256:com.google.android.nfc/1027}
+12-27 20:23:37.903 I/ActivityManager(  655): Start proc 5277:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:23:40.974 I/ActivityManager(  655): Process com.google.android.nfc (pid 5277) has died: pers PER 
+12-27 20:23:40.974 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 5277:com.google.android.nfc/1027}
+12-27 20:23:40.982 I/ActivityManager(  655): Start proc 5313:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:23:44.054 I/ActivityManager(  655): Process com.google.android.nfc (pid 5313) has died: pers PER 
+12-27 20:23:44.056 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 5313:com.google.android.nfc/1027}
+12-27 20:23:44.071 I/ActivityManager(  655): Start proc 5333:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:23:47.138 I/ActivityManager(  655): Process com.google.android.nfc (pid 5333) has died: pers PER 
+12-27 20:23:47.140 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 5333:com.google.android.nfc/1027}
+12-27 20:23:47.148 I/ActivityManager(  655): Start proc 5350:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:23:50.212 I/ActivityManager(  655): Process com.google.android.nfc (pid 5350) has died: pers PER 
+12-27 20:23:50.213 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 5350:com.google.android.nfc/1027}
+12-27 20:23:50.220 I/ActivityManager(  655): Start proc 5367:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:23:53.288 I/ActivityManager(  655): Process com.google.android.nfc (pid 5367) has died: pers PER 
+12-27 20:23:53.289 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 5367:com.google.android.nfc/1027}
+12-27 20:23:53.300 I/ActivityManager(  655): Start proc 5387:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:23:56.366 I/ActivityManager(  655): Process com.google.android.nfc (pid 5387) has died: pers PER 
+12-27 20:23:56.367 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 5387:com.google.android.nfc/1027}
+12-27 20:23:56.375 I/ActivityManager(  655): Start proc 5404:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:23:57.004 I/ActivityManager(  655): Process com.google.android.googlequicksearchbox:search (pid 2074) has died: cch CEM 
+12-27 20:23:57.011 W/ActivityManager(  655): pid 655 system sent binder code 13 with flags 1 and got error -32
+12-27 20:23:57.011 W/ActivityManager(  655): Exception when unbinding service com.google.android.googlequicksearchbox/com.google.frameworks.client.data.android.server.tiktok.search.GoogleappProcessEndpointService
+12-27 20:23:57.011 W/ActivityManager(  655): android.os.DeadObjectException
+12-27 20:23:57.011 W/ActivityManager(  655): 	at android.os.BinderProxy.transactNative(Native Method)
+12-27 20:23:57.011 W/ActivityManager(  655): 	at android.os.BinderProxy.transact(BinderProxy.java:694)
+12-27 20:23:57.011 W/ActivityManager(  655): 	at android.app.IApplicationThread$Stub$Proxy.scheduleUnbindService(IApplicationThread.java:1835)
+12-27 20:23:57.011 W/ActivityManager(  655): 	at android.app.IApplicationThread$Delegator.scheduleUnbindService(IApplicationThread.java:285)
+12-27 20:23:57.011 W/ActivityManager(  655): 	at com.android.server.am.ActiveServices.removeConnectionLocked(ActiveServices.java:7686)
+12-27 20:23:57.011 W/ActivityManager(  655): 	at com.android.server.am.ActiveServices.killServicesLocked(ActiveServices.java:8382)
+12-27 20:23:57.011 W/ActivityManager(  655): 	at com.android.server.am.ActivityManagerService.cleanUpApplicationRecordLocked(ActivityManagerService.java:14969)
+12-27 20:23:57.011 W/ActivityManager(  655): 	at com.android.server.am.ActivityManagerService.handleAppDiedLocked(ActivityManagerService.java:4233)
+12-27 20:23:57.011 W/ActivityManager(  655): 	at com.android.server.am.ActivityManagerService.appDiedLocked(ActivityManagerService.java:4428)
+12-27 20:23:57.011 W/ActivityManager(  655): 	at com.android.server.am.ActivityManagerService$AppDeathRecipient.binderDied(ActivityManagerService.java:1787)
+12-27 20:23:57.011 W/ActivityManager(  655): 	at android.os.IBinder$DeathRecipient.binderDied(IBinder.java:339)
+12-27 20:23:57.011 W/ActivityManager(  655): 	at android.os.BinderProxy.sendDeathNotice(BinderProxy.java:985)
+12-27 20:23:57.013 W/ActivityManager(  655): pid 655 system sent binder code 32 with flags 1 and got error -32
+12-27 20:23:57.013 W/ActivityManager(  655): pid 655 system sent binder code 43 with flags 1 and got error -32
+12-27 20:23:57.015 I/ActivityManager(  655): Process com.google.android.googlequicksearchbox:googleapp (pid 2476) has died: cch CEM 
+12-27 20:23:59.431 I/ActivityManager(  655): Process com.google.android.nfc (pid 5404) has died: pers PER 
+12-27 20:23:59.432 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 5404:com.google.android.nfc/1027}
+12-27 20:23:59.439 I/ActivityManager(  655): Start proc 5426:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:24:02.496 I/ActivityManager(  655): Process com.google.android.nfc (pid 5426) has died: pers PER 
+12-27 20:24:02.497 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 5426:com.google.android.nfc/1027}
+12-27 20:24:02.505 I/ActivityManager(  655): Start proc 5443:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:24:05.577 I/ActivityManager(  655): Process com.google.android.nfc (pid 5443) has died: pers PER 
+12-27 20:24:05.578 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 5443:com.google.android.nfc/1027}
+12-27 20:24:05.585 I/ActivityManager(  655): Start proc 5460:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:24:08.644 I/ActivityManager(  655): Process com.google.android.nfc (pid 5460) has died: pers PER 
+12-27 20:24:08.645 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 5460:com.google.android.nfc/1027}
+12-27 20:24:08.654 I/ActivityManager(  655): Start proc 5477:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:24:11.724 I/ActivityManager(  655): Process com.google.android.nfc (pid 5477) has died: pers PER 
+12-27 20:24:11.725 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 5477:com.google.android.nfc/1027}
+12-27 20:24:11.732 I/ActivityManager(  655): Start proc 5494:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:24:14.800 I/ActivityManager(  655): Process com.google.android.nfc (pid 5494) has died: pers PER 
+12-27 20:24:14.801 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 5494:com.google.android.nfc/1027}
+12-27 20:24:14.810 I/ActivityManager(  655): Start proc 5511:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:24:15.214 W/ActivityManager(  655): Unable to start service Intent { act=com.google.android.play.core.splitinstall.BIND_SPLIT_INSTALL_SERVICE xflg=0x4 pkg=com.android.vending } U=0: not found
+12-27 20:24:15.606 W/ActivityManager(  655): Skipping manifest association check for null package. SourceUid: 10215, SourcePkg: null, TargetUid: 10215, TargetPkg: com.google.android.gms
+12-27 20:24:17.859 I/ActivityManager(  655): Process com.google.android.nfc (pid 5511) has died: pers PER 
+12-27 20:24:17.860 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 5511:com.google.android.nfc/1027}
+12-27 20:24:17.867 I/ActivityManager(  655): Start proc 5556:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:24:20.926 I/ActivityManager(  655): Process com.google.android.nfc (pid 5556) has died: pers PER 
+12-27 20:24:20.928 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 5556:com.google.android.nfc/1027}
+12-27 20:24:20.935 I/ActivityManager(  655): Start proc 5580:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:24:22.730 W/ActivityManager(  655): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10158, TargetPkg: com.google.android.settings.intelligence
+12-27 20:24:22.730 W/ActivityManager(  655): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10158, TargetPkg: com.google.android.settings.intelligence
+12-27 20:24:22.758 I/ActivityManager(  655): Killing 4569:com.google.android.settings.intelligence/u0a158 (adj 0): change com.google.android.settings.intelligence
+12-27 20:24:22.761 W/ActivityManager(  655): Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.worker.RoutinesJobIntentService in 1482ms for connection
+12-27 20:24:22.779 W/ActivityManager(  655): ProcessRecord{c0c4095 0:com.google.android.settings.intelligence/u0a158} is attached to a previous process 4569
+12-27 20:24:22.830 I/ActivityManager(  655): Start proc 5603:com.google.android.settings.intelligence/u0a158 for bound-service {com.google.android.settings.intelligence/androidx.work.impl.background.systemjob.SystemJobService}
+12-27 20:24:22.833 W/ActivityManager(  655): Slow operation: 53ms so far, now at startProcess: starting to update pids map
+12-27 20:24:22.833 W/ActivityManager(  655): Slow operation: 53ms so far, now at startProcess: done updating pids map
+12-27 20:24:23.290 W/ActivityManager(  655): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10158, TargetPkg: com.google.android.settings.intelligence
+12-27 20:24:23.290 W/ActivityManager(  655): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10158, TargetPkg: com.google.android.settings.intelligence
+12-27 20:24:23.303 W/ActivityManager(  655): Unable to start service Intent { act=com.google.android.gms.home.wifipresence.service.START xflg=0x4 pkg=com.google.android.gms } U=0: not found
+12-27 20:24:23.303 W/ActivityManager(  655): Unbind failed: could not find connection for android.os.BinderProxy@c99ab24
+12-27 20:24:23.305 W/ActivityManager(  655): Unable to start service Intent { act=com.google.android.gms.home.wifipresence.service.START xflg=0x4 pkg=com.google.android.gms } U=0: not found
+12-27 20:24:23.305 W/ActivityManager(  655): Unbind failed: could not find connection for android.os.BinderProxy@16b068d
+12-27 20:24:23.339 W/ActivityManager(  655): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10158, TargetPkg: com.google.android.settings.intelligence
+12-27 20:24:23.340 W/ActivityManager(  655): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10158, TargetPkg: com.google.android.settings.intelligence
+12-27 20:24:23.363 W/ActivityManager(  655): pid 5603 com.google.android.settings.intelligence sent binder code 6 with flags 2 and got error -74
+12-27 20:24:23.370 W/ActivityManager(  655): Unable to start service Intent { act=com.google.android.gms.home.wifipresence.service.START xflg=0x4 pkg=com.google.android.gms } U=0: not found
+12-27 20:24:23.371 W/ActivityManager(  655): Unbind failed: could not find connection for android.os.BinderProxy@1935748
+12-27 20:24:23.377 W/ActivityManager(  655): Unable to start service Intent { act=com.google.android.gms.home.wifipresence.service.START xflg=0x4 pkg=com.google.android.gms } U=0: not found
+12-27 20:24:23.388 W/ActivityManager(  655): Unbind failed: could not find connection for android.os.BinderProxy@a0449e1
+12-27 20:24:24.009 I/ActivityManager(  655): Process com.google.android.nfc (pid 5580) has died: pers PER 
+12-27 20:24:24.010 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 5580:com.google.android.nfc/1027}
+12-27 20:24:24.017 I/ActivityManager(  655): Start proc 5638:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:24:25.585 W/ActivityManager(  655): pid 655 system sent binder code 2 with flags 1 and got error -32
+12-27 20:24:25.586 W/ActivityManager(  655): pid 655 system sent binder code 2 with flags 1 and got error -32
+12-27 20:24:25.591 W/ActivityManager(  655): pid 655 system sent binder code 2 with flags 1 and got error -32
+12-27 20:24:25.593 W/ActivityManager(  655): pid 655 system sent binder code 2 with flags 1 and got error -32
+12-27 20:24:25.594 W/ActivityManager(  655): pid 655 system sent binder code 2 with flags 1 and got error -32
+12-27 20:24:25.594 W/ActivityManager(  655): pid 655 system sent binder code 2 with flags 1 and got error -32
+12-27 20:24:25.595 W/ActivityManager(  655): pid 655 system sent binder code 2 with flags 1 and got error -32
+12-27 20:24:25.596 W/ActivityManager(  655): pid 655 system sent binder code 2 with flags 1 and got error -32
+12-27 20:24:25.598 W/ActivityManager(  655): pid 655 system sent binder code 2 with flags 1 and got error -32
+12-27 20:24:25.599 W/ActivityManager(  655): pid 655 system sent binder code 2 with flags 1 and got error -32
+12-27 20:24:25.600 W/ActivityManager(  655): pid 655 system sent binder code 2 with flags 1 and got error -32
+12-27 20:24:25.600 W/ActivityManager(  655): pid 655 system sent binder code 2 with flags 1 and got error -32
+12-27 20:24:25.601 W/ActivityManager(  655): pid 655 system sent binder code 2 with flags 1 and got error -32
+12-27 20:24:25.605 W/ActivityManager(  655): pid 655 system sent binder code 2 with flags 1 and got error -32
+12-27 20:24:25.608 W/ActivityManager(  655): pid 655 system sent binder code 2 with flags 1 and got error -32
+12-27 20:24:25.614 W/ActivityManager(  655): pid 655 system sent binder code 2 with flags 1 and got error -32
+12-27 20:24:25.672 W/ActivityManager(  655): pid 655 system sent binder code 2 with flags 1 and got error -32
+12-27 20:24:25.672 W/ActivityManager(  655): pid 655 system sent binder code 2 with flags 1 and got error -32
+12-27 20:24:25.673 W/ActivityManager(  655): pid 655 system sent binder code 2 with flags 1 and got error -32
+12-27 20:24:25.673 W/ActivityManager(  655): pid 655 system sent binder code 2 with flags 1 and got error -32
+12-27 20:24:25.678 W/ActivityManager(  655): pid 655 system sent binder code 2 with flags 1 and got error -32
+12-27 20:24:25.678 W/ActivityManager(  655): pid 655 system sent binder code 2 with flags 1 and got error -32
+12-27 20:24:25.679 W/ActivityManager(  655): pid 655 system sent binder code 2 with flags 1 and got error -32
+12-27 20:24:27.080 I/ActivityManager(  655): Process com.google.android.nfc (pid 5638) has died: pers PER 
+12-27 20:24:27.081 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 5638:com.google.android.nfc/1027}
+12-27 20:24:27.088 I/ActivityManager(  655): Start proc 5655:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:24:30.151 I/ActivityManager(  655): Process com.google.android.nfc (pid 5655) has died: pers PER 
+12-27 20:24:30.152 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 5655:com.google.android.nfc/1027}
+12-27 20:24:30.159 I/ActivityManager(  655): Start proc 5672:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:24:32.733 W/ActivityManager(  655): pid 655 system sent binder code 2 with flags 1 and got error -32
+12-27 20:24:33.218 I/ActivityManager(  655): Process com.google.android.nfc (pid 5672) has died: pers PER 
+12-27 20:24:33.219 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 5672:com.google.android.nfc/1027}
+12-27 20:24:33.226 I/ActivityManager(  655): Start proc 5689:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:24:36.281 I/ActivityManager(  655): Process com.google.android.nfc (pid 5689) has died: pers PER 
+12-27 20:24:36.282 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 5689:com.google.android.nfc/1027}
+12-27 20:24:36.289 I/ActivityManager(  655): Start proc 5706:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:24:39.346 I/ActivityManager(  655): Process com.google.android.nfc (pid 5706) has died: pers PER 
+12-27 20:24:39.347 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 5706:com.google.android.nfc/1027}
+12-27 20:24:39.353 I/ActivityManager(  655): Start proc 5728:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:24:42.409 I/ActivityManager(  655): Process com.google.android.nfc (pid 5728) has died: pers PER 
+12-27 20:24:42.411 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 5728:com.google.android.nfc/1027}
+12-27 20:24:42.418 I/ActivityManager(  655): Start proc 5745:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:24:45.474 I/ActivityManager(  655): Process com.google.android.nfc (pid 5745) has died: pers PER 
+12-27 20:24:45.475 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 5745:com.google.android.nfc/1027}
+12-27 20:24:45.481 I/ActivityManager(  655): Start proc 5762:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:24:48.548 I/ActivityManager(  655): Process com.google.android.nfc (pid 5762) has died: pers PER 
+12-27 20:24:48.549 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 5762:com.google.android.nfc/1027}
+12-27 20:24:48.557 I/ActivityManager(  655): Start proc 5779:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:24:51.609 I/ActivityManager(  655): Process com.google.android.nfc (pid 5779) has died: pers PER 
+12-27 20:24:51.610 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 5779:com.google.android.nfc/1027}
+12-27 20:24:51.617 I/ActivityManager(  655): Start proc 5796:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:24:54.689 I/ActivityManager(  655): Process com.google.android.nfc (pid 5796) has died: pers PER 
+12-27 20:24:54.690 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 5796:com.google.android.nfc/1027}
+12-27 20:24:54.698 I/ActivityManager(  655): Start proc 5813:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:24:57.757 I/ActivityManager(  655): Process com.google.android.nfc (pid 5813) has died: pers PER 
+12-27 20:24:57.758 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 5813:com.google.android.nfc/1027}
+12-27 20:24:57.765 I/ActivityManager(  655): Start proc 5830:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:25:00.839 I/ActivityManager(  655): Process com.google.android.nfc (pid 5830) has died: pers PER 
+12-27 20:25:00.840 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 5830:com.google.android.nfc/1027}
+12-27 20:25:00.847 I/ActivityManager(  655): Start proc 5852:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:25:03.907 I/ActivityManager(  655): Process com.google.android.nfc (pid 5852) has died: pers PER 
+12-27 20:25:03.908 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 5852:com.google.android.nfc/1027}
+12-27 20:25:03.916 I/ActivityManager(  655): Start proc 5869:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:25:06.984 I/ActivityManager(  655): Process com.google.android.nfc (pid 5869) has died: pers PER 
+12-27 20:25:06.985 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 5869:com.google.android.nfc/1027}
+12-27 20:25:06.991 I/ActivityManager(  655): Start proc 5886:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:25:07.444 I/ActivityManager(  655): binder error: kill 2471 Sync transaction while frozen
+12-27 20:25:07.444 I/ActivityManager(  655): Killing 2471:android.process.acore/u0a109 (adj 905): Sync transaction while frozen
+12-27 20:25:07.448 W/ActivityManager(  655): pid 3524 com.google.android.dialer sent binder code 24 with flags 0 and got error -2147483639
+12-27 20:25:07.454 I/ActivityManager(  655): binder error: kill 2471 Sync transaction while frozen
+12-27 20:25:07.454 I/ActivityManager(  655): Process android.process.acore (pid 2471) early provider death
+12-27 20:25:10.043 I/ActivityManager(  655): Process com.google.android.nfc (pid 5886) has died: pers PER 
+12-27 20:25:10.044 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 5886:com.google.android.nfc/1027}
+12-27 20:25:10.052 I/ActivityManager(  655): Start proc 5923:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:25:13.116 I/ActivityManager(  655): Process com.google.android.nfc (pid 5923) has died: pers PER 
+12-27 20:25:13.117 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 5923:com.google.android.nfc/1027}
+12-27 20:25:13.124 I/ActivityManager(  655): Start proc 5940:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:25:16.182 I/ActivityManager(  655): Process com.google.android.nfc (pid 5940) has died: pers PER 
+12-27 20:25:16.183 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 5940:com.google.android.nfc/1027}
+12-27 20:25:16.192 I/ActivityManager(  655): Start proc 5958:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:25:19.256 I/ActivityManager(  655): Process com.google.android.nfc (pid 5958) has died: pers PER 
+12-27 20:25:19.258 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 5958:com.google.android.nfc/1027}
+12-27 20:25:19.265 I/ActivityManager(  655): Start proc 5975:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:25:22.338 I/ActivityManager(  655): Process com.google.android.nfc (pid 5975) has died: pers PER 
+12-27 20:25:22.339 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 5975:com.google.android.nfc/1027}
+12-27 20:25:22.347 I/ActivityManager(  655): Start proc 5997:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:25:25.413 I/ActivityManager(  655): Process com.google.android.nfc (pid 5997) has died: pers PER 
+12-27 20:25:25.414 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 5997:com.google.android.nfc/1027}
+12-27 20:25:25.421 I/ActivityManager(  655): Start proc 6014:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:25:28.481 I/ActivityManager(  655): Process com.google.android.nfc (pid 6014) has died: pers PER 
+12-27 20:25:28.482 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 6014:com.google.android.nfc/1027}
+12-27 20:25:28.489 I/ActivityManager(  655): Start proc 6031:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:25:31.557 I/ActivityManager(  655): Process com.google.android.nfc (pid 6031) has died: pers PER 
+12-27 20:25:31.557 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 6031:com.google.android.nfc/1027}
+12-27 20:25:31.564 I/ActivityManager(  655): Start proc 6048:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:25:34.643 I/ActivityManager(  655): Process com.google.android.nfc (pid 6048) has died: pers PER 
+12-27 20:25:34.644 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 6048:com.google.android.nfc/1027}
+12-27 20:25:34.651 I/ActivityManager(  655): Start proc 6065:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:25:37.700 I/ActivityManager(  655): Process com.google.android.nfc (pid 6065) has died: pers PER 
+12-27 20:25:37.700 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 6065:com.google.android.nfc/1027}
+12-27 20:25:37.708 I/ActivityManager(  655): Start proc 6082:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:25:40.765 I/ActivityManager(  655): Process com.google.android.nfc (pid 6082) has died: pers PER 
+12-27 20:25:40.767 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 6082:com.google.android.nfc/1027}
+12-27 20:25:40.774 I/ActivityManager(  655): Start proc 6104:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:25:43.839 I/ActivityManager(  655): Process com.google.android.nfc (pid 6104) has died: pers PER 
+12-27 20:25:43.840 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 6104:com.google.android.nfc/1027}
+12-27 20:25:43.847 I/ActivityManager(  655): Start proc 6121:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:25:46.911 I/ActivityManager(  655): Process com.google.android.nfc (pid 6121) has died: pers PER 
+12-27 20:25:46.912 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 6121:com.google.android.nfc/1027}
+12-27 20:25:46.920 I/ActivityManager(  655): Start proc 6138:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:25:49.977 I/ActivityManager(  655): Process com.google.android.nfc (pid 6138) has died: pers PER 
+12-27 20:25:49.978 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 6138:com.google.android.nfc/1027}
+12-27 20:25:49.985 I/ActivityManager(  655): Start proc 6155:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:25:53.054 I/ActivityManager(  655): Process com.google.android.nfc (pid 6155) has died: pers PER 
+12-27 20:25:53.055 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 6155:com.google.android.nfc/1027}
+12-27 20:25:53.063 I/ActivityManager(  655): Start proc 6172:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:25:56.139 I/ActivityManager(  655): Process com.google.android.nfc (pid 6172) has died: pers PER 
+12-27 20:25:56.140 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 6172:com.google.android.nfc/1027}
+12-27 20:25:56.149 I/ActivityManager(  655): Start proc 6189:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:25:59.204 I/ActivityManager(  655): Process com.google.android.nfc (pid 6189) has died: pers PER 
+12-27 20:25:59.206 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 6189:com.google.android.nfc/1027}
+12-27 20:25:59.214 I/ActivityManager(  655): Start proc 6209:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:26:02.294 I/ActivityManager(  655): Process com.google.android.nfc (pid 6209) has died: pers PER 
+12-27 20:26:02.295 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 6209:com.google.android.nfc/1027}
+12-27 20:26:02.303 I/ActivityManager(  655): Start proc 6231:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:26:05.360 I/ActivityManager(  655): Process com.google.android.nfc (pid 6231) has died: pers PER 
+12-27 20:26:05.361 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 6231:com.google.android.nfc/1027}
+12-27 20:26:05.368 I/ActivityManager(  655): Start proc 6248:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:26:08.433 I/ActivityManager(  655): Process com.google.android.nfc (pid 6248) has died: pers PER 
+12-27 20:26:08.435 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 6248:com.google.android.nfc/1027}
+12-27 20:26:08.443 I/ActivityManager(  655): Start proc 6265:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:26:11.503 I/ActivityManager(  655): Process com.google.android.nfc (pid 6265) has died: pers PER 
+12-27 20:26:11.504 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 6265:com.google.android.nfc/1027}
+12-27 20:26:11.512 I/ActivityManager(  655): Start proc 6282:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:26:14.570 I/ActivityManager(  655): Process com.google.android.nfc (pid 6282) has died: pers PER 
+12-27 20:26:14.571 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 6282:com.google.android.nfc/1027}
+12-27 20:26:14.578 I/ActivityManager(  655): Start proc 6299:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:26:17.647 I/ActivityManager(  655): Process com.google.android.nfc (pid 6299) has died: pers PER 
+12-27 20:26:17.648 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 6299:com.google.android.nfc/1027}
+12-27 20:26:17.655 I/ActivityManager(  655): Start proc 6316:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:26:20.728 I/ActivityManager(  655): Process com.google.android.nfc (pid 6316) has died: pers PER 
+12-27 20:26:20.729 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 6316:com.google.android.nfc/1027}
+12-27 20:26:20.736 I/ActivityManager(  655): Start proc 6338:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:26:23.806 I/ActivityManager(  655): Process com.google.android.nfc (pid 6338) has died: pers PER 
+12-27 20:26:23.806 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 6338:com.google.android.nfc/1027}
+12-27 20:26:23.813 I/ActivityManager(  655): Start proc 6355:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:26:26.885 I/ActivityManager(  655): Process com.google.android.nfc (pid 6355) has died: pers PER 
+12-27 20:26:26.885 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 6355:com.google.android.nfc/1027}
+12-27 20:26:26.893 I/ActivityManager(  655): Start proc 6372:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:26:29.961 I/ActivityManager(  655): Process com.google.android.nfc (pid 6372) has died: pers PER 
+12-27 20:26:29.962 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 6372:com.google.android.nfc/1027}
+12-27 20:26:29.969 I/ActivityManager(  655): Start proc 6389:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:26:33.045 I/ActivityManager(  655): Process com.google.android.nfc (pid 6389) has died: pers PER 
+12-27 20:26:33.046 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 6389:com.google.android.nfc/1027}
+12-27 20:26:33.055 I/ActivityManager(  655): Start proc 6407:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:26:36.118 I/ActivityManager(  655): Process com.google.android.nfc (pid 6407) has died: pers PER 
+12-27 20:26:36.119 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 6407:com.google.android.nfc/1027}
+12-27 20:26:36.126 I/ActivityManager(  655): Start proc 6424:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:26:39.192 I/ActivityManager(  655): Process com.google.android.nfc (pid 6424) has died: pers PER 
+12-27 20:26:39.193 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 6424:com.google.android.nfc/1027}
+12-27 20:26:39.201 I/ActivityManager(  655): Start proc 6441:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:26:42.263 I/ActivityManager(  655): Process com.google.android.nfc (pid 6441) has died: pers PER 
+12-27 20:26:42.264 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 6441:com.google.android.nfc/1027}
+12-27 20:26:42.271 I/ActivityManager(  655): Start proc 6463:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:26:45.323 I/ActivityManager(  655): Process com.google.android.nfc (pid 6463) has died: pers PER 
+12-27 20:26:45.324 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 6463:com.google.android.nfc/1027}
+12-27 20:26:45.331 I/ActivityManager(  655): Start proc 6480:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:26:48.395 I/ActivityManager(  655): Process com.google.android.nfc (pid 6480) has died: pers PER 
+12-27 20:26:48.396 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 6480:com.google.android.nfc/1027}
+12-27 20:26:48.406 I/ActivityManager(  655): Start proc 6498:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:26:51.461 I/ActivityManager(  655): Process com.google.android.nfc (pid 6498) has died: pers PER 
+12-27 20:26:51.462 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 6498:com.google.android.nfc/1027}
+12-27 20:26:51.469 I/ActivityManager(  655): Start proc 6515:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:26:54.542 I/ActivityManager(  655): Process com.google.android.nfc (pid 6515) has died: pers PER 
+12-27 20:26:54.543 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 6515:com.google.android.nfc/1027}
+12-27 20:26:54.551 I/ActivityManager(  655): Start proc 6532:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:26:57.618 I/ActivityManager(  655): Process com.google.android.nfc (pid 6532) has died: pers PER 
+12-27 20:26:57.618 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 6532:com.google.android.nfc/1027}
+12-27 20:26:57.625 I/ActivityManager(  655): Start proc 6549:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:27:00.691 I/ActivityManager(  655): Process com.google.android.nfc (pid 6549) has died: pers PER 
+12-27 20:27:00.691 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 6549:com.google.android.nfc/1027}
+12-27 20:27:00.702 I/ActivityManager(  655): Start proc 6571:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:27:03.780 I/ActivityManager(  655): Process com.google.android.nfc (pid 6571) has died: pers PER 
+12-27 20:27:03.780 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 6571:com.google.android.nfc/1027}
+12-27 20:27:03.787 I/ActivityManager(  655): Start proc 6588:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:27:06.867 I/ActivityManager(  655): Process com.google.android.nfc (pid 6588) has died: pers PER 
+12-27 20:27:06.868 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 6588:com.google.android.nfc/1027}
+12-27 20:27:06.875 I/ActivityManager(  655): Start proc 6605:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:27:09.941 I/ActivityManager(  655): Process com.google.android.nfc (pid 6605) has died: pers PER 
+12-27 20:27:09.942 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 6605:com.google.android.nfc/1027}
+12-27 20:27:09.948 I/ActivityManager(  655): Start proc 6622:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:27:13.012 I/ActivityManager(  655): Process com.google.android.nfc (pid 6622) has died: pers PER 
+12-27 20:27:13.013 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 6622:com.google.android.nfc/1027}
+12-27 20:27:13.021 I/ActivityManager(  655): Start proc 6639:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:27:16.079 I/ActivityManager(  655): Process com.google.android.nfc (pid 6639) has died: pers PER 
+12-27 20:27:16.080 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 6639:com.google.android.nfc/1027}
+12-27 20:27:16.088 I/ActivityManager(  655): Start proc 6657:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:27:19.158 I/ActivityManager(  655): Process com.google.android.nfc (pid 6657) has died: pers PER 
+12-27 20:27:19.159 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 6657:com.google.android.nfc/1027}
+12-27 20:27:19.167 I/ActivityManager(  655): Start proc 6675:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:27:22.223 I/ActivityManager(  655): Process com.google.android.nfc (pid 6675) has died: pers PER 
+12-27 20:27:22.224 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 6675:com.google.android.nfc/1027}
+12-27 20:27:22.231 I/ActivityManager(  655): Start proc 6697:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:27:25.297 I/ActivityManager(  655): Process com.google.android.nfc (pid 6697) has died: pers PER 
+12-27 20:27:25.298 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 6697:com.google.android.nfc/1027}
+12-27 20:27:25.306 I/ActivityManager(  655): Start proc 6714:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:27:27.697 I/ActivityManager(  655): Start proc 6763:android.process.acore/u0a109 for content provider {com.android.providers.contacts/com.android.providers.contacts.VoicemailContentProvider}
+12-27 20:27:28.371 I/ActivityManager(  655): Process com.google.android.nfc (pid 6714) has died: pers PER 
+12-27 20:27:28.373 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 6714:com.google.android.nfc/1027}
+12-27 20:27:28.379 I/ActivityManager(  655): Start proc 6792:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:27:31.433 I/ActivityManager(  655): Process com.google.android.nfc (pid 6792) has died: pers PER 
+12-27 20:27:31.433 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 6792:com.google.android.nfc/1027}
+12-27 20:27:31.440 I/ActivityManager(  655): Start proc 6810:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:27:34.510 I/ActivityManager(  655): Process com.google.android.nfc (pid 6810) has died: pers PER 
+12-27 20:27:34.511 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 6810:com.google.android.nfc/1027}
+12-27 20:27:34.518 I/ActivityManager(  655): Start proc 6828:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:27:37.592 I/ActivityManager(  655): Process com.google.android.nfc (pid 6828) has died: pers PER 
+12-27 20:27:37.593 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 6828:com.google.android.nfc/1027}
+12-27 20:27:37.601 I/ActivityManager(  655): Start proc 6846:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:27:40.669 I/ActivityManager(  655): Process com.google.android.nfc (pid 6846) has died: pers PER 
+12-27 20:27:40.670 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 6846:com.google.android.nfc/1027}
+12-27 20:27:40.677 I/ActivityManager(  655): Start proc 6868:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:27:43.743 I/ActivityManager(  655): Process com.google.android.nfc (pid 6868) has died: pers PER 
+12-27 20:27:43.744 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 6868:com.google.android.nfc/1027}
+12-27 20:27:43.752 I/ActivityManager(  655): Start proc 6886:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:27:46.810 I/ActivityManager(  655): Process com.google.android.nfc (pid 6886) has died: pers PER 
+12-27 20:27:46.810 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 6886:com.google.android.nfc/1027}
+12-27 20:27:46.817 I/ActivityManager(  655): Start proc 6903:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:27:49.883 I/ActivityManager(  655): Process com.google.android.nfc (pid 6903) has died: pers PER 
+12-27 20:27:49.884 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 6903:com.google.android.nfc/1027}
+12-27 20:27:49.891 I/ActivityManager(  655): Start proc 6920:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:27:52.963 I/ActivityManager(  655): Process com.google.android.nfc (pid 6920) has died: pers PER 
+12-27 20:27:52.964 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 6920:com.google.android.nfc/1027}
+12-27 20:27:52.971 I/ActivityManager(  655): Start proc 6938:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:27:56.031 I/ActivityManager(  655): Process com.google.android.nfc (pid 6938) has died: pers PER 
+12-27 20:27:56.032 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 6938:com.google.android.nfc/1027}
+12-27 20:27:56.040 I/ActivityManager(  655): Start proc 6956:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:27:59.116 I/ActivityManager(  655): Process com.google.android.nfc (pid 6956) has died: pers PER 
+12-27 20:27:59.117 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 6956:com.google.android.nfc/1027}
+12-27 20:27:59.124 I/ActivityManager(  655): Start proc 6976:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:28:02.209 I/ActivityManager(  655): Process com.google.android.nfc (pid 6976) has died: pers PER 
+12-27 20:28:02.209 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 6976:com.google.android.nfc/1027}
+12-27 20:28:02.216 I/ActivityManager(  655): Start proc 6998:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:28:05.278 I/ActivityManager(  655): Process com.google.android.nfc (pid 6998) has died: pers PER 
+12-27 20:28:05.279 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 6998:com.google.android.nfc/1027}
+12-27 20:28:05.286 I/ActivityManager(  655): Start proc 7015:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:28:08.344 I/ActivityManager(  655): Process com.google.android.nfc (pid 7015) has died: pers PER 
+12-27 20:28:08.345 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 7015:com.google.android.nfc/1027}
+12-27 20:28:08.352 I/ActivityManager(  655): Start proc 7032:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:28:11.418 I/ActivityManager(  655): Process com.google.android.nfc (pid 7032) has died: pers PER 
+12-27 20:28:11.419 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 7032:com.google.android.nfc/1027}
+12-27 20:28:11.428 I/ActivityManager(  655): Start proc 7049:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:28:14.489 I/ActivityManager(  655): Process com.google.android.nfc (pid 7049) has died: pers PER 
+12-27 20:28:14.490 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 7049:com.google.android.nfc/1027}
+12-27 20:28:14.497 I/ActivityManager(  655): Start proc 7066:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:28:17.555 I/ActivityManager(  655): Process com.google.android.nfc (pid 7066) has died: pers PER 
+12-27 20:28:17.556 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 7066:com.google.android.nfc/1027}
+12-27 20:28:17.564 I/ActivityManager(  655): Start proc 7083:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:28:20.634 I/ActivityManager(  655): Process com.google.android.nfc (pid 7083) has died: pers PER 
+12-27 20:28:20.637 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 7083:com.google.android.nfc/1027}
+12-27 20:28:20.651 I/ActivityManager(  655): Start proc 7140:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:28:23.787 I/ActivityManager(  655): Process com.google.android.nfc (pid 7140) has died: pers PER 
+12-27 20:28:23.787 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 7140:com.google.android.nfc/1027}
+12-27 20:28:23.794 I/ActivityManager(  655): Start proc 7157:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:28:26.900 I/ActivityManager(  655): Process com.google.android.nfc (pid 7157) has died: pers PER 
+12-27 20:28:26.901 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 7157:com.google.android.nfc/1027}
+12-27 20:28:26.913 I/ActivityManager(  655): Start proc 7175:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:28:29.992 I/ActivityManager(  655): Process com.google.android.nfc (pid 7175) has died: pers PER 
+12-27 20:28:29.993 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 7175:com.google.android.nfc/1027}
+12-27 20:28:30.000 I/ActivityManager(  655): Start proc 7192:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:28:33.073 I/ActivityManager(  655): Process com.google.android.nfc (pid 7192) has died: pers PER 
+12-27 20:28:33.074 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 7192:com.google.android.nfc/1027}
+12-27 20:28:33.081 I/ActivityManager(  655): Start proc 7218:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:28:36.276 I/ActivityManager(  655): Process com.google.android.nfc (pid 7218) has died: pers PER 
+12-27 20:28:36.276 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 7218:com.google.android.nfc/1027}
+12-27 20:28:36.334 W/ActivityManager(  655): Slow operation: 58ms so far, now at startProcess: returned from zygote!
+12-27 20:28:36.335 W/ActivityManager(  655): Slow operation: 58ms so far, now at startProcess: done updating battery stats
+12-27 20:28:36.335 W/ActivityManager(  655): Slow operation: 58ms so far, now at startProcess: building log message
+12-27 20:28:36.335 I/ActivityManager(  655): Start proc 7308:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:28:36.335 W/ActivityManager(  655): Slow operation: 59ms so far, now at startProcess: starting to update pids map
+12-27 20:28:36.335 W/ActivityManager(  655): Slow operation: 59ms so far, now at startProcess: done updating pids map
+12-27 20:28:36.912 I/ActivityManager(  655): binder error: kill 5603 Sync transaction while frozen
+12-27 20:28:36.912 I/ActivityManager(  655): Killing 5603:com.google.android.settings.intelligence/u0a158 (adj 905): Sync transaction while frozen
+12-27 20:28:36.913 W/ActivityManager(  655): pid 1462 com.android.settings sent binder code 21 with flags 0 and got error -2147483639
+12-27 20:28:36.915 I/ActivityManager(  655): binder error: kill 5603 Sync transaction while frozen
+12-27 20:28:36.915 I/ActivityManager(  655): Process com.google.android.settings.intelligence (pid 5603) early provider death
+12-27 20:28:36.927 W/ActivityManager(  655): ProcessRecord{2de617 0:com.google.android.settings.intelligence/u0a158} is attached to a previous process 5603
+12-27 20:28:36.940 I/ActivityManager(  655): Start proc 7331:com.google.android.settings.intelligence/u0a158 for content provider {com.google.android.settings.intelligence/com.google.android.settings.intelligence.modules.gmscoreproxy.impl.PhenotypeProxyContentProvider}
+12-27 20:28:37.018 W/ActivityManager(  655): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10158, TargetPkg: com.google.android.settings.intelligence
+12-27 20:28:37.057 W/ActivityManager(  655): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10158, TargetPkg: com.google.android.settings.intelligence
+12-27 20:28:39.879 I/ActivityManager(  655): Process com.google.android.nfc (pid 7308) has died: pers PER 
+12-27 20:28:39.880 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 7308:com.google.android.nfc/1027}
+12-27 20:28:39.887 I/ActivityManager(  655): Start proc 7362:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:28:42.947 I/ActivityManager(  655): Process com.google.android.nfc (pid 7362) has died: pers PER 
+12-27 20:28:42.948 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 7362:com.google.android.nfc/1027}
+12-27 20:28:42.956 I/ActivityManager(  655): Start proc 7380:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:28:46.033 I/ActivityManager(  655): Process com.google.android.nfc (pid 7380) has died: pers PER 
+12-27 20:28:46.034 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 7380:com.google.android.nfc/1027}
+12-27 20:28:46.041 I/ActivityManager(  655): Start proc 7397:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:28:49.105 I/ActivityManager(  655): Process com.google.android.nfc (pid 7397) has died: pers PER 
+12-27 20:28:49.106 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 7397:com.google.android.nfc/1027}
+12-27 20:28:49.113 I/ActivityManager(  655): Start proc 7414:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:28:52.176 I/ActivityManager(  655): Process com.google.android.nfc (pid 7414) has died: pers PER 
+12-27 20:28:52.177 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 7414:com.google.android.nfc/1027}
+12-27 20:28:52.184 I/ActivityManager(  655): Start proc 7431:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:28:55.244 I/ActivityManager(  655): Process com.google.android.nfc (pid 7431) has died: pers PER 
+12-27 20:28:55.246 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 7431:com.google.android.nfc/1027}
+12-27 20:28:55.252 I/ActivityManager(  655): Start proc 7448:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:28:58.324 I/ActivityManager(  655): Process com.google.android.nfc (pid 7448) has died: pers PER 
+12-27 20:28:58.325 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 7448:com.google.android.nfc/1027}
+12-27 20:28:58.331 I/ActivityManager(  655): Start proc 7470:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:29:01.400 I/ActivityManager(  655): Process com.google.android.nfc (pid 7470) has died: pers PER 
+12-27 20:29:01.401 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 7470:com.google.android.nfc/1027}
+12-27 20:29:01.410 I/ActivityManager(  655): Start proc 7490:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:29:04.475 I/ActivityManager(  655): Process com.google.android.nfc (pid 7490) has died: pers PER 
+12-27 20:29:04.476 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 7490:com.google.android.nfc/1027}
+12-27 20:29:04.483 I/ActivityManager(  655): Start proc 7507:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:29:07.543 I/ActivityManager(  655): Process com.google.android.nfc (pid 7507) has died: pers PER 
+12-27 20:29:07.543 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 7507:com.google.android.nfc/1027}
+12-27 20:29:07.553 I/ActivityManager(  655): Start proc 7524:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:29:10.612 I/ActivityManager(  655): Process com.google.android.nfc (pid 7524) has died: pers PER 
+12-27 20:29:10.613 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 7524:com.google.android.nfc/1027}
+12-27 20:29:10.619 I/ActivityManager(  655): Start proc 7541:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:29:13.686 I/ActivityManager(  655): Process com.google.android.nfc (pid 7541) has died: pers PER 
+12-27 20:29:13.686 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 7541:com.google.android.nfc/1027}
+12-27 20:29:13.693 I/ActivityManager(  655): Start proc 7558:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:29:16.750 I/ActivityManager(  655): Process com.google.android.nfc (pid 7558) has died: pers PER 
+12-27 20:29:16.751 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 7558:com.google.android.nfc/1027}
+12-27 20:29:16.759 I/ActivityManager(  655): Start proc 7580:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:29:19.823 I/ActivityManager(  655): Process com.google.android.nfc (pid 7580) has died: pers PER 
+12-27 20:29:19.824 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 7580:com.google.android.nfc/1027}
+12-27 20:29:19.833 I/ActivityManager(  655): Start proc 7597:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:29:22.901 I/ActivityManager(  655): Process com.google.android.nfc (pid 7597) has died: pers PER 
+12-27 20:29:22.902 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 7597:com.google.android.nfc/1027}
+12-27 20:29:22.910 I/ActivityManager(  655): Start proc 7614:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:29:25.973 I/ActivityManager(  655): Process com.google.android.nfc (pid 7614) has died: pers PER 
+12-27 20:29:25.974 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 7614:com.google.android.nfc/1027}
+12-27 20:29:25.981 I/ActivityManager(  655): Start proc 7631:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:29:29.063 I/ActivityManager(  655): Process com.google.android.nfc (pid 7631) has died: pers PER 
+12-27 20:29:29.064 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 7631:com.google.android.nfc/1027}
+12-27 20:29:29.072 I/ActivityManager(  655): Start proc 7648:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:29:32.135 I/ActivityManager(  655): Process com.google.android.nfc (pid 7648) has died: pers PER 
+12-27 20:29:32.136 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 7648:com.google.android.nfc/1027}
+12-27 20:29:32.144 I/ActivityManager(  655): Start proc 7665:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:29:35.206 I/ActivityManager(  655): Process com.google.android.nfc (pid 7665) has died: pers PER 
+12-27 20:29:35.207 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 7665:com.google.android.nfc/1027}
+12-27 20:29:35.214 I/ActivityManager(  655): Start proc 7682:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:29:38.273 I/ActivityManager(  655): Process com.google.android.nfc (pid 7682) has died: pers PER 
+12-27 20:29:38.274 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 7682:com.google.android.nfc/1027}
+12-27 20:29:38.281 I/ActivityManager(  655): Start proc 7704:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:29:41.342 I/ActivityManager(  655): Process com.google.android.nfc (pid 7704) has died: pers PER 
+12-27 20:29:41.343 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 7704:com.google.android.nfc/1027}
+12-27 20:29:41.352 I/ActivityManager(  655): Start proc 7721:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:29:44.412 I/ActivityManager(  655): Process com.google.android.nfc (pid 7721) has died: pers PER 
+12-27 20:29:44.414 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 7721:com.google.android.nfc/1027}
+12-27 20:29:44.421 I/ActivityManager(  655): Start proc 7738:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:29:47.474 I/ActivityManager(  655): Process com.google.android.nfc (pid 7738) has died: pers PER 
+12-27 20:29:47.475 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 7738:com.google.android.nfc/1027}
+12-27 20:29:47.482 I/ActivityManager(  655): Start proc 7755:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:29:50.543 I/ActivityManager(  655): Process com.google.android.nfc (pid 7755) has died: pers PER 
+12-27 20:29:50.545 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 7755:com.google.android.nfc/1027}
+12-27 20:29:50.552 I/ActivityManager(  655): Start proc 7772:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:29:53.609 I/ActivityManager(  655): Process com.google.android.nfc (pid 7772) has died: pers PER 
+12-27 20:29:53.610 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 7772:com.google.android.nfc/1027}
+12-27 20:29:53.617 I/ActivityManager(  655): Start proc 7789:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:29:56.693 I/ActivityManager(  655): Process com.google.android.nfc (pid 7789) has died: pers PER 
+12-27 20:29:56.694 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 7789:com.google.android.nfc/1027}
+12-27 20:29:56.701 I/ActivityManager(  655): Start proc 7811:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:29:59.761 I/ActivityManager(  655): Process com.google.android.nfc (pid 7811) has died: pers PER 
+12-27 20:29:59.762 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 7811:com.google.android.nfc/1027}
+12-27 20:29:59.769 I/ActivityManager(  655): Start proc 7828:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:30:02.833 I/ActivityManager(  655): Process com.google.android.nfc (pid 7828) has died: pers PER 
+12-27 20:30:02.834 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 7828:com.google.android.nfc/1027}
+12-27 20:30:02.842 I/ActivityManager(  655): Start proc 7845:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:30:05.897 I/ActivityManager(  655): Process com.google.android.nfc (pid 7845) has died: pers PER 
+12-27 20:30:05.898 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 7845:com.google.android.nfc/1027}
+12-27 20:30:05.907 I/ActivityManager(  655): Start proc 7862:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:30:08.960 I/ActivityManager(  655): Process com.google.android.nfc (pid 7862) has died: pers PER 
+12-27 20:30:08.961 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 7862:com.google.android.nfc/1027}
+12-27 20:30:08.968 I/ActivityManager(  655): Start proc 7879:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:30:12.031 I/ActivityManager(  655): Process com.google.android.nfc (pid 7879) has died: pers PER 
+12-27 20:30:12.032 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 7879:com.google.android.nfc/1027}
+12-27 20:30:12.039 I/ActivityManager(  655): Start proc 7897:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:30:15.095 I/ActivityManager(  655): Process com.google.android.nfc (pid 7897) has died: pers PER 
+12-27 20:30:15.096 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 7897:com.google.android.nfc/1027}
+12-27 20:30:15.104 I/ActivityManager(  655): Start proc 7914:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:30:18.181 I/ActivityManager(  655): Process com.google.android.nfc (pid 7914) has died: pers PER 
+12-27 20:30:18.183 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 7914:com.google.android.nfc/1027}
+12-27 20:30:18.190 I/ActivityManager(  655): Start proc 7936:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:30:21.246 I/ActivityManager(  655): Process com.google.android.nfc (pid 7936) has died: pers PER 
+12-27 20:30:21.248 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 7936:com.google.android.nfc/1027}
+12-27 20:30:21.255 I/ActivityManager(  655): Start proc 7953:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:30:24.312 I/ActivityManager(  655): Process com.google.android.nfc (pid 7953) has died: pers PER 
+12-27 20:30:24.313 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 7953:com.google.android.nfc/1027}
+12-27 20:30:24.320 I/ActivityManager(  655): Start proc 7970:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:30:27.386 I/ActivityManager(  655): Process com.google.android.nfc (pid 7970) has died: pers PER 
+12-27 20:30:27.387 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 7970:com.google.android.nfc/1027}
+12-27 20:30:27.394 I/ActivityManager(  655): Start proc 7987:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:30:30.460 I/ActivityManager(  655): Process com.google.android.nfc (pid 7987) has died: pers PER 
+12-27 20:30:30.461 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 7987:com.google.android.nfc/1027}
+12-27 20:30:30.468 I/ActivityManager(  655): Start proc 8004:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:30:33.525 I/ActivityManager(  655): Process com.google.android.nfc (pid 8004) has died: pers PER 
+12-27 20:30:33.526 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 8004:com.google.android.nfc/1027}
+12-27 20:30:33.533 I/ActivityManager(  655): Start proc 8021:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:30:36.589 I/ActivityManager(  655): Process com.google.android.nfc (pid 8021) has died: pers PER 
+12-27 20:30:36.590 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 8021:com.google.android.nfc/1027}
+12-27 20:30:36.598 I/ActivityManager(  655): Start proc 8043:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:30:39.650 I/ActivityManager(  655): Process com.google.android.nfc (pid 8043) has died: pers PER 
+12-27 20:30:39.651 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 8043:com.google.android.nfc/1027}
+12-27 20:30:39.658 I/ActivityManager(  655): Start proc 8060:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:30:42.730 I/ActivityManager(  655): Process com.google.android.nfc (pid 8060) has died: pers PER 
+12-27 20:30:42.731 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 8060:com.google.android.nfc/1027}
+12-27 20:30:42.738 I/ActivityManager(  655): Start proc 8077:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:30:45.807 I/ActivityManager(  655): Process com.google.android.nfc (pid 8077) has died: pers PER 
+12-27 20:30:45.808 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 8077:com.google.android.nfc/1027}
+12-27 20:30:45.815 I/ActivityManager(  655): Start proc 8094:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:30:48.871 I/ActivityManager(  655): Process com.google.android.nfc (pid 8094) has died: pers PER 
+12-27 20:30:48.872 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 8094:com.google.android.nfc/1027}
+12-27 20:30:48.879 I/ActivityManager(  655): Start proc 8111:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:30:51.952 I/ActivityManager(  655): Process com.google.android.nfc (pid 8111) has died: pers PER 
+12-27 20:30:51.954 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 8111:com.google.android.nfc/1027}
+12-27 20:30:51.961 I/ActivityManager(  655): Start proc 8128:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:30:55.024 I/ActivityManager(  655): Process com.google.android.nfc (pid 8128) has died: pers PER 
+12-27 20:30:55.025 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 8128:com.google.android.nfc/1027}
+12-27 20:30:55.032 I/ActivityManager(  655): Start proc 8145:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:30:58.108 I/ActivityManager(  655): Process com.google.android.nfc (pid 8145) has died: pers PER 
+12-27 20:30:58.109 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 8145:com.google.android.nfc/1027}
+12-27 20:30:58.122 I/ActivityManager(  655): Start proc 8167:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:31:01.183 I/ActivityManager(  655): Process com.google.android.nfc (pid 8167) has died: pers PER 
+12-27 20:31:01.184 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 8167:com.google.android.nfc/1027}
+12-27 20:31:01.192 I/ActivityManager(  655): Start proc 8184:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:31:04.258 I/ActivityManager(  655): Process com.google.android.nfc (pid 8184) has died: pers PER 
+12-27 20:31:04.259 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 8184:com.google.android.nfc/1027}
+12-27 20:31:04.266 I/ActivityManager(  655): Start proc 8201:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:31:07.336 I/ActivityManager(  655): Process com.google.android.nfc (pid 8201) has died: pers PER 
+12-27 20:31:07.337 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 8201:com.google.android.nfc/1027}
+12-27 20:31:07.345 I/ActivityManager(  655): Start proc 8218:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:31:10.403 I/ActivityManager(  655): Process com.google.android.nfc (pid 8218) has died: pers PER 
+12-27 20:31:10.404 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 8218:com.google.android.nfc/1027}
+12-27 20:31:10.411 I/ActivityManager(  655): Start proc 8235:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:31:13.476 I/ActivityManager(  655): Process com.google.android.nfc (pid 8235) has died: pers PER 
+12-27 20:31:13.477 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 8235:com.google.android.nfc/1027}
+12-27 20:31:13.484 I/ActivityManager(  655): Start proc 8252:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:31:16.542 I/ActivityManager(  655): Process com.google.android.nfc (pid 8252) has died: pers PER 
+12-27 20:31:16.543 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 8252:com.google.android.nfc/1027}
+12-27 20:31:16.550 I/ActivityManager(  655): Start proc 8274:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:31:19.606 I/ActivityManager(  655): Process com.google.android.nfc (pid 8274) has died: pers PER 
+12-27 20:31:19.608 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 8274:com.google.android.nfc/1027}
+12-27 20:31:19.615 I/ActivityManager(  655): Start proc 8291:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:31:22.670 I/ActivityManager(  655): Process com.google.android.nfc (pid 8291) has died: pers PER 
+12-27 20:31:22.671 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 8291:com.google.android.nfc/1027}
+12-27 20:31:22.678 I/ActivityManager(  655): Start proc 8308:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:31:25.744 I/ActivityManager(  655): Process com.google.android.nfc (pid 8308) has died: pers PER 
+12-27 20:31:25.745 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 8308:com.google.android.nfc/1027}
+12-27 20:31:25.755 I/ActivityManager(  655): Start proc 8325:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:31:28.825 I/ActivityManager(  655): Process com.google.android.nfc (pid 8325) has died: pers PER 
+12-27 20:31:28.826 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 8325:com.google.android.nfc/1027}
+12-27 20:31:28.833 I/ActivityManager(  655): Start proc 8342:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:31:31.893 I/ActivityManager(  655): Process com.google.android.nfc (pid 8342) has died: pers PER 
+12-27 20:31:31.894 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 8342:com.google.android.nfc/1027}
+12-27 20:31:31.901 I/ActivityManager(  655): Start proc 8359:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:31:34.978 I/ActivityManager(  655): Process com.google.android.nfc (pid 8359) has died: pers PER 
+12-27 20:31:34.980 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 8359:com.google.android.nfc/1027}
+12-27 20:31:34.990 I/ActivityManager(  655): Start proc 8376:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:31:38.059 I/ActivityManager(  655): Process com.google.android.nfc (pid 8376) has died: pers PER 
+12-27 20:31:38.060 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 8376:com.google.android.nfc/1027}
+12-27 20:31:38.067 I/ActivityManager(  655): Start proc 8398:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:31:41.125 I/ActivityManager(  655): Process com.google.android.nfc (pid 8398) has died: pers PER 
+12-27 20:31:41.127 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 8398:com.google.android.nfc/1027}
+12-27 20:31:41.134 I/ActivityManager(  655): Start proc 8416:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:31:44.193 I/ActivityManager(  655): Process com.google.android.nfc (pid 8416) has died: pers PER 
+12-27 20:31:44.195 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 8416:com.google.android.nfc/1027}
+12-27 20:31:44.202 I/ActivityManager(  655): Start proc 8433:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:31:47.271 I/ActivityManager(  655): Process com.google.android.nfc (pid 8433) has died: pers PER 
+12-27 20:31:47.272 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 8433:com.google.android.nfc/1027}
+12-27 20:31:47.280 I/ActivityManager(  655): Start proc 8450:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:31:50.342 I/ActivityManager(  655): Process com.google.android.nfc (pid 8450) has died: pers PER 
+12-27 20:31:50.344 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 8450:com.google.android.nfc/1027}
+12-27 20:31:50.351 I/ActivityManager(  655): Start proc 8467:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:31:53.411 I/ActivityManager(  655): Process com.google.android.nfc (pid 8467) has died: pers PER 
+12-27 20:31:53.412 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 8467:com.google.android.nfc/1027}
+12-27 20:31:53.419 I/ActivityManager(  655): Start proc 8484:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:31:56.474 I/ActivityManager(  655): Process com.google.android.nfc (pid 8484) has died: pers PER 
+12-27 20:31:56.476 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 8484:com.google.android.nfc/1027}
+12-27 20:31:56.483 I/ActivityManager(  655): Start proc 8506:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:31:59.557 I/ActivityManager(  655): Process com.google.android.nfc (pid 8506) has died: pers PER 
+12-27 20:31:59.558 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 8506:com.google.android.nfc/1027}
+12-27 20:31:59.565 I/ActivityManager(  655): Start proc 8526:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:32:02.627 I/ActivityManager(  655): Process com.google.android.nfc (pid 8526) has died: pers PER 
+12-27 20:32:02.628 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 8526:com.google.android.nfc/1027}
+12-27 20:32:02.635 I/ActivityManager(  655): Start proc 8543:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:32:05.691 I/ActivityManager(  655): Process com.google.android.nfc (pid 8543) has died: pers PER 
+12-27 20:32:05.692 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 8543:com.google.android.nfc/1027}
+12-27 20:32:05.699 I/ActivityManager(  655): Start proc 8560:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:32:08.766 I/ActivityManager(  655): Process com.google.android.nfc (pid 8560) has died: pers PER 
+12-27 20:32:08.767 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 8560:com.google.android.nfc/1027}
+12-27 20:32:08.773 I/ActivityManager(  655): Start proc 8579:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:32:11.833 I/ActivityManager(  655): Process com.google.android.nfc (pid 8579) has died: pers PER 
+12-27 20:32:11.835 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 8579:com.google.android.nfc/1027}
+12-27 20:32:11.842 I/ActivityManager(  655): Start proc 8596:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:32:14.932 I/ActivityManager(  655): Process com.google.android.nfc (pid 8596) has died: pers PER 
+12-27 20:32:14.933 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 8596:com.google.android.nfc/1027}
+12-27 20:32:14.940 I/ActivityManager(  655): Start proc 8614:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:32:17.995 I/ActivityManager(  655): Process com.google.android.nfc (pid 8614) has died: pers PER 
+12-27 20:32:17.996 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 8614:com.google.android.nfc/1027}
+12-27 20:32:18.004 I/ActivityManager(  655): Start proc 8637:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:32:21.107 I/ActivityManager(  655): Process com.google.android.nfc (pid 8637) has died: pers PER 
+12-27 20:32:21.108 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 8637:com.google.android.nfc/1027}
+12-27 20:32:21.117 I/ActivityManager(  655): Start proc 8655:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:32:24.185 I/ActivityManager(  655): Process com.google.android.nfc (pid 8655) has died: pers PER 
+12-27 20:32:24.187 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 8655:com.google.android.nfc/1027}
+12-27 20:32:24.195 I/ActivityManager(  655): Start proc 8672:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:32:27.264 I/ActivityManager(  655): Process com.google.android.nfc (pid 8672) has died: pers PER 
+12-27 20:32:27.265 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 8672:com.google.android.nfc/1027}
+12-27 20:32:27.273 I/ActivityManager(  655): Start proc 8689:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:32:30.341 I/ActivityManager(  655): Process com.google.android.nfc (pid 8689) has died: pers PER 
+12-27 20:32:30.342 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 8689:com.google.android.nfc/1027}
+12-27 20:32:30.350 I/ActivityManager(  655): Start proc 8707:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:32:33.414 I/ActivityManager(  655): Process com.google.android.nfc (pid 8707) has died: pers PER 
+12-27 20:32:33.416 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 8707:com.google.android.nfc/1027}
+12-27 20:32:33.423 I/ActivityManager(  655): Start proc 8724:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:32:36.482 I/ActivityManager(  655): Process com.google.android.nfc (pid 8724) has died: pers PER 
+12-27 20:32:36.485 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 8724:com.google.android.nfc/1027}
+12-27 20:32:36.493 I/ActivityManager(  655): Start proc 8750:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:32:39.549 I/ActivityManager(  655): Process com.google.android.nfc (pid 8750) has died: pers PER 
+12-27 20:32:39.550 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 8750:com.google.android.nfc/1027}
+12-27 20:32:39.559 I/ActivityManager(  655): Start proc 8767:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:32:42.625 I/ActivityManager(  655): Process com.google.android.nfc (pid 8767) has died: pers PER 
+12-27 20:32:42.627 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 8767:com.google.android.nfc/1027}
+12-27 20:32:42.634 I/ActivityManager(  655): Start proc 8784:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:32:45.691 I/ActivityManager(  655): Process com.google.android.nfc (pid 8784) has died: pers PER 
+12-27 20:32:45.693 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 8784:com.google.android.nfc/1027}
+12-27 20:32:45.701 I/ActivityManager(  655): Start proc 8801:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:32:48.768 I/ActivityManager(  655): Process com.google.android.nfc (pid 8801) has died: pers PER 
+12-27 20:32:48.769 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 8801:com.google.android.nfc/1027}
+12-27 20:32:48.777 I/ActivityManager(  655): Start proc 8818:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:32:51.835 I/ActivityManager(  655): Process com.google.android.nfc (pid 8818) has died: pers PER 
+12-27 20:32:51.836 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 8818:com.google.android.nfc/1027}
+12-27 20:32:51.843 I/ActivityManager(  655): Start proc 8835:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:32:54.912 I/ActivityManager(  655): Process com.google.android.nfc (pid 8835) has died: pers PER 
+12-27 20:32:54.913 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 8835:com.google.android.nfc/1027}
+12-27 20:32:54.920 I/ActivityManager(  655): Start proc 8852:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:32:57.985 I/ActivityManager(  655): Process com.google.android.nfc (pid 8852) has died: pers PER 
+12-27 20:32:57.986 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 8852:com.google.android.nfc/1027}
+12-27 20:32:57.994 I/ActivityManager(  655): Start proc 8874:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:33:01.055 I/ActivityManager(  655): Process com.google.android.nfc (pid 8874) has died: pers PER 
+12-27 20:33:01.056 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 8874:com.google.android.nfc/1027}
+12-27 20:33:01.064 I/ActivityManager(  655): Start proc 8891:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:33:04.131 I/ActivityManager(  655): Process com.google.android.nfc (pid 8891) has died: pers PER 
+12-27 20:33:04.133 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 8891:com.google.android.nfc/1027}
+12-27 20:33:04.140 I/ActivityManager(  655): Start proc 8908:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:33:07.197 I/ActivityManager(  655): Process com.google.android.nfc (pid 8908) has died: pers PER 
+12-27 20:33:07.198 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 8908:com.google.android.nfc/1027}
+12-27 20:33:07.206 I/ActivityManager(  655): Start proc 8925:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:33:10.262 I/ActivityManager(  655): Process com.google.android.nfc (pid 8925) has died: pers PER 
+12-27 20:33:10.263 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 8925:com.google.android.nfc/1027}
+12-27 20:33:10.271 I/ActivityManager(  655): Start proc 8942:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:33:13.337 I/ActivityManager(  655): Process com.google.android.nfc (pid 8942) has died: pers PER 
+12-27 20:33:13.338 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 8942:com.google.android.nfc/1027}
+12-27 20:33:13.346 I/ActivityManager(  655): Start proc 8959:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:33:16.405 I/ActivityManager(  655): Process com.google.android.nfc (pid 8959) has died: pers PER 
+12-27 20:33:16.406 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 8959:com.google.android.nfc/1027}
+12-27 20:33:16.413 I/ActivityManager(  655): Start proc 8981:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:33:19.472 I/ActivityManager(  655): Process com.google.android.nfc (pid 8981) has died: pers PER 
+12-27 20:33:19.473 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 8981:com.google.android.nfc/1027}
+12-27 20:33:19.481 I/ActivityManager(  655): Start proc 8998:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:33:22.541 I/ActivityManager(  655): Process com.google.android.nfc (pid 8998) has died: pers PER 
+12-27 20:33:22.542 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 8998:com.google.android.nfc/1027}
+12-27 20:33:22.551 I/ActivityManager(  655): Start proc 9015:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:33:25.619 I/ActivityManager(  655): Process com.google.android.nfc (pid 9015) has died: pers PER 
+12-27 20:33:25.621 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 9015:com.google.android.nfc/1027}
+12-27 20:33:25.628 I/ActivityManager(  655): Start proc 9032:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:33:28.686 I/ActivityManager(  655): Process com.google.android.nfc (pid 9032) has died: pers PER 
+12-27 20:33:28.687 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 9032:com.google.android.nfc/1027}
+12-27 20:33:28.694 I/ActivityManager(  655): Start proc 9049:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:33:31.752 I/ActivityManager(  655): Process com.google.android.nfc (pid 9049) has died: pers PER 
+12-27 20:33:31.753 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 9049:com.google.android.nfc/1027}
+12-27 20:33:31.760 I/ActivityManager(  655): Start proc 9066:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:33:34.814 I/ActivityManager(  655): Process com.google.android.nfc (pid 9066) has died: pers PER 
+12-27 20:33:34.816 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 9066:com.google.android.nfc/1027}
+12-27 20:33:34.822 I/ActivityManager(  655): Start proc 9083:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:33:37.316 W/ActivityManager(  655): Skipping manifest association check for null package. SourceUid: 10215, SourcePkg: null, TargetUid: 10215, TargetPkg: com.google.android.gms
+12-27 20:33:37.889 I/ActivityManager(  655): Process com.google.android.nfc (pid 9083) has died: pers PER 
+12-27 20:33:37.892 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 9083:com.google.android.nfc/1027}
+12-27 20:33:37.914 I/ActivityManager(  655): Start proc 9184:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:33:39.551 W/ActivityManager(  655): Unable to start service Intent { act=com.google.android.gms.home.wifipresence.service.START xflg=0x4 pkg=com.google.android.gms } U=0: not found
+12-27 20:33:39.561 W/ActivityManager(  655): Unbind failed: could not find connection for android.os.BinderProxy@82399a
+12-27 20:33:41.017 I/ActivityManager(  655): Process com.google.android.nfc (pid 9184) has died: pers PER 
+12-27 20:33:41.019 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 9184:com.google.android.nfc/1027}
+12-27 20:33:41.028 I/ActivityManager(  655): Start proc 9243:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:33:44.119 I/ActivityManager(  655): Process com.google.android.nfc (pid 9243) has died: pers PER 
+12-27 20:33:44.120 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 9243:com.google.android.nfc/1027}
+12-27 20:33:44.128 I/ActivityManager(  655): Start proc 9284:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 20:33:47.190 I/ActivityManager(  655): Process com.google.android.nfc (pid 9284) has died: pers PER 
+12-27 20:33:47.191 W/ActivityManager(  655): Re-adding persistent process ProcessRecord{c77d7c0 9284:com.google.android.nfc/1027}
+12-27 20:33:47.198 I/ActivityManager(  655): Start proc 9301:com.google.android.nfc/1027 for restart com.google.android.nfc
