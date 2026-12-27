@@ -121,6 +121,7 @@ const AdminDiscord = lazy(() => import("./pages/admin/Discord"));
 const AdminPosts = lazy(() => import("./pages/admin/Posts"));
 const AdminFlags = lazy(() => import("./pages/admin/Flags"));
 const AdminTeam = lazy(() => import("./pages/admin/Team"));
+const AdminApi = lazy(() => import("./pages/admin/Api"));
 const AdminAudit = lazy(() => import("./pages/admin/Audit"));
 
 /** Signed out: the landing page. Signed in: the home feed. */
@@ -204,6 +205,7 @@ export function App() {
           <Route path="discord" element={<AdminDiscord />} />
           <Route path="posts" element={<AdminPosts />} />
           <Route path="flags" element={<AdminFlags />} />
+          <Route path="api" element={<AdminApi />} />
           <Route path="team" element={<AdminTeam />} />
           <Route path="audit" element={<AdminAudit />} />
           <Route path="*" element={<AdminNotFound />} />

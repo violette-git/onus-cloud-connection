@@ -24,6 +24,7 @@ import { Button, ButtonLink, Chip, cx } from "../components/ui";
 import { fetchIsRadioAdmin, streamKeys } from "../lib/features/radioStream";
 import { SunoTermsCard } from "../components/SunoTerms";
 import { SitePlayerCard } from "../components/embed/SitePlayerSwitch";
+import { ApiSharingCard } from "../components/ApiSharing";
 import { StandingRightsCard } from "../components/StandingRights";
 import { AiLabelPrompt } from "../components/AiLabelPrompt";
 import { setUsageCountsShared, usageCountsShared } from "../lib/track";
@@ -575,6 +576,7 @@ export default function SettingsPage() {
               <SunoTermsCard uid={profile.id} />
               <StandingRightsCard uid={profile.id} />
               <SitePlayerCard uid={profile.id} />
+              <ApiSharingCard uid={profile.id} />
               <AiLabelPrompt uid={profile.id} />
             </>
           ) : (
