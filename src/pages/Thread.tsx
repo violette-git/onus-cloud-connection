@@ -173,7 +173,7 @@ export default function ThreadPage() {
             </span>
           </header>
 
-          <div className="flex-1 overflow-y-auto px-4 py-5 sm:px-5" aria-live="polite">
+          <div className="relative flex-1 overflow-y-auto px-4 py-5 sm:px-5" aria-live="polite">
             {threadQ.isLoading ? (
               <div className="space-y-3">
                 <div className="skeleton h-10 w-2/3" />
@@ -255,11 +255,13 @@ export default function ThreadPage() {
                 onChange={(e) => setBody(e.target.value)}
                 onKeyDown={onKey}
                 maxLength={LIMITS.messageBody.max}
-                placeholder={`Message ${displayName(other)}`}
-                className="input max-h-40 min-h-[44px] flex-1 resize-none py-2.5"
+                placeholder="Write a message"
+                className="input max-h-40 min-h-[44px] min-w-0 flex-1 resize-none py-2.5"
               />
-              <Button type="submit" className="h-11 shrink-0" disabled={!body.trim() && !song} loading={sending}>
-                {!sending && <Send className="h-4 w-4" aria-hidden />} Send
+              <Button type="submit" className="relative h-11 shrink-0" disabled={!body.trim() && !song} loading={sending}>
+                {!sending && <Send className="h-4 w-4" aria-hidden />}
+                {/* On a narrow phone the room goes to the words. */}
+                <span className="max-[420px]:sr-only">Send</span>
               </Button>
             </div>
             <p className="mt-1.5 hidden text-xs text-fg-subtle sm:block">Enter to send, Shift and Enter for a new line.</p>
