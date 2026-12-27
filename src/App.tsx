@@ -79,6 +79,16 @@ const SwapPage = lazy(() => import("./pages/Swap"));
 const PressKitPage = lazy(() => import("./pages/PressKit"));
 const StatsPage = lazy(() => import("./pages/Stats"));
 const BattlesPage = lazy(() => import("./pages/Battles"));
+const PartiesPage = lazy(() => import("./pages/Parties"));
+const PartyPage = lazy(() => import("./pages/Party"));
+const CrewsPage = lazy(() => import("./pages/Crews"));
+const CrewPage = lazy(() => import("./pages/Crews").then((m) => ({ default: m.CrewPage })));
+const ScenesPage = lazy(() => import("./pages/Scenes"));
+const ScenePage = lazy(() => import("./pages/Scenes").then((m) => ({ default: m.ScenePage })));
+const MentorsPage = lazy(() => import("./pages/Mentors"));
+const InvitePage = lazy(() => import("./pages/Invite"));
+const JoinPage = lazy(() => import("./pages/Invite").then((m) => ({ default: m.JoinPage })));
+const ShoutoutsPage = lazy(() => import("./pages/Shoutouts"));
 const RadioHoursPage = lazy(() => import("./pages/RadioHours"));
 const ReleasesPage = lazy(() => import("./pages/Releases"));
 const VersionsPage = lazy(() => import("./pages/Versions"));
@@ -394,6 +404,23 @@ export function App() {
           <Route path="curators" element={<CuratorsPage />} />
           <Route path="swap" element={<SwapPage />} />
           <Route path="battles" element={<BattlesPage />} />
+          <Route path="parties" element={<PartiesPage />} />
+          <Route path="parties/:id" element={<PartyPage />} />
+          <Route path="crews" element={<CrewsPage />} />
+          <Route path="crews/:id" element={<CrewPage />} />
+          <Route path="scenes" element={<ScenesPage />} />
+          <Route path="scenes/:key" element={<ScenePage />} />
+          <Route path="mentors" element={<MentorsPage />} />
+          <Route path="invite" element={<InvitePage />} />
+          <Route path="join/:handle" element={<JoinPage />} />
+          <Route
+            path="shoutouts"
+            element={
+              <RequireAuth>
+                <ShoutoutsPage />
+              </RequireAuth>
+            }
+          />
           <Route
             path="radio-hours"
             element={

@@ -16,6 +16,8 @@ import { mock_track } from "./mock-track.mjs";
 import { mock_swap } from "./mock-swap.mjs";
 import { mock_tools } from "./mock-tools.mjs";
 import { mock_hours } from "./mock-hours.mjs";
+import { mock_shouts } from "./mock-shouts.mjs";
+import { mock_together } from "./mock-together.mjs";
 import { mock_moments } from "./mock-moments.mjs";
 import { mock_listening } from "./mock-listening.mjs";
 import { ADMIN_LIVE_ROUTES, ADMIN_MOCK_ROUTES, ADMIN_RPCS, ADMIN_TABLES } from "./mock-admin.mjs";
@@ -239,6 +241,8 @@ const SWAP = mock_swap({ uuid, iso, songs, ME, P2, P3 });
 const TOOLS = mock_tools({ uuid, iso, songs, ME, P2 });
 // First plays, artist hours, battles and release plans (scripts/mock-hours.mjs).
 const HOURS = mock_hours({ uuid, iso, songs, ME, P2, P3 });
+// Dedications and voice messages for the radio (scripts/mock-shouts.mjs).
+const SHOUTS = mock_shouts({ uuid, iso, songs, ME, P2 });
 playlists.push(...TOOLS.playlists);
 playlistSongs.push(...TOOLS.playlistSongs);
 // Lyric cards and comments that point at a moment (scripts/mock-moments.mjs).
@@ -334,6 +338,8 @@ const RADIO_TRACKS = [
   radioTrack(2, uuid(701), "Demo song: Porch Light", ME.handle, 151000),
   radioTrack(3, uuid(703), "Demo song: Paper Boats", P2.handle, 203000),
 ];
+// Parties, crews, city scenes, mentors and invites (scripts/mock-together.mjs).
+const TOGETHER = mock_together({ uuid, iso, songs, ME, P2, P3, radioTracks: RADIO_TRACKS });
 function radioNow() {
   const t = Date.now();
   const items = [];
@@ -347,7 +353,7 @@ function radioNow() {
   RADIO_TRACKS.forEach((tr, i) => {
     items.push({ id: id++, kind: "host", starts_ms: at, ends_ms: at + 7000, line: lines[i], host: { id: "main", name: "Dez" }, track: tr });
     at += 7000;
-    items.push({ id: id++, kind: "song", starts_ms: at, ends_ms: at + tr.duration_ms, line: lines[i], host: { id: "main", name: "Dez" }, track: tr });
+    items.push({ id: id++, kind: "song", starts_ms: at, ends_ms: at + tr.duration_ms, line: lines[i], host: { id: "main", name: "Dez" }, track: tr, ...(i === 0 ? { shout: SHOUTS.now } : {}) });
     at += tr.duration_ms;
   });
   return { server_now_ms: t, on_air: true, track_count: RADIO_TRACKS.length, host: { name: "Dez" }, items: items.filter((x) => x.ends_ms > t) };
@@ -585,6 +591,13 @@ const rpcs = {
   ...SWAP.rpcs,
   ...TOOLS.rpcs,
   ...HOURS.rpcs,
+  ...SHOUTS.rpcs,
+  ...TOGETHER.rpcs,
+  radio_shout_may: () => true,
+  radio_call_add: () => uuid(6507),
+  radio_calls_done: () => [],
+  radio_call_heard_by: () => true,
+  radio_shout_drop: ({ p_id }) => SHOUTS.drop(p_id),
   ...LISTENING.rpcs,
   ...FEATURED_RPCS,
   /* admin console RPCs (scripts/mock-admin.mjs) */
@@ -853,6 +866,8 @@ export const MOCK_ROUTES = [
   ...SWAP.mockRoutes,
   ...TOOLS.mockRoutes,
   ...HOURS.mockRoutes,
+  ...SHOUTS.mockRoutes,
+  ...TOGETHER.mockRoutes,
   ...MOMENTS.mockRoutes,
   ...LISTENING.mockRoutes,
   ...ADMIN_MOCK_ROUTES,

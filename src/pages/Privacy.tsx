@@ -127,6 +127,16 @@ export default function PrivacyPage() {
           person's listening. Counts and error notes are deleted after 90 days.
         </p>
         <p>
+          A dedication you send to the radio shows your handle, the name you typed and your words to everyone while the song plays. A voice message is heard on the radio with
+          your handle. Before that, only you and the people who run the radio can see or hear them. The recording is deleted after it has played, and you can take either back at any
+          time. Please use first names only, and leave out anything private about someone else.
+        </p>
+        <p>
+          In a listening party, your messages show your handle to everyone signed in there, and they are deleted when the host calls the party off or 30 days after it. A crew, the
+          city you type for a city scene and what you offer as a mentor can be seen by everyone, and you can take each back at any time. A question to a mentor is seen by the two of
+          you. If you join with someone's invite link, that person sees that you did, and the songs you put up. You can step out of that on the Invite page.
+        </p>
+        <p>
           Artists see totals for their own songs: how often a song played, on which days, and whether that was on ONUS or on another website. One to four listens only show as "a
           few", and it never says who listened.
         </p>

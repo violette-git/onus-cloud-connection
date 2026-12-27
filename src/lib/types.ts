@@ -45,7 +45,15 @@ export type NotificationKind =
   | "swap_review"
   | "swap_thanks"
   | "radio_soon"
-  | "battle_on";
+  | "battle_on"
+  | "shout_new"
+  | "shout_on"
+  | "party_soon"
+  | "crew_ask"
+  | "crew_in"
+  | "mentor_ask"
+  | "mentor_yes"
+  | "invite_in";
 
 export interface Profile {
   id: string;

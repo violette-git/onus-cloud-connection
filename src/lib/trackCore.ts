@@ -35,7 +35,7 @@ const STATIC_WORDS = new Set([
   "explore", "songs", "new", "family", "posts", "playlists", "forum", "chat", "notifications", "recipes", "relays",
   "make", "requests", "collabs", "edit", "find", "rooms", "play", "radio", "me", "song-files", "admin", "lineups",
   "vault", "detective", "seals", "sealed", "u", "followers", "following", "inbox", "settings", "auth", "callback", "app", "welcome", "reset",
-  "terms", "privacy", "help", "challenges", "curators", "swap", "versions", "stats", "battles", "radio-hours", "releases", "analytics", "listeners", "moderation", "provenance",
+  "terms", "privacy", "help", "challenges", "curators", "swap", "versions", "stats", "battles", "radio-hours", "releases", "shoutouts", "parties", "crews", "scenes", "mentors", "invite", "join", "analytics", "listeners", "moderation", "provenance",
   "users", "errors", "health", "flags", "team", "audit",
 ]);
 /** Segments right after these words are always a person's handle or a private token. */

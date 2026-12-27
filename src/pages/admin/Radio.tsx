@@ -5,6 +5,7 @@
  */
 import { Link } from "react-router-dom";
 import { HostsAdminCard } from "../../components/radio-player/HostsAdminCard";
+import { ShoutsAdmin } from "../../components/radio-player/Shoutout";
 import { agoText } from "../../lib/features/radioStream";
 import { DeckCard, heartbeatAge, nowPlayingText, useDeckNow } from "./DeckStatus";
 import { StreamSwitch } from "./StreamSwitch";
@@ -57,6 +58,9 @@ function RadioBody() {
             <dd>{nowPlayingText(now)}</dd>
           </dl>
         )}
+      </Panel>
+      <Panel title="Dedications and voice messages" id="radio-shouts" className="mt-6">
+        <ShoutsAdmin />
       </Panel>
       <HostsAdminCard />
     </>
