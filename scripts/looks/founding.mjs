@@ -39,7 +39,7 @@ export default async ({ open, say, picture, seen, sideways, APP, out }) => {
   await left(p).scrollIntoViewIfNeeded();
   await picture(p, "songs-new");
   p = await open("/songs/new");
-  await seen(p.getByRole("button", { name: "Add song" }));
+  await seen(p.getByRole("button", { name: "Choose files" }));
   await p.waitForTimeout(800);
   say("not shown to someone with songs", (await left(p).count()) === 0);
 

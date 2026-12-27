@@ -8,7 +8,7 @@ import { useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { AlertTriangle, ArrowLeft, ExternalLink } from "lucide-react";
-import { adminKeys, fetchSongDetail, useModResolve, useProvenanceSet, utcDay, type AdminSongRow, type ProvenanceDecision } from "../../lib/features/admin";
+import { adminKeys, fetchSongCover, fetchSongDetail, useCoverRemove, useModResolve, useProvenanceSet, utcDay, type AdminSongRow, type ProvenanceDecision } from "../../lib/features/admin";
 import { aiLevelInfo, planLabel, toolInfo } from "../../lib/tools";
 import { ActionDialog } from "./ActionDialog";
 import { AuditTable } from "./Audit";
@@ -188,6 +188,7 @@ function SongDetailBody() {
                   )}
                 </Panel>
 
+                {canMod && <CoverPanel song={s.id} title={s.title} />}
                 <Panel title="Radio review" id="sd-radio" meta={canProv ? <MoreLink to="/admin/provenance">Review queue</MoreLink> : null}>
                   <div className="space-y-3">
                     <p className="flex flex-wrap items-center gap-2 text-sm">
@@ -304,5 +305,35 @@ function SongDetailBody() {
         }}
       </Loadable>
     </>
+  );
+}
+
+/** The song's cover, with a way for a moderator to take it off. Nothing when the song shows its drawn plate. */
+function CoverPanel({ song, title }: { song: string; title: string }) {
+  const q = useQuery({ queryKey: [...adminKeys.song(song), "cover"], queryFn: () => fetchSongCover(song) });
+  const remove = useCoverRemove();
+  const [asked, setAsked] = useState(false);
+  if (!q.data) return null;
+  return (
+    <Panel title="Cover" id="sd-cover">
+      <div className="flex flex-wrap items-end gap-4">
+        <img src={q.data} alt={`Cover of ${title}`} className="h-28 w-28 rounded object-cover" referrerPolicy="no-referrer" />
+        <RowButton tone="danger" onClick={() => setAsked(true)}>
+          Remove cover
+        </RowButton>
+      </div>
+      {asked && (
+        <ActionDialog
+          open
+          onClose={() => setAsked(false)}
+          title="Remove this cover?"
+          description="It comes off the song everywhere, and an uploaded picture's file is deleted. The song shows its drawn cover again."
+          confirmLabel="Remove it"
+          danger
+          note
+          onConfirm={(note) => remove.mutateAsync({ song, note })}
+        />
+      )}
+    </Panel>
   );
 }

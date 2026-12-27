@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import { SongMedia } from "../components/SongMedia";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { AudioLines, BarChart3, ExternalLink, FileText, Link2, ListMusic, Mail, MapPin, MessageSquare, Music2, Pencil, Pin, Plus, Trash2, UserX, Users, Video as VideoIcon } from "lucide-react";
+import { BarChart3, ExternalLink, FileText, Link2, ListMusic, Mail, MapPin, MessageSquare, Music2, Pencil, Pin, Plus, Trash2, UserX, Users, Video as VideoIcon } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { supabase } from "../lib/supabase";
 import { COLLAB_SELECT, DELIVERY_WITH_REQUEST_SELECT, POST_SELECT, REQUEST_LIST_SELECT, SONG_SELECT } from "../lib/selects";
@@ -161,10 +161,7 @@ function ProfileSongs({ profileId, isMe }: { profileId: string; isMe: boolean })
       {isMe && (
         <OwnerBar>
           <ButtonLink to="/songs/new" variant="secondary" size="sm">
-            <Plus className="h-4 w-4" aria-hidden /> Add song
-          </ButtonLink>
-          <ButtonLink to="/me/song-files" variant="secondary" size="sm">
-            <AudioLines className="h-4 w-4" aria-hidden /> Add song files
+            <Plus className="h-4 w-4" aria-hidden /> Add songs
           </ButtonLink>
           <ButtonLink to="/stats" variant="secondary" size="sm">
             <BarChart3 className="h-4 w-4" aria-hidden /> Your numbers
@@ -181,10 +178,10 @@ function ProfileSongs({ profileId, isMe }: { profileId: string; isMe: boolean })
         <EmptyState
           icon={<Music2 className="h-5 w-5" aria-hidden />}
           title="No songs yet"
-          body={isMe ? "Add a song you made with Suno or another AI music tool so people can listen, like and comment." : undefined}
+          body={isMe ? "Add songs you made with Suno or another AI music tool so people can listen, like and comment." : undefined}
           variant="flyer"
           kicker="Dead air"
-          tabs={isMe ? [{ label: "Post your first song", to: "/songs/new" }] : undefined}
+          tabs={isMe ? [{ label: "Add your first songs", to: "/songs/new" }] : undefined}
         />
       ) : (
         <SongList songs={q.data} showOwner={false} />

@@ -3,7 +3,7 @@ import { Prose } from "../components/Prose";
 
 export default function PrivacyPage() {
   return (
-    <Prose title="Privacy" updated="December 26, 2026">
+    <Prose title="Privacy" updated="December 27, 2026">
       <section>
         <h2>Who we are</h2>
         <p>
@@ -72,6 +72,10 @@ export default function PrivacyPage() {
         <ul>
           <li>Links to your songs on suno.com or on the site of the tool you used.</li>
           <li>
+            When you paste a short Suno link (suno.com/s/...), ONUS asks Suno which song it leads to and saves the full link. Suno gets only the short link, from
+            ONUS, and nothing about you.
+          </li>
+          <li>
             For songs made with Suno, ONUS asks Suno's free public content check whether your song file came from Suno, by sending Suno the file's public ONUS
             link. The answer shows on the song page.
           </li>
@@ -83,6 +87,15 @@ export default function PrivacyPage() {
             Your permission for each song file you add: a free, non-exclusive permission for ONUS to stream it on ONUS Radio, onus.social and the ONUS apps, which
             you can take back by removing the file, and whether you belong to a songwriters' rights group (like BMI or ASCAP), and which one.
           </li>
+          <li>
+            When you add a song file, ONUS reads the details written inside it: the title, the Suno link, the Suno name, the lyrics and the small cover. The lyrics
+            go on your song only if you leave their switch on.
+          </li>
+          <li>
+            ONUS keeps the Suno names you confirm as yours, to check that songs belong to the person adding them. Other members can't see them. If a file names
+            someone else, it may wait until an ONUS owner looks at it, and ONUS keeps the name and link from that file with the check.
+          </li>
+          <li>The cover from your file, or one you add, is stored by ONUS and is public. You can take it off.</li>
           <li>Lyrics, style words and covers saved on your songs. The ONUS Radio hosts only read your lyrics if you say you wrote them and opt in.</li>
         </ul>
         <p>You can change the lyrics, style and cover on any of your songs.</p>
@@ -204,7 +217,7 @@ export default function PrivacyPage() {
         </p>
         <ul>
           <li>Your sign-in (email address, password and any connected accounts), profile, handle, picture, banner and settings.</li>
-          <li>Your songs, the song files you uploaded (from ONUS Radio and from storage), covers, lyrics and style words.</li>
+          <li>Your songs, the song files you uploaded (from ONUS Radio and from storage), covers, lyrics and style words, and your confirmed Suno names.</li>
           <li>Your posts, comments, likes, reactions, votes, playlists, follows and messages, and comments others left on your songs and posts.</li>
           <li>Your requests, pitches, deliveries, collab posts, collab rooms and takes, chat messages and challenge entries.</li>
           <li>Your listening history, if you turned it on.</li>

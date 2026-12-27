@@ -22,7 +22,7 @@ const TITLES: Array<[RegExp, string]> = [
   [/^\/admin\/.+$/, "Admin · ONUS"],
   [/^\/$/, "ONUS: a home for AI musicians"],
   [/^\/explore$/, "Explore · ONUS"],
-  [/^\/songs\/new$/, "Add a song · ONUS"],
+  [/^\/songs\/new$/, "Add songs · ONUS"],
   [/^\/songs\/[^/]+$/, "Song · ONUS"],
   [/^\/songs\/[^/]+\/family$/, "Family tree · ONUS"],
   [/^\/recipes\/new$/, "Share a recipe · ONUS"],
@@ -85,7 +85,7 @@ const TITLES: Array<[RegExp, string]> = [
   /* ideas-c titles */
   [/^\/play$/, "Play · ONUS"],
   [/^\/radio$/, "ONUS Radio"],
-  [/^\/me\/song-files$/, "Add song files · ONUS"],
+  [/^\/me\/song-files$/, "Add songs · ONUS"],
   [/^\/lineups\/new$/, "Start a lineup · ONUS"],
   [/^\/lineups\/[^/]+$/, "Take Lineup · ONUS"],
   [/^\/lineups$/, "Take Lineups · ONUS"],

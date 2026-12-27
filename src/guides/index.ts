@@ -13,7 +13,7 @@ import type { Guide, GuideBlock, TopicId } from "./types";
  * Which "Add a song" guide shows. The one for the single box (files and links in one place) goes with that
  * screen: turn this on in the same release, never before it.
  */
-export const ONE_BOX = false;
+export const ONE_BOX: boolean = true;
 
 export const GUIDES: Guide[] = [...START_GUIDES, ONE_BOX ? ADD_SONG_NEW : ADD_SONG_NOW, ...SONGS_GUIDES, ...RADIO_GUIDES, ...PEOPLE_GUIDES, ...HEARD_GUIDES, ...ACCOUNT_GUIDES];
 export { ADD_SONG_NEW, ADD_SONG_NOW, TOPICS, WORDS };
