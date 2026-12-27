@@ -576,7 +576,7 @@ function TakesEditor({ song, takes, onDone }: { song: Song; takes: WeatherTake[]
         </Button>
       </div>
       <p className="text-xs text-fg-subtle">
-        New to this? See <Link to="/help#words" className="link">Weather takes</Link> in Help.
+        New to this? See <Link to="/help#word-weather-takes" className="link">Weather takes</Link> in Help.
       </p>
     </form>
   );

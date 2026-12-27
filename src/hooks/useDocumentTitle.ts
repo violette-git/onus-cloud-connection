@@ -81,7 +81,7 @@ const TITLES: Array<[RegExp, string]> = [
   [/^\/privacy$/, "Privacy · ONUS"],
   [/^\/copyright$/, "Copyright · ONUS"],
   [/^\/child-safety$/, "Child safety · ONUS"],
-  [/^\/help$/, "Help · ONUS"],
+  [/^\/help(\/|$)/, "Help · ONUS"],
   /* ideas-c titles */
   [/^\/play$/, "Play · ONUS"],
   [/^\/radio$/, "ONUS Radio"],

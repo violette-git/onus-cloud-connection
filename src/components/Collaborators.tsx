@@ -48,7 +48,7 @@ export function ProfileCollaborators({ profileId, handle, isMe }: { profileId: s
 
   const how = (
     <p className="text-sm text-fg-muted">
-      Counted from finished song requests, revealed prompt relays and confirmed song links. <Link to="/help#collaborators" className="link">How this works</Link>
+      Counted from finished song requests, revealed prompt relays and confirmed song links. <Link to="/help#word-collaborator" className="link">How this works</Link>
     </p>
   );
 
