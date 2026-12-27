@@ -15,6 +15,7 @@ import { useSongStats } from "../hooks/useSocial";
 import { useSongFile as useSongAudio } from "../lib/songFiles";
 import { Avatar } from "../components/Avatar";
 import { SongCoverPlate } from "../components/CoverPlate";
+import { SongCoverTool } from "../components/SongCoverTool";
 import { useFileSound } from "../components/EmbedPlayer";
 import { PrintCover } from "../components/Signal";
 import { MarkTape, SignalBars, useSongMark } from "../components/OnAir";
@@ -327,6 +328,7 @@ export default function SongDetail() {
       </div>
 
       <Modal open={editing} onClose={() => setEditing(false)} title="Edit song">
+        <SongCoverTool song={song} />
         <SongEditForm
           initial={{ title: song.title, description: song.description ?? "", genres: song.genres ?? [] }}
           tool={{

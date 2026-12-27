@@ -28,7 +28,7 @@ export interface RowFacts {
   pick: string | null;
   /** Add the song without its file. */
   noFile: boolean;
-  /** The Suno name inside the file. */
+  /** The Suno name inside the file. Only next to a Suno song: in any other file it is no name on Suno. */
   artist: string | null;
   /** Add it although the file names somebody else. */
   anyway: boolean;
@@ -71,7 +71,11 @@ export interface RowPlan {
   text: string;
 }
 
-export const sameName = (s: string): string => s.normalize("NFKC").toLowerCase().replace(/\s+/g, " ").trim().replace(/^@/, "");
+/** For telling whether two Suno names are the same one, the way the database does (suno_name_key and suno_name_loose). */
+export const sameName = (s: string): string => {
+  const key = s.normalize("NFKC").toLowerCase().replace(/\s+/g, "").replace(/^@+/, "");
+  return key.replace(/[._-]+/g, "") || key;
+};
 
 const songId = (link: string): string | null => {
   const l = findSunoLink(link);

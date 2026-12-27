@@ -114,6 +114,9 @@ test("a share is handed out once, whoever caught it", async () => {
   app = share("x".repeat(90_000), "y".repeat(9000), Array.from({ length: 90 }, () => file));
   const big = await takeShared();
   assert.ok(big.text.length <= 4000 && big.title.length <= 300 && big.files.length <= 20);
+  const stuck = registerShareSource(async () => share(S));
+  assert.equal((await takeShared()).title, "", "a source that never forgets doesn't hang the page");
+  stuck();
   for (const off of out) off();
   web = share(S);
   assert.equal(await takeShared(), null);

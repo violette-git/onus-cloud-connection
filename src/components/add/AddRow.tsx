@@ -213,7 +213,7 @@ export const AddSongRow = memo(
                 <Button variant="secondary" size="sm" className="h-11" onClick={() => set({ anyway: true })}>
                   Add it anyway
                 </Button>
-                <p className="min-w-0 flex-1 basis-52 text-sm text-fg-muted">ONUS then takes a look before it plays on the radio or in the app.</p>
+                <p className="min-w-0 flex-1 basis-52 text-sm text-fg-muted">ONUS may take a look at it before it plays on the radio or in the app.</p>
               </div>
             ) : null}
             {plan.need === "elsewhere" && song ? (

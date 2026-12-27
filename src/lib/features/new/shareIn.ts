@@ -28,6 +28,7 @@ export const SHARED_EVENT = "onus:shared";
 const TEXT_MOST = 4000;
 const LINE_MOST = 300;
 const FILES_MOST = 20;
+const SHARES_MOST = 20;
 const TITLE_MOST = 120;
 
 /* ------------------------------------------------------------------ taking it */
@@ -37,7 +38,10 @@ const sources = new Set<ShareSource>();
 let kept: SharedIn[] = [];
 let line: Promise<unknown> = Promise.resolve();
 
-/** `fn` answers what was shared since it was last asked, and forgets it. Answers a way to take the source out again. */
+/**
+ * `fn` hands over one share and forgets it, or answers null when none waits (it is asked again until then).
+ * Answers a way to take the source out again.
+ */
 export function registerShareSource(fn: ShareSource): () => void {
   sources.add(fn);
   return () => void sources.delete(fn);
@@ -53,8 +57,10 @@ export function takeShared(): Promise<SharedIn | null> {
     kept = [];
     for (const source of sources) {
       try {
-        const s = await source();
-        if (s) got.push(s);
+        for (let s = await source(); s; s = await source()) {
+          got.push(s);
+          if (got.length >= SHARES_MOST) break;
+        }
       } catch {
         // One source that fails doesn't take the others with it.
       }

@@ -1,11 +1,12 @@
 /**
- * Reads what a song file says about itself, on this device: the title, the Suno name, the link to the song on Suno,
+ * Reads what a song file says about itself: the title, the Suno name, the link to the song on Suno,
  * the cover and the lyrics. Suno writes these into its downloads (ID3 tags in an MP3, the same tags or a LIST in a
- * WAV). M4A files are read too. Nothing is sent anywhere.
+ * WAV). M4A files are read too. The page runs it on the person's own device, and the worker runs the same code on an
+ * uploaded file (src/radio/tags.ts), so both always read a file the same way.
  *
  * Only the parts that hold the tags are read, never the whole song. Sizes written in a file are never believed: each
  * one is cut to what the file really holds. A file with nothing inside, or a broken one, gives empty answers and never
- * an error. No imports, so the tests run this file directly.
+ * an error. No imports, so the tests run this file directly. No lookbehind in the patterns: older iPhones can't read one.
  */
 export interface SongTags {
   title: string | null;
@@ -18,13 +19,15 @@ export interface SongTags {
 }
 
 const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
-const SONG_PAGE = new RegExp(`^https?://(?:www\\.)?suno\\.com/song/(${UUID})(?:[/?#]|$)`, "i");
+const SONG_PAGE = new RegExp(`^https://(?:www\\.)?suno\\.com/song/(${UUID})(?:[/?#]|$)`, "i");
 const NOTE_ID = new RegExp(`(?:^|[;\\s])id=(${UUID})(?:$|[;\\s])`, "i");
 /** The most of a tag that is read at once. A cover past this is still found, because it is only pointed at. */
 const MAX_TAG = 8 * 1024 * 1024;
 const MAX_PARTS = 400;
 const MAX_COVER = 12 * 1024 * 1024;
 const MAX_LYRICS = 20_000;
+/** The most bytes of a title or a name that are looked at. */
+const MAX_WORDS = 4096;
 
 const ascii = (b: Uint8Array, at: number, n: number) => String.fromCharCode(...b.subarray(at, at + n));
 const be32 = (b: Uint8Array, at: number) => (b[at] ?? 0) * 16777216 + (((b[at + 1] ?? 0) << 16) | ((b[at + 2] ?? 0) << 8) | (b[at + 3] ?? 0));
@@ -32,10 +35,17 @@ const le32 = (b: Uint8Array, at: number) => (b[at + 3] ?? 0) * 16777216 + (((b[a
 /** Seven bits a byte, as ID3 writes its sizes. */
 const safe32 = (b: Uint8Array, at: number) => (((b[at] ?? 0) & 127) << 21) | (((b[at + 1] ?? 0) & 127) << 14) | (((b[at + 2] ?? 0) & 127) << 7) | ((b[at + 3] ?? 0) & 127);
 
-/** One line of plain words: no control characters, single spaces, cut to a length. Null when nothing is left. */
+/**
+ * The first value that says something, on one line, without hidden characters or halves of one, cut to a length. The
+ * database cleans a name the same way (suno_name_clean). Null when nothing is left.
+ */
 function line(s: string, max: number): string | null {
-  const t = s.replace(/[\u0000-\u001f\u007f-\u009f\u200b\u2028\u2029\ufeff]+/g, " ").replace(/\s+/g, " ").trim();
-  return Array.from(t).slice(0, max).join("").trim() || null;
+  const t = (s.split("\0").find((x) => x.trim()) ?? "")
+    .normalize("NFC")
+    .replace(/\s+/g, " ")
+    .replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060\ufeff]/g, "")
+    .trim();
+  return Array.from(t).filter((c) => !/^[\ud800-\udfff]$/.test(c)).slice(0, max).join("").trim() || null;
 }
 
 function words(s: string): string | null {
@@ -111,14 +121,15 @@ async function readId3(file: Blob, at: number, room: number, out: SongTags): Pro
   const end = mixed ? d.length : whole;
   let p = 10;
   if (head[5]! & 0x40) p += v4 ? safe32(d, 10) : 4 + be32(d, 10);
-  const looksRight = (q: number) => q === end || (q < d.length && (d[q] === 0 || /^[A-Z][A-Z0-9]{3}$/.test(ascii(d, q, 4))));
+  /** 2: another part starts here, or the tag ends. 1: the empty space after the last part. */
+  const lands = (q: number) => (q === end || (q < d.length && /^[A-Z][A-Z0-9]{3}$/.test(ascii(d, q, 4))) ? 2 : q < d.length && d[q] === 0 ? 1 : 0);
   let front = false;
   for (let n = 0; n < MAX_PARTS && p + 10 <= end && p + 10 <= d.length && d[p]; n++) {
     const name = ascii(d, p, 4);
     if (!/^[A-Z0-9]{4}$/.test(name)) return;
     let size = v4 ? safe32(d, p + 4) : be32(d, p + 4);
-    // Some 2.4 writers use plain sizes. Believe whichever lands on another part.
-    if (v4 && !looksRight(p + 10 + size) && looksRight(p + 10 + be32(d, p + 4))) size = be32(d, p + 4);
+    // Some 2.4 writers use plain sizes. Believe the one that lands better.
+    if (v4 && lands(p + 10 + be32(d, p + 4)) > lands(p + 10 + size)) size = be32(d, p + 4);
     const flags = d[p + 9]!;
     let from = p + 10;
     const to = Math.min(from + size, end);
@@ -132,8 +143,8 @@ async function readId3(file: Blob, at: number, room: number, out: SongTags): Pro
     if (zeros) b = undo(b);
     const kind = b[0] ?? 0;
     const text = b.subarray(1);
-    if (name === "TIT2") out.title ??= line(decode(kind, split(kind, text)[0]), 200);
-    else if (name === "TPE1") out.artist ??= line(decode(kind, split(kind, text)[0]), 80);
+    if (name === "TIT2") out.title ??= line(decode(kind, text.subarray(0, MAX_WORDS)), 200);
+    else if (name === "TPE1") out.artist ??= line(decode(kind, text.subarray(0, MAX_WORDS)), 80);
     else if (name === "WOAS") out.sunoId ??= idIn(decode(0, split(0, b)[0]));
     else if (name === "TXXX") out.sunoId ??= idIn(decode(kind, split(kind, split(kind, text)[1])[0]));
     else if (name === "COMM") out.sunoId ??= idIn(decode(kind, split(kind, split(kind, text.subarray(3))[1])[0]));
