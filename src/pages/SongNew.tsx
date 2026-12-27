@@ -42,6 +42,7 @@ import {
   type SongToolErrors,
   type SongToolFields,
 } from "../lib/features/songTools";
+import { settleSunoLink } from "../lib/features/sunoLink";
 import { TOOLS, toolInfo, type ToolId } from "../lib/tools";
 
 type Draft = {
@@ -80,7 +81,10 @@ export default function SongNew() {
   });
   const { fields } = form;
   const tf: SongToolFields = form.toolFields ?? { ...EMPTY_TOOL_FIELDS, sunoUrl: form.url ?? "" };
-  const setTf = (next: SongToolFields) => setForm((f) => ({ ...f, toolFields: next }));
+  const setTf = (next: SongToolFields) => {
+    if (next.sunoUrl !== tf.sunoUrl) setToolErrors((e) => (e.sunoUrl ? { ...e, sunoUrl: undefined } : e));
+    setForm((f) => ({ ...f, toolFields: next }));
+  };
   const pickTool = (tool: SongToolFields["tool"]) => {
     // Plans differ per tool; the link boxes keep what was typed in case the person switches back.
     // Leaving Made by people clears its Human-made label, so the new tool starts with no label.
@@ -127,7 +131,10 @@ export default function SongNew() {
     e.preventDefault();
     const formEl = e.currentTarget;
     const next = validateSongFields(fields);
-    const tErr = validateSongTool(tf, { requireAiLevel: true });
+    const link = tf.tool === "suno" ? await settleSunoLink(tf.sunoUrl ?? "", setBusy) : null;
+    const song = link ? { ...tf, sunoUrl: link.url } : tf;
+    const tErr = validateSongTool(song, { requireAiLevel: true });
+    if (link?.error) tErr.sunoUrl = link.error;
     const fErr: FileErrors = {};
     let badFile = false;
     if (withFile) {
@@ -154,7 +161,7 @@ export default function SongNew() {
     setServerError(null);
     let newId: string;
     try {
-      newId = await insertSongForTool({ ownerId: user!.id, title: fields.title, description: fields.description, genres: fields.genres, style, ...tf });
+      newId = await insertSongForTool({ ownerId: user!.id, title: fields.title, description: fields.description, genres: fields.genres, style, ...song });
     } catch (err) {
       setBusy(false);
       if (err instanceof SongToolError) setToolErrors(err.errors);

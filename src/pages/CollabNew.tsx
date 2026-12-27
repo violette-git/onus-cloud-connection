@@ -8,6 +8,8 @@ import { COLLAB_SELECT } from "../lib/selects";
 import { friendlyError } from "../lib/errors";
 import { GENRE_PRESETS, LIMITS, LOOKING_FOR } from "../lib/constants";
 import { isSunoUrl } from "../lib/suno";
+import { settleSunoLink } from "../lib/features/sunoLink";
+import { SunoLinkField } from "../components/SunoLinkField";
 import type { CollabCredit, CollabScope } from "../lib/types";
 import { COLLAB_CREDITS, COLLAB_LIMITS, COLLAB_SCOPES, createLookingForPost, updateLookingForPost, type LookingForPost } from "../lib/features/collabFinding";
 import { PageHeader } from "../components/Cards";
@@ -110,7 +112,7 @@ function CollabForm({ initial, editId }: { initial: FormValues; editId?: string 
     const next: typeof errors = {};
     const t = v.title.trim();
     const d = v.description.trim();
-    const s = v.sunoUrl.trim();
+    const s = (await settleSunoLink(v.sunoUrl, setBusy)).url;
     if (t.length < LIMITS.collabTitle.min) next.title = "Give it a title of at least 3 characters.";
     if (d.length < LIMITS.collabDescription.min) next.description = "Describe the project, at least 10 characters.";
     if (v.rolesWanted.length === 0) next.roles = "Pick at least one role you need, like Vocalist or Producer.";
@@ -216,13 +218,15 @@ function CollabForm({ initial, editId }: { initial: FormValues; editId?: string 
                 allowCustom={false}
                 hint="The older quick tags. Roles above are what people search by."
               />
-              <TextField
+              <SunoLinkField
                 label="Suno link to your work in progress"
                 optional
-                type="url"
+                anyLink
                 value={v.sunoUrl}
-                onChange={(e) => set("sunoUrl")(e.target.value)}
-                placeholder="https://suno.com/song/..."
+                onChange={(x) => {
+                  set("sunoUrl")(x);
+                  setErrors((p) => ({ ...p, sunoUrl: undefined }));
+                }}
                 error={errors.sunoUrl}
               />
             </div>

@@ -39,6 +39,11 @@ import {
 } from "../lib/features/songFile";
 import { TITLE_MAX, matchFiles, newSongTitle, sunoIdInName, type MatchResult } from "../lib/fileMatch";
 import { SongToolError, canonicalSunoUrl, insertSongForTool } from "../lib/features/songTools";
+import { SUNO_SONG_LINK_ERROR } from "../lib/features/shared";
+import { hasShortLink } from "../lib/features/new/sunoLink";
+import { settleSunoLink } from "../lib/features/sunoLink";
+import { useSunoLink } from "../hooks/useSunoLink";
+import { SunoLinkLine } from "../components/SunoLinkField";
 import { formatDate } from "../lib/format";
 import { friendlyError } from "../lib/errors";
 import { useFlag } from "../lib/flags";
@@ -94,7 +99,8 @@ type Patch = (key: string, change: Partial<Item>) => void;
 function newSongProblem(i: Pick<Item, "newTitle" | "sunoUrl">): string | null {
   if (!i.newTitle.trim()) return "Type a title for the new song.";
   if (!i.sunoUrl.trim()) return "Paste the song's Suno link to add it as a new song.";
-  if (!canonicalSunoUrl(i.sunoUrl)) return "Use a song link like https://suno.com/song/... from Share > Copy link on Suno.";
+  // A short link is looked up in its box, and once more before anything is sent.
+  if (!canonicalSunoUrl(i.sunoUrl) && !hasShortLink(i.sunoUrl)) return SUNO_SONG_LINK_ERROR;
   return null;
 }
 
@@ -412,13 +418,29 @@ function SongFilesBody() {
       return;
     }
     setNewLevelError(undefined);
+    // Short links still in the list become full ones first; a row whose link leads nowhere stays behind with the reason.
+    const bad = new Set<string>();
+    const short = itemsRef.current.filter((i) => sendable(i) && !i.songId && hasShortLink(i.sunoUrl));
+    if (short.length) {
+      setRunning(true);
+      const links = new Map(await Promise.all(short.map(async (i) => [i.key, await settleSunoLink(i.sunoUrl)] as const)));
+      itemsRef.current = itemsRef.current.map((i): Item => {
+        const link = links.get(i.key);
+        if (!link) return i;
+        if (link.error) bad.add(i.key);
+        return link.error ? { ...i, state: "failed", message: link.error } : { ...i, sunoUrl: link.url };
+      });
+      setItems(itemsRef.current);
+      setRunning(false);
+    }
+    const ready = (i: Item) => sendable(i) && !bad.has(i.key);
     const usePlan: SunoPlan | null = dec ? dec.plan : plan;
     const usePro: ProGroup | null = dec ? dec.pro_group : pro;
     if (!usePlan || !usePro) return;
     // a song chosen twice, or one Suno link on two new songs, would only fail on the server, so catch it here
     const seen = new Set<string>();
     const links = new Set<string>();
-    for (const i of itemsRef.current.filter(sendable)) {
+    for (const i of itemsRef.current.filter(ready)) {
       if (i.songId) {
         if (seen.has(i.songId)) {
           patch(i.key, { state: "failed", message: `Two files in this list are set to "${songName(songById.get(i.songId))}". Choose another song for one of them.` });
@@ -444,11 +466,11 @@ function SongFilesBody() {
       return;
     }
     setLeft(remaining);
-    const queue = itemsRef.current.filter(sendable).map((i) => i.key);
+    const queue = itemsRef.current.filter(ready).map((i) => i.key);
     for (const k of queue) patch(k, { state: "queued", message: null });
     let added = 0;
     let made = 0;
-    let failed = 0;
+    let failed = bad.size;
     let stopped = false;
 
     const worker = async () => {
@@ -805,6 +827,7 @@ const FileRow = memo(function FileRow({
   const expId = useId();
   const titleId = useId();
   const linkId = useId();
+  const link = useSunoLink(item.sunoUrl, (sunoUrl) => onPatch(item.key, item.state === "failed" && !item.createdSongId ? { sunoUrl, state: "ready", message: null } : { sunoUrl }));
   const onSong = (songId: string) => onPatch(item.key, { songId, state: "ready", message: null });
   const onExplicit = (explicit: boolean) => onPatch(item.key, { explicit });
   const onRadio = (onRadio: boolean) => onPatch(item.key, { onRadio });
@@ -907,12 +930,14 @@ const FileRow = memo(function FileRow({
                       placeholder="https://suno.com/song/..."
                       value={item.sunoUrl}
                       disabled={fixed}
-                      onChange={(e) => onPatch(item.key, { sunoUrl: e.target.value })}
+                      onChange={(e) => link.change(e.target.value)}
+                      onBlur={link.blur}
+                      onKeyDown={link.keyDown}
                       aria-describedby={`${linkId}-hint`}
-                      aria-invalid={item.sunoUrl.trim() && !canonicalSunoUrl(item.sunoUrl) ? true : undefined}
+                      aria-invalid={link.note?.kind === "failed" || (item.sunoUrl.trim() && !canonicalSunoUrl(item.sunoUrl) && !hasShortLink(item.sunoUrl)) ? true : undefined}
                     />
-                    <p id={`${linkId}-hint`} className="field-hint">
-                      {item.sunoUrl.trim() && canonicalSunoUrl(item.sunoUrl) ? "Suno link ready." : "On Suno: Share, then Copy link."}
+                    <p id={`${linkId}-hint`} className={cx("field-hint", link.note?.kind === "failed" && "text-danger")}>
+                      <SunoLinkLine note={link.note} failures hint={canonicalSunoUrl(item.sunoUrl) ? "Suno link ready." : "On Suno: Share, then Copy link."} />
                     </p>
                   </div>
                   {newProblem && <p className="text-sm text-warn sm:col-span-2">{newProblem}</p>}

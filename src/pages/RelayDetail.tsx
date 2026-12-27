@@ -22,12 +22,14 @@ import {
   relayKeys,
   wrapUpRelay,
 } from "../lib/features/relay";
-import { SUNO_SONG_LINK_ERROR, SUNO_SONG_LINK_HINT, SUNO_SONG_URL } from "../lib/features/shared";
+import { SUNO_SONG_LINK_ERROR, SUNO_SONG_URL } from "../lib/features/shared";
+import { settleSunoLink } from "../lib/features/sunoLink";
 import { RELAY_KIND_HINT, RELAY_KIND_LABEL, RELAY_KIND_PLACEHOLDER, describePieceKinds } from "../lib/features/familyRecipeRelayWords";
 import { Avatar } from "../components/Avatar";
 import { Breadcrumbs } from "../components/Breadcrumbs";
 import { ConfirmDialog } from "../components/Dialog";
-import { DraftNote, FormError, TextArea, TextField, focusFirstInvalid } from "../components/Field";
+import { DraftNote, FormError, TextArea, focusFirstInvalid } from "../components/Field";
+import { SunoLinkField } from "../components/SunoLinkField";
 import { CopyButton } from "../components/Recipes";
 import { PieceChain, RelaySteps, RelayStatusBadge, piecesForSuno } from "../components/Relay";
 import { ShareButton } from "../components/ShareButton";
@@ -508,8 +510,9 @@ function FinishPanel({ relay, pieces, loading }: { relay: Relay; pieces: RelayPi
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
-    if (!SUNO_SONG_URL.test(url.trim())) {
-      setError(url.trim() ? SUNO_SONG_LINK_ERROR : "Paste the Suno song link.");
+    const link = await settleSunoLink(url, setBusy);
+    if (!SUNO_SONG_URL.test(link.url)) {
+      setError(link.url ? (link.error ?? SUNO_SONG_LINK_ERROR) : "Paste the Suno song link.");
       focusFirstInvalid(form);
       return;
     }
@@ -517,7 +520,7 @@ function FinishPanel({ relay, pieces, loading }: { relay: Relay; pieces: RelayPi
     setBusy(true);
     setServerError(null);
     try {
-      await finishRelay(relay.id, url);
+      await finishRelay(relay.id, link.url);
       draft.clear();
       toast.success("Posted. Everyone can now hear the song and see the whole chain.");
       await qc.invalidateQueries({ queryKey: relayKeys.all });
@@ -570,13 +573,13 @@ function FinishPanel({ relay, pieces, loading }: { relay: Relay; pieces: RelayPi
       )}
       <form onSubmit={submit} noValidate className="space-y-4 border-t border-ink-600 pt-5">
         <DraftNote draft={draft} />
-        <TextField
+        <SunoLinkField
           label="Suno song link"
-          type="url"
           value={url}
-          onChange={(e) => setUrl(e.target.value)}
-          placeholder="https://suno.com/song/..."
-          hint={SUNO_SONG_LINK_HINT}
+          onChange={(x) => {
+            setUrl(x);
+            setError(null);
+          }}
           error={error}
         />
         <FormError message={serverError} />

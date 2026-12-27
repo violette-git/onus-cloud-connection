@@ -26,7 +26,7 @@ const WORDS: Array<[string, ReactNode]> = [
   ["Collaborator", "Someone a person has finished something with on ONUS: a delivered song request, a revealed relay or a confirmed song link. Listed on their profile."],
   ["Featured", "Up to 6 songs and videos a person picks to show first on their profile, in the order they choose. Set them in Settings."],
   ["Profile color", "The color that tints a profile's banner and badges. Pick one of the presets or any color you like; ONUS keeps text in it readable."],
-  ["Suno link", <>The web address of a song on Suno. It starts with https://suno.com/</>],
+  ["Suno link", <>The web address of a song on Suno. Open the song there and choose Share, then Copy link. It starts with https://suno.com/</>],
   ["Handle", "Your public name on ONUS, shown with an @ in front, like @your_name. It is also part of your page link."],
   ["Follow", "Puts someone's songs and posts in your Home feed. They get a notification."],
   ["Feed", "Your Home page: new songs and posts from people and genres you follow."],

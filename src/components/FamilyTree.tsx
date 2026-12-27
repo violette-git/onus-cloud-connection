@@ -20,10 +20,12 @@ import {
   respondToSongLink,
 } from "../lib/features/familyTree";
 import { SUNO_SONG_LINK_ERROR, SUNO_SONG_URL, uniqueIds } from "../lib/features/shared";
+import { settleSunoLink } from "../lib/features/sunoLink";
 import { sunoSeed } from "../lib/suno";
 import { LINK_KIND_HINT, LINK_KIND_LABEL, LINK_KIND_VERB, SONG_LINK_KINDS, generationName } from "../lib/features/familyRecipeRelayWords";
 import { ConfirmDialog } from "./Dialog";
 import { DraftNote, FormError, TextArea, TextField, focusFirstInvalid } from "./Field";
+import { SunoLinkField } from "./SunoLinkField";
 import { SongPicker } from "./SongPicker";
 import { ErrorState } from "./States";
 import { useToast } from "./Toast";
@@ -652,8 +654,8 @@ export function NameParentForm({ child, onDone, onCancel }: { child: Song; onDon
     if (v.source === "mine" && !v.mySongId) next.song = "Pick one of your songs.";
     if (v.source === "mine" && v.mySongId === child.id) next.song = "A song cannot be its own parent. Pick another one.";
     if (v.source === "onus" && !v.otherSongId) next.song = "Search for the song, then pick it from the list.";
-    if (v.source === "suno" && !SUNO_SONG_URL.test(v.sunoUrl.trim()))
-      next.sunoUrl = v.sunoUrl.trim() ? SUNO_SONG_LINK_ERROR : "Paste the Suno song link.";
+    const link = v.source === "suno" ? await settleSunoLink(v.sunoUrl, setBusy) : null;
+    if (link && !SUNO_SONG_URL.test(link.url)) next.sunoUrl = link.url ? (link.error ?? SUNO_SONG_LINK_ERROR) : "Paste the Suno song link.";
     if (!v.kind) next.kind = "Pick how the songs are related.";
     if (v.kind === "answered_request" && !v.requestId) next.request = "Pick the request your song answered.";
     if (v.kind === "from_collab" && !v.collabId) next.collab = "Pick the collab your song came from.";
@@ -669,7 +671,7 @@ export function NameParentForm({ child, onDone, onCancel }: { child: Song; onDon
       const link = await proposeSongLink(user!.id, {
         childSongId: child.id,
         parentSongId: v.source === "mine" ? v.mySongId : v.source === "onus" ? v.otherSongId : null,
-        parentSunoUrl: v.source === "suno" ? v.sunoUrl : null,
+        parentSunoUrl: link?.url ?? null,
         kind: v.kind as SongLinkKind,
         requestId: v.kind === "answered_request" ? v.requestId : null,
         collabId: v.kind === "from_collab" ? v.collabId : null,
@@ -713,12 +715,13 @@ export function NameParentForm({ child, onDone, onCancel }: { child: Song; onDon
         </div>
       )}
       {v.source === "suno" && (
-        <TextField
+        <SunoLinkField
           label="Suno song link of the parent song"
-          type="url"
           value={v.sunoUrl}
-          onChange={(e) => set("sunoUrl", e.target.value)}
-          placeholder="https://suno.com/song/..."
+          onChange={(x) => {
+            set("sunoUrl", x);
+            setErrors((p) => ({ ...p, sunoUrl: undefined }));
+          }}
           hint="If that song is on ONUS too, we link to it there."
           error={errors.sunoUrl}
         />
