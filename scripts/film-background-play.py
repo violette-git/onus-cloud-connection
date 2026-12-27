@@ -12,14 +12,22 @@ def tap(p):
                 l, t, r, b = map(int, re.findall(r"\d+", re.search(r'bounds="([^"]*)"', n)[1]))
                 sh(f"input tap {(l+r)//2} {(t+b)//2}"); return w
         time.sleep(2)
+def calm():
+    """The simulated phone's own home screen can be slow and ask about it. Not ours: tell it to wait."""
+    for _ in range(6):
+        x = sh("uiautomator dump /sdcard/u.xml >/dev/null 2>&1; cat /sdcard/u.xml")
+        if "responding" not in x: return
+        tap(r"^Wait$"); time.sleep(8)
 def state():
     m = re.search(r"com\.spottventures\.onus/[\s\S]*?PlaybackState \{state=(\S+),", sh("dumpsys media_session")); return m and m[1]
 print(adb("install", "app/onus-release.apk", t=180))
 sh(f"pm grant {P} android.permission.POST_NOTIFICATIONS; settings put global hide_error_dialogs 1; svc power stayon true")
 sh(f"am start -W -n {P}/.MainActivity"); time.sleep(25)
+sh("input keyevent KEYCODE_HOME"); time.sleep(15); calm()
+sh(f"am start -W -n {P}/.MainActivity"); time.sleep(10); calm()
 rec = subprocess.Popen(["adb", "shell", "screenrecord --time-limit 80 --bit-rate 6000000 --size 720x1560 /sdcard/v.mp4"])
 time.sleep(3)
-print("FILM tune in", tap(r"^Tune in")); time.sleep(12); print("FILM state", state())
+print("FILM tune in", tap(r"^(Tune in|Play)\\b")); time.sleep(12); print("FILM state", state())
 sh("input keyevent KEYCODE_HOME"); time.sleep(7); print("FILM home", state())
 sh("cmd statusbar expand-notifications"); time.sleep(8)
 sh("cmd media_session dispatch pause"); time.sleep(4); print("FILM paused", state())
