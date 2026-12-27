@@ -10,7 +10,7 @@ import { SongCoverPlate } from "./CoverPlate";
 import { MarkTape, SignalBars, useSongMark } from "./OnAir";
 import { stateWord, useSongButton } from "../lib/embedPlayer";
 import { StateIcon } from "./PlayCard";
-import { SendSongButton } from "./send/SendSong";
+import { SendSongButton } from "./send/SendSongButton";
 import { CommentCount, LikeButton } from "./Social";
 import { Tag, cx } from "./ui";
 import { MadeTags, MadeTagsView } from "./MadeTags";

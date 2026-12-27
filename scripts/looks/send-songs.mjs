@@ -213,7 +213,7 @@ export default async ({ open, say, picture, seen, sideways, APP, SUPABASE }) => 
 
   // 5. The app's own way in, from the song that is on or any song's More.
   if (APP) {
-    const x = await open(PORCH);
+    const x = await open("/explore");
     await x.getByRole("button", { name: "More for Demo song: Porch Light" }).first().click();
     await x.getByText("Share outside ONUS").waitFor();
     await picture(x, "app-more");
