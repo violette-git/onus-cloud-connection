@@ -1,0 +1,24 @@
+# Google Play build 1006 (98f39e3de25795ff3d72077d5fa985e0dd6bd50c)
+
+package: name='com.spottventures.onus' versionCode='1006' versionName='1.0.6' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+minSdkVersion:'26'
+targetSdkVersion:'37'
+uses-permission: name='android.permission.INTERNET'
+uses-permission: name='android.permission.ACCESS_NETWORK_STATE'
+uses-permission: name='android.permission.WAKE_LOCK'
+uses-permission: name='android.permission.FOREGROUND_SERVICE'
+uses-permission: name='android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK'
+uses-permission: name='android.permission.POST_NOTIFICATIONS'
+uses-permission: name='com.google.android.c2dm.permission.RECEIVE'
+uses-permission: name='com.spottventures.onus.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+native-code: 'arm64-v8a' 'armeabi-v7a' 'x86' 'x86_64'
+Upload certificate SHA-1 10be972488f324062824e6cfc07bc45160712bc8
+Upload certificate SHA-256 03a80af6d8c62d8a12a7738e5ebcdda8b9bd8756662c208e0ec349366d0818ed
+-rw-r--r-- 1 runner runner 3008142 Dec 27 02:18 out/onus-check.apk
+-rw-r--r-- 1 runner runner 5443390 Dec 27 02:18 out/onus-play-1006.aab
+-rw-r--r-- 1 runner runner 3044607 Dec 27 02:18 out/onus-release.apk
+695d5ec9e7413e8b314c4b05ffa369c1bb44a3c64d0db2da150938c0d88c1894  out/onus-play-1006.aab
+    10360  1981-01-01 01:01   lib/arm64-v8a/libdatastore_shared_counter.so
+     8432  1981-01-01 01:01   lib/armeabi-v7a/libdatastore_shared_counter.so
+     7976  1981-01-01 01:01   lib/x86/libdatastore_shared_counter.so
+     9424  1981-01-01 01:01   lib/x86_64/libdatastore_shared_counter.so
