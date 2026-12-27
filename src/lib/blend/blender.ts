@@ -102,11 +102,16 @@ export class Blender {
       this.host.moved();
       void a.play().catch(() => undefined);
       await Promise.race([ready.then(() => new Promise<void>((go) => a.addEventListener("timeupdate", () => go(), { once: true }))), wait(4000)]);
-      for (let i = 0; plan.beats && i < 3 && !gone() && a.readyState > 2; i++) {
+      // A jump takes this device some time, and the other song moves on meanwhile: what is left after one jump is that time.
+      let late = 0;
+      for (let i = 0; plan.beats && i < 5 && !gone() && a.readyState > 2; i++) {
         const off = behind(plan.beats, t.currentTime, a.currentTime);
         if (Math.abs(off) < 0.025) break;
+        if (i) late += off;
         // Forward by up to a beat: going back would play a moment twice.
-        a.currentTime += off < 0 ? off + plan.beats.b.every : off;
+        const jump = off + late;
+        a.currentTime += jump < 0.01 ? jump + plan.beats.b.every : jump;
+        await Promise.race([new Promise<void>((go) => a.addEventListener("seeked", () => go(), { once: true })), wait(700)]);
         await wait(180);
       }
       const length = Math.max(2, plan.length - (performance.now() - started) / 1000);
