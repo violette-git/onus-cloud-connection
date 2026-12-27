@@ -174,12 +174,23 @@ sh(`am start -W -n ${PKG}/.MainActivity`);
 await reach();
 await sleep(4);
 await val("window.__mark=1");
+// Somebody used that page: the web view's Back skips pages that nobody touched.
+sh("input tap 500 150");
+await sleep(2);
+const was = await place();
 share(words("https://suno.com/song/" + sid(3), "Demo From Elsewhere"));
 [ok, seen] = await holds(/Demo From Elsewhere/);
 say(ok && (await val("window.__mark")) === 1, "a share while ONUS shows another page goes to the box, without loading the page again", seen);
 sh("input keyevent 4");
 await sleep(2);
-say((await place()) === "/" && new RegExp(PKG).test(front()), "Back goes to the page from before", await place());
+say((await place()) === was && new RegExp(PKG).test(front()), "Back goes to the page from before", `${was}, then ${await place()}`);
+kill();
+share(words("https://suno.com/song/" + sid(5), "Demo Straight Back"));
+await reach();
+await holds(/Demo Straight Back/);
+sh("input keyevent 4");
+await sleep(3);
+console.log("CHECK   Back right after a share from cold, nothing touched:", await place(), front());
 
 /* ---------- the old intent again ---------- */
 kill();

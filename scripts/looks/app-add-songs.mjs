@@ -10,11 +10,17 @@ export default async ({ APP, open, say, picture, seen, sideways }) => {
   const box = (p) => p.getByTestId("add-files");
   const rows = (p) => p.getByRole("list", { name: "Songs to add" }).locator(":scope > li");
   const add = (p) => p.locator('form button[type="submit"]');
+  // A quiet minute, so a song really plays and the small player is there.
+  const sound = song({ title: "Demo quiet", tagged: false, seconds: 60 }).buffer;
+  const audio = ["**/radio/audio/**", (route) => {
+    const from = Number(/bytes=(\d+)/.exec(route.request().headers().range ?? "")?.[1] ?? 0);
+    return route.fulfill({ status: 206, contentType: "audio/wav", headers: { "accept-ranges": "bytes", "content-range": `bytes ${from}-${sound.length - 1}/${sound.length}` }, body: sound.subarray(from) });
+  }];
   const three = [1, 2, 3].map((n) => song({ title: `Demo app song ${n}`, n }));
 
   /* the way in, with a song playing, at every shape */
   for (const [name, size] of [["phone", [390, 844]], ["fold-closed", [323, 792]], ["flip-outside", [360, 374]], ["flip-wide", [474, 524]], ["fold-open", [656, 728]], ["on-its-side", [832, 384]]]) {
-    const p = await open("/explore?tab=trending", { size, routes: onus().routes });
+    const p = await open("/explore?tab=trending", { size, routes: [...onus().routes, audio] });
     await p.locator('.oa-row button[aria-label^="Play "]').first().click();
     const mini = await seen(p.locator(".oa-mini"));
     await p.locator(".oa-tabs a", { hasText: "You" }).click();
@@ -25,14 +31,19 @@ export default async ({ APP, open, say, picture, seen, sideways }) => {
     await seen(p.getByRole("button", { name: "Choose files" }));
     await box(p).setInputFiles(three);
     await p.waitForFunction(() => /add 3 songs/i.test(document.querySelector('form button[type="submit"]')?.textContent ?? ""));
-    const clear = await p.evaluate(() => {
+    const clear = await p.evaluate(async () => {
+      const still = () => new Promise((go) => setTimeout(go, 900)); // the page glides
       const b = document.querySelector('form button[type="submit"]');
       const free = () => { const r = b.getBoundingClientRect(); const foot = document.querySelector(".oa-foot").getBoundingClientRect(); return b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)) && r.bottom <= foot.top + 1 && r.top >= 0; };
       window.scrollTo(0, document.documentElement.scrollHeight);
+      await still();
       b.scrollIntoView({ block: "nearest" });
+      await still();
       const scrolled = free();
       window.scrollTo(0, 0);
+      await still();
       b.focus();
+      await still();
       return { scrolled, focused: free() };
     });
     say(`${name}: the Add button is clear of the small player and the tabs`, mini && clear.scrolled && clear.focused, JSON.stringify({ mini, ...clear }));
@@ -75,7 +86,7 @@ export default async ({ APP, open, say, picture, seen, sideways }) => {
       window.androidBridge = { postMessage() {} };
       window.Capacitor = {
         PluginHeaders: can ? [{ name: "OnusShareIn", methods: [...["take", "done"].map((name) => ({ name, rtype: "promise" })), ...["addListener", "removeListener"].map((name) => ({ name, rtype: "callback" }))] }] : [],
-        convertFileSrc: (path) => `/__phone${path}`,
+        convertFileSrc: (path) => path,
         nativeCallback: async (plugin, method, options, fn) => ((w.heard = method === "addListener" ? fn : null), "1"),
         nativePromise: async (plugin, method, options) => {
           if (plugin !== "OnusShareIn") throw new Error("not here");
@@ -96,11 +107,12 @@ export default async ({ APP, open, say, picture, seen, sideways }) => {
     say("a shared song is in the box with its name", (await seen(rows(p).first())) && /Demo shared one/.test(await rows(p).first().locator("input").first().inputValue().catch(() => rows(p).first().innerText())));
     say("the address is clean again, the phone let go of it, and nothing was added", !p.url().includes("shared") && (await p.evaluate(() => window.__phone.done.join())) === "1" && house.log.songs.length === 0, p.url());
     await picture(p, "shared-link");
-    await p.evaluate((x) => { window.__phone.waiting = [x]; window.__phone.heard({}); }, { id: "2", text: "", title: "", lost: 0, files: [{ path: "/song", name: "whatever.wav", mime: "audio/wav", size: wav.buffer.length }, { path: "/gone", name: "gone.wav", mime: "audio/wav", size: 5 }] });
+    await p.evaluate((x) => { window.__phone.waiting = [x]; window.__phone.heard({}); }, { id: "2", text: "", title: "", lost: 0, files: [{ path: "/__phone/song", name: "whatever.wav", mime: "audio/wav", size: wav.buffer.length }, { path: "/__phone/gone", name: "gone.wav", mime: "audio/wav", size: 5 }] });
     await p.waitForFunction(() => document.querySelectorAll("[data-add-list] > li").length === 2).catch(() => undefined);
     say("a file shared while the box is open joins the list", (await rows(p).count()) === 2 && /Demo shared file/.test((await rows(p).allInnerTexts()).join() + (await rows(p).locator("input").evaluateAll((x) => x.map((i) => i.value).join()))));
     say("one that didn't come over is said", await seen(p.getByText("Your phone didn't hand the file over. Choose it here instead.")));
     await p.locator(".oa-tabs a", { hasText: "Explore" }).click();
+    await p.locator("[data-add-list]").waitFor({ state: "detached" });
     await p.evaluate((x) => { window.__phone.waiting = [x]; window.__phone.heard({}); }, { id: "3", text: LINK(42), title: "Demo shared later", lost: 0, files: [] });
     say("a share on another page goes to the box", (await seen(p.getByText("Demo shared later").or(p.locator("input[value='Demo shared later']")))) && new URL(p.url()).pathname === "/songs/new", p.url());
   }
