@@ -12,9 +12,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { label: now, site: "https://app.onus.social", fixed: "no" }
-          - { label: other-address, site: "https://app.onus-2rv.pages.dev", fixed: "no" }
-          - { label: fixed-app, site: "https://app.onus.social", fixed: "yes" }
+          - { label: now-1, site: "https://app.onus.social", fixed: "no", api: "37.2" }
+          - { label: now-2, site: "https://app.onus.social", fixed: "no", api: "37.2" }
+          - { label: now-3, site: "https://app.onus.social", fixed: "no", api: 36 }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -38,7 +38,7 @@ jobs:
         with:
           ram-size: 4096M
           cores: 4
-          api-level: 36
+          api-level: ${{ matrix.api }}
           target: google_apis
           arch: x86_64
           profile: pixel_7_pro

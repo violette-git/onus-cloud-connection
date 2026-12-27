@@ -24,13 +24,17 @@ async function open() {
   for (const m of ["Network.enable", "Page.enable", "Preload.enable"]) await send(m);
 }
 const val = async (e) => (await send("Runtime.evaluate", { expression: e, returnByValue: true }))?.result?.value;
+log("web view", sh("dumpsys webviewupdate | grep -i 'current webview'").trim());
 let good = 0, bad = 0;
 for (const path of ["/explore", "/library", "/community", "/you"]) {
   try { await open(); } catch (e) { log("could not attach", e.message); continue; }
   const box = await val(`(()=>{const a=[...document.querySelectorAll('nav a')].filter(a=>new URL(a.href).pathname==='${path}').map(a=>a.getBoundingClientRect()).find(r=>r.width&&r.height&&r.top<innerHeight);return a&&{x:(a.x+a.width/2)*devicePixelRatio,y:(a.y+a.height/2)*devicePixelRatio}})()`);
   if (!box) { log(path, "no tab found; page is", await val("location.href+' '+document.body.innerText.slice(0,80)")); continue; }
-  log("TAP", path, Math.round(box.x), Math.round(box.y)); sh(`input tap ${Math.round(box.x)} ${Math.round(box.y)}`);
-  await sleep(2.5);
+  log("TAP", path, Math.round(box.x), Math.round(box.y)); await val("window.__t=[];for(const k of ['pointerdown','click'])addEventListener(k,e=>__t.push(k+' '+Math.round(e.clientX)+','+Math.round(e.clientY)+' '+(e.target.closest?.('a')?.getAttribute('href')??e.target.tagName)),true)");
+  log("front window", sh("dumpsys window | grep mCurrentFocus").trim());
+  sh(`input swipe ${Math.round(box.x)} ${Math.round(box.y)} ${Math.round(box.x)} ${Math.round(box.y)} 120`);
+  for (let i = 0; i < 14; i++) { await sleep(1); const u = await val("location.href"); if (!u || u.includes(path) || /offline/.test(u)) break; }
+  await sleep(3); log("touches", await val("(window.__t||[]).join(' ; ')"));
   const at = await val("location.href+' | '+document.body.innerText.replace(/\\s+/g,' ').slice(0,70)");
   const dead = !at || /offline\.html|DEAD AIR|can't reach the internet/i.test(at) || !at.includes(path);
   dead ? bad++ : good++; log(dead ? "RESULT BAD " : "RESULT GOOD", path, at);
