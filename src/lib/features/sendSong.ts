@@ -66,3 +66,9 @@ export async function saveSocialPrefs(uid: string, prefs: SocialPrefs): Promise<
   const { error } = await supabase.from("social_prefs").upsert({ user_id: uid, ...prefs, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
   if (error) throw error;
 }
+
+/** "Ann", "Ann and Bob", "Ann, Bob and 3 more". */
+export function nameList(names: string[]): string {
+  if (names.length <= 2) return names.join(" and ");
+  return names.length === 3 ? `${names[0]}, ${names[1]} and ${names[2]}` : `${names[0]}, ${names[1]} and ${names.length - 2} more`;
+}

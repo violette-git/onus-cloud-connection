@@ -1,32 +1,22 @@
-import { useCallback, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, Search, Send, Users } from "lucide-react";
 import { useAuth } from "../../auth/AuthProvider";
-import { useSignInRedirect } from "../../hooks/useSocial";
 import { friendlyError } from "../../lib/errors";
-import { MOST_PEOPLE, MOST_WORDS, sendKeys, sendSong, songFriends } from "../../lib/features/sendSong";
+import { MOST_PEOPLE, MOST_WORDS, sendKeys, sendSong, songFriends, nameList } from "../../lib/features/sendSong";
 import { displayName } from "../../lib/format";
 import { track } from "../../lib/track";
-import type { Song } from "../../lib/types";
+import type { SongToSend } from "./SendSongButton";
 import { Avatar } from "../Avatar";
 import { SongCoverPlate } from "../CoverPlate";
-import { Modal } from "../Dialog";
 import { FormError } from "../Field";
 import { GuideLink } from "../GuideLink";
 import { EmptyState, ErrorState } from "../States";
 import { useToast } from "../Toast";
-import { Button, ButtonLink, buttonClass, cx } from "../ui";
-
-export type SongToSend = Pick<Song, "id" | "title"> & Partial<Pick<Song, "cover_url" | "made_with" | "model_version" | "ai_level" | "owner">>;
-
-/** "Ann", "Ann and Bob", "Ann, Bob and 3 more". */
-export function nameList(names: string[]): string {
-  if (names.length <= 2) return names.join(" and ");
-  return names.length === 3 ? `${names[0]}, ${names[1]} and ${names[2]}` : `${names[0]}, ${names[1]} and ${names.length - 2} more`;
-}
+import { Button, ButtonLink, cx } from "../ui";
 
 /** Pick friends, add a few words, send. Sits in a dialog on the website and in a sheet in the app. */
-export function SendSongPanel({ song, onDone }: { song: SongToSend; onDone: () => void }) {
+export default function SendSongPanel({ song, onDone }: { song: SongToSend; onDone: () => void }) {
   const { user } = useAuth();
   const qc = useQueryClient();
   const toast = useToast();
@@ -102,7 +92,7 @@ export function SendSongPanel({ song, onDone }: { song: SongToSend; onDone: () =
           )}
           <fieldset className="min-w-0">
             <legend className="field-label">Send it to</legend>
-            <ul className="-mx-2 max-h-[min(18rem,40dvh)] overflow-y-auto overscroll-contain">
+            <ul className="relative -mx-2 max-h-[min(18rem,40dvh)] overflow-y-auto overscroll-contain">
               {list.map((p) => {
                 const on = picked.includes(p.id);
                 const off = p.sent || (full && !on);
@@ -157,36 +147,5 @@ export function SendSongPanel({ song, onDone }: { song: SongToSend; onDone: () =
         </>
       )}
     </form>
-  );
-}
-
-/** Opens the picker for a song, or sign-in for someone who isn't. */
-export function SendSongButton({ song, iconOnly = false, className }: { song: SongToSend; iconOnly?: boolean; className?: string }) {
-  const { user } = useAuth();
-  const toSignIn = useSignInRedirect();
-  const [open, setOpen] = useState(false);
-  const close = useCallback(() => setOpen(false), []);
-  return (
-    <>
-      <button
-        type="button"
-        onClick={() => (user ? setOpen(true) : toSignIn())}
-        aria-label={iconOnly ? `Send ${song.title} to a friend` : undefined}
-        data-tip={iconOnly ? "Send to a friend" : undefined}
-        data-tip-align={iconOnly ? "end" : undefined}
-        className={
-          iconOnly
-            ? cx("inline-flex h-9 w-9 items-center justify-center rounded border-[1.5px] border-line text-fg-muted transition-colors hover:border-fg hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring", className)
-            : buttonClass("secondary", "sm", className)
-        }
-      >
-        <Send className="h-4 w-4" aria-hidden /> {iconOnly ? null : "Send to a friend"}
-      </button>
-      {open && (
-        <Modal open onClose={close} title="Send to a friend">
-          <SendSongPanel song={song} onDone={close} />
-        </Modal>
-      )}
-    </>
   );
 }

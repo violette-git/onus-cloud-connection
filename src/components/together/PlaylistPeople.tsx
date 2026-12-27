@@ -9,7 +9,7 @@ import type { Playlist, ProfileMini } from "../../lib/types";
 import { Avatar } from "../Avatar";
 import { ConfirmDialog, Modal } from "../Dialog";
 import { GuideLink } from "../GuideLink";
-import { nameList } from "../send/SendSong";
+import { nameList } from "../../lib/features/sendSong";
 import { useToast } from "../Toast";
 import { Button, cx } from "../ui";
 import { PickFriends } from "./PickFriends";

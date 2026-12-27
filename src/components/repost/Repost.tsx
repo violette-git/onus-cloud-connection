@@ -1,23 +1,21 @@
-import { useCallback, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Repeat2 } from "lucide-react";
 import { useAuth } from "../../auth/AuthProvider";
-import { useSignInRedirect } from "../../hooks/useSocial";
 import { friendlyError } from "../../lib/errors";
 import { REPOST_WORDS, changeRepost, repost, repostKey, repostLook, takeRepostBack } from "../../lib/features/feed";
 import { formatDate } from "../../lib/format";
 import { track } from "../../lib/track";
 import { SongCoverPlate } from "../CoverPlate";
-import { Modal } from "../Dialog";
 import { FormError } from "../Field";
 import { GuideLink } from "../GuideLink";
-import type { SongToSend } from "../send/SendSong";
+import type { SongToSend } from "../send/SendSongButton";
 import { ErrorState } from "../States";
 import { useToast } from "../Toast";
-import { Button, buttonClass, cx } from "../ui";
+import { Button } from "../ui";
 
 /** Pass a song on to your followers, with a line of your own or without. In a dialog on the website, in a sheet in the app. */
-export function RepostPanel({ song, onDone }: { song: SongToSend; onDone: () => void }) {
+export default function RepostPanel({ song, onDone }: { song: SongToSend; onDone: () => void }) {
   const { user } = useAuth();
   const qc = useQueryClient();
   const toast = useToast();
@@ -96,37 +94,5 @@ export function RepostPanel({ song, onDone }: { song: SongToSend; onDone: () => 
         <GuideLink to="repost-a-song">How reposts work</GuideLink>
       </p>
     </form>
-  );
-}
-
-/** Opens the repost box. Not drawn on your own songs: those you post yourself. */
-export function RepostButton({ song, ownerId, iconOnly = false, className }: { song: SongToSend; ownerId?: string | null; iconOnly?: boolean; className?: string }) {
-  const { user } = useAuth();
-  const toSignIn = useSignInRedirect();
-  const [open, setOpen] = useState(false);
-  const close = useCallback(() => setOpen(false), []);
-  if (user && ownerId === user.id) return null;
-  return (
-    <>
-      <button
-        type="button"
-        onClick={() => (user ? setOpen(true) : toSignIn())}
-        aria-label={iconOnly ? `Repost ${song.title}` : undefined}
-        data-tip={iconOnly ? "Repost" : undefined}
-        data-tip-align={iconOnly ? "end" : undefined}
-        className={
-          iconOnly
-            ? cx("inline-flex h-9 w-9 items-center justify-center rounded border-[1.5px] border-line text-fg-muted transition-colors hover:border-fg hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring", className)
-            : buttonClass("secondary", "sm", className)
-        }
-      >
-        <Repeat2 className="h-4 w-4" aria-hidden /> {iconOnly ? null : "Repost"}
-      </button>
-      {open && (
-        <Modal open onClose={close} title="Repost this song">
-          <RepostPanel song={song} onDone={close} />
-        </Modal>
-      )}
-    </>
   );
 }
