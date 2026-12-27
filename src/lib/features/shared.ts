@@ -32,6 +32,6 @@ export function uniqueIds(ids: Array<string | null | undefined>): string[] {
 /** Same pattern as songs.suno_url: https://suno.com/song/<uuid>. */
 export const SUNO_SONG_URL = /^https:\/\/(www\.)?suno\.com\/song\/[0-9a-fA-F-]{36}/;
 
-/** The same words everywhere a full Suno song link is asked for. */
-export const SUNO_SONG_LINK_HINT = "Use the song page link, like https://suno.com/song/ followed by a long code. Short share links do not work here.";
-export const SUNO_SONG_LINK_ERROR = "Use the full song link. It looks like https://suno.com/song/ followed by a long code. Short share links do not work here.";
+/** The same words everywhere a Suno song link is asked for. Forms turn a short link into a full one first (sunoLink.ts). */
+export const SUNO_SONG_LINK_HINT = "On Suno, open the song and choose Share, then Copy link. Short links work too.";
+export const SUNO_SONG_LINK_ERROR = "That isn't a link to a song on Suno. Open the song there, choose Share, then Copy link.";

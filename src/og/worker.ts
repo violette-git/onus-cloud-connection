@@ -11,6 +11,7 @@
  *   They need the R2 binding RADIO; without it they answer 503 and nothing else changes.
  * - /collab/take, /collab/take-remove, /collab/audio/<key>: collab room take files (src/radio/collab.ts), same R2 binding.
  * - POST /api/song-cover/<song id>: finds the song's cover on its public Suno page (src/cover/route.ts).
+ * - GET /api/suno-link/<code>: the song a short Suno link leads to, read from Suno's redirect alone (src/suno/route.ts).
  * - POST /api/chat/sync?room=<slug>, GET /api/chat/status: the ONUS chat <-> Discord bridge (src/chat/routes.ts).
  * - POST /api/discord/tick, POST /api/discord/interactions, POST /api/admin/discord/setup and
  *   GET /api/admin/discord/status: the live Discord panels, slash commands and role buttons (src/discord/routes.ts).
@@ -29,6 +30,7 @@ import { deflateWithStream } from "./raster";
 import { handleRadio, isRadioApi, type RadioEnv } from "../radio/routes";
 import { handleCollab, isCollabApi } from "../radio/collab";
 import { handleCover, isCoverApi } from "../cover/route";
+import { handleSunoLink, isSunoLinkApi } from "../suno/route";
 import { handleChat, isChatApi, type ChatEnv } from "../chat/routes";
 import { handleDiscord, isDiscordApi, type DiscordEnv } from "../discord/routes";
 import { handleSocial, isSocialApi, type SocialEnv } from "../social/routes";
@@ -250,6 +252,17 @@ export default {
         reportWorkerError(ctx, SB, "cover", err, pathname);
         return new Response(JSON.stringify({ cover_url: null, checked: false }), {
           status: 200,
+          headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+        });
+      }
+    }
+    if (isSunoLinkApi(pathname)) {
+      try {
+        return await handleSunoLink(request, ctx, SB);
+      } catch (err) {
+        reportWorkerError(ctx, SB, "suno-link", err, pathname);
+        return new Response(JSON.stringify({ error: "unreachable" }), {
+          status: 502,
           headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
         });
       }
