@@ -20,18 +20,22 @@ export function ReportButton({
   label = "Report",
   className,
   onSend,
+  quick,
 }: {
   targetType?: ReportTarget;
   targetId?: string;
   label?: string;
   className?: string;
   onSend?: (reason: string) => Promise<void>;
+  /** What people report here most: a press is reason enough, words are extra. */
+  quick?: string[];
 }) {
   const { user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("");
+  const [about, setAbout] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
@@ -49,12 +53,13 @@ export function ReportButton({
     setError(null);
     if (sent) {
       setReason("");
+      setAbout("");
       setSent(false);
     }
   };
 
   const submit = async () => {
-    const r = reason.trim();
+    const r = [about, reason.trim()].filter(Boolean).join(": ").slice(0, LIMITS.reportReason.max);
     if (r.length < LIMITS.reportReason.min) {
       setError("Tell us a little more, at least 3 characters.");
       return;
@@ -105,6 +110,24 @@ export function ReportButton({
           )
         }
       >
+        {!sent && quick && (
+          <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="What is it about?">
+            {quick.map((q) => (
+              <button
+                key={q}
+                type="button"
+                aria-pressed={about === q}
+                onClick={() => setAbout(about === q ? "" : q)}
+                className={cx(
+                  "inline-flex min-h-[44px] items-center rounded-full border px-4 text-sm",
+                  about === q ? "border-accent bg-accent-soft text-accent-text" : "border-line text-fg-soft hover:border-fg hover:text-fg",
+                )}
+              >
+                {q}
+              </button>
+            ))}
+          </div>
+        )}
         {!sent && (
           <TextArea
             label="What is the problem?"
