@@ -53,6 +53,8 @@
     "test:chat-live": "node scripts/chat-live-test.mjs",
     "test:social": "node scripts/social-test.mjs",
     "test:social-db": "bash scripts/social-db-test.sh",
+    "test:trending": "node --experimental-strip-types --no-warnings --test src/lib/trending.test.mjs",
+    "test:trending-db": "bash scripts/trending-score-db-test.sh",
     "test:track": "node --experimental-strip-types --no-warnings --test src/lib/trackCore.test.mjs",
     "test:errors": "node --experimental-strip-types --no-warnings --test src/lib/errors.test.mjs",
     "test:admin": "node --experimental-strip-types --no-warnings src/lib/features/adminLogic.test.mjs",

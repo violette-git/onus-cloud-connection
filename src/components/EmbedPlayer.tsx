@@ -12,7 +12,7 @@ import type { EmbedPlay } from "../lib/embedPlay";
 import { EmbedPlayerContext, useEmbedPlayer, type EmbedPlayer, type FilePlay } from "../lib/embedPlayer";
 import { clockText } from "../lib/features/radio";
 import { RADIO_MEDIA_ATTR, playLock } from "../lib/playLock";
-import { track } from "../lib/track";
+import { noteProgress, track } from "../lib/track";
 import { useLevels, type Sound } from "../lib/levels/levels";
 import { SongCoverPlate } from "./CoverPlate";
 import { MadeTags } from "./MadeTags";
@@ -150,7 +150,17 @@ export function EmbedPlayerProvider({ children }: { children: ReactNode }) {
   return (
     <EmbedPlayerContext.Provider value={value}>
       <AudioRef.Provider value={audio}>{children}</AudioRef.Provider>
-      <audio ref={audio} preload="none" className="hidden" {...mark} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)} onError={() => setPlaying(false)} />
+      <audio
+        ref={audio}
+        preload="none"
+        className="hidden"
+        {...mark}
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+        onEnded={() => setPlaying(false)}
+        onError={() => setPlaying(false)}
+        onTimeUpdate={(e) => now.current.file && noteProgress(now.current.file.songId, e.currentTarget.currentTime, e.currentTarget.duration)}
+      />
     </EmbedPlayerContext.Provider>
   );
 }
