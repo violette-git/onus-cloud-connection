@@ -35,7 +35,10 @@ jobs:
         run: npm run test:new > out/unit.txt 2>&1; r=$?; tail -40 out/unit.txt; exit $r
       - name: Look
         if: always()
-        run: node scripts/new-features-check.mjs "$KIND" out
+        run: |
+          for i in 1 2 3 4; do PORT=$((4172 + i)) node scripts/new-features-check.mjs "$KIND" out $i/4 > out/look-$i.txt 2>&1 & eval "p$i=\$!"; done
+          bad=0; for i in 1 2 3 4; do eval "wait \$p$i" || bad=1; done
+          cat out/look-*.txt; exit $bad
       - name: Pack the build for an upload by hand
         run: |
           python3 -m pip install --quiet blake3 && python3 scripts/pack-dist.py dist pack
