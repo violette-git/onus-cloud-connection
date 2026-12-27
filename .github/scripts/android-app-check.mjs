@@ -31,7 +31,8 @@ createServer((req, res) => {
   const link = (p) => `<a href="${p}" style="display:block;padding:34px;margin:10px;background:#444;color:#fff">${p}</a>`;
   res.end(`<!doctype html><meta name=viewport content="width=device-width"><title>site</title><body style="padding-top:70px;background:#111;color:#fff">
 <script type="speculationrules">{"prefetch":[{"source":"document","eagerness":"conservative"}]}</script>
-<h1>PAGE ${path}</h1>${["/one", "/two", "/missing", "/broken"].map(link).join("")}`);
+<h1>PAGE ${path}</h1>${["/one", "/two", "/missing", "/broken"].map(link).join("")}
+<script>for(const a of document.querySelectorAll('a[href="/one"],a[href="/two"]'))a.onclick=(e)=>{e.preventDefault();history.pushState(0,'',a.href);document.querySelector('h1').textContent='PAGE '+a.pathname}</script>`); // like ONUS, which changes its own page and loads nothing
 }).listen(8099);
 
 adbRaw("install", "-r", apk);
@@ -170,7 +171,15 @@ if (target) {
   const sent = await answer(15);
   say(sent.r?.result === "shared", `picking ${target[1]} says shared`, `${where} ${JSON.stringify(sent.r ?? sent.error ?? null)}`);
 } else console.log("CHECK no app to pick on this phone:", names.map((n) => n[1]).join(", ").slice(0, 160));
+// Android closes every app that holds a line to Google's services when those restart. The radio must not go down with them.
+const held = sh("dumpsys activity providers").split(/\n(?=  \* )/).filter((p) => /com\.google\.android\.gms/.test(p) && new RegExp(`${PKG}/`).test(p));
+say(held.length === 0, "holds no line to Google's services", held.map((p) => p.split("\n")[0].trim()).join("; "));
 const crash = sh("logcat -d -b crash").includes(PKG);
 say(!crash, "no crash");
+if (failed) {
+  console.log("CHECK   process now", sh(`pidof ${PKG}`).trim() || "none");
+  const why = sh("logcat -d -b main,system,events,crash").split("\n").filter((l) => /onus/i.test(l) ? /kill|died|gone|crash|am_proc|finish|anr|not responding/i.test(l) : /lowmemorykiller|RenderProcessGone|chromium.*(crash|fatal|oom)/i.test(l));
+  for (const l of why.slice(-30)) console.log("CHECK   why", l.slice(6, 240));
+}
 writeFileSync(`${out}/log.txt`, sh("logcat -d -s ONUS:* OnusShare:* Capacitor:*"));
 process.exit(failed ? 1 : 0);
