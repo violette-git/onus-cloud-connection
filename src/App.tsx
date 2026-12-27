@@ -109,6 +109,7 @@ const AdminAnalytics = lazy(() => import("./pages/admin/Analytics"));
 const AdminListeners = lazy(() => import("./pages/admin/Listeners"));
 const AdminModeration = lazy(() => import("./pages/admin/Moderation"));
 const AdminProvenance = lazy(() => import("./pages/admin/Provenance"));
+const AdminSongChecks = lazy(() => import("./pages/admin/SongChecks"));
 const AdminSongs = lazy(() => import("./pages/admin/Songs"));
 const AdminSongDetail = lazy(() => import("./pages/admin/SongDetail"));
 const AdminLabels = lazy(() => import("./pages/admin/Labels"));
@@ -192,6 +193,7 @@ export function App() {
           <Route path="listeners" element={<AdminListeners />} />
           <Route path="moderation" element={<AdminModeration />} />
           <Route path="provenance" element={<AdminProvenance />} />
+          <Route path="song-checks" element={<AdminSongChecks />} />
           <Route path="game" element={<AdminGame />} />
           <Route path="songs" element={<AdminSongs />} />
           <Route path="songs/:id" element={<AdminSongDetail />} />
