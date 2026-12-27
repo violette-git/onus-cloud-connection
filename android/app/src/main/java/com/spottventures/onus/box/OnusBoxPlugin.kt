@@ -17,10 +17,11 @@ class OnusBoxPlugin : Plugin() {
 
     private val main = Handler(Looper.getMainLooper())
     private val ask: () -> Unit = {
+        val which = BoxPlay.openedAt
         notifyListeners("stop", JSObject())
         // A page that doesn't answer: take the player out of it, so that Stop always stops.
         main.postDelayed({
-            if (BoxPlay.state != BoxSound.State.CLOSED) bridge.webView.evaluateJavascript("document.querySelectorAll('.oa-dock iframe').forEach((f) => f.remove())") { BoxPlay.closed() }
+            if (BoxPlay.state != BoxSound.State.CLOSED && BoxPlay.openedAt == which) bridge.webView.evaluateJavascript("document.querySelectorAll('.oa-dock iframe').forEach((f) => f.remove())") { BoxPlay.closed() }
         }, 1_500)
     }
 
@@ -61,7 +62,7 @@ class OnusBoxPlugin : Plugin() {
     override fun handleOnDestroy() {
         if (BoxPlay.close === ask) {
             BoxPlay.close = null
-            BoxPlay.closed()
+            BoxPlay.gone()
         }
         super.handleOnDestroy()
     }

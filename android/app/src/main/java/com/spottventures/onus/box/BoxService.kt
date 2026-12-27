@@ -51,7 +51,7 @@ class BoxService : Service() {
 
     /** Swiped away: the page goes, and Suno's player with it. */
     override fun onTaskRemoved(rootIntent: Intent?) {
-        BoxPlay.closed()
+        BoxPlay.gone()
         leave()
     }
 

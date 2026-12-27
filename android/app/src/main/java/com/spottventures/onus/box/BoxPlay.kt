@@ -40,6 +40,9 @@ object BoxPlay {
     private const val TAG = "OnusBox"
     private const val LOOK_MS = 5_000L
     private const val STOP = "stop"
+    private const val TIDY_MS = 700L
+    /** A "stop" this soon after a song opened is the phone tidying up, not a person. Its Stop button comes another way. */
+    private const val SETTLE_MS = 3_000L
     private const val SILENT_MS = 4_000L
     /** The web view shuts its sound about ten seconds after a pause. Silence later than this has another reason. */
     private const val FORGET_MS = 14_000L
@@ -57,6 +60,9 @@ object BoxPlay {
     private var watching = false
     private var lock: PowerManager.WakeLock? = null
     private var shown: State? = null
+    /** When the box now open was opened. Tells one from the next. */
+    var openedAt = 0L
+        private set
 
     var session: MediaSession? = null
         private set
@@ -86,6 +92,7 @@ object BoxPlay {
         title = name
         cover = null
         released = 0L
+        openedAt = now
         sound.open(active(), now)
         watch(true)
         if (session == null) session = makeSession()
@@ -95,17 +102,36 @@ object BoxPlay {
         Log.i(TAG, "open")
     }
 
+    /**
+     * The page took the box away. What the phone shows goes a moment later: mostly the next song opens at once, and the
+     * phone's own media panel answers a session that vanishes with "stop", which would land on that next song.
+     */
     fun closed() {
         if (app == null || sound.state == State.CLOSED) return
         sound.close()
         turn++
+        released = 0L
+        main.postDelayed(tidy, TIDY_MS)
+        Log.i(TAG, "closed")
+    }
+
+    /** Not before the box is really gone from the page: with the sound back it would start again. */
+    private val tidy = Runnable {
+        if (sound.state != State.CLOSED) return@Runnable
         show()
         watch(false)
-        // Not at once: the page may still be taking the box away, and with the sound back it would start again.
-        if (held) main.postDelayed({ if (sound.state == State.CLOSED) giveBack() }, 700)
+        giveBack()
+    }
+
+    /** The screen is gone for good, and the page with it. */
+    fun gone() {
+        closed()
+        if (app == null) return
+        main.removeCallbacks(tidy)
+        tidy.run()
         session?.release()
         session = null
-        Log.i(TAG, "closed")
+        shown = null
     }
 
     /* ---- the listener: notification, lock screen, headset ---- */
@@ -129,6 +155,7 @@ object BoxPlay {
     }
 
     fun stop() {
+        if (sound.state == State.CLOSED) return
         Log.i(TAG, "stop")
         // The page takes the box away and then says so (closed). The sound is held meanwhile, so it stops at once.
         pause()
@@ -230,7 +257,7 @@ object BoxPlay {
         setCallback(object : MediaSession.Callback() {
             override fun onPlay() = this@BoxPlay.play()
             override fun onPause() = this@BoxPlay.pause()
-            override fun onStop() = this@BoxPlay.stop()
+            override fun onStop() { if (now - openedAt > SETTLE_MS) this@BoxPlay.stop() }
             override fun onCustomAction(action: String, extras: android.os.Bundle?) { if (action == STOP) this@BoxPlay.stop() }
         }, main)
         setSessionActivity(openApp(app!!))
@@ -269,7 +296,7 @@ object BoxPlay {
             PlaybackState.Builder()
                 .setActions(can)
                 .addCustomAction(STOP, app!!.getString(R.string.box_stop), androidx.media3.session.R.drawable.media3_icon_stop)
-                .setState(if (mode == State.ON || mode == State.OPENING) PlaybackState.STATE_PLAYING else PlaybackState.STATE_PAUSED, PlaybackState.PLAYBACK_POSITION_UNKNOWN, 1f)
+                .setState(if (mode == State.ON || mode == State.OPENING) PlaybackState.STATE_PLAYING else if (mode == State.CLOSED) PlaybackState.STATE_NONE else PlaybackState.STATE_PAUSED, PlaybackState.PLAYBACK_POSITION_UNKNOWN, 1f)
                 .build()
         )
         s.isActive = sound.awake
