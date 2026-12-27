@@ -6,7 +6,7 @@ import { blocksFor, findGuide, guidesIn, topicOf } from "../guides";
 import { fixId } from "../guides/search";
 import { GuideText } from "../guides/Text";
 import type { GuideBlock } from "../guides/types";
-import { inApp } from "../guides/where";
+import { inApp, sharesIn } from "../guides/where";
 import { useTitle } from "../hooks/useDocumentTitle";
 import NotFound from "./NotFound";
 
@@ -52,7 +52,7 @@ export default function HelpGuidePage() {
   useTitle(g ? `${g.title} · Help` : null);
   if (!g) return <NotFound />;
   const topic = topicOf(g);
-  const blocks = blocksFor(g, inApp());
+  const blocks = blocksFor(g, inApp(), sharesIn());
   const parts = blocks.flatMap((b) => (b.k === "h" ? [{ id: b.id, t: b.t }] : []));
   const next = g.related.map((s) => findGuide(s)).filter((x) => x !== undefined);
   const others = guidesIn(g.topic);

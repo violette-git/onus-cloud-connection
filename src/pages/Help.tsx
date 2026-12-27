@@ -6,7 +6,7 @@ import { buttonClass } from "../components/ui";
 import { FIRST, GUIDES, OLD_SECTIONS, TOPICS, WORDS, blocksFor, findGuide, guidesIn, topicOf, wordId } from "../guides";
 import { SMALL, buildIndex, searchGuides, type GuideHit, type WordHit } from "../guides/search";
 import { GuideText } from "../guides/Text";
-import { inApp } from "../guides/where";
+import { inApp, sharesIn } from "../guides/where";
 
 const TRY = ["my song won't play", "get on the radio", "find a singer", "can't sign in", "change my picture"];
 const two = (n: number) => String(n).padStart(2, "0");
@@ -75,7 +75,7 @@ export default function HelpPage() {
   const [params, setParams] = useSearchParams();
   const [typed, setTyped] = useState(params.get("q") ?? "");
   const box = useRef<HTMLInputElement>(null);
-  const index = useMemo(() => buildIndex(GUIDES, WORDS, (g) => blocksFor(g, app)), [app]);
+  const index = useMemo(() => buildIndex(GUIDES, WORDS, (g) => blocksFor(g, app, sharesIn())), [app]);
   const hits = useMemo(() => searchGuides(index, typed), [index, typed]);
   const searching = typed.trim().length > 1;
 
