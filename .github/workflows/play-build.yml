@@ -4,7 +4,7 @@ name: Google Play build
 # code on simulated phones. It uploads nothing to Google and makes no GitHub release.
 on:
   push:
-    branches: [play-store]
+    branches: [play-store, play-car-wide]
   workflow_dispatch:
 
 concurrency:
@@ -56,6 +56,17 @@ jobs:
           set -o pipefail
           if ! ./gradlew --no-daemon assembleReleaseCheck 2>&1 | tee ../gradle-build.log; then
             grep -E "error|Error|e: |FAILURE|What went wrong|Missing class|>" ../gradle-build.log | tail -40 | while IFS= read -r line; do echo "::error title=gradle::$line"; done
+            exit 1
+          fi
+
+      # Google's car templates refuse a wrong shape only when they are built. On the branch that has them.
+      - name: Build every car screen once
+        if: github.ref_name == 'play-car-wide'
+        working-directory: android
+        run: |
+          set -o pipefail
+          if ! ./gradlew --no-daemon testDebugUnitTest --tests '*CarTemplatesTest' 2>&1 | tee ../gradle-test.log; then
+            grep -E "error|e: |FAILED|Exception|What went wrong|at .*Car" ../gradle-test.log | tail -40 | while IFS= read -r line; do echo "::error title=car screens::$line"; done
             exit 1
           fi
 
@@ -135,6 +146,7 @@ jobs:
           retention-days: 14
           if-no-files-found: error
 
+  # This branch only: one phone and the car stand-in. Everything else is the code of the ordinary Play version.
   try:
     name: ${{ matrix.name }}
     needs: build
@@ -144,12 +156,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: phone, kind: phone, profile: pixel_7_pro, api: 36, copy: elsewhere }
           - { name: phone-newest, kind: phone, profile: pixel_6, api: "37.2" }
-          - { name: fold, kind: book, profile: pixel_fold, api: 34, copy: elsewhere }
-          - { name: fold-newest, kind: book, profile: pixel_fold, api: "37.2" }
-          - { name: flip, kind: flip, profile: "6.7in Foldable", api: 34, copy: elsewhere }
-          - { name: pictures, kind: pictures, profile: pixel_7_pro, api: 36 }
           - { name: car, kind: car, profile: pixel_6, api: 34 }
     steps:
       - uses: actions/checkout@v4

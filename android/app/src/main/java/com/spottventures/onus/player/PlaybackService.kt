@@ -299,7 +299,14 @@ class PlaybackService : MediaLibraryService() {
     }
 
     private fun carConnected(): Boolean =
-        session?.connectedControllers?.any { it.packageName == GEARHEAD || BuildConfig.DEBUG } == true
+        session?.connectedControllers?.any { it.packageName == GEARHEAD || isCarScreen(it) || BuildConfig.DEBUG } == true
+
+    /** Our own car screens (CarScreens.kt) browse and play through this service like a car does. */
+    private fun isCarScreen(c: MediaSession.ControllerInfo): Boolean =
+        c.packageName == packageName && c.connectionHints.getBoolean(CAR_SCREEN_HINT, false)
+
+    /** What Android Auto needs to draw the player for our own car screens. Main thread. */
+    fun carToken(): android.media.session.MediaSession.Token? = session?.platformToken
 
     /**
      * Compares the stations now with the list the car has, and asks the car to load the Radio tab
@@ -740,7 +747,7 @@ class PlaybackService : MediaLibraryService() {
 
         override fun onConnect(session: MediaSession, controller: MediaSession.ControllerInfo): MediaSession.ConnectionResult {
             val debugCar = BuildConfig.DEBUG && controller.connectionHints.getBoolean(DEBUG_CAR_HINT, false)
-            if (controller.packageName == GEARHEAD || debugCar) main.post {
+            if (controller.packageName == GEARHEAD || debugCar || isCarScreen(controller)) main.post {
                 autoStartRadioForCar(controller.packageName)
                 checkStations(0L) // a new drive: read the channel list fresh
             }
