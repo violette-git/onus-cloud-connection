@@ -85,6 +85,7 @@ function ClipPlayer({ item }: { item: GuessItem }) {
         ref={audio}
         src={clipUrl(item.id)}
         preload="auto"
+        data-onus-radio="" /* it claims the play lock itself, so the site-wide lock leaves it alone */
         onPlay={() => setPlaying(true)}
         onPause={() => {
           setPlaying(false);
