@@ -1325,7 +1325,7 @@ html[data-simple] .step-stamp {
   background: #17150f;
   border-radius: 4px;
   aspect-ratio: 1;
-  width: min(100%, max(136px, calc(var(--pic-h, 100dvh) - 330px)));
+  width: min(100%, max(128px, calc(var(--pic-h, 100dvh) - 330px)));
 }
 .pic-stage[data-kind="banner"] {
   aspect-ratio: 3;
@@ -1361,10 +1361,10 @@ html[data-simple] .step-stamp {
   .pic-crop[data-kind="avatar"] {
     grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
-    gap: 20px;
+    gap: 16px;
   }
   .pic-crop[data-kind="avatar"] .pic-stage {
-    width: min(200px, calc(100dvh - 150px));
+    width: min(168px, calc(100dvh - 150px));
   }
   .pic-crop[data-kind="banner"] .pic-stage {
     width: min(100%, calc((100dvh - 270px) * 3));

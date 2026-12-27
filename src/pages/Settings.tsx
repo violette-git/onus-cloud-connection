@@ -434,7 +434,7 @@ function ProfileForm({ profile }: { profile: Profile }) {
         </p>
         <div className="mt-6 flex flex-wrap items-center gap-4">
           <Avatar profile={preview} size="lg" />
-          <div className="min-w-0 flex-1 text-sm">
+          <div className="min-w-[9rem] flex-1 text-sm">
             <p className="truncate font-medium">{displayName.trim() || `@${handle}`}</p>
             <p className="truncate text-fg-subtle">@{handle}</p>
           </div>
