@@ -122,6 +122,10 @@ function describe(n: AppNotification, titles: Titles | undefined): { text: strin
       return { text: "sent the station a dedication or a voice message with", target: song ?? "a song", to: "/admin/radio#radio-shouts" };
     case "shout_on":
       return { text: "plays your dedication or voice message in a few minutes, with", target: song ?? "your song", to: "/radio" };
+    case "file_cleared":
+      return { text: "checked your song file. It's clear and can play now:", target: song ?? "your song", to: n.song_id ? `/songs/${n.song_id}` : "/notifications" };
+    case "file_kept_off":
+      return { text: "checked your song file and kept it off, because it looks like someone else's. If it is yours, write to hello@onus.social. The song:", target: song ?? "your song", to: n.song_id ? `/songs/${n.song_id}` : "/notifications" };
     case "party_soon":
       return { text: "starts a listening party in a few minutes:", target: "go to the party", to: "/parties" };
     case "crew_ask":
@@ -166,7 +170,7 @@ function Row({ n, titles, onOpen }: { n: AppNotification; titles: Titles | undef
       <Avatar profile={n.actor} size="md" />
       <div className="min-w-0 flex-1">
         <p className="text-sm text-fg-soft">
-          <span className="font-semibold text-fg">{n.actor ? displayName(n.actor) : n.kind === "seal_reaction" ? "The person" : n.kind === "radio_soon" || n.kind === "shout_on" ? "ONUS Radio" : "Someone"}</span> {text}
+          <span className="font-semibold text-fg">{n.actor ? displayName(n.actor) : n.kind === "seal_reaction" ? "The person" : n.kind === "radio_soon" || n.kind === "shout_on" ? "ONUS Radio" : n.kind === "file_cleared" || n.kind === "file_kept_off" ? "ONUS" : "Someone"}</span> {text}
           {target && (
             <>
               {" "}

@@ -5,7 +5,7 @@
  * Old app builds still call it; the answer is the cover the song already has (public read), never a
  * lookup. Answers: 200 {cover_url: string|null, checked: false}.
  */
-import { isAllowedCover } from "./parse";
+import { safeCoverUrl } from "../lib/cover";
 
 export interface CoverEnv {
   RADIO_UPLOAD_SECRET?: string;
@@ -52,8 +52,8 @@ async function storedCover(cfg: CoverConfig, song: string): Promise<string | nul
     });
     if (!res.ok) return null;
     const rows = (await res.json()) as { cover_url?: unknown }[];
-    const url = Array.isArray(rows) && typeof rows[0]?.cover_url === "string" ? rows[0].cover_url : null;
-    return url && isAllowedCover(url) ? url : null;
+    const url = Array.isArray(rows) ? rows[0]?.cover_url : null;
+    return typeof url === "string" ? safeCoverUrl(url) : null;
   } catch {
     return null;
   }
