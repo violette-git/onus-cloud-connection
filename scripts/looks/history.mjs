@@ -42,14 +42,8 @@ export default async ({ open, say, picture, seen, sideways, APP }) => {
     await p.evaluate(() => window.dispatchEvent(new PageTransitionEvent("pagehide")));
     await p.waitForTimeout(700);
   };
-  /** The seconds count from the first sound, not from the press: a busy computer takes a while in between. */
-  const play = async (p) => {
-    const from = await p.evaluate(() => Math.max(0, ...[...document.querySelectorAll("audio")].map((a) => a.currentTime)));
-    await p.getByRole("button", { name: "Play Demo song: Night Bus Home" }).first().click();
-    await p.waitForFunction((t) => [...document.querySelectorAll("audio")].some((a) => !a.paused && a.currentTime > t + 0.2), from).catch(() => undefined);
-  };
   const hear = async (p) => {
-    await play(p);
+    await p.getByRole("button", { name: "Play Demo song: Night Bus Home" }).first().click();
     await p.waitForTimeout(LISTEN);
   };
   try {
@@ -79,7 +73,7 @@ export default async ({ open, say, picture, seen, sideways, APP }) => {
     await hear(p);
     await p.getByRole("button", { name: "Pause Demo song: Night Bus Home" }).first().click();
     await p.waitForTimeout(6000);
-    await play(p);
+    await p.getByRole("button", { name: "Play Demo song: Night Bus Home" }).first().click();
     await p.waitForTimeout(6000);
     // On a busy computer the sound starts late: go by the song's own time, not the clock's.
     await p.waitForFunction(() => [...document.querySelectorAll("audio")].some((x) => !x.paused && x.currentTime >= 20), undefined, { timeout: 30000 }).catch(() => undefined);
