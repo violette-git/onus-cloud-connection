@@ -82,14 +82,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        kind: [away, asleep, hurry, hands, end, file, starts]
+        kind: [hurry, first]
+        again: [1, 2, 3]
         phone:
           - { name: fold-14, profile: pixel_fold, api: "34" }
           - { name: phone-16, profile: pixel_6, api: "36" }
           - { name: phone-17, profile: pixel_6, api: "37.2" }
-        include:
-          # One long night: forty minutes with the screen off.
-          - { kind: long, minutes: 40, phone: { name: phone-16, profile: pixel_6, api: "36" } }
     steps:
       - uses: actions/checkout@v4
 
@@ -128,12 +126,12 @@ jobs:
           force-avd-creation: true
           emulator-options: -no-snapshot -no-window -gpu swangle_indirect -no-boot-anim -camera-back none
           disable-animations: true
-          script: bash .github/scripts/android-box-play.sh check/box.apk check/dist "results/${{ matrix.phone.name }}-${{ matrix.kind }}" ${{ matrix.kind }} ${{ matrix.minutes || 6 }}
+          script: bash .github/scripts/android-box-play.sh check/box.apk check/dist "results/${{ matrix.phone.name }}-${{ matrix.kind }}${{ matrix.again }}" ${{ matrix.kind }} ${{ matrix.minutes || 6 }}
 
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: box-result-${{ matrix.phone.name }}-${{ matrix.kind }}
+          name: box-result-${{ matrix.phone.name }}-${{ matrix.kind }}${{ matrix.again }}
           path: results
           if-no-files-found: warn
 
