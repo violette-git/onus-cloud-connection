@@ -1,4 +1,4 @@
--- Takes 20261226220000_onus_bring_people_in.sql back out. Reviews, badge numbers and the artists' switches go with it.
+-- Takes 20261226221000_onus_bring_people_in.sql back out. Reviews, badge numbers and the artists' switches go with it.
 begin;
 drop trigger if exists songs_founding_artist on public.songs;
 create or replace view public.profile_badges with (security_invoker = true) as
