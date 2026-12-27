@@ -7,7 +7,8 @@
  *   POST /radio/remove          the uploader removes their song file (and its car copy); the files are deleted
  *   POST /radio/song-file       a creator adds the audio file to one of their ONUS songs (any tool but Udio),
  *                               with an optional smaller car copy, in one request (see songFile below); then a
- *                               best-effort content credential check runs in the background (provenance.ts)
+ *                               best-effort content credential check runs in the background (provenance.ts).
+ *                               `held` in the answer says why a file waits for an ONUS admin, or null (addFile below)
  *   GET  /radio/lyrics?suno=id  the lyrics on a public Suno song page, to fill the lyrics box (see lyrics.ts)
  *   GET  /radio/levels/<song>   how loud a song is at every moment, for the visualizer (see levels.ts)
  *   GET  /radio/host-break      what the AI hosts say around the current or next clock song (see hosts.ts)
@@ -27,6 +28,7 @@ import { handleLyrics } from "./lyrics";
 import { handleHostBreak, handleHostSample, hostsStatus, type HostsEnv } from "./hosts";
 import { RADIO_MAX_BYTES, RADIO_MAX_MS, RADIO_MIN_BYTES, RADIO_MIN_MS, WAV_MAX_BYTES, maxBytesFor, settleDuration, sniffAudio } from "./audio";
 import { runProvenance } from "./provenance";
+import { sunoClaims } from "./tags";
 import { toolInfo, type ToolId } from "../lib/tools";
 
 /** For the tests. */
@@ -442,9 +444,11 @@ async function upload(request: Request, bucket: R2BucketLike, secret: string, cf
   });
   const expires = Math.floor(Date.now() / 1000) + 600;
   const ticket = await uploadTicket(secret, [who.id, song, key, info.type, bytes.byteLength, ms, expires]);
+  const file: SongFileTicket = { uid: who.id, song, key, type: info.type, bytes: bytes.byteLength, ms, carKey: null, carBytes: null, explicit: false, onRadio: true, expires };
   let added: { ok: boolean; status: number; data: unknown };
   try {
-    added = await rpc(cfg, who, "radio_add_track", {
+    added = await addChecked(cfg, who, secret, file, bytes);
+    if (added.status === 404) added = await rpc(cfg, who, "radio_add_track", {
       p_song: song,
       p_key: key,
       p_content_type: info.type,
@@ -462,7 +466,7 @@ async function upload(request: Request, bucket: R2BucketLike, secret: string, cf
     const status = added.status >= 500 ? 502 : 409;
     return fail(status, dbMessage(added.data, "ONUS could not add the song to the radio just now. Try again in a minute."));
   }
-  return json(201, { track: added.data, duration_ms: ms });
+  return json(201, { track: added.data, duration_ms: ms, held: heldReason(added.data) });
 }
 
 async function remove(request: Request, bucket: R2BucketLike, cfg: RadioConfig): Promise<Response> {
@@ -578,25 +582,12 @@ async function songFile(request: Request, bucket: R2BucketLike, secret: string, 
   }
   const expires = Math.floor(Date.now() / 1000) + 600;
   const carBytes = car ? car.byteLength : null;
-  const ticket = await songFileTicket(secret, {
-    uid: who.id, song, key, type: info.type, bytes: bytes.byteLength, ms, carKey, carBytes, explicit: explicit === "1", onRadio: onRadio === "1", expires,
-  });
+  const file: SongFileTicket = { uid: who.id, song, key, type: info.type, bytes: bytes.byteLength, ms, carKey, carBytes, explicit: explicit === "1", onRadio: onRadio === "1", expires };
   let added: { ok: boolean; status: number; data: unknown };
   try {
-    added = await rpc(cfg, who, "song_file_add", {
-      p_song: song,
-      p_key: key,
-      p_content_type: info.type,
-      p_bytes: bytes.byteLength,
-      p_duration_ms: ms,
-      p_car_key: carKey,
-      p_car_bytes: carBytes,
-      p_explicit: explicit === "1",
-      p_on_radio: onRadio === "1",
-      p_rights: true,
-      p_expires: expires,
-      p_ticket: ticket,
-    });
+    added = await addChecked(cfg, who, secret, file, bytes);
+    // before the one box migration: the same without the check
+    if (added.status === 404) added = await rpc(cfg, who, "song_file_add", { ...addArgs(file), p_ticket: await songFileTicket(secret, file) });
   } catch {
     added = { ok: false, status: 502, data: null };
   }
@@ -606,7 +597,9 @@ async function songFile(request: Request, bucket: R2BucketLike, secret: string, 
     const status = added.status >= 500 ? 502 : 409;
     return fail(status, dbMessage(added.data, "ONUS could not add the file just now. Try again in a minute."));
   }
-  const checker = provenanceChecker(toolInfo(tool).provenance, env);
+  const held = heldReason(added.data);
+  // A file that waits is not public yet, so nobody else is asked to look at it.
+  const checker = held ? null : provenanceChecker(toolInfo(tool).provenance, env);
   if (checker) {
     const origin = new URL(request.url).origin;
     ctx.waitUntil(
@@ -631,7 +624,41 @@ async function songFile(request: Request, bucket: R2BucketLike, secret: string, 
     tool,
     rights_note: toolInfo(tool).rightsNote,
     checking: Boolean(checker),
+    held,
   });
+}
+
+/** Why a new file waits for an ONUS admin before it plays anywhere (radio_tracks.held_reason), or null when it does not. */
+export type HeldReason = "other_name" | "name_taken" | "same_song";
+function heldReason(row: unknown): HeldReason | null {
+  const why = (row as { held_reason?: unknown } | null)?.held_reason;
+  return why === "other_name" || why === "name_taken" || why === "same_song" ? why : null;
+}
+
+function addArgs(t: SongFileTicket): Record<string, unknown> {
+  return {
+    p_song: t.song,
+    p_key: t.key,
+    p_content_type: t.type,
+    p_bytes: t.bytes,
+    p_duration_ms: t.ms,
+    p_car_key: t.carKey,
+    p_car_bytes: t.carBytes,
+    p_explicit: t.explicit,
+    p_on_radio: t.onRadio,
+    p_rights: true,
+    p_expires: t.expires,
+  };
+}
+
+/**
+ * Adds a stored file together with the Suno name and song id read here from its own bytes. Both are in the ticket, so
+ * the database compares what the file says, not what a browser says it says (song_file_add_checked).
+ */
+async function addChecked(cfg: RadioConfig, who: Who, secret: string, file: SongFileTicket, bytes: Uint8Array): Promise<{ ok: boolean; status: number; data: unknown }> {
+  const { name, sunoId } = sunoClaims(bytes);
+  const ticket = await uploadTicket(secret, [...ticketParts(file), sunoId ?? "", name ?? ""], "v3");
+  return rpc(cfg, who, "song_file_add_checked", { ...addArgs(file), p_suno_id: sunoId, p_suno_name: name, p_ticket: ticket });
 }
 
 /**
@@ -690,8 +717,7 @@ export interface SongFileTicket {
 
 /** HMAC over 'v2|uid|song|key|type|bytes|ms|car_key|car_bytes|explicit|on_radio|expires' (see song_file_add). */
 export async function songFileTicket(secret: string, t: SongFileTicket): Promise<string> {
-  const enc = new TextEncoder();
-  const k = await crypto.subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  const msg = ["v2", t.uid, t.song, t.key, t.type, t.bytes, t.ms, t.carKey ?? "", t.carBytes ?? "", t.explicit ? "1" : "0", t.onRadio ? "1" : "0", t.expires].join("|");
-  return hex(await crypto.subtle.sign("HMAC", k, enc.encode(msg)));
+  return uploadTicket(secret, ticketParts(t), "v2");
 }
+
+const ticketParts = (t: SongFileTicket): Array<string | number> => [t.uid, t.song, t.key, t.type, t.bytes, t.ms, t.carKey ?? "", t.carBytes ?? "", t.explicit ? "1" : "0", t.onRadio ? "1" : "0", t.expires];
