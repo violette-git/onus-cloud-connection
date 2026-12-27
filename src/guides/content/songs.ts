@@ -175,8 +175,8 @@ export const SONGS_GUIDES: Guide[] = [
           "To change the order, open the playlist and use the arrows beside each song.",
         ],
       },
-      { k: "p", on: "site", t: "Your playlists are on your profile, under **Playlists**." },
-      { k: "p", on: "app", t: "In the app, your playlists are on the **Library** tab. **Liked songs** is there too, with everything you pressed the heart on." },
+      { k: "p", on: "site", t: "Your playlists are on your profile, under **Playlists**, together with the ones you [build with friends](/help/build-a-playlist-together)." },
+      { k: "p", on: "app", t: "In the app, your playlists, also the ones you [build with friends](/help/build-a-playlist-together), are on the **Library** tab. **Liked songs** is there too, with everything you pressed the heart on." },
       { k: "h", id: "album", t: "Album" },
       {
         k: "steps",

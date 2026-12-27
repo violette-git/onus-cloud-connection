@@ -8,7 +8,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { X } from "lucide-react";
 import { useSpace } from "./shape";
 
-export type SheetName = "comments" | "next" | "queue" | "more" | "addto" | "make" | "sleep" | "wake" | "send";
+export type SheetName = "comments" | "next" | "queue" | "more" | "addto" | "make" | "sleep" | "wake" | "send" | "repost";
 export interface OpenSheet {
   name: SheetName;
   /** The song the sheet is about, when it is about one. */

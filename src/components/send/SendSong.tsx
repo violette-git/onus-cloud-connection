@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, Search, Send, Users } from "lucide-react";
 import { useAuth } from "../../auth/AuthProvider";
 import { friendlyError } from "../../lib/errors";
-import { MOST_PEOPLE, MOST_WORDS, sendKeys, sendSong, songFriends } from "../../lib/features/sendSong";
+import { MOST_PEOPLE, MOST_WORDS, sendKeys, sendSong, songFriends, nameList } from "../../lib/features/sendSong";
 import { displayName } from "../../lib/format";
 import { track } from "../../lib/track";
 import type { SongToSend } from "./SendSongButton";
@@ -14,12 +14,6 @@ import { GuideLink } from "../GuideLink";
 import { EmptyState, ErrorState } from "../States";
 import { useToast } from "../Toast";
 import { Button, ButtonLink, cx } from "../ui";
-
-/** "Ann", "Ann and Bob", "Ann, Bob and 3 more". */
-export function nameList(names: string[]): string {
-  if (names.length <= 2) return names.join(" and ");
-  return names.length === 3 ? `${names[0]}, ${names[1]} and ${names[2]}` : `${names[0]}, ${names[1]} and ${names.length - 2} more`;
-}
 
 /** Pick friends, add a few words, send. Sits in a dialog on the website and in a sheet in the app. */
 export default function SendSongPanel({ song, onDone }: { song: SongToSend; onDone: () => void }) {
