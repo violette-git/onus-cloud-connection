@@ -1,0 +1,5 @@
+- PASS the app shows the page
+- PASS the phone's photo picker opens: mResumedActivity: ActivityRecord{f2cc280 u0 com.google.android.documentsui/com.android.documentsui.picker.PickActivity t9}
+- PASS without asking for any permission
+- FAIL the app gets the photo, the right way up
+- PASS no crash
