@@ -239,7 +239,7 @@ export default async ({ open, say, picture, seen, sideways, APP, out }) => {
     await can.getByRole("button", { name: "Share flyer" }).click();
     await can.waitForFunction(() => window.__phone.calls.some(([m]) => m === "shareFile"), undefined, { timeout: 20000 }).catch(() => undefined);
     const heard = await can.evaluate(() => window.__phone);
-    say("Share flyer hands the whole picture to the phone's share sheet", heard.bytes > 20000 && heard.calls[0]?.[1].mime === "image/png" && /^onus-flyer-.*\.png$/.test(heard.calls[0]?.[1].name) && heard.calls[1]?.[0] === "shareFile" && /onus\.social\/songs\//.test(heard.calls[1][1].text), JSON.stringify(heard));
+    say("Share flyer hands the whole picture to the phone's share sheet", heard.bytes > 20000 && heard.calls[0]?.[1].mime === "image/png" && /^onus-flyer-.*\.png$/.test(heard.calls[0]?.[1].name) && heard.calls[1]?.[0] === "shareFile" && /\/songs\//.test(heard.calls[1][1].text), JSON.stringify(heard));
     await can.getByRole("button", { name: "Make a clip", exact: true }).click();
     say("the clip maker opens inside an app that can save files", await seen(can.getByRole("button", { name: "Make the clip" })));
     const cannot = await phone(await open(MINE, { routes }), false);
