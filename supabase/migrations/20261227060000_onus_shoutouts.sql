@@ -131,6 +131,8 @@ begin
   if (select count(*) from public.radio_shouts s where s.user_id = v_uid and s.created_at > now() - interval '24 hours') >= 4 then raise exception 'That is four today. Try again tomorrow'; end if;
   return v_uid;
 end $$;
+create or replace function public.radio_shout_may(p_song uuid) returns boolean
+language sql stable security definer set search_path = '' as $$ select public.radio_shout_check(p_song) is not null $$;
 create or replace function public.radio_shout_tell(p_shout uuid) returns void
 language sql security definer set search_path = '' as $$
   insert into public.notifications (user_id, actor_id, kind, song_id)
@@ -234,7 +236,7 @@ begin
   foreach f in array array['radio_shout_next(text, timestamptz)', 'radio_shout_json(uuid)', 'radio_shout_check(uuid)', 'radio_shout_tell(uuid)'] loop
     execute 'revoke all on function public.' || f || ' from public, anon, authenticated';
   end loop;
-  foreach f in array array['radio_dedicate(uuid, text, text)', 'radio_call_add(uuid, text, text, text, int, int, bigint, text)', 'radio_shouts_mine()', 'radio_shouts_waiting()', 'radio_shout_decide(uuid, boolean)', 'radio_shout_report(uuid)',
+  foreach f in array array['radio_dedicate(uuid, text, text)', 'radio_call_add(uuid, text, text, text, int, int, bigint, text)', 'radio_shout_may(uuid)', 'radio_shouts_mine()', 'radio_shouts_waiting()', 'radio_shout_decide(uuid, boolean)', 'radio_shout_report(uuid)',
       'radio_shout_drop(uuid)', 'radio_call_heard_by(text)', 'radio_calls_done()'] loop
     execute 'revoke all on function public.' || f || ' from public, anon';
     execute 'grant execute on function public.' || f || ' to authenticated';

@@ -12,7 +12,7 @@ begin
     if position(r.was in v_def) > 0 then execute replace(v_def, r.was, r.now); end if;
   end loop;
 end $$;
-drop function if exists public.radio_shout_next(text, timestamptz), public.radio_shout_json(uuid), public.radio_dedicate(uuid, text, text), public.radio_call_add(uuid, text, text, text, int, int, bigint, text), public.radio_shout_check(uuid),
+drop function if exists public.radio_shout_next(text, timestamptz), public.radio_shout_json(uuid), public.radio_dedicate(uuid, text, text), public.radio_call_add(uuid, text, text, text, int, int, bigint, text), public.radio_shout_may(uuid), public.radio_shout_check(uuid),
   public.radio_shout_tell(uuid), public.radio_shouts_mine(), public.radio_shouts_waiting(), public.radio_shout_decide(uuid, boolean), public.radio_shout_report(uuid), public.radio_shout_drop(uuid), public.radio_call_heard_by(text), public.radio_calls_done();
 alter table public.radio_plays drop column if exists shout_id;
 drop table if exists public.radio_shouts;
