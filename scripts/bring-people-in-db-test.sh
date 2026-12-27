@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Checks supabase/migrations/20261226220000_onus_bring_people_in.sql (founding badge, player for other sites, review
+# Checks supabase/migrations/20261226221000_onus_bring_people_in.sql (founding badge, player for other sites, review
 # swaps) and its undo on a throwaway local PostgreSQL 16 cluster, never the live database.
 #   bash scripts/bring-people-in-db-test.sh
 set -euo pipefail
@@ -14,7 +14,7 @@ trap cleanup EXIT
 $RUN "$BIN/initdb" -D "$DIR/data" -U postgres -A trust -E UTF8 --locale=C.UTF-8 >/dev/null
 $RUN "$BIN/pg_ctl" -D "$DIR/data" -o "-p $PORT -k $DIR -c listen_addresses='' -c fsync=off" -l "$DIR/log" -w start >/dev/null
 PSQL=(psql -h "$DIR" -p "$PORT" -U postgres -d postgres -X -v ON_ERROR_STOP=1 -q)
-MIG=20261226220000_onus_bring_people_in.sql
+MIG=20261226221000_onus_bring_people_in.sql
 cp "$ROOT/supabase/migrations/$MIG" "$ROOT"/supabase/tests/bring_people_in_{stub,test,undo}.sql "$DIR/"
 sed -n '/create or replace function public.admin_mod_data/,/^\$\$;/p' "$ROOT/supabase/migrations/20261221200000_onus_admin_console.sql" > "$DIR/mod.sql"
 sed -n '/create or replace function public.admin_mod_resolve/,/^\(end \)\{0,1\}\$\$;/p' "$ROOT/supabase/migrations/20261221200000_onus_admin_console.sql" >> "$DIR/mod.sql"
