@@ -68,7 +68,8 @@
     "test:update-heal": "node scripts/update-heal-test.mjs",
     "test:bring-people-in-db": "bash scripts/bring-people-in-db-test.sh",
     "test:profile-pictures-db": "bash scripts/new-profile-pictures-db-test.sh",
-    "test:new": "node --experimental-strip-types --no-warnings --test src/lib/features/new/*.test.mjs",
+    "test:suno-link": "node --experimental-strip-types --no-warnings --test src/lib/features/new/sunoLink.test.mjs",
+    "test:new": "node --experimental-strip-types --no-warnings --test src/lib/features/new/*.test.mjs && npm run test:file-match && node scripts/song-tools-test.mjs && npm run test:pwa && npm run test:safe-next",
     "test:chunk-reload": "node --test src/lib/chunkReload.test.mjs"
   },
   "dependencies": {

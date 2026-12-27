@@ -9,7 +9,7 @@ import { Avatar } from "./Avatar";
 import { InstallMenuItem } from "./InstallApp";
 import { LogoSideLockup } from "./Logo";
 import { OnAirStrip } from "./OnAir";
-import { ButtonLink, cx } from "./ui";
+import { ButtonLink, buttonClass, cx } from "./ui";
 import { PageLoading } from "./States";
 import { RadioPlayerProvider } from "./radio-player/RadioPlayerProvider";
 import { MiniPlayer } from "./radio-player/MiniPlayer";
@@ -28,7 +28,7 @@ interface NavItem {
   to: string;
   label: string;
   end?: boolean;
-  /** Shown in the Menu drawer only. The wide header row is full (about 1030px of 1072px signed in), so these stay out of it. */
+  /** Shown in the Menu drawer only. The wide header row is full (it fills the 1072px signed in), so these stay out of it. */
   drawerOnly?: boolean;
 }
 const NAV_SIGNED_OUT: NavItem[] = [
@@ -235,7 +235,7 @@ function MobileDrawer({ open, onClose, unread, notifications }: { open: boolean;
           {user ? (
             <>
               <ButtonLink to="/songs/new" size="lg">
-                <Plus className="h-4 w-4" aria-hidden /> Add a song
+                <Plus className="h-4 w-4" aria-hidden /> Add songs
               </ButtonLink>
               <ButtonLink to="/requests/new" variant="secondary" size="lg">
                 Request a song
@@ -319,10 +319,15 @@ function Navbar() {
             <div className="skeleton h-8 w-40" />
           ) : user ? (
             <>
-              {/* Icons carry a visible word too, so no one has to guess what a bell or a tray means. */}
+              {/* The way to add a song is on every page. With Larger text the row is tight, so its word gives way to the plus. */}
+              <Link to="/songs/new" className={buttonClass("primary", "sm", "nav-tip mx-2 h-10")} data-tip="Add songs" data-tip-align="end">
+                <Plus className="h-4 w-4" aria-hidden />
+                <span className="nav-word">Add songs</span>
+              </Link>
+              {/* The bell gave up its word for the button; its tip and its name still say it. */}
               <NavLink
                 to="/notifications"
-                className={(a) => cx(iconLinkClass(a), "nav-tip")}
+                className={(a) => cx(iconLinkClass(a), "min-w-11 justify-center")}
                 data-tip="Notifications"
                 data-tip-align="end"
                 aria-label={notifCount > 0 ? `Notifications, ${notifCount} unread` : "Notifications"}
@@ -330,9 +335,6 @@ function Navbar() {
                 <span className="relative">
                   <Bell className="h-5 w-5" aria-hidden />
                   {notifCount > 0 && <CountPill n={notifCount} className="absolute -right-2.5 -top-2" />}
-                </span>
-                <span className="nav-word" aria-hidden>
-                  Notifications
                 </span>
               </NavLink>
               <NavLink
@@ -441,7 +443,7 @@ function Footer() {
               <Link to="/play" className={FOOTER_LINK}>Play: listen, vote and guess</Link>
               <Link to="/radio" className={FOOTER_LINK}>ONUS Radio</Link>
               <Link to="/mood" className={FOOTER_LINK}>Mood radio</Link>
-              <Link to="/songs/new" className={FOOTER_LINK}>Add a song</Link>
+              <Link to="/songs/new" className={FOOTER_LINK}>Add songs</Link>
             </div>
             <div className="flex flex-col">
               <span className="label mb-2">Make</span>

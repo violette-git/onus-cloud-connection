@@ -17,7 +17,7 @@ import java.security.MessageDigest
 /**
  * Song cover art for the lock screen, the media notification and Android Auto.
  *
- * Covers come from the song's Suno page (songs.cover_url, Suno's image host only) or ONUS's own
+ * Covers come from songs.cover_url (Suno's image host, or a picture uploaded to ONUS) or ONUS's own
  * card image (/og/song/<id>.png). Android Auto cannot open https addresses for list tiles, so each
  * one is handed out as content://<app>.coverart/img?u=<https address>; CoverArtProvider downloads it
  * once into the app cache and serves the file. Only the hosts below are ever fetched.
@@ -30,6 +30,8 @@ object CoverArt {
     private val ALLOWED = Regex(
         "^https://(cdn[0-9]?\\.suno\\.ai|app\\.onus\\.social|onus-2rv\\.pages\\.dev|[a-z0-9-]{1,63}\\.onus-2rv\\.pages\\.dev)/[A-Za-z0-9._~/%-]{1,200}(\\?[A-Za-z0-9._~=&%-]{0,180})?$"
     )
+    /** A cover uploaded to ONUS: exactly this address and nothing else on the site (src/lib/cover.ts has the same rule). */
+    private val OUR_COVER = Regex("^https://onus\\.social/api/picture/[0-9a-f]{32}\\.jpg$")
     private val SUNO_COVER = Regex("^https://cdn[0-9]?\\.suno\\.ai/[A-Za-z0-9._~/-]{1,200}(\\?[A-Za-z0-9._~=&%-]{0,180})?$")
 
     /** Apps that show media art from other apps: Android Auto, car screens and the phone's system UI. */
@@ -39,11 +41,11 @@ object CoverArt {
         "com.android.systemui"
     )
 
-    fun allowed(url: String?): Boolean = url != null && url.length <= 400 && !url.contains("..") && ALLOWED.matches(url)
+    fun allowed(url: String?): Boolean = url != null && url.length <= 400 && !url.contains("..") && (ALLOWED.matches(url) || OUR_COVER.matches(url))
 
-    /** A song's Suno cover from a JSON field, or null when missing or not on Suno's image host. */
-    fun sunoCover(url: String?): String? =
-        url?.takeIf { it.isNotEmpty() && it != "null" && it.length <= 400 && !it.contains("..") && SUNO_COVER.matches(it) }
+    /** A song's cover from a JSON field, or null when it is missing or neither on Suno's image host nor uploaded to ONUS. */
+    fun songCover(url: String?): String? =
+        url?.takeIf { it.length <= 400 && !it.contains("..") && (SUNO_COVER.matches(it) || OUR_COVER.matches(it)) }
 
     /** Lets the car and the system read this one content address. */
     fun grant(ctx: Context, u: Uri) {

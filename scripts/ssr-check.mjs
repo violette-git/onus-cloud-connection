@@ -124,7 +124,7 @@ const APP_ROUTES = [
   ["library", "/library", "Demo playlist: late night"],
   ["liked", "/liked", "it can't be deleted"],
   ["played", "/played", "This list stays on this phone"],
-  ["my-songs", "/my-songs", "Add a song"],
+  ["my-songs", "/my-songs", "Add songs"],
   ["community", "/community", "Also on the wall"],
   ["feed", "/feed", ""],
   ["you", "/you", "Notifications"],

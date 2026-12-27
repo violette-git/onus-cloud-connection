@@ -14,6 +14,7 @@ import "./index.css";
 import { applyPrefs, readPrefs } from "./lib/displayPrefs";
 import { ErrorBoundary, installErrorCapture } from "./lib/errorCapture";
 import { setUpPwa } from "./lib/pwa";
+import { setUpShareIn } from "./native/shareIn";
 
 // Apply saved display choices before the first paint.
 applyPrefs(readPrefs());
@@ -23,6 +24,8 @@ if (isAppShell()) document.querySelector<HTMLMetaElement>("meta[name=viewport]")
 installErrorCapture();
 // Installable app: catch the install prompt early and, in production on https, register /sw.js after load.
 setUpPwa();
+// In the phone app: songs shared to ONUS from other apps wait on the phone for the box that adds them.
+setUpShareIn();
 
 const queryClient = new QueryClient({
   defaultOptions: {

@@ -699,7 +699,7 @@ class RadioClock(private val player: Player, private val loud: Loudness = Loudne
                     hostName = o.optJSONObject("host")?.optString("name")?.takeIf { it.isNotEmpty() && it != "null" },
                     trackId = t.optString("id").takeIf { it.isNotEmpty() && it != "null" },
                     songId = t.optString("song_id").takeIf { it.isNotEmpty() && it != "null" },
-                    artUrl = CoverArt.sunoCover(t.optString("cover_url")) ?: CarLibrary.abs(t.optString("art_path"))
+                    artUrl = CoverArt.songCover(t.optString("cover_url")) ?: CarLibrary.abs(t.optString("art_path"))
                         ?: SongArt.card(t.optString("song_id")),
                     channelId = info.channelId,
                     channelName = name,

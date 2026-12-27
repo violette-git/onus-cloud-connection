@@ -11,11 +11,13 @@ import { LIMITS } from "../lib/constants";
 import { displayName, formatDate, timeAgo } from "../lib/format";
 import { friendlyError } from "../lib/errors";
 import { isSunoUrl } from "../lib/suno";
+import { settleSunoLink } from "../lib/features/sunoLink";
+import { SunoLinkField } from "../components/SunoLinkField";
 import { useTitle } from "../hooks/useDocumentTitle";
 import { Avatar } from "../components/Avatar";
 import { PersonLine, TagList } from "../components/Cards";
 import { ConfirmDialog } from "../components/Dialog";
-import { FormError, TextArea, TextField, focusFirstInvalid } from "../components/Field";
+import { FormError, TextArea, focusFirstInvalid } from "../components/Field";
 import { ReportButton } from "../components/ReportButton";
 import { EmptyState, ErrorState, PageLoading } from "../components/States";
 import { SunoMedia } from "../components/SunoEmbed";
@@ -38,7 +40,7 @@ function ReplyForm({ postId, userId, onDone }: { postId: string; userId: string;
     const formEl = e.currentTarget;
     const next: typeof errors = {};
     const m = message.trim();
-    const u = url.trim();
+    const u = (await settleSunoLink(url, setBusy)).url;
     if (m.length < LIMITS.replyMessage.min) next.message = "Write a reply, at least 2 characters.";
     if (u && !isSunoUrl(u)) next.url = "Use a link that starts with https://suno.com/";
     setErrors(next);
@@ -69,13 +71,15 @@ function ReplyForm({ postId, userId, onDone }: { postId: string; userId: string;
         placeholder="What you could bring to this track."
         error={errors.message}
       />
-      <TextField
+      <SunoLinkField
         label="Suno link"
         optional
-        type="url"
+        anyLink
         value={url}
-        onChange={(e) => setUrl(e.target.value)}
-        placeholder="https://suno.com/song/..."
+        onChange={(x) => {
+          setUrl(x);
+          setErrors((p) => ({ ...p, url: undefined }));
+        }}
         hint="A song that shows your style."
         error={errors.url}
       />

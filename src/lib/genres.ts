@@ -73,9 +73,10 @@ export function pickGenres(style: string, known: readonly string[], max = 3): st
     for (const w of words) {
       if (!w) continue;
       // Whole words only: "rap" must not match "trap" or "grape", "pop" not "popping".
-      const re = new RegExp(`(?<![a-z0-9&'])${escapeRe(w)}(?![a-z0-9&'])`);
+      // (No lookbehind: older iPhones can't read one.)
+      const re = new RegExp(`([^a-z0-9&'])${escapeRe(w)}(?![a-z0-9&'])`);
       const m = re.exec(key === "punk" ? noDanceHardcore : text);
-      if (m && (at < 0 || m.index < at)) at = m.index;
+      if (m && (at < 0 || m.index + 1 < at)) at = m.index + 1;
     }
     if (at >= 0) found.push({ genre, at });
   }

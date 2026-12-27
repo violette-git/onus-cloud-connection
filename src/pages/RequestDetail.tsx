@@ -11,11 +11,14 @@ import { LIMITS, STATUS_LABEL } from "../lib/constants";
 import { displayName, formatDate, timeAgo } from "../lib/format";
 import { friendlyError } from "../lib/errors";
 import { isSunoSongUrl, isSunoUrl } from "../lib/suno";
+import { SUNO_SONG_LINK_ERROR } from "../lib/features/shared";
+import { settleSunoLink } from "../lib/features/sunoLink";
+import { SunoLinkField } from "../components/SunoLinkField";
 import { useTitle } from "../hooks/useDocumentTitle";
 import { Avatar } from "../components/Avatar";
 import { PersonLine, TagList } from "../components/Cards";
 import { ConfirmDialog } from "../components/Dialog";
-import { DraftNote, FormError, TextArea, TextField, focusFirstInvalid } from "../components/Field";
+import { DraftNote, FormError, TextArea, focusFirstInvalid } from "../components/Field";
 import { ReportButton } from "../components/ReportButton";
 import { FlyerButton } from "../components/ShareButton";
 import { RequestForm, type RequestValues } from "../components/RequestForm";
@@ -119,7 +122,7 @@ function ClaimForm({ requestId, userId, onDone }: { requestId: string; userId: s
     const next: typeof errors = {};
     const m = message.trim();
     if (m.length < LIMITS.pitchMessage.min) next.message = "Write a short note, at least 5 characters.";
-    const s = sample.trim();
+    const s = (await settleSunoLink(sample, setBusy)).url;
     if (s && !isSunoUrl(s)) next.sample = "Use a link that starts with https://suno.com/";
     setErrors(next);
     if (Object.keys(next).length) {
@@ -158,13 +161,15 @@ function ClaimForm({ requestId, userId, onDone }: { requestId: string; userId: s
         placeholder="How you would approach this song, and why you are the right artist for it."
         error={errors.message}
       />
-      <TextField
+      <SunoLinkField
         label="Sample of your work"
         optional
-        type="url"
+        anyLink
         value={sample}
-        onChange={(e) => setSample(e.target.value)}
-        placeholder="https://suno.com/song/..."
+        onChange={(x) => {
+          setSample(x);
+          setErrors((p) => ({ ...p, sample: undefined }));
+        }}
         hint="A Suno link to a song you made, so the requester can hear your style."
         error={errors.sample}
       />
@@ -190,8 +195,8 @@ function DeliverForm({ requestId, redeliver, onDone }: { requestId: string; rede
     e.preventDefault();
     const formEl = e.currentTarget;
     const next: typeof errors = {};
-    const u = url.trim();
-    if (!isSunoSongUrl(u)) next.url = "Paste a Suno song link, like https://suno.com/song/... or https://suno.com/s/...";
+    const u = (await settleSunoLink(url, setBusy)).url;
+    if (!isSunoSongUrl(u)) next.url = u ? SUNO_SONG_LINK_ERROR : "Paste the link to the song on Suno.";
     if (note.trim().length > LIMITS.deliveryNote) next.note = `Keep the note under ${LIMITS.deliveryNote} characters.`;
     setErrors(next);
     if (Object.keys(next).length) {
@@ -211,12 +216,14 @@ function DeliverForm({ requestId, redeliver, onDone }: { requestId: string; rede
 
   return (
     <form onSubmit={submit} noValidate className="space-y-5">
-      <TextField
+      <SunoLinkField
         label="Suno song link"
-        type="url"
+        anyLink
         value={url}
-        onChange={(e) => setUrl(e.target.value)}
-        placeholder="https://suno.com/song/..."
+        onChange={(x) => {
+          setUrl(x);
+          setErrors((p) => ({ ...p, url: undefined }));
+        }}
         hint="Use Share, then Copy link on Suno. Make sure the song is public or unlisted."
         error={errors.url}
       />

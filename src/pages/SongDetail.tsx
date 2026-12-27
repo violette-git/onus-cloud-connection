@@ -16,6 +16,7 @@ import { usePlayables } from "../app/songs";
 import { Avatar } from "../components/Avatar";
 import { GuideLink } from "../components/GuideLink";
 import { SongCoverPlate } from "../components/CoverPlate";
+import { SongCoverTool } from "../components/SongCoverTool";
 import { MarkTape, SignalBars, useSongMark } from "../components/OnAir";
 import { ConfirmDialog, Modal } from "../components/Dialog";
 import { AddToPlaylistButton } from "../components/Playlists";
@@ -123,6 +124,10 @@ export default function SongDetail() {
   useEffect(() => {
     if (hash === "#clip") setClipFor(id);
   }, [hash, id, visit]);
+  // /songs/<id>#edit opens the edit form for its owner (the "Finish these" list sends people there).
+  useEffect(() => {
+    if (hash === "#edit" && user && song?.owner_id === user.id) setEditing(true);
+  }, [hash, song?.owner_id, user, visit]);
   // Right after posting a song from another tool, /songs/<id>#song-file lands on the file box.
   useEffect(() => {
     if (hash !== "#song-file" || !song) return;
@@ -323,6 +328,7 @@ export default function SongDetail() {
       </div>
 
       <Modal open={editing} onClose={() => setEditing(false)} title="Edit song">
+        <SongCoverTool song={song} />
         <SongEditForm
           initial={{ title: song.title, description: song.description ?? "", genres: song.genres ?? [] }}
           tool={{
