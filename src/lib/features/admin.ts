@@ -148,6 +148,8 @@ export interface ModItem {
   author_handle: string | null;
   hidden: boolean;
   status: ModStatus;
+  /** What was reported when kind is "other", like swap_review. */
+  target_type?: string;
 }
 
 export type ProvenanceDecision = "approve" | "reject" | "reset";
@@ -337,6 +339,7 @@ export const MOD_KIND_LABEL: Record<ModKind, string> = {
   radio_track: "Song file",
   other: "Other",
 };
+export const modItemLabel = (item: Pick<ModItem, "kind" | "target_type">): string => (item.target_type === "swap_review" ? "Song review" : (MOD_KIND_LABEL[item.kind] ?? item.kind));
 
 export {
   FUNNEL_STEP_KEYS,

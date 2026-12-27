@@ -117,6 +117,13 @@ const OnusPlayer = registerPlugin<OnusPlayerPlugin>('OnusPlayer');
 export const hasNativePlayer = (): boolean =>
   Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('OnusPlayer');
 
+/** Older builds of the app lack the newer methods. Capacitor lists what each plugin in this build can do. */
+export function pluginCan(plugin: string, method: string): boolean {
+  if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable(plugin)) return false;
+  const headers = (Capacitor as { PluginHeaders?: Array<{ name: string; methods: Array<{ name: string }> }> }).PluginHeaders;
+  return headers?.find((h) => h.name === plugin)?.methods.some((m) => m.name === method) ?? false;
+}
+
 /** What the phone's player said last, kept before anyone else hears it (see songLoaded). */
 let last: NativePlayerState | null = null;
 

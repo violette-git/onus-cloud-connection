@@ -51,6 +51,7 @@ import { isFeatureMissing } from "../lib/features/weatherTakes";
 import { InstallBanner } from "../components/InstallApp";
 import { MadeTags } from "../components/MadeTags";
 import { PrintCover, Signal } from "../components/Signal";
+import { StationEmbedButton } from "../components/embed/EmbedCode";
 import type { Sound } from "../lib/levels/levels";
 
 export default function RadioPage() {
@@ -177,6 +178,11 @@ export default function RadioPage() {
       <OpeningNotice asked={asked} onSend={scrollToSend} />
       {showFeatured && <FeaturedPanel open={featuredOpen} onSend={scrollToSend} />}
       <BlockNow />
+      {(useStream || clockView) && (
+        <div className="mt-4">
+          <StationEmbedButton channel={channelId} name={channelName} />
+        </div>
+      )}
 
       {useStream && showing ? (
         <section aria-labelledby="now-h" className="mt-10">

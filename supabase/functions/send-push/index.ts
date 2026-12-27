@@ -125,6 +125,10 @@ function describe(n: Row, handle: string | null): { body: string; path: string }
       return { body: "Added a take to your room.", path: at("/rooms", n.room_id) };
     case "take_accepted":
       return { body: "Accepted your take.", path: at("/rooms", n.room_id) };
+    case "swap_review":
+      return { body: "Reviewed your song.", path: "/swap#yours" };
+    case "swap_thanks":
+      return { body: "Found your review helpful.", path: "/swap" };
     default:
       return { body: "Did something new.", path: "/notifications" };
   }

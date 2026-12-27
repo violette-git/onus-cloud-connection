@@ -1,12 +1,13 @@
 /** What is inside each slide-up sheet. */
-import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { CalendarHeart, ArrowDown, ArrowRight, ArrowUp, AudioLines, Check, Disc3, FileAudio, Gift, HandHeart, Heart, ListEnd, ListMusic, ListPlus, MessageSquareText, Mic, Plus, Radio, ScrollText, Share2, User, Users, Waypoints, X } from "lucide-react";
+import { CalendarHeart, Clapperboard, Code, ArrowDown, ArrowLeftRight, ArrowRight, ArrowUp, AudioLines, Check, Disc3, FileAudio, Gift, HandHeart, Heart, ListEnd, ListMusic, ListPlus, MessageSquareText, Mic, Plus, Radio, ScrollText, Share2, User, Users, Waypoints, X } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { SongCoverPlate } from "../components/CoverPlate";
 import { CommentTree } from "../components/conversation/CommentTree";
 import { SongVoteBar } from "../components/conversation/SongVoteBar";
+import { EMBED_LABEL, EmbedDialog, useSongEmbed } from "../components/embed/EmbedCode";
 import { MadeTags, MadeTagsView } from "../components/MadeTags";
 import { PlaylistForm, addSongToPlaylist, useMyPlaylists } from "../components/Playlists";
 import { BlockSchedule } from "../components/radio-player/ChannelPicker";
@@ -22,7 +23,7 @@ import { supabase } from "../lib/supabase";
 import { track } from "../lib/track";
 import type { Playlist } from "../lib/types";
 import { Lead, Note } from "./parts";
-import { Sheet, useSheet, type BesideState } from "./sheets";
+import { Sheet, isPlayer, useSheet, type BesideState } from "./sheets";
 import { usePlayables, useSongById } from "./songs";
 import { useSongs } from "./SongPlayer";
 import { useVote } from "./useVote";
@@ -122,6 +123,13 @@ function MoreSheet({ id, onClose }: { id: string | null; onClose: () => void }) 
   const toast = useToast();
   const files = usePlayables(id ? [id] : []);
   const hasFile = Boolean(id && files.data?.has(id));
+  const { user } = useAuth();
+  const owner = song && user?.id === song.owner_id ? user.id : null;
+  const elsewhere = useSongEmbed(id, owner ? { hasFile } : null);
+  const radio = useRadioPlayer();
+  const { pathname } = useLocation();
+  const [embed, setEmbed] = useState<"song" | "station" | null>(null);
+  const closeEmbed = useCallback(() => setEmbed(null), []);
   const share = async () => {
     if (!song) return;
     // Links always open the public website, whichever address the app itself runs on.
@@ -158,9 +166,14 @@ function MoreSheet({ id, onClose }: { id: string | null; onClose: () => void }) 
           <Lead icon={<Disc3 aria-hidden />} title="Song page" note="Credits, style, lyrics, family tree" onClick={() => sheet.leave(`/songs/${id}`)} />
           {song?.owner && <Lead icon={<User aria-hidden />} title={`@${song.owner.handle}`} note="Their songs, posts and playlists" onClick={() => sheet.leave(`/u/${song.owner!.handle}`)} />}
           <Lead icon={<Share2 aria-hidden />} title="Share this song" end={null} onClick={() => void share()} />
+          {song && elsewhere.offered && <Lead icon={<Code aria-hidden />} title={EMBED_LABEL} note="A small player for a site or blog" onClick={() => setEmbed("song")} />}
+          {hasFile && song && user?.id === song.owner_id && <Lead icon={<Clapperboard aria-hidden />} title="Make a video clip" note="15 seconds for TikTok, Reels and Shorts" onClick={() => sheet.leave(`/songs/${id}#clip`)} />}
         </>
       )}
       <Lead icon={<Radio aria-hidden />} title="Station, schedule and host voice" note="Also where you send a song to the radio" onClick={() => sheet.leave("/radio/station")} />
+      {pathname !== "/player" && isPlayer(pathname) && <Lead icon={<Code aria-hidden />} title="Put this station on a website" note={radio.channelName} onClick={() => setEmbed("station")} />}
+      {embed === "song" && song && <EmbedDialog target={{ kind: "song", id: song.id }} title={song.title} artist={elsewhere.artist} plays={elsewhere.plays} owner={owner} onClose={closeEmbed} />}
+      {embed === "station" && <EmbedDialog target={{ kind: "radio", channel: radio.channelId }} title={radio.channelName} onClose={closeEmbed} />}
       {id && (
         <div className="border-t border-ink-600 px-4 pt-3">
           <ReportButton targetType="song" targetId={id} label="Report this song" />
@@ -369,6 +382,7 @@ export const MAKE: Array<{ to: string; title: string; note?: string; icon: typeo
   { to: "/me/song-files", title: "Add song files in bulk", icon: FileAudio },
   { to: "/radio/station#send-h", title: "Send a song to the radio", icon: Radio },
   { to: "/radio/station?ch=featured#featured-h", title: "Add your song of the month", note: "One song a month on ONUS Featured", icon: CalendarHeart },
+  { to: "/swap#yours", title: "Get three reviews", note: "Review swap: three for you, then three back", icon: ArrowLeftRight },
   { to: "/feed", title: "Write a post", icon: MessageSquareText },
   { to: "/forum/new", title: "Start a forum topic", icon: ScrollText },
   { to: "/collabs/new", title: "Ask for a collab", icon: Users },

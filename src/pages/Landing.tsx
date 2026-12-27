@@ -9,6 +9,7 @@ import { CollabCard, RequestCard } from "../components/Cards";
 import { EmptyState, ErrorState, SkeletonCards } from "../components/States";
 import { Ticker } from "../components/Broadcast";
 import { HeroPlayer } from "../components/radio-player/HeroPlayer";
+import { FoundingLeft } from "../components/growth/Founding";
 import { ButtonLink } from "../components/ui";
 import { LOOKING_FOR } from "../lib/constants";
 
@@ -136,6 +137,10 @@ export default function Landing() {
                 </ButtonLink>
               </div>
               <p className="mt-4 text-sm text-fg-muted">Works with Suno, Treblo, Google Flow Music, Eleven Music and more. No money changes hands.</p>
+              {/* The room is kept while the number loads, so nothing below moves. */}
+              <div className="mt-3 min-h-10">
+                <FoundingLeft />
+              </div>
             </div>
           </div>
         </div>
