@@ -49,7 +49,8 @@ export default async ({ open, say, picture, seen, sideways, APP }) => {
       const all = () => ({ plan: w.plan, next: w.allowed ? at() : null, snoozed: false, allowed: w.allowed, notes: w.notes, ringing: w.ringing });
       window.androidBridge = { postMessage() {} };
       window.Capacitor = {
-        PluginHeaders: [{ name: "OnusWake", methods: ["get", "set", "clear", "stop", "snooze", "openSettings"].map((name) => ({ name, rtype: "promise" })) }],
+        PluginHeaders: [{ name: "OnusWake", methods: ["get", "set", "clear", "stop", "snooze", "openSettings"].map((name) => ({ name, rtype: "promise" })).concat(["addListener", "removeListener"].map((name) => ({ name, rtype: "callback" }))) }],
+        nativeCallback: async () => "1",
         nativePromise: async (plugin, method, options) => {
           if (plugin !== "OnusWake") throw new Error("not here");
           if (method === "set") w.plan = { ...options, on: true };
