@@ -72,6 +72,10 @@ export default function PrivacyPage() {
         <ul>
           <li>Links to your songs on suno.com or on the site of the tool you used.</li>
           <li>
+            When you paste a short Suno link (suno.com/s/...), ONUS asks Suno which song it leads to and saves the full link. Suno gets only the short link, from
+            ONUS, and nothing about you.
+          </li>
+          <li>
             For songs made with Suno, ONUS asks Suno's free public content check whether your song file came from Suno, by sending Suno the file's public ONUS
             link. The answer shows on the song page.
           </li>
