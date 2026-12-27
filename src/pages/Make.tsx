@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowLeftRight, BookOpen, Gift, Handshake, Music2, Repeat2, SplitSquareHorizontal } from "lucide-react";
+import { ArrowLeftRight, BookOpen, CalendarDays, Gift, Handshake, Music2, Radio, Repeat2, SplitSquareHorizontal } from "lucide-react";
 import { HubCard, PageHeader } from "../components/Cards";
 
 /** One place for the ways to make songs with other people. */
@@ -46,6 +46,20 @@ export default function MakePage() {
           title="Two versions"
           body="Can't decide between two versions of a song? Listeners hear both without names and pick one. You see which won, and why."
           cta="Try two versions"
+        />
+        <HubCard
+          to="/releases"
+          icon={<CalendarDays className="h-5 w-5" aria-hidden />}
+          title="Release planner"
+          body="Pick the day your song comes out and get the steps up to it, each with its own day."
+          cta="Plan a release"
+        />
+        <HubCard
+          to="/radio-hours"
+          icon={<Radio className="h-5 w-5" aria-hidden />}
+          title="Book the radio"
+          body="Pick the hour a new song plays for the first time, or fill an hour of ONUS Radio with songs you choose."
+          cta="Book an hour"
         />
         <HubCard
           to="/requests"
