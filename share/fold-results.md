@@ -1,0 +1,35 @@
+## Share menu: sdk_gphone64_x86_64, Android 14
+
+- PASS in the Share menu for one text/plain
+- PASS in the Share menu for one audio/mpeg
+- PASS in the Share menu for one audio/x-wav
+- PASS in the Share menu for one application/zip
+- PASS in the Share menu for many audio/*
+- PASS not in the Share menu for one image/png
+- PASS not in the Share menu for one video/mp4
+- PASS not in the Share menu for many image/*
+- PASS a Suno link shared from cold opens in the box, with its name:  Demo Porch Light Finding the song on Suno Open details
+- PASS and nothing is added by itself
+- PASS the phone let go of it
+- PASS the button waits for the person
+- PASS a second share joins the open list, without loading the page again:  Demo Porch Light Ready, as a link Open details / Demo Second One Ready, as a link Open details
+- PASS a share while ONUS shows another page goes to the box, without loading the page again:  Demo From Elsewhere Ready, as a link Open details
+- PASS Back goes to the page from before: /, then /
+- PASS opened again from the recent apps, an old share doesn't come back: /
+- PASS Demo Lantern.mp3 (0.6 MB) opens in the box with the title inside it:  Demo Lantern Tagged Ready Open details
+- PASS Demo Lantern.mp3: nothing added by itself, and the copy is gone from the phone
+- PASS Demo Big.wav (28.6 MB) opens in the box with the title inside it:  Demo Big Tagged Ready Open details
+- PASS Demo Big.wav: nothing added by itself, and the copy is gone from the phone
+- PASS Demo songs.zip (0.9 MB) opens in the box with the title inside it:  Demo Zip One Ready Open details / Demo Zip Two Ready Open details
+- PASS Demo songs.zip: nothing added by itself, and the copy is gone from the phone
+- PASS ONUS's own files can't be shared in: Skip to content Back Explore Add songs PUT YOUR SONG FILES IN HERE CHOOSE FILES MP3, WAV or M4A, or the ZIP from Suno's Download All. You can also drop them anywhere on this page. Or paste Suno links 
+- PASS a file path can't be shared in: Skip to content Back Explore Add songs PUT YOUR SONG FILES IN HERE CHOOSE FILES MP3, WAV or M4A, or the ZIP from Suno's Download All. You can also drop them anywhere on this page. Or paste Suno links 
+- PASS signed out, it asks to sign in first, and the song waits: /auth?next=%2Fsongs%2Fnew%3Fshared%3D1 1798367454019-6e089ae0
+- PASS after signing in the song is in the box:  Demo Waits For Me Ready, as a link Open details
+- PASS an older site opens its own page for adding songs: OLDER SITE /songs/new
+- PASS and again while it is open
+- PASS once the site is new, both are still there:  Demo Newer App Ready, as a link Open details / Demo Newer App Two Ready, as a link Open details
+- PASS Choose files opens the phone's picker: topResumedActivity=ActivityRecord{e714c07 u0 com.google.android.documentsui/com.android.documentsui.picker.PickActivity t21}
+- PASS a song and a ZIP picked together are both read:  Demo Kettle Tagged Ready Open details / Demo Zip One Ready Open details / Demo Zip Two Ready Open details
+- PASS two files shared from the phone's own Files app open in the box:  Demo Kettle Tagged Ready Open details / Demo Big Tagged Ready Open details
+- PASS no crash
