@@ -9,7 +9,6 @@ import {
   CalendarDays,
   ChartColumn,
   CircleHelp,
-  FileAudio,
   Flag,
   Flame,
   Gift,
@@ -444,11 +443,10 @@ export function MySongsPage() {
       loading={q.isLoading}
       error={q.isError ? q.error : undefined}
       retry={() => void q.refetch()}
-      empty={<Note>Nothing here yet. Add a song with a link or a file, from any AI music tool.</Note>}
+      empty={<Note>Nothing here yet. Add songs with their files or their links, from any AI music tool.</Note>}
       foot={
-        <div className="oa-pairs mt-4">
-          <Lead icon={<Plus aria-hidden />} title="Add a song" to="/songs/new" />
-          <Lead icon={<FileAudio aria-hidden />} title="Add song files in bulk" note="A file is what lets a song play in the app and the car" to="/me/song-files" />
+        <div className="mt-4">
+          <Lead icon={<Plus aria-hidden />} title="Add songs" note="A file is what lets a song play in the app and the car" to="/songs/new" />
         </div>
       }
     />
@@ -557,8 +555,7 @@ export function YouPage() {
           <Lead icon={<Bell aria-hidden />} title="Notifications" note={notes ? `${notes} new` : "All caught up"} to="/notifications" />
           <Lead icon={<Inbox aria-hidden />} title="Messages" note={mail ? `${mail} unread` : undefined} to="/inbox" />
           <Lead icon={<Music2 aria-hidden />} title="Your songs" to="/my-songs" />
-          <Lead icon={<Plus aria-hidden />} title="Add a song" note="A link or a file, from any AI music tool" to="/songs/new" />
-          <Lead icon={<FileAudio aria-hidden />} title="Add song files in bulk" note="Put audio on songs you already added" to="/me/song-files" />
+          <Lead icon={<Plus aria-hidden />} title="Add songs" note="Files, a ZIP or Suno links, one or many at once" to="/songs/new" />
           <Lead icon={<Radio aria-hidden />} title="Send a song to the radio" note="It joins the shuffle for everyone" to="/radio/station#send-h" />
           <Lead icon={<CalendarClock aria-hidden />} title="Book the radio" note="A first play for a new song, or an hour of your picks" to="/radio-hours" />
           <Lead icon={<CalendarDays aria-hidden />} title="Release planner" note="The steps up to the day your song comes out" to="/releases" />
