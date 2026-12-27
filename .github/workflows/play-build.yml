@@ -117,6 +117,17 @@ jobs:
           grep -qE "targetSdkVersion:'(3[6-9]|[4-9][0-9])" out/badging.txt || fail "Google Play needs Android 16 (36) or newer as the target."
           tr -d ':' < out/signer.txt | grep -qi "${{ steps.key.outputs.sha256 }}" || fail "It is not signed with the upload key."
 
+      # Cloudflare's bot check stops older simulated phones at app.onus.social. They try the same app and the same pages
+      # at the address without that check. Built last, so it can never end up in the bundle.
+      - name: Build a copy for the older simulated phones
+        run: |
+          unzip -p out/onus-play-*.aab base/assets/capacitor.config.json | jq -e '.server.url == "https://app.onus.social"'
+          sed -i 's|"https://app.onus.social"|"https://app.onus-2rv.pages.dev"|' capacitor.config.json android-shell/offline.html
+          jq '.server.allowNavigation = ["app.onus-2rv.pages.dev"]' capacitor.config.json > config.tmp && mv config.tmp capacitor.config.json
+          npx cap sync android
+          cd android && ./gradlew --no-daemon -q assembleReleaseCheck -PonusVersionCode=${{ steps.version.outputs.code }} -PonusVersionName=${{ steps.version.outputs.name }}
+          cp "$(find app/build/outputs/apk/releaseCheck -name '*.apk' | head -1)" ../out/onus-elsewhere.apk
+
       - uses: actions/upload-artifact@v4
         with:
           name: play-build
@@ -133,11 +144,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: phone, kind: phone, profile: pixel_7_pro, api: 36 }
+          - { name: phone, kind: phone, profile: pixel_7_pro, api: 36, copy: elsewhere }
           - { name: phone-newest, kind: phone, profile: pixel_6, api: "37.2" }
-          - { name: fold, kind: book, profile: pixel_fold, api: 34 }
+          - { name: fold, kind: book, profile: pixel_fold, api: 34, copy: elsewhere }
           - { name: fold-newest, kind: book, profile: pixel_fold, api: "37.2" }
-          - { name: flip, kind: flip, profile: "6.7in Foldable", api: 34 }
+          - { name: flip, kind: flip, profile: "6.7in Foldable", api: 34, copy: elsewhere }
           - { name: pictures, kind: pictures, profile: pixel_7_pro, api: 36 }
           - { name: car, kind: car, profile: pixel_6, api: 34 }
     steps:
@@ -157,6 +168,7 @@ jobs:
         env:
           QEMU_AUDIO_DRV: none
           CHECK_RELEASE: 1
+          ELSEWHERE: ${{ matrix.copy }}
         with:
           ram-size: 4096M
           cores: 4
@@ -168,7 +180,7 @@ jobs:
           emulator-options: -no-snapshot -no-window -gpu swangle_indirect -no-boot-anim -camera-back none
           disable-animations: true
           # The car stand-in needs the test hooks, so it runs the check version: the same shrunk code plus the hooks.
-          script: ${{ matrix.kind == 'car' && 'bash .github/scripts/android-emulator-shots.sh app/onus-check.apk results/car' || format('python3 -I .github/scripts/android-release-check.py app/onus-release.apk results/{0} {1} {2}', matrix.name, matrix.kind, needs.build.outputs.code) }}
+          script: ${{ matrix.kind == 'car' && 'bash .github/scripts/android-emulator-shots.sh app/onus-check.apk results/car' || format('python3 -I .github/scripts/android-release-check.py app/onus-{3}.apk results/{0} {1} {2}', matrix.name, matrix.kind, needs.build.outputs.code, matrix.copy || 'release') }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:

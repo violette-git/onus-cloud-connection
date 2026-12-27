@@ -197,7 +197,9 @@ for _ in range(3):
 info = sh(f"dumpsys package {PKG}")
 check("installs", "versionCode=" in info, sh("getprop ro.build.version.release").strip() and f"Android {sh('getprop ro.build.version.release').strip()}")
 check("is the version asked for", f"versionCode={VERSION} " in info, (re.search(r"versionCode=.*", info) or [""])[0])
-check("is not a test version", "DEBUGGABLE" not in info and "Debug" not in info, (re.search(r"flags=\[.*", info) or [""])[0])
+# The copy for older simulated phones has the test hooks in it. The release itself is looked at on the others.
+ELSEWHERE = bool(os.environ.get("ELSEWHERE"))
+check("is not a test version", "DEBUGGABLE" not in info and (ELSEWHERE or "Debug" not in info), (re.search(r"flags=\[.*", info) or [""])[0])
 run("adb", "logcat", "-c", wait=10)
 for _ in range(12):  # a simulated phone can take a while to get online after it starts
     ping = sh("ping -c 1 -W 5 app.onus.social 2>&1", 15)
@@ -344,7 +346,7 @@ check("the sign-in page shows", any(re.search(r"[Ee]mail|[Pp]assword", w) for w 
 
 # A sign-in with Google or Discord happens in the phone's browser, which then hands the answer to the app.
 # Nobody signs in here: a refused sign-in takes the same way back and shows its message in the app.
-if KIND == "phone":
+if KIND == "phone" and not ELSEWHERE:
     sh("pm grant com.android.chrome android.permission.POST_NOTIFICATIONS")  # so Chrome's own question stays away
     sh("echo 'chrome --disable-fre --no-first-run --no-default-browser-check' > /data/local/tmp/chrome-command-line; am set-debug-app --persistent com.android.chrome")
     sh("am start -a android.intent.action.VIEW -d 'https://app.onus.social/auth/app?error=access_denied' com.android.chrome")
