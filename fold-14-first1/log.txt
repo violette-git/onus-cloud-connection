@@ -1,0 +1,643 @@
+860
+12-27 22:46:23.175 I/ActivityManager(  551): Start proc 3897:com.android.dynsystem:dynsystem/1000 for service {com.android.dynsystem/com.android.dynsystem.DynamicSystemInstallationService}
+12-27 22:46:23.260 I/ActivityManager(  551): Start proc 3913:com.android.intentresolver/u0a92 for broadcast {com.android.intentresolver/com.android.intentresolver.ChooserActivityReEnabler}
+12-27 22:46:23.262 I/AS.AudioService(  551): onSubscriptionsChanged()
+12-27 22:46:23.367 I/ActivityManager(  551): Done dumping
+12-27 22:46:23.368 E/ActivityManager(  551): ANR in com.google.android.apps.nexuslauncher (com.google.android.apps.nexuslauncher/.NexusLauncherActivity)
+12-27 22:46:23.368 E/ActivityManager(  551): PID: 1152
+12-27 22:46:23.368 E/ActivityManager(  551): Reason: Input dispatching timed out (Application does not have a focused window)
+12-27 22:46:23.368 E/ActivityManager(  551): Parent: com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+12-27 22:46:23.368 E/ActivityManager(  551): ErrorId: d90166ec-a1f7-4f62-94f2-b67913fae262
+12-27 22:46:23.368 E/ActivityManager(  551): Frozen: false
+12-27 22:46:23.368 E/ActivityManager(  551): Load: 8.09 / 1.73 / 0.56
+12-27 22:46:23.368 E/ActivityManager(  551): ----- Output from /proc/pressure/memory -----
+12-27 22:46:23.368 E/ActivityManager(  551): some avg10=4.25 avg60=1.01 avg300=0.22 total=722655
+12-27 22:46:23.368 E/ActivityManager(  551): full avg10=0.12 avg60=0.02 avg300=0.00 total=105597
+12-27 22:46:23.368 E/ActivityManager(  551): ----- End output from /proc/pressure/memory -----
+12-27 22:46:23.368 E/ActivityManager(  551): ----- Output from /proc/pressure/cpu -----
+12-27 22:46:23.368 E/ActivityManager(  551): some avg10=53.52 avg60=14.47 avg300=3.28 total=10384315
+12-27 22:46:23.368 E/ActivityManager(  551): full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+12-27 22:46:23.368 E/ActivityManager(  551): ----- End output from /proc/pressure/cpu -----
+12-27 22:46:23.368 E/ActivityManager(  551): ----- Output from /proc/pressure/io -----
+12-27 22:46:23.368 E/ActivityManager(  551): some avg10=21.20 avg60=6.20 avg300=1.44 total=4614295
+12-27 22:46:23.368 E/ActivityManager(  551): full avg10=3.40 avg60=1.68 avg300=0.43 total=1473883
+12-27 22:46:23.368 E/ActivityManager(  551): ----- End output from /proc/pressure/io -----
+12-27 22:46:23.368 E/ActivityManager(  551): 
+12-27 22:46:23.368 E/ActivityManager(  551): CPU usage from 2250ms to -4491ms ago (2026-12-27 22:46:13.675 to 2026-12-27 22:46:20.415):
+12-27 22:46:23.368 E/ActivityManager(  551):   31% 551/system_server: 20% user + 11% kernel / faults: 17317 minor 38 major
+12-27 22:46:23.368 E/ActivityManager(  551):   18% 909/com.android.systemui: 6.4% user + 11% kernel / faults: 14650 minor 3 major
+12-27 22:46:23.368 E/ActivityManager(  551):   17% 2760/com.google.android.tts: 14% user + 2.8% kernel / faults: 26062 minor
+12-27 22:46:23.368 E/ActivityManager(  551):   15% 1491/com.google.android.gms.persistent: 10% user + 4.8% kernel / faults: 22926 minor 37 major
+12-27 22:46:23.368 E/ActivityManager(  551):   15% 1152/com.google.android.apps.nexuslauncher: 5.7% user + 9.4% kernel / faults: 22541 minor 30 major
+12-27 22:46:23.368 E/ActivityManager(  551):   13% 1572/com.google.android.gms: 9.6% user + 4% kernel / faults: 15750 minor 2675 major
+12-27 22:46:23.368 E/ActivityManager(  551):   13% 1884/com.google.android.googlequicksearchbox:search: 6.9% user + 6.1% kernel / faults: 24653 minor 248 major
+12-27 22:46:23.368 E/ActivityManager(  551):   12% 403/android.hardware.graphics.composer3-service.ranchu: 0.4% user + 11% kernel / faults: 6 minor
+12-27 22:46:23.368 E/ActivityManager(  551):   9.6% 1671/com.google.android.inputmethod.latin: 7.3% user + 2.3% kernel / faults: 7381 minor 12 major
+12-27 22:46:23.368 E/ActivityManager(  551):   9.7% 371/android.hardware.graphics.allocator@3.0-service.ranchu: 0.1% user + 9.5% kernel
+12-27 22:46:23.368 E/ActivityManager(  551): 95% TOTAL: 45% user + 41% kernel + 5.3% iowait + 2.7% softirq
+12-27 22:46:23.368 E/ActivityManager(  551): CPU usage from 139ms to 689ms later (2026-12-27 22:46:16.063 to 2026-12-27 22:46:16.613):
+12-27 22:46:23.368 E/ActivityManager(  551):   41% 909/com.android.systemui: 13% user + 28% kernel / faults: 2007 minor
+12-27 22:46:23.368 E/ActivityManager(  551):     15% 2863/GrallocUploadTh: 0% user + 15% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):     7.6% 909/ndroid.systemui: 7.6% user + 0% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):     7.6% 996/RenderThread: 0% user + 7.6% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):     3.8% 995/SysUiBg: 1.9% user + 1.9% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):     1.9% 931/Jit thread pool: 0% user + 1.9% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):     1.9% 961/wmshell.main: 1.9% user + 0% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):   34% 2760/com.google.android.tts: 28% user + 5.4% kernel / faults: 8273 minor
+12-27 22:46:23.368 E/ActivityManager(  551):     30% 2911/SynthThread: 25% user + 5.4% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):    +0% 3314/binder:2760_6: 0% user + 0% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):    +0% 3317/SynthThread: 0% user + 0% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):   34% 551/system_server: 15% user + 18% kernel / faults: 2362 minor 8 major
+12-27 22:46:23.368 E/ActivityManager(  551):     11% 557/Signal Catcher: 7.5% user + 3.7% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):     7.5% 3271/AnrAuxiliaryTas: 1.8% user + 5.6% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):     1.8% 570/android.io: 1.8% user + 0% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):     1.8% 588/bgres-controlle: 1.8% user + 0% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):     1.8% 2066/binder:551_12: 1.8% user + 0% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):     1.8% 2067/binder:551_13: 1.8% user + 0% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):     1.8% 2069/binder:551_15: 1.8% user + 0% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):     1.8% 2432/binder:551_20: 0% user + 1.8% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):   23% 1491/com.google.android.gms.persistent: 15% user + 7.7% kernel / faults: 2783 minor 5 major
+12-27 22:46:23.368 E/ActivityManager(  551):     7.7% 1502/HeapTaskDaemon: 5.7% user + 1.9% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):     3.8% 2717/lowpool[4]: 3.8% user + 0% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):     1.9% 1491/.gms.persistent: 1.9% user + 0% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):     1.9% 1501/Jit thread pool: 0% user + 1.9% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):     1.9% 1507/binder:1491_2: 1.9% user + 0% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):     1.9% 1809/binder:1491_4: 1.9% user + 0% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):    +0% 3318/netscheduler-qu: 0% user + 0% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):   13% 1671/com.google.android.inputmethod.latin: 7.7% user + 5.7% kernel / faults: 405 minor
+12-27 22:46:23.368 E/ActivityManager(  551):     3.8% 1865/Light-P0-1: 3.8% user + 0% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):     3.8% 1871/Light-P0-2: 0% user + 3.8% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):     3.8% 2098/sp-control-1: 1.9% user + 1.9% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):     1.9% 2102/GoogleApiHandle: 0% user + 1.9% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):    +0% 3308/OkHttp Connecti: 0% user + 0% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):    +0% 3309/Okio Watchdog: 0% user + 0% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):    +0% 3311/binder:1671_6: 0% user + 0% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):   11% 1152/com.google.android.apps.nexuslauncher: 5.7% user + 5.7% kernel / faults: 2954 minor 1 major
+12-27 22:46:23.368 E/ActivityManager(  551):     3.8% 1152/s.nexuslauncher: 1.9% user + 1.9% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):     3.8% 1220/launcher-loader: 1.9% user + 1.9% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):     1.9% 1189/Signal Catcher: 0% user + 1.9% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):    +0% 3289/grpc-default-ex: 0% user + 0% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):   11% 1572/com.google.android.gms: 7.7% user + 3.8% kernel / faults: 816 minor
+12-27 22:46:23.368 E/ActivityManager(  551):     3.8% 3059/Measurement Wor: 0% user + 3.8% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):     1.9% 1572/gle.android.gms: 1.9% user + 0% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):     1.9% 1582/HeapTaskDaemon: 1.9% user + 0% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):     1.9% 1586/binder:1572_1: 0% user + 1.9% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):     1.9% 1613/ice] processing: 1.9% user + 0% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):    +0% 3290/-Executor] idle: 0% user + 0% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):    +0% 3294/DG: 0% user + 0% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):   9.3% 371/android.hardware.graphics.allocator@3.0-service.ranchu: 0% user + 9.3% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):     9.3% 465/HwBinder:371_3: 0% user + 9.3% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):   7.7% 1733/com.google.android.as: 3.8% user + 3.8% kernel / faults: 395 minor
+12-27 22:46:23.368 E/ActivityManager(  551):     1.9% 2205/aiai-sp-0: 1.9% user + 0% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):    +0% 3302/aiai-dl-0: 0% user + 0% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):   7.1% 2666/com.google.android.gm: 3.5% user + 3.5% kernel / faults: 395 minor
+12-27 22:46:23.368 E/ActivityManager(  551):     1.7% 3092/BG Thread #3: 1.7% user + 0% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):     1.7% 3286/ogle.android.gm: 0% user + 1.7% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):    +0% 3292/firebase-instal: 0% user + 0% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):    +0% 3293/0: 0% user + 0% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):    +0% 3297/firebase-instal: 0% user + 0% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):    +0% 3299/Firebase Backgr: 0% user + 0% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):   5.4% 2935/com.google.android.dialer: 1.8% user + 3.6% kernel / faults: 131 minor
+12-27 22:46:23.368 E/ActivityManager(  551):     1.8% 3087/BG Thread #0: 0% user + 1.8% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):     1.8% 3094/Lite Thread #0: 1.8% user + 0% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):    +0% 3315/binder:2935_5: 0% user + 0% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):   3.6% 62/kworker/1:1H-kblockd: 0% user + 3.6% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):   3.6% 149/logd: 1.8% user + 1.8% kernel / faults: 11 minor
+12-27 22:46:23.368 E/ActivityManager(  551):     1.8% 160/logd.writer: 1.8% user + 0% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):     1.8% 477/logd.reader.per: 0% user + 1.8% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):   3.6% 209/jbd2/dm-40-8: 0% user + 3.6% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):   3.7% 403/android.hardware.graphics.composer3-service.ranchu: 0% user + 3.7% kernel / faults: 3 minor
+12-27 22:46:23.368 E/ActivityManager(  551):     3.7% 403/binder:403_2: 0% user + 3.7% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):   3.7% 413/audioserver: 1.8% user + 1.8% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):   3.7% 468/logcat: 0% user + 3.7% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):   3.7% 485/media.extractor: 3.7% user + 0% kernel / faults: 102 minor
+12-27 22:46:23.368 E/ActivityManager(  551):     5.6% 912/binder:485_2: 3.7% user + 1.8% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):   3.7% 488/mediaserver: 0% user + 3.7% kernel / faults: 149 minor
+12-27 22:46:23.368 E/ActivityManager(  551):     1.8% 2662/binder:488_3: 1.8% user + 0% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):     1.8% 2724/binder:488_5: 1.8% user + 0% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):   3.8% 1138/com.android.phone: 3.8% user + 0% kernel / faults: 510 minor
+12-27 22:46:23.368 E/ActivityManager(  551):     1.9% 1138/m.android.phone: 1.9% user + 0% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):     1.9% 1179/HeapTaskDaemon: 1.9% user + 0% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):     1.9% 1544/binder:1138_8: 1.9% user + 0% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):   3.8% 1754/com.google.android.providers.media.module: 1.9% user + 1.9% kernel / faults: 451 minor
+12-27 22:46:23.368 E/ActivityManager(  551):     1.9% 2405/AsyncTask #1: 1.9% user + 0% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):   3.9% 2442/com.google.android.contacts: 1.9% user + 1.9% kernel / faults: 1995 minor
+12-27 22:46:23.368 E/ActivityManager(  551):     1.9% 2540/HeapTaskDaemon: 0% user + 1.9% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):    +0% 3312/binder:2442_5: 0% user + 0% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):   1.8% 422/surfaceflinger: 0% user + 1.8% kernel / faults: 29 minor
+12-27 22:46:23.368 E/ActivityManager(  551):     1.8% 441/RenderEngine: 0% user + 1.8% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):   1.9% 1884/com.google.android.googlequicksearchbox:search: 1.9% user + 0% kernel / faults: 248 minor 1 major
+12-27 22:46:23.368 E/ActivityManager(  551):     1.9% 2317/BG Thread #2: 1.9% user + 0% kernel
+12-27 22:46:23.368 E/ActivityManager(  551):    +0% 3316/binder:1884_A: 0% user + 0% kernel
+12-27 22:46:23.368 E/ActivityManager(  551): 94% TOTAL: 42% user + 41% kernel + 7% iowait + 3.1% softirq
+12-27 22:46:23.788 I/ActivityManager(  551): Flag disabled. Ignoring finishAttachApplication from uid: 1000. pid: 3897
+12-27 22:46:23.842 I/ActivityManager(  551): Start proc 3956:com.android.nfc/1027 for broadcast {com.android.nfc/com.android.nfc.NfcBootCompletedReceiver}
+12-27 22:46:24.072 I/ActivityManager(  551): Flag disabled. Ignoring finishAttachApplication from uid: 10092. pid: 3913
+12-27 22:46:24.089 I/ActivityManager(  551): com.android.shell is exempt from freezer
+12-27 22:46:24.302 I/ActivityManager(  551): Killing 3913:com.android.intentresolver/u0a92 (adj 905): change com.android.intentresolver
+12-27 22:46:24.331 W/ActivityManager(  551): Slow operation: 241ms so far, now at startProcess: done updating battery stats
+12-27 22:46:24.331 W/ActivityManager(  551): Slow operation: 241ms so far, now at startProcess: building log message
+12-27 22:46:24.331 I/ActivityManager(  551): Start proc 3980:com.android.shell/2000 for broadcast {com.android.shell/com.android.shell.HeapDumpReceiver}
+12-27 22:46:24.331 W/ActivityManager(  551): Slow operation: 241ms so far, now at startProcess: starting to update pids map
+12-27 22:46:24.331 W/ActivityManager(  551): Slow operation: 241ms so far, now at startProcess: done updating pids map
+12-27 22:46:24.531 I/ActivityManager(  551): Flag disabled. Ignoring finishAttachApplication from uid: 1027. pid: 3956
+12-27 22:46:24.596 I/ActivityManager(  551): Killing 3956:com.android.nfc/1027 (adj 0): change com.android.nfc
+12-27 22:46:24.710 W/ActivityManager(  551): Unable to start service Intent { act=com.google.android.gms.home.service.START pkg=com.google.android.gms } U=0: not found
+12-27 22:46:24.713 W/ActivityManager(  551): Unbind failed: could not find connection for android.os.BinderProxy@1ae2632
+12-27 22:46:24.727 I/ActivityManager(  551): Flag disabled. Ignoring finishAttachApplication from uid: 2000. pid: 3980
+12-27 22:46:24.937 W/ActivityManager(  551): Slow operation: 123ms so far, now at startProcess: returned from zygote!
+12-27 22:46:24.955 W/ActivityManager(  551): Slow operation: 142ms so far, now at startProcess: done updating battery stats
+12-27 22:46:24.955 W/ActivityManager(  551): Slow operation: 142ms so far, now at startProcess: building log message
+12-27 22:46:24.955 I/ActivityManager(  551): Start proc 4036:com.google.android.configupdater/u0a129 for broadcast {com.google.android.configupdater/com.google.android.configupdater.MainReceiver}
+12-27 22:46:24.955 W/ActivityManager(  551): Slow operation: 142ms so far, now at startProcess: starting to update pids map
+12-27 22:46:24.955 W/ActivityManager(  551): Slow operation: 142ms so far, now at startProcess: done updating pids map
+12-27 22:46:25.281 W/ActivityManager(  551): Slow operation: 68ms so far, now at attachApplicationLocked: immediately before bindApplication
+12-27 22:46:25.281 W/ActivityManager(  551): Slow operation: 69ms so far, now at attachApplicationLocked: immediately after bindApplication
+12-27 22:46:25.281 W/ActivityManager(  551): Slow operation: 69ms so far, now at attachApplicationLocked: after updateLruProcessLocked
+12-27 22:46:25.388 E/ActivityManager(  551): Unable to freeze binder for 2666: -11
+12-27 22:46:25.409 I/ActivityManager(  551): Killing 2666:com.google.android.gm/u0a145 (adj 0): change com.google.android.gm
+12-27 22:46:25.411 W/ActivityManager(  551): Scheduling restart of crashed service com.google.android.gm/com.android.email.job.MigrateDaJob$MigrateDaJobService in 1000ms for connection
+12-27 22:46:25.411 W/ActivityManager(  551): Scheduling restart of crashed service com.google.android.gm/com.android.email.job.UpgradeJob$UpgradeJobService in 11000ms for connection
+12-27 22:46:25.411 W/ActivityManager(  551): Scheduling restart of crashed service com.google.android.gm/com.android.email.job.BootCompletedJob$BootCompletedJobService in 21000ms for connection
+12-27 22:46:25.414 W/ActivityManager(  551): finishReceiver: no app for android.os.BinderProxy@6c9614a
+12-27 22:46:25.475 I/ActivityManager(  551): Flag disabled. Ignoring finishAttachApplication from uid: 10129. pid: 4036
+12-27 22:46:25.491 I/ActivityManager(  551): Start proc 4075:com.google.android.gm/u0a145 for service {com.google.android.gm/androidx.work.impl.background.systemjob.SystemJobService}
+12-27 22:46:25.589 I/ActivityManager(  551): com.google.android.packageinstaller is exempt from freezer
+12-27 22:46:25.620 I/ActivityManager(  551): reportOnUserCompletedEvent(0): stored=10, eligible=111
+12-27 22:46:25.681 W/ActivityManager(  551): Slow operation: 93ms so far, now at startProcess: returned from zygote!
+12-27 22:46:25.681 W/ActivityManager(  551): Slow operation: 93ms so far, now at startProcess: done updating battery stats
+12-27 22:46:25.681 W/ActivityManager(  551): Slow operation: 93ms so far, now at startProcess: building log message
+12-27 22:46:25.681 I/ActivityManager(  551): Start proc 4117:com.google.android.packageinstaller/u0a94 for broadcast {com.google.android.packageinstaller/com.android.packageinstaller.TemporaryFileManager}
+12-27 22:46:25.681 W/ActivityManager(  551): Slow operation: 93ms so far, now at startProcess: starting to update pids map
+12-27 22:46:25.681 W/ActivityManager(  551): Slow operation: 93ms so far, now at startProcess: done updating pids map
+12-27 22:46:25.971 I/ActivityManager(  551): Flag disabled. Ignoring finishAttachApplication from uid: 10094. pid: 4117
+12-27 22:46:26.274 I/ActivityManager(  551): Start proc 4171:com.google.android.projection.gearhead:shared/u0a123 for broadcast {com.google.android.projection.gearhead/com.google.android.apps.auto.components.app.fzero.FzeroReceiver}
+12-27 22:46:26.557 I/ActivityManager(  551): Flag disabled. Ignoring finishAttachApplication from uid: 10123. pid: 4171
+12-27 22:46:26.726 I/ActivityManager(  551): Start proc 4206:com.google.android.settings.intelligence/u0a118 for broadcast {com.google.android.settings.intelligence/com.google.android.settings.intelligence.modules.contextualcards.impl.JobBootBroadcastReceiver}
+12-27 22:46:27.208 I/ActivityManager(  551): Flag disabled. Ignoring finishAttachApplication from uid: 10145. pid: 4075
+12-27 22:46:27.495 I/ActivityManager(  551): Flag disabled. Ignoring finishAttachApplication from uid: 10118. pid: 4206
+12-27 22:46:27.709 E/ActivityManager(  551): Unable to freeze binder for 4206: -11
+12-27 22:46:27.717 I/ActivityManager(  551): Killing 4206:com.google.android.settings.intelligence/u0a118 (adj 0): change com.google.android.settings.intelligence
+12-27 22:46:27.851 W/ActivityManager(  551): finishReceiver: no app for android.os.BinderProxy@4187b7b
+12-27 22:46:27.971 I/ActivityManager(  551): Start proc 4345:com.google.android.settings.intelligence/u0a118 for broadcast {com.google.android.settings.intelligence/com.google.android.settings.intelligence.modules.batterywidget.impl.BatteryWidgetBootBroadcastReceiver}
+12-27 22:46:28.495 I/ActivityManager(  551): Flag disabled. Ignoring finishAttachApplication from uid: 10118. pid: 4345
+12-27 22:46:28.743 I/ActivityManager(  551): Finished processing BOOT_COMPLETED for u0
+12-27 22:46:29.004 E/ActivityManager(  551): Sending non-protected broadcast com.android.settings.battery.action.PERIODIC_JOB_RECHECK from system 1139:com.android.settings/1000 pkg com.android.settings
+12-27 22:46:29.004 E/ActivityManager(  551): java.lang.Throwable
+12-27 22:46:29.004 E/ActivityManager(  551): 	at com.android.server.am.ActivityManagerService.checkBroadcastFromSystem(ActivityManagerService.java:14306)
+12-27 22:46:29.004 E/ActivityManager(  551): 	at com.android.server.am.ActivityManagerService.broadcastIntentLockedTraced(ActivityManagerService.java:15131)
+12-27 22:46:29.004 E/ActivityManager(  551): 	at com.android.server.am.ActivityManagerService.broadcastIntentLocked(ActivityManagerService.java:14370)
+12-27 22:46:29.004 E/ActivityManager(  551): 	at com.android.server.am.ActivityManagerService.broadcastIntentWithFeature(ActivityManagerService.java:15336)
+12-27 22:46:29.004 E/ActivityManager(  551): 	at android.app.IActivityManager$Stub.onTransact(IActivityManager.java:2653)
+12-27 22:46:29.004 E/ActivityManager(  551): 	at com.android.server.am.ActivityManagerService.onTransact(ActivityManagerService.java:2720)
+12-27 22:46:29.004 E/ActivityManager(  551): 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+12-27 22:46:29.004 E/ActivityManager(  551): 	at android.os.Binder.execTransact(Binder.java:1275)
+12-27 22:46:30.974 I/ActivityManager(  551): Start proc 4569:com.spottventures.onus/u0a192 for next-top-activity {com.spottventures.onus/com.spottventures.onus.MainActivity}
+12-27 22:46:31.502 I/ActivityManager(  551): Background started FGS: Allowed [callingPackage: com.google.android.apps.wellbeing; callingUid: 10120; uidState: BTOP; uidBFSL: [BFSL]; intent: Intent { cmp=com.google.android.apps.wellbeing/com.google.apps.tiktok.concurrent.InternalForegroundService (has extras) }; code:BACKGROUND_ACTIVITY_PERMISSION; tempAllowListReason:<c00632b android.intent.action.BOOT_COMPLETED/u0,reasonCode:BOOT_COMPLETED,duration:20000,callingUid:1000>; targetSdkVersion:33; callerTargetSdkVersion:33; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+12-27 22:46:31.878 I/ActivityManager(  551): Flag disabled. Ignoring finishAttachApplication from uid: 10192. pid: 4569
+12-27 22:46:32.412 I/ActivityManager(  551): Start proc 4622:com.android.emergency/u0a166 for content provider {com.android.emergency/com.android.emergency.EmergencySearchIndexablesProvider}
+12-27 22:46:32.420 I/ActivityManager(  551): Start proc 4623:com.google.android.apps.messaging/u0a131 for content provider {com.google.android.apps.messaging/com.google.android.apps.messaging.settings.search.MessagesSearchIndexablesProvider}
+12-27 22:46:32.438 I/ActivityManager(  551): Start proc 4625:com.google.android.gms.ui/u0a128 for content provider {com.google.android.gms/com.google.android.gms.accountsettings.content.SettingsSearchContentProvider}
+12-27 22:46:32.549 W/ActivityManager(  551): Slow operation: 147ms so far, now at startProcess: returned from zygote!
+12-27 22:46:32.550 W/ActivityManager(  551): Slow operation: 147ms so far, now at startProcess: done updating battery stats
+12-27 22:46:32.550 W/ActivityManager(  551): Slow operation: 147ms so far, now at startProcess: building log message
+12-27 22:46:32.550 I/ActivityManager(  551): Start proc 4645:com.google.android.healthconnect.controller/u0a174 for content provider {com.google.android.healthconnect.controller/com.android.healthconnect.controller.searchindexables.HealthConnectSearchIndexablesProvider}
+12-27 22:46:32.550 W/ActivityManager(  551): Slow operation: 147ms so far, now at startProcess: starting to update pids map
+12-27 22:46:32.550 W/ActivityManager(  551): Slow operation: 147ms so far, now at startProcess: done updating pids map
+12-27 22:46:32.550 W/ActivityManager(  551): Slow operation: 105ms so far, now at startProcess: asking zygote to start proc
+12-27 22:46:32.573 W/ActivityManager(  551): Slow operation: 129ms so far, now at startProcess: returned from zygote!
+12-27 22:46:32.583 W/ActivityManager(  551): Slow operation: 139ms so far, now at startProcess: done updating battery stats
+12-27 22:46:32.583 W/ActivityManager(  551): Slow operation: 139ms so far, now at startProcess: building log message
+12-27 22:46:32.583 I/ActivityManager(  551): Start proc 4653:com.google.android.marvin.talkback/u0a138 for content provider {com.google.android.marvin.talkback/com.google.android.accessibility.talkback.preference.search.TalkBackSearchIndexablesProvider}
+12-27 22:46:32.583 W/ActivityManager(  551): Slow operation: 139ms so far, now at startProcess: starting to update pids map
+12-27 22:46:32.583 W/ActivityManager(  551): Slow operation: 139ms so far, now at startProcess: done updating pids map
+12-27 22:46:32.585 I/ActivityManager(  551): Background started FGS: Allowed [callingPackage: com.google.android.apps.wellbeing; callingUid: 10120; uidState: BTOP; uidBFSL: [BFSL]; intent: Intent { cmp=com.google.android.apps.wellbeing/com.google.apps.tiktok.concurrent.InternalForegroundService (has extras) }; code:BACKGROUND_ACTIVITY_PERMISSION; tempAllowListReason:<c00632b android.intent.action.BOOT_COMPLETED/u0,reasonCode:BOOT_COMPLETED,duration:20000,callingUid:1000>; targetSdkVersion:33; callerTargetSdkVersion:33; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+12-27 22:46:33.019 W/ActivityManager(  551): Slow operation: 110ms so far, now at startProcess: returned from zygote!
+12-27 22:46:33.035 W/ActivityManager(  551): Slow operation: 126ms so far, now at startProcess: done updating battery stats
+12-27 22:46:33.036 W/ActivityManager(  551): Slow operation: 126ms so far, now at startProcess: building log message
+12-27 22:46:33.036 I/ActivityManager(  551): Start proc 4721:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {com.spottventures.onus/org.chromium.content.app.SandboxedProcessService0:0}
+12-27 22:46:33.036 W/ActivityManager(  551): Slow operation: 127ms so far, now at startProcess: starting to update pids map
+12-27 22:46:33.036 W/ActivityManager(  551): Slow operation: 127ms so far, now at startProcess: done updating pids map
+12-27 22:46:33.068 I/ActivityManager(  551): Flag disabled. Ignoring finishAttachApplication from uid: 10174. pid: 4645
+12-27 22:46:33.113 I/ActivityManager(  551): Flag disabled. Ignoring finishAttachApplication from uid: 99000. pid: 4721
+12-27 22:46:33.178 I/ActivityManager(  551): Flag disabled. Ignoring finishAttachApplication from uid: 10128. pid: 4625
+12-27 22:46:33.229 I/ActivityManager(  551): Flag disabled. Ignoring finishAttachApplication from uid: 10166. pid: 4622
+12-27 22:46:33.335 I/ActivityManager(  551): Flag disabled. Ignoring finishAttachApplication from uid: 10131. pid: 4623
+12-27 22:46:33.426 I/ActivityManager(  551): Flag disabled. Ignoring finishAttachApplication from uid: 10138. pid: 4653
+12-27 22:46:33.459 I/ActivityManager(  551): Start proc 4806:com.google.android.webview:webview_apk/u0a134 for service {com.google.android.webview/org.chromium.android_webview.nonembedded.AwComponentUpdateService}
+12-27 22:46:33.663 I/ActivityManager(  551): Flag disabled. Ignoring finishAttachApplication from uid: 10134. pid: 4806
+12-27 22:46:34.189 I/ActivityManager(  551): Background started FGS: Allowed [callingPackage: com.google.android.apps.messaging; callingUid: 10131; uidState: CEM ; uidBFSL: n/a; intent: Intent { cmp=com.google.android.apps.messaging/com.google.apps.tiktok.concurrent.InternalForegroundService (has extras) }; code:BACKGROUND_FGS_PERMISSION; tempAllowListReason:<null>; targetSdkVersion:34; callerTargetSdkVersion:34; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+12-27 22:46:34.199 W/ActivityManager(  551): Foreground service started from background can not have location/camera/microphone access: service com.google.android.apps.messaging/com.google.apps.tiktok.concurrent.InternalForegroundService
+12-27 22:46:34.513 I/OnusPlayer( 4569): car autoplay setting: default=on now=on
+12-27 22:46:46.384 I/ActivityManager(  551): Background started FGS: Allowed [callingPackage: com.google.android.googlequicksearchbox; callingUid: 10132; uidState: BFGS; uidBFSL: [BFSL]; intent: Intent { cmp=com.google.android.googlequicksearchbox/com.google.android.libraries.mdi.download.foreground.sting.ForegroundDownloadService (has extras) }; code:ACTIVITY_STARTER; tempAllowListReason:<c00632b android.intent.action.BOOT_COMPLETED/u0,reasonCode:BOOT_COMPLETED,duration:20000,callingUid:1000>; targetSdkVersion:31; callerTargetSdkVersion:31; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+12-27 22:46:46.864 I/MediaFocusControl(  551): requestAudioFocus() from uid/pid 10168/909 AA=USAGE_NOTIFICATION/CONTENT_TYPE_SONIFICATION clientId=android.media.AudioManager@49dff2c callingPack=com.android.systemui req=3 flags=0x0 sdk=34
+12-27 22:46:47.135 I/ActivityManager(  551): Start proc 5139:com.google.android.webview/u0a134 for broadcast {com.google.android.webview/com.google.android.libraries.phenotype.client.stable.PhenotypeUpdateBackgroundBroadcastReceiver}
+12-27 22:46:47.215 I/ActivityManager(  551): Flag disabled. Ignoring finishAttachApplication from uid: 10134. pid: 5139
+12-27 22:46:47.431 I/MediaFocusControl(  551): abandonAudioFocus() from uid/pid 10168/909 clientId=android.media.AudioManager@49dff2c
+12-27 22:46:49.964 I/ActivityManager(  551): Start proc 5238:com.google.android.apps.messaging:rcs/u0a131 for service {com.google.android.apps.messaging/com.google.android.ims.service.JibeService}
+12-27 22:46:50.106 I/ActivityManager(  551): Flag disabled. Ignoring finishAttachApplication from uid: 10131. pid: 5238
+12-27 22:46:50.796 W/ActivityManager(  551): Unable to start service Intent { act=android.settings.hats.START_SERVICE pkg=com.google.android.settings.intelligence (has extras) } U=0: not found
+12-27 22:46:50.814 E/ActivityManager(  551): Unable to freeze binder for 4345: -11
+12-27 22:46:50.816 I/ActivityManager(  551): Killing 4345:com.google.android.settings.intelligence/u0a118 (adj 0): change com.google.android.settings.intelligence
+12-27 22:46:50.818 W/ActivityManager(  551): Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.RoutinesJobIntentService in 1000ms for connection
+12-27 22:46:50.818 W/ActivityManager(  551): Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.ComputeNewInferencesJobService in 10999ms for connection
+12-27 22:46:50.818 W/ActivityManager(  551): Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.PruneDatabaseJobService in 20999ms for connection
+12-27 22:46:50.818 W/ActivityManager(  551): Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.appsearchindexing.impl.AppSearchIndexUpdateJobService in 30999ms for connection
+12-27 22:46:50.902 I/ActivityManager(  551): Start proc 5328:com.google.android.googlequicksearchbox/u0a132 for broadcast {com.google.android.googlequicksearchbox/com.google.android.libraries.phenotype.client.stable.PhenotypeUpdateBackgroundBroadcastReceiver}
+12-27 22:46:51.059 W/ActivityManager(  551): Receiver with filter android.content.IntentFilter@fdb0a80 already registered for pid 5328, callerPackage is com.google.android.googlequicksearchbox
+12-27 22:46:51.218 I/ActivityManager(  551): Flag disabled. Ignoring finishAttachApplication from uid: 10132. pid: 5328
+12-27 22:46:52.216 I/ActivityManager(  551): Force stopping com.spottventures.onus appid=10192 user=0: clear data
+12-27 22:46:52.224 I/ActivityManager(  551): Killing 4569:com.spottventures.onus/u0a192 (adj 0): stop com.spottventures.onus due to clear data
+12-27 22:46:52.225 I/ActivityManager(  551): Killing 4721:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a192i0 (adj 0): isolated not needed
+12-27 22:46:52.309 I/ActivityManager(  551): Force stopping com.spottventures.onus appid=10192 user=-1: clearApplicationUserData
+12-27 22:46:52.403 W/ActivityManager(  551): Slow operation: 63ms so far, now at startProcess: done updating battery stats
+12-27 22:46:52.403 W/ActivityManager(  551): Slow operation: 63ms so far, now at startProcess: building log message
+12-27 22:46:52.419 I/ActivityManager(  551): Start proc 5399:com.google.android.settings.intelligence/u0a118 for service {com.google.android.settings.intelligence/com.google.android.settings.intelligence.modules.routines.impl.RoutinesJobIntentService}
+12-27 22:46:52.419 W/ActivityManager(  551): Slow operation: 79ms so far, now at startProcess: starting to update pids map
+12-27 22:46:52.419 W/ActivityManager(  551): Slow operation: 79ms so far, now at startProcess: done updating pids map
+12-27 22:46:52.814 W/ActivityManager(  551): setHasOverlayUi called on unknown pid: 4569
+12-27 22:46:52.817 I/ActivityManager(  551): Flag disabled. Ignoring finishAttachApplication from uid: 10118. pid: 5399
+12-27 22:46:53.032 I/ActivityManager(  551): Start proc 5453:com.spottventures.onus/u0a192 for next-top-activity {com.spottventures.onus/com.spottventures.onus.MainActivity}
+12-27 22:46:53.302 I/ActivityManager(  551): Killing 5453:com.spottventures.onus/u0a192 (adj -10000): remove task
+12-27 22:46:54.550 W/ActivityManager(  551): Unable to start service Intent { act=com.google.android.play.core.splitinstall.BIND_SPLIT_INSTALL_SERVICE pkg=com.android.vending } U=0: not found
+12-27 22:46:56.564 I/ActivityManager(  551): Background started FGS: Allowed [callingPackage: com.google.android.inputmethod.latin; callingUid: 10147; uidState: IMPB; uidBFSL: n/a; intent: Intent { cmp=com.google.android.inputmethod.latin/com.google.android.apps.inputmethod.libs.dataservice.superpacks.SuperpacksForegroundTaskService }; code:CURRENT_INPUT_METHOD; tempAllowListReason:<null>; targetSdkVersion:33; callerTargetSdkVersion:33; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+12-27 22:46:56.566 W/ActivityManager(  551): Foreground service started from background can not have location/camera/microphone access: service com.google.android.inputmethod.latin/com.google.android.apps.inputmethod.libs.dataservice.superpacks.SuperpacksForegroundTaskService
+12-27 22:47:00.786 I/ActivityManager(  551): Process com.google.android.gms.persistent (pid 1491) has died: fg  BFGS
+12-27 22:47:00.800 W/ActivityManager(  551): Exception when unbinding service com.google.android.gms/.nearby.exposurenotification.WakeUpService
+12-27 22:47:00.800 W/ActivityManager(  551): android.os.DeadObjectException
+12-27 22:47:00.800 W/ActivityManager(  551): 	at android.os.BinderProxy.transactNative(Native Method)
+12-27 22:47:00.800 W/ActivityManager(  551): 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+12-27 22:47:00.800 W/ActivityManager(  551): 	at android.app.IApplicationThread$Stub$Proxy.scheduleUnbindService(IApplicationThread.java:1419)
+12-27 22:47:00.800 W/ActivityManager(  551): 	at com.android.server.am.ActiveServices.removeConnectionLocked(ActiveServices.java:5896)
+12-27 22:47:00.800 W/ActivityManager(  551): 	at com.android.server.am.ActiveServices.killServicesLocked(ActiveServices.java:6432)
+12-27 22:47:00.800 W/ActivityManager(  551): 	at com.android.server.am.ActivityManagerService.cleanUpApplicationRecordLocked(ActivityManagerService.java:12989)
+12-27 22:47:00.800 W/ActivityManager(  551): 	at com.android.server.am.ActivityManagerService.handleAppDiedLocked(ActivityManagerService.java:3338)
+12-27 22:47:00.800 W/ActivityManager(  551): 	at com.android.server.am.ActivityManagerService.appDiedLocked(ActivityManagerService.java:3453)
+12-27 22:47:00.800 W/ActivityManager(  551): 	at com.android.server.am.ActivityManagerService$AppDeathRecipient.binderDied(ActivityManagerService.java:1583)
+12-27 22:47:00.800 W/ActivityManager(  551): 	at android.os.IBinder$DeathRecipient.binderDied(IBinder.java:319)
+12-27 22:47:00.800 W/ActivityManager(  551): 	at android.os.BinderProxy.sendDeathNotice(BinderProxy.java:704)
+12-27 22:47:00.801 W/ActivityManager(  551): Scheduling restart of crashed service com.google.android.gms/com.google.android.location.network.NetworkLocationService in 1000ms for connection
+12-27 22:47:00.802 W/ActivityManager(  551): Scheduling restart of crashed service com.google.android.gms/com.google.android.location.fused.FusedLocationService in 11000ms for connection
+12-27 22:47:00.802 W/ActivityManager(  551): Scheduling restart of crashed service com.google.android.gms/.nearby.exposurenotification.service.ExposureMatchingService in 21000ms for start-requested
+12-27 22:47:00.802 W/ActivityManager(  551): Scheduling restart of crashed service com.google.android.gms/.lockbox.service.LockboxBrokerService in 31000ms for connection
+12-27 22:47:00.802 W/ActivityManager(  551): Scheduling restart of crashed service com.google.android.gms/.gcm.nts.SchedulerService in 41000ms for start-requested
+12-27 22:47:00.802 W/ActivityManager(  551): Scheduling restart of crashed service com.google.android.gms/com.google.android.contextmanager.service.ContextManagerService in 50999ms for start-requested
+12-27 22:47:00.802 W/ActivityManager(  551): Scheduling restart of crashed service com.google.android.gms/.chimera.PersistentApiServiceNoInstantApps in 60999ms for connection
+12-27 22:47:00.802 W/ActivityManager(  551): Scheduling restart of crashed service com.google.android.gms/.chimera.PersistentDirectBootAwareApiService in 70999ms for connection
+12-27 22:47:00.802 W/ActivityManager(  551): Scheduling restart of crashed service com.google.android.gms/.nearby.sharing.ReceiveSurfaceService in 80999ms for start-requested
+12-27 22:47:00.802 W/ActivityManager(  551): Scheduling restart of crashed service com.google.android.gms/.geotimezone.GeoTimeZoneService in 90999ms for connection
+12-27 22:47:00.802 W/ActivityManager(  551): Scheduling restart of crashed service com.google.android.gms/.nearby.messages.service.NearbyMessagesService in 100999ms for start-requested
+12-27 22:47:00.802 W/ActivityManager(  551): Scheduling restart of crashed service com.google.android.gms/com.google.android.location.internal.server.GoogleLocationService in 110999ms for start-requested
+12-27 22:47:00.802 W/ActivityManager(  551): Scheduling restart of crashed service com.google.android.gms/com.google.android.location.internal.server.HardwareArProviderService in 120999ms for connection
+12-27 22:47:00.802 W/ActivityManager(  551): Scheduling restart of crashed service com.google.android.gms/.thunderbird.EmergencyPersistentService in 130999ms for start-requested
+12-27 22:47:00.802 W/ActivityManager(  551): Scheduling restart of crashed service com.google.android.gms/.location.persistent.LocationPersistentService in 140999ms for start-requested
+12-27 22:47:00.802 W/ActivityManager(  551): Scheduling restart of crashed service com.google.android.gms/.common.stats.GmsCoreStatsService in 150999ms for start-requested
+12-27 22:47:00.802 W/ActivityManager(  551): Scheduling restart of crashed service com.google.android.gms/.location.geocode.GeocodeService in 160999ms for connection
+12-27 22:47:00.802 W/ActivityManager(  551): Scheduling restart of crashed service com.google.android.gms/.nearby.exposurenotification.service.ExposureNotificationInternalService in 170999ms for start-requested
+12-27 22:47:00.802 W/ActivityManager(  551): Scheduling restart of crashed service com.google.android.gms/.chimera.PersistentApiService in 180999ms for connection
+12-27 22:47:00.802 W/ActivityManager(  551): Scheduling restart of crashed service com.google.android.gms/.gcm.GcmService in 190999ms for start-requested
+12-27 22:47:00.802 W/ActivityManager(  551): Scheduling restart of crashed service com.google.android.gms/.clearcut.debug.ClearcutDebugDumpService in 200999ms for start-requested
+12-27 22:47:00.802 W/ActivityManager(  551): Scheduling restart of crashed service com.google.android.gms/.chimera.PersistentBoundBrokerService in 210999ms for connection
+12-27 22:47:00.802 W/ActivityManager(  551): Scheduling restart of crashed service com.google.android.gms/.deviceconnection.service.DeviceConnectionWatcherService in 220999ms for start-requested
+12-27 22:47:00.802 W/ActivityManager(  551): Scheduling restart of crashed service com.google.android.gms/com.google.android.location.internal.GoogleLocationManagerService in 230999ms for start-requested
+12-27 22:47:00.802 W/ActivityManager(  551): Scheduling restart of crashed service com.google.android.gms/.chimera.PersistentIntentOperationService in 240999ms for start-requested
+12-27 22:47:00.803 W/ActivityManager(  551): Scheduling restart of crashed service com.google.android.gms/.auth.setup.devicesignals.LockScreenService in 250999ms for start-requested
+12-27 22:47:00.805 I/ActivityManager(  551): Process com.google.android.gms (pid 1572) has died: fg  BFGS
+12-27 22:47:00.805 W/ActivityManager(  551): Scheduling restart of crashed service com.google.android.gms/.chimera.GmsIntentOperationService in 260996ms for start-requested
+12-27 22:47:00.805 W/ActivityManager(  551): Scheduling restart of crashed service com.google.android.gms/.chimera.GmsApiService in 270996ms for connection
+12-27 22:47:00.805 W/ActivityManager(  551): Scheduling restart of crashed service com.google.android.gms/.chimera.container.ExternalFileApkService in 280996ms for start-requested
+12-27 22:47:00.805 W/ActivityManager(  551): Scheduling restart of crashed service com.google.android.gms/.chimera.GmsBoundBrokerService in 290996ms for connection
+12-27 22:47:00.805 W/ActivityManager(  551): Scheduling restart of crashed service com.google.android.gms/.icing.service.AppIndexingService in 300996ms for connection
+12-27 22:47:00.812 I/ActivityManager(  551): Start proc 5727:com.google.android.gms.persistent/u0a128 for service {com.google.android.gms/com.google.android.gms.chimera.PersistentBoundBrokerService}
+12-27 22:47:00.839 W/ActivityManager(  551): Rescheduling restart of crashed service com.google.android.gms/.chimera.GmsIntentOperationService in 967ms for other
+12-27 22:47:00.839 W/ActivityManager(  551): Rescheduling restart of crashed service com.google.android.gms/.chimera.GmsApiService in 10967ms for other
+12-27 22:47:00.839 W/ActivityManager(  551): Rescheduling restart of crashed service com.google.android.gms/.chimera.container.ExternalFileApkService in 20967ms for other
+12-27 22:47:00.839 W/ActivityManager(  551): Rescheduling restart of crashed service com.google.android.gms/.chimera.GmsBoundBrokerService in 30967ms for other
+12-27 22:47:00.839 W/ActivityManager(  551): Rescheduling restart of crashed service com.google.android.gms/.icing.service.AppIndexingService in 40967ms for other
+12-27 22:47:00.889 I/ActivityManager(  551): Flag disabled. Ignoring finishAttachApplication from uid: 10128. pid: 5727
+12-27 22:47:01.115 I/ActivityManager(  551): Start proc 5819:com.google.android.gms/u0a128 for service {com.google.android.gms/com.google.android.gms.nearby.sharing.SharingTileService}
+12-27 22:47:01.248 I/ActivityManager(  551): Flag disabled. Ignoring finishAttachApplication from uid: 10128. pid: 5819
+12-27 22:47:01.346 W/ActivityManager(  551): Unable to start service Intent { act=com.google.android.gms.home.service.START pkg=com.google.android.gms } U=0: not found
+12-27 22:47:01.346 W/ActivityManager(  551): Unbind failed: could not find connection for android.os.BinderProxy@e3d689a
+12-27 22:47:03.033 W/ActivityManager(  551): Process ProcessRecord{b92f365 5453:com.spottventures.onus/u0a192} failed to attach
+12-27 22:47:22.251 W/ActivityManager(  551): stopServiceToken startId 1155 is last, but have 211 remaining args
+12-27 22:48:12.801 W/ActivityManager(  551): Unable to start service Intent { act=com.google.android.gms.drive.ApiService.RESET_AFTER_BOOT flg=0x4 cmp=com.google.android.gms/.drive.api.ApiService (has extras) } U=0: not found
+12-27 22:49:00.138 I/ActivityManager(  551): Process com.google.android.gms.ui (pid 4625) has died: cch+55 CEM 
+12-27 22:49:09.887 W/ActivityManager(  551): stopServiceToken startId 1413 is last, but have 92 remaining args
+12-27 22:49:59.074 I/ActivityManager(  551): Killing 1152:com.google.android.apps.nexuslauncher/u0a169 (adj 100): user request after error
+12-27 22:49:59.200 W/ActivityManager(  551): Scheduling restart of crashed service com.google.android.apps.nexuslauncher/com.android.launcher3.notification.NotificationListener in 1000ms for connection
+12-27 22:49:59.209 W/ActivityManager(  551): Scheduling restart of crashed service com.google.android.apps.nexuslauncher/com.android.quickstep.TouchInteractionService in 10991ms for connection
+12-27 22:49:59.215 W/ActivityManager(  551): setHasOverlayUi called on unknown pid: 1152
+12-27 22:49:59.235 I/ActivityManager(  551): Start proc 6493:com.google.android.apps.nexuslauncher/u0a169 for service {com.google.android.apps.nexuslauncher/com.android.quickstep.TouchInteractionService}
+12-27 22:49:59.304 I/ActivityManager(  551): Start proc 6507:com.spottventures.onus/u0a192 for top-activity {com.spottventures.onus/com.spottventures.onus.MainActivity}
+12-27 22:49:59.391 I/ActivityManager(  551): Flag disabled. Ignoring finishAttachApplication from uid: 10169. pid: 6493
+12-27 22:49:59.662 I/ActivityManager(  551): Flag disabled. Ignoring finishAttachApplication from uid: 10192. pid: 6507
+12-27 22:49:59.933 I/ActivityManager(  551): Start proc 6562:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i1 for  {com.spottventures.onus/org.chromium.content.app.SandboxedProcessService0:0}
+12-27 22:50:00.009 I/ActivityManager(  551): Flag disabled. Ignoring finishAttachApplication from uid: 99001. pid: 6562
+12-27 22:50:00.919 I/OnusPlayer( 6507): car autoplay setting: default=on now=on
+12-27 22:50:02.621 E/chromium( 6507): [ERROR:page_load_metrics_update_dispatcher.cc(178)] Invalid first_paint (unset) for first_image_paint 1.799 s
+12-27 22:50:02.720 E/chromium( 6507): [ERROR:page_load_metrics_update_dispatcher.cc(178)] Invalid first_paint 2.298 s for first_image_paint 1.799 s
+12-27 22:50:02.925 E/chromium( 6507): [ERROR:page_load_metrics_update_dispatcher.cc(178)] Invalid first_paint 2.298 s for first_image_paint 1.799 s
+12-27 22:50:03.155 E/chromium( 6507): [ERROR:page_load_metrics_update_dispatcher.cc(178)] Invalid first_paint 2.298 s for first_image_paint 1.799 s
+12-27 22:50:03.293 E/chromium( 6507): [ERROR:page_load_metrics_update_dispatcher.cc(178)] Invalid first_paint 2.298 s for first_image_paint 1.799 s
+12-27 22:50:03.391 E/chromium( 6507): [ERROR:page_load_metrics_update_dispatcher.cc(178)] Invalid first_paint 2.298 s for first_image_paint 1.799 s
+12-27 22:50:03.549 E/chromium( 6507): [ERROR:page_load_metrics_update_dispatcher.cc(178)] Invalid first_paint 2.298 s for first_image_paint 1.799 s
+12-27 22:50:03.708 E/chromium( 6507): [ERROR:page_load_metrics_update_dispatcher.cc(178)] Invalid first_paint 2.298 s for first_image_paint 1.799 s
+12-27 22:50:03.775 E/chromium( 6507): [ERROR:page_load_metrics_update_dispatcher.cc(178)] Invalid first_paint 2.298 s for first_image_paint 1.799 s
+12-27 22:50:04.045 E/chromium( 6507): [ERROR:page_load_metrics_update_dispatcher.cc(178)] Invalid first_paint 2.298 s for first_image_paint 1.799 s
+12-27 22:50:04.224 E/chromium( 6507): [ERROR:page_load_metrics_update_dispatcher.cc(178)] Invalid first_paint 2.298 s for first_image_paint 1.799 s
+12-27 22:50:04.504 E/chromium( 6507): [ERROR:page_load_metrics_update_dispatcher.cc(178)] Invalid first_paint 2.298 s for first_image_paint 1.799 s
+12-27 22:50:04.720 E/chromium( 6507): [ERROR:page_load_metrics_update_dispatcher.cc(178)] Invalid first_paint 2.298 s for first_image_paint 1.799 s
+12-27 22:50:11.206 E/chromium( 6507): [ERROR:page_load_metrics_update_dispatcher.cc(178)] Invalid first_paint 2.298 s for first_image_paint 1.799 s
+12-27 22:50:12.871 E/chromium( 6507): [ERROR:page_load_metrics_update_dispatcher.cc(178)] Invalid first_paint 2.298 s for first_image_paint 1.799 s
+12-27 22:50:13.214 E/chromium( 6507): [ERROR:page_load_metrics_update_dispatcher.cc(178)] Invalid first_paint 2.298 s for first_image_paint 1.799 s
+12-27 22:50:19.336 E/chromium( 6507): [ERROR:page_load_metrics_update_dispatcher.cc(178)] Invalid first_paint 2.298 s for first_image_paint 1.799 s
+12-27 22:50:19.490 E/chromium( 6507): [ERROR:page_load_metrics_update_dispatcher.cc(178)] Invalid first_paint 2.298 s for first_image_paint 1.799 s
+12-27 22:50:22.914 E/chromium( 6507): [ERROR:page_load_metrics_update_dispatcher.cc(178)] Invalid first_paint 2.298 s for first_image_paint 1.799 s
+12-27 22:50:32.928 E/chromium( 6507): [ERROR:page_load_metrics_update_dispatcher.cc(178)] Invalid first_paint 2.298 s for first_image_paint 1.799 s
+12-27 22:50:34.818 E/chromium( 6507): [ERROR:page_load_metrics_update_dispatcher.cc(178)] Invalid first_paint 2.298 s for first_image_paint 1.799 s
+12-27 22:50:35.001 E/chromium( 6507): [ERROR:page_load_metrics_update_dispatcher.cc(178)] Invalid first_paint 2.298 s for first_image_paint 1.799 s
+12-27 22:50:41.714 E/chromium( 6507): [ERROR:page_load_metrics_update_dispatcher.cc(178)] Invalid first_paint 2.298 s for first_image_paint 1.799 s
+12-27 22:50:42.982 E/chromium( 6507): [ERROR:page_load_metrics_update_dispatcher.cc(178)] Invalid first_paint 2.298 s for first_image_paint 1.799 s
+12-27 22:50:50.115 E/chromium( 6507): [ERROR:page_load_metrics_update_dispatcher.cc(178)] Invalid first_paint 2.298 s for first_image_paint 1.799 s
+12-27 22:50:50.277 E/chromium( 6507): [ERROR:page_load_metrics_update_dispatcher.cc(178)] Invalid first_paint 2.298 s for first_image_paint 1.799 s
+12-27 22:50:50.715 E/chromium( 6507): [ERROR:page_load_metrics_update_dispatcher.cc(178)] Invalid first_paint 2.298 s for first_image_paint 1.799 s
+12-27 22:50:53.008 E/chromium( 6507): [ERROR:page_load_metrics_update_dispatcher.cc(178)] Invalid first_paint 2.298 s for first_image_paint 1.799 s
+12-27 22:51:01.714 E/chromium( 6507): [ERROR:page_load_metrics_update_dispatcher.cc(178)] Invalid first_paint 2.298 s for first_image_paint 1.799 s
+12-27 22:51:03.044 E/chromium( 6507): [ERROR:page_load_metrics_update_dispatcher.cc(178)] Invalid first_paint 2.298 s for first_image_paint 1.799 s
+12-27 22:51:05.381 E/chromium( 6507): [ERROR:page_load_metrics_update_dispatcher.cc(178)] Invalid first_paint 2.298 s for first_image_paint 1.799 s
+12-27 22:51:12.212 E/chromium( 6507): [ERROR:page_load_metrics_update_dispatcher.cc(178)] Invalid first_paint 2.298 s for first_image_paint 1.799 s
+12-27 22:51:13.071 E/chromium( 6507): [ERROR:page_load_metrics_update_dispatcher.cc(178)] Invalid first_paint 2.298 s for first_image_paint 1.799 s
+12-27 22:51:20.563 E/chromium( 6507): [ERROR:page_load_metrics_update_dispatcher.cc(178)] Invalid first_paint 2.298 s for first_image_paint 1.799 s
+12-27 22:51:22.712 E/chromium( 6507): [ERROR:page_load_metrics_update_dispatcher.cc(178)] Invalid first_paint 2.298 s for first_image_paint 1.799 s
+12-27 22:51:23.100 E/chromium( 6507): [ERROR:page_load_metrics_update_dispatcher.cc(178)] Invalid first_paint 2.298 s for first_image_paint 1.799 s
+12-27 22:51:33.129 E/chromium( 6507): [ERROR:page_load_metrics_update_dispatcher.cc(178)] Invalid first_paint 2.298 s for first_image_paint 1.799 s
+12-27 22:51:33.693 E/chromium( 6507): [ERROR:page_load_metrics_update_dispatcher.cc(178)] Invalid first_paint 2.298 s for first_image_paint 1.799 s
+12-27 22:51:35.732 E/chromium( 6507): [ERROR:page_load_metrics_update_dispatcher.cc(178)] Invalid first_paint 2.298 s for first_image_paint 1.799 s
+12-27 22:51:35.865 E/chromium( 6507): [ERROR:page_load_metrics_update_dispatcher.cc(178)] Invalid first_paint 2.298 s for first_image_paint 1.799 s
+12-27 22:51:38.028 I/ActivityManager(  551): Force stopping com.spottventures.onus appid=10192 user=0: clear data
+12-27 22:51:38.030 I/ActivityManager(  551): Killing 6507:com.spottventures.onus/u0a192 (adj 0): stop com.spottventures.onus due to clear data
+12-27 22:51:38.030 I/ActivityManager(  551): Killing 6562:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a192i1 (adj 0): isolated not needed
+12-27 22:51:38.109 I/ActivityManager(  551): Force stopping com.spottventures.onus appid=10192 user=-1: clearApplicationUserData
+12-27 22:51:38.446 I/ActivityManager(  551): Process com.android.externalstorage (pid 2579) early provider death
+12-27 22:51:38.448 I/ActivityManager(  551): Process com.android.externalstorage (pid 2579) has died: cch+99 CEM 
+12-27 22:51:38.705 I/ActivityManager(  551): Start proc 6783:com.spottventures.onus/u0a192 for next-top-activity {com.spottventures.onus/com.spottventures.onus.MainActivity}
+12-27 22:51:39.109 I/ActivityManager(  551): Killing 6783:com.spottventures.onus/u0a192 (adj 905): remove task
+12-27 22:51:39.155 I/ActivityManager(  551): Start proc 6804:com.spottventures.onus/u0a192 for top-activity {com.spottventures.onus/com.spottventures.onus.MainActivity}
+12-27 22:51:39.433 W/ActivityManager(  551): setHasOverlayUi called on unknown pid: 6507
+12-27 22:51:39.595 I/ActivityManager(  551): Flag disabled. Ignoring finishAttachApplication from uid: 10192. pid: 6804
+12-27 22:51:39.790 I/ActivityManager(  551): Start proc 6836:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i2 for  {com.spottventures.onus/org.chromium.content.app.SandboxedProcessService0:0}
+12-27 22:51:39.817 I/ActivityManager(  551): Flag disabled. Ignoring finishAttachApplication from uid: 99002. pid: 6836
+12-27 22:51:40.233 I/OnusPlayer( 6804): car autoplay setting: default=on now=on
+12-27 22:51:40.283 E/chromium( 6836): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:51:40.283 E/chromium( 6836): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:51:40.342 E/chromium( 6836): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:51:40.342 E/chromium( 6836): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:51:40.422 E/chromium( 6836): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:51:40.423 E/chromium( 6836): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:51:40.614 E/chromium( 6836): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:51:40.614 E/chromium( 6836): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:51:58.337 I/MediaFocusControl(  551): requestAudioFocus() from uid/pid 10192/6804 AA=USAGE_MEDIA/CONTENT_TYPE_UNKNOWN clientId=android.media.AudioManager@d5bfa67org.chromium.content.browser.AudioFocusDelegate@91f3014 callingPack=com.spottventures.onus req=1 flags=0x0 sdk=37
+12-27 22:51:58.941 I/ActivityManager(  551): Force stopping com.spottventures.onus appid=10192 user=0: clear data
+12-27 22:51:58.944 I/ActivityManager(  551): Killing 6804:com.spottventures.onus/u0a192 (adj 0): stop com.spottventures.onus due to clear data
+12-27 22:51:58.944 I/ActivityManager(  551): Killing 6836:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a192i2 (adj 0): isolated not needed
+12-27 22:51:59.021 I/MediaFocusControl(  551): AudioFocus  removeFocusStackEntryOnDeath(): removing entry for android.os.BinderProxy@4d40a1b
+12-27 22:51:59.039 I/ActivityManager(  551): Force stopping com.spottventures.onus appid=10192 user=-1: clearApplicationUserData
+12-27 22:51:59.283 I/ActivityManager(  551): Start proc 7002:com.android.externalstorage/u0a85 for content provider {com.android.externalstorage/com.android.externalstorage.ExternalStorageProvider}
+12-27 22:51:59.514 W/ActivityManager(  551): Slow operation: 181ms so far, now at attachApplicationLocked: immediately before bindApplication
+12-27 22:51:59.515 W/ActivityManager(  551): Slow operation: 181ms so far, now at attachApplicationLocked: immediately after bindApplication
+12-27 22:51:59.515 W/ActivityManager(  551): Slow operation: 181ms so far, now at attachApplicationLocked: after updateLruProcessLocked
+12-27 22:51:59.567 I/ActivityManager(  551): Start proc 7027:com.spottventures.onus/u0a192 for next-top-activity {com.spottventures.onus/com.spottventures.onus.MainActivity}
+12-27 22:51:59.573 W/ActivityManager(  551): setHasOverlayUi called on unknown pid: 6804
+12-27 22:51:59.667 I/ActivityManager(  551): Flag disabled. Ignoring finishAttachApplication from uid: 10085. pid: 7002
+12-27 22:52:00.228 I/ActivityManager(  551): Flag disabled. Ignoring finishAttachApplication from uid: 10192. pid: 7027
+12-27 22:52:00.550 I/ActivityManager(  551): Start proc 7075:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i3 for  {com.spottventures.onus/org.chromium.content.app.SandboxedProcessService0:0}
+12-27 22:52:00.583 I/ActivityManager(  551): Flag disabled. Ignoring finishAttachApplication from uid: 99003. pid: 7075
+12-27 22:52:00.593 E/chromium( 7027): [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.spottventures.onus/cache/WebView/Default/HTTP Cache/Code Cache/js: No such file or directory (2)
+12-27 22:52:00.593 E/chromium( 7027): [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+12-27 22:52:00.593 E/chromium( 7027): [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.spottventures.onus/cache/WebView/Default/HTTP Cache/Code Cache/wasm: No such file or directory (2)
+12-27 22:52:00.593 E/chromium( 7027): [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+12-27 22:52:01.284 I/OnusPlayer( 7027): car autoplay setting: default=on now=on
+12-27 22:52:01.377 E/chromium( 7075): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:52:01.377 E/chromium( 7075): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:52:01.496 E/chromium( 7075): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:52:01.496 E/chromium( 7075): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:52:18.956 I/MediaFocusControl(  551): requestAudioFocus() from uid/pid 10192/7027 AA=USAGE_MEDIA/CONTENT_TYPE_UNKNOWN clientId=android.media.AudioManager@91f3014org.chromium.content.browser.AudioFocusDelegate@665c0bd callingPack=com.spottventures.onus req=1 flags=0x0 sdk=37
+12-27 22:52:19.511 I/ActivityManager(  551): Force stopping com.spottventures.onus appid=10192 user=0: clear data
+12-27 22:52:19.522 I/ActivityManager(  551): Killing 7027:com.spottventures.onus/u0a192 (adj 0): stop com.spottventures.onus due to clear data
+12-27 22:52:19.522 I/ActivityManager(  551): Killing 7075:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a192i3 (adj 0): isolated not needed
+12-27 22:52:19.593 I/ActivityManager(  551): Force stopping com.spottventures.onus appid=10192 user=-1: clearApplicationUserData
+12-27 22:52:19.596 I/MediaFocusControl(  551): AudioFocus  removeFocusStackEntryOnDeath(): removing entry for android.os.BinderProxy@2ca7718
+12-27 22:52:20.170 W/ActivityManager(  551): setHasOverlayUi called on unknown pid: 7027
+12-27 22:52:20.220 I/ActivityManager(  551): Start proc 7361:com.spottventures.onus/u0a192 for next-top-activity {com.spottventures.onus/com.spottventures.onus.MainActivity}
+12-27 22:52:20.588 I/ActivityManager(  551): Killing 7361:com.spottventures.onus/u0a192 (adj -10000): remove task
+12-27 22:52:30.222 W/ActivityManager(  551): Process ProcessRecord{10b596d 7361:com.spottventures.onus/u0a192} failed to attach
+12-27 22:56:17.636 I/ActivityManager(  551): Killing 3441:com.google.android.webview:webview_service/u0a134 (adj 985): empty #17
+12-27 22:56:17.636 I/ActivityManager(  551): Killing 1693:com.google.android.apps.wellbeing/u0a120 (adj 995): empty #18
+12-27 22:56:17.637 I/ActivityManager(  551): Killing 1873:com.google.android.apps.youtube.music/u0a156 (adj 955): empty #19
+12-27 22:56:17.637 I/ActivityManager(  551): Killing 2760:com.google.android.tts/u0a148 (adj 965): empty #20
+12-27 22:56:17.637 I/ActivityManager(  551): Killing 3402:com.google.android.apps.wallpaper/u0a161 (adj 999): empty #21
+12-27 22:56:17.637 I/ActivityManager(  551): Killing 3717:com.google.android.rkpdapp/u0a170 (adj 999): empty #22
+12-27 22:56:17.637 I/ActivityManager(  551): Killing 1990:com.google.process.gapps/u0a128 (adj 999): empty #23
+12-27 22:56:17.638 I/ActivityManager(  551): Killing 2371:com.google.android.as.oss/u0a121 (adj 999): empty #24
+12-27 22:56:17.638 I/ActivityManager(  551): Killing 2141:android.process.media/u0a87 (adj 999): empty #25
+12-27 22:56:17.638 I/ActivityManager(  551): Killing 1139:com.android.settings/1000 (adj 999): empty #26
+12-27 22:56:17.638 I/ActivityManager(  551): Killing 4036:com.google.android.configupdater/u0a129 (adj 999): empty #27
+12-27 22:56:17.638 I/ActivityManager(  551): Killing 1981:com.google.android.partnersetup/u0a124 (adj 965): empty #28
+12-27 22:56:17.638 I/ActivityManager(  551): Killing 5139:com.google.android.webview/u0a134 (adj 999): empty #29
+12-27 22:56:17.638 I/ActivityManager(  551): Killing 4645:com.google.android.healthconnect.controller/u0a174 (adj 999): empty #30
+12-27 22:56:17.639 I/ActivityManager(  551): Killing 4622:com.android.emergency/u0a166 (adj 999): empty #31
+12-27 22:56:17.639 I/ActivityManager(  551): Killing 4806:com.google.android.webview:webview_apk/u0a134 (adj 999): empty #32
+12-27 22:56:17.639 I/ActivityManager(  551): Killing 4117:com.google.android.packageinstaller/u0a94 (adj 999): empty #33
+12-27 22:56:17.639 I/ActivityManager(  551): Killing 2335:com.android.providers.calendar/u0a89 (adj 999): empty #34
+12-27 22:56:17.639 I/ActivityManager(  551): Killing 2224:com.google.android.devicelockcontroller/u0a179 (adj 999): empty #35
+12-27 22:56:17.639 I/ActivityManager(  551): Killing 3980:com.android.shell/2000 (adj 999): empty #36
+12-27 22:56:17.639 I/ActivityManager(  551): Killing 3897:com.android.dynsystem:dynsystem/1000 (adj 999): empty #37
+12-27 22:56:17.639 I/ActivityManager(  551): Killing 1335:com.google.android.cellbroadcastreceiver/u0a184 (adj 999): empty #38
+12-27 22:56:17.639 I/ActivityManager(  551): Killing 2813:com.android.imsserviceentitlement/u0a117 (adj 999): empty #39
+12-27 22:56:17.639 I/ActivityManager(  551): Killing 3860:com.android.dynsystem/1000 (adj 999): empty #40
+12-27 22:56:17.640 I/ActivityManager(  551): Killing 3829:com.android.camera2/u0a143 (adj 999): empty #41
+12-27 22:56:17.640 I/ActivityManager(  551): Killing 1862:com.android.managedprovisioning/u0a99 (adj 999): empty #42
+12-27 22:56:17.640 I/ActivityManager(  551): Killing 3721:com.google.android.onetimeinitializer/u0a125 (adj 999): empty #43
+12-27 22:56:17.640 I/ActivityManager(  551): Killing 3633:com.android.traceur/u0a116 (adj 999): empty #44
+12-27 22:56:17.640 I/ActivityManager(  551): Killing 1893:com.google.android.googlesdksetup/u0a158 (adj 999): empty #45
+12-27 22:56:17.640 I/ActivityManager(  551): Killing 2101:com.android.carrierdefaultapp/u0a108 (adj 999): empty #46
+12-27 22:56:17.640 I/ActivityManager(  551): Killing 1250:com.android.bluetooth/1002 (adj 999): empty #47
+12-27 22:56:17.640 I/ActivityManager(  551): Killing 1414:com.android.cellbroadcastreceiver/u0a91 (adj 999): empty #48
+12-27 22:56:17.640 I/ActivityManager(  551): Killing 2455:com.android.localtransport/1000 (adj 999): empty #49
+12-27 22:56:17.641 I/ActivityManager(  551): Killing 1546:com.android.carrierconfig/u0a163 (adj 999): empty #50
+12-27 22:56:17.641 I/ActivityManager(  551): Killing 1786:com.android.printspooler/u0a104 (adj 999): empty #51
+12-27 22:56:17.641 I/ActivityManager(  551): Killing 1916:com.android.keychain/1000 (adj 999): empty #52
+12-27 22:56:17.649 W/ActivityManager(  551): Scheduling restart of crashed service com.google.android.webview/org.chromium.android_webview.services.MetricsBridgeService in 1000ms for connection
+12-27 22:56:17.754 W/ActivityManager(  551): setHasOverlayUi called on unknown pid: 1139
+12-27 22:56:24.781 I/ActivityManager(  551): Killing 4653:com.google.android.marvin.talkback/u0a138 (adj 955): empty #17
+12-27 22:57:14.006 I/ActivityManager(  551): Force stopping com.spottventures.onus appid=10192 user=0: clear data
+12-27 22:57:14.038 I/ActivityManager(  551): Force stopping com.spottventures.onus appid=10192 user=-1: clearApplicationUserData
+12-27 22:57:14.339 I/ActivityManager(  551): Start proc 7541:com.spottventures.onus/u0a192 for next-top-activity {com.spottventures.onus/com.spottventures.onus.MainActivity}
+12-27 22:57:15.035 I/ActivityManager(  551): Flag disabled. Ignoring finishAttachApplication from uid: 10192. pid: 7541
+12-27 22:57:15.263 I/ActivityManager(  551): Start proc 7573:com.google.android.webview:webview_service/u0a134 for service {com.google.android.webview/org.chromium.android_webview.services.VariationsSeedServer}
+12-27 22:57:15.325 I/ActivityManager(  551): Start proc 7577:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i4 for  {com.spottventures.onus/org.chromium.content.app.SandboxedProcessService0:0}
+12-27 22:57:15.373 I/ActivityManager(  551): Flag disabled. Ignoring finishAttachApplication from uid: 99004. pid: 7577
+12-27 22:57:15.388 E/chromium( 7541): [ERROR:simple_version_upgrade.cc(152)] Failed to write a new fake index.
+12-27 22:57:15.403 E/chromium( 7541): [ERROR:simple_version_upgrade.cc(152)] Failed to write a new fake index.
+12-27 22:57:15.419 I/ActivityManager(  551): Flag disabled. Ignoring finishAttachApplication from uid: 10134. pid: 7573
+12-27 22:57:15.885 I/OnusPlayer( 7541): car autoplay setting: default=on now=on
+12-27 22:57:15.951 E/chromium( 7577): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:57:15.951 E/chromium( 7577): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:57:16.015 E/chromium( 7577): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:57:16.015 E/chromium( 7577): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:57:16.214 E/chromium( 7577): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:57:16.214 E/chromium( 7577): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:57:34.139 I/MediaFocusControl(  551): requestAudioFocus() from uid/pid 10192/7541 AA=USAGE_MEDIA/CONTENT_TYPE_UNKNOWN clientId=android.media.AudioManager@91f3014org.chromium.content.browser.AudioFocusDelegate@665c0bd callingPack=com.spottventures.onus req=1 flags=0x0 sdk=37
+12-27 22:57:34.633 I/ActivityManager(  551): Force stopping com.spottventures.onus appid=10192 user=0: clear data
+12-27 22:57:34.633 I/ActivityManager(  551): Killing 7541:com.spottventures.onus/u0a192 (adj 0): stop com.spottventures.onus due to clear data
+12-27 22:57:34.635 I/ActivityManager(  551): Killing 7577:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a192i4 (adj 0): isolated not needed
+12-27 22:57:34.651 I/ActivityManager(  551): Killing 5328:com.google.android.googlequicksearchbox/u0a132 (adj 985): empty #17
+12-27 22:57:34.673 I/MediaFocusControl(  551): AudioFocus  removeFocusStackEntryOnDeath(): removing entry for android.os.BinderProxy@8886702
+12-27 22:57:34.730 I/ActivityManager(  551): Force stopping com.spottventures.onus appid=10192 user=-1: clearApplicationUserData
+12-27 22:57:35.193 W/ActivityManager(  551): setHasOverlayUi called on unknown pid: 7541
+12-27 22:57:35.205 I/ActivityManager(  551): Start proc 7771:com.spottventures.onus/u0a192 for next-top-activity {com.spottventures.onus/com.spottventures.onus.MainActivity}
+12-27 22:57:35.853 I/ActivityManager(  551): Flag disabled. Ignoring finishAttachApplication from uid: 10192. pid: 7771
+12-27 22:57:36.060 I/ActivityManager(  551): Start proc 7805:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i5 for  {com.spottventures.onus/org.chromium.content.app.SandboxedProcessService0:0}
+12-27 22:57:36.105 I/ActivityManager(  551): Flag disabled. Ignoring finishAttachApplication from uid: 99005. pid: 7805
+12-27 22:57:36.119 E/chromium( 7771): [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.spottventures.onus/cache/WebView/Default/HTTP Cache/Code Cache/wasm: No such file or directory (2)
+12-27 22:57:36.119 E/chromium( 7771): [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+12-27 22:57:36.540 I/OnusPlayer( 7771): car autoplay setting: default=on now=on
+12-27 22:57:36.582 E/chromium( 7805): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:57:36.582 E/chromium( 7805): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:57:36.653 E/chromium( 7805): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:57:36.654 E/chromium( 7805): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:57:36.747 E/chromium( 7805): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:57:36.747 E/chromium( 7805): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:57:36.941 E/chromium( 7805): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:57:36.941 E/chromium( 7805): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:57:54.285 I/MediaFocusControl(  551): requestAudioFocus() from uid/pid 10192/7771 AA=USAGE_MEDIA/CONTENT_TYPE_UNKNOWN clientId=android.media.AudioManager@91f3014org.chromium.content.browser.AudioFocusDelegate@665c0bd callingPack=com.spottventures.onus req=1 flags=0x0 sdk=37
+12-27 22:57:54.960 I/ActivityManager(  551): Force stopping com.spottventures.onus appid=10192 user=0: clear data
+12-27 22:57:54.961 I/ActivityManager(  551): Killing 7771:com.spottventures.onus/u0a192 (adj 0): stop com.spottventures.onus due to clear data
+12-27 22:57:54.967 I/ActivityManager(  551): Killing 7805:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a192i5 (adj 0): isolated not needed
+12-27 22:57:55.059 I/MediaFocusControl(  551): AudioFocus  removeFocusStackEntryOnDeath(): removing entry for android.os.BinderProxy@74a4229
+12-27 22:57:55.194 I/ActivityManager(  551): Force stopping com.spottventures.onus appid=10192 user=-1: clearApplicationUserData
+12-27 22:57:55.528 W/ActivityManager(  551): setHasOverlayUi called on unknown pid: 7771
+12-27 22:57:55.712 I/ActivityManager(  551): Start proc 7972:com.spottventures.onus/u0a192 for next-top-activity {com.spottventures.onus/com.spottventures.onus.MainActivity}
+12-27 22:57:56.381 I/ActivityManager(  551): Flag disabled. Ignoring finishAttachApplication from uid: 10192. pid: 7972
+12-27 22:57:56.713 I/ActivityManager(  551): Start proc 8007:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i6 for  {com.spottventures.onus/org.chromium.content.app.SandboxedProcessService0:0}
+12-27 22:57:56.747 I/ActivityManager(  551): Flag disabled. Ignoring finishAttachApplication from uid: 99006. pid: 8007
+12-27 22:57:56.753 E/chromium( 7972): [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.spottventures.onus/cache/WebView/Default/HTTP Cache/Code Cache/wasm: No such file or directory (2)
+12-27 22:57:56.753 E/chromium( 7972): [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+12-27 22:57:57.185 I/OnusPlayer( 7972): car autoplay setting: default=on now=on
+12-27 22:57:57.234 E/chromium( 8007): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:57:57.234 E/chromium( 8007): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:57:57.298 E/chromium( 8007): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:57:57.299 E/chromium( 8007): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:57:57.375 E/chromium( 8007): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:57:57.375 E/chromium( 8007): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:58:14.566 I/MediaFocusControl(  551): requestAudioFocus() from uid/pid 10192/7972 AA=USAGE_MEDIA/CONTENT_TYPE_UNKNOWN clientId=android.media.AudioManager@91f3014org.chromium.content.browser.AudioFocusDelegate@665c0bd callingPack=com.spottventures.onus req=1 flags=0x0 sdk=37
+12-27 22:58:15.455 I/ActivityManager(  551): Force stopping com.spottventures.onus appid=10192 user=0: clear data
+12-27 22:58:15.456 I/ActivityManager(  551): Killing 7972:com.spottventures.onus/u0a192 (adj 0): stop com.spottventures.onus due to clear data
+12-27 22:58:15.458 I/ActivityManager(  551): Killing 8007:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a192i6 (adj 0): isolated not needed
+12-27 22:58:15.496 I/ActivityManager(  551): Force stopping com.spottventures.onus appid=10192 user=-1: clearApplicationUserData
+12-27 22:58:15.537 I/MediaFocusControl(  551): AudioFocus  removeFocusStackEntryOnDeath(): removing entry for android.os.BinderProxy@56aa741
+12-27 22:58:16.021 I/ActivityManager(  551): Start proc 8176:com.spottventures.onus/u0a192 for next-top-activity {com.spottventures.onus/com.spottventures.onus.MainActivity}
+12-27 22:58:16.030 W/ActivityManager(  551): setHasOverlayUi called on unknown pid: 7972
+12-27 22:58:16.688 I/ActivityManager(  551): Flag disabled. Ignoring finishAttachApplication from uid: 10192. pid: 8176
+12-27 22:58:16.879 I/ActivityManager(  551): Start proc 8211:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i7 for  {com.spottventures.onus/org.chromium.content.app.SandboxedProcessService0:0}
+12-27 22:58:16.910 I/ActivityManager(  551): Flag disabled. Ignoring finishAttachApplication from uid: 99007. pid: 8211
+12-27 22:58:16.920 E/chromium( 8176): [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.spottventures.onus/cache/WebView/Default/HTTP Cache/Code Cache/js: No such file or directory (2)
+12-27 22:58:16.921 E/chromium( 8176): [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.spottventures.onus/cache/WebView/Default/HTTP Cache/Code Cache/wasm: No such file or directory (2)
+12-27 22:58:16.921 E/chromium( 8176): [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+12-27 22:58:16.921 E/chromium( 8176): [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+12-27 22:58:17.354 I/OnusPlayer( 8176): car autoplay setting: default=on now=on
+12-27 22:58:17.425 E/chromium( 8211): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:58:17.426 E/chromium( 8211): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:58:17.496 E/chromium( 8211): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:58:17.497 E/chromium( 8211): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:58:17.656 E/chromium( 8211): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:58:17.657 E/chromium( 8211): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:58:17.707 E/chromium( 8211): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:58:17.708 E/chromium( 8211): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:58:35.159 I/MediaFocusControl(  551): requestAudioFocus() from uid/pid 10192/8176 AA=USAGE_MEDIA/CONTENT_TYPE_UNKNOWN clientId=android.media.AudioManager@fb7d65aorg.chromium.content.browser.AudioFocusDelegate@831e08b callingPack=com.spottventures.onus req=1 flags=0x0 sdk=37
+12-27 22:58:36.051 I/ActivityManager(  551): Force stopping com.spottventures.onus appid=10192 user=0: clear data
+12-27 22:58:36.053 I/ActivityManager(  551): Killing 8176:com.spottventures.onus/u0a192 (adj 0): stop com.spottventures.onus due to clear data
+12-27 22:58:36.055 I/ActivityManager(  551): Killing 8211:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a192i7 (adj 0): isolated not needed
+12-27 22:58:36.104 I/MediaFocusControl(  551): AudioFocus  removeFocusStackEntryOnDeath(): removing entry for android.os.BinderProxy@5672946
+12-27 22:58:36.123 I/ActivityManager(  551): Force stopping com.spottventures.onus appid=10192 user=-1: clearApplicationUserData
+12-27 22:58:36.574 W/ActivityManager(  551): setHasOverlayUi called on unknown pid: 8176
+12-27 22:58:36.699 I/ActivityManager(  551): Start proc 8387:com.spottventures.onus/u0a192 for next-top-activity {com.spottventures.onus/com.spottventures.onus.MainActivity}
+12-27 22:58:37.294 I/ActivityManager(  551): Flag disabled. Ignoring finishAttachApplication from uid: 10192. pid: 8387
+12-27 22:58:37.653 I/ActivityManager(  551): Start proc 8421:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i8 for  {com.spottventures.onus/org.chromium.content.app.SandboxedProcessService0:0}
+12-27 22:58:37.686 I/ActivityManager(  551): Flag disabled. Ignoring finishAttachApplication from uid: 99008. pid: 8421
+12-27 22:58:37.694 E/chromium( 8387): [ERROR:simple_index_file.cc(302)] Could not create a directory to hold the index file
+12-27 22:58:38.128 I/OnusPlayer( 8387): car autoplay setting: default=on now=on
+12-27 22:58:38.220 E/chromium( 8421): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:58:38.220 E/chromium( 8421): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:58:38.277 E/chromium( 8421): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:58:38.277 E/chromium( 8421): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:58:38.453 E/chromium( 8421): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:58:38.453 E/chromium( 8421): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:58:55.273 I/MediaFocusControl(  551): requestAudioFocus() from uid/pid 10192/8387 AA=USAGE_MEDIA/CONTENT_TYPE_UNKNOWN clientId=android.media.AudioManager@91f3014org.chromium.content.browser.AudioFocusDelegate@665c0bd callingPack=com.spottventures.onus req=1 flags=0x0 sdk=37
+12-27 22:58:55.831 I/ActivityManager(  551): Force stopping com.spottventures.onus appid=10192 user=0: clear data
+12-27 22:58:55.832 I/ActivityManager(  551): Killing 8387:com.spottventures.onus/u0a192 (adj 0): stop com.spottventures.onus due to clear data
+12-27 22:58:55.833 I/ActivityManager(  551): Killing 8421:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a192i8 (adj 0): isolated not needed
+12-27 22:58:55.868 I/ActivityManager(  551): Force stopping com.spottventures.onus appid=10192 user=-1: clearApplicationUserData
+12-27 22:58:55.905 I/MediaFocusControl(  551): AudioFocus  removeFocusStackEntryOnDeath(): removing entry for android.os.BinderProxy@e65bb91
+12-27 22:58:56.337 W/ActivityManager(  551): setHasOverlayUi called on unknown pid: 8387
+12-27 22:58:56.349 I/ActivityManager(  551): Start proc 8589:com.spottventures.onus/u0a192 for next-top-activity {com.spottventures.onus/com.spottventures.onus.MainActivity}
+12-27 22:58:56.985 I/ActivityManager(  551): Flag disabled. Ignoring finishAttachApplication from uid: 10192. pid: 8589
+12-27 22:58:57.192 I/ActivityManager(  551): Start proc 8626:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i9 for  {com.spottventures.onus/org.chromium.content.app.SandboxedProcessService0:0}
+12-27 22:58:57.230 I/ActivityManager(  551): Flag disabled. Ignoring finishAttachApplication from uid: 99009. pid: 8626
+12-27 22:58:57.257 E/chromium( 8589): [ERROR:simple_version_upgrade.cc(152)] Failed to write a new fake index.
+12-27 22:58:57.258 E/chromium( 8589): [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.spottventures.onus/cache/WebView/Default/HTTP Cache/Code Cache/wasm: No such file or directory (2)
+12-27 22:58:57.259 E/chromium( 8589): [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+12-27 22:58:57.661 I/OnusPlayer( 8589): car autoplay setting: default=on now=on
+12-27 22:58:57.717 E/chromium( 8626): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:58:57.717 E/chromium( 8626): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:58:57.774 E/chromium( 8626): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:58:57.774 E/chromium( 8626): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:58:57.861 E/chromium( 8626): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:58:57.861 E/chromium( 8626): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:58:58.050 E/chromium( 8626): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:58:58.050 E/chromium( 8626): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:59:15.367 I/MediaFocusControl(  551): requestAudioFocus() from uid/pid 10192/8589 AA=USAGE_MEDIA/CONTENT_TYPE_UNKNOWN clientId=android.media.AudioManager@91f3014org.chromium.content.browser.AudioFocusDelegate@665c0bd callingPack=com.spottventures.onus req=1 flags=0x0 sdk=37
+12-27 22:59:15.935 I/ActivityManager(  551): Force stopping com.spottventures.onus appid=10192 user=0: clear data
+12-27 22:59:15.936 I/ActivityManager(  551): Killing 8589:com.spottventures.onus/u0a192 (adj 0): stop com.spottventures.onus due to clear data
+12-27 22:59:15.937 I/ActivityManager(  551): Killing 8626:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a192i9 (adj 0): isolated not needed
+12-27 22:59:15.992 I/ActivityManager(  551): Force stopping com.spottventures.onus appid=10192 user=-1: clearApplicationUserData
+12-27 22:59:16.007 I/MediaFocusControl(  551): AudioFocus  removeFocusStackEntryOnDeath(): removing entry for android.os.BinderProxy@da25c2c
+12-27 22:59:16.462 W/ActivityManager(  551): setHasOverlayUi called on unknown pid: 8589
+12-27 22:59:16.593 I/ActivityManager(  551): Start proc 8794:com.spottventures.onus/u0a192 for next-top-activity {com.spottventures.onus/com.spottventures.onus.MainActivity}
+12-27 22:59:17.243 I/ActivityManager(  551): Flag disabled. Ignoring finishAttachApplication from uid: 10192. pid: 8794
+12-27 22:59:17.610 I/ActivityManager(  551): Start proc 8826:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i10 for  {com.spottventures.onus/org.chromium.content.app.SandboxedProcessService0:0}
+12-27 22:59:17.652 E/chromium( 8794): [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.spottventures.onus/cache/WebView/Default/HTTP Cache/Code Cache/wasm: No such file or directory (2)
+12-27 22:59:17.653 E/chromium( 8794): [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+12-27 22:59:17.653 E/chromium( 8794): [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.spottventures.onus/cache/WebView/Default/HTTP Cache/Code Cache/js: No such file or directory (2)
+12-27 22:59:17.653 E/chromium( 8794): [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+12-27 22:59:17.659 I/ActivityManager(  551): Flag disabled. Ignoring finishAttachApplication from uid: 99010. pid: 8826
+12-27 22:59:18.114 I/OnusPlayer( 8794): car autoplay setting: default=on now=on
+12-27 22:59:18.202 E/chromium( 8826): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:59:18.202 E/chromium( 8826): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:59:18.262 E/chromium( 8826): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:59:18.262 E/chromium( 8826): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:59:18.455 E/chromium( 8826): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:59:18.455 E/chromium( 8826): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:59:35.547 I/MediaFocusControl(  551): requestAudioFocus() from uid/pid 10192/8794 AA=USAGE_MEDIA/CONTENT_TYPE_UNKNOWN clientId=android.media.AudioManager@91f3014org.chromium.content.browser.AudioFocusDelegate@665c0bd callingPack=com.spottventures.onus req=1 flags=0x0 sdk=37
+12-27 22:59:36.245 I/ActivityManager(  551): Force stopping com.spottventures.onus appid=10192 user=0: clear data
+12-27 22:59:36.248 I/ActivityManager(  551): Killing 8794:com.spottventures.onus/u0a192 (adj 0): stop com.spottventures.onus due to clear data
+12-27 22:59:36.251 I/ActivityManager(  551): Killing 8826:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a192i10 (adj 0): isolated not needed
+12-27 22:59:36.289 I/MediaFocusControl(  551): AudioFocus  removeFocusStackEntryOnDeath(): removing entry for android.os.BinderProxy@91ffeb
+12-27 22:59:36.314 I/ActivityManager(  551): Force stopping com.spottventures.onus appid=10192 user=-1: clearApplicationUserData
+12-27 22:59:36.709 W/ActivityManager(  551): setHasOverlayUi called on unknown pid: 8794
+12-27 22:59:36.929 I/ActivityManager(  551): Start proc 8995:com.spottventures.onus/u0a192 for next-top-activity {com.spottventures.onus/com.spottventures.onus.MainActivity}
+12-27 22:59:37.561 I/ActivityManager(  551): Flag disabled. Ignoring finishAttachApplication from uid: 10192. pid: 8995
+12-27 22:59:37.792 I/ActivityManager(  551): Start proc 9033:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i11 for  {com.spottventures.onus/org.chromium.content.app.SandboxedProcessService0:0}
+12-27 22:59:37.827 I/ActivityManager(  551): Flag disabled. Ignoring finishAttachApplication from uid: 99011. pid: 9033
+12-27 22:59:37.840 E/chromium( 8995): [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.spottventures.onus/cache/WebView/Default/HTTP Cache/Code Cache/wasm: No such file or directory (2)
+12-27 22:59:37.842 E/chromium( 8995): [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+12-27 22:59:37.843 E/chromium( 8995): [ERROR:simple_version_upgrade.cc(152)] Failed to write a new fake index.
+12-27 22:59:38.377 I/OnusPlayer( 8995): car autoplay setting: default=on now=on
+12-27 22:59:38.415 E/chromium( 9033): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:59:38.415 E/chromium( 9033): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:59:38.476 E/chromium( 9033): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:59:38.476 E/chromium( 9033): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:59:38.560 E/chromium( 9033): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:59:38.562 E/chromium( 9033): [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:59:56.149 I/MediaFocusControl(  551): requestAudioFocus() from uid/pid 10192/8995 AA=USAGE_MEDIA/CONTENT_TYPE_UNKNOWN clientId=android.media.AudioManager@91f3014org.chromium.content.browser.AudioFocusDelegate@665c0bd callingPack=com.spottventures.onus req=1 flags=0x0 sdk=37
