@@ -57,6 +57,9 @@ reset role; insert into public.messages (sender_id, recipient_id, body) values (
 select pg_temp.want((select sum(jsonb_array_length(public.send_song(s.id, array[:'d', :'f', :'e']::uuid[]) -> 'sent')) from (select id from public.songs where title like 'many%' limit 12) s) = 20, 'and 30 an hour in all');
 select pg_temp.want(pg_temp.try(format('select public.send_song(%L, array(select gen_random_uuid() from generate_series(1, 11)))', :'s1')) = 'Pick 10 people at most', '10 people at a time');
 select pg_temp.want(pg_temp.try(format('select public.send_song(%L, array[%L]::uuid[], repeat(''x'', 501))', :'s1', :'b')) like 'Keep the words%', '500 characters at most');
+reset role; delete from public.messages where sender_id = :'a'; set role authenticated;
+insert into public.messages (sender_id, recipient_id, body, song_id, created_at) values (:'a', :'b', '', (select id from public.songs where title = 'many 1'), now() - interval '9 days');
+select pg_temp.want((select count(*) from public.messages where sender_id = :'a' and created_at > now() - interval '1 minute') = 1, 'nobody backdates a song to get past the counts');
 reset role; delete from public.songs where title like 'many%';
 select pg_temp.want((select count(*) from public.messages where has_song and song_id is null) > 0, 'a deleted song leaves the message, which still says it had one');
 set role anon; select set_config('request.uid', '', false);
