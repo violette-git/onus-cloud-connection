@@ -8,7 +8,7 @@ export function mock_track() {
     { key: "hosts", enabled: true, label: "AI radio hosts", description: "Demo: off skips host breaks on the radio." },
     { key: "discord_link", enabled: true, label: "Discord link", description: "Demo: off hides Discord mentions." },
     { key: "signups", enabled: true, label: "New sign-ups", description: "Demo: off hides the sign-up form." },
-    { key: "song_files", enabled: true, label: "Song file uploads", description: "Demo: off pauses Add song files." },
+    { key: "song_files", enabled: true, label: "Song file uploads", description: "Demo: off pauses song files." },
   ];
   const track_events = (args = {}) => (Array.isArray(args.p_events) ? Math.min(args.p_events.length, 25) : 0);
   const log_client_error = () => null;

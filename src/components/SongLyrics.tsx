@@ -15,6 +15,7 @@ import { friendlyError } from "../lib/errors";
 import type { Song } from "../lib/types";
 import { Toggle } from "./Field";
 import { HostsLyricsCheck, LyricsField } from "./LyricsField";
+import { peekDraft, putDraft } from "../hooks/useDraft";
 import { useToast } from "./Toast";
 import { Button } from "./ui";
 
@@ -71,8 +72,10 @@ export function SongLyrics({ song, isOwner }: { song: Song; isOwner: boolean }) 
     }
   };
 
+  /** Lyrics typed on the add-song form that didn't save then (SongNew.tsx). */
+  const kept = isOwner && !text ? (peekDraft<string>(song.owner_id, `lyrics:${song.id}`) ?? "") : "";
   const open = () => {
-    setDraft(text);
+    setDraft(text || kept);
     setEditing(true);
   };
 
@@ -80,6 +83,7 @@ export function SongLyrics({ song, isOwner }: { song: Song; isOwner: boolean }) 
     setSaving(true);
     try {
       await saveSongLyrics(song.id, draft, shared);
+      putDraft(song.owner_id, `lyrics:${song.id}`, null);
       await refresh();
       toast.success(draft.trim() ? "Lyrics saved." : "Saved as an instrumental.");
       setEditing(false);
@@ -124,7 +128,7 @@ export function SongLyrics({ song, isOwner }: { song: Song; isOwner: boolean }) 
             Lyrics
           </h2>
           <p className="mt-2 text-sm text-fg-muted">
-            {hasRow ? "Saved as an instrumental, no lyrics." : isOwner ? "No lyrics on this song yet. Paste or type them here." : "No lyrics on this song yet."}
+            {hasRow ? "Saved as an instrumental, no lyrics." : isOwner ? kept ? "Your lyrics didn't save when you posted this song. They're still on this device: press Add lyrics." : "No lyrics on this song yet. Paste or type them here." : "No lyrics on this song yet."}
           </p>
         </>
       )}
