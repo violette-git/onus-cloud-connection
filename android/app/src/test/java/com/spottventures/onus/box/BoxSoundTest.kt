@@ -65,8 +65,18 @@ class BoxSoundTest {
     fun anotherAppTakesOver() {
         s.open(emptySet(), 0); look(1, "suno")
         assertEquals(State.ON, look(10_000, "suno", "podcast"))
-        assertEquals(State.IDLE, look(20_000, "podcast"))
-        assertEquals(State.IDLE, look(30_000, "podcast 2"))
+        assertEquals(State.QUIET, look(20_000, "podcast"))
+        assertEquals(State.IDLE, look(20_001 + BoxSound.OTHER_MS, "podcast"))
+        assertEquals(State.IDLE, look(200_000, "podcast 2"))
+    }
+
+    @Test
+    fun aVoiceMessage() {
+        s.open(emptySet(), 0); look(1, "suno")
+        look(10_000, "suno", "message")
+        assertEquals(State.QUIET, look(20_000, "message"))
+        assertEquals(State.QUIET, look(60_000))
+        assertEquals(State.ON, look(60_500, "suno again"))
     }
 
     @Test

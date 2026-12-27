@@ -63,9 +63,9 @@ class BoxSound<P> {
             State.HELD -> if (!visible && now - since > HELD_MS) to(State.IDLE, now)
             else -> when {
                 mine.isNotEmpty() -> if (state != State.ON) to(State.ON, now)
-                state == State.ON -> to(if (others.isNotEmpty() && !visible) State.IDLE else State.QUIET, now)
+                state == State.ON -> to(State.QUIET, now)
                 state == State.OPENING -> if (now - since > OPEN_MS) to(State.QUIET, now)
-                state == State.QUIET -> if (inCall) since = now else if (now - since > QUIET_MS) to(State.IDLE, now)
+                state == State.QUIET -> if (inCall) since = now else if (now - since > (if (others.isEmpty() || visible) QUIET_MS else OTHER_MS)) to(State.IDLE, now)
             }
         }
     }
@@ -80,6 +80,11 @@ class BoxSound<P> {
         const val OPEN_MS = 45_000L
         /** A lost signal or a short interruption. A call has no limit. */
         const val QUIET_MS = 3 * 60_000L
+        /**
+         * Another app sounds. A voice message or a clip gives the sound back when it ends, and the song goes on. Music keeps
+         * it, and is let through before its next song could be taken for the box's.
+         */
+        const val OTHER_MS = 90_000L
         /** As long as Android's own media library keeps a paused song. */
         const val HELD_MS = 10 * 60_000L
     }

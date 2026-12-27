@@ -43,7 +43,7 @@ const ask = (e) => run(e);
 async function suno() {
   const c = contexts.filter((x) => x.origin === "https://suno.com" && x.main).pop();
   if (!c) return null;
-  const v = await run(`(() => { const m = [...document.querySelectorAll("audio,video")].filter((x) => x.duration > 0 || !x.paused); const a = m.find((x) => !x.paused) ?? m[0]; return { on: !!a && !a.paused && a.readyState > 2, t: a ? a.currentTime : 0, d: a?.duration || 0 }; })()`, c);
+  const v = await run(`(() => { const m = [...document.querySelectorAll("audio,video")].filter((x) => x.duration > 0 || !x.paused).sort((a, b) => (b.duration || 0) - (a.duration || 0)); const a = m.find((x) => !x.paused) ?? m[0]; return { on: !!a && !a.paused && a.readyState > 2, t: a ? a.currentTime : 0, d: a?.duration || 0 }; })()`, c);
   return v ? { ...v, at: Date.now() } : null;
 }
 const until = async (f, ms = 15000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { const v = await f(); if (v) return { v, ms: Date.now() - t0 }; await sleep(300); } return null; };
@@ -111,6 +111,9 @@ async function finish() {
   process.exit(failed ? 1 : 0);
 }
 
+process.on("unhandledRejection", async (e) => { say("the check itself", false, String(e).slice(0, 200)); await finish(); });
+process.on("uncaughtException", async (e) => { say("the check itself", false, String(e).slice(0, 200)); await finish(); });
+
 /* ---- the run ---- */
 adb("root"); await sleep(4000); adb("wait-for-device");
 sh("svc power stayon false"); sh("settings put system screen_off_timeout 1800000"); sh("settings put global hide_error_dialogs 1"); sh("logcat -G 8M");
@@ -126,7 +129,12 @@ await ask(`localStorage.setItem("onus.noTrack", "1")`);
 await go("/explore?tab=new");
 if (!(await until(() => ask(`document.querySelectorAll("main .oa-row").length`), 40000))) { picture("no-list"); say("a list of songs", false); await finish(); }
 await sleep(3000);
-const start = async (i) => { await tap(embedRow(i)); const hit = await until(async () => { const s = await suno(); return s?.on && s.t > 0.5 && s; }, 30000); say(`Song ${i + 1} without a file starts`, Boolean(hit), hit ? `${hit.v.d.toFixed(0)} s long` : ""); await sleep(3000); return hit; };
+const start = async (i) => {
+  // The list still moves while it loads on a slow simulated phone, so a finger can miss.
+  await until(() => ask(`!!${embedRow(i)}`), 30000);
+  const old = await ask(`document.querySelector(".oa-dock iframe")?.src ?? ""`);
+  for (let go = 1; go < 5; go++) { await tap(embedRow(i)); if (await until(async () => { const now = await ask(`document.querySelector(".oa-dock iframe")?.src ?? ""`); return now && now !== old; }, 6000)) break; note(`finger ${go} missed song ${i + 1}`); }
+  await sleep(1500); const hit = await until(async () => { const s = await suno(); return s?.on && s.t > 0.5 && s.d > 0 && s; }, 60000); say(`Song ${i + 1} without a file starts`, Boolean(hit), hit ? `${hit.v.d.toFixed(0)} s long` : ""); await sleep(3000); return hit; };
 const ms = Number(minutes) * 60000;
 const SLEEP = () => { sh("input keyevent KEYCODE_SLEEP"); sh("dumpsys battery unplug"); sh("dumpsys deviceidle enable all"); sh("dumpsys deviceidle force-idle deep"); };
 const AWAKE = () => { sh("dumpsys deviceidle unforce"); sh("dumpsys battery reset"); };
@@ -163,7 +171,7 @@ if (kind === "hands") {
   say("A call: quiet during it, on again after", talk === false && (await on()) === true && session("box") === 3, `ringing ${ring}, talking ${talk}, after ${await on()}, box ${session("box")}, service ${service("BoxService")}`);
 
   sh("am start -n test.othersound/.Main --ei seconds 20 --ez moment true"); await sleep(9000); const during = await on(); await sleep(20000);
-  say("Another app speaks for a moment: on again after", during === false && (await on()) === true, `during ${during}, after ${await on()}, box ${session("box")}`);
+  say("Another app speaks for a moment: on again after", during === false && (await on()) === true && session("box") === 3 && service("BoxService"), `during ${during}, after ${await on()}, box ${session("box")}`);
 
   // In the app: Suno's own button, and the phone's idea of it.
   await front(); press("pause"); await sleep(2500); await inBox(); await sleep(3000); say("Paused outside, played again in the box", (await on()) === true && session("box") === 3, `box ${session("box")}`); picture("box-playing");
@@ -171,7 +179,7 @@ if (kind === "hands") {
   await inBox(); await sleep(3000); say("Played in the box: the phone hears of it", (await on()) === true && session("box") === 3, `box ${session("box")}`);
   home(); await sleep(3000);
 
-  sh("am start -n test.othersound/.Main --ei seconds 60"); await sleep(30000);
+  sh("am start -n test.othersound/.Main --ei seconds 140"); await sleep(125000);
   say("Another app's music: ONUS gives way and lets go", (await on()) !== true && !service("BoxService") && session("box") !== 3, `box ${session("box")}, service ${service("BoxService")}`);
   sh("am force-stop test.othersound"); await front(); await sleep(1500); await inBox(); await sleep(4000);
   say("Back in ONUS, play in the box works", (await on()) === true && session("box") === 3 && service("BoxService"), `box ${session("box")}, service ${service("BoxService")}`);
@@ -199,15 +207,15 @@ if (kind === "end") {
 }
 
 if (kind === "file") {
-  for (const path of ["/explore?tab=trending", "/played", "/explore?tab=new"]) { if (await until(() => ask(`!!${fileRow}`), 6000)) break; await go(path); }
-  await tap(fileRow); say("A song with a file, not saved on the phone, starts", Boolean(await until(() => session("file") === 3, 30000)));
-  const place = async () => JSON.parse((await ask(`JSON.stringify({ i: JSON.parse(localStorage.getItem("onus:app-queue") ?? "{}").index, at: Number(localStorage.getItem("onus:app-queue-at")) })`)) ?? "null");
+  // Only the phone's own player and Android's list of sounds are asked: the page may sleep, that player may not.
+  for (const path of ["/explore?tab=trending", "/played", "/explore?tab=new"]) { await go(path); if (await until(() => ask(`!!${fileRow}`), 15000)) break; }
+  await sleep(4000); await tap(fileRow); say("A song with a file, not saved on the phone, starts", Boolean(await until(() => session("file") === 3, 30000)));
+  const place = async () => JSON.parse((await ask(`JSON.stringify({ i: JSON.parse(localStorage.getItem("onus:app-queue") ?? "{}").index, of: JSON.parse(localStorage.getItem("onus:app-queue") ?? "{}").list?.length, at: Number(localStorage.getItem("onus:app-queue-at")) })`)) ?? "null");
   for (const [name, leave] of [["Home, another app in front", home], ["Screen off, the phone asleep", SLEEP]]) {
     const a = await place(); leave(); const t0 = Date.now(); let quiet = 0, looks = 0;
     while (Date.now() - t0 < ms) { await sleep(20000); looks++; if (!sounds()) quiet++; }
-    const b = await place();
-    say(name, session("file") === 3 && quiet <= 1 && Boolean(b) && (b.i !== a.i || b.at > a.at + 60), `${Math.round((Date.now() - t0) / 1000)} s away, silent at ${quiet} of ${looks} looks, from song ${a?.i} at ${a?.at} s to song ${b?.i} at ${b?.at} s, phone ${session("file")}`);
-    if (leave === SLEEP) AWAKE(); await front();
+    const st = session("file"); if (leave === SLEEP) AWAKE(); await front(); await sleep(8000); const b = await place();
+    say(name, st === 3 && quiet <= 1 && Boolean(b) && (b.i !== a.i || b.at > a.at + 60), `${Math.round((Date.now() - t0) / 1000)} s away, silent at ${quiet} of ${looks} looks, from song ${a?.i} of ${a?.of} at ${a?.at} s to song ${b?.i} at ${b?.at} s, phone ${st}`);
   }
 }
 await finish();
