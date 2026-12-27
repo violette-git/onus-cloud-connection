@@ -5,7 +5,7 @@ import type { HourSong } from "./radioHours";
 
 export * from "./new/party";
 
-export type Person = Pick<ProfileMini, "id" | "handle" | "display_name" | "avatar_url">;
+export type Person = Pick<ProfileMini, "handle" | "display_name" | "avatar_url"> & { id: string };
 export type ChartSong = HourSong & { charting: boolean };
 export interface PartyCard {
   id: string;
@@ -132,9 +132,10 @@ export function keepInvite(handle: string) {
   }
 }
 export async function claimInvite(): Promise<void> {
-  let kept: { handle?: string; at?: number } | null = null;
+  type Kept = { handle?: string; at?: number } | null;
+  let kept: Kept;
   try {
-    kept = JSON.parse(localStorage.getItem(INVITE) ?? "null") as typeof kept;
+    kept = JSON.parse(localStorage.getItem(INVITE) ?? "null") as Kept;
     if (kept) localStorage.removeItem(INVITE);
   } catch {
     return;
