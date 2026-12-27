@@ -13,7 +13,7 @@ import { PlaylistForm, addSongToPlaylist, useMyPlaylists } from "../components/P
 import { BlockSchedule } from "../components/radio-player/ChannelPicker";
 import { useRadioPlayer } from "../components/radio-player/RadioPlayerProvider";
 import { ReportButton } from "../components/ReportButton";
-import { SendSongPanel } from "../components/send/SendSong";
+import { SendSongLazy } from "../components/send/SendSongButton";
 import { SleepChoices } from "../components/SleepTimer";
 import { ErrorState, PageLoading } from "../components/States";
 import { useToast } from "../components/Toast";
@@ -238,7 +238,7 @@ function SendSheet({ id, onClose }: { id: string; onClose: () => void }) {
             </Button>
           </>
         ) : q.data ? (
-          <SendSongPanel song={q.data} onDone={onClose} />
+          <SendSongLazy song={q.data} onDone={onClose} />
         ) : q.isError ? (
           <ErrorState compact error={q.error} onRetry={() => void q.refetch()} />
         ) : q.isSuccess ? (

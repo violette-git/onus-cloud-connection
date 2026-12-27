@@ -8,7 +8,7 @@ import type { Song } from "../../lib/types";
 import { displayName } from "../../lib/format";
 import { SignalBars } from "../OnAir";
 import { Button, cx } from "../ui";
-import { SendSongButton } from "../send/SendSong";
+import { SendSongButton } from "../send/SendSongButton";
 import { CommentTree } from "./CommentTree";
 import { SongVoteBar } from "./SongVoteBar";
 import { MadeTags } from "../MadeTags";
