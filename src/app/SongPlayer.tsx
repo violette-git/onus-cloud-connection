@@ -21,6 +21,7 @@ import { markChartPress } from "../lib/trendSignals";
 import { CHART } from "../lib/trending";
 import type { Song } from "../lib/types";
 import { hasNativePlayer, isRadioItem, nativePlayer, type NativePlayerState, type NativeTrack } from "../native/onusPlayer";
+import { onusBox } from "../native/onusBox";
 import { SongPlayerContext, type Repeat, type SongPlayer } from "./context";
 import { embedOf, type EmbedPlay } from "./embed";
 import { SongRows } from "./parts";
@@ -256,7 +257,14 @@ export function SongPlayerProvider({ children }: { children: ReactNode }) {
     setEmbedSounds(null);
     if (e.songId) clearOnAirIf(e.songId);
     playLock.release(EMBED_LOCK_ID);
+    if (e.site === "Suno") onusBox.close();
   }, []);
+  // The phone keeps Suno's player going off the screen, and its notification can stop it. A page that was loaded again has
+  // no player, whatever the phone still thinks.
+  useEffect(() => {
+    onusBox.close();
+    return onusBox.onStop(stopEmbed);
+  }, [stopEmbed]);
   // That player can't be paused from here, so when another one starts it goes away, which silences it.
   useEffect(() => playLock.register(EMBED_LOCK_ID, stopEmbed), [stopEmbed]);
   const playEmbed = useCallback(
@@ -267,6 +275,8 @@ export function SongPlayerProvider({ children }: { children: ReactNode }) {
       embedSettles.current = Date.now() + 2500;
       setEmbed(e);
       playLock.claim(EMBED_LOCK_ID);
+      // Only Suno's: YouTube forbids playing on in the background, and the others were never looked at.
+      if (e.site === "Suno") onusBox.open({ title: e.title, songId: e.songId, art: e.art ?? null });
       if (!e.songId) return;
       notePlayed(e.songId);
       setOnAir({ id: e.songId, title: e.title, href: `/songs/${e.songId}` });
