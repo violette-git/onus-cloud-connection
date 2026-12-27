@@ -34,9 +34,9 @@ say(!asks, "without asking for any permission");
 let got = "";
 for (let i = 0; i < 6 && !/GOT|BAD/.test(got); i++) {
   const all = nodes(dump());
-  const photo = all.find((n) => /photo taken|IMG_0001|^Photo \S/i.test(n.desc + n.text) && n.w > 80) ?? all.find((n) => /icon_thumb|item_thumb|item_root/.test(n.id)) ?? all.find((n) => n.text === "Camera");
+  const photo = all.find((n) => /photo taken|IMG_0001|^Photo \S/i.test(n.desc + n.text) && n.w > 80) ?? all.filter((n) => /thumb|item_root/.test(n.id) && n.w > 100 && n.h > 100 && n.h < 900).sort((x, y) => y.w * y.h - x.w * x.h)[0] ?? all.find((n) => n.text === "Camera");
   if (!photo) console.log("CHECK   sees", all.map((n) => n.text || n.desc || n.id.split("/")[1]).filter(Boolean).slice(0, 45).join(" | "));
-  else { tap(photo); await sleep(3); const done = nodes(dump()).find((n) => /^(Add|Done|Select|Open)( \(1\))?$/i.test(n.text)); shot("2-picked"); if (done) { tap(done); await sleep(3); } }
+  else { console.log("CHECK   taps", photo.id, photo.desc || photo.text, photo.w, photo.h); tap(photo); await sleep(3); const done = nodes(dump()).find((n) => /^(Add|Done|Select|Open)( \(1\))?$/i.test(n.text)); shot("2-picked"); if (done) { tap(done); await sleep(3); } }
   await sleep(2);
   got = nodes(dump()).map((n) => n.text || n.desc).find((t) => /^(GOT|BAD)/.test(t)) ?? "";
 }
