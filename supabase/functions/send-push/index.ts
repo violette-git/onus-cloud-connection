@@ -146,6 +146,30 @@ function describe(n: Row, handle: string | null): { body: string; path: string }
       return { body: "Reviewed your song.", path: "/swap#yours" };
     case "swap_thanks":
       return { body: "Found your review helpful.", path: "/swap" };
+    case "radio_soon":
+      return { body: "What you wait for starts in a few minutes.", path: "/radio" };
+    case "shout_on":
+      return { body: "Your dedication or voice message plays in a few minutes.", path: "/radio" };
+    case "shout_new":
+      return { body: "Sent the station a dedication or a voice message.", path: "/admin/radio" };
+    case "party_soon":
+      return { body: "Starts a listening party in a few minutes.", path: "/parties" };
+    case "file_cleared":
+      return { body: "Your song file is clear and can play now.", path: item };
+    case "file_kept_off":
+      return { body: "Your song file was kept off. Open it to see why.", path: "/notifications" };
+    case "crew_ask":
+      return { body: "Wants you in their crew.", path: "/crews" };
+    case "crew_in":
+      return { body: "Joined your crew.", path: "/crews" };
+    case "mentor_ask":
+      return { body: "Wants your help.", path: "/mentors" };
+    case "mentor_yes":
+      return { body: "Said yes and helps you.", path: handle ? `/inbox/${handle}` : "/mentors" };
+    case "invite_in":
+      return { body: "Joined ONUS with your link.", path: "/invite" };
+    case "battle_on":
+      return { body: "Is up against you in a song battle.", path: "/battles" };
     default:
       return { body: "Did something new.", path: "/notifications" };
   }
