@@ -2,6 +2,7 @@
 // Runs in GitHub Actions (.github/workflows/social-login-check.yml). Needs: SB_URL, SB_ANON, SB_SERVICE and the
 // site served at BASE, built with VITE_SUPABASE_URL / VITE_SUPABASE_PUBLISHABLE_KEY pointing at that Supabase.
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import { chromium } from "playwright";
 import { createClient } from "@supabase/supabase-js";
@@ -369,6 +370,146 @@ test("the Android app: out to the phone's browser, back into the app, signed in 
   // The code is useless anywhere but in the app that asked for it.
   await phone.goto(`${APP}${back}`);
   await phone.getByText("took too long or was already used").waitFor();
+  assert.equal(await sessionUser(phone), null);
+  await app.goto(`${APP}${back}`);
+  await waitPath(app, "/help");
+  assert.equal(await sessionUser(app), u.id);
+});
+
+/* ---------------- Google, straight from ONUS's own address ---------------- */
+
+const b64 = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
+/** A stand-in for Google's page: remembers what ONUS asked and answers like Google, in the # part. */
+const googleStandIn = (ctx, seen, answer) =>
+  ctx.route("https://accounts.google.com/**", (r) => {
+    const q = new URL(r.request().url()).searchParams;
+    seen.push(q);
+    const token = `${b64({ alg: "none" })}.${b64({ aud: q.get("client_id"), nonce: q.get("nonce") })}.x`;
+    const hash = new URLSearchParams(answer ? answer(q) : { state: q.get("state"), id_token: token, authuser: "0" });
+    return r.fulfill({ status: 302, headers: { location: `${q.get("redirect_uri")}#${hash}` } });
+  });
+/** Supabase can't check a made-up Google note, so this does its nonce check and answers with the person's real session. */
+const supabaseStandIn = (ctx, asked, email) =>
+  ctx.route("**/auth/v1/token?grant_type=id_token", async (r) => {
+    const cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" };
+    if (r.request().method() === "OPTIONS") return r.fulfill({ status: 200, headers: cors });
+    const body = r.request().postDataJSON();
+    asked.push({ body, bearer: r.request().headers().authorization });
+    const claims = JSON.parse(Buffer.from(body.id_token.split(".")[1], "base64url").toString());
+    if (createHash("sha256").update(body.nonce ?? "").digest("hex") !== claims.nonce)
+      return r.fulfill({ status: 400, headers: cors, json: { code: 400, error_code: "validation_failed", msg: "Nonces mismatch" } });
+    const c = createClient(SB_URL, SB_ANON, { auth: { persistSession: false } });
+    return r.fulfill({ headers: cors, json: must(await c.auth.signInWithPassword({ email, password: PASSWORD })).session });
+  });
+const googleOn = (page) => page.route("**/auth/v1/settings", (r) => r.fulfill({ json: ALL }));
+const googleButton = (page) => page.getByRole("button", { name: "Continue with Google" });
+
+test("Google answers ONUS's own address: signed in, next page kept, nothing left in the address", async () => {
+  const u = await emailUser("goog@example.com", "googy");
+  const page = await newPage();
+  const seen = [];
+  const asked = [];
+  await googleStandIn(page.context(), seen);
+  await supabaseStandIn(page.context(), asked, "goog@example.com");
+  await googleOn(page);
+  await page.goto(`${BASE}/auth?next=/help`);
+  await googleButton(page).click();
+  await waitPath(page, "/help");
+  assert.equal(await sessionUser(page), u.id);
+  assert.equal(seen[0].get("redirect_uri"), `${BASE}/auth/callback`);
+  assert.equal(seen[0].get("response_type"), "id_token");
+  assert.notEqual(asked[0].body.nonce, seen[0].get("nonce"), "the raw nonce went to Google");
+  assert.equal(asked[0].body.provider, "google");
+  assert.equal(new URL(page.url()).hash, "");
+  assert.equal(await page.evaluate(() => localStorage.getItem("onus:social-login")), null);
+});
+
+test("connecting Google from Settings goes on the account that is signed in", async () => {
+  const u = await emailUser("goolink@example.com", "goolinky");
+  const page = await newPage();
+  const asked = [];
+  await googleStandIn(page.context(), []);
+  await supabaseStandIn(page.context(), asked, "goolink@example.com");
+  await googleOn(page);
+  await page.goto(`${BASE}/auth?next=/settings`);
+  await page.getByLabel("Email").fill("goolink@example.com");
+  await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
+  await page.locator("form").getByRole("button", { name: "Sign in", exact: true }).click();
+  await page.getByRole("button", { name: "Connect Google", exact: true }).click();
+  await page.getByText("Google is connected").waitFor();
+  assert.equal(asked[0].body.link_identity, true);
+  const claims = JSON.parse(Buffer.from(asked[0].bearer.split(".")[1], "base64url").toString());
+  assert.equal(claims.sub, u.id);
+  assert.equal(await sessionUser(page), u.id);
+});
+
+test("a Google answer ONUS did not ask for signs nobody in", async () => {
+  // Someone else's answer: a wrong state never reaches Supabase.
+  const page = await newPage();
+  const asked = [];
+  await googleStandIn(page.context(), [], (q) => ({ state: "someone-else", id_token: `x.${b64({ nonce: q.get("nonce") })}.x` }));
+  await supabaseStandIn(page.context(), asked, "goog@example.com");
+  await googleOn(page);
+  await page.goto(`${BASE}/auth`);
+  await googleButton(page).click();
+  await page.getByText("took too long or was already used").waitFor();
+  assert.equal(asked.length, 0);
+  assert.equal(await sessionUser(page), null);
+  // An answer out of the blue, with no trip started here.
+  await page.goto(`${BASE}/auth/callback#state=x&id_token=x.y.z`);
+  await page.getByText("took too long or was already used").waitFor();
+  assert.equal(asked.length, 0);
+  // Leaving Google's page.
+  const left = await newPage();
+  await googleStandIn(left.context(), [], (q) => ({ state: q.get("state"), error: "access_denied" }));
+  await googleOn(left);
+  await left.goto(`${BASE}/auth`);
+  await googleButton(left).click();
+  await left.getByText("You left Google before the sign-in finished").waitFor();
+  assert.equal(new URL(left.url()).hash, "");
+});
+
+test("the real sign-in server refuses a made-up Google note", async () => {
+  const page = await newPage();
+  await googleStandIn(page.context(), []);
+  await googleOn(page);
+  await page.goto(`${BASE}/auth`);
+  await googleButton(page).click();
+  await page.getByRole("heading", { name: "You're not signed in yet" }).waitFor();
+  assert.equal(await sessionUser(page), null);
+});
+
+test("Google in the Android app: ONUS's own return page, and the answer works only in the app", async () => {
+  const u = await emailUser("googdroid@example.com", "googdroid");
+  const APP = "http://127.0.0.1:4173";
+  const androidUa = "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36";
+  const app = await newPage({ userAgent: `${androidUa} ONUS-Android` });
+  const asked = [];
+  await supabaseStandIn(app.context(), asked, "googdroid@example.com");
+  await googleOn(app);
+  await app.goto(`${APP}/auth?app=1&next=/help`);
+  let out = null;
+  await app.route("https://accounts.google.com/**", (r) => {
+    out = r.request().url();
+    return r.abort();
+  });
+  await googleButton(app).click();
+  for (let i = 0; i < 50 && !out; i++) await app.waitForTimeout(100);
+  assert.ok(out, "the app never left for Google");
+  assert.equal(new URL(out).searchParams.get("redirect_uri"), `${APP}/auth/app`);
+  const phone = await newPage({ userAgent: androidUa });
+  const wrong = [];
+  await googleStandIn(phone.context(), []);
+  await supabaseStandIn(phone.context(), wrong, "googdroid@example.com");
+  await phone.goto(out);
+  await waitPath(phone, "/auth/app");
+  const link = phone.getByRole("link", { name: "Open the ONUS app" });
+  await link.waitFor();
+  const back = (await link.getAttribute("href")).match(/^intent:\/\/open(\/[^#]*)#Intent;/)[1];
+  assert.match(back, /^\/auth\/callback\?id_token=/);
+  await phone.goto(`${APP}${back}`);
+  await phone.getByText("took too long or was already used").waitFor();
+  assert.equal(wrong.length, 0);
   assert.equal(await sessionUser(phone), null);
   await app.goto(`${APP}${back}`);
   await waitPath(app, "/help");
