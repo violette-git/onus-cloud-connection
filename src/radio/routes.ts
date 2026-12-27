@@ -381,10 +381,11 @@ export function hex(buf: ArrayBuffer | Uint8Array): string {
   return [...new Uint8Array(buf)].map((x) => x.toString(16).padStart(2, "0")).join("");
 }
 
-export async function uploadTicket(secret: string, parts: Array<string | number>): Promise<string> {
+/** `sort` says what the ticket is for ("v1" a radio track, "pic1" a profile picture), so one never passes for another. */
+export async function uploadTicket(secret: string, parts: Array<string | number>, sort = "v1"): Promise<string> {
   const enc = new TextEncoder();
   const key = await crypto.subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  return hex(await crypto.subtle.sign("HMAC", key, enc.encode(["v1", ...parts].join("|"))));
+  return hex(await crypto.subtle.sign("HMAC", key, enc.encode([sort, ...parts].join("|"))));
 }
 
 async function upload(request: Request, bucket: R2BucketLike, secret: string, cfg: RadioConfig): Promise<Response> {
