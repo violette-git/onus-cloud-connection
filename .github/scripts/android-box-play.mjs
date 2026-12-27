@@ -4,6 +4,7 @@
 // Usage: node android-box-play.mjs <apk> <other-sound.apk> <out dir> <away|asleep|long|hands|end|file> [minutes]
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
+import { quietOldWebView } from "./android-old-webview.mjs";
 const [apk, other, out, kind, minutes = "6"] = process.argv.slice(2);
 const PKG = "com.spottventures.onus";
 mkdirSync(out, { recursive: true });
@@ -110,6 +111,7 @@ let myUid = null;
 const sounds = () => { myUid ??= uid(); return new RegExp(`u/pid:${myUid}/\\d+[^\\n]*state:started`).test(sh("dumpsys audio")); };
 
 async function finish() {
+  if (failed) { const why = sh(`dumpsys activity exit-info ${PKG}`); writeFileSync(`${out}/exit-info.txt`, why); for (const l of why.split("\n").filter((x) => /reason=|description=/.test(x)).slice(0, 8)) note(`earlier end of ONUS: ${l.trim().slice(0, 220)}`); }
   const crash = sh("logcat -b crash -d"); if (crash.includes(`Process: ${PKG}`)) { failed++; note("the app crashed"); writeFileSync(`${out}/crash.txt`, crash); }
   writeFileSync(`${out}/log.txt`, sh("logcat -d -v time -s OnusBox:V OnusPlayer:V OtherSound:V chromium:E AndroidRuntime:E ActivityManager:I MediaFocusControl:V AS.AudioService:V").slice(-90000));
   writeFileSync(`${out}/sound.txt`, sh("dumpsys audio").slice(0, 60000));
@@ -127,6 +129,7 @@ sh("svc power stayon false"); sh("settings put system screen_off_timeout 1800000
 adb("reverse", "tcp:4173", "tcp:4173");
 note(adb("install", "-r", apk).trim().split("\n").pop()); note(adb("install", "-r", other).trim().split("\n").pop());
 sh(`pm grant ${PKG} android.permission.POST_NOTIFICATIONS`);
+quietOldWebView(sh);
 sh(`am start -W -n ${PKG}/.MainActivity`);
 const opened = Date.now(); let there = false;
 while (!there && Date.now() - opened < 150000) { await sleep(5000); there = await connect().then(() => true, () => false); }
@@ -205,7 +208,7 @@ if (kind === "hands") {
 if (kind === "end") {
   // The shortest of the first songs, so its end comes soon.
   await start(0); let s = await suno();
-  for (let i = 1; i < 8 && s && s.d > 100; i++) { await start(i); s = await suno(); }
+  for (let i = 1; i < 8 && s && s.d > 100; i++) { await start(i); s = (await suno()) ?? s; }
   home(); const wait = Math.max(0, (s.d - s.t) * 1000) + 25000; note(`waiting ${Math.round(wait / 1000)} s for the end of a ${Math.round(s.d)} s song`); await sleep(wait);
   const e = await suno(); note(`at its end, off the screen: ${e?.on ? `it started over and is at ${e.t.toFixed(0)} s` : `it stopped at ${e?.t.toFixed(0)} s`}, box ${session("box")}`);
   say("At the end the phone and the player agree", (e?.on === true) === (session("box") === 3), `player ${e?.on}, box ${session("box")}`);
