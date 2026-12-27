@@ -171,6 +171,9 @@ if (target) {
   const sent = await answer(15);
   say(sent.r?.result === "shared", `picking ${target[1]} says shared`, `${where} ${JSON.stringify(sent.r ?? sent.error ?? null)}`);
 } else console.log("CHECK no app to pick on this phone:", names.map((n) => n[1]).join(", ").slice(0, 160));
+// Android closes every app that holds a line to Google's services when those restart. The radio must not go down with them.
+const held = sh("dumpsys activity providers").split(/\n(?=  \* )/).filter((p) => /com\.google\.android\.gms/.test(p) && new RegExp(`${PKG}/`).test(p));
+say(held.length === 0, "holds no line to Google's services", held.map((p) => p.split("\n")[0].trim()).join("; "));
 const crash = sh("logcat -d -b crash").includes(PKG);
 say(!crash, "no crash");
 if (failed) {
