@@ -41,6 +41,7 @@ sh(`pm grant ${PKG} android.permission.POST_NOTIFICATIONS; svc power stayon true
 let ws, n = 0;
 const wait = new Map();
 const send = (method, params = {}, limit = 20) => Promise.race([new Promise((r) => { wait.set(++n, r); ws.send(JSON.stringify({ id: n, method, params })); }), sleep(limit)]);
+const heard = () => sh("logcat -d -s ONUS:* Capacitor:E OnusShare:*").split("\n").filter((l) => /page answer|rror/.test(l)).slice(-14).forEach((l) => console.log("CHECK   phone", l.slice(19, 220)));
 async function open() {
   sh(`am force-stop ${PKG}`);
   sh(`am start -W -n ${PKG}/.MainActivity`);
@@ -59,58 +60,81 @@ async function open() {
 }
 const val = async (expression, limit) => (await send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true }, limit))?.result?.value;
 const shot = (name) => writeFileSync(`${out}/${name}.png`, adbRaw("exec-out", "screencap", "-p"));
-async function tap(path) {
+const at = async () => String((await val("location.pathname+' | '+document.body.innerText.replace(/\\s+/g,' ').slice(0,90)", 4)) ?? "no answer");
+/** Taps a link and waits until the screen shows what it should, or until it is clear that it will not. */
+async function tap(path, done) {
   const p = await val(`(()=>{const r=document.querySelector('a[href="${path}"]').getBoundingClientRect();return {x:(r.x+r.width/2)*devicePixelRatio,y:(r.y+r.height/2)*devicePixelRatio}})()`);
   sh(`input swipe ${Math.round(p.x)} ${Math.round(p.y)} ${Math.round(p.x)} ${Math.round(p.y)} 120`); // a finger rests a moment
-  await sleep(4);
-  return String(await val("location.pathname+' | '+document.body.innerText.replace(/\\s+/g,' ').slice(0,90)") ?? "no answer");
+  let now = "";
+  for (let i = 0; i < 12; i++) {
+    await sleep(1);
+    if (done.test((now = await at()))) break;
+  }
+  await sleep(2); // a screen that is replaced a moment later is the fault this looks for
+  return at();
 }
 
+const DEAD = /DEAD AIR|reach the internet/i;
+console.log("CHECK web view", sh("dumpsys webviewupdate | grep -i 'current webview'").trim());
 await open();
 for (const path of ["/one", "/two"]) {
-  const at = await tap(path);
+  const at = await tap(path, expected === "bad" ? DEAD : new RegExp(`PAGE ${path}`));
   shot(`tap${path.replace("/", "-")}`);
   const early = seen.some((s) => s.path === path && s.early);
   const fine = at.includes(`PAGE ${path}`);
-  if (expected === "bad") say(early && !fine, `without the fix, ${path} shows the fault this check looks for`, at);
+  if (expected === "bad") say(early && DEAD.test(at), `without the fix, ${path} shows the fault this check looks for`, at);
   else { say(early, `${path} really was fetched early and refused`); say(fine, `${path} opens`, at); }
   if (!fine) { ws.close(); await open(); }
 }
-if (expected === "bad") process.exit(failed ? 1 : 0);
-say(/PAGE \/missing/.test(await tap("/missing")), "a missing page shows its own words");
-const broken = await tap("/broken");
+if (expected === "bad") { heard(); process.exit(failed ? 1 : 0); }
+say(/PAGE \/missing/.test(await tap("/missing", /PAGE \/missing/)), "a missing page shows its own words");
+const broken = await tap("/broken", DEAD);
 shot("tap-broken");
-say(!/PAGE/.test(broken), "a page that is really down still gets the no-connection page", broken);
+say(DEAD.test(broken), "a page that is really down still gets the no-connection page", broken);
+
+heard();
 
 ws.close();
 await open();
 // The app's own file plugin, called the way src/native/onusShare.ts calls it: 1.3 MB in pieces.
 const api = Number(sh("getprop ro.build.version.sdk"));
-const make = (name, mime, act) => `(async()=>{const P=Capacitor.Plugins.OnusShare;const b=new Uint8Array(1300000);let s=7;for(let i=0;i<b.length;i++){s=(s*1103515245+12345)>>>0;b[i]=s>>>16}
+const make = (name, mime, act) => `window.__file=null;(async()=>{const P=Capacitor.Plugins.OnusShare;const b=new Uint8Array(1300000);let s=7;for(let i=0;i<b.length;i++){s=(s*1103515245+12345)>>>0;b[i]=s>>>16}
 const {id}=await P.begin({name:${JSON.stringify(name)},mime:${JSON.stringify(mime)}});
 for(let at=0;at<b.length;at+=524288){let t='';for(const x of b.subarray(at,at+524288))t+=String.fromCharCode(x);await P.append({id,data:btoa(t)})}
 const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(x=>x.toString(16).padStart(2,'0')).join('');
-try{return JSON.stringify({h,r:await P.${act}})}catch(e){return JSON.stringify({h,error:e.message,code:e.code})}})()`;
+try{return JSON.stringify({h,r:await P.${act}})}catch(e){return JSON.stringify({h,error:e.message,code:e.code})}})().then(r=>{window.__file=r},e=>{window.__file=JSON.stringify({error:String(e)})});0`;
+/** Kept on the page and asked for, because the oldest web views do not wait for a promise. */
+async function answer(limit = 40) {
+  for (let i = 0; i < limit; i++) {
+    const got = await val("window.__file", 4);
+    if (typeof got === "string") return JSON.parse(got);
+    await sleep(1);
+  }
+  return {};
+}
 const hashOf = (path) => createHash("sha256").update(adbRaw("exec-out", "cat", path)).digest("hex");
 const dump = () => { sh("uiautomator dump /sdcard/ui.xml"); return adbRaw("exec-out", "cat", "/sdcard/ui.xml").toString(); };
 
 if (api >= 29) {
   for (const [name, mime, folder] of [["onus-flyer-check.png", "image/png", "Pictures"], ["../onus-clip-check.mp4", "video/mp4;codecs=avc1", "Download"]]) {
-    const got = JSON.parse((await val(make(name, mime, "saveFile({id})"), 60)) ?? "{}");
+    await val(make(name, mime, "saveFile({id})"));
+    const got = await answer();
     const file = `/sdcard/${folder}/ONUS/${name.replace("../", "")}`;
     say(Boolean(got.r) && hashOf(file) === got.h, `${mime.split(";")[0]} is saved whole in ${folder}/ONUS`, JSON.stringify(got.r ?? got.error));
   }
 } else {
-  const later = val(make("onus-flyer-check.png", "image/png", "saveFile({id})"), 60);
+  await val(make("onus-flyer-check.png", "image/png", "saveFile({id})"));
   await sleep(8);
   shot("save-place");
   say(/documentsui/.test(dump()), "an older phone asks where to save");
-  sh("input keyevent 4"); sh("input keyevent 4");
-  const got = JSON.parse((await later) ?? "{}");
+  console.log("CHECK   front", sh("dumpsys activity activities | grep -E 'mResumedActivity'").trim());
+  sh("input keyevent 4"); await sleep(1); if (/documentsui/.test(dump())) sh("input keyevent 4");
+  sh(`am start -n ${PKG}/.MainActivity`);
+  const got = await answer();
   say(got.code === "CANCELLED", "going back says nothing was saved", JSON.stringify(got));
   sh(`am start -n ${PKG}/.MainActivity`);
 }
-const sharing = val(make("onus-clip-check.mp4", "video/mp4", "shareFile({id,title:'A clip',text:'Listen on ONUS'})"), 60);
+await val(make("onus-clip-check.mp4", "video/mp4", "shareFile({id,title:'A clip',text:'Listen on ONUS'})"));
 await sleep(8);
 shot("share-sheet");
 const front = sh("dumpsys activity activities | grep -E 'topResumedActivity|mResumedActivity'");
@@ -118,7 +142,7 @@ say(/hooser|esolver/.test(front), "the phone's share sheet opens", front.trim().
 sh("input keyevent 4");
 await sleep(2);
 if (/hooser|esolver/.test(sh("dumpsys activity activities | grep -E 'topResumedActivity|mResumedActivity'"))) sh("input keyevent 4");
-const shared = JSON.parse((await sharing) ?? "{}");
+const shared = await answer();
 say(shared.r?.result === "cancelled", "closing the sheet says cancelled", JSON.stringify(shared));
 say(/PAGE/.test(String(await val("document.body.innerText"))), "the app is still on its page afterwards");
 const crash = sh("logcat -d -b crash").includes(PKG);
