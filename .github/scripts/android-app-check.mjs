@@ -61,19 +61,24 @@ async function open() {
 const val = async (expression, limit) => (await send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true }, limit))?.result?.value;
 const shot = (name) => writeFileSync(`${out}/${name}.png`, adbRaw("exec-out", "screencap", "-p"));
 const at = async () => String((await val("location.pathname+' | '+document.body.innerText.replace(/\\s+/g,' ').slice(0,90)", 4)) ?? "no answer");
+const dump = () => { sh("uiautomator dump /sdcard/ui.xml"); return adbRaw("exec-out", "cat", "/sdcard/ui.xml").toString(); };
+/** Where the page starts on the screen: older web views get it below the clock, newer ones behind it. */
+const corner = () => (dump().match(/class="android\.webkit\.WebView"[^>]*bounds="\[(\d+),(\d+)\]/)?.slice(1).map(Number) ?? [0, 0]);
 /** Taps a link and waits until the screen shows what it should, or until it is clear that it will not. */
 async function tap(path, done) {
   const p = await val(`(()=>{const r=document.querySelector('a[href="${path}"]').getBoundingClientRect();return {x:(r.x+r.width/2)*devicePixelRatio,y:(r.y+r.height/2)*devicePixelRatio}})()`);
+  const [left, top] = corner();
+  const [x, y] = [Math.round(p.x + left), Math.round(p.y + top)];
   const before = seen.length;
   await val("window.__t=[];for(const k of ['pointerdown','click'])addEventListener(k,(e)=>__t.push(k),true)");
   for (let turn = 1; turn <= 3; turn++) {
-    sh(`input swipe ${Math.round(p.x)} ${Math.round(p.y)} ${Math.round(p.x)} ${Math.round(p.y)} 120`); // a finger rests a moment
+    sh(`input swipe ${x} ${y} ${x} ${y} 120`); // a finger rests a moment
     for (let i = 0; i < (turn < 3 ? 5 : 12); i++) {
       await sleep(1);
       if (done.test(await at())) break;
     }
     if (seen.slice(before).some((s) => s.path === path && !s.early) || done.test(await at())) break;
-    console.log(`CHECK   ${path}: touch ${turn} opened nothing, the page felt`, await val("JSON.stringify(window.__t)", 4)); // simulated phones drop touches
+    console.log(`CHECK   ${path}: touch ${turn} at ${x},${y} opened nothing, the page felt`, await val("JSON.stringify(window.__t)", 4)); // simulated phones can drop one
   }
   await sleep(2); // a screen that is replaced a moment later is the fault this looks for
   return at();
@@ -118,7 +123,6 @@ async function answer(limit = 40) {
   return {};
 }
 const hashOf = (path) => createHash("sha256").update(adbRaw("exec-out", "cat", path)).digest("hex");
-const dump = () => { sh("uiautomator dump /sdcard/ui.xml"); return adbRaw("exec-out", "cat", "/sdcard/ui.xml").toString(); };
 
 // Capacitor cannot reach a page in the oldest web views, such as the one this Android 9 image is stuck with. Real phones update theirs.
 if (!(await val("typeof Capacitor === 'object'"))) {
