@@ -48,17 +48,6 @@ class OnusBoxPlugin : Plugin() {
         }
     }
 
-    override fun handleOnResume() {
-        super.handleOnResume()
-        BoxPlay.inHand = true
-    }
-
-    /** Still on the screen: the last moment at which Android always lets a service start. */
-    override fun handleOnPause() {
-        super.handleOnPause()
-        BoxPlay.inHand = false
-    }
-
     override fun handleOnStart() {
         super.handleOnStart()
         BoxPlay.visible = true

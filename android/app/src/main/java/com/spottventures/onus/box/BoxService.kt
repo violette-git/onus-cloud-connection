@@ -104,8 +104,6 @@ class BoxService : Service() {
         private const val STOP = "com.spottventures.onus.BOX_STOP"
         private var running: BoxService? = null
 
-        val up get() = running != null
-
         /** Always asked for while ONUS is on the screen, or while the service runs already. */
         fun start(ctx: Context) {
             running?.let { it.front(); return }

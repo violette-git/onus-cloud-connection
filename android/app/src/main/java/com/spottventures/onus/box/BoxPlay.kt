@@ -75,13 +75,6 @@ object BoxPlay {
             look()
         }
 
-    /** ONUS is in front and the listener's hands are on it. Goes off before ONUS leaves the screen. */
-    var inHand = false
-        set(v) {
-            field = v
-            look()
-        }
-
     /** The page has to close the box (OnusBoxPlugin). */
     var close: (() -> Unit)? = null
 
@@ -312,11 +305,10 @@ object BoxPlay {
     /** The service, its notification and the phone's own idea of what plays, all in line with the state. */
     private fun show() {
         if (sound.state == shown) return
-        // The first moments belong to Suno's page. With the service, its notification and the cover all loading beside it, its
-        // song sometimes never started by itself (4 of 48 tries). So they wait for the first sound, or for ONUS to be left.
-        if (sound.state == State.OPENING && inHand && !BoxService.up) return
-        if (sound.awake) {
-            if (session == null) session = makeSession()
+        if (sound.awake && session == null) session = makeSession()
+        // The first moments belong to Suno's page: with the cover loading beside it, its song sometimes never started by
+        // itself. The service does not wait, because Android 17 only lets music go on from one started with ONUS on screen.
+        if (sound.state != State.OPENING) {
             picked?.invoke()
             picked = null
         }
