@@ -37,8 +37,10 @@ export default function PrivacyPage() {
         <ul>
           <li>Profiles, requests, deliveries, collab posts and replies are public.</li>
           <li>A pitch is visible only to the person who sent it and the person who posted the request.</li>
-          <li>Messages, and the songs you send in them, are visible only to the two people in the conversation.</li>
+          <li>Messages, and the songs you send in them, are visible only to the two people in the conversation. What is said in a group is visible only to the people in it. If someone in the group reports a message, the ONUS team sees that message.</li>
           <li>A comment that tags you links to your page for everyone who can read it. You can take the tag off, and Settings has who may tag you or send you songs.</li>
+          <li>People who follow you see your new songs, posts, reposts, playlists and likes in their feed. Settings has a switch that keeps your likes out of it.</li>
+          <li>A playlist you build with others shows your name on it and next to the songs you added.</li>
         </ul>
       </section>
       <section>
@@ -62,6 +64,10 @@ export default function PrivacyPage() {
         <p>
           The Android app keeps your sign-in in its own storage on your phone, where other apps can't read it. It asks for permission to send notifications, so its player controls can
           show. It asks for the microphone only when you press Record for a voice message, and never for your location, contacts or camera. When you add a picture, the phone's own photo picker opens and the app gets only the photo you choose. Settings has the same choices as the website.
+        </p>
+        <p>
+          Notifications on your phone while ONUS is closed are off until you turn them on in Settings. They then travel through Google's Firebase service, which gets an id for your
+          phone and the alert: a name and what happened, never what a message says. Turning them off or signing out removes that id from ONUS.
         </p>
       </section>
       <section>

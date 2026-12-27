@@ -21,6 +21,7 @@ const RoomNew = lazy(() => import("./pages/RoomNew"));
 const RoomDetail = lazy(() => import("./pages/RoomDetail"));
 const ProfilePage = lazy(() => import("./pages/Profile"));
 const InboxPage = lazy(() => import("./pages/Inbox"));
+const GroupChatPage = lazy(() => import("./pages/GroupChat"));
 const ThreadPage = lazy(() => import("./pages/Thread"));
 const SettingsPage = lazy(() => import("./pages/Settings"));
 const AuthPage = lazy(() => import("./pages/Auth"));
@@ -377,6 +378,14 @@ export function App() {
             element={
               <RequireAuth>
                 <InboxPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="inbox/g/:id"
+            element={
+              <RequireAuth>
+                <GroupChatPage />
               </RequireAuth>
             }
           />
