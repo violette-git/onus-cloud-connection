@@ -188,16 +188,44 @@ export const panelHash = (msg: PanelMessage): string | null => readMarker(msg)?.
 interface FoundMessage {
   id: string;
   author?: { id?: string };
+  content?: string;
   embeds?: Array<{ footer?: { text?: string } }>;
+  components?: Array<{ components?: Array<{ label?: string }> }>;
   pinned?: boolean;
 }
-/** The bot's own message for a panel among recent messages and pins (pins first), or null. */
-export function findPanel(lists: unknown[][], botId: string, kind: PanelKind): FoundMessage | null {
+const labels = (m: { components?: Array<{ components?: Array<{ label?: string }> }> } | null | undefined) =>
+  (m?.components ?? []).flatMap((r) => (r?.components ?? []).map((b) => b?.label ?? "")).join("|");
+/**
+ * Is this message our panel even though its footer marker is gone? That happens when a message loses its embeds
+ * (Discord shows it as the heading and buttons only). It is still ours when the bot wrote it and its text is the
+ * panel's own heading, or (for a panel with no heading) its buttons are the panel's buttons.
+ */
+function looksLike(m: FoundMessage, like: PanelMessage): boolean {
+  if (readMarker(m)) return false;
+  if (like.content) return (m.content ?? "") === like.content;
+  const want = labels(like);
+  return want.length > 0 && !(m.content ?? "") && labels(m) === want;
+}
+/**
+ * The bot's own message for a panel among recent messages and pins, or null: first one carrying the panel's marker,
+ * then (when `like` is given) one that lost its embeds but still has the panel's heading or buttons.
+ */
+export function findPanel(lists: unknown[][], botId: string, kind: PanelKind, like?: PanelMessage): FoundMessage | null {
+  const mine = (raw: unknown): FoundMessage | null => {
+    const m = raw as FoundMessage;
+    return m && SNOWFLAKE.test(m.id ?? "") && m.author?.id === botId ? m : null;
+  };
   for (const list of lists) {
     for (const raw of list) {
-      const m = raw as FoundMessage;
-      if (!m || !SNOWFLAKE.test(m.id ?? "") || m.author?.id !== botId) continue;
-      if (readMarker(m)?.kind === kind) return m;
+      const m = mine(raw);
+      if (m && readMarker(m)?.kind === kind) return m;
+    }
+  }
+  if (!like) return null;
+  for (const list of lists) {
+    for (const raw of list) {
+      const m = mine(raw);
+      if (m && looksLike(m, like)) return m;
     }
   }
   return null;
