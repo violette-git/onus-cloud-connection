@@ -15,10 +15,18 @@ interface Entry {
   n: number;
   actor: ProfileMini;
 }
+interface FeedPost {
+  post: Post;
+  song: FeedSong | null;
+  stats: PostStats | null;
+  liked: boolean;
+}
 export type FeedItem = Entry &
   (
-    | { kind: "post" | "repost"; post: Post; song: FeedSong | null; stats: PostStats | null; liked: boolean }
-    | { kind: "songs" | "likes"; songs: FeedSong[] }
+    | ({ kind: "post" } & FeedPost)
+    | ({ kind: "repost" } & FeedPost)
+    | { kind: "songs"; songs: FeedSong[] }
+    | { kind: "likes"; songs: FeedSong[] }
     | { kind: "playlist"; playlist: Pick<Playlist, "id" | "title" | "description" | "kind" | "owner_id" | "cover_song_id">; songs: FeedSong[] }
   );
 

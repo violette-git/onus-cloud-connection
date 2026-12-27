@@ -301,7 +301,7 @@ function SignInCard({ children }: { children: ReactNode }) {
 }
 
 /** The first covers of each playlist, for its little four-square picture. */
-function usePlaylistCovers(lists: Playlist[]) {
+function usePlaylistCovers(lists: Pick<Playlist, "id">[]) {
   const ids = lists.map((p) => p.id);
   return useQuery({
     queryKey: ["app-playlist-covers", ids.join()],
