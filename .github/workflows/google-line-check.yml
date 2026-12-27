@@ -5,10 +5,10 @@ on:
   pull_request:
     paths:
       - 'android/app/src/main/AndroidManifest.xml'
+      - 'android/app/build.gradle'
       - '.github/scripts/android-google-line.mjs'
+      - '.github/scripts/android-old-webview.mjs'
       - '.github/workflows/google-line-check.yml'
-  push:
-    branches: [app-google-line]
   workflow_dispatch:
 
 permissions:
@@ -43,12 +43,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: phone-14, api: 34, off: "" }
-          - { name: phone-14 fonts off, api: 34, off: "AndroidDownloadableFontsMatching,GMSCoreEmoji,FontSrcLocalMatching,PrefetchAndroidFonts" }
-          - { name: phone-14 fonts off again, api: 34, off: "AndroidDownloadableFontsMatching,GMSCoreEmoji,FontSrcLocalMatching,PrefetchAndroidFonts" }
-          - { name: phone-15, api: 35, off: "" }
-          - { name: phone-16, api: 36, off: "" }
-          - { name: phone-newest, api: "37.2", off: "" }
+          - { name: google-14, api: 34 }
+          - { name: google-15, api: 35 }
+          - { name: google-newest, api: "37.2" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -69,4 +66,4 @@ jobs:
           force-avd-creation: true
           emulator-options: -no-snapshot -no-window -gpu swangle_indirect -no-boot-anim -camera-back none
           disable-animations: true
-          script: node .github/scripts/android-google-line.mjs app.apk ${{ matrix.off }}
+          script: node .github/scripts/android-google-line.mjs app.apk

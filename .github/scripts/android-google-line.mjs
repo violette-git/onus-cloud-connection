@@ -3,6 +3,7 @@
 import { createServer } from "node:http";
 import { execFileSync } from "node:child_process";
 import { setTimeout as wait } from "node:timers/promises";
+import { quietOldWebView } from "./android-old-webview.mjs";
 
 const PKG = "com.spottventures.onus";
 const adb = (...a) => { try { return execFileSync("adb", a, { encoding: "utf8", maxBuffer: 1 << 27, stdio: ["ignore", "pipe", "pipe"] }); } catch (e) { return String(e.stdout ?? "") + String(e.stderr ?? ""); } };
@@ -22,7 +23,7 @@ adb("install", "-r", "-g", process.argv[2]);
 adb("root"); await wait(4000); adb("wait-for-device");
 adb("reverse", "tcp:8099", "tcp:8099");
 console.log("CHECK web view", sh("dumpsys webviewupdate | grep 'Current WebView package'"));
-if (process.argv[3]) sh(`echo '_ --disable-features=${process.argv[3]}' > /data/local/tmp/webview-command-line; chmod 644 /data/local/tmp/webview-command-line`);
+quietOldWebView(sh);
 const lines = (pid) => {
   console.log("CHECK   provider:", sh("dumpsys activity providers | grep -A45 'fonts.provider.FontsProvider' | grep -m1 'onus/'").replace(/\s*\n\s*/g, " | ") || "none");
   console.log("CHECK   files:", sh(`ls -l /proc/${pid}/fd 2>/dev/null | grep -iE 'fonts/' | sed 's/.*-> //' | sort | uniq -c | head`).replace(/\s*\n\s*/g, " | ") || "none");
