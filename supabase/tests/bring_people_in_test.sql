@@ -11,8 +11,9 @@ create function pg_temp.later() returns void language sql as $$ update public.sw
 \set fix  '''The second verse runs long, I would cut four bars of it.'''
 
 -- 1. founding
-select pg_temp.ok((select string_agg(number || ':' || right(profile_id::text, 1), ',' order by number) from public.founding_artists) = '1:2,2:1', 'artists already here are numbered by their first song, hidden songs aside');
-select pg_temp.ok(public.founding_left() = 98, '98 left');
+select pg_temp.ok((select string_agg(number || ':' || right(profile_id::text, 1), ',' order by number) from public.founding_artists) = '1:2,2:0,3:1', 'numbered by first song, hidden songs aside, and the number given by hand is passed over');
+select pg_temp.ok(public.founding_left() = 97, '97 left');
+select pg_temp.refused('select public.founding_hold(''00000000-0000-4000-8000-000000000005'', 2)', '%is taken%', 'nobody loses a number to another');
 insert into public.songs (owner_id, title) select p.id, 'x' from public.profiles p where p.handle::text ~ '^artist' and p.id not in (select profile_id from public.founding_artists) order by p.id;
 select pg_temp.ok((select count(*) = 100 and max(number) = 100 and count(distinct profile_id) = 100 from public.founding_artists), 'exactly 100 are given');
 select pg_temp.ok(public.founding_left() = 0, 'none left');

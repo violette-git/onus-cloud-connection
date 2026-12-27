@@ -1,5 +1,5 @@
 /**
- * Review swaps (migration 20261226220000_onus_bring_people_in.sql): get a song reviewed by three artists, and review
+ * Review swaps (migration 20261226221000_onus_bring_people_in.sql): get a song reviewed by three artists, and review
  * three back. ONUS picks which song you review, and reviews are read only by the two people in them, so there is no
  * table to select from: every call here is a database function.
  */

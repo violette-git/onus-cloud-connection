@@ -19,7 +19,8 @@ import { PageHeader } from "../components/Cards";
 import { ChipRow, SearchInput } from "../components/Filters";
 import { PeopleGrid, type PersonCardData } from "../components/People";
 import { SongList } from "../components/Songs";
-import { HowTrendingWorks, TrendingList } from "../components/Trending";
+import { HowTrendingWorks, NextHeading, TrendingList } from "../components/Trending";
+import { EXPLORE_TOP } from "../lib/trending";
 import { EmptyState, ErrorState } from "../components/States";
 import { Tabs } from "../components/Tabs";
 import { useToast } from "../components/Toast";
@@ -58,23 +59,27 @@ function NoSongs() {
 }
 
 function TrendingTab() {
-  const q = useTrendingSongs(20);
+  const q = useTrendingSongs(EXPLORE_TOP);
   if (q.isLoading) return <ListSkeleton />;
   if (q.isError) return <ErrorState error={q.error} onRetry={() => q.refetch()} />;
   const items = q.data?.items ?? [];
-  if (!items.length) return <NoSongs />;
+  const next = q.data?.next ?? [];
+  if (!items.length && !next.length) return <NoSongs />;
   return (
     <div className="space-y-4">
       <HowTrendingWorks source={q.data?.source} />
-      {q.data?.fallback ? (
-        <>
-          <p className="flex items-center gap-2 text-sm text-fg-muted">
-            <Sparkles className="h-4 w-4 text-accent-text" aria-hidden /> Nothing is trending yet, so here are the newest songs. Like, comment or give your heat to get one moving.
-          </p>
-          <SongList songs={items.map((t) => t.song)} from="Trending" />
-        </>
+      {items.length > 0 ? (
+        <TrendingList items={items} label="Top 100" />
       ) : (
-        <TrendingList items={items} />
+        <p className="flex items-center gap-2 text-sm text-fg-muted">
+          <Sparkles className="h-4 w-4 shrink-0 text-accent-text" aria-hidden /> Nothing is trending yet. Play, like or comment on a song, or give it your heat, to get it moving.
+        </p>
+      )}
+      {next.length > 0 && (
+        <section className="pt-4">
+          <NextHeading className="mb-2" />
+          <SongList songs={next} from="Give these a listen" long />
+        </section>
       )}
     </div>
   );

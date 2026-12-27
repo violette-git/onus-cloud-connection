@@ -1,6 +1,6 @@
 /**
  * The ONUS player for other websites, seen from the site: the artist's own switch (artist_permissions, migration
- * 20261226220000_onus_bring_people_in.sql) and what the player may play. The player itself is src/embed.
+ * 20261226221000_onus_bring_people_in.sql) and what the player may play. The player itself is src/embed.
  */
 import { supabase } from "../supabase";
 import { parseEmbedSong, type EmbedSong } from "./new/embed";

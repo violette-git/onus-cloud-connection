@@ -9,6 +9,7 @@ import type { Post, SongRequest } from "../lib/types";
 import { displayName, formatDate } from "../lib/format";
 import { useLikedSet, usePostStats } from "../hooks/useSocial";
 import { useTrendingSongs, useWhoToFollow } from "../hooks/useDiscovery";
+import { HOME_TOP, NEXT_TITLE } from "../lib/trending";
 import { PersonRow } from "../components/People";
 import { PostCard, PostComposer } from "../components/Posts";
 import { TrendingMiniList, TrendingStrip } from "../components/Trending";
@@ -106,33 +107,30 @@ function WhoToFollow() {
 }
 
 function TrendingRail({ className }: { className?: string }) {
-  const q = useTrendingSongs(5);
+  const q = useTrendingSongs(HOME_TOP);
+  const ranked = Boolean(q.data?.items.length);
   return (
     <div className={className}>
-      <RailCard
-        title={q.data?.fallback ? "New songs" : "Trending now"}
-        icon={<Flame className="h-4 w-4" aria-hidden />}
-        link={{ to: "/explore", label: q.data?.fallback ? "Explore songs" : "See all trending" }}
-      >
+      <RailCard title={ranked || !q.data ? "Trending now" : NEXT_TITLE} icon={<Flame className="h-4 w-4" aria-hidden />} link={{ to: "/explore", label: "See the top 100" }}>
         {q.isLoading ? (
           <RailSkeleton />
         ) : q.isError ? (
           <RailNote>Songs are not available right now.</RailNote>
-        ) : (q.data?.items ?? []).length === 0 ? (
+        ) : !ranked && !q.data?.next.length ? (
           <RailNote>No songs on ONUS yet. Add the first one.</RailNote>
         ) : (
-          <TrendingMiniList items={q.data!.items} ranked={!q.data!.fallback} />
+          <TrendingMiniList items={q.data!.items} next={q.data!.next} />
         )}
       </RailCard>
     </div>
   );
 }
 
-/** Phones: the side rail sits below an endless feed, so the top 5 show as a strip up top instead. */
+/** Phones: the side rail sits below an endless feed, so the top 20 show as a strip up top instead. */
 function TrendingNowStrip({ className }: { className?: string }) {
-  const q = useTrendingSongs(5);
-  if (!q.data?.items.length) return null;
-  return <TrendingStrip items={q.data.items} ranked={!q.data.fallback} className={className} />;
+  const q = useTrendingSongs(HOME_TOP);
+  if (!q.data) return null;
+  return <TrendingStrip items={q.data.items} next={q.data.next} className={className} />;
 }
 
 function OpenRequestsRail() {

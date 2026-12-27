@@ -14,7 +14,7 @@ trap cleanup EXIT
 $RUN "$BIN/initdb" -D "$DIR/data" -U postgres -A trust -E UTF8 --locale=C.UTF-8 >/dev/null
 $RUN "$BIN/pg_ctl" -D "$DIR/data" -o "-p $PORT -k $DIR -c listen_addresses='' -c fsync=off" -l "$DIR/log" -w start >/dev/null
 PSQL=(psql -h "$DIR" -p "$PORT" -U postgres -d postgres -X -v ON_ERROR_STOP=1 -q)
-FIRST=20261226220000_onus_bring_people_in.sql
+FIRST=20261226221000_onus_bring_people_in.sql
 MIG=20261226230000_onus_listener_extras.sql
 cp "$ROOT/supabase/migrations/$FIRST" "$ROOT/supabase/migrations/$MIG" "$ROOT/supabase/tests/bring_people_in_stub.sql" "$ROOT"/supabase/tests/listener_extras_{stub,test,undo}.sql "$DIR/"
 sed -n '/create or replace function public.admin_mod_data/,/^\$\$;/p' "$ROOT/supabase/migrations/20261221200000_onus_admin_console.sql" > "$DIR/mod.sql"
