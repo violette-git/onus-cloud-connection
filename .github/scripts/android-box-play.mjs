@@ -270,16 +270,16 @@ if (kind === "end") {
 }
 
 if (kind === "file") {
-  // Only the phone's own player and Android's list of sounds are asked: the page may sleep, that player may not.
-  const many = () => ask(`JSON.parse(localStorage.getItem("onus:app-queue") ?? "{}").list?.length ?? 0`);
-  for (const path of ["/explore?tab=trending", "/explore?tab=trending", "/played", "/explore?tab=new"]) { await go(path); await sleep(5000); if (!(await until(() => ask(`!!${fileRow}`), 15000))) continue; await tap(fileRow); if ((await until(() => session("file") === 3, 20000)) && (await until(async () => (await many()) > 3, 8000))) break; }
-  say("A song with a file, not saved on the phone, starts", session("file") === 3 && (await many()) > 3, `${await many()} songs in line`);
-  const place = async () => JSON.parse((await ask(`JSON.stringify({ i: JSON.parse(localStorage.getItem("onus:app-queue") ?? "{}").index, of: JSON.parse(localStorage.getItem("onus:app-queue") ?? "{}").list?.length, at: Number(localStorage.getItem("onus:app-queue-at")) })`)) ?? "null");
-  for (const [name, leave] of [["Home, another app in front", home], ["Screen off, the phone asleep", SLEEP]]) {
-    const a = await place(); leave(); const t0 = Date.now(); let quiet = 0, looks = 0;
-    while (Date.now() - t0 < Math.min(ms, 300000)) { await sleep(20000); looks++; if (!sounds()) quiet++; }
-    const st = session("file"); if (leave === SLEEP) AWAKE(); await front(); await sleep(8000); const b = await place();
-    say(name, st === 3 && quiet <= 1 && Boolean(b) && (b.i !== a.i || b.at > a.at + 60), `${Math.round((Date.now() - t0) / 1000)} s away, silent at ${quiet} of ${looks} looks, from song ${a?.i} of ${a?.of} at ${a?.at} s to song ${b?.i} at ${b?.at} s, phone ${st}`);
+  // Six fresh openings: how long after the tap a song with a file sounds.
+  let good = 0; const slow = [];
+  for (let i = 0; i < 6; i++) {
+    try { ws.close(); } catch { /* gone already */ }
+    await wake(); sh(`am force-stop ${PKG}`); sh(`am start -W -n ${PKG}/.MainActivity`);
+    let up = false; const t0 = Date.now(); while (!up && Date.now() - t0 < 60000) { await sleep(3000); up = await connect().then(() => true, () => false); }
+    await sleep(5000); await go("/explore?tab=trending"); await until(() => ask(`!!${fileRow}`), 30000); await sleep(3000);
+    const t = Date.now(); await tap(fileRow); const hit = await until(async () => session("file") === 3, 60000);
+    if (hit) { good++; slow.push(((Date.now() - t) / 1000).toFixed(1)); } else { note(`opening ${i + 1}: file ${session("file")}, list ${await ask(`!!${fileRow}`)}`); picture(`no-file-${i + 1}`); }
   }
+  say("A song with a file starts", good === 6, `${good} of 6, after ${slow.join(", ")} s`);
 }
 await finish();
