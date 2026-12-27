@@ -2,6 +2,7 @@
  * The player: one screen with two faces. Radio is live, so it has a station dial and no skipping or
  * scrubbing. Songs have a queue, a seek bar and skip buttons.
  */
+import { shoutLine } from "../lib/features/new/shout";
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useQueries } from "@tanstack/react-query";
@@ -59,7 +60,7 @@ export function radioFace(p: RadioPlayer): RadioFace {
     offAir,
     live: p.tunedIn && !offAir,
     cover: p.cover,
-    state: p.blocked ? "Press play once more to start the sound" : failed ? "This song did not load. The next one will." : host ? `${p.cur?.host?.name ?? "The host"} is on the mic, then this song` : block,
+    state: p.blocked ? "Press play once more to start the sound" : failed ? "This song did not load. The next one will." : host ? (p.cur?.shout?.kind === "call" ? shoutLine(p.cur.shout) : `${p.cur?.host?.name ?? "The host"} is on the mic, then this song`) : !p.useStream && p.song?.shout ? shoutLine(p.song.shout) : block,
   };
   if (p.useStream)
     return {

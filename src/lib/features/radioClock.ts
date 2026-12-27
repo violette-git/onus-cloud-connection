@@ -35,6 +35,8 @@ export interface RadioItem {
   /** Who talks in this break, or introduced this song (missing on an older schedule). */
   host?: { id: string; name: string } | null;
   track: RadioTrackInfo;
+  /** A dedication or a voice message that comes with this song. */
+  shout?: { id: string; kind: "dedication" | "call"; from: string | null; to: string | null; note: string | null; audio?: string | null } | null;
 }
 
 export interface RadioNow {

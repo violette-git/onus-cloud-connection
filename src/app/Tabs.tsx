@@ -18,6 +18,7 @@ import {
   Inbox,
   ListMusic,
   Mic,
+  PhoneCall,
   Music2,
   Play,
   Plus,
@@ -158,6 +159,7 @@ export function AppExplore() {
       <Section title="More to do with your ears">
         <Lead icon={<Trophy aria-hidden />} title="Weekly challenge" note="One theme, one week, everyone hears the entries" to="/challenges" />
         <Lead icon={<Mic aria-hidden />} title="Curators" note="Listeners who pick songs for everyone" to="/curators" />
+        <Lead icon={<PhoneCall aria-hidden />} title="Call the station" note="Dedicate a song to someone, or say it yourself" to="/shoutouts" />
         <Lead icon={<Swords aria-hidden />} title="Song battles" note="Two songs meet on the radio, you pick the winner" to="/battles" />
         <Lead icon={<Vote aria-hidden />} title="Take Lineups" note="Hear the takes blind, vote for the keeper" to="/lineups" />
         <Lead icon={<Search aria-hidden />} title="Prompt Detective" note="Guess the style tags behind a song" to="/detective" />
@@ -480,6 +482,10 @@ function Rooms() {
 const WALL: Array<[string, string, string]> = [
   ["Feed", "Posts from people you follow", "/feed"],
   ["Forum", "Longer talks, by topic", "/forum"],
+  ["Listening parties", "The same song at the same second", "/parties"],
+  ["Crews", "Small groups with their own chart", "/crews"],
+  ["City scenes", "A city's top 10", "/scenes"],
+  ["Mentors", "Help from artists who did it before", "/mentors"],
   ["Find people", "Who is open to work together", "/find"],
   ["Collabs", "Songs that need a hand", "/collabs"],
   ["Review swap", "Three honest reviews of your song", "/swap"],
@@ -487,6 +493,7 @@ const WALL: Array<[string, string, string]> = [
   ["Requests", "Songs people want made", "/requests"],
   ["Recipes", "Prompts to copy or fork", "/recipes"],
   ["Relays", "One prompt, passed around", "/relays"],
+  ["Invite", "Bring people in and see what they make", "/invite"],
 ];
 
 export function CommunityPage() {
