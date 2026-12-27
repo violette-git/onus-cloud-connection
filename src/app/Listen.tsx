@@ -3,6 +3,7 @@ import { useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { ChevronDown, Play, Plus } from "lucide-react";
 import { LogoSideLockup } from "../components/Logo";
+import { AwayNote, WhileAway } from "../components/radio-player/WhileAway";
 import { useTrendingSongs } from "../hooks/useDiscovery";
 import { RadioFaceView, SongFaceView } from "./Player";
 import { SongRows, RowsLoading, Section } from "./parts";
@@ -48,7 +49,8 @@ export function ListenPage({ only }: { only?: "radio" }) {
   return (
     <>
       <h1 className="sr-only">Listen</h1>
-      {face === "radio" ? <RadioFaceView head={head} /> : s.song ? <SongFaceView head={head} song={s.song} /> : <PickFirst head={head} />}
+      {face === "radio" ? <RadioFaceView head={head} note={<AwayNote />} /> : s.song ? <SongFaceView head={head} song={s.song} /> : <PickFirst head={head} />}
+      {face === "radio" && <WhileAway className="oa-away" />}
     </>
   );
 }

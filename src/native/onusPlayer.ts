@@ -32,6 +32,21 @@ export interface NativePlayerState {
   repeat?: NativeRepeat;
   /** Songs in the phone's queue. */
   count?: number;
+  /** When the sleep timer stops the sound (clock time, ms), null when off or not known yet. Missing in builds without the timer. */
+  sleepAt?: number | null;
+  /** The sleep timer ends with the song on now. */
+  sleepEndOfSong?: boolean;
+}
+
+/** A song heard on this phone for 10 seconds or more, the radio's too. */
+export interface HeardSong {
+  songId: string;
+  /** The radio channel it was on, null when the person picked it. */
+  channel: string | null;
+  /** Seconds really heard. */
+  seconds: number;
+  /** When it began (clock time, ms). */
+  at: number;
 }
 
 export type NativeRepeat = 'off' | 'one' | 'all';
@@ -107,6 +122,10 @@ interface OnusPlayerPlugin {
   setVoiceSettings(options: Partial<VoiceSettings>): Promise<void>;
   getCarSettings(): Promise<CarSettings>;
   setCarSettings(options: { autoplay: boolean }): Promise<{ autoplay: boolean }>;
+  setSleep(options: { minutes?: number; endOfSong?: boolean }): Promise<void>;
+  clearSleep(): Promise<void>;
+  setHistory(options: { on: boolean }): Promise<void>;
+  takeHeard(): Promise<{ songs: HeardSong[] }>;
   setSession(options: { access_token: string | null; refresh_token: string | null; expires_at: number | null }): Promise<void>;
   addListener(event: 'state', fn: (state: NativePlayerState) => void): Promise<PluginListenerHandle>;
 }
@@ -116,6 +135,13 @@ const OnusPlayer = registerPlugin<OnusPlayerPlugin>('OnusPlayer');
 /** True only inside the ONUS Android app. On the web every call below does nothing. */
 export const hasNativePlayer = (): boolean =>
   Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('OnusPlayer');
+
+/** Older builds of the app lack the newer methods. Capacitor lists what each plugin in this build can do. */
+export function pluginCan(plugin: string, method: string): boolean {
+  if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable(plugin)) return false;
+  const headers = (Capacitor as { PluginHeaders?: Array<{ name: string; methods: Array<{ name: string }> }> }).PluginHeaders;
+  return headers?.find((h) => h.name === plugin)?.methods.some((m) => m.name === method) ?? false;
+}
 
 /** What the phone's player said last, kept before anyone else hears it (see songLoaded). */
 let last: NativePlayerState | null = null;
@@ -166,6 +192,20 @@ export const nativePlayer = {
   setCarSettings: async (autoplay: boolean): Promise<void> => {
     if (hasNativePlayer()) await OnusPlayer.setCarSettings({ autoplay });
   },
+  /** The phone keeps the sleep timer itself. False: the page has to (src/app/phoneSleep.ts). */
+  canSleep: (): boolean => pluginCan('OnusPlayer', 'setSleep'),
+  setSleep: (options: { minutes?: number; endOfSong?: boolean }) => OnusPlayer.setSleep(options),
+  clearSleep: () => OnusPlayer.clearSleep(),
+  /**
+   * The list of songs heard with the screen off. Off until it is turned on here, and signing out turns it off
+   * and empties it, so call setHistory(true) again after each sign in of someone who keeps a history.
+   */
+  canHistory: (): boolean => pluginCan('OnusPlayer', 'takeHeard'),
+  setHistory: async (on: boolean): Promise<void> => {
+    if (pluginCan('OnusPlayer', 'setHistory')) await OnusPlayer.setHistory({ on });
+  },
+  /** The songs heard since the last call, oldest first (500 at most). Taking them empties the list. */
+  takeHeard: async (): Promise<HeardSong[]> => (pluginCan('OnusPlayer', 'takeHeard') ? (await OnusPlayer.takeHeard()).songs : []),
   /** Calls fn with playing, position and current song id. Returns a function that stops listening. */
   onState: async (fn: (state: NativePlayerState) => void): Promise<() => void> => {
     if (!hasNativePlayer()) return () => undefined;

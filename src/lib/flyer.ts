@@ -12,6 +12,8 @@
 import { MARK_A, MARK_B, MARK_H, MARK_W } from "./mark";
 import { PLATE_INKS, plateSpec, plateSvg } from "./plate";
 import { sealSvg } from "./seal";
+import { canShareFiles, saveFile, shareFile } from "../native/onusShare";
+import { isOnusApp } from "./socialAuthCore";
 
 export interface FlyerInput {
   /** ONUS's own label for the kind of page, e.g. "Song", "Musician", "Request". */
@@ -138,7 +140,7 @@ export function widthOf(ctx: Ctx, text: string, squeeze: number) {
 }
 
 /** Word wrap with character breaks for words longer than a line. */
-function wrap(ctx: Ctx, text: string, max: number, squeeze: number): string[] {
+export function wrap(ctx: Ctx, text: string, max: number, squeeze: number): string[] {
   const lines: string[] = [];
   let line = "";
   for (const word of text.trim().split(/\s+/)) {
@@ -271,8 +273,8 @@ function statRow(ctx: Ctx, stats: FlyerStat[], x: number, y: number, maxW: numbe
   }
 }
 
-function halftoneCorner(ctx: Ctx) {
-  ctx.fillStyle = C.rule;
+export function halftoneCorner(ctx: Ctx, color: string = C.rule) {
+  ctx.fillStyle = color;
   for (let x = FLYER_W - 6; x > FLYER_W - 560; x -= 16) {
     for (let y = 6; y < 520; y += 16) {
       const d = Math.hypot(FLYER_W - x, y);
@@ -289,12 +291,12 @@ function halftoneCorner(ctx: Ctx) {
  * Snaps every channel to 16 levels. Halftone plates and anti-aliased type make many near-identical
  * colors, which PNG compresses badly; with fewer levels a flyer stays well under 400 KB and looks the same.
  */
-function posterize(ctx: Ctx) {
+export function posterize(ctx: Ctx, w = FLYER_W, h = FLYER_H) {
   const keep = new Set(
     [...Object.values(C), ...PLATE_INKS].map((hex) => parseInt(hex.slice(1), 16)),
   );
   try {
-    const img = ctx.getImageData(0, 0, FLYER_W, FLYER_H);
+    const img = ctx.getImageData(0, 0, w, h);
     const d = img.data;
     for (let i = 0; i < d.length; i += 4) {
       // Flat areas in the brand colors stay exact; only in-between edge and dot colors are snapped.
@@ -430,10 +432,20 @@ export async function renderFlyer(input: FlyerInput): Promise<Blob> {
   return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("The flyer could not be saved."))), "image/png"));
 }
 
-export type FlyerResult = "shared" | "downloaded" | "cancelled";
+/** "stuck": nothing was saved or shared, because this version of the phone app can do neither. */
+export type FlyerResult = "shared" | "downloaded" | "cancelled" | "stuck";
+/** What to say then. */
+export const FLYER_STUCK = "This version of the app can't save files. Open the page in your phone's browser and do it there.";
 
-/** Shares the file (a flyer's PNG, a clip's video) with the Web Share API when it takes files, otherwise downloads it. */
+/** Shares the file (a flyer's PNG, a clip's video) with the phone's share sheet or the Web Share API when it takes files, otherwise downloads it. */
 export async function shareOrDownload(blob: Blob, filename: string, text: string, url: string): Promise<FlyerResult> {
+  if (canShareFiles()) {
+    try {
+      return await shareFile(blob, filename, text, `${text} ${url}`);
+    } catch {
+      return download(blob, filename);
+    }
+  }
   const file = new File([blob], filename, { type: blob.type || "image/png" });
   const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
   if (nav.share && nav.canShare?.({ files: [file] })) {
@@ -445,12 +457,17 @@ export async function shareOrDownload(blob: Blob, filename: string, text: string
       // Some browsers say yes to canShare and then refuse; fall through to a download.
     }
   }
-  download(blob, filename);
-  return "downloaded";
+  return download(blob, filename);
 }
 
-/** Saves the file to the device's downloads. */
-export function download(blob: Blob, filename: string): void {
+/** Saves the file to the device: its downloads, or the phone's own folders in the app (a picture goes to Pictures there). */
+export async function download(blob: Blob, filename: string): Promise<"downloaded" | "stuck"> {
+  if (canShareFiles()) {
+    await saveFile(blob, filename);
+    return "downloaded";
+  }
+  // A download link does nothing at all in the app's own window.
+  if (isOnusApp(navigator.userAgent)) return "stuck";
   const href = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = href;
@@ -459,6 +476,7 @@ export function download(blob: Blob, filename: string): void {
   a.click();
   a.remove();
   window.setTimeout(() => URL.revokeObjectURL(href), 4000);
+  return "downloaded";
 }
 
 export function flyerFilename(name: string, kind = "flyer", ending = "png"): string {

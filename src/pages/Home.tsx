@@ -15,6 +15,7 @@ import { TrendingMiniList, TrendingStrip } from "../components/Trending";
 import { EmptyState, ErrorState } from "../components/States";
 import { Button, ButtonLink } from "../components/ui";
 import { HomeWinners } from "../components/growth/Badges";
+import { DaysCard } from "../components/DaysCard";
 
 const PAGE = 20;
 
@@ -250,6 +251,7 @@ export default function Home() {
           </div>
         </div>
         <aside className="min-w-0 space-y-4 lg:sticky lg:top-24 lg:self-start" aria-label="Suggestions">
+          <DaysCard />
           <WhoToFollow />
           <TrendingRail className="hidden lg:block" />
           <OpenRequestsRail />

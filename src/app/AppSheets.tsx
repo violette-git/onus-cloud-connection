@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { CalendarHeart, Clapperboard, Code, ArrowDown, ArrowLeftRight, ArrowRight, ArrowUp, AudioLines, Check, Disc3, FileAudio, Gift, HandHeart, Heart, ListEnd, ListMusic, ListPlus, MessageSquareText, Mic, Plus, Radio, ScrollText, Share2, User, Users, Waypoints, X } from "lucide-react";
+import { CalendarHeart, Clapperboard, Code, ArrowDown, ArrowLeftRight, ArrowRight, ArrowUp, AudioLines, Check, Disc3, FileAudio, Gift, HandHeart, Heart, ListEnd, ListMusic, ListPlus, MessageSquareText, Mic, Plus, Quote, Radio, ScrollText, Share2, User, Users, Waypoints, X } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { SongCoverPlate } from "../components/CoverPlate";
 import { CommentTree } from "../components/conversation/CommentTree";
@@ -18,6 +18,8 @@ import { useToast } from "../components/Toast";
 import { Button, cx } from "../components/ui";
 import { useSignInRedirect } from "../hooks/useSocial";
 import { friendlyError } from "../lib/errors";
+import { getSongLyrics, lyricsKeys } from "../lib/features/lyrics";
+import { cardLines, lyricRows } from "../lib/features/new/lyricCard";
 import { startsIn } from "../lib/features/radio";
 import { supabase } from "../lib/supabase";
 import { track } from "../lib/track";
@@ -26,6 +28,7 @@ import { Lead, Note } from "./parts";
 import { Sheet, isPlayer, useSheet, type BesideState } from "./sheets";
 import { usePlayables, useSongById } from "./songs";
 import { useSongs } from "./SongPlayer";
+import { songOn } from "./context";
 import { useVote } from "./useVote";
 
 export function AppSheets() {
@@ -54,18 +57,21 @@ const byLine = (title: string, handle: string | null | undefined) => (handle ? `
 
 function CommentsSheet({ id, onClose }: { id: string; onClose: () => void }) {
   const q = useSongById(id);
+  // Fixed while the sheet is open: a box that comes and goes under someone's typing helps nobody.
+  const s = useSongs();
+  const [moments] = useState(() => songOn(s).id === id);
   return (
     <Sheet title="Talk about this song" note={q.data ? byLine(q.data.title, q.data.owner?.handle) : undefined} onClose={onClose} tall beside>
-      <Talk id={id} />
+      <Talk id={id} moments={moments} />
     </Sheet>
   );
 }
-/** The comments on a song, in a sheet or beside the player. */
-function Talk({ id }: { id: string }) {
+/** The comments on a song, in a sheet or beside the player. On the radio they have no moments. */
+function Talk({ id, moments }: { id: string; moments: boolean }) {
   const q = useSongById(id);
   return (
     <div className="px-4 pb-4">
-      {q.data ? <CommentTree songId={id} ownerId={q.data.owner_id} compact /> : q.isError ? <ErrorState compact error={q.error} onRetry={() => void q.refetch()} /> : q.isSuccess ? <p className="oa-note">This song is not on ONUS any more.</p> : <PageLoading />}
+      {q.data ? <CommentTree songId={id} ownerId={q.data.owner_id} compact moments={moments} /> : q.isError ? <ErrorState compact error={q.error} onRetry={() => void q.refetch()} /> : q.isSuccess ? <p className="oa-note">This song is not on ONUS any more.</p> : <PageLoading />}
     </div>
   );
 }
@@ -107,7 +113,7 @@ export function Beside({ beside: b }: { beside: BesideState }) {
                 </span>
               </button>
             )}
-            {b.talk ? <Talk key={b.talk} id={b.talk} /> : <Note>Comments open here when an ONUS song is on.</Note>}
+            {b.talk ? <Talk key={b.talk} id={b.talk} moments={b.list === "queue"} /> : <Note>Comments open here when an ONUS song is on.</Note>}
           </>
         )}
       </div>
@@ -123,8 +129,10 @@ function MoreSheet({ id, onClose }: { id: string | null; onClose: () => void }) 
   const toast = useToast();
   const files = usePlayables(id ? [id] : []);
   const hasFile = Boolean(id && files.data?.has(id));
+  const lyrics = useQuery({ queryKey: lyricsKeys.song(id ?? ""), queryFn: () => getSongLyrics(id!), enabled: Boolean(id), staleTime: 60_000, retry: 0 });
   const { user } = useAuth();
   const owner = song && user?.id === song.owner_id ? user.id : null;
+  const hasLyrics = Boolean(song && (song.share_lyrics !== false || owner) && lyrics.data && cardLines(lyricRows(lyrics.data.lyrics)).length);
   const elsewhere = useSongEmbed(id, owner ? { hasFile } : null);
   const radio = useRadioPlayer();
   const { pathname } = useLocation();
@@ -166,6 +174,7 @@ function MoreSheet({ id, onClose }: { id: string | null; onClose: () => void }) 
           <Lead icon={<Disc3 aria-hidden />} title="Song page" note="Credits, style, lyrics, family tree" onClick={() => sheet.leave(`/songs/${id}`)} />
           {song?.owner && <Lead icon={<User aria-hidden />} title={`@${song.owner.handle}`} note="Their songs, posts and playlists" onClick={() => sheet.leave(`/u/${song.owner!.handle}`)} />}
           <Lead icon={<Share2 aria-hidden />} title="Share this song" end={null} onClick={() => void share()} />
+          {hasLyrics && <Lead icon={<Quote aria-hidden />} title="Make a lyric card" note="A picture of a few lines" onClick={() => sheet.leave(`/songs/${id}#lyric-card`)} />}
           {song && elsewhere.offered && <Lead icon={<Code aria-hidden />} title={EMBED_LABEL} note="A small player for a site or blog" onClick={() => setEmbed("song")} />}
           {hasFile && song && user?.id === song.owner_id && <Lead icon={<Clapperboard aria-hidden />} title="Make a video clip" note="15 seconds for TikTok, Reels and Shorts" onClick={() => sheet.leave(`/songs/${id}#clip`)} />}
         </>

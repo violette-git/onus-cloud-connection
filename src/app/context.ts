@@ -33,9 +33,11 @@ export interface SongPlayer {
   /**
    * Plays a list from one song on, or from its first playable one with null (a random one on shuffle).
    * Songs with no file are left out of the queue. When the tapped one has none, or none has, it plays on its
-   * own in its site's player. False when that can't be done either.
+   * own in its site's player. False when that can't be done either. `at` is the second the first one starts at.
    */
-  playSongs: (songs: Song[], startId: string | null, from: string) => Promise<boolean>;
+  playSongs: (songs: Song[], startId: string | null, from: string, at?: number) => Promise<boolean>;
+  /** Plays one song from a second on. The queue stays when the song is in it. */
+  playFrom: (songId: string, seconds: number) => Promise<void>;
   toggle: () => void;
   pause: () => void;
   next: () => void;

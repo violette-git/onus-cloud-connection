@@ -8,7 +8,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Check, Copy, Flame, Pause, Play, Share2, Trophy } from "lucide-react";
+import { CalendarCheck, Check, Copy, Pause, Play, Share2, Trophy } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { PageHeader } from "../components/Cards";
 import { EmptyState, ErrorState, SkeletonCards } from "../components/States";
@@ -16,6 +16,7 @@ import { useToast } from "../components/Toast";
 import { Button, ButtonLink, cx } from "../components/ui";
 import { useTitle } from "../hooks/useDocumentTitle";
 import { friendlyError } from "../lib/errors";
+import { daysKeys, useMyDays } from "../lib/features/days";
 import { aiLevelInfo, toolInfo } from "../lib/tools";
 import { usePlaySource } from "../lib/usePlayLock";
 import { shareOrigin } from "../lib/siteAddress";
@@ -277,7 +278,7 @@ function Reveal({ item, onNext, nextLabel }: { item: GuessItem; onNext: () => vo
   );
 }
 
-/* ------------------------------------------------------------------ results, streak and share */
+/* ------------------------------------------------------------------ results, days played and share */
 
 function Summary({ daily, uid }: { daily: GuessDaily; uid: string }) {
   const toast = useToast();
@@ -285,8 +286,8 @@ function Summary({ daily, uid }: { daily: GuessDaily; uid: string }) {
   const items = daily.items;
   const right = items.filter((i) => i.guess && i.guess === i.truth).length;
   const points = items.reduce((n, i) => n + (i.points ?? 0), 0);
-  const streak = me.data?.streak ?? 0;
-  const text = shareText({ day: daily.day, items, streak, origin: shareOrigin() });
+  const days = useMyDays(uid).data?.guess_days;
+  const text = shareText({ day: daily.day, items, days: days ?? 0, origin: shareOrigin() });
   const cal = me.data ? calibrationLine(me.data.by_confidence) : null;
 
   const share = async () => {
@@ -325,10 +326,10 @@ function Summary({ daily, uid }: { daily: GuessDaily; uid: string }) {
           <dd className="mt-1 font-mono text-2xl">{points}</dd>
         </div>
         <div className="rounded-card border border-line/60 p-3">
-          <dt className="label">Streak</dt>
+          <dt className="label">Days played</dt>
           <dd className="mt-1 inline-flex items-center gap-1 font-mono text-2xl">
-            <Flame className="h-5 w-5 text-flare-text" aria-hidden />
-            {streak}
+            <CalendarCheck className="h-5 w-5 text-flare-text" aria-hidden />
+            {days ?? "..."}
           </dd>
         </div>
         <div className="rounded-card border border-line/60 p-3">
@@ -459,7 +460,7 @@ function Daily({ uid }: { uid: string }) {
   const afterReveal = async () => {
     setAnswered(null);
     await qc.invalidateQueries({ queryKey: guessKeys.daily(uid) });
-    await qc.invalidateQueries({ queryKey: guessKeys.me(uid) });
+    await Promise.all([qc.invalidateQueries({ queryKey: guessKeys.me(uid) }), qc.invalidateQueries({ queryKey: daysKeys.mine(uid) })]);
   };
 
   return (
@@ -511,7 +512,7 @@ export default function Guess() {
           ) : (
             <section className="card space-y-5 p-5 sm:p-8">
               <HowItWorks />
-              <p className="text-fg-soft">Sign in to play, so ONUS can keep your streak and never play you the same clip twice.</p>
+              <p className="text-fg-soft">Sign in to play, so ONUS can count your days and never play you the same clip twice.</p>
               <ButtonLink to="/auth?next=%2Fguess" size="lg">
                 Sign in to play
               </ButtonLink>

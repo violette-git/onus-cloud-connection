@@ -218,6 +218,8 @@ export interface Comment {
   parent_id: string | null;
   body: string;
   created_at: string;
+  /** The moment of the song it is about. Only on a song's own comments, never on a reply. */
+  at_ms?: number | null;
   author?: ProfileMini | null;
 }
 
