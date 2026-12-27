@@ -26,8 +26,9 @@ export const findGuide = (slug: string | undefined): Guide | undefined => (slug 
 export const guidesIn = (topic: TopicId): Guide[] => GUIDES.filter((g) => g.topic === topic);
 export const topicOf = (g: Guide) => TOPICS.find((t) => t.id === g.topic)!;
 
-/** The blocks for where the reader is: the website or the app. */
-export const blocksFor = (g: Guide, app: boolean): GuideBlock[] => g.blocks.filter((b) => !b.on || b.on === (app ? "app" : "site"));
+/** The blocks for where the reader is: the website or the app, and an app that takes shared songs or not. */
+export const blocksFor = (g: Guide, app: boolean, share = false): GuideBlock[] =>
+  g.blocks.filter((b) => !b.on || (app ? b.on === "app" || b.on === (share ? "app-share" : "app-paste") : b.on === "site"));
 
 /** Sections of the older one-page Help. Links to them are out in the world, so each one leads to its guide. */
 export const OLD_SECTIONS: Record<string, string> = {
