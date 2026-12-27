@@ -1,0 +1,650 @@
+so far, now at attachApplicationLocked: before bindApplication
+12-27 22:37:42.683 W/ActivityManager(  653): Slow operation: 102ms so far, now at attachApplicationLocked: immediately before bindApplication
+12-27 22:37:42.839 W/ActivityManager(  653): Slow operation: 258ms so far, now at attachApplicationLocked: immediately after bindApplication
+12-27 22:37:42.839 W/ActivityManager(  653): Slow operation: 258ms so far, now at attachApplicationLocked: after updateLruProcessLocked
+12-27 22:37:42.864 W/ActivityManager(  653): Slow operation: 283ms so far, now at attachApplicationLocked: after updateOomAdjLocked
+12-27 22:37:42.883 W/ActivityManager(  653): pid 653 system sent binder code 1 with flags 1 and got error -32
+--------- beginning of main
+12-27 22:37:42.931 I/ActivityManager(  653): Broadcasting: Intent { act=com.android.emulator.multidisplay.START flg=0x400000 cmp=com.android.emulator.multidisplay/.MultiDisplayServiceReceiver }
+12-27 22:37:42.973 W/ActivityManager(  653): pid 653 system sent binder code 1 with flags 1 and got error -32
+12-27 22:37:42.984 W/ActivityManager(  653): pid 653 system sent binder code 1 with flags 1 and got error -32
+12-27 22:37:42.990 W/ActivityManager(  653): pid 653 system sent binder code 1 with flags 1 and got error -32
+12-27 22:37:43.014 W/ActivityManager(  653): pid 653 system sent binder code 1 with flags 1 and got error -32
+12-27 22:37:43.246 W/ActivityManager(  653): pid 653 system sent binder code 1 with flags 1 and got error -32
+12-27 22:37:44.502 I/ActivityManager(  653): Enqueued broadcast Intent { act=com.android.emulator.multidisplay.START flg=0x400000 cmp=com.android.emulator.multidisplay/.MultiDisplayServiceReceiver }: 0
+12-27 22:37:44.682 W/ActivityManager(  653): Slow operation: 208ms so far, now at startProcess: returned from zygote!
+12-27 22:37:44.682 W/ActivityManager(  653): Slow operation: 208ms so far, now at startProcess: done updating battery stats
+12-27 22:37:44.758 W/ActivityManager(  653): Slow operation: 284ms so far, now at startProcess: building log message
+12-27 22:37:44.758 I/ActivityManager(  653): Start proc 2448:android.process.media/u0a116 for content provider {com.android.providers.downloads/com.android.providers.downloads.DownloadProvider}
+12-27 22:37:44.758 W/ActivityManager(  653): Slow operation: 284ms so far, now at startProcess: starting to update pids map
+12-27 22:37:44.777 W/ActivityManager(  653): Slow operation: 303ms so far, now at startProcess: done updating pids map
+12-27 22:37:44.785 W/ActivityManager(  653): Slow operation: 109ms so far, now at startProcess: asking zygote to start proc
+12-27 22:37:44.831 W/ActivityManager(  653): Unable to start service Intent { act=com.google.android.play.core.splitinstall.BIND_SPLIT_INSTALL_SERVICE xflg=0x4 pkg=com.android.vending } U=0: not found
+12-27 22:37:44.837 W/ActivityManager(  653): Slow operation: 161ms so far, now at startProcess: returned from zygote!
+12-27 22:37:44.855 W/ActivityManager(  653): Slow operation: 179ms so far, now at startProcess: done updating battery stats
+12-27 22:37:44.855 W/ActivityManager(  653): Slow operation: 179ms so far, now at startProcess: building log message
+12-27 22:37:44.855 I/ActivityManager(  653): Start proc 2465:com.google.android.apps.restore/u0a155 for bound-service {com.google.android.apps.restore/com.google.android.apps.restore.transport.BackupTransportService}
+12-27 22:37:44.855 W/ActivityManager(  653): Slow operation: 180ms so far, now at startProcess: starting to update pids map
+12-27 22:37:44.856 W/ActivityManager(  653): Slow operation: 180ms so far, now at startProcess: done updating pids map
+12-27 22:37:44.945 W/ActivityManager(  653): Unable to start service Intent { act=com.google.android.play.core.splitinstall.BIND_SPLIT_INSTALL_SERVICE xflg=0x4 pkg=com.android.vending } U=0: not found
+12-27 22:37:44.948 W/ActivityManager(  653): Slow operation: 131ms so far, now at startProcess: done updating battery stats
+12-27 22:37:44.949 W/ActivityManager(  653): Slow operation: 131ms so far, now at startProcess: building log message
+12-27 22:37:44.949 I/ActivityManager(  653): Start proc 2480:android.process.acore/u0a109 for content provider {com.android.providers.userdictionary/com.android.providers.userdictionary.UserDictionaryProvider}
+12-27 22:37:44.949 W/ActivityManager(  653): Slow operation: 131ms so far, now at startProcess: starting to update pids map
+12-27 22:37:44.972 W/ActivityManager(  653): Slow operation: 154ms so far, now at startProcess: done updating pids map
+12-27 22:37:45.009 W/ActivityManager(  653): Slow operation: 60ms so far, now at attachApplicationLocked: after updateOomAdjLocked
+12-27 22:37:45.014 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10220, TargetPkg: com.google.android.gms
+12-27 22:37:45.038 W/ActivityManager(  653): Slow operation: 220ms so far, now at startProcess: returned from zygote!
+12-27 22:37:45.045 I/ActivityManager(  653): Broadcast completed: result=0
+12-27 22:37:45.203 W/ActivityManager(  653): Unable to start service Intent { act=android.proximity.ProximityProviderService xflg=0x4 cmp=com.google.android.crossdeviceaccessservice/.primary.proximityprovider.service.ProximityProviderService } U=0: not found
+12-27 22:37:45.572 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10220, TargetPkg: com.google.android.gms
+12-27 22:37:46.392 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10149, TargetPkg: com.google.android.googlequicksearchbox
+12-27 22:37:46.903 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10149, TargetPkg: com.google.android.googlequicksearchbox
+12-27 22:37:47.074 W/ActivityManager(  653): Access denied: com.google.android.as.oss blocks com.google.android.gms (uid 10220): Package not listed in policy
+12-27 22:37:47.074 W/ActivityManager(  653): Association denied by app manifest policy: com.google.android.as.oss -> com.google.android.gms
+12-27 22:37:47.074 W/ActivityManager(  653): Service lookup failed: association not allowed between packages com.google.android.as.oss (uid=10161) and com.google.android.gms (uid=10220)
+12-27 22:37:47.682 I/ActivityManager(  653): Start proc 2615:com.google.android.googlequicksearchbox:googleapp/u0a149 for bound-service {com.google.android.googlequicksearchbox/com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService}
+12-27 22:37:47.729 W/ActivityManager(  653): Access denied: com.google.android.as.oss blocks com.google.android.gms (uid 10220): Package not listed in policy
+12-27 22:37:47.729 W/ActivityManager(  653): Association denied by app manifest policy: com.google.android.as.oss -> com.google.android.gms
+12-27 22:37:47.730 W/ActivityManager(  653): Service lookup failed: association not allowed between packages com.google.android.as.oss (uid=10161) and com.google.android.gms (uid=10220)
+12-27 22:37:48.870 W/ActivityManager(  653): Slow operation: 52ms so far, now at startProcess: done updating battery stats
+12-27 22:37:48.871 W/ActivityManager(  653): Slow operation: 53ms so far, now at startProcess: building log message
+12-27 22:37:48.871 I/ActivityManager(  653): Start proc 2708:com.android.managedprovisioning/u0a128 for broadcast {com.android.managedprovisioning/com.android.managedprovisioning.ota.PreBootListener}
+12-27 22:37:48.871 W/ActivityManager(  653): Slow operation: 53ms so far, now at startProcess: starting to update pids map
+12-27 22:37:48.875 W/ActivityManager(  653): Slow operation: 58ms so far, now at startProcess: done updating pids map
+12-27 22:37:49.229 I/ActivityManager(  653): Process com.google.android.nfc (pid 2358) has died: pers PER 
+12-27 22:37:49.230 W/ActivityManager(  653): pid 653 system sent binder code 1 with flags 1 and got error -32
+12-27 22:37:49.231 W/ActivityManager(  653): Re-adding persistent process ProcessRecord{619f5bf 2358:com.google.android.nfc/1027}
+12-27 22:37:49.241 I/ActivityManager(  653): Start proc 2757:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 22:37:49.547 W/ActivityManager(  653): Slow operation: 103ms so far, now at attachApplicationLocked: immediately after bindApplication
+12-27 22:37:49.547 W/ActivityManager(  653): Slow operation: 103ms so far, now at attachApplicationLocked: after updateLruProcessLocked
+12-27 22:37:49.547 W/ActivityManager(  653): Slow operation: 103ms so far, now at attachApplicationLocked: after updateOomAdjLocked
+12-27 22:37:49.981 W/ActivityManager(  653): Slow operation: 149ms so far, now at startProcess: done creating new process record
+12-27 22:37:49.981 W/ActivityManager(  653): Slow operation: 149ms so far, now at startProcess: stepping in to startProcess
+12-27 22:37:49.982 W/ActivityManager(  653): Slow operation: 151ms so far, now at startProcess: done starting proc!
+12-27 22:37:50.377 W/ActivityManager(  653): Slow operation: 396ms so far, now at startProcess: returned from zygote!
+12-27 22:37:50.377 W/ActivityManager(  653): Slow operation: 396ms so far, now at startProcess: done updating battery stats
+12-27 22:37:50.377 W/ActivityManager(  653): Slow operation: 396ms so far, now at startProcess: building log message
+12-27 22:37:50.377 I/ActivityManager(  653): Start proc 2833:com.google.android.gms.unstable/u0a220 for bound-service {com.google.android.gms/com.google.android.gms.droidguard.DroidGuardService}
+12-27 22:37:50.377 W/ActivityManager(  653): Slow operation: 396ms so far, now at startProcess: starting to update pids map
+12-27 22:37:50.377 W/ActivityManager(  653): Slow operation: 396ms so far, now at startProcess: done updating pids map
+12-27 22:37:50.505 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: 10153, SourcePkg: null, TargetUid: 10153, TargetPkg: com.google.android.as
+12-27 22:37:50.523 W/ActivityManager(  653): Slow operation: 127ms so far, now at startProcess: returned from zygote!
+12-27 22:37:50.523 W/ActivityManager(  653): Slow operation: 127ms so far, now at startProcess: done updating battery stats
+12-27 22:37:50.523 W/ActivityManager(  653): Slow operation: 127ms so far, now at startProcess: building log message
+12-27 22:37:50.523 I/ActivityManager(  653): Start proc 2846:com.google.android.apps.wallpaper/u0a192 for content provider {com.google.android.apps.wallpaper/com.google.android.apps.wallpaper.provider.RecentWallpapersProvider}
+12-27 22:37:50.523 W/ActivityManager(  653): Slow operation: 127ms so far, now at startProcess: starting to update pids map
+12-27 22:37:50.523 W/ActivityManager(  653): Slow operation: 127ms so far, now at startProcess: done updating pids map
+12-27 22:37:50.910 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10220, TargetPkg: com.google.android.gms
+12-27 22:37:51.327 W/ActivityManager(  653): Slow operation: 117ms so far, now at startProcess: returned from zygote!
+12-27 22:37:51.327 W/ActivityManager(  653): Slow operation: 117ms so far, now at startProcess: done updating battery stats
+12-27 22:37:51.327 W/ActivityManager(  653): Slow operation: 117ms so far, now at startProcess: building log message
+12-27 22:37:51.327 I/ActivityManager(  653): Start proc 2900:com.android.imsserviceentitlement/u0a152 for broadcast {com.android.imsserviceentitlement/com.android.imsserviceentitlement.ImsEntitlementReceiver}
+12-27 22:37:51.327 W/ActivityManager(  653): Slow operation: 117ms so far, now at startProcess: starting to update pids map
+12-27 22:37:51.353 W/ActivityManager(  653): Slow operation: 143ms so far, now at startProcess: done updating pids map
+12-27 22:37:52.669 W/ActivityManager(  653): Slow operation: 74ms so far, now at finishAttachApplicationInner: after mServices.attachApplicationLocked
+12-27 22:37:52.669 W/ActivityManager(  653): Slow operation: 74ms so far, now at finishAttachApplicationInner: after dispatching broadcasts
+12-27 22:37:52.669 W/ActivityManager(  653): Slow operation: 74ms so far, now at finishAttachApplicationInner: after updateOomAdjLocked
+12-27 22:37:53.066 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10220, TargetPkg: com.google.android.gms
+12-27 22:37:54.866 W/ActivityManager(  653): Slow operation: 84ms so far, now at finishAttachApplicationInner: after mServices.attachApplicationLocked
+12-27 22:37:54.882 W/ActivityManager(  653): Slow operation: 101ms so far, now at finishAttachApplicationInner: after dispatching broadcasts
+12-27 22:37:55.073 I/ActivityManager(  653): Start proc 3034:com.google.android.apps.photos/u0a189 for bound-service {com.google.android.apps.photos/com.google.android.apps.photos.curatedwallpapers.apiservice.PhotosCuratedWallpapersApiService}
+12-27 22:37:55.156 W/ActivityManager(  653): Slow operation: 114ms so far, now at startProcess: done updating pids map
+12-27 22:37:56.121 I/ActivityManager(  653): Process com.google.android.nfc (pid 2757) has died: pers PER 
+12-27 22:37:56.133 W/ActivityManager(  653): Re-adding persistent process ProcessRecord{619f5bf 2757:com.google.android.nfc/1027}
+12-27 22:37:56.146 W/ActivityManager(  653): Slow operation: 476ms so far, now at startProcess: returned from zygote!
+12-27 22:37:56.146 W/ActivityManager(  653): Slow operation: 476ms so far, now at startProcess: done updating battery stats
+12-27 22:37:56.146 W/ActivityManager(  653): Slow operation: 476ms so far, now at startProcess: building log message
+12-27 22:37:56.146 I/ActivityManager(  653): Start proc 3076:com.google.android.rkpdapp/u0a228 for bound-service {com.google.android.rkpdapp/com.android.rkpdapp.service.RemoteProvisioningService}
+12-27 22:37:56.146 W/ActivityManager(  653): Slow operation: 476ms so far, now at startProcess: starting to update pids map
+12-27 22:37:56.146 W/ActivityManager(  653): Slow operation: 476ms so far, now at startProcess: done updating pids map
+12-27 22:37:56.228 W/ActivityManager(  653): Slow operation: 87ms so far, now at startProcess: returned from zygote!
+12-27 22:37:56.228 W/ActivityManager(  653): Slow operation: 87ms so far, now at startProcess: done updating battery stats
+12-27 22:37:56.228 W/ActivityManager(  653): Slow operation: 87ms so far, now at startProcess: building log message
+12-27 22:37:56.228 I/ActivityManager(  653): Start proc 3097:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 22:37:56.228 W/ActivityManager(  653): Slow operation: 88ms so far, now at startProcess: starting to update pids map
+12-27 22:37:56.228 W/ActivityManager(  653): Slow operation: 88ms so far, now at startProcess: done updating pids map
+12-27 22:37:56.388 W/ActivityManager(  653): Slow operation: 113ms so far, now at startProcess: returned from zygote!
+12-27 22:37:56.388 W/ActivityManager(  653): Slow operation: 113ms so far, now at startProcess: done updating battery stats
+12-27 22:37:56.388 W/ActivityManager(  653): Slow operation: 113ms so far, now at startProcess: building log message
+12-27 22:37:56.388 I/ActivityManager(  653): Start proc 3100:com.google.android.photopicker/u0a234 for broadcast {com.google.android.photopicker/com.android.photopicker.PhotopickerDeviceConfigReceiver}
+12-27 22:37:56.388 W/ActivityManager(  653): Slow operation: 113ms so far, now at startProcess: starting to update pids map
+12-27 22:37:56.388 W/ActivityManager(  653): Slow operation: 113ms so far, now at startProcess: done updating pids map
+12-27 22:37:56.388 W/ActivityManager(  653): Slow operation: 106ms so far, now at startProcess: asking zygote to start proc
+12-27 22:37:56.420 W/ActivityManager(  653): Slow operation: 138ms so far, now at startProcess: returned from zygote!
+12-27 22:37:56.420 W/ActivityManager(  653): Slow operation: 138ms so far, now at startProcess: done updating battery stats
+12-27 22:37:56.420 W/ActivityManager(  653): Slow operation: 138ms so far, now at startProcess: building log message
+12-27 22:37:56.420 I/ActivityManager(  653): Start proc 3101:com.google.android.tts/u0a176 for bound-service {com.google.android.tts/com.google.android.apps.speech.tts.googletts.service.GoogleTtsService}
+12-27 22:37:56.420 W/ActivityManager(  653): Slow operation: 138ms so far, now at startProcess: starting to update pids map
+12-27 22:37:56.440 W/ActivityManager(  653): Slow operation: 158ms so far, now at startProcess: done updating pids map
+12-27 22:37:56.447 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10220, TargetPkg: com.google.android.gms
+12-27 22:37:56.448 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10220, TargetPkg: com.google.android.gms
+12-27 22:37:56.457 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10220, TargetPkg: com.google.android.gms
+12-27 22:37:56.457 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10220, TargetPkg: com.google.android.gms
+12-27 22:37:56.538 W/ActivityManager(  653): Unable to start service Intent { act=com.android.vending.setup.IDseService.BIND xflg=0x4 pkg=com.android.vending } U=0: not found
+12-27 22:37:56.725 W/ActivityManager(  653): Unbind failed: could not find connection for android.os.BinderProxy@a2cde05
+12-27 22:37:57.310 W/ActivityManager(  653): Slow operation: 93ms so far, now at attachApplicationLocked: after updateOomAdjLocked
+12-27 22:37:58.314 W/ActivityManager(  653): Slow operation: 265ms so far, now at startProcess: returned from zygote!
+12-27 22:37:58.319 W/ActivityManager(  653): Slow operation: 270ms so far, now at startProcess: done updating battery stats
+12-27 22:37:58.319 W/ActivityManager(  653): Slow operation: 270ms so far, now at startProcess: building log message
+12-27 22:37:58.319 I/ActivityManager(  653): Start proc 3227:com.spottventures.onus/u0a237 for next-top-activity {com.spottventures.onus/com.spottventures.onus.MainActivity}
+12-27 22:37:58.319 W/ActivityManager(  653): Slow operation: 270ms so far, now at startProcess: starting to update pids map
+12-27 22:37:58.319 W/ActivityManager(  653): Slow operation: 270ms so far, now at startProcess: done updating pids map
+12-27 22:37:59.247 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10220, TargetPkg: com.google.android.gms
+12-27 22:37:59.937 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10220, TargetPkg: com.google.android.gms
+12-27 22:38:00.373 W/ActivityManager(  653): Slow operation: 112ms so far, now at startProcess: done creating new process record
+12-27 22:38:00.373 W/ActivityManager(  653): Slow operation: 112ms so far, now at startProcess: stepping in to startProcess
+12-27 22:38:00.374 W/ActivityManager(  653): Slow operation: 112ms so far, now at startProcess: done starting proc!
+12-27 22:38:00.579 W/ActivityManager(  653): Slow operation: 336ms so far, now at finishAttachApplicationInner: after mServices.attachApplicationLocked
+12-27 22:38:00.595 W/ActivityManager(  653): Slow operation: 352ms so far, now at finishAttachApplicationInner: after dispatching broadcasts
+12-27 22:38:00.994 W/ActivityManager(  653): Slow operation: 423ms so far, now at finishAttachApplicationInner: after mServices.attachApplicationLocked
+12-27 22:38:00.994 W/ActivityManager(  653): Slow operation: 423ms so far, now at finishAttachApplicationInner: after dispatching broadcasts
+12-27 22:38:00.995 W/ActivityManager(  653): Slow operation: 621ms so far, now at startProcess: returned from zygote!
+12-27 22:38:00.995 W/ActivityManager(  653): Slow operation: 622ms so far, now at startProcess: done updating battery stats
+12-27 22:38:00.995 W/ActivityManager(  653): Slow operation: 622ms so far, now at startProcess: building log message
+12-27 22:38:00.995 I/ActivityManager(  653): Start proc 3288:com.google.android.dialer/u0a160 for bound-service {com.google.android.dialer/com.android.voicemail.impl.DialerVisualVoicemailService}
+12-27 22:38:00.995 W/ActivityManager(  653): Slow operation: 622ms so far, now at startProcess: starting to update pids map
+12-27 22:38:01.013 W/ActivityManager(  653): Slow operation: 639ms so far, now at startProcess: done updating pids map
+12-27 22:38:01.442 W/ActivityManager(  653): Slow operation: 161ms so far, now at finishAttachApplicationInner: after mServices.attachApplicationLocked
+12-27 22:38:01.442 W/ActivityManager(  653): Slow operation: 161ms so far, now at finishAttachApplicationInner: after dispatching broadcasts
+12-27 22:38:02.340 I/ActivityManager(  653): Background started FGS: Allowed [callingPackage: com.google.android.apps.wellbeing; callingUid: 10164; uidState: BTOP; uidBFSL: [BFSL]; BFGS denied: false; intent: Intent { xflg=0x4 cmp=com.google.android.apps.wellbeing/com.google.apps.tiktok.concurrent.InternalForegroundService (has extras) }; code:BACKGROUND_ACTIVITY_PERMISSION; tempAllowListReason:<null>; allowWiu:58; targetSdkVersion:37; callerTargetSdkVersion:37; startForegroundCount:0; bindFromPackage:null; isBindService:false]
+12-27 22:38:02.469 W/ActivityManager(  653): Slow operation: 641ms so far, now at startProcess: returned from zygote!
+12-27 22:38:02.469 W/ActivityManager(  653): Slow operation: 641ms so far, now at startProcess: done updating battery stats
+12-27 22:38:02.469 W/ActivityManager(  653): Slow operation: 641ms so far, now at startProcess: building log message
+12-27 22:38:02.469 I/ActivityManager(  653): Start proc 3360:com.android.externalstorage/u0a110 for broadcast {com.android.externalstorage/com.android.externalstorage.MountReceiver}
+12-27 22:38:02.469 W/ActivityManager(  653): Slow operation: 641ms so far, now at startProcess: starting to update pids map
+12-27 22:38:02.469 W/ActivityManager(  653): Slow operation: 641ms so far, now at startProcess: done updating pids map
+12-27 22:38:02.807 I/ActivityManager(  653): Process com.google.android.nfc (pid 3097) has died: pers PER 
+12-27 22:38:02.807 W/ActivityManager(  653): Re-adding persistent process ProcessRecord{619f5bf 3097:com.google.android.nfc/1027}
+12-27 22:38:03.423 W/ActivityManager(  653): Slow operation: 615ms so far, now at startProcess: returned from zygote!
+12-27 22:38:03.423 W/ActivityManager(  653): Slow operation: 615ms so far, now at startProcess: done updating battery stats
+12-27 22:38:03.423 W/ActivityManager(  653): Slow operation: 615ms so far, now at startProcess: building log message
+12-27 22:38:03.423 I/ActivityManager(  653): Start proc 3411:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 22:38:03.423 W/ActivityManager(  653): Slow operation: 616ms so far, now at startProcess: starting to update pids map
+12-27 22:38:03.429 W/ActivityManager(  653): Slow operation: 621ms so far, now at startProcess: done updating pids map
+12-27 22:38:04.050 W/ActivityManager(  653): Slow operation: 52ms so far, now at startProcess: done updating battery stats
+12-27 22:38:04.051 W/ActivityManager(  653): Slow operation: 52ms so far, now at startProcess: building log message
+12-27 22:38:04.051 I/ActivityManager(  653): Start proc 3451:com.android.providers.calendar/u0a127 for broadcast {com.android.providers.calendar/com.android.providers.calendar.CalendarUpgradeReceiver}
+12-27 22:38:04.051 W/ActivityManager(  653): Slow operation: 52ms so far, now at startProcess: starting to update pids map
+12-27 22:38:04.051 W/ActivityManager(  653): Slow operation: 52ms so far, now at startProcess: done updating pids map
+12-27 22:38:04.403 W/ActivityManager(  653): Slow operation: 299ms so far, now at startProcess: done updating battery stats
+12-27 22:38:04.404 W/ActivityManager(  653): Slow operation: 300ms so far, now at startProcess: building log message
+12-27 22:38:04.407 I/ActivityManager(  653): Start proc 3464:com.spottventures.onus:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for bound-service {com.spottventures.onus/org.chromium.content.app.SandboxedProcessService0:0}
+12-27 22:38:04.407 W/ActivityManager(  653): Slow operation: 303ms so far, now at startProcess: starting to update pids map
+12-27 22:38:04.415 W/ActivityManager(  653): Slow operation: 312ms so far, now at startProcess: done updating pids map
+12-27 22:38:04.459 W/ActivityManager(  653): Slow operation: 59ms so far, now at attachApplicationLocked: immediately after bindApplication
+12-27 22:38:04.465 W/ActivityManager(  653): Slow operation: 66ms so far, now at attachApplicationLocked: after updateLruProcessLocked
+12-27 22:38:04.485 W/ActivityManager(  653): Slow operation: 85ms so far, now at attachApplicationLocked: after updateOomAdjLocked
+12-27 22:38:04.571 W/ActivityManager(  653): Slow operation: 467ms so far, now at startProcess: returned from zygote!
+12-27 22:38:04.684 W/ActivityManager(  653): Slow operation: 60ms so far, now at finishAttachApplicationInner: after mServices.attachApplicationLocked
+12-27 22:38:04.685 W/ActivityManager(  653): Slow operation: 60ms so far, now at finishAttachApplicationInner: after dispatching broadcasts
+12-27 22:38:05.965 W/ActivityManager(  653): Slow operation: 378ms so far, now at startProcess: returned from zygote!
+12-27 22:38:05.965 W/ActivityManager(  653): Slow operation: 378ms so far, now at startProcess: done updating battery stats
+12-27 22:38:05.966 W/ActivityManager(  653): Slow operation: 379ms so far, now at startProcess: building log message
+12-27 22:38:05.966 I/ActivityManager(  653): Start proc 3563:com.google.android.packageinstaller/u0a111 for broadcast {com.google.android.packageinstaller/com.android.packageinstaller.PackageInstalledReceiver}
+12-27 22:38:05.966 W/ActivityManager(  653): Slow operation: 379ms so far, now at startProcess: starting to update pids map
+12-27 22:38:05.966 W/ActivityManager(  653): Slow operation: 380ms so far, now at startProcess: done updating pids map
+12-27 22:38:06.264 W/ActivityManager(  653): Slow operation: 128ms so far, now at finishAttachApplicationInner: after mServices.attachApplicationLocked
+12-27 22:38:06.264 W/ActivityManager(  653): Slow operation: 128ms so far, now at finishAttachApplicationInner: after dispatching broadcasts
+12-27 22:38:06.282 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10237, TargetPkg: com.spottventures.onus
+12-27 22:38:06.289 I/OnusPlayer( 3227): car autoplay setting: default=on now=on
+12-27 22:38:07.113 I/ActivityManager(  653): Process PhantomProcessRecord {9789181 3549:3464:com.spottventures.onus:com.google.android.webview:sandboxed_process0:org.chromium.content.app.Sand/u0a89000i0} died
+12-27 22:38:07.153 E/chromium( 3464): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:38:07.153 E/chromium( 3464): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:38:07.851 W/ActivityManager(  653): Slow operation: 652ms so far, now at startProcess: returned from zygote!
+12-27 22:38:07.854 W/ActivityManager(  653): Slow operation: 656ms so far, now at startProcess: done updating battery stats
+12-27 22:38:07.855 W/ActivityManager(  653): Slow operation: 656ms so far, now at startProcess: building log message
+12-27 22:38:07.855 I/ActivityManager(  653): Start proc 3619:com.google.android.webview:webview_service/u0a173 for bound-service {com.google.android.webview/org.chromium.android_webview.services.VariationsSeedServer}
+12-27 22:38:07.855 W/ActivityManager(  653): Slow operation: 656ms so far, now at startProcess: starting to update pids map
+12-27 22:38:07.861 W/ActivityManager(  653): Slow operation: 662ms so far, now at startProcess: done updating pids map
+12-27 22:38:08.173 W/ActivityManager(  653): Slow operation: 305ms so far, now at finishAttachApplicationInner: after mServices.attachApplicationLocked
+12-27 22:38:08.201 W/ActivityManager(  653): Slow operation: 333ms so far, now at finishAttachApplicationInner: after dispatching broadcasts
+12-27 22:38:08.210 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: 10220, SourcePkg: null, TargetUid: 10220, TargetPkg: com.google.android.gms
+12-27 22:38:08.380 W/ActivityManager(  653): Slow operation: 88ms so far, now at attachApplicationLocked: immediately after bindApplication
+12-27 22:38:08.380 W/ActivityManager(  653): Slow operation: 88ms so far, now at attachApplicationLocked: after updateLruProcessLocked
+12-27 22:38:08.380 W/ActivityManager(  653): Slow operation: 88ms so far, now at attachApplicationLocked: after updateOomAdjLocked
+12-27 22:38:08.718 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10237, TargetPkg: com.spottventures.onus
+12-27 22:38:08.815 W/ActivityManager(  653): pid 653 system sent binder code 28 with flags 1 and got error -32
+12-27 22:38:08.815 W/ActivityManager(  653): Failed to clear dns cache for: com.google.android.nfc
+12-27 22:38:08.897 W/ActivityManager(  653): pid 653 system sent binder code 15 with flags 1 and got error -32
+12-27 22:38:08.897 I/ActivityManager(  653): Killing 3411:com.google.android.nfc/1027 (adj -800): Can't deliver broadcast
+12-27 22:38:09.076 I/ActivityManager(  653): Process com.google.android.nfc (pid 3411) has died: pers PER 
+12-27 22:38:09.102 W/ActivityManager(  653): Re-adding persistent process ProcessRecord{619f5bf 3411:com.google.android.nfc/1027}
+12-27 22:38:09.636 W/ActivityManager(  653): Slow operation: 533ms so far, now at startProcess: returned from zygote!
+12-27 22:38:09.636 W/ActivityManager(  653): Slow operation: 533ms so far, now at startProcess: done updating battery stats
+12-27 22:38:09.636 W/ActivityManager(  653): Slow operation: 533ms so far, now at startProcess: building log message
+12-27 22:38:09.636 I/ActivityManager(  653): Start proc 3670:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 22:38:09.637 W/ActivityManager(  653): Slow operation: 533ms so far, now at startProcess: starting to update pids map
+12-27 22:38:09.638 W/ActivityManager(  653): Slow operation: 535ms so far, now at startProcess: done updating pids map
+12-27 22:38:09.770 W/ActivityManager(  653): Slow operation: 475ms so far, now at finishAttachApplicationInner: after mServices.attachApplicationLocked
+12-27 22:38:09.770 W/ActivityManager(  653): Slow operation: 475ms so far, now at finishAttachApplicationInner: after dispatching broadcasts
+12-27 22:38:10.160 W/ActivityManager(  653): Slow operation: 118ms so far, now at attachApplicationLocked: before bindApplication
+12-27 22:38:10.171 W/ActivityManager(  653): Slow operation: 130ms so far, now at attachApplicationLocked: immediately before bindApplication
+12-27 22:38:10.173 W/ActivityManager(  653): Slow operation: 131ms so far, now at attachApplicationLocked: immediately after bindApplication
+12-27 22:38:10.200 W/ActivityManager(  653): Slow operation: 158ms so far, now at attachApplicationLocked: after updateLruProcessLocked
+12-27 22:38:10.215 W/ActivityManager(  653): Slow operation: 173ms so far, now at attachApplicationLocked: after updateOomAdjLocked
+12-27 22:38:11.078 W/ActivityManager(  653): Unable to start service Intent { act=com.google.android.apps.safetycore.signals.BIND xflg=0x4 pkg=com.google.android.gms } U=0: not found
+12-27 22:38:11.674 W/ActivityManager(  653): Unbind failed: could not find connection for android.os.BinderProxy@c68363f
+12-27 22:38:11.729 W/ActivityManager(  653): Slow operation: 539ms so far, now at startProcess: returned from zygote!
+12-27 22:38:11.729 W/ActivityManager(  653): Slow operation: 539ms so far, now at startProcess: done updating battery stats
+12-27 22:38:11.729 W/ActivityManager(  653): Slow operation: 539ms so far, now at startProcess: building log message
+12-27 22:38:11.729 I/ActivityManager(  653): Start proc 3702:com.android.chrome/u0a180 for broadcast {com.android.chrome/com.google.android.apps.chrome.rlz.RevenueStatsConfigurationUpdateReceiver}
+12-27 22:38:11.729 W/ActivityManager(  653): Slow operation: 539ms so far, now at startProcess: starting to update pids map
+12-27 22:38:11.729 W/ActivityManager(  653): Slow operation: 539ms so far, now at startProcess: done updating pids map
+12-27 22:38:13.230 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10176, TargetPkg: com.google.android.tts
+12-27 22:38:14.311 W/ActivityManager(  653): Slow operation: 51ms so far, now at finishAttachApplicationInner: after mServices.attachApplicationLocked
+12-27 22:38:14.363 W/ActivityManager(  653): Slow operation: 103ms so far, now at finishAttachApplicationInner: after dispatching broadcasts
+12-27 22:38:15.722 W/ActivityManager(  653): Slow operation: 158ms so far, now at startProcess: done creating new process record
+12-27 22:38:15.723 W/ActivityManager(  653): Slow operation: 160ms so far, now at startProcess: stepping in to startProcess
+12-27 22:38:15.740 W/ActivityManager(  653): Slow operation: 176ms so far, now at startProcess: done starting proc!
+12-27 22:38:16.067 W/ActivityManager(  653): Slow operation: 343ms so far, now at startProcess: done updating battery stats
+12-27 22:38:16.067 W/ActivityManager(  653): Slow operation: 343ms so far, now at startProcess: building log message
+12-27 22:38:16.067 I/ActivityManager(  653): Start proc 3791:com.android.carrierdefaultapp/u0a145 for broadcast {com.android.carrierdefaultapp/com.android.carrierdefaultapp.CarrierDefaultBroadcastReceiver}
+12-27 22:38:16.067 W/ActivityManager(  653): Slow operation: 343ms so far, now at startProcess: starting to update pids map
+12-27 22:38:16.067 W/ActivityManager(  653): Slow operation: 343ms so far, now at startProcess: done updating pids map
+12-27 22:38:16.148 W/ActivityManager(  653): pid 653 system sent binder code 4 with flags 1 and got error -32
+12-27 22:38:16.188 W/ActivityManager(  653): Slow operation: 464ms so far, now at startProcess: returned from zygote!
+12-27 22:38:16.189 I/ActivityManager(  653): Process com.google.android.nfc (pid 3670) has died: pers PER 
+12-27 22:38:16.197 W/ActivityManager(  653): Re-adding persistent process ProcessRecord{619f5bf 3670:com.google.android.nfc/1027}
+12-27 22:38:16.384 W/ActivityManager(  653): Slow operation: 187ms so far, now at startProcess: asking zygote to start proc
+12-27 22:38:16.477 W/ActivityManager(  653): Slow operation: 280ms so far, now at startProcess: done updating battery stats
+12-27 22:38:16.477 W/ActivityManager(  653): Slow operation: 280ms so far, now at startProcess: building log message
+12-27 22:38:16.477 I/ActivityManager(  653): Start proc 3805:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 22:38:16.477 W/ActivityManager(  653): Slow operation: 280ms so far, now at startProcess: starting to update pids map
+12-27 22:38:16.477 W/ActivityManager(  653): Slow operation: 280ms so far, now at startProcess: done updating pids map
+12-27 22:38:16.500 W/ActivityManager(  653): Slow operation: 300ms so far, now at startProcess: returned from zygote!
+12-27 22:38:17.227 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10176, TargetPkg: com.google.android.tts
+12-27 22:38:17.754 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10220, TargetPkg: com.google.android.gms
+12-27 22:38:18.049 I/ActivityManager(  653): Start proc 3845:com.google.android.documentsui/u0a117 for broadcast {com.google.android.documentsui/com.android.documentsui.PreBootReceiver}
+12-27 22:38:18.492 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10220, TargetPkg: com.google.android.gms
+12-27 22:38:19.097 W/ActivityManager(  653): Slow operation: 55ms so far, now at finishAttachApplicationInner: after dispatching broadcasts
+12-27 22:38:21.062 I/ActivityManager(  653): Process com.google.android.nfc (pid 3805) has died: pers PER 
+12-27 22:38:21.062 W/ActivityManager(  653): Re-adding persistent process ProcessRecord{619f5bf 3805:com.google.android.nfc/1027}
+12-27 22:38:21.197 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: 10220, SourcePkg: null, TargetUid: 10220, TargetPkg: com.google.android.gms
+12-27 22:38:21.223 W/ActivityManager(  653): Slow operation: 160ms so far, now at startProcess: returned from zygote!
+12-27 22:38:21.223 W/ActivityManager(  653): Slow operation: 160ms so far, now at startProcess: done updating battery stats
+12-27 22:38:21.223 W/ActivityManager(  653): Slow operation: 160ms so far, now at startProcess: building log message
+12-27 22:38:21.223 I/ActivityManager(  653): Start proc 3938:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 22:38:21.223 W/ActivityManager(  653): Slow operation: 160ms so far, now at startProcess: starting to update pids map
+12-27 22:38:21.223 W/ActivityManager(  653): Slow operation: 160ms so far, now at startProcess: done updating pids map
+12-27 22:38:21.713 I/ActivityManager(  653): Start proc 3965:com.android.traceur/u0a139 for broadcast {com.android.traceur/com.android.traceur.Receiver}
+12-27 22:38:22.358 I/ActivityManager(  653): Start proc 3992:com.android.camera2/u0a186 for broadcast {com.android.camera2/com.android.camera.SetActivitiesCameraReceiver}
+12-27 22:38:22.383 W/ActivityManager(  653): Slow operation: 72ms so far, now at startProcess: done updating pids map
+12-27 22:38:22.846 W/ActivityManager(  653): Slow operation: 314ms so far, now at attachApplicationLocked: after updateOomAdjLocked
+12-27 22:38:23.173 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: 10116, SourcePkg: null, TargetUid: 10116, TargetPkg: com.android.mtp
+12-27 22:38:23.265 I/ActivityManager(  653): Start proc 4040:com.android.devicediagnostics/u0a125 for broadcast {com.android.devicediagnostics/com.android.devicediagnostics.BootCompleteReceiver}
+12-27 22:38:23.605 I/ActivityManager(  653): Background started FGS: Allowed [callingPackage: com.google.android.apps.wellbeing; callingUid: 10164; uidState: BFGS; uidBFSL: [BFSL]; BFGS denied: false; intent: Intent { xflg=0x4 cmp=com.google.android.apps.wellbeing/com.google.apps.tiktok.concurrent.InternalForegroundService (has extras) }; code:BACKGROUND_ACTIVITY_PERMISSION; tempAllowListReason:<null>; allowWiu:58; targetSdkVersion:37; callerTargetSdkVersion:37; startForegroundCount:0; bindFromPackage:null; isBindService:false]
+12-27 22:38:23.766 I/ActivityManager(  653): Killing 1825:com.android.devicelockcontroller/u0a231 (adj 0): change com.android.devicelockcontroller
+12-27 22:38:23.855 W/ActivityManager(  653): Service done with onDestroy, but not inDestroying: ServiceRecord{eaef999 u0 com.android.devicelockcontroller/androidx.work.impl.background.systemjob.SystemJobService c:android}, app=ProcessRecord{ce8a7f9 0:com.android.devicelockcontroller/u0a231}
+12-27 22:38:24.134 W/ActivityManager(  653): Slow operation: 58ms so far, now at startProcess: returned from zygote!
+12-27 22:38:24.135 W/ActivityManager(  653): Slow operation: 58ms so far, now at startProcess: done updating battery stats
+12-27 22:38:24.135 W/ActivityManager(  653): Slow operation: 58ms so far, now at startProcess: building log message
+12-27 22:38:24.135 I/ActivityManager(  653): Start proc 4096:com.android.dynsystem/1000 for broadcast {com.android.dynsystem/com.android.dynsystem.BootCompletedReceiver}
+12-27 22:38:24.135 W/ActivityManager(  653): Slow operation: 58ms so far, now at startProcess: starting to update pids map
+12-27 22:38:24.139 W/ActivityManager(  653): Slow operation: 62ms so far, now at startProcess: done updating pids map
+12-27 22:38:24.379 I/ActivityManager(  653): Start proc 4121:com.android.dynsystem:dynsystem/1000 for started-service {com.android.dynsystem/com.android.dynsystem.DynamicSystemInstallationService}
+12-27 22:38:24.408 I/ActivityManager(  653): Start proc 4129:com.android.nfc/1027 for broadcast {com.android.nfc/com.android.nfc.NfcMigrationBootCompleteReceiver}
+12-27 22:38:24.578 I/ActivityManager(  653): Killing 1821:com.google.android.ext.services/u0a216 (adj 0): change com.google.android.ext.services
+12-27 22:38:24.580 W/ActivityManager(  653): Scheduling restart of crashed service com.google.android.ext.services/android.ext.services.autofill.InlineSuggestionRenderServiceImpl in 1182ms for connection
+12-27 22:38:24.658 W/ActivityManager(  653): Slow operation: 70ms so far, now at finishAttachApplicationInner: after mServices.attachApplicationLocked
+12-27 22:38:24.658 W/ActivityManager(  653): Slow operation: 70ms so far, now at finishAttachApplicationInner: after dispatching broadcasts
+12-27 22:38:24.782 W/ActivityManager(  653): Slow operation: 96ms so far, now at startProcess: returned from zygote!
+12-27 22:38:24.810 W/ActivityManager(  653): Slow operation: 125ms so far, now at startProcess: done updating battery stats
+12-27 22:38:24.811 W/ActivityManager(  653): Slow operation: 125ms so far, now at startProcess: building log message
+12-27 22:38:24.811 I/ActivityManager(  653): Start proc 4157:com.android.shell/2000 for broadcast {com.android.shell/com.android.shell.HeapDumpReceiver}
+12-27 22:38:24.811 W/ActivityManager(  653): Slow operation: 125ms so far, now at startProcess: starting to update pids map
+12-27 22:38:24.811 W/ActivityManager(  653): Slow operation: 125ms so far, now at startProcess: done updating pids map
+12-27 22:38:25.039 W/ActivityManager(  653): Unable to start service Intent { act=android.proximity.ProximityProviderService xflg=0x4 cmp=com.google.android.crossdeviceaccessservice/.primary.proximityprovider.service.ProximityProviderService } U=0: not found
+12-27 22:38:25.112 W/ActivityManager(  653): Slow operation: 75ms so far, now at startProcess: returned from zygote!
+12-27 22:38:25.113 W/ActivityManager(  653): Slow operation: 76ms so far, now at startProcess: done updating battery stats
+12-27 22:38:25.113 W/ActivityManager(  653): Slow operation: 76ms so far, now at startProcess: building log message
+12-27 22:38:25.113 I/ActivityManager(  653): Start proc 4186:com.google.android.apps.pulse/u0a150 for broadcast {com.google.android.apps.pulse/com.google.android.apps.pulse.receiver.InitReceiver}
+12-27 22:38:25.113 W/ActivityManager(  653): Slow operation: 76ms so far, now at startProcess: starting to update pids map
+12-27 22:38:25.113 W/ActivityManager(  653): Slow operation: 76ms so far, now at startProcess: done updating pids map
+12-27 22:38:25.355 I/ActivityManager(  653): Process com.google.android.nfc (pid 3938) has died: pers PER 
+12-27 22:38:25.357 W/ActivityManager(  653): Re-adding persistent process ProcessRecord{619f5bf 3938:com.google.android.nfc/1027}
+12-27 22:38:25.372 I/ActivityManager(  653): Start proc 4226:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 22:38:25.659 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10150, TargetPkg: com.google.android.apps.pulse
+12-27 22:38:26.037 W/ActivityManager(  653): Slow operation: 121ms so far, now at finishAttachApplicationInner: after mServices.attachApplicationLocked
+12-27 22:38:26.038 W/ActivityManager(  653): Slow operation: 122ms so far, now at finishAttachApplicationInner: after dispatching broadcasts
+12-27 22:38:26.120 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10220, TargetPkg: com.google.android.gms
+12-27 22:38:26.158 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10150, TargetPkg: com.google.android.apps.pulse
+12-27 22:38:26.530 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: 10220, SourcePkg: null, TargetUid: 10220, TargetPkg: com.google.android.gms
+12-27 22:38:26.562 W/ActivityManager(  653): Slow operation: 324ms so far, now at startProcess: returned from zygote!
+12-27 22:38:26.562 W/ActivityManager(  653): Slow operation: 324ms so far, now at startProcess: done updating battery stats
+12-27 22:38:26.563 W/ActivityManager(  653): Slow operation: 324ms so far, now at startProcess: building log message
+12-27 22:38:26.563 I/ActivityManager(  653): Start proc 4282:com.google.android.configupdater/u0a154 for broadcast {com.google.android.configupdater/com.google.android.configupdater.carrierid.CarrierIdUpdateRequestReceiver}
+12-27 22:38:26.563 W/ActivityManager(  653): Slow operation: 324ms so far, now at startProcess: starting to update pids map
+12-27 22:38:26.576 W/ActivityManager(  653): Slow operation: 337ms so far, now at startProcess: done updating pids map
+12-27 22:38:26.682 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10220, TargetPkg: com.google.android.gms
+12-27 22:38:26.926 I/ActivityManager(  653): Start proc 4315:com.google.android.federatedcompute/u0a218 for broadcast {com.google.android.federatedcompute/com.android.federatedcompute.services.FederatedComputeBroadcastReceiver}
+12-27 22:38:27.107 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10220, TargetPkg: com.google.android.gms
+12-27 22:38:27.145 I/ActivityManager(  653): Start proc 4331:com.google.android.healthconnect.controller/u0a229 for broadcast {com.google.android.healthconnect.controller/com.android.healthconnect.controller.safetycenter.SafetySourceBroadcastReceiver}
+12-27 22:38:27.162 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10220, TargetPkg: com.google.android.gms
+12-27 22:38:27.167 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10220, TargetPkg: com.google.android.gms
+12-27 22:38:27.184 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10220, TargetPkg: com.google.android.gms
+12-27 22:38:27.198 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10220, TargetPkg: com.google.android.gms
+12-27 22:38:27.202 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10220, TargetPkg: com.google.android.gms
+12-27 22:38:27.437 I/ActivityManager(  653): Start proc 4351:com.google.android.ondevicepersonalization.services/u0a217 for broadcast {com.google.android.ondevicepersonalization.services/com.android.ondevicepersonalization.services.OnDevicePersonalizationBroadcastReceiver}
+12-27 22:38:27.698 I/ActivityManager(  653): Start proc 4367:com.google.android.projection.gearhead:car/u0a157 for broadcast {com.google.android.projection.gearhead/com.google.android.apps.auto.carservice.gmscorecompatstub.StubComponentInitReceiver}
+12-27 22:38:27.915 I/ActivityManager(  653): Start proc 4388:com.google.android.settings.intelligence/u0a158 for broadcast {com.google.android.settings.intelligence/com.google.android.settings.intelligence.libs.instrumentation.snapshot.SnapshotBroadcastReceiver}
+12-27 22:38:28.803 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10158, TargetPkg: com.google.android.settings.intelligence
+12-27 22:38:28.865 I/OnusBox ( 3227): state null -> OPENING, visible=true
+12-27 22:38:28.866 I/ActivityManager(  653): Background started FGS: Allowed [callingPackage: com.spottventures.onus; callingUid: 10237; uidState: TOP ; uidBFSL: [BFSL]; BFGS denied: false; intent: Intent { xflg=0x4 cmp=com.spottventures.onus/.box.BoxService }; code:PROC_STATE_TOP; tempAllowListReason:<df5627f android.intent.action.BOOT_COMPLETED/u0/0x20c1,reasonCode:BOOT_COMPLETED,duration:20000,callingUid:1000>; allowWiu:12; targetSdkVersion:37; callerTargetSdkVersion:37; startForegroundCount:0; bindFromPackage:null; isBindService:false]
+12-27 22:38:28.877 I/OnusBox ( 3227): open
+12-27 22:38:29.095 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10158, TargetPkg: com.google.android.settings.intelligence
+12-27 22:38:29.330 E/ActivityManager(  653): Unable to freeze binder for 4388: -11
+12-27 22:38:29.341 I/ActivityManager(  653): Killing 4388:com.google.android.settings.intelligence/u0a158 (adj 0): change com.google.android.settings.intelligence
+12-27 22:38:29.374 W/ActivityManager(  653): pid 653 system sent binder code 1 with flags 1 and got error -32
+12-27 22:38:29.454 W/ActivityManager(  653): pid 653 system sent binder code 15 with flags 1 and got error -32
+12-27 22:38:29.455 I/ActivityManager(  653): Killing 4226:com.google.android.nfc/1027 (adj -800): Can't deliver broadcast
+12-27 22:38:29.455 W/ActivityManager(  653): pid 653 system sent binder code 15 with flags 1 and got error -32
+12-27 22:38:29.455 I/ActivityManager(  653): Killing 4226:com.google.android.nfc/1027 (adj -800): Can't deliver broadcast
+12-27 22:38:29.623 W/ActivityManager(  653): finishReceiver: no app for android.os.BinderProxy@a6de101
+12-27 22:38:29.632 W/ActivityManager(  653): ProcessRecord{466b613 0:com.google.android.settings.intelligence/u0a158} is attached to a previous process 4388
+12-27 22:38:29.643 I/ActivityManager(  653): Process com.google.android.nfc (pid 4226) has died: pers PER 
+12-27 22:38:29.645 W/ActivityManager(  653): Re-adding persistent process ProcessRecord{619f5bf 4226:com.google.android.nfc/1027}
+12-27 22:38:29.665 I/ActivityManager(  653): Start proc 4475:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 22:38:29.701 W/ActivityManager(  653): pid 1528 com.google.android.gms.persistent sent binder code 3 with flags 0 and got error -32
+12-27 22:38:29.703 W/ActivityManager(  653): Slow operation: 70ms so far, now at startProcess: returned from zygote!
+12-27 22:38:29.704 W/ActivityManager(  653): Slow operation: 71ms so far, now at startProcess: done updating battery stats
+12-27 22:38:29.704 W/ActivityManager(  653): Slow operation: 71ms so far, now at startProcess: building log message
+12-27 22:38:29.704 I/ActivityManager(  653): Start proc 4485:com.google.android.settings.intelligence/u0a158 for broadcast {com.google.android.settings.intelligence/com.google.android.settings.intelligence.modules.batterywidget.impl.BatteryWidgetBootBroadcastReceiver}
+12-27 22:38:29.704 W/ActivityManager(  653): Slow operation: 71ms so far, now at startProcess: starting to update pids map
+12-27 22:38:29.704 W/ActivityManager(  653): Slow operation: 71ms so far, now at startProcess: done updating pids map
+12-27 22:38:30.238 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: 10220, SourcePkg: null, TargetUid: 10220, TargetPkg: com.google.android.gms
+12-27 22:38:31.318 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: 10220, SourcePkg: null, TargetUid: 10220, TargetPkg: com.google.android.gms
+12-27 22:38:31.728 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10158, TargetPkg: com.google.android.settings.intelligence
+12-27 22:38:32.068 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: 10220, SourcePkg: null, TargetUid: 10220, TargetPkg: com.google.android.gms
+12-27 22:38:32.068 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10220, TargetPkg: com.google.android.gms
+12-27 22:38:32.069 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: 10220, SourcePkg: null, TargetUid: 10220, TargetPkg: com.google.android.gms
+12-27 22:38:32.303 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10158, TargetPkg: com.google.android.settings.intelligence
+12-27 22:38:32.426 W/ActivityManager(  653): pid 4485 com.google.android.settings.intelligence sent binder code 6 with flags 2 and got error -74
+12-27 22:38:33.060 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10220, TargetPkg: com.google.android.gms
+12-27 22:38:33.272 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: 10220, SourcePkg: null, TargetUid: 10220, TargetPkg: com.google.android.gms
+12-27 22:38:33.585 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: 10220, SourcePkg: null, TargetUid: 10220, TargetPkg: com.google.android.gms
+12-27 22:38:34.243 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: 10220, SourcePkg: null, TargetUid: 10220, TargetPkg: com.google.android.gms
+12-27 22:38:34.390 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: 10220, SourcePkg: null, TargetUid: 10220, TargetPkg: com.google.android.gms
+12-27 22:38:34.618 I/ActivityManager(  653): Process com.google.android.nfc (pid 4475) has died: pers PER 
+12-27 22:38:34.619 W/ActivityManager(  653): Re-adding persistent process ProcessRecord{619f5bf 4475:com.google.android.nfc/1027}
+12-27 22:38:34.652 I/ActivityManager(  653): Start proc 4661:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 22:38:34.656 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: 10220, SourcePkg: null, TargetUid: 10220, TargetPkg: com.google.android.gms
+12-27 22:38:34.885 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: 10220, SourcePkg: null, TargetUid: 10220, TargetPkg: com.google.android.gms
+12-27 22:38:35.750 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: 10220, SourcePkg: null, TargetUid: 10220, TargetPkg: com.google.android.gms
+12-27 22:38:36.171 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10220, TargetPkg: com.google.android.gms
+12-27 22:38:36.563 I/OnusBox ( 3227): state OPENING -> ON, visible=true
+12-27 22:38:36.675 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10220, TargetPkg: com.google.android.gms
+12-27 22:38:36.678 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: 10220, SourcePkg: null, TargetUid: 10220, TargetPkg: com.google.android.gms
+12-27 22:38:37.807 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10220, TargetPkg: com.google.android.gms
+12-27 22:38:38.247 I/ActivityManager(  653): Process com.google.android.nfc (pid 4661) has died: pers PER 
+12-27 22:38:38.248 W/ActivityManager(  653): Re-adding persistent process ProcessRecord{619f5bf 4661:com.google.android.nfc/1027}
+12-27 22:38:38.278 I/ActivityManager(  653): Start proc 4725:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 22:38:38.336 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10220, TargetPkg: com.google.android.gms
+12-27 22:38:38.454 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: 10220, SourcePkg: null, TargetUid: 10220, TargetPkg: com.google.android.gms
+12-27 22:38:40.794 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: 10220, SourcePkg: null, TargetUid: 10220, TargetPkg: com.google.android.gms
+12-27 22:38:42.340 I/ActivityManager(  653): Process com.google.android.nfc (pid 4725) has died: pers PER 
+12-27 22:38:42.345 W/ActivityManager(  653): Re-adding persistent process ProcessRecord{619f5bf 4725:com.google.android.nfc/1027}
+12-27 22:38:42.387 I/ActivityManager(  653): Start proc 4806:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 22:38:42.403 W/ActivityManager(  653): Slow operation: 57ms so far, now at startProcess: done updating pids map
+12-27 22:38:43.604 I/OnusBox ( 3227): state ON -> QUIET, visible=true
+12-27 22:38:43.995 I/OnusBox ( 3227): closed
+12-27 22:38:43.995 I/OnusBox ( 3227): state null -> OPENING, visible=true
+12-27 22:38:44.021 I/OnusBox ( 3227): open
+12-27 22:38:45.957 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10220, TargetPkg: com.google.android.gms
+12-27 22:38:45.967 I/ActivityManager(  653): Process com.google.android.nfc (pid 4806) has died: pers PER 
+12-27 22:38:45.972 W/ActivityManager(  653): Re-adding persistent process ProcessRecord{619f5bf 4806:com.google.android.nfc/1027}
+12-27 22:38:46.006 I/ActivityManager(  653): Start proc 4847:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 22:38:46.457 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10220, TargetPkg: com.google.android.gms
+12-27 22:38:48.073 I/ActivityManager(  653): Start proc 4872:com.google.android.adservices.api/u0a232 for bound-service {com.google.android.adservices.api/com.android.adservices.common.AdServicesCommonService}
+12-27 22:38:48.564 I/OnusBox ( 3227): state OPENING -> ON, visible=true
+12-27 22:38:48.799 I/ActivityManager(  653): Start proc 4900:com.google.android.ext.services/u0a216 for bound-service {com.google.android.ext.services/android.ext.services.storage.CacheQuotaServiceImpl}
+12-27 22:38:49.424 W/ActivityManager(  653): Slow operation: 137ms so far, now at finishAttachApplicationInner: after mServices.attachApplicationLocked
+12-27 22:38:49.424 W/ActivityManager(  653): Slow operation: 138ms so far, now at finishAttachApplicationInner: after dispatching broadcasts
+12-27 22:38:49.745 I/ActivityManager(  653): Process com.google.android.nfc (pid 4847) has died: pers PER 
+12-27 22:38:49.748 W/ActivityManager(  653): Re-adding persistent process ProcessRecord{619f5bf 4847:com.google.android.nfc/1027}
+12-27 22:38:49.802 W/ActivityManager(  653): Slow operation: 52ms so far, now at startProcess: returned from zygote!
+12-27 22:38:49.802 W/ActivityManager(  653): Slow operation: 52ms so far, now at startProcess: done updating battery stats
+12-27 22:38:49.802 W/ActivityManager(  653): Slow operation: 52ms so far, now at startProcess: building log message
+12-27 22:38:49.802 I/ActivityManager(  653): Start proc 4922:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 22:38:49.802 W/ActivityManager(  653): Slow operation: 52ms so far, now at startProcess: starting to update pids map
+12-27 22:38:49.802 W/ActivityManager(  653): Slow operation: 53ms so far, now at startProcess: done updating pids map
+12-27 22:38:53.617 I/ActivityManager(  653): Process com.google.android.nfc (pid 4922) has died: pers PER 
+12-27 22:38:53.618 W/ActivityManager(  653): Re-adding persistent process ProcessRecord{619f5bf 4922:com.google.android.nfc/1027}
+12-27 22:38:53.638 I/ActivityManager(  653): Start proc 4970:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 22:38:57.491 W/ActivityManager(  653): Unable to start service Intent { act=com.google.android.gms.home.wifipresence.service.START xflg=0x4 pkg=com.google.android.gms } U=0: not found
+12-27 22:38:57.493 W/ActivityManager(  653): Unbind failed: could not find connection for android.os.BinderProxy@6f5b750
+12-27 22:38:57.582 I/ActivityManager(  653): Process com.google.android.nfc (pid 4970) has died: pers PER 
+12-27 22:38:57.584 W/ActivityManager(  653): Re-adding persistent process ProcessRecord{619f5bf 4970:com.google.android.nfc/1027}
+12-27 22:38:57.599 I/ActivityManager(  653): Start proc 5010:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 22:38:57.778 W/ActivityManager(  653): Unable to start service Intent { act=com.google.android.gms.home.wifipresence.service.START xflg=0x4 pkg=com.google.android.gms } U=0: not found
+12-27 22:38:57.791 W/ActivityManager(  653): Unbind failed: could not find connection for android.os.BinderProxy@bebc140
+12-27 22:39:00.841 I/ActivityManager(  653): Process com.google.android.nfc (pid 5010) has died: pers PER 
+12-27 22:39:00.842 W/ActivityManager(  653): Re-adding persistent process ProcessRecord{619f5bf 5010:com.google.android.nfc/1027}
+12-27 22:39:00.888 I/ActivityManager(  653): Start proc 5070:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 22:39:04.184 I/ActivityManager(  653): Process com.google.android.nfc (pid 5070) has died: pers PER 
+12-27 22:39:04.187 W/ActivityManager(  653): Re-adding persistent process ProcessRecord{619f5bf 5070:com.google.android.nfc/1027}
+12-27 22:39:04.206 I/ActivityManager(  653): Start proc 5138:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 22:39:05.468 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10220, TargetPkg: com.google.android.gms
+12-27 22:39:05.686 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: 10220, SourcePkg: null, TargetUid: 10220, TargetPkg: com.google.android.gms
+12-27 22:39:05.968 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10220, TargetPkg: com.google.android.gms
+12-27 22:39:07.832 I/ActivityManager(  653): Process com.google.android.nfc (pid 5138) has died: pers PER 
+12-27 22:39:07.835 W/ActivityManager(  653): Re-adding persistent process ProcessRecord{619f5bf 5138:com.google.android.nfc/1027}
+12-27 22:39:07.851 I/ActivityManager(  653): Start proc 5193:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 22:39:09.253 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10220, TargetPkg: com.google.android.gms
+12-27 22:39:09.256 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10220, TargetPkg: com.google.android.gms
+12-27 22:39:11.265 I/ActivityManager(  653): Process com.google.android.nfc (pid 5193) has died: pers PER 
+12-27 22:39:11.268 W/ActivityManager(  653): Re-adding persistent process ProcessRecord{619f5bf 5193:com.google.android.nfc/1027}
+12-27 22:39:11.378 W/ActivityManager(  653): Slow operation: 109ms so far, now at startProcess: returned from zygote!
+12-27 22:39:11.383 W/ActivityManager(  653): Slow operation: 115ms so far, now at startProcess: done updating battery stats
+12-27 22:39:11.384 W/ActivityManager(  653): Slow operation: 115ms so far, now at startProcess: building log message
+12-27 22:39:11.384 I/ActivityManager(  653): Start proc 5221:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 22:39:11.384 W/ActivityManager(  653): Slow operation: 115ms so far, now at startProcess: starting to update pids map
+12-27 22:39:11.396 W/ActivityManager(  653): Slow operation: 128ms so far, now at startProcess: done updating pids map
+12-27 22:39:11.762 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: 10220, SourcePkg: null, TargetUid: 10220, TargetPkg: com.google.android.gms
+12-27 22:39:12.869 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: 10220, SourcePkg: null, TargetUid: 10220, TargetPkg: com.google.android.gms
+12-27 22:39:14.828 I/ActivityManager(  653): Process com.google.android.nfc (pid 5221) has died: pers PER 
+12-27 22:39:14.829 W/ActivityManager(  653): Re-adding persistent process ProcessRecord{619f5bf 5221:com.google.android.nfc/1027}
+12-27 22:39:14.853 I/ActivityManager(  653): Start proc 5244:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 22:39:17.970 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: 10220, SourcePkg: null, TargetUid: 10220, TargetPkg: com.google.android.gms
+12-27 22:39:18.016 I/ActivityManager(  653): Process com.google.android.nfc (pid 5244) has died: pers PER 
+12-27 22:39:18.020 W/ActivityManager(  653): Re-adding persistent process ProcessRecord{619f5bf 5244:com.google.android.nfc/1027}
+12-27 22:39:18.036 I/ActivityManager(  653): Start proc 5271:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 22:39:21.132 I/ActivityManager(  653): Process com.google.android.nfc (pid 5271) has died: pers PER 
+12-27 22:39:21.132 W/ActivityManager(  653): Re-adding persistent process ProcessRecord{619f5bf 5271:com.google.android.nfc/1027}
+12-27 22:39:21.143 I/ActivityManager(  653): Start proc 5293:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 22:39:24.281 I/ActivityManager(  653): Process com.google.android.nfc (pid 5293) has died: pers PER 
+12-27 22:39:24.282 W/ActivityManager(  653): Re-adding persistent process ProcessRecord{619f5bf 5293:com.google.android.nfc/1027}
+12-27 22:39:24.287 I/ActivityManager(  653): Start proc 5332:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 22:39:25.830 I/ActivityManager(  653): Process com.google.android.googlequicksearchbox:googleapp (pid 2615) has died: cch CEM 
+12-27 22:39:25.831 W/ActivityManager(  653): Scheduling restart of crashed service com.google.android.googlequicksearchbox/com.google.frameworks.client.data.android.server.tiktok.search.GoogleappProcessEndpointService in 1379ms for connection
+12-27 22:39:25.836 I/ActivityManager(  653): Process com.google.android.googlequicksearchbox:search (pid 2350) has died: cch CEM 
+12-27 22:39:25.836 W/ActivityManager(  653): pid 1906 com.google.android.googlequicksearchbox:interactor sent binder code 2 with flags 1 and got error -32
+12-27 22:39:27.351 I/ActivityManager(  653): Process com.google.android.nfc (pid 5332) has died: pers PER 
+12-27 22:39:27.352 W/ActivityManager(  653): Re-adding persistent process ProcessRecord{619f5bf 5332:com.google.android.nfc/1027}
+12-27 22:39:27.357 I/ActivityManager(  653): Start proc 5349:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 22:39:30.429 I/ActivityManager(  653): Process com.google.android.nfc (pid 5349) has died: pers PER 
+12-27 22:39:30.430 W/ActivityManager(  653): Re-adding persistent process ProcessRecord{619f5bf 5349:com.google.android.nfc/1027}
+12-27 22:39:30.435 I/ActivityManager(  653): Start proc 5367:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 22:39:33.486 I/ActivityManager(  653): Process com.google.android.nfc (pid 5367) has died: pers PER 
+12-27 22:39:33.487 W/ActivityManager(  653): Re-adding persistent process ProcessRecord{619f5bf 5367:com.google.android.nfc/1027}
+12-27 22:39:33.492 I/ActivityManager(  653): Start proc 5384:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 22:39:36.544 I/ActivityManager(  653): Process com.google.android.nfc (pid 5384) has died: pers PER 
+12-27 22:39:36.545 W/ActivityManager(  653): Re-adding persistent process ProcessRecord{619f5bf 5384:com.google.android.nfc/1027}
+12-27 22:39:36.549 I/ActivityManager(  653): Start proc 5401:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 22:39:39.604 I/ActivityManager(  653): Process com.google.android.nfc (pid 5401) has died: pers PER 
+12-27 22:39:39.605 W/ActivityManager(  653): Re-adding persistent process ProcessRecord{619f5bf 5401:com.google.android.nfc/1027}
+12-27 22:39:39.609 I/ActivityManager(  653): Start proc 5418:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 22:39:42.656 I/ActivityManager(  653): Process com.google.android.nfc (pid 5418) has died: pers PER 
+12-27 22:39:42.657 W/ActivityManager(  653): Re-adding persistent process ProcessRecord{619f5bf 5418:com.google.android.nfc/1027}
+12-27 22:39:42.666 I/ActivityManager(  653): Start proc 5449:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 22:39:43.047 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: 10220, SourcePkg: null, TargetUid: 10220, TargetPkg: com.google.android.gms
+12-27 22:39:45.741 I/ActivityManager(  653): Process com.google.android.nfc (pid 5449) has died: pers PER 
+12-27 22:39:45.741 W/ActivityManager(  653): Re-adding persistent process ProcessRecord{619f5bf 5449:com.google.android.nfc/1027}
+12-27 22:39:45.746 I/ActivityManager(  653): Start proc 5474:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 22:39:47.274 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10158, TargetPkg: com.google.android.settings.intelligence
+12-27 22:39:47.274 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10158, TargetPkg: com.google.android.settings.intelligence
+12-27 22:39:47.293 I/ActivityManager(  653): Killing 4485:com.google.android.settings.intelligence/u0a158 (adj 0): change com.google.android.settings.intelligence
+12-27 22:39:47.297 W/ActivityManager(  653): Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.worker.RoutinesJobIntentService in 1165ms for connection
+12-27 22:39:47.303 W/ActivityManager(  653): ProcessRecord{dc27c32 0:com.google.android.settings.intelligence/u0a158} is attached to a previous process 4485
+12-27 22:39:47.350 I/ActivityManager(  653): Start proc 5495:com.google.android.settings.intelligence/u0a158 for bound-service {com.google.android.settings.intelligence/androidx.work.impl.background.systemjob.SystemJobService}
+12-27 22:39:47.504 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10158, TargetPkg: com.google.android.settings.intelligence
+12-27 22:39:47.522 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10158, TargetPkg: com.google.android.settings.intelligence
+12-27 22:39:47.542 W/ActivityManager(  653): Unable to start service Intent { act=com.google.android.gms.home.wifipresence.service.START xflg=0x4 pkg=com.google.android.gms } U=0: not found
+12-27 22:39:47.542 W/ActivityManager(  653): Unbind failed: could not find connection for android.os.BinderProxy@95c5674
+12-27 22:39:47.702 W/ActivityManager(  653): Unable to start service Intent { act=com.google.android.gms.home.wifipresence.service.START xflg=0x4 pkg=com.google.android.gms } U=0: not found
+12-27 22:39:47.702 W/ActivityManager(  653): Unbind failed: could not find connection for android.os.BinderProxy@6009f5e
+12-27 22:39:47.704 W/ActivityManager(  653): Unable to start service Intent { act=com.google.android.gms.home.wifipresence.service.START xflg=0x4 pkg=com.google.android.gms } U=0: not found
+12-27 22:39:47.704 W/ActivityManager(  653): Unbind failed: could not find connection for android.os.BinderProxy@f86af3f
+12-27 22:39:47.707 W/ActivityManager(  653): Unable to start service Intent { act=com.google.android.gms.home.wifipresence.service.START xflg=0x4 pkg=com.google.android.gms } U=0: not found
+12-27 22:39:47.707 W/ActivityManager(  653): Unbind failed: could not find connection for android.os.BinderProxy@dab10f8
+12-27 22:39:47.710 W/ActivityManager(  653): Unable to start service Intent { act=com.google.android.gms.home.wifipresence.service.START xflg=0x4 pkg=com.google.android.gms } U=0: not found
+12-27 22:39:47.711 W/ActivityManager(  653): Unbind failed: could not find connection for android.os.BinderProxy@8d1f9d1
+12-27 22:39:47.762 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10158, TargetPkg: com.google.android.settings.intelligence
+12-27 22:39:47.763 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10158, TargetPkg: com.google.android.settings.intelligence
+12-27 22:39:47.789 W/ActivityManager(  653): pid 5495 com.google.android.settings.intelligence sent binder code 6 with flags 2 and got error -74
+12-27 22:39:47.798 W/ActivityManager(  653): Unable to start service Intent { act=com.google.android.gms.home.wifipresence.service.START xflg=0x4 pkg=com.google.android.gms } U=0: not found
+12-27 22:39:47.798 W/ActivityManager(  653): Unbind failed: could not find connection for android.os.BinderProxy@84335c4
+12-27 22:39:48.817 I/ActivityManager(  653): Process com.google.android.nfc (pid 5474) has died: pers PER 
+12-27 22:39:48.817 W/ActivityManager(  653): Re-adding persistent process ProcessRecord{619f5bf 5474:com.google.android.nfc/1027}
+12-27 22:39:48.823 I/ActivityManager(  653): Start proc 5538:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 22:39:51.877 I/ActivityManager(  653): Process com.google.android.nfc (pid 5538) has died: pers PER 
+12-27 22:39:51.878 W/ActivityManager(  653): Re-adding persistent process ProcessRecord{619f5bf 5538:com.google.android.nfc/1027}
+12-27 22:39:51.882 I/ActivityManager(  653): Start proc 5555:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 22:39:53.034 W/ActivityManager(  653): pid 653 system sent binder code 2 with flags 1 and got error -32
+12-27 22:39:53.036 W/ActivityManager(  653): pid 653 system sent binder code 2 with flags 1 and got error -32
+12-27 22:39:53.037 W/ActivityManager(  653): pid 653 system sent binder code 2 with flags 1 and got error -32
+12-27 22:39:53.038 W/ActivityManager(  653): pid 653 system sent binder code 2 with flags 1 and got error -32
+12-27 22:39:53.039 W/ActivityManager(  653): pid 653 system sent binder code 2 with flags 1 and got error -32
+12-27 22:39:53.040 W/ActivityManager(  653): pid 653 system sent binder code 2 with flags 1 and got error -32
+12-27 22:39:53.041 W/ActivityManager(  653): pid 653 system sent binder code 2 with flags 1 and got error -32
+12-27 22:39:53.042 W/ActivityManager(  653): pid 653 system sent binder code 2 with flags 1 and got error -32
+12-27 22:39:53.043 W/ActivityManager(  653): pid 653 system sent binder code 2 with flags 1 and got error -32
+12-27 22:39:53.047 W/ActivityManager(  653): pid 653 system sent binder code 2 with flags 1 and got error -32
+12-27 22:39:53.047 W/ActivityManager(  653): pid 653 system sent binder code 2 with flags 1 and got error -32
+12-27 22:39:53.048 W/ActivityManager(  653): pid 653 system sent binder code 2 with flags 1 and got error -32
+12-27 22:39:53.050 W/ActivityManager(  653): pid 653 system sent binder code 2 with flags 1 and got error -32
+12-27 22:39:53.051 W/ActivityManager(  653): pid 653 system sent binder code 2 with flags 1 and got error -32
+12-27 22:39:53.054 W/ActivityManager(  653): pid 653 system sent binder code 2 with flags 1 and got error -32
+12-27 22:39:53.064 W/ActivityManager(  653): pid 653 system sent binder code 2 with flags 1 and got error -32
+12-27 22:39:53.119 W/ActivityManager(  653): pid 653 system sent binder code 2 with flags 1 and got error -32
+12-27 22:39:53.119 W/ActivityManager(  653): pid 653 system sent binder code 2 with flags 1 and got error -32
+12-27 22:39:53.120 W/ActivityManager(  653): pid 653 system sent binder code 2 with flags 1 and got error -32
+12-27 22:39:53.120 W/ActivityManager(  653): pid 653 system sent binder code 2 with flags 1 and got error -32
+12-27 22:39:53.128 W/ActivityManager(  653): pid 653 system sent binder code 2 with flags 1 and got error -32
+12-27 22:39:53.132 W/ActivityManager(  653): pid 653 system sent binder code 2 with flags 1 and got error -32
+12-27 22:39:53.132 W/ActivityManager(  653): pid 653 system sent binder code 2 with flags 1 and got error -32
+12-27 22:39:54.940 I/ActivityManager(  653): Process com.google.android.nfc (pid 5555) has died: pers PER 
+12-27 22:39:54.940 W/ActivityManager(  653): Re-adding persistent process ProcessRecord{619f5bf 5555:com.google.android.nfc/1027}
+12-27 22:39:54.945 I/ActivityManager(  653): Start proc 5572:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 22:39:57.270 W/ActivityManager(  653): pid 653 system sent binder code 2 with flags 1 and got error -32
+12-27 22:39:57.992 I/ActivityManager(  653): Process com.google.android.nfc (pid 5572) has died: pers PER 
+12-27 22:39:57.993 W/ActivityManager(  653): Re-adding persistent process ProcessRecord{619f5bf 5572:com.google.android.nfc/1027}
+12-27 22:39:57.997 I/ActivityManager(  653): Start proc 5597:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 22:40:01.044 I/ActivityManager(  653): Process com.google.android.nfc (pid 5597) has died: pers PER 
+12-27 22:40:01.045 W/ActivityManager(  653): Re-adding persistent process ProcessRecord{619f5bf 5597:com.google.android.nfc/1027}
+12-27 22:40:01.049 I/ActivityManager(  653): Start proc 5614:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 22:40:04.099 I/ActivityManager(  653): Process com.google.android.nfc (pid 5614) has died: pers PER 
+12-27 22:40:04.100 W/ActivityManager(  653): Re-adding persistent process ProcessRecord{619f5bf 5614:com.google.android.nfc/1027}
+12-27 22:40:04.107 I/ActivityManager(  653): Start proc 5631:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 22:40:07.167 I/ActivityManager(  653): Process com.google.android.nfc (pid 5631) has died: pers PER 
+12-27 22:40:07.168 W/ActivityManager(  653): Re-adding persistent process ProcessRecord{619f5bf 5631:com.google.android.nfc/1027}
+12-27 22:40:07.174 I/ActivityManager(  653): Start proc 5648:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 22:40:10.234 I/ActivityManager(  653): Process com.google.android.nfc (pid 5648) has died: pers PER 
+12-27 22:40:10.235 W/ActivityManager(  653): Re-adding persistent process ProcessRecord{619f5bf 5648:com.google.android.nfc/1027}
+12-27 22:40:10.241 I/ActivityManager(  653): Start proc 5665:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 22:40:13.289 I/ActivityManager(  653): Process com.google.android.nfc (pid 5665) has died: pers PER 
+12-27 22:40:13.290 W/ActivityManager(  653): Re-adding persistent process ProcessRecord{619f5bf 5665:com.google.android.nfc/1027}
+12-27 22:40:13.296 I/ActivityManager(  653): Start proc 5682:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 22:40:15.342 I/OnusBox ( 3227): state ON -> QUIET, visible=false
+12-27 22:40:15.399 I/OnusBox ( 3227): state QUIET -> ON, visible=false
+12-27 22:40:16.355 I/ActivityManager(  653): Process com.google.android.nfc (pid 5682) has died: pers PER 
+12-27 22:40:16.356 W/ActivityManager(  653): Re-adding persistent process ProcessRecord{619f5bf 5682:com.google.android.nfc/1027}
+12-27 22:40:16.362 I/ActivityManager(  653): Start proc 5702:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 22:40:19.430 I/ActivityManager(  653): Process com.google.android.nfc (pid 5702) has died: pers PER 
+12-27 22:40:19.431 W/ActivityManager(  653): Re-adding persistent process ProcessRecord{619f5bf 5702:com.google.android.nfc/1027}
+12-27 22:40:19.437 I/ActivityManager(  653): Start proc 5720:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 22:40:22.492 I/ActivityManager(  653): Process com.google.android.nfc (pid 5720) has died: pers PER 
+12-27 22:40:22.493 W/ActivityManager(  653): Re-adding persistent process ProcessRecord{619f5bf 5720:com.google.android.nfc/1027}
+12-27 22:40:22.499 I/ActivityManager(  653): Start proc 5737:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 22:40:25.562 I/ActivityManager(  653): Process com.google.android.nfc (pid 5737) has died: pers PER 
+12-27 22:40:25.563 W/ActivityManager(  653): Re-adding persistent process ProcessRecord{619f5bf 5737:com.google.android.nfc/1027}
+12-27 22:40:25.568 I/ActivityManager(  653): Start proc 5754:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 22:40:28.617 I/ActivityManager(  653): Process com.google.android.nfc (pid 5754) has died: pers PER 
+12-27 22:40:28.617 W/ActivityManager(  653): Re-adding persistent process ProcessRecord{619f5bf 5754:com.google.android.nfc/1027}
+12-27 22:40:28.622 I/ActivityManager(  653): Start proc 5771:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 22:40:31.681 I/ActivityManager(  653): Process com.google.android.nfc (pid 5771) has died: pers PER 
+12-27 22:40:31.682 W/ActivityManager(  653): Re-adding persistent process ProcessRecord{619f5bf 5771:com.google.android.nfc/1027}
+12-27 22:40:31.687 I/ActivityManager(  653): Start proc 5788:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 22:40:34.741 I/ActivityManager(  653): Process com.google.android.nfc (pid 5788) has died: pers PER 
+12-27 22:40:34.741 W/ActivityManager(  653): Re-adding persistent process ProcessRecord{619f5bf 5788:com.google.android.nfc/1027}
+12-27 22:40:34.746 I/ActivityManager(  653): Start proc 5805:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 22:40:37.803 I/ActivityManager(  653): Process com.google.android.nfc (pid 5805) has died: pers PER 
+12-27 22:40:37.803 W/ActivityManager(  653): Re-adding persistent process ProcessRecord{619f5bf 5805:com.google.android.nfc/1027}
+12-27 22:40:37.808 I/ActivityManager(  653): Start proc 5822:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 22:40:40.870 I/ActivityManager(  653): Process com.google.android.nfc (pid 5822) has died: pers PER 
+12-27 22:40:40.871 W/ActivityManager(  653): Re-adding persistent process ProcessRecord{619f5bf 5822:com.google.android.nfc/1027}
+12-27 22:40:40.898 I/ActivityManager(  653): Start proc 5873:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 22:40:44.296 I/ActivityManager(  653): Process com.google.android.nfc (pid 5873) has died: pers PER 
+12-27 22:40:44.298 W/ActivityManager(  653): Re-adding persistent process ProcessRecord{619f5bf 5873:com.google.android.nfc/1027}
+12-27 22:40:44.310 I/ActivityManager(  653): Start proc 5892:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 22:40:46.485 I/OnusBox ( 3227): state ON -> QUIET, visible=true
+12-27 22:40:46.551 I/OnusBox ( 3227): closed
+12-27 22:40:46.552 I/OnusBox ( 3227): state null -> OPENING, visible=true
+12-27 22:40:46.568 I/OnusBox ( 3227): open
+12-27 22:40:47.405 I/ActivityManager(  653): Process com.google.android.nfc (pid 5892) has died: pers PER 
+12-27 22:40:47.406 W/ActivityManager(  653): Re-adding persistent process ProcessRecord{619f5bf 5892:com.google.android.nfc/1027}
+12-27 22:40:47.415 I/ActivityManager(  653): Start proc 5930:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 22:40:49.294 I/OnusBox ( 3227): state OPENING -> ON, visible=true
+12-27 22:40:50.528 I/ActivityManager(  653): Process com.google.android.nfc (pid 5930) has died: pers PER 
+12-27 22:40:50.528 W/ActivityManager(  653): Re-adding persistent process ProcessRecord{619f5bf 5930:com.google.android.nfc/1027}
+12-27 22:40:50.540 I/ActivityManager(  653): Start proc 5958:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 22:40:53.736 I/ActivityManager(  653): Process com.google.android.nfc (pid 5958) has died: pers PER 
+12-27 22:40:53.737 W/ActivityManager(  653): Re-adding persistent process ProcessRecord{619f5bf 5958:com.google.android.nfc/1027}
+12-27 22:40:53.757 I/ActivityManager(  653): Start proc 5981:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 22:40:53.865 W/ActivityManager(  653): Slow operation: 69ms so far, now at attachApplicationLocked: after updateOomAdjLocked
+12-27 22:40:56.958 I/ActivityManager(  653): Process com.google.android.nfc (pid 5981) has died: pers PER 
+12-27 22:40:56.959 W/ActivityManager(  653): Re-adding persistent process ProcessRecord{619f5bf 5981:com.google.android.nfc/1027}
+12-27 22:40:56.964 I/ActivityManager(  653): Start proc 6000:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 22:40:58.654 I/OnusBox ( 3227): closed
+12-27 22:40:58.654 I/OnusBox ( 3227): state ON -> CLOSED, visible=false
+12-27 22:40:58.727 I/OnusBox ( 3227): state null -> CLOSED, visible=false
+12-27 22:40:58.797 W/ActivityManager(  653): Unbind failed: could not find connection for android.os.BinderProxy@1c6c6d9
+12-27 22:41:00.018 I/ActivityManager(  653): Process com.google.android.nfc (pid 6000) has died: pers PER 
+12-27 22:41:00.018 W/ActivityManager(  653): Re-adding persistent process ProcessRecord{619f5bf 6000:com.google.android.nfc/1027}
+12-27 22:41:00.024 I/ActivityManager(  653): Start proc 6042:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 22:41:03.105 I/ActivityManager(  653): Process com.google.android.nfc (pid 6042) has died: pers PER 
+12-27 22:41:03.105 W/ActivityManager(  653): Re-adding persistent process ProcessRecord{619f5bf 6042:com.google.android.nfc/1027}
+12-27 22:41:03.111 I/ActivityManager(  653): Start proc 6059:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 22:41:06.373 I/ActivityManager(  653): Process com.google.android.nfc (pid 6059) has died: pers PER 
+12-27 22:41:06.451 W/ActivityManager(  653): Re-adding persistent process ProcessRecord{619f5bf 6059:com.google.android.nfc/1027}
+12-27 22:41:06.493 I/ActivityManager(  653): Start proc 6130:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 22:41:06.756 W/ActivityManager(  653): Unable to start service Intent { act=com.google.android.play.core.splitinstall.BIND_SPLIT_INSTALL_SERVICE xflg=0x4 pkg=com.android.vending } U=0: not found
+12-27 22:41:07.007 I/OnusPlayer( 3227): car autoplay setting: default=on now=on
+12-27 22:41:07.140 E/chromium( 3464): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:41:07.140 E/chromium( 3464): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:41:07.385 E/chromium( 3464): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:41:07.386 E/chromium( 3464): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:41:07.587 E/chromium( 3464): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:41:07.587 E/chromium( 3464): [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+12-27 22:41:09.755 I/ActivityManager(  653): Process com.google.android.nfc (pid 6130) has died: pers PER 
+12-27 22:41:09.756 W/ActivityManager(  653): Re-adding persistent process ProcessRecord{619f5bf 6130:com.google.android.nfc/1027}
+12-27 22:41:09.764 I/ActivityManager(  653): Start proc 6168:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 22:41:12.903 I/ActivityManager(  653): Process com.google.android.nfc (pid 6168) has died: pers PER 
+12-27 22:41:12.904 W/ActivityManager(  653): Re-adding persistent process ProcessRecord{619f5bf 6168:com.google.android.nfc/1027}
+12-27 22:41:12.910 I/ActivityManager(  653): Start proc 6199:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 22:41:13.215 W/ActivityManager(  653): Skipping manifest association check for null package. SourceUid: 10220, SourcePkg: null, TargetUid: 10220, TargetPkg: com.google.android.gms
+12-27 22:41:15.976 I/ActivityManager(  653): Process com.google.android.nfc (pid 6199) has died: pers PER 
+12-27 22:41:15.977 W/ActivityManager(  653): Re-adding persistent process ProcessRecord{619f5bf 6199:com.google.android.nfc/1027}
+12-27 22:41:15.985 I/ActivityManager(  653): Start proc 6216:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 22:41:19.044 I/ActivityManager(  653): Process com.google.android.nfc (pid 6216) has died: pers PER 
+12-27 22:41:19.045 W/ActivityManager(  653): Re-adding persistent process ProcessRecord{619f5bf 6216:com.google.android.nfc/1027}
+12-27 22:41:19.051 I/ActivityManager(  653): Start proc 6233:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 22:41:20.199 W/ActivityManager(  653): stopServiceToken startId 18 is last, but have 2 remaining args
+12-27 22:41:22.127 I/ActivityManager(  653): Process com.google.android.nfc (pid 6233) has died: pers PER 
+12-27 22:41:22.128 W/ActivityManager(  653): Re-adding persistent process ProcessRecord{619f5bf 6233:com.google.android.nfc/1027}
+12-27 22:41:22.191 W/ActivityManager(  653): Slow operation: 63ms so far, now at startProcess: returned from zygote!
+12-27 22:41:22.191 W/ActivityManager(  653): Slow operation: 63ms so far, now at startProcess: done updating battery stats
+12-27 22:41:22.191 W/ActivityManager(  653): Slow operation: 64ms so far, now at startProcess: building log message
+12-27 22:41:22.191 I/ActivityManager(  653): Start proc 6250:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-27 22:41:22.191 W/ActivityManager(  653): Slow operation: 64ms so far, now at startProcess: starting to update pids map
+12-27 22:41:22.192 W/ActivityManager(  653): Slow operation: 64ms so far, now at startProcess: done updating pids map
