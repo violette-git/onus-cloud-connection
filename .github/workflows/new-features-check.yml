@@ -41,11 +41,11 @@ jobs:
           python3 -m pip install --quiet blake3 && python3 scripts/pack-dist.py dist pack
           cd pack; git init -q; git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A; git commit -q -m "Built $KIND of ${{ github.sha }}"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "HEAD:refs/onus-shots/pack-new-$KIND"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "HEAD:refs/onus-shots/pack-${{ github.ref_name }}"
       - name: Save the pictures to a git ref
         if: always()
         run: |
           mkdir -p out; cd out; cat *.md >> "$GITHUB_STEP_SUMMARY" || true
           git init -q; git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A; git commit -q --allow-empty -m "New features check, $KIND (${{ github.sha }})"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "HEAD:refs/onus-shots/new-$KIND"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "HEAD:refs/onus-shots/${{ github.ref_name }}"
