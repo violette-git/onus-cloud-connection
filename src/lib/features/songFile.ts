@@ -83,10 +83,14 @@ export const songFileKeys = {
   unlicensed: ["song-file", "unlicensed"] as const,
 };
 
-/** The song's file: active for everyone, hidden too for its uploader (the table's rules decide). Asks for every column, so a database without held_reason still answers. */
+/** What the song page and the owner's box read of a file. */
+const SONG_FILE_SELECT =
+  "id, song_id, uploader_id, status, on_radio, explicit, duration_ms, content_type, byte_size, car_r2_key, car_byte_size, suno_plan, paid_download_confirmed_at, radio_grace_until, stream_license_at, pro_group, stream_license_grace_until, held_reason, created_at";
+
+/** The song's file: active for everyone, hidden too for its uploader (the table's rules decide). Names its columns, because some of the others are not for every reader. */
 export async function fetchSongFile(songId: string): Promise<SongFile | null> {
   const list = rows<SongFile>(
-    await supabase.from("radio_tracks").select("*").eq("song_id", songId).neq("status", "removed").order("created_at", { ascending: false }).limit(1),
+    await supabase.from("radio_tracks").select(SONG_FILE_SELECT).eq("song_id", songId).neq("status", "removed").order("created_at", { ascending: false }).limit(1),
   );
   return list[0] ?? null;
 }
