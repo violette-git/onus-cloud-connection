@@ -15,6 +15,8 @@ import { VolumeControl } from "./VolumeControl";
 import { showMiniPlayer } from "./radioNow";
 import { MadeTags } from "../MadeTags";
 import { Signal } from "../Signal";
+import { SleepButton } from "../SleepTimer";
+import { useSleep } from "../../lib/sleepTimer";
 
 /** Bar height without the phone's safe area: 4.5rem on phones, 4rem from sm. */
 const BAR_H = "h-[4.5rem] sm:h-16";
@@ -23,6 +25,7 @@ export function MiniPlayer() {
   const { pathname } = useLocation();
   const p = useRadioPlayer();
   const bar = useEmbedPlayer();
+  const sleep = useSleep();
   const song = bar?.embed ?? bar?.file;
   // One bar at a time: a song has the place (EmbedPlayer.tsx).
   if (song || !showMiniPlayer(p.engaged, pathname)) return null;
@@ -61,6 +64,7 @@ export function MiniPlayer() {
               ? "Live stream"
               : "Live";
   const live = p.tunedIn && !offAir;
+  const sleeping = p.tunedIn && sleep.on;
   const announce = p.tunedIn && songId ? `Now playing on ${p.channelName}: ${title}${handle ? ` by @${handle}` : ""}` : "";
 
   return (
@@ -87,7 +91,9 @@ export function MiniPlayer() {
           <div className="min-w-0 flex-1">
             <p className={cx("flex items-center gap-1.5 font-mono text-[0.7rem] font-semibold uppercase tracking-wide", p.blocked || failed ? "text-warn" : live ? "text-flare-text" : "text-fg-muted")}>
               <span className={cx("inline-block h-2 w-2 shrink-0 rounded-full", live ? "bg-flare moving:animate-pulse" : "bg-ink-500")} aria-hidden />
-              <span className="truncate">
+              {/* A phone has no room for the moon here (it is on the Radio page), so the bar says when it stops. */}
+              {sleeping && <span className="truncate text-accent-text sm:hidden">Stops {sleep.text}</span>}
+              <span className={cx("truncate", sleeping && "hidden sm:inline")}>
                 {state}
                 <span className="text-fg-muted"> · {p.channelName}</span>
               </span>
@@ -125,6 +131,8 @@ export function MiniPlayer() {
           </button>
 
           <VolumeControl value={p.volume} onChange={p.changeVolume} className="hidden lg:flex" sliderClassName="w-24" />
+
+          <SleepButton className="hidden sm:inline-flex" />
 
           <Link
             to="/radio"
