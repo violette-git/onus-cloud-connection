@@ -16,6 +16,7 @@
  *   GET /api/admin/discord/status: the live Discord panels, slash commands and role buttons (src/discord/routes.ts).
  * - GET /api/game/clip/<item>.mp3: one ONUS Guess clip, cut from the song file (src/game/routes.ts).
  * - POST /api/account/delete: deletes the signed-in person's account and their files in R2 (src/account/routes.ts).
+ * - /api/picture, /api/picture/remove, /api/picture/<key>.jpg: uploaded profile pictures and banners (src/pictures/routes.ts).
  * - GET /embed/song/<id>, /embed/radio[/<station>] and /api/oembed: the ONUS player for other websites (src/embed/routes.ts).
  * - GET /sitemap.xml: public pages, songs and profiles for search engines (src/og/sitemap.ts), cached an hour.
  * - GET /api/social/status, POST /api/social/post, POST /api/social/tick: Bluesky auto-posting for the
@@ -33,6 +34,7 @@ import { handleDiscord, isDiscordApi, type DiscordEnv } from "../discord/routes"
 import { handleSocial, isSocialApi, type SocialEnv } from "../social/routes";
 import { reportWorkerError } from "./reportError";
 import { handleAccount, isAccountApi } from "../account/routes";
+import { handlePicture, isPictureApi } from "../pictures/routes";
 import { handleGame, isGameApi } from "../game/routes";
 import { handleEmbed, isEmbedPath } from "../embed/routes";
 import { SITEMAP_PATH, SITEMAP_TTL, sitemapXml } from "./sitemap";
@@ -225,6 +227,17 @@ export default {
       } catch (err) {
         reportWorkerError(ctx, SB, "account", err, pathname);
         return new Response(JSON.stringify({ error: "ONUS could not finish deleting your account just now. Try again in a minute." }), {
+          status: 500,
+          headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+        });
+      }
+    }
+    if (isPictureApi(pathname)) {
+      try {
+        return await handlePicture(request, env, SB);
+      } catch (err) {
+        reportWorkerError(ctx, SB, "picture", err, pathname);
+        return new Response(JSON.stringify({ error: "ONUS could not change your picture just now. Try again in a minute." }), {
           status: 500,
           headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
         });
