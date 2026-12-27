@@ -12,9 +12,9 @@ const sizes = {
 } as const;
 
 export function Avatar({ profile, size = "md", className }: { profile: ProfileMini | null | undefined; size?: keyof typeof sizes; className?: string }) {
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<string | null>(null); // the address that didn't load, so a new one is tried
   const url = profile?.avatar_url;
-  const showImage = Boolean(url) && !failed && url!.startsWith("https://");
+  const showImage = Boolean(url) && failed !== url && url!.startsWith("https://");
   return (
     <span
       className={cx(
@@ -25,7 +25,7 @@ export function Avatar({ profile, size = "md", className }: { profile: ProfileMi
       aria-hidden
     >
       {showImage ? (
-        <img src={url!} alt="" className="h-full w-full object-cover" loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(true)} />
+        <img src={url!} alt="" className="h-full w-full object-cover" loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(url!)} />
       ) : (
         initials(profile)
       )}
