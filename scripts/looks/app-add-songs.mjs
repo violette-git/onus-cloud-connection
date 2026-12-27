@@ -1,5 +1,6 @@
 // The one box inside the phone app: the way in, the Add button clear of the small player and the tabs, leaving while
 // songs go up, Back, and songs shared from the phone's Share menu (the phone's side is written down here).
+import { fakeSession, mockRest } from "../mock-data.mjs";
 import { onus, song } from "./add-songs.mjs";
 
 const UA = "Mozilla/5.0 (Linux; Android 15; wv) AppleWebKit/537.36 Chrome/143 Mobile Safari/537.36 ONUS-Android";
@@ -16,11 +17,20 @@ export default async ({ APP, open, say, picture, seen, sideways }) => {
     const from = Number(/bytes=(\d+)/.exec(route.request().headers().range ?? "")?.[1] ?? 0);
     return route.fulfill({ status: 206, contentType: "audio/wav", headers: { "accept-ranges": "bytes", "content-range": `bytes ${from}-${sound.length - 1}/${sound.length}` }, body: sound.subarray(from) });
   }];
+  // The demo files have no address of their own.
+  const files = ["**/rest/v1/radio_tracks*", (route) => {
+    const q = route.request();
+    if (q.method() !== "GET" || !new URL(q.url()).searchParams.get("select")?.includes("car_r2_key")) return route.fallback();
+    const r = mockRest("GET", q.url(), q.headers().accept ?? "", fakeSession().user, null);
+    const fill = (x) => x && { ...x, r2_key: x.r2_key ?? `radio/${"1".repeat(32)}.mp3` };
+    const body = JSON.parse(r.body);
+    return route.fulfill({ status: r.status, headers: r.headers, body: JSON.stringify(Array.isArray(body) ? body.map(fill) : fill(body)) });
+  }];
   const three = [1, 2, 3].map((n) => song({ title: `Demo app song ${n}`, n }));
 
   /* the way in, with a song playing, at every shape */
   for (const [name, size] of [["phone", [390, 844]], ["fold-closed", [323, 792]], ["flip-outside", [360, 374]], ["flip-wide", [474, 524]], ["fold-open", [656, 728]], ["on-its-side", [832, 384]]]) {
-    const p = await open("/explore?tab=trending", { size, routes: [...onus().routes, audio] });
+    const p = await open("/explore?tab=trending", { size, routes: [...onus().routes, files, audio] });
     await p.locator('.oa-row button[aria-label^="Play "]').first().click();
     const mini = await seen(p.locator(".oa-mini"));
     await p.locator(".oa-tabs a", { hasText: "You" }).click();
@@ -109,7 +119,8 @@ export default async ({ APP, open, say, picture, seen, sideways }) => {
     await picture(p, "shared-link");
     await p.evaluate((x) => { window.__phone.waiting = [x]; window.__phone.heard({}); }, { id: "2", text: "", title: "", lost: 0, files: [{ path: "/__phone/song", name: "whatever.wav", mime: "audio/wav", size: wav.buffer.length }, { path: "/__phone/gone", name: "gone.wav", mime: "audio/wav", size: 5 }] });
     await p.waitForFunction(() => document.querySelectorAll("[data-add-list] > li").length === 2).catch(() => undefined);
-    say("a file shared while the box is open joins the list", (await rows(p).count()) === 2 && /Demo shared file/.test((await rows(p).allInnerTexts()).join() + (await rows(p).locator("input").evaluateAll((x) => x.map((i) => i.value).join()))));
+    const now = (await rows(p).allInnerTexts()).join(" / ");
+    say("a file shared while the box is open joins the list", (await rows(p).count()) === 2 && /Demo shared file/.test(now), `${now} ${await p.evaluate(() => fetch("/__phone/song").then(async (r) => `${r.status} ${(await r.blob()).size}`, String))} of ${wav.buffer.length}`);
     say("one that didn't come over is said", await seen(p.getByText("Your phone didn't hand the file over. Choose it here instead.")));
     await p.locator(".oa-tabs a", { hasText: "Explore" }).click();
     await p.locator("[data-add-list]").waitFor({ state: "detached" });

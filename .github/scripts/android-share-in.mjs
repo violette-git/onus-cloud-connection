@@ -192,6 +192,14 @@ sh("input keyevent 4");
 await sleep(3);
 console.log("CHECK   Back right after a share from cold, nothing touched:", await place(), front());
 
+kill();
+sh(`am start -W -n ${PKG}/.MainActivity`);
+await reach();
+await sleep(4);
+sh("input keyevent 4");
+await sleep(3);
+console.log("CHECK   Back right after an ordinary start:", await place(), front());
+
 /* ---------- the old intent again ---------- */
 kill();
 sh(`am start -W -f 0x10100000 -a android.intent.action.SEND -t text/plain ${words("https://suno.com/song/" + sid(4), "Demo Old Share")} -n ${PKG}/.MainActivity`);
