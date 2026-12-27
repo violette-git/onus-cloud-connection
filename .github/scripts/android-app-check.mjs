@@ -4,6 +4,7 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { createServer } from "node:http";
 import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
+import { quietOldWebView } from "./android-old-webview.mjs";
 
 const [apk, out, expected = "good"] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
@@ -36,6 +37,7 @@ createServer((req, res) => {
 }).listen(8099);
 
 adbRaw("install", "-r", apk);
+quietOldWebView(sh);
 adbRaw("reverse", "tcp:8099", "tcp:8099");
 sh(`pm grant ${PKG} android.permission.POST_NOTIFICATIONS; svc power stayon true; settings put global hide_error_dialogs 1`);
 

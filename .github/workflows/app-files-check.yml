@@ -8,6 +8,7 @@ on:
       - 'android/app/src/main/java/com/spottventures/onus/share/**'
       - '.github/scripts/android-app-check.mjs'
       - '.github/workflows/app-files-check.yml'
+      - '.github/scripts/android-old-webview.mjs'
   push:
     branches: [app-files, app-files-34]
   workflow_dispatch:
