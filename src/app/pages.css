@@ -86,6 +86,8 @@ html:is([data-shape="mini"], [data-shape="side"]) .oa-page .card:is(.p-5, .p-6) 
 html:is([data-shape="mini"], [data-shape="side"]) .oa-page .py-12:not(.container-onus) { padding-block: 20px; }
 /* A profile's banner is a strip here, and the plate of a song or playlist steps back */
 html:is([data-shape="mini"], [data-shape="side"]) .oa-page section.card > .relative.h-32 { height: 64px; }
+/* The row under a short banner reaches over it: keep the banner button on top, so every tap lands */
+html:is([data-shape="mini"], [data-shape="side"]) .oa-page section.card > .relative.h-32 > button { z-index: 10; }
 html:is([data-shape="mini"], [data-shape="side"]) .oa-page header > .cover-plate { width: 6.5rem; }
 html[data-shape="side"] .oa-page header.flex-col { flex-direction: row; align-items: flex-start; gap: 14px; }
 
