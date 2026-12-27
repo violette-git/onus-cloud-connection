@@ -214,11 +214,11 @@ export function AiLevelPicker({
             <label
               key={l.id || "none"}
               className={cx(
-                "flex cursor-pointer items-start gap-3 rounded-lg border px-3 py-2.5 text-sm",
+                "flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border px-3 py-2.5 text-sm",
                 on ? "border-accent-text bg-ink-900" : "border-ink-600 hover:border-fg-muted",
               )}
             >
-              <input type="radio" name={id} value={l.id} checked={on} onChange={() => onChange((l.id || null) as AiLevel | null)} className="mt-0.5 h-4 w-4 shrink-0 accent-[#D7FF3F]" />
+              <input type="radio" name={id} value={l.id} checked={on} onChange={() => onChange((l.id || null) as AiLevel | null)} aria-invalid={error ? true : undefined} className="mt-0.5 h-4 w-4 shrink-0 accent-[#D7FF3F]" />
               <span>
                 <span className="block font-medium text-fg">{l.label}</span>
                 {l.help ? <span className="mt-0.5 block text-xs text-fg-muted">{l.help}</span> : null}

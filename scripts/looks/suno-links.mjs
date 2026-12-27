@@ -44,7 +44,7 @@ export default async ({ open, say, picture, seen, sideways, workerFetch }) => {
 
   const sizes = [["phone", {}], ["small-phone", { size: [320, 640] }], ["flip", { size: [360, 374] }], ["fold", { size: [768, 830] }], ["wide", { wide: true }]];
   for (const [label, opts] of sizes) {
-    const p = await open("/songs/new", opts);
+    const p = await open("/songs/new?tool=suno", opts);
     await box(p).waitFor();
     const go = hold();
     await paste(p, `Listen to Demo Porch Light on Suno ${GOOD}`);
@@ -74,7 +74,7 @@ export default async ({ open, say, picture, seen, sideways, workerFetch }) => {
     songs.push(JSON.parse(route.request().postData()));
     return route.fulfill({ status: 201, headers: JSON_HEADERS, body: JSON.stringify({ id: uuid(701) }) });
   }];
-  let p = await open("/songs/new", { routes: [catchSongs] });
+  let p = await open("/songs/new?tool=suno", { routes: [catchSongs] });
   await box(p).waitFor();
   await p.getByLabel(/^Title/).fill("Demo Porch Light");
   await p.locator('input[type="radio"][value="ai_core"]').check();
@@ -88,7 +88,7 @@ export default async ({ open, say, picture, seen, sideways, workerFetch }) => {
   say("then the song is saved with the full link", songs.length === 1 && songs[0].suno_url === FULL, JSON.stringify(songs[0]?.suno_url));
 
   // Typing something else while a lookup runs: the late answer is dropped.
-  p = await open("/songs/new");
+  p = await open("/songs/new?tool=suno");
   await box(p).waitFor();
   go = hold();
   await paste(p, "https://suno.com/s/DemoTooLate01");
@@ -105,7 +105,7 @@ export default async ({ open, say, picture, seen, sideways, workerFetch }) => {
   say("a good link takes the old complaint away", (await p.getByText("Paste the link to your song on Suno.").count()) === 0);
 
   // Offline, then back.
-  p = await open("/songs/new");
+  p = await open("/songs/new?tool=suno");
   await box(p).waitFor();
   await p.context().setOffline(true);
   await paste(p, "https://suno.com/s/DemoNoSignal1");
@@ -151,7 +151,7 @@ export default async ({ open, say, picture, seen, sideways, workerFetch }) => {
   say("a known one is sent as the full link", replies[1]?.suno_url === FULL, JSON.stringify(replies[1]?.suno_url));
 
   // Many files at once.
-  p = await open("/me/song-files", { routes: [
+  p = await open("/songs/new", { routes: [
     ["**/rest/v1/standing_rights*", (route) => route.fulfill({ status: 200, headers: JSON_HEADERS, body: JSON.stringify([{ id: uuid(3300), user_id: uuid(1), plan: "pro", pro_group: "none", made_and_paid: true, stream_license: true, declared_at: new Date().toISOString(), revoked_at: null }]) })],
     ["**/rest/v1/rpc/song_file_allowance*", (route) => route.fulfill({ status: 200, headers: JSON_HEADERS, body: "20" })],
   ] });
@@ -162,6 +162,9 @@ export default async ({ open, say, picture, seen, sideways, workerFetch }) => {
   await paste(p, "https://suno.com/s/DemoBulkSong1");
   say("the box in a list of files does it too", (await holds(p, FULL)) && (await seen(p.getByText("Found it."))));
   await picture(p.locator("li").filter({ has: box(p) }).first(), "phone-8-files");
+  p = await open("/me/song-files");
+  await p.waitForURL(/\/songs\/new$/).catch(() => undefined);
+  say("the old page for files leads to the one box", /\/songs\/new$/.test(p.url()) && (await seen(p.getByRole("button", { name: "Choose files" }))));
 
   p = await open("/help", { signedIn: false });
   say("nothing says short links don't work", !/short (share )?links? (do|does|don't|can't)/i.test(await p.locator("main").first().innerText()));

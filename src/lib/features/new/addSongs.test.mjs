@@ -24,7 +24,7 @@ const rules = (more = {}) => ({ songs: new Map(SONGS.map((s) => [s.id, s])), sen
 let n = 0;
 /** A row as the page makes it: the match is made from the file's name and what is inside it. */
 const row = (more = {}) => {
-  const r = { key: `r${++n}`, kind: "file", state: "idle", title: "", link: "", linkError: null, finding: false, problem: null, pick: null, out: false, noFile: false, artist: null, anyway: false, madeSongId: null, message: null, ...more };
+  const r = { key: `r${++n}`, kind: "file", state: "idle", title: "", link: "", linkError: null, finding: false, problem: null, pick: null, noFile: false, artist: null, anyway: false, madeSongId: null, message: null, ...more };
   const inside = /song\/(\S+)$/.exec(r.link)?.[1] ?? null;
   return { match: matchOne(`${r.title}.mp3`, SONGS.map((s) => ({ ...s })), { title: r.title, sunoId: inside }), ...r };
 };
@@ -58,8 +58,6 @@ test("the same song twice keeps the first, and a file beats a pasted link", () =
   assert.match(wav.text, /The same song as "Demo New" above/);
   const [l, f] = plan([row({ kind: "link", title: "Demo New", link: link(9) }), row({ title: "Demo New", link: link(9) })]);
   assert.deepEqual([l.group, f.group], ["settled", "ready"]);
-  // left out rows hold nothing
-  assert.equal(plan([row({ title: "Demo New", link: link(9), out: true }), row({ title: "Demo New", link: link(9) })])[1].group, "ready");
 });
 
 test("each missing thing has its own ask", () => {

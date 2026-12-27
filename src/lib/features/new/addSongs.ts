@@ -26,8 +26,6 @@ export interface RowFacts {
   match: MatchResult;
   /** Chosen by hand: one of the person's songs, or "new". Null leaves it to the match. */
   pick: string | null;
-  /** Left out by the person. */
-  out: boolean;
   /** Add the song without its file. */
   noFile: boolean;
   /** The Suno name inside the file. */
@@ -59,7 +57,7 @@ export interface BoxRules {
 }
 
 /** Where a row sits in the list. */
-export type RowGroup = "needs" | "ready" | "reading" | "moving" | "waits" | "done" | "settled" | "out";
+export type RowGroup = "needs" | "ready" | "reading" | "moving" | "waits" | "done" | "settled";
 export type RowNeed = "title" | "link" | "which" | "file" | "name" | "elsewhere" | "again";
 
 export interface RowPlan {
@@ -95,7 +93,7 @@ export function nameToAsk(rows: RowFacts[], rules: Pick<BoxRules, "names" | "not
   const no = new Set(rules.notMine.map(sameName));
   const count = new Map<string, { name: string; n: number }>();
   for (const r of rows) {
-    if (r.kind !== "file" || !r.artist || r.out || r.state === "done") continue;
+    if (r.kind !== "file" || !r.artist || r.state === "done") continue;
     const k = sameName(r.artist);
     if (!k || no.has(k)) continue;
     const c = count.get(k) ?? { name: r.artist, n: 0 };
@@ -120,7 +118,6 @@ export function planRows(rows: RowFacts[], rules: BoxRules): Map<string, RowPlan
     const needs = (need: RowNeed, text: string, more: Partial<RowPlan> = {}) => say("needs", text, { need, ...more });
     const sends = rules.sendFiles && r.kind === "file" && !r.noFile;
 
-    if (r.out) return say("out", "Left out.");
     if (r.state === "reading") return say("reading", "Reading the file");
     // The title can be typed while the link is still being looked up.
     if (r.finding) return r.title.trim() ? say("reading", "Finding the song on Suno") : needs("title", "A link doesn't hold the title. Type it here.");
@@ -171,7 +168,7 @@ export function planRows(rows: RowFacts[], rules: BoxRules): Map<string, RowPlan
   return out;
 }
 
-const ORDER: Record<RowGroup, number> = { needs: 0, reading: 1, ready: 1, moving: 1, waits: 2, done: 3, settled: 4, out: 5 };
+const ORDER: Record<RowGroup, number> = { needs: 0, reading: 1, ready: 1, moving: 1, waits: 2, done: 3, settled: 4 };
 
 /**
  * The list's order: what needs the person first, then the rest as they were added. `held` are rows that needed

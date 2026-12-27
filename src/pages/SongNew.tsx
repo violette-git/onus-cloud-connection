@@ -2,7 +2,7 @@ import { useId, useState, type FormEvent } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../auth/AuthProvider";
-import { useDraft } from "../hooks/useDraft";
+import { putDraft, useDraft } from "../hooks/useDraft";
 import { friendlyError } from "../lib/errors";
 import { PageHeader } from "../components/Cards";
 import { DraftNote, FormError, RequiredNote, Toggle, focusFirstInvalid } from "../components/Field";
@@ -65,6 +65,7 @@ export default function SongNew() {
   const qc = useQueryClient();
   const toast = useToast();
   const progressId = useId();
+  // This is the full form. /songs/new without a tool is the one box (AddSongs.tsx).
   // /songs/new?tool=treblo starts on that tool (a saved draft still wins).
   const [params] = useSearchParams();
   const asked = params.get("tool");
@@ -170,11 +171,15 @@ export default function SongNew() {
       requestAnimationFrame(() => focusFirstInvalid(formEl));
       return;
     }
-    // Lyrics are saved after the song row exists. A failure here does not undo the song.
+    // Lyrics are saved after the song row exists. A failure here does not undo the song, but the words are never lost.
     try {
       if (lyrics.trim() || !shareLyrics) await saveSongLyrics(newId, lyrics, shareLyrics, hostsMayUse && Boolean(lyrics.trim()));
     } catch {
-      /* the song is posted; lyrics can be added from the song page later */
+      if (lyrics.trim()) {
+        // The song page's own lyrics box opens with them.
+        putDraft(user!.id, `lyrics:${newId}`, lyrics);
+        toast.error("The song is posted, but its lyrics didn't save. They're kept on this device: press Add lyrics on this page to try again.");
+      } else toast.error("The song is posted, but your lyrics choice didn't save. Set it on this page.");
     }
     let fileSent = false;
     if (withFile && pro) {
@@ -205,7 +210,7 @@ export default function SongNew() {
   return (
     <div className="container-onus py-12 sm:py-16">
       <div className="mx-auto max-w-2xl">
-        <Breadcrumbs trail={[{ to: "/explore", label: "Explore" }]} current="Add a song" />
+        <Breadcrumbs trail={[{ to: "/songs/new", label: "Add songs" }]} current="Full form" />
         <div className="mt-6">
           <PageHeader
             eyebrow="Songs"

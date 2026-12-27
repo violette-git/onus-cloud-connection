@@ -111,7 +111,7 @@ export const ADMIN_FLAGS = [
   { key: "discord_link", enabled: true, label: "Discord link", description: "Off hides the Discord link and bridge mentions on the site.", updated_at: iso(60 * 24 * 3), updated_by: uuid(1) },
   { key: "hosts", enabled: true, label: "AI radio hosts", description: "Off skips host breaks on the radio even when the keys are set.", updated_at: iso(60 * 5), updated_by: uuid(1) },
   { key: "signups", enabled: true, label: "New sign-ups", description: "Off hides the sign-up form (sign-in still works).", updated_at: null, updated_by: null },
-  { key: "song_files", enabled: true, label: "Song file uploads", description: "Off pauses Add song files for everyone except owners.", updated_at: iso(45), updated_by: uuid(1) },
+  { key: "song_files", enabled: true, label: "Song file uploads", description: "Off pauses song files for everyone except owners. Songs can still be added as links.", updated_at: iso(45), updated_by: uuid(1) },
 ];
 
 const team = [
