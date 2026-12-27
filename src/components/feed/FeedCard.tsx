@@ -51,7 +51,7 @@ function Songs({ item }: { item: Of<"songs" | "likes"> }) {
       <ul className="mt-4 space-y-3">
         {item.songs.map((s) => (
           <li key={s.song.id}>
-            <SongRow song={s.song} stats={s.stats ?? undefined} liked={s.liked} showOwner={!mine} />
+            <SongRow song={s.song} tight stats={s.stats ?? undefined} liked={s.liked} showOwner={!mine} />
           </li>
         ))}
       </ul>

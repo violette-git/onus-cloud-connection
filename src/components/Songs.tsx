@@ -29,6 +29,7 @@ export function SongRow({
   defaultOpen = false,
   showOwner = true,
   meta,
+  tight = false,
 }: {
   song: Song;
   stats?: SongStats;
@@ -38,6 +39,8 @@ export function SongRow({
   defaultOpen?: boolean;
   showOwner?: boolean;
   meta?: ReactNode;
+  /** In a narrow column, like the feed beside its side rail: the genres give their room to the title. */
+  tight?: boolean;
 }) {
   const [open, setOpen] = useState(defaultOpen);
   const panelId = useId();
@@ -104,7 +107,7 @@ export function SongRow({
           </div>
         </div>
         {/* In a list with its own buttons the room goes to the song's name. */}
-        <div className={cx("hidden shrink-0 flex-wrap gap-1.5", !actions && "md:flex")}>
+        <div className={cx("hidden shrink-0 flex-wrap gap-1.5", !actions && !tight && "md:flex")}>
           {(song.genres ?? []).slice(0, 2).map((g) => (
             <Tag key={g}>{g}</Tag>
           ))}
