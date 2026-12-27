@@ -62,7 +62,11 @@ export default async ({ open, say, picture, seen, sideways, APP }) => {
   for (const path of ["/radio-hours", "/battles", "/releases"])
     for (const size of SIZES) {
       p = await open(path, { size });
-      await p.waitForTimeout(500);
+      // Filled in, not just opened: the pictures are of the finished page.
+      await seen(p.locator("main h1"));
+      const full = await p.waitForFunction(() => !document.querySelector('[aria-busy="true"]'), null, { timeout: 15000 }).then(() => true, () => false);
+      if (!full) say(`${path} fills in at ${size.join("x")}`, false);
+      await p.waitForTimeout(300);
       const over = await sideways(p);
       if (over > 0 || size[0] === 360) say(`${path} fits ${size.join("x")}`, over <= 0, `${over}px`);
       if (APP && size[0] === 768) await picture(p, `fold-${path.slice(1)}`);
