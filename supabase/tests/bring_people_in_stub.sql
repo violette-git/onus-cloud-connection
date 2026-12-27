@@ -45,6 +45,7 @@ alter table public.profiles enable row level security; create policy r on public
 alter table public.songs enable row level security; create policy r on public.songs for select using (hidden_at is null);
 grant select on all tables in schema public to anon, authenticated;
 insert into public.profiles (id, handle) select ('00000000-0000-4000-8000-' || lpad(n::text, 12, '0'))::uuid, 'artist' || n from generate_series(1, 130) n;
+insert into public.profiles (id, handle) values ('6bb0149c-247a-4926-9e4b-d985e4013ca0', 'held');
 -- artist2 had a song before artist1; artist3 has only a hidden one
 insert into public.songs (id, owner_id, title, created_at, hidden_at) values
   ('10000000-0000-4000-8000-000000000002', '00000000-0000-4000-8000-000000000002', 'b first', now() - interval '3 days', null),
