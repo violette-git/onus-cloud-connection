@@ -13,9 +13,12 @@ export interface Topic {
   note: string;
 }
 
-/** Leave `on` out for both. "site" shows only on the website, "app" only in the ONUS app. */
+/**
+ * Leave `on` out for both. "site" shows only on the website, "app" only in the ONUS app. "app-share" and "app-paste"
+ * split the app in two: versions that songs can be shared into from the Suno app, and the ones before that.
+ */
 interface On {
-  on?: "site" | "app";
+  on?: "site" | "app" | "app-share" | "app-paste";
 }
 
 export type GuideBlock = On &

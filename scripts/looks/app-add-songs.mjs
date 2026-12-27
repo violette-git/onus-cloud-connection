@@ -135,7 +135,7 @@ export default async ({ APP, open, say, picture, seen, sideways }) => {
     say("an older app doesn't, and its box works", (await old.getByText(/pick ONUS/).count()) === 0);
     await box(old).setInputFiles(three);
     say("with the same files", await old.waitForFunction(() => /add 3 songs/i.test(document.querySelector('form button[type="submit"]')?.textContent ?? "")).then(() => true, () => false));
-    await old.goto(new URL("/help", old.url()).href);
+    await old.goto(new URL("/help/add-a-song", old.url()).href);
     say("and Help tells it to paste the link", (await seen(old.getByText(/choose Copy link, and paste it in the box/))) && (await old.getByText(/pick ONUS/).count()) === 0);
     const out = await phone(await open("/songs/new?shared=1", { signedIn: false, routes: onus().routes }), [{ id: "9", text: LINK(43), title: "Demo waits", lost: 0, files: [] }]);
     await out.waitForURL(/\/auth/).catch(() => undefined);
