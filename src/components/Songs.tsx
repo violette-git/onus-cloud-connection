@@ -110,7 +110,8 @@ export function SongRow({
             <MadeTagsView song={song} className="sm:sr-only" />
           </div>
         </div>
-        <div className="hidden shrink-0 flex-wrap gap-1.5 md:flex">
+        {/* In a list with its own buttons the room goes to the song's name. */}
+        <div className={cx("hidden shrink-0 flex-wrap gap-1.5", !actions && "md:flex")}>
           {(song.genres ?? []).slice(0, 2).map((g) => (
             <Tag key={g}>{g}</Tag>
           ))}

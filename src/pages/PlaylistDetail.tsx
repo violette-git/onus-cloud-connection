@@ -347,7 +347,7 @@ export default function PlaylistDetail() {
                           {shared && r.adder && (
                             <Link to={`/u/${r.adder.handle}`} className="mr-1 inline-flex min-h-8 items-center gap-1.5 text-xs text-fg-muted hover:text-fg" aria-label={`Added by ${displayName(r.adder)}`} data-tip={`Added by ${displayName(r.adder)}`} data-tip-pos="top" data-tip-align="end">
                               <Avatar profile={r.adder} size="xs" />
-                              <span className="sm:sr-only">{displayName(r.adder)}</span>
+                              <span className="sm:sr-only">Added by {displayName(r.adder)}</span>
                             </Link>
                           )}
                           {isOwner && (
