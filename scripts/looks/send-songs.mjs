@@ -1,9 +1,29 @@
 // Send a song to a friend, songs inside messages, tagging people in comments, and the settings for both. Demo data only.
-import { uuid } from "../mock-data.mjs";
+import { tables, uuid } from "../mock-data.mjs";
 
 const NIGHT = `/songs/${uuid(702)}`;
 const PORCH = `/songs/${uuid(701)}`;
 const POST = `/posts/${uuid(801)}`;
+/** A minute of quiet 8 bit sound, 8 kHz. */
+const SOUND = Buffer.alloc(44 + 60 * 8000, 128);
+SOUND.write("RIFF", 0);
+SOUND.writeUInt32LE(36 + 60 * 8000, 4);
+SOUND.write("WAVEfmt ", 8);
+SOUND.writeUInt32LE(16, 16);
+SOUND.writeUInt16LE(1, 20);
+SOUND.writeUInt16LE(1, 22);
+SOUND.writeUInt32LE(8000, 24);
+SOUND.writeUInt32LE(8000, 28);
+SOUND.writeUInt16LE(1, 32);
+SOUND.writeUInt16LE(8, 34);
+SOUND.write("data", 36);
+SOUND.writeUInt32LE(60 * 8000, 40);
+const audio = (route) => {
+  const range = route.request().headers().range?.match(/bytes=(\d+)-(\d*)/);
+  const from = Number(range?.[1] ?? 0);
+  const to = range?.[2] ? Math.min(Number(range[2]), SOUND.length - 1) : SOUND.length - 1;
+  return route.fulfill({ status: range ? 206 : 200, headers: { "content-type": "audio/wav", "accept-ranges": "bytes", "content-length": String(to - from + 1), ...(range ? { "content-range": `bytes ${from}-${to}/${SOUND.length}` } : {}) }, body: SOUND.subarray(from, to + 1) });
+};
 const SMALL = [[320, 640], [360, 374], [768, 830], [844, 390]];
 
 export default async ({ open, say, picture, seen, sideways, APP, SUPABASE }) => {
@@ -21,6 +41,9 @@ export default async ({ open, say, picture, seen, sideways, APP, SUPABASE }) => 
   const small = (l) => l.locator("button, input:not(.sr-only), textarea, label:has(input), [role=option]").evaluateAll((els) => els.map((e) => [e.textContent || e.getAttribute("aria-label") || e.id, e.getBoundingClientRect()]).filter(([, r]) => r.width && r.height < 43.5).map(([t, r]) => `${t} ${Math.round(r.width)}x${Math.round(r.height)}`));
   const inside = (p, l) => l.evaluate((e) => { const r = e.getBoundingClientRect(); return r.left >= -0.5 && r.right <= innerWidth + 0.5; });
 
+  /** Nothing in a dialog or sheet can be pushed sideways. */
+  const slides = (l) => l.evaluate((e) => { let most = 0; for (let p = e; p && p !== document.body; p = p.parentElement) most = Math.max(most, p.scrollWidth - p.clientWidth); return most; });
+
   // 1. From a song's page, to two friends with a few words.
   const sent = [];
   const p = await open(NIGHT, { routes: [listen("rpc/send_song", sent)] });
@@ -36,6 +59,7 @@ export default async ({ open, say, picture, seen, sideways, APP, SUPABASE }) => 
   await panel(p).getByLabel(/Add a few words/).fill("Demo words: listen to the second verse");
   const tight = await small(panel(p));
   say("everything in it is 44 px or more", tight.length === 0, tight.join(", "));
+  say("nothing in it slides sideways, with a very long name in the list", (await slides(panel(p))) <= 0, `${await slides(panel(p))}`);
   await picture(p, "phone-send");
   await panel(p).getByRole("button", { name: "Send to 2 people" }).click();
   say("it says who it went to", await seen(p.getByText(/^Sent to .+ and Ada Quill\.$/)));
@@ -68,14 +92,25 @@ export default async ({ open, say, picture, seen, sideways, APP, SUPABASE }) => 
 
   // 2. In messages.
   const mail = [];
-  const t = await open("/inbox/demo_creator", { routes: [listen("rpc/send_song", mail), listen("messages", mail)] });
+  const night = tables.radio_tracks.find((r) => r.song_id === uuid(702));
+  const was = { ...night };
+  Object.assign(night, { r2_key: `radio/${"3".repeat(32)}.mp3` });
+  const t = await open("/inbox/demo_creator", { routes: [["**/radio/audio/**", audio], listen("rpc/send_song", mail), listen("messages", mail)] });
   const card = t.getByTestId("sent-song");
   await card.first().waitFor();
   say("a sent song has its name and a play button", (await card.count()) === 2 && (await seen(card.getByRole("button", { name: /^(Play|Show the player for) Demo song: Night Bus Home$/ }))));
   say("a song that is gone says so", await seen(t.getByText("This song isn't on ONUS right now.")));
   await picture(t, "phone-messages");
   await card.getByRole("button", { name: /Demo song: Night Bus Home$/ }).first().click();
-  say("pressing it plays right there", await card.getByRole("button", { name: /^Pause / }).or(card.locator("iframe, audio")).or(t.locator(".oa-mini")).first().waitFor({ state: "attached" }).then(() => true, () => false));
+  // The website shows Suno's own player for a song it can only play there, and that player says nothing back.
+  const suno = !APP && (await card.getByRole("button", { name: "Show the player for Demo song: Night Bus Home" }).waitFor({ timeout: 4000 }).then(() => true, () => false));
+  if (suno) say("pressing it opens the song's player on the same page", t.url().endsWith("/inbox/demo_creator"));
+  else {
+    const plays = await t.waitForFunction(() => [...document.querySelectorAll("audio")].some((a) => !a.paused && a.currentTime > 0.3)).then(() => true, () => false);
+    say("pressing it plays right there, and the button turns to Pause", plays && (await seen(card.getByRole("button", { name: "Pause Demo song: Night Bus Home" }))) && t.url().endsWith("/inbox/demo_creator"), `sound ${plays}`);
+    await card.getByRole("button", { name: "Pause Demo song: Night Bus Home" }).click();
+    say("and pauses again", await seen(card.getByRole("button", { name: "Play Demo song: Night Bus Home" })));
+  }
   await t.getByRole("button", { name: "Add a song", exact: true }).click();
   const pick = t.getByTestId("song-chooser");
   await pick.locator("button").first().waitFor();
@@ -93,6 +128,7 @@ export default async ({ open, say, picture, seen, sideways, APP, SUPABASE }) => 
   await t.waitForTimeout(400);
   say("words alone still go as before", mail.length === 2 && mail[1].body === "Demo words only" && !("song_id" in mail[1]), JSON.stringify(mail[1]));
 
+  for (const k of Object.keys(night)) if (!(k in was)) delete night[k];
   const i = await open("/inbox");
   say("the list of messages names the song", await seen(i.getByText("Demo song: Paper Boats")));
   await picture(i, "phone-inbox");
@@ -136,9 +172,9 @@ export default async ({ open, say, picture, seen, sideways, APP, SUPABASE }) => 
   const gone = [];
   const said2 = [];
   const q = await open(POST, { routes: [listen("comment_tags", gone, "DELETE"), listen("comments", said2)] });
-  const mine = q.getByRole("link", { name: "@old_demo_name", exact: true });
+  const mine = q.locator("#comments").getByRole("link", { name: "@demo_you", exact: true });
   await mine.waitFor();
-  say("a tag still leads there after a new handle", (await mine.getAttribute("href")).endsWith("/u/demo_you"));
+  say("a tag made under an old handle shows and opens the new one", (await mine.getAttribute("href")).endsWith("/u/demo_you"));
   const area = q.locator("#comments textarea, form textarea").last();
   await area.click();
   await area.pressSequentially("@dem");
@@ -196,7 +232,7 @@ export default async ({ open, say, picture, seen, sideways, APP, SUPABASE }) => 
     const go = panel(f).getByRole("button", { name: "Send", exact: true });
     await go.scrollIntoViewIfNeeded();
     const r = await go.evaluate((b) => { const k = b.getBoundingClientRect(); return k.top >= 0 && k.bottom <= innerHeight && document.elementFromPoint(k.left + k.width / 2, k.top + k.height / 2)?.closest("button") === b; });
-    say(`${w}x${h}: Send can be reached, nothing goes sideways`, r && (await sideways(f)) <= 0, `sideways ${await sideways(f)}, reach ${r}`);
+    say(`${w}x${h}: Send can be reached, nothing goes sideways`, r && (await sideways(f)) <= 0 && (await slides(panel(f))) <= 0, `sideways ${await sideways(f)}, reach ${r}`);
     await picture(f, `${w}x${h}-send`);
     const m = await open("/inbox/demo_creator", { size: [w, h] });
     await m.getByTestId("sent-song").first().waitFor();

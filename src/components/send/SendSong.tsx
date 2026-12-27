@@ -100,7 +100,7 @@ export function SendSongPanel({ song, onDone }: { song: SongToSend; onDone: () =
               <input type="search" aria-label="Find a friend" placeholder="Find a friend" value={find} onChange={(e) => setFind(e.target.value)} onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} className="input pl-9" />
             </div>
           )}
-          <fieldset>
+          <fieldset className="min-w-0">
             <legend className="field-label">Send it to</legend>
             <ul className="-mx-2 max-h-[min(18rem,40dvh)] overflow-y-auto overscroll-contain">
               {list.map((p) => {
