@@ -255,7 +255,7 @@ export default function ThreadPage() {
                 onChange={(e) => setBody(e.target.value)}
                 onKeyDown={onKey}
                 maxLength={LIMITS.messageBody.max}
-                placeholder="Write a message"
+                placeholder="Message"
                 className="input max-h-40 min-h-[44px] min-w-0 flex-1 resize-none py-2.5"
               />
               <Button type="submit" className="relative h-11 shrink-0" disabled={!body.trim() && !song} loading={sending}>

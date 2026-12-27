@@ -42,7 +42,7 @@ export default async ({ open, say, picture, seen, sideways, APP, SUPABASE }) => 
   const inside = (p, l) => l.evaluate((e) => { const r = e.getBoundingClientRect(); return r.left >= -0.5 && r.right <= innerWidth + 0.5; });
 
   /** Nothing in a dialog or sheet can be pushed sideways. */
-  const slides = (l) => l.evaluate((e) => { let most = 0; for (let p = e; p && p !== document.body; p = p.parentElement) most = Math.max(most, p.scrollWidth - p.clientWidth); return most; });
+  const slides = (l) => l.evaluate((e) => { let most = 0; for (let p = e; p && p !== document.body; p = p.parentElement) if (/auto|scroll|hidden/.test(getComputedStyle(p).overflowX)) most = Math.max(most, p.scrollWidth - p.clientWidth); return most; });
 
   // 1. From a song's page, to two friends with a few words.
   const sent = [];
@@ -256,7 +256,7 @@ export default async ({ open, say, picture, seen, sideways, APP, SUPABASE }) => 
   const dm = await open("/inbox/demo_creator", { wide: true });
   await dm.getByTestId("sent-song").first().waitFor();
   await picture(dm, "wide-messages");
-  const dl = await open("/songs", { wide: true });
-  const quick = dl.getByRole("button", { name: /^Send Demo song: .+ to a friend$/ });
-  if (!APP) say("song lists have a send button on a computer", (await quick.count()) > 0 || (await dl.getByRole("button", { name: /to a friend$/ }).count()) > 0, `${await quick.count()}`);
+  const dl = await open(`/playlists/${uuid(1101)}`, { wide: true });
+  const quick = dl.getByRole("button", { name: /^Send Demo song.+ to a friend$/ });
+  say("song lists have a send button on a computer", await seen(quick), `${await quick.count()}`);
 };

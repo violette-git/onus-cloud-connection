@@ -102,7 +102,7 @@ export function SendSongPanel({ song, onDone }: { song: SongToSend; onDone: () =
           )}
           <fieldset className="min-w-0">
             <legend className="field-label">Send it to</legend>
-            <ul className="-mx-2 max-h-[min(18rem,40dvh)] overflow-y-auto overscroll-contain">
+            <ul className="relative -mx-2 max-h-[min(18rem,40dvh)] overflow-y-auto overscroll-contain">
               {list.map((p) => {
                 const on = picked.includes(p.id);
                 const off = p.sent || (full && !on);
