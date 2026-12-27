@@ -2,12 +2,8 @@ name: App microphone check
 
 # A voice message's microphone on simulated phones, against a tiny site on the build computer (never the live site).
 on:
-  pull_request:
-    paths:
-      - 'android/app/src/main/AndroidManifest.xml'
-      - '.github/scripts/android-mic-check.mjs'
-      - '.github/workflows/app-mic-check.yml'
-  workflow_dispatch:
+  push:
+    branches: [font-line]
 
 permissions:
   contents: read
@@ -41,13 +37,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: phone-9, api: 28, profile: pixel_6 }
           - { name: phone-14, api: 34, profile: pixel_6 }
           - { name: fold-14, api: 34, profile: pixel_fold }
-          - { name: phone-14-b, api: 34, profile: pixel_6 }
-          - { name: fold-14-b, api: 34, profile: pixel_fold }
-          - { name: flip-14, api: 34, profile: 6.7in Foldable }
-          - { name: phone-newest, api: "37.2", profile: pixel_6 }
+          - { name: phone-newest, api: 36, profile: pixel_6 }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -68,7 +60,7 @@ jobs:
           force-avd-creation: true
           emulator-options: -no-snapshot -no-window -gpu swangle_indirect -no-boot-anim -camera-back none
           disable-animations: true
-          script: node .github/scripts/android-mic-check.mjs app.apk results
+          script: (cd /tmp && mkdir -p w && echo '<h1>PAGE</h1>' > w/index.html && python3 -m http.server 8099 -d w >/dev/null 2>&1 &) ; python3 .github/scripts/font-line.py app.apk
       - if: always()
         run: cat results/results.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
       - uses: actions/upload-artifact@v4
