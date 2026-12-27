@@ -9,21 +9,16 @@ on:
       - '.github/scripts/android-app-check.mjs'
       - '.github/workflows/app-files-check.yml'
   push:
-    branches: [app-files]
+    branches: [app-files, app-files-34]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  check:
-    name: Android ${{ matrix.api }}
+  build:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
-    strategy:
-      fail-fast: false
-      matrix:
-        api: [28, 34, 36]
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -36,18 +31,42 @@ jobs:
         run: |
           jq '.server = {url: "http://localhost:8099", cleartext: true, errorPath: .server.errorPath} | .android.webContentsDebuggingEnabled = true' capacitor.config.json > c.tmp && mv c.tmp capacitor.config.json
           sed -i '0,/<application/s//<application android:usesCleartextTraffic="true"/' android/app/src/debug/AndroidManifest.xml
-          grep -n usesCleartext android/app/src/debug/AndroidManifest.xml
           npx cap sync android
-      - run: cd android && ./gradlew --no-daemon -q testDebugUnitTest assembleDebug && cp app/build/outputs/apk/debug/*.apk ../fixed.apk
+      - run: cd android && ./gradlew --no-daemon -q testDebugUnitTest assembleDebug && mkdir ../apk && cp app/build/outputs/apk/debug/*.apk ../apk/fixed.apk
       # The same app without the fix has to fail, or the check proves nothing.
-      - if: matrix.api == 36
-        run: |
+      - run: |
           python3 - <<'P'
-          import re
           p='android/app/src/main/java/com/spottventures/onus/MainActivity.java'
           s=open(p).read(); n=s.replace('boolean early = isEarlyFetch(request);','boolean early = false;'); assert s!=n; open(p,'w').write(n)
           P
-          cd android && ./gradlew --no-daemon -q assembleDebug && cp app/build/outputs/apk/debug/*.apk ../unfixed.apk
+          cd android && ./gradlew --no-daemon -q assembleDebug && cp app/build/outputs/apk/debug/*.apk ../apk/unfixed.apk
+      # The way older phones save, on a new phone: the only Android 9 image here has a web view too old to try it.
+      - run: |
+          git checkout -q android/app/src/main/java/com/spottventures/onus/MainActivity.java
+          f=android/app/src/main/java/com/spottventures/onus/share/OnusSharePlugin.kt
+          grep -q 'if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {' $f && sed -i 's/if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {/if (true || Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {/' $f
+          cd android && ./gradlew --no-daemon -q assembleDebug && cp app/build/outputs/apk/debug/*.apk ../apk/older.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: apk, path: apk, retention-days: 3 }
+  check:
+    name: Android ${{ matrix.api }} ${{ matrix.app }}
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { api: 28, app: fixed, expect: good }
+          - { api: 34, app: fixed, expect: good }
+          - { api: 36, app: fixed, expect: good }
+          - { api: 36, app: older, expect: ask }
+          - { api: "37.2", app: fixed, expect: good }
+          - { api: "37.2", app: unfixed, expect: bad }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: apk }
       - run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
@@ -64,9 +83,9 @@ jobs:
           force-avd-creation: true
           emulator-options: -no-snapshot -no-window -gpu swangle_indirect -no-boot-anim -camera-back none
           disable-animations: true
-          script: node .github/scripts/android-app-check.mjs fixed.apk results && ( [ ! -f unfixed.apk ] || node .github/scripts/android-app-check.mjs unfixed.apk results/without bad )
+          script: node .github/scripts/android-app-check.mjs ${{ matrix.app }}.apk results ${{ matrix.expect }}
       - if: always()
-        run: cat results/results.md results/without/results.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+        run: cat results/results.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: 'files-${{ matrix.api }}', path: results, if-no-files-found: warn }
+        with: { name: 'files-${{ matrix.api }}-${{ matrix.app }}', path: results, if-no-files-found: warn }
