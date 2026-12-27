@@ -11,7 +11,7 @@ async function call<T>(name: string, args?: Record<string, unknown>): Promise<T>
   return data as T;
 }
 
-export type HourSong = Pick<Song, "id" | "title" | "cover_url" | "made_with" | "model_version" | "ai_level" | "owner_id"> & { handle: string; display_name: string | null; duration_ms: number | null };
+export type HourSong = Pick<Song, "id" | "title" | "made_with" | "model_version" | "ai_level" | "owner_id"> & { cover_url: string | null; handle: string; display_name: string | null; duration_ms: number | null };
 export interface Booking {
   id: string;
   kind: BookingKind;
