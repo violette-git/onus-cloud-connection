@@ -1,0 +1,27 @@
+# Opens a real locked copy and restores it into a throwaway Supabase on the runner. Logs are public, so it
+# prints counts only. See tools/backups/prove-restore.sh. No secrets in this repository are used.
+name: Backup restore test
+on:
+  push:
+    branches: [nightly-backups]
+    paths: ["tools/backups/prove-restore.sh", "tools/backups/compare.py", ".github/workflows/backup-restore-test.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      TIMER: https://onus-backups.boss-agent-office.workers.dev
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with: { version: latest }
+      - name: Start an empty Supabase
+        run: |
+          mkdir -p "$RUNNER_TEMP/sb" && mv supabase "$RUNNER_TEMP/onus-supabase"
+          supabase init --force > /dev/null && sed -i 's/^major_version = .*/major_version = 17/' supabase/config.toml
+          supabase start -x studio,imgproxy,edge-runtime,logflare,vector,mailpit,realtime,storage-api > /dev/null
+      - name: Prove it
+        run: tools/backups/prove-restore.sh
