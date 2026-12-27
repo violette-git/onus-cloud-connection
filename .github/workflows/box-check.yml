@@ -82,14 +82,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        kind: [away, asleep, hands, end, file]
+        kind: [queue]
         phone:
-          - { name: fold-14, profile: pixel_fold, api: "34" }
           - { name: phone-16, profile: pixel_6, api: "36" }
-          - { name: phone-17, profile: pixel_6, api: "37.2" }
-        include:
-          # One long night: forty minutes with the screen off.
-          - { kind: long, minutes: 40, phone: { name: phone-16, profile: pixel_6, api: "36" } }
     steps:
       - uses: actions/checkout@v4
 

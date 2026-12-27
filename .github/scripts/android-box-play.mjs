@@ -223,6 +223,15 @@ if (kind === "first") {
   say("The first song after a fresh install", good === 12, `${good} of 12 started, after ${slow.join(", ")} s`);
 }
 
+if (kind === "queue") {
+  await go("/explore?tab=trending"); await sleep(5000);
+  await ask(`(() => { window.__q = []; const o = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === "onus:app-queue") { const q = JSON.parse(v); window.__q.push([Math.round(performance.now() / 1000), q.list.length, q.index, q.from, new Error().stack.split("\\n").slice(2, 7).map((l) => l.trim().slice(0, 90)).join(" < ")]); } return o.call(this, k, v); }; })()`);
+  const look = async (w) => note(`${w}: page ${await ask("Math.round(performance.now() / 1000)")} s, stored ${await ask(`JSON.parse(localStorage.getItem("onus:app-queue") ?? "{}").list?.length`)}, phone's own list ${sh("dumpsys media_session").match(/queueTitle=[^\n]*size=(\d+)/g)}, state ${session("file")}, at ${await ask("location.pathname + location.search")}, writes ${await ask("JSON.stringify(window.__q)")}`);
+  await look("before"); note(`row ${await ask(`${fileRow}?.getAttribute("aria-label")`)}`); await tap(fileRow); await sleep(4000); await look("4 s"); await sleep(16000); await look("20 s");
+  home(); await sleep(40000); await look("away 40 s"); await front(); await look("back"); await sleep(8000); await look("back 8 s"); picture("queue");
+  home(); await sleep(200000); await look("away 200 s"); await front(); await sleep(8000); await look("back again");
+}
+
 if (kind === "starts") {
   // How often one tap is enough: thirty taps, five songs in turn. A song that never starts gets a look at what its box says.
   let good = 0; const slow = [];
