@@ -14,6 +14,7 @@ import { EmptyState, ErrorState, SkeletonCards } from "../components/States";
 import { Button, ButtonLink, cx } from "../components/ui";
 import { friendlyError } from "../lib/errors";
 import { enterBattle, fetchBattles, fetchBooth, hoursKeys, leaveBattle, voteBattle, voteEnds, whenText, type Battle } from "../lib/features/radioHours";
+import { GuideLink } from "../components/GuideLink";
 
 export default function BattlesPage() {
   const { user } = useAuth();
@@ -204,6 +205,9 @@ function Enter() {
         <ButtonLink to="/radio#send-h" variant="secondary" size="sm" className="mt-4">
           Send a song to the radio
         </ButtonLink>
+        <div className="mt-3">
+          <GuideLink to="song-on-the-radio">How a song gets on the radio</GuideLink>
+        </div>
       </div>
     );
   return (

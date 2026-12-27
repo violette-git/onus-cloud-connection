@@ -13,6 +13,7 @@ import { useToast } from "../components/Toast";
 import { Button, ButtonLink, Chip, cx } from "../components/ui";
 import { friendlyError } from "../lib/errors";
 import { HOUR, KIND_LABEL, book, byDay, fetchBooth, findSongs, hourLength, hourProblem, hoursKeys, timeText, unbook, whenText, type Booking, type Booth, type HourSong } from "../lib/features/radioHours";
+import { GuideLink } from "../components/GuideLink";
 
 export default function RadioHoursPage() {
   const q = useQuery({ queryKey: hoursKeys.booth, queryFn: fetchBooth, staleTime: 30_000 });
@@ -98,6 +99,9 @@ function FirstPlay({ booth }: { booth: Booth }) {
         <ButtonLink to="/songs/new" className="mt-4">
           Add a song
         </ButtonLink>
+        <div className="mt-3">
+          <GuideLink to="song-on-the-radio">How a song gets on the radio</GuideLink>
+        </div>
       </div>
     );
   return (

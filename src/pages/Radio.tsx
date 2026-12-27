@@ -12,6 +12,7 @@
  * (src/components/radio-player/RadioPlayerProvider.tsx), so the radio keeps playing on other pages.
  */
 import { HOSTS_CREDIT } from "../components/radio-player/hostBreak";
+import { GuideLink } from "../components/GuideLink";
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -263,7 +264,7 @@ export default function RadioPage() {
           }
           tabs={
             !transmitterOn || featureMissing
-              ? [{ label: "How the radio works", to: "/help#words" }]
+              ? [{ label: "How the radio works", to: "/help/listen-to-the-radio" }]
               : user
                 ? [{ label: "Send the first song", icon: <Send className="h-3.5 w-3.5" aria-hidden />, onClick: scrollToSend }]
                 : [{ label: "Send the first song", icon: <Send className="h-3.5 w-3.5" aria-hidden />, to: `/auth?next=${encodeURIComponent(location.pathname)}` }]
@@ -418,9 +419,10 @@ export default function RadioPage() {
           </Link>
           .
         </p>
+        <GuideLink to="song-on-the-radio" className="mt-3">How a song gets on the radio</GuideLink>
         <div className="mt-6 max-w-xl">
           {!user ? (
-            <ButtonLink to={`/auth?next=${encodeURIComponent(location.pathname)}`}>Sign in to send a song</ButtonLink>
+            <ButtonLink to={`/auth?next=${encodeURIComponent(`${location.pathname}#send-h`)}`}>Sign in to send a song</ButtonLink>
           ) : status.data?.uploads ? (
             <RadioSendForm uid={user.id} />
           ) : (

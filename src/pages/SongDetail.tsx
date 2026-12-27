@@ -14,6 +14,7 @@ import { useTitle } from "../hooks/useDocumentTitle";
 import { useSongStats } from "../hooks/useSocial";
 import { useSongFile as useSongAudio } from "../lib/songFiles";
 import { Avatar } from "../components/Avatar";
+import { GuideLink } from "../components/GuideLink";
 import { SongCoverPlate } from "../components/CoverPlate";
 import { useFileSound } from "../components/EmbedPlayer";
 import { PrintCover } from "../components/Signal";
@@ -213,6 +214,7 @@ export default function SongDetail() {
               ) : null}
               {isOwner && !song.ai_level ? <AiLabelQuickPick songId={song.id} className="mt-3" /> : null}
               <SongRadioLine song={song} file={file} className="mt-3" />
+              {isOwner && file !== undefined && !(file?.status === "active" && file.on_radio) && <GuideLink to="song-not-on-the-radio" className="ml-3">Get it on the radio</GuideLink>}
               {!isOwner && <SongFileNote file={file} />}
               {(song.genres?.length ?? 0) > 0 && (
                 <div className="mt-4 flex flex-wrap gap-1.5">
