@@ -258,5 +258,6 @@ export default async ({ open, say, picture, seen, sideways, APP, SUPABASE }) => 
   await picture(dm, "wide-messages");
   const dl = await open(`/playlists/${uuid(1101)}`, { wide: true });
   const quick = dl.getByRole("button", { name: /^Send Demo song.+ to a friend$/ });
-  say("song lists have a send button on a computer", await seen(quick), `${await quick.count()}`);
+  // The app has its own rows, with More on each.
+  if (!APP) say("song lists have a send button on a computer", await seen(quick), `${await quick.count()}`);
 };
