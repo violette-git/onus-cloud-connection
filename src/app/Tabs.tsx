@@ -28,6 +28,7 @@ import {
   Settings,
   ShieldCheck,
   Shuffle,
+  Smile,
   Sparkles,
   Swords,
   Trophy,
@@ -157,6 +158,7 @@ export function AppExplore() {
       </Section>
       <People />
       <Section title="More to do with your ears">
+        <Lead icon={<Smile aria-hidden />} title="Mood radio" note="Pick a feeling, hear songs that sound like it" to="/mood" />
         <Lead icon={<Trophy aria-hidden />} title="Weekly challenge" note="One theme, one week, everyone hears the entries" to="/challenges" />
         <Lead icon={<Mic aria-hidden />} title="Curators" note="Listeners who pick songs for everyone" to="/curators" />
         <Lead icon={<PhoneCall aria-hidden />} title="Call the station" note="Dedicate a song to someone, or say it yourself" to="/shoutouts" />
@@ -561,6 +563,7 @@ export function YouPage() {
           <Lead icon={<CalendarClock aria-hidden />} title="Book the radio" note="A first play for a new song, or an hour of your picks" to="/radio-hours" />
           <Lead icon={<CalendarDays aria-hidden />} title="Release planner" note="The steps up to the day your song comes out" to="/releases" />
           <Lead icon={<ChartColumn aria-hidden />} title="Your numbers" note="How your songs are doing" to="/stats" />
+          <Lead icon={<Sparkles aria-hidden />} title="Your year in ONUS" note="What you heard and made, as a card to share" to="/year" />
           <Lead icon={<History aria-hidden />} title="Your listening history" note="Only you can see it, and only if you turn it on" to="/settings#listening-history" />
         </>
       )}

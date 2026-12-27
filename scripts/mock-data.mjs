@@ -18,6 +18,7 @@ import { mock_tools } from "./mock-tools.mjs";
 import { mock_hours } from "./mock-hours.mjs";
 import { mock_shouts } from "./mock-shouts.mjs";
 import { mock_together } from "./mock-together.mjs";
+import { mock_mood } from "./mock-mood.mjs";
 import { mock_moments } from "./mock-moments.mjs";
 import { mock_listening } from "./mock-listening.mjs";
 import { ADMIN_LIVE_ROUTES, ADMIN_MOCK_ROUTES, ADMIN_RPCS, ADMIN_TABLES } from "./mock-admin.mjs";
@@ -340,6 +341,8 @@ const RADIO_TRACKS = [
 ];
 // Parties, crews, city scenes, mentors and invites (scripts/mock-together.mjs).
 const TOGETHER = mock_together({ uuid, iso, songs, ME, P2, P3, radioTracks: RADIO_TRACKS });
+// Mood radio and the year (scripts/mock-mood.mjs).
+const MOOD = mock_mood({ uuid, songs, ME, P2, P3 });
 function radioNow() {
   const t = Date.now();
   const items = [];
@@ -593,6 +596,7 @@ const rpcs = {
   ...HOURS.rpcs,
   ...SHOUTS.rpcs,
   ...TOGETHER.rpcs,
+  ...MOOD.rpcs,
   radio_shout_may: () => true,
   radio_call_add: () => uuid(6507),
   radio_calls_done: () => [],
@@ -868,6 +872,7 @@ export const MOCK_ROUTES = [
   ...HOURS.mockRoutes,
   ...SHOUTS.mockRoutes,
   ...TOGETHER.mockRoutes,
+  ...MOOD.mockRoutes,
   ...MOMENTS.mockRoutes,
   ...LISTENING.mockRoutes,
   ...ADMIN_MOCK_ROUTES,
