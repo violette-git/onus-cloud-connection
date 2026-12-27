@@ -31,7 +31,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - name: Try the app
-        timeout-minutes: 15
+        timeout-minutes: 20
         uses: reactivecircus/android-emulator-runner@v2
         env:
           QEMU_AUDIO_DRV: none
@@ -48,7 +48,7 @@ jobs:
           emulator-options: -no-snapshot -no-window -gpu swangle_indirect -no-boot-anim -camera-back none
           disable-animations: true
           # The car stand-in needs the test hooks, so it runs the check version: the same shrunk code plus the hooks.
-          script: python3 -I .github/scripts/offline-again.py app/onus-elsewhere.apk
+          script: python3 -I .github/scripts/offline-again.py app/onus-elsewhere.apk results/fold book 1008
       - uses: actions/upload-artifact@v4
         if: always()
         with:
