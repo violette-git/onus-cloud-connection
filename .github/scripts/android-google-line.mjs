@@ -21,11 +21,11 @@ createServer((q, r) => { r.setHeader("content-type", "text/html; charset=utf-8")
 adb("install", "-r", "-g", process.argv[2]);
 adb("root"); await wait(4000); adb("wait-for-device");
 adb("reverse", "tcp:8099", "tcp:8099");
-console.log("CHECK web view", sh("dumpsys webviewupdate | grep -m1 'Current WebView'"));
+console.log("CHECK web view", sh("dumpsys webviewupdate | grep 'Current WebView package'"));
+if (process.argv[3]) sh(`echo '_ --disable-features=${process.argv[3]}' > /data/local/tmp/webview-command-line; chmod 644 /data/local/tmp/webview-command-line`);
 const lines = (pid) => {
-  console.log("CHECK   holds:", sh(`dumpsys activity processes ${PKG} | grep -i -A12 conProviders | head -14`).replace(/\s*\n\s*/g, " | ") || "none");
-  console.log("CHECK   provider:", sh("dumpsys activity providers | grep -A45 'fonts.provider.FontsProvider' | grep -iE 'connection|proc=|onus' | head -12").replace(/\s*\n\s*/g, " | ") || "none");
-  console.log("CHECK   files:", sh(`ls -l /proc/${pid}/fd 2>/dev/null | grep -iE 'font|gms' | sed 's/.*-> //' | sort | uniq -c | head`).replace(/\s*\n\s*/g, " | ") || "none");
+  console.log("CHECK   provider:", sh("dumpsys activity providers | grep -A45 'fonts.provider.FontsProvider' | grep -m1 'onus/'").replace(/\s*\n\s*/g, " | ") || "none");
+  console.log("CHECK   files:", sh(`ls -l /proc/${pid}/fd 2>/dev/null | grep -iE 'fonts/' | sed 's/.*-> //' | sort | uniq -c | head`).replace(/\s*\n\s*/g, " | ") || "none");
 };
 for (const name of Object.keys(pages)) for (const turn of [1, 2]) {
   now = name;
@@ -35,7 +35,6 @@ for (const name of Object.keys(pages)) for (const turn of [1, 2]) {
   const pid = sh(`pidof ${PKG}`);
   console.log(`CHECK ${name} ${turn}, app ${pid}`);
   lines(pid);
-  console.log("CHECK   fonts log:", adb("logcat", "-d", "-v", "tag").split("\n").filter((l) => /font/i.test(l)).slice(0, 12).join(" | ").slice(0, 1500));
   sh("kill -9 $(pidof com.google.android.gms.persistent)");
   await wait(5000);
   const after = sh(`pidof ${PKG}`);

@@ -43,9 +43,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: phone-14, api: 34, profile: pixel_6 }
-          - { name: fold-14, api: 34, profile: pixel_fold }
-          - { name: phone-16, api: 36, profile: pixel_6 }
+          - { name: phone-14, api: 34, off: "" }
+          - { name: phone-14 fonts off, api: 34, off: "AndroidDownloadableFontsMatching,GMSCoreEmoji,FontSrcLocalMatching,PrefetchAndroidFonts" }
+          - { name: phone-14 fonts off again, api: 34, off: "AndroidDownloadableFontsMatching,GMSCoreEmoji,FontSrcLocalMatching,PrefetchAndroidFonts" }
+          - { name: phone-15, api: 35, off: "" }
+          - { name: phone-16, api: 36, off: "" }
+          - { name: phone-newest, api: "37.2", off: "" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -62,8 +65,8 @@ jobs:
           api-level: ${{ matrix.api }}
           target: google_apis
           arch: x86_64
-          profile: ${{ matrix.profile }}
+          profile: pixel_6
           force-avd-creation: true
           emulator-options: -no-snapshot -no-window -gpu swangle_indirect -no-boot-anim -camera-back none
           disable-animations: true
-          script: node .github/scripts/android-google-line.mjs app.apk
+          script: node .github/scripts/android-google-line.mjs app.apk ${{ matrix.off }}
