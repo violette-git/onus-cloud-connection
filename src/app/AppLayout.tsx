@@ -38,8 +38,8 @@ const HOME_OF: Array<[RegExp, TabPath]> = [
   [/^\/(radio|player)?(\/|$)/, "/"],
   [/^\/(explore|search|guess|play|lineups|detective|vault|challenges|curators|songs|radio)(\/|$)/, "/explore"],
   [/^\/(library|liked|played|my-songs|playlists|seals|sealed)(\/|$)/, "/library"],
-  [/^\/(community|feed|forum|chat|find|collabs|rooms|requests|recipes|relays|swap|posts|make|u)(\/|$)/, "/community"],
-  [/^\/(you|settings|notifications|inbox|me|help|terms|privacy|copyright|auth|reset)(\/|$)/, "/you"],
+  [/^\/(community|feed|forum|chat|find|collabs|rooms|requests|recipes|relays|swap|versions|posts|make|u)(\/|$)/, "/community"],
+  [/^\/(you|stats|settings|notifications|inbox|me|help|terms|privacy|copyright|auth|reset)(\/|$)/, "/you"],
 ];
 export const tabOf = (path: string): TabPath => HOME_OF.find(([re]) => re.test(path))?.[1] ?? "/";
 /** Screens that are a tab or the player itself: they have their own top and need no way back. */

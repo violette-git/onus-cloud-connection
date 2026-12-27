@@ -14,6 +14,7 @@ import { mock_guess } from "./mock-guess.mjs";
 import { mock_embed } from "./mock-embed.mjs";
 import { mock_track } from "./mock-track.mjs";
 import { mock_swap } from "./mock-swap.mjs";
+import { mock_tools } from "./mock-tools.mjs";
 import { mock_moments } from "./mock-moments.mjs";
 import { mock_listening } from "./mock-listening.mjs";
 import { ADMIN_LIVE_ROUTES, ADMIN_MOCK_ROUTES, ADMIN_RPCS, ADMIN_TABLES } from "./mock-admin.mjs";
@@ -233,6 +234,10 @@ const GROWTH = mock_growth({ uuid, iso, mini, byId, songs, videos, ME, P2, P3, P
 const GUESS = mock_guess({ uuid, ME, P2, P3 });
 // Review swaps and the founding artist badge (scripts/mock-swap.mjs).
 const SWAP = mock_swap({ uuid, iso, songs, ME, P2, P3 });
+// Albums, press kits, two versions and an artist's numbers (scripts/mock-tools.mjs).
+const TOOLS = mock_tools({ uuid, iso, songs, ME, P2 });
+playlists.push(...TOOLS.playlists);
+playlistSongs.push(...TOOLS.playlistSongs);
 // Lyric cards and comments that point at a moment (scripts/mock-moments.mjs).
 const MOMENTS = mock_moments({ uuid, comments });
 // While you were away, your days and the listening history (scripts/mock-listening.mjs).
@@ -512,7 +517,8 @@ export const tables = {
   post_likes: postLikes,
   follows: follows.map((f) => ({ ...f, follower: card(byId(f.follower_id)), followee: card(byId(f.followee_id)) })),
   genre_follows: genreFollows,
-  playlists: playlists.map((p) => ({ ...p, owner: mini(byId(p.owner_id)) })),
+  // songs: what the album shelf on a profile embeds.
+  playlists: playlists.map((p) => ({ kind: "playlist", ...p, owner: mini(byId(p.owner_id)), songs: playlistSongs.filter((x) => x.playlist_id === p.id).map((x) => ({ position: x.position, song: songs.find((s) => s.id === x.song_id) })) })),
   playlist_songs: playlistSongs.map((ps) => ({ ...ps, song: songWithOwner(songs.find((s) => s.id === ps.song_id)) })),
   videos,
   forum_topics: topics.map((t) => ({ ...t, author: mini(byId(t.author_id)), song: songWithOwner(songs.find((s) => s.id === t.song_id)) })),
@@ -573,6 +579,7 @@ const rpcs = {
   ...GUESS.rpcs,
   ...EMBED.rpcs,
   ...SWAP.rpcs,
+  ...TOOLS.rpcs,
   ...LISTENING.rpcs,
   ...FEATURED_RPCS,
   /* admin console RPCs (scripts/mock-admin.mjs) */
@@ -839,6 +846,7 @@ export const MOCK_ROUTES = [
   ...GUESS.routes,
   ...EMBED.routes,
   ...SWAP.mockRoutes,
+  ...TOOLS.mockRoutes,
   ...MOMENTS.mockRoutes,
   ...LISTENING.mockRoutes,
   ...ADMIN_MOCK_ROUTES,
@@ -903,5 +911,6 @@ export const LIVE_ROUTES = [
   ["chat-room", "/chat/general"],
   ...GUESS.liveRoutes,
   ...SWAP.liveRoutes,
+  ...TOOLS.liveRoutes,
   ...ADMIN_LIVE_ROUTES,
 ];

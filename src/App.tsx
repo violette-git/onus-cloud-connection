@@ -77,6 +77,10 @@ const ChallengesPage = lazy(() => import("./pages/Challenges"));
 const ChallengeDetailPage = lazy(() => import("./pages/ChallengeDetail"));
 const CuratorsPage = lazy(() => import("./pages/Curators"));
 const SwapPage = lazy(() => import("./pages/Swap"));
+const PressKitPage = lazy(() => import("./pages/PressKit"));
+const StatsPage = lazy(() => import("./pages/Stats"));
+const VersionsPage = lazy(() => import("./pages/Versions"));
+const VersionTestPage = lazy(() => import("./pages/VersionTest"));
 const GuessPage = lazy(() => import("./pages/Guess"));
 const AdminGame = lazy(() => import("./pages/admin/Game"));
 /* chat (Discord bridge) */
@@ -442,6 +446,17 @@ export function App() {
           <Route path="challenges/:id" element={<ChallengeDetailPage />} />
           <Route path="curators" element={<CuratorsPage />} />
           <Route path="swap" element={<SwapPage />} />
+          <Route path="versions" element={<VersionsPage />} />
+          <Route path="versions/:id" element={<VersionTestPage />} />
+          <Route
+            path="stats"
+            element={
+              <RequireAuth>
+                <StatsPage />
+              </RequireAuth>
+            }
+          />
+          <Route path="u/:handle/press" element={<PressKitPage />} />
           <Route path="guess" element={<GuessPage />} />
           <Route path="*" element={<NotFound />} />
         </Route>
