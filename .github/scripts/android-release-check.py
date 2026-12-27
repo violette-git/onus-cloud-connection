@@ -291,6 +291,15 @@ check("opens", bool(pid()), (re.search(r"TotalTime: \d+", said) or [""])[0] + " 
 words = [n[0] for n in nodes()]
 check("the ONUS screens load", any(re.search(r"Listen|Explore", w) for w in words), f"{len(words)} things on screen")
 
+# ---- the tabs, touched the way a finger does (opening a page by its link does not find a tab that fails) ----
+for tab in ("Explore", "Library", "Community", "You", "Listen"):
+    pressed = tap(rf"^{tab}$", f"tab-{tab.lower()}")
+    time.sleep(6)
+    shot(f"tab-{tab.lower()}")
+    words = [n[0] for n in nodes()]
+    lost = any(re.search(r"[Dd]ead [Aa]ir|DEAD AIR|can't reach the internet", w) for w in words)
+    check(f"the {tab} tab opens", bool(pressed) and not lost and len(words) > 5, f"{len(words)} things on screen" + (", but it is the no-connection page" if lost else ""))
+
 # ---- radio ----
 go("/radio")
 time.sleep(12)
