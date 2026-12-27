@@ -45,7 +45,9 @@ export async function handlePicture(request: Request, env: RadioEnv, cfg: RadioC
     if (who instanceof Response) return who;
     let note = "";
     if (user) note = new TextDecoder().decode((await readCapped(request, 4000)) ?? new Uint8Array(0)).slice(0, 500);
-    const res = await call(cfg, who, ...(user ? (["admin_picture_remove", { p_user: user, p_kind: kind, p_note: note }] as const) : (["profile_picture_clear", { p_kind: kind }] as const)));
+    const res = user
+      ? await call(cfg, who, "admin_picture_remove", { p_user: user, p_kind: kind, p_note: note })
+      : await call(cfg, who, "profile_picture_clear", { p_kind: kind });
     if (res instanceof Response) return res;
     await sweep(env.RADIO, cfg, who, res);
     return json(200, { removed: true });
@@ -97,8 +99,8 @@ async function sweep(bucket: R2BucketLike, cfg: RadioConfig, who: Who, data: unk
 }
 
 async function show(request: Request, bucket: R2BucketLike, key: string): Promise<Response> {
-  const head = request.method === "HEAD";
-  const obj = head ? await bucket.head(key) : await bucket.get(key);
+  const file = request.method === "HEAD" ? null : await bucket.get(key);
+  const obj = file ?? (await bucket.head(key));
   if (!obj) return fail(404, "That picture is gone.");
   const headers = new Headers({
     "content-type": "image/jpeg",
@@ -109,10 +111,10 @@ async function show(request: Request, bucket: R2BucketLike, key: string): Promis
     "access-control-allow-origin": "*",
     "cross-origin-resource-policy": "cross-origin",
   });
-  if (!head && request.headers.get("if-none-match") === obj.httpEtag) {
-    await (obj as { body: ReadableStream }).body.cancel().catch(() => undefined);
+  if (file && request.headers.get("if-none-match") === obj.httpEtag) {
+    await file.body.cancel().catch(() => undefined);
     return new Response(null, { status: 304, headers });
   }
   headers.set("content-length", String(obj.size));
-  return new Response(head ? null : (obj as { body: ReadableStream }).body, { status: 200, headers });
+  return new Response(file ? file.body : null, { status: 200, headers });
 }
