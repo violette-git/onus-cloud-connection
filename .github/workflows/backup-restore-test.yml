@@ -2,6 +2,9 @@
 # prints counts only. See tools/backups/prove-restore.sh. No secrets in this repository are used.
 name: Backup restore test
 on:
+  push:
+    branches: [nightly-backups]
+    paths: [".github/workflows/backup-restore-test.yml"]
   workflow_dispatch:
 permissions:
   contents: write
