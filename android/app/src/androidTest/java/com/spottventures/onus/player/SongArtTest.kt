@@ -38,10 +38,13 @@ class SongArtTest {
 
     private fun note(line: String) { Log.i("SongArtTest", line); File(out, "notes.txt").appendText(line + "\n") }
 
+    /** How long the last picture took to come, without the time this test spends saving a copy. */
+    private var took = 0L
+
     private fun open(uri: Uri, name: String): Bitmap {
         val t = SystemClock.elapsedRealtime()
         val bytes = ctx.contentResolver.openInputStream(uri)!!.use { it.readBytes() }
-        val ms = SystemClock.elapsedRealtime() - t
+        val ms = (SystemClock.elapsedRealtime() - t).also { took = it }
         val b = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
         note("$name: ${b.width}x${b.height}, ${bytes.size / 1024} KB, $ms ms")
         return keep(b, name)
@@ -79,9 +82,8 @@ class SongArtTest {
             val b = open(u, name)
             assertEquals(900, b.width); assertEquals(900, b.height)
             assertTrue("$name has dots: ${dots(b)}", dots(b) in 0.05f..0.75f)
-            val t = SystemClock.elapsedRealtime()
             open(u, "$name-again")
-            assertTrue("kept on the phone", SystemClock.elapsedRealtime() - t < 1500)
+            assertTrue("kept on the phone, took $took ms", took < 300)
         }
         // In a list: the square design, no dots.
         val list = open(SongArt.uri(SongArt.card(bare)!!, bare, false), "no-cover-in-a-list")
