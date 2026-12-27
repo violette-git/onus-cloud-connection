@@ -43,7 +43,7 @@ export default async ({ open, say, picture, seen, sideways, APP }) => {
   await p.waitForTimeout(3000);
   await q.getByRole("button", { name: "Listen together" }).click();
   await q.waitForTimeout(3500);
-  const at = (x) => x.locator("audio[data-onus-radio]").last().evaluate((a) => ({ t: a.currentTime, on: !a.paused, now: Date.now() }));
+  const at = (x) => x.locator("main audio").first().evaluate((a) => ({ t: a.currentTime, on: !a.paused, now: Date.now() }));
   const [a, b] = await Promise.all([at(p), at(q)]);
   const apart = Math.abs(a.t - b.t - (a.now - b.now) / 1000);
   say("two people hear the same second", a.on && b.on && a.t > 30 && apart < 1.6, `${a.t.toFixed(2)} and ${b.t.toFixed(2)}, ${apart.toFixed(2)} apart`);
