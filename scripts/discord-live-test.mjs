@@ -442,6 +442,32 @@ await test("panels are edited in place: post once, skip unchanged, edit on chang
   assert.equal(pinned.panels[0].action, "edited");
   assert.equal(pinned.panels[0].message_id, id);
   assert.ok(w.calls.some((c) => c.url.endsWith(`/channels/${np}/pins`)), "looked in the pins");
+  // the panel lost its embeds (Discord then shows only the heading and buttons): still ours, edited back, never re-posted
+  const panelMsg = w.d.messages.get(np)[0];
+  panelMsg.embeds = [];
+  w.d.pins.set(np, { items: [{ message: panelMsg }] });
+  w.d.messages.set(np, [panelMsg]);
+  const bare = await run();
+  assert.equal(bare.panels[0].action, "edited", JSON.stringify(bare.panels[0]));
+  assert.equal(bare.panels[0].message_id, id);
+  assert.equal(w.d.messages.get(np).length, 1, "no second panel");
+  assert.ok(w.d.messages.get(np)[0].embeds.length > 0, "the channel cards are back");
+  // someone else's message with the same heading is never taken for ours
+  const impostor = { id: "1600000000000000099", author: { id: "1400000000000000009" }, content: panelMsg.content, embeds: [], components: panelMsg.components };
+  w.d.messages.get(np)[0].embeds = [];
+  w.d.messages.set(np, [impostor, w.d.messages.get(np)[0]]);
+  w.d.pins.set(np, { items: [] });
+  const notTheirs = await run();
+  assert.equal(notTheirs.panels[0].message_id, id, "the bot's own bare panel, not the look-alike");
+  // the pins can't be read and the panel isn't in view: post nothing this round
+  w.d.messages.set(np, [impostor]);
+  const realFetch = w.fetcher;
+  w.fetcher = async (u, i) => (String(u).endsWith(`/channels/${np}/pins`) ? new Response("{}", { status: 500 }) : realFetch(u, i));
+  const blind = await run();
+  w.fetcher = realFetch;
+  assert.equal(blind.panels[0].action, "failed");
+  assert.equal(w.d.messages.get(np).length, 1, "no new post while the pins are unreadable");
+  w.d.messages.set(np, [w.d.messages.get(np)[0], { ...panelMsg, embeds: [] }]);
   // trending falls back to the older likes ranking when hot_songs is missing
   w.d.hot = false;
   const old = await run();
