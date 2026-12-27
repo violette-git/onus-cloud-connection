@@ -14,7 +14,7 @@ const HIGH_HZ = 10500;
 const RANGE_DB = 30;
 
 /** In-place FFT, SIZE long. */
-function fft(re, im) {
+export function fft(re, im) {
   for (let i = 1, j = 0; i < SIZE; i++) {
     let bit = SIZE >> 1;
     for (; j & bit; bit >>= 1) j ^= bit;

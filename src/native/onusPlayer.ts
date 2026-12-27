@@ -120,6 +120,8 @@ interface OnusPlayerPlugin {
   getState(): Promise<NativePlayerState>;
   getVoiceSettings(): Promise<VoiceInfo>;
   setVoiceSettings(options: Partial<VoiceSettings>): Promise<void>;
+  /** Smooth blends between the songs of a queue. Older app versions don't know it. */
+  setBlends(options: { on: boolean }): Promise<void>;
   getCarSettings(): Promise<CarSettings>;
   setCarSettings(options: { autoplay: boolean }): Promise<{ autoplay: boolean }>;
   setSleep(options: { minutes?: number; endOfSong?: boolean }): Promise<void>;
@@ -188,6 +190,7 @@ export const nativePlayer = {
   getState: async (): Promise<NativePlayerState | null> => (hasNativePlayer() ? (last = await OnusPlayer.getState()) : null),
   getVoiceSettings: async (): Promise<VoiceInfo | null> => (hasNativePlayer() ? OnusPlayer.getVoiceSettings() : null),
   setVoiceSettings: (s: Partial<VoiceSettings>) => (hasNativePlayer() ? OnusPlayer.setVoiceSettings(s) : skip()),
+  setBlends: (on: boolean) => (hasNativePlayer() ? OnusPlayer.setBlends({ on }).catch(() => undefined) : skip()),
   getCarSettings: async (): Promise<CarSettings | null> => (hasNativePlayer() ? OnusPlayer.getCarSettings() : null),
   setCarSettings: async (autoplay: boolean): Promise<void> => {
     if (hasNativePlayer()) await OnusPlayer.setCarSettings({ autoplay });

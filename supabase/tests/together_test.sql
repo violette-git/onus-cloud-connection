@@ -95,6 +95,14 @@ select public.t_as(null);
 select public.t_ok(public.city_list()->0->>'artists' = '3' and public.city_get('birmingham-al')->'chart'->0->>'title' = 'Crew song 2' and jsonb_array_length(public.city_get('birmingham-al')->'artists') = 3, 'three artists open a scene with its own chart');
 select public.t_as(:a); select public.city_set('', '');
 select public.t_ok(public.city_mine() is null and public.city_list() = '[]'::jsonb, 'an artist can take the city off');
+-- A founding artist counts before their first song.
+insert into public.profiles (id, handle) values ('00000000-0000-4000-8000-000000000095', 'demo_e');
+select public.t_as('00000000-0000-4000-8000-000000000095'); select public.city_set('Birmingham', 'AL');
+select public.t_ok(public.city_list() = '[]'::jsonb and (public.city_get('birmingham-al')->>'open') = 'false', 'a listener does not open a scene');
+insert into public.founding_artists (number, profile_id) values (2, '00000000-0000-4000-8000-000000000095');
+select public.t_as(null);
+select public.t_ok(public.city_list()->0->>'artists' = '3' and jsonb_array_length(public.city_get('birmingham-al')->'artists') = 3, 'a founding artist does');
+select public.t_as('00000000-0000-4000-8000-000000000095'); select public.city_set('', '');
 -- ---------------- mentors
 select public.t_as(:d);
 select public.t_no('select public.mentor_offer(''{mixing}'', null, 1, true)', 'three songs');
