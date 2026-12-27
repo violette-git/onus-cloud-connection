@@ -88,7 +88,7 @@ export default async ({ open, say, picture, seen, sideways, APP, out }) => {
   say("a photo stored on its side comes out upright", look.at[0][2] > look.at[0][1] && look.at[1][0] < 90, JSON.stringify(look.at));
   say("no place or camera name is sent", !got.body.includes("DemoCam") && !got.body.includes("Exif"), `${Math.round(got.body.length / 1024)} KB`);
   say("sent with the sign-in", got.auth.startsWith("Bearer "));
-  say("it says it is up", await seen(p.getByText("Your new picture is up.")));
+  say("screen readers hear it is up, and nothing covers the page", (await p.getByRole("status").filter({ hasText: "Your new picture is up." }).count()) === 1);
   const src = (l) => l.locator("img").first().getAttribute("src");
   const button = p.getByRole("button", { name: "Change your picture" });
   say("the page shows it at once", (await seen(button)) && (await src(button)) === fullMe.avatar_url);
@@ -117,10 +117,10 @@ export default async ({ open, say, picture, seen, sideways, APP, out }) => {
   const touch = (type, ...pts) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: pts.map(([x, y], id) => ({ x: b.x + x * b.width, y: b.y + y * b.height, id })) });
   const s0 = await spot();
   await touch("touchStart", [0.5, 0.5]);
-  for (let i = 1; i <= 5; i++) await touch("touchMove", [0.5, 0.5 + i * 0.04]);
+  for (let i = 1; i <= 5; i++) await touch("touchMove", [0.5, 0.5 - i * 0.04]);
   await touch("touchEnd");
   const s1 = await spot();
-  say("one finger moves the photo with it", s1.y > s0.y + 10 && s1.w === s0.w, JSON.stringify([s0, s1]));
+  say("one finger moves the photo with it", s1.y < s0.y - 10 && s1.w === s0.w, JSON.stringify([s0, s1]));
   await touch("touchStart", [0.4, 0.5]);
   await touch("touchStart", [0.4, 0.5], [0.6, 0.5]);
   for (let i = 1; i <= 5; i++) await touch("touchMove", [0.4 - i * 0.04, 0.5], [0.6 + i * 0.04, 0.5]);

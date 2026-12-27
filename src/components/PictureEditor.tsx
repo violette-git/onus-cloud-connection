@@ -7,7 +7,6 @@ import { PICTURE_SIZE, makePicture, openPhoto, removePicture, sendPicture, type 
 import { MAX_ZOOM, dragBy, looksSoft, placeInFrame, startCrop, zoomTo, type Crop } from "../lib/features/new/crop";
 import { friendlyError } from "../lib/errors";
 import { Modal } from "./Dialog";
-import { useToast } from "./Toast";
 import { Avatar } from "./Avatar";
 import { Button, cx } from "./ui";
 
@@ -26,10 +25,10 @@ export function usePictureEditor(kind: PictureKind, profile: Pick<Profile, "id" 
   const input = useRef<HTMLInputElement>(null);
   const queryClient = useQueryClient();
   const { refreshProfile } = useAuth();
-  const toast = useToast();
   const [step, setStep] = useState<Step>({ at: "closed" });
   const [busy, setBusy] = useState<"save" | "remove" | "open" | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [said, setSaid] = useState("");
   const working = useRef(false);
   const words = WORDS[kind];
   const now = kind === "avatar" ? profile.avatar_url : profile.banner_url;
@@ -50,6 +49,7 @@ export function usePictureEditor(kind: PictureKind, profile: Pick<Profile, "id" 
   const chosen = async (file: File | undefined) => {
     if (!file) return;
     setError(null);
+    setSaid("");
     setBusy("open");
     try {
       const photo = await openPhoto(file);
@@ -70,7 +70,7 @@ export function usePictureEditor(kind: PictureKind, profile: Pick<Profile, "id" 
       await job();
       await refreshProfile();
       setStep({ at: "closed" });
-      toast.success(done);
+      setSaid(done); // for screen readers: everyone else sees the picture change, and a message would cover the next Save on a phone
       void queryClient.invalidateQueries(); // the picture sits next to the name in many lists
     } catch (e) {
       setError(friendlyError(e));
@@ -87,6 +87,9 @@ export function usePictureEditor(kind: PictureKind, profile: Pick<Profile, "id" 
 
   const editor = (
     <>
+      <span role="status" className="sr-only">
+        {said}
+      </span>
       <input
         ref={input}
         type="file"
