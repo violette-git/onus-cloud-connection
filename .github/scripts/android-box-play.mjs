@@ -1,7 +1,7 @@
 // Plays songs in the ONUS app on a simulated phone and leaves the app: Home, screen off with the phone asleep, a call,
 // another app's music, headphones out, the notification's buttons, swiping ONUS away, the end of the song.
 // Asks Suno's own player only whether it is playing and how far it is. Nothing is saved from it.
-// Usage: node android-box-play.mjs <apk> <other-sound.apk> <out dir> <away|asleep|long|hands|end|file> [minutes]
+// Usage: node android-box-play.mjs <apk> <other-sound.apk> <out dir> <away|asleep|long|hands|end|file|starts> [minutes]
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { quietOldWebView } from "./android-old-webview.mjs";
@@ -125,7 +125,7 @@ process.on("uncaughtException", async (e) => { say("the check itself", false, St
 
 /* ---- the run ---- */
 adb("root"); await sleep(4000); adb("wait-for-device");
-sh("svc power stayon false"); sh("settings put system screen_off_timeout 1800000"); sh("settings put global hide_error_dialogs 1"); sh("logcat -G 8M");
+sh("locksettings set-disabled false"); sh("svc power stayon false"); sh("settings put system screen_off_timeout 1800000"); sh("settings put global hide_error_dialogs 1"); sh("logcat -G 8M");
 adb("reverse", "tcp:4173", "tcp:4173");
 note(adb("install", "-r", apk).trim().split("\n").pop()); note(adb("install", "-r", other).trim().split("\n").pop());
 sh(`pm grant ${PKG} android.permission.POST_NOTIFICATIONS`);
@@ -203,6 +203,21 @@ if (kind === "hands") {
   // One song with a file takes over.
   await front(); for (const path of ["/explore?tab=trending", "/played", "/explore?tab=new"]) { await go(path); if (await until(() => ask(`!!${fileRow}`), 6000)) break; }
   await tap(fileRow); await sleep(8000); say("A song with a file takes over", (await box()) === 0 && session("file") === 3 && session("box") === 0 && !service("BoxService"), `file ${session("file")}, box ${session("box")}`);
+}
+
+if (kind === "starts") {
+  // How often one tap is enough: thirty taps, five songs in turn. A song that never starts gets a look at what its box says.
+  let good = 0; const slow = [];
+  for (let i = 0; i < 30; i++) {
+    const old = await ask(`document.querySelector(".oa-dock iframe")?.src ?? ""`);
+    for (let go = 0; go < 4; go++) { await tap(embedRow(i % 5)); if (await until(async () => { const now = await ask(`document.querySelector(".oa-dock iframe")?.src ?? ""`); return now && now !== old; }, 5000)) break; }
+    const hit = await until(async () => { const s = await suno(); return s?.on && s.t > 0.3; }, 25000);
+    if (hit) { good++; slow.push((hit.ms / 1000).toFixed(1)); } else {
+      const c = contexts.filter((x) => x.origin === "https://suno.com" && x.main).pop();
+      note(`tap ${i + 1} (song ${i % 5 + 1}) did not start: ${c ? await run(`JSON.stringify([...document.querySelectorAll("audio,video")].map((a) => ({ paused: a.paused, t: a.currentTime, d: a.duration, ready: a.readyState, net: a.networkState, err: a.error?.message ?? null, src: !!a.currentSrc }))) + " " + document.body.innerText.replace(/\\s+/g, " ").slice(0, 80)`, c) : "Suno's page never came"}, box ${session("box")}`); picture(`no-start-${i + 1}`);
+    }
+  }
+  say("Thirty taps, thirty songs", good === 30, `${good} of 30 started, after ${slow.join(", ")} s`);
 }
 
 if (kind === "end") {
