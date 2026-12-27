@@ -51,6 +51,8 @@ declare v_no text;
 begin
   new.has_song := new.song_id is not null;
   if new.song_id is null then return new; end if;
+  -- The counts below go by this time, so a sender can't choose it.
+  new.created_at := now();
   if not exists (select 1 from public.songs s where s.id = new.song_id and s.hidden_at is null) then
     raise exception 'That song isn''t on ONUS right now.';
   end if;
@@ -141,6 +143,7 @@ create policy "comment tags remove own" on public.comment_tags for delete to aut
 
 -- Goes with its comment, so a deleted comment takes its alert along.
 alter table public.notifications add column if not exists comment_id uuid references public.comments(id) on delete cascade;
+create index if not exists notifications_tag_idx on public.notifications (actor_id, created_at) where kind = 'tag';
 create index if not exists notifications_comment_idx on public.notifications (comment_id) where comment_id is not null;
 do $$
 declare v_def text; v_vals text[];
@@ -188,7 +191,7 @@ begin
     continue when exists (select 1 from public.notifications n where n.user_id = r.id and n.actor_id = new.author_id and n.kind = 'tag' and n.read_at is null
                           and n.song_id is not distinct from new.song_id and n.post_id is not distinct from new.post_id);
     continue when (select count(*) from public.notifications n where n.user_id = r.id and n.actor_id = new.author_id and n.kind = 'tag' and n.created_at > now() - interval '1 hour') >= 5;
-    continue when (select count(*) from public.comment_tags t join public.comments c on c.id = t.comment_id where c.author_id = new.author_id and c.created_at > now() - interval '1 hour') > 40;
+    continue when (select count(*) from public.notifications n where n.actor_id = new.author_id and n.kind = 'tag' and n.created_at > now() - interval '1 hour') >= 40;
     insert into public.notifications (user_id, actor_id, kind, song_id, post_id, comment_id) values (r.id, new.author_id, 'tag', new.song_id, new.post_id, new.id);
   end loop;
   return null;

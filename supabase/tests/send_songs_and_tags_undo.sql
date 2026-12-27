@@ -6,6 +6,7 @@ drop function if exists public.tag_people(text, uuid, uuid);
 drop function if exists public.may_tag(uuid, uuid);
 drop table if exists public.comment_tags;
 delete from public.notifications where kind = 'tag';
+drop index if exists public.notifications_tag_idx;
 alter table public.notifications drop column if exists comment_id;
 do $$
 declare v_vals text[];
