@@ -103,6 +103,7 @@ export const SONGS_GUIDES: Guide[] = [
           "**Explicit lyrics**, in the **Audio file** box: puts an E next to the song.",
         ],
       },
+      { k: "p", t: "When a song has no picture of its own, ONUS draws a cover for it." },
       { k: "h", id: "who-sees-lyrics", t: "Who sees your lyrics" },
       { k: "p", t: "The **Share my lyrics** switch is under the lyrics. When it is on, anyone can read them. When it is off, only you can. A song with an audio file on ONUS always shares its lyrics." },
       { k: "p", t: "The radio hosts are AI voices. They use your lyrics only if you tick **I wrote these lyrics myself**." },
