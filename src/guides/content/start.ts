@@ -41,7 +41,7 @@ export const START_GUIDES: Guide[] = [
           "If ONUS says **Check your email**, open the link in that email on the same device.",
           "Open [Settings](/settings). Add a picture, a few words about you and your genres. Press **Save changes**.",
           "[Add your first song](/help/add-a-song).",
-          "Open [Explore](/explore?tab=musicians) and press **Follow** on people whose songs you like. Their posts show up in your feed.",
+          "Open [Explore](/explore?tab=musicians) and press **Follow** on people whose songs you like. Their songs and posts show up in your feed.",
           "Press **Tune in** on [ONUS Radio](/radio).",
         ],
       },
