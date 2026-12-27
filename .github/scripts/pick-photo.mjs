@@ -19,7 +19,7 @@ sh("am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdc
 sh(`pm grant ${PKG} android.permission.POST_NOTIFICATIONS; svc power stayon true; settings put global hide_error_dialogs 1`);
 const dump = () => { sh("uiautomator dump /sdcard/ui.xml"); return adbRaw("exec-out", "cat", "/sdcard/ui.xml").toString(); };
 const nodes = (xml) => [...xml.matchAll(/<node [^>]*>/g)].map(([n]) => { const g = (k) => n.match(new RegExp(` ${k}="([^"]*)"`))?.[1] ?? ""; const b = g("bounds").match(/\d+/g)?.map(Number) ?? [0, 0, 0, 0]; return { text: g("text"), desc: g("content-desc"), id: g("resource-id"), click: g("clickable") === "true", x: (b[0] + b[2]) / 2, y: (b[1] + b[3]) / 2, w: b[2] - b[0], h: b[3] - b[1] }; });
-const tap = (n) => sh(`input tap ${Math.round(n.x)} ${Math.round(n.y)}`);
+const tap = (n) => sh(`input swipe ${Math.round(n.x)} ${Math.round(n.y)} ${Math.round(n.x)} ${Math.round(n.y)} 120`);
 const shot = (name) => writeFileSync(`${out}/${name}.png`, adbRaw("exec-out", "screencap", "-p"));
 const front = () => sh("dumpsys activity activities | grep -E 'topResumedActivity|mResumedActivity'").trim().split("\n")[0];
 sh(`am start -W -n ${PKG}/.MainActivity`);
