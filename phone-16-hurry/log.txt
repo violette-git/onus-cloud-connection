@@ -1,0 +1,661 @@
+72): Memory class: 192
+12-27 21:33:28.984 I/ActivityManager(  672): Connection with lmkd established
+12-27 21:33:33.056 W/ActivityManager(  672): Unable to start service Intent { act=android.service.notification.NotificationListenerService cmp=com.google.android.apps.nexuslauncher/com.android.launcher3.notification.NotificationListener } U=0: not found
+12-27 21:33:33.058 W/ActivityManager(  672): Unable to start service Intent { act=android.service.notification.NotificationListenerService cmp=com.google.android.apps.nexuslauncher/com.android.launcher3.notification.NotificationListener } U=0: not found
+12-27 21:33:33.058 W/ActivityManager(  672): Unable to start service Intent { act=android.service.notification.NotificationListenerService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.common.notification.service.AiAiNotificationListenerService } U=0: not found
+12-27 21:33:33.066 W/ActivityManager(  672): Unable to start service Intent { act=android.service.notification.NotificationAssistantService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.common.notification.service.AiAiNotificationAssistantService } U=0: not found
+--------- beginning of main
+12-27 21:33:33.113 I/AS.AudioService(  672): Stream 5: using max vol of 7
+12-27 21:33:33.113 I/AS.AudioService(  672): Stream 5: using default vol of 5
+12-27 21:33:33.113 I/AS.AudioService(  672): Stream 2: using max vol of 7
+12-27 21:33:33.113 I/AS.AudioService(  672): Stream 2: using default vol of 5
+12-27 21:33:33.114 I/AS.AudioService(  672): Controller start task complete
+12-27 21:33:33.129 I/AS.AudioService(  672): updateIndexFactors() stream:0 index min/max:1/15 indexStepFactor:3.5
+12-27 21:33:33.130 I/AS.AudioService(  672): updateIndexFactors() stream:1 index min/max:0/7 indexStepFactor:1.0
+12-27 21:33:33.130 I/AS.AudioService(  672): updateIndexFactors() stream:2 index min/max:0/7 indexStepFactor:1.0
+12-27 21:33:33.131 I/AS.AudioService(  672): updateIndexFactors() stream:3 index min/max:0/15 indexStepFactor:1.0
+12-27 21:33:33.131 I/AS.AudioService(  672): updateIndexFactors() stream:4 index min/max:1/7 indexStepFactor:1.0
+12-27 21:33:33.132 I/AS.AudioService(  672): updateIndexFactors() stream:5 index min/max:0/7 indexStepFactor:1.0
+12-27 21:33:33.133 I/AS.AudioService(  672): updateIndexFactors() stream:7 index min/max:0/7 indexStepFactor:1.0
+12-27 21:33:33.133 I/AS.AudioService(  672): updateIndexFactors() stream:8 index min/max:0/15 indexStepFactor:1.0
+12-27 21:33:33.134 I/AS.AudioService(  672): updateIndexFactors() stream:9 index min/max:0/15 indexStepFactor:1.0
+12-27 21:33:33.134 I/AS.AudioService(  672): updateIndexFactors() stream:10 index min/max:1/15 indexStepFactor:1.0
+12-27 21:33:33.137 I/AS.AudioService(  672): updateIndexFactors() stream:11 index min/max:0/15 indexStepFactor:1.0
+12-27 21:33:33.617 I/AS.AudioService(  672): registerAudioPolicy for android.media.audiopolicy.AudioPolicy$1@e0821fc u/pid:1000/672 with config:reg:32:ap:0
+12-27 21:33:33.915 I/ActivityManager(  672): System now ready
+12-27 21:33:33.929 W/ActivityManager(  672): Too early to start/bind service in system_server: Phase=550 ComponentInfo{com.android.server.telecom/com.android.server.telecom.components.TelecomService}
+12-27 21:33:33.929 W/ActivityManager(  672): Too early to start/bind service in system_server: Phase=550 ComponentInfo{com.android.server.telecom/com.android.server.telecom.components.TelecomService}
+12-27 21:33:34.040 W/ActivityManager(  672): com.android.systemui inode == 0 or app uninstalled with keep-data
+12-27 21:33:34.040 W/ActivityManager(  672): com.google.android.gms inode == 0 or app uninstalled with keep-data
+12-27 21:33:34.059 I/ActivityManager(  672): Start proc 1095:com.android.systemui/u0a180 for service {com.android.systemui/com.android.systemui.wallpapers.ImageWallpaper}
+12-27 21:33:34.059 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:33:34.070 W/ActivityManager(  672): com.google.android.permissioncontroller inode == 0 or app uninstalled with keep-data
+12-27 21:33:34.070 W/ActivityManager(  672): com.google.android.gms inode == 0 or app uninstalled with keep-data
+12-27 21:33:34.086 I/ActivityManager(  672): Start proc 1101:com.google.android.permissioncontroller/u0a190 for service {com.google.android.permissioncontroller/com.android.permissioncontroller.permission.service.PermissionControllerServiceImpl}
+12-27 21:33:34.086 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:33:34.156 W/ActivityManager(  672): com.android.keychain inode == 0 or app uninstalled with keep-data
+12-27 21:33:34.156 W/ActivityManager(  672): com.google.android.gms inode == 0 or app uninstalled with keep-data
+12-27 21:33:34.169 I/ActivityManager(  672): Start proc 1134:WebViewLoader-x86_64/1037 [android.webkit.WebViewLibraryLoader$RelroFileCreator] for 
+12-27 21:33:34.170 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:33:34.327 I/ActivityManager(  672): Process WebViewLoader-x86_64 (pid 1134) has died: psvc PER 
+12-27 21:33:34.379 I/ActivityManager(  672): Current user:0
+12-27 21:33:34.407 W/ActivityManager(  672): com.google.android.cellbroadcastservice inode == 0 or app uninstalled with keep-data
+12-27 21:33:34.407 W/ActivityManager(  672): com.google.android.gms inode == 0 or app uninstalled with keep-data
+12-27 21:33:34.420 I/ActivityManager(  672): Start proc 1217:com.android.networkstack.process/1073 for service {com.google.android.networkstack/com.android.server.NetworkStackService}
+12-27 21:33:34.420 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:33:34.712 W/ActivityManager(  672): com.google.android.bluetooth inode == 0 or app uninstalled with keep-data
+12-27 21:33:34.712 W/ActivityManager(  672): com.google.android.gms inode == 0 or app uninstalled with keep-data
+12-27 21:33:34.751 I/ActivityManager(  672): Start proc 1270:com.google.android.bluetooth/1002 for service {com.google.android.bluetooth/com.android.bluetooth.btservice.AdapterService}
+12-27 21:33:34.751 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:33:34.753 W/ActivityManager(  672): com.android.se inode == 0 or app uninstalled with keep-data
+12-27 21:33:34.753 W/ActivityManager(  672): com.google.android.gms inode == 0 or app uninstalled with keep-data
+12-27 21:33:34.758 I/ActivityManager(  672): Start proc 1282:com.android.se/1068 for added application com.android.se
+12-27 21:33:34.758 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:33:34.758 W/ActivityManager(  672): com.android.phone inode == 0 or app uninstalled with keep-data
+12-27 21:33:34.758 W/ActivityManager(  672): com.google.android.gms inode == 0 or app uninstalled with keep-data
+12-27 21:33:34.765 I/ActivityManager(  672): Start proc 1284:com.android.phone/1001 for added application com.android.phone
+12-27 21:33:34.766 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:33:34.769 W/ActivityManager(  672): com.google.android.googlesdksetup inode == 0 or app uninstalled with keep-data
+12-27 21:33:34.769 W/ActivityManager(  672): com.google.android.gms inode == 0 or app uninstalled with keep-data
+12-27 21:33:34.787 I/ActivityManager(  672): Start proc 1295:com.google.android.googlesdksetup/u0a182 for top-activity {com.google.android.googlesdksetup/com.google.android.googlesdksetup.DefaultActivity}
+12-27 21:33:34.788 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:33:34.823 W/ActivityManager(  672): com.google.android.bluetooth inode == 0 or app uninstalled with keep-data
+12-27 21:33:34.823 W/ActivityManager(  672): com.google.android.gms inode == 0 or app uninstalled with keep-data
+12-27 21:33:34.840 I/ActivityManager(  672): Start proc 1322:com.android.bluetooth/1002 for content provider {com.android.bluetooth/com.google.android.bluetooth.BluetoothLegacyMigration}
+12-27 21:33:34.841 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:33:35.065 W/ActivityManager(  672): com.android.keychain inode == 0 or app uninstalled with keep-data
+12-27 21:33:35.065 W/ActivityManager(  672): com.google.android.gms inode == 0 or app uninstalled with keep-data
+12-27 21:33:35.075 I/ActivityManager(  672): Start proc 1352:com.android.settings/1000 for broadcast {com.android.settings/com.google.android.settings.localepicker.LocalePickerSetupWizardEventsReceiver}
+12-27 21:33:35.075 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:33:35.096 W/ActivityManager(  672): com.google.android.apps.nexuslauncher inode == 0 or app uninstalled with keep-data
+12-27 21:33:35.097 W/ActivityManager(  672): com.google.android.gms inode == 0 or app uninstalled with keep-data
+12-27 21:33:35.114 I/ActivityManager(  672): Start proc 1361:com.google.android.apps.nexuslauncher/u0a183 for top-activity {com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+12-27 21:33:35.116 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:33:36.263 W/ActivityManager(  672): Unable to start service Intent { act=android.service.contentcapture.ContentCaptureService xflg=0x4 cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiContentCaptureService } U=0: not found
+12-27 21:33:36.284 W/ActivityManager(  672): Unbind failed: could not find connection for android.app.LoadedApk$ServiceDispatcher$InnerConnection@ae2186
+12-27 21:33:36.284 W/ActivityManager(  672): Unable to start service Intent { act=android.service.contentcapture.ContentCaptureService xflg=0x4 cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiContentCaptureService } U=0: not found
+12-27 21:33:36.284 W/ActivityManager(  672): Unbind failed: could not find connection for android.app.LoadedApk$ServiceDispatcher$InnerConnection@1bad012
+12-27 21:33:36.285 W/ActivityManager(  672): Unable to start service Intent { act=android.service.systemcaptions.SystemCaptionsManagerService xflg=0x4 cmp=com.google.android.as/com.google.android.apps.miphone.aiai.captions.SystemCaptionsManagerService } U=0: not found
+12-27 21:33:36.458 I/AS.AudioService(  672): removePreferredDevicesForStrategy strat:5
+12-27 21:33:36.508 W/ActivityManager(  672): com.google.android.gms inode == 0 or app uninstalled with keep-data
+12-27 21:33:36.545 I/ActivityManager(  672): Start proc 1468:com.google.android.gms.persistent/u0a145 for broadcast {com.google.android.gms/com.google.android.gms.chimera.GmsIntentOperationService$PersistentTrustedReceiver}
+12-27 21:33:36.545 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:33:38.036 W/ActivityManager(  672): pid 1284 com.android.phone sent binder code 58 with flags 2 to frozen apps and got error -74
+12-27 21:33:38.611 I/ActivityManager(  672): About to commit checkpoint
+12-27 21:33:39.712 W/ActivityManager(  672): com.google.android.inputmethod.latin inode == 0 or app uninstalled with keep-data
+12-27 21:33:39.712 W/ActivityManager(  672): com.google.android.gms inode == 0 or app uninstalled with keep-data
+12-27 21:33:39.778 W/ActivityManager(  672): Slow operation: 62ms so far, now at startProcess: returned from zygote!
+12-27 21:33:39.938 W/ActivityManager(  672): Slow operation: 227ms so far, now at startProcess: done updating battery stats
+12-27 21:33:39.938 W/ActivityManager(  672): Slow operation: 227ms so far, now at startProcess: building log message
+12-27 21:33:39.938 I/ActivityManager(  672): Start proc 1593:com.google.android.inputmethod.latin/u0a152 for service {com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME}
+12-27 21:33:39.938 W/ActivityManager(  672): Slow operation: 227ms so far, now at startProcess: starting to update pids map
+12-27 21:33:39.938 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:33:39.938 W/ActivityManager(  672): Slow operation: 227ms so far, now at startProcess: done updating pids map
+12-27 21:33:40.222 I/ActivityManager(  672): User 0 state changed from BOOTING to RUNNING_LOCKED
+12-27 21:33:40.228 W/ActivityManager(  672): com.google.android.ext.services inode == 0 or app uninstalled with keep-data
+12-27 21:33:40.228 W/ActivityManager(  672): com.google.android.gms inode == 0 or app uninstalled with keep-data
+12-27 21:33:40.272 W/ActivityManager(  672): Slow operation: 56ms so far, now at startProcess: done updating battery stats
+12-27 21:33:40.272 W/ActivityManager(  672): Slow operation: 56ms so far, now at startProcess: building log message
+12-27 21:33:40.272 I/ActivityManager(  672): Start proc 1616:com.google.android.ext.services/u0a208 for on-hold
+12-27 21:33:40.272 W/ActivityManager(  672): Slow operation: 56ms so far, now at startProcess: starting to update pids map
+12-27 21:33:40.272 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:33:40.272 W/ActivityManager(  672): Slow operation: 56ms so far, now at startProcess: done updating pids map
+12-27 21:33:40.272 W/ActivityManager(  672): Slow operation: 56ms so far, now at startProcess: asking zygote to start proc
+12-27 21:33:40.272 W/ActivityManager(  672): com.google.android.apps.wellbeing inode == 0 or app uninstalled with keep-data
+12-27 21:33:40.272 W/ActivityManager(  672): com.google.android.gms inode == 0 or app uninstalled with keep-data
+12-27 21:33:40.290 W/ActivityManager(  672): Slow operation: 74ms so far, now at startProcess: returned from zygote!
+12-27 21:33:40.290 W/ActivityManager(  672): Slow operation: 74ms so far, now at startProcess: done updating battery stats
+12-27 21:33:40.291 W/ActivityManager(  672): Slow operation: 74ms so far, now at startProcess: building log message
+12-27 21:33:40.291 I/ActivityManager(  672): Start proc 1632:com.google.android.apps.wellbeing/u0a141 for on-hold
+12-27 21:33:40.291 W/ActivityManager(  672): Slow operation: 74ms so far, now at startProcess: starting to update pids map
+12-27 21:33:40.291 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:33:40.291 W/ActivityManager(  672): Slow operation: 75ms so far, now at startProcess: done updating pids map
+12-27 21:33:40.460 W/ActivityManager(  672): Slow operation: 79ms so far, now at attachApplicationLocked: after updateOomAdjLocked
+12-27 21:33:40.645 W/ActivityManager(  672): Slow operation: 124ms so far, now at startProcess: building args
+12-27 21:33:40.645 W/ActivityManager(  672): Slow operation: 124ms so far, now at startProcess: done starting proc!
+12-27 21:33:40.670 W/ActivityManager(  672): Slow operation: 149ms so far, now at startProcess: asking zygote to start proc
+12-27 21:33:40.670 W/ActivityManager(  672): com.google.android.gms inode == 0 or app uninstalled with keep-data
+12-27 21:33:40.719 W/ActivityManager(  672): Slow operation: 198ms so far, now at startProcess: returned from zygote!
+12-27 21:33:40.738 W/ActivityManager(  672): Slow operation: 94ms so far, now at finishAttachApplicationInner: after mServices.attachApplicationLocked
+12-27 21:33:40.738 W/ActivityManager(  672): Slow operation: 94ms so far, now at finishAttachApplicationInner: after dispatching broadcasts
+12-27 21:33:40.740 W/ActivityManager(  672): Slow operation: 219ms so far, now at startProcess: done updating battery stats
+12-27 21:33:40.740 W/ActivityManager(  672): Slow operation: 219ms so far, now at startProcess: building log message
+12-27 21:33:40.740 I/ActivityManager(  672): Start proc 1660:com.google.android.gms/u0a145 for service {com.google.android.gms/com.google.android.gms.chimera.GmsIntentOperationService}
+12-27 21:33:40.740 W/ActivityManager(  672): Slow operation: 219ms so far, now at startProcess: starting to update pids map
+12-27 21:33:40.740 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:33:40.740 W/ActivityManager(  672): Slow operation: 219ms so far, now at startProcess: done updating pids map
+12-27 21:33:41.038 I/AS.AudioService(  672): onSubscriptionsChanged()
+12-27 21:33:41.084 I/AS.AudioService(  672): onSubscriptionsChanged()
+12-27 21:33:41.099 I/AS.AudioService(  672): onSubscriptionsChanged()
+12-27 21:33:41.403 I/ActivityManager(  672): User 0 state changed from RUNNING_LOCKED to RUNNING_UNLOCKING
+12-27 21:33:41.683 W/ActivityManager(  672): Slow operation: 140ms so far, now at startProcess: returned from zygote!
+12-27 21:33:41.683 W/ActivityManager(  672): Slow operation: 158ms so far, now at startProcess: done updating battery stats
+12-27 21:33:41.683 W/ActivityManager(  672): Slow operation: 158ms so far, now at startProcess: building log message
+12-27 21:33:41.683 I/ActivityManager(  672): Start proc 1714:com.google.android.providers.media.module/u0a213 for service {com.google.android.providers.media.module/com.android.providers.media.fuse.ExternalStorageServiceImpl}
+12-27 21:33:41.683 W/ActivityManager(  672): Slow operation: 158ms so far, now at startProcess: starting to update pids map
+12-27 21:33:41.683 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:33:41.683 W/ActivityManager(  672): Slow operation: 158ms so far, now at startProcess: done updating pids map
+12-27 21:33:41.683 W/ActivityManager(  672): Slow operation: 121ms so far, now at startProcess: asking zygote to start proc
+12-27 21:33:41.738 W/ActivityManager(  672): Slow operation: 176ms so far, now at startProcess: returned from zygote!
+12-27 21:33:41.738 W/ActivityManager(  672): Slow operation: 176ms so far, now at startProcess: done updating battery stats
+12-27 21:33:41.738 W/ActivityManager(  672): Slow operation: 176ms so far, now at startProcess: building log message
+12-27 21:33:41.738 I/ActivityManager(  672): Start proc 1728:com.google.android.as/u0a144 for service {com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiContentCaptureService}
+12-27 21:33:41.738 W/ActivityManager(  672): Slow operation: 176ms so far, now at startProcess: starting to update pids map
+12-27 21:33:42.149 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:33:42.149 W/ActivityManager(  672): Slow operation: 587ms so far, now at startProcess: done updating pids map
+12-27 21:33:42.149 W/ActivityManager(  672): Slow operation: 501ms so far, now at startProcess: asking zygote to start proc
+12-27 21:33:42.157 W/ActivityManager(  672): Slow operation: 419ms so far, now at finishAttachApplicationInner: after mServices.attachApplicationLocked
+12-27 21:33:42.158 W/ActivityManager(  672): Slow operation: 419ms so far, now at finishAttachApplicationInner: after dispatching broadcasts
+12-27 21:33:42.159 W/ActivityManager(  672): Slow operation: 509ms so far, now at startProcess: returned from zygote!
+12-27 21:33:42.159 W/ActivityManager(  672): Slow operation: 511ms so far, now at startProcess: done updating battery stats
+12-27 21:33:42.159 W/ActivityManager(  672): Slow operation: 511ms so far, now at startProcess: building log message
+12-27 21:33:42.159 I/ActivityManager(  672): Start proc 1763:android.process.acore/u0a96 for content provider {com.android.providers.contacts/com.android.providers.contacts.ContactsProvider2}
+12-27 21:33:42.159 W/ActivityManager(  672): Slow operation: 511ms so far, now at startProcess: starting to update pids map
+12-27 21:33:42.159 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:33:42.159 W/ActivityManager(  672): Slow operation: 511ms so far, now at startProcess: done updating pids map
+12-27 21:33:42.508 I/ActivityManager(  672): Start proc 1789:com.google.android.googlequicksearchbox:interactor/u0a147 for service {com.google.android.googlequicksearchbox/com.google.android.voiceinteraction.GsaVoiceInteractionService}
+12-27 21:33:42.524 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:33:42.524 W/ActivityManager(  672): Slow operation: 53ms so far, now at startProcess: done updating pids map
+12-27 21:33:42.997 I/ActivityManager(  672): User 0 state changed from RUNNING_UNLOCKING to RUNNING_UNLOCKED
+12-27 21:33:43.071 I/ActivityManager(  672): Start proc 1846:com.android.printspooler/u0a128 for service {com.android.printspooler/com.android.printspooler.model.PrintSpoolerService}
+12-27 21:33:43.071 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:33:43.124 W/ActivityManager(  672): Slow operation: 82ms so far, now at startProcess: returned from zygote!
+12-27 21:33:43.124 W/ActivityManager(  672): Slow operation: 82ms so far, now at startProcess: done updating battery stats
+12-27 21:33:43.124 W/ActivityManager(  672): Slow operation: 82ms so far, now at startProcess: building log message
+12-27 21:33:43.124 I/ActivityManager(  672): Start proc 1852:com.android.emulator.multidisplay/1000 for added application com.android.emulator.multidisplay
+12-27 21:33:43.125 W/ActivityManager(  672): Slow operation: 82ms so far, now at startProcess: starting to update pids map
+12-27 21:33:43.125 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:33:43.125 W/ActivityManager(  672): Slow operation: 82ms so far, now at startProcess: done updating pids map
+12-27 21:33:43.222 W/ActivityManager(  672): Slow operation: 52ms so far, now at startProcess: done starting proc!
+12-27 21:33:43.242 W/ActivityManager(  672): Slow operation: 73ms so far, now at startProcess: returned from zygote!
+12-27 21:33:43.341 W/ActivityManager(  672): Slow operation: 126ms so far, now at startProcess: done updating battery stats
+12-27 21:33:43.342 W/ActivityManager(  672): Slow operation: 172ms so far, now at startProcess: building log message
+12-27 21:33:43.342 I/ActivityManager(  672): Start proc 1856:com.google.android.cellbroadcastreceiver/u0a207 for broadcast {com.google.android.cellbroadcastreceiver/com.android.cellbroadcastreceiver.CellBroadcastReceiver}
+12-27 21:33:43.342 W/ActivityManager(  672): Slow operation: 173ms so far, now at startProcess: starting to update pids map
+12-27 21:33:43.342 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:33:43.342 W/ActivityManager(  672): Slow operation: 173ms so far, now at startProcess: done updating pids map
+12-27 21:33:43.415 W/ActivityManager(  672): Slow operation: 56ms so far, now at startProcess: returned from zygote!
+12-27 21:33:43.449 W/ActivityManager(  672): Slow operation: 92ms so far, now at startProcess: done starting proc!
+12-27 21:33:43.461 W/ActivityManager(  672): Slow operation: 101ms so far, now at startProcess: done updating battery stats
+12-27 21:33:43.464 W/ActivityManager(  672): Slow operation: 105ms so far, now at startProcess: building log message
+12-27 21:33:43.464 I/ActivityManager(  672): Start proc 1892:com.google.android.googlequicksearchbox:search/u0a147 for service {com.google.android.googlequicksearchbox/com.google.android.libraries.assistant.auto.tng.media.mediabrowser.NewsMediaBrowserService}
+12-27 21:33:43.464 W/ActivityManager(  672): Slow operation: 105ms so far, now at startProcess: starting to update pids map
+12-27 21:33:43.464 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:33:43.464 W/ActivityManager(  672): Slow operation: 105ms so far, now at startProcess: done updating pids map
+12-27 21:33:43.485 W/ActivityManager(  672): Slow operation: 175ms so far, now at finishAttachApplicationInner: after mServices.attachApplicationLocked
+12-27 21:33:43.487 W/ActivityManager(  672): Slow operation: 176ms so far, now at finishAttachApplicationInner: after dispatching broadcasts
+12-27 21:33:43.793 W/ActivityManager(  672): Slow operation: 94ms so far, now at finishAttachApplicationInner: after mServices.attachApplicationLocked
+12-27 21:33:43.860 W/ActivityManager(  672): Slow operation: 96ms so far, now at finishAttachApplicationInner: after dispatching broadcasts
+12-27 21:33:45.278 W/ActivityManager(  672): Slow operation: 812ms so far, now at finishAttachApplicationInner: after mServices.attachApplicationLocked
+12-27 21:33:45.278 W/ActivityManager(  672): Slow operation: 813ms so far, now at finishAttachApplicationInner: after dispatching broadcasts
+12-27 21:33:45.372 W/ActivityManager(  672): Slow operation: 82ms so far, now at startProcess: done creating new process record
+12-27 21:33:45.372 W/ActivityManager(  672): Slow operation: 85ms so far, now at startProcess: stepping in to startProcess
+12-27 21:33:45.400 W/ActivityManager(  672): Slow operation: 113ms so far, now at startProcess: done starting proc!
+12-27 21:33:45.404 W/ActivityManager(  672): Unable to start service Intent { act=com.google.android.play.core.splitinstall.BIND_SPLIT_INSTALL_SERVICE xflg=0x4 pkg=com.android.vending } U=0: not found
+12-27 21:33:45.408 I/ActivityManager(  672): Start proc 2035:com.android.cellbroadcastreceiver/u0a98 for content provider {com.android.cellbroadcastreceiver/com.android.cellbroadcastreceiver.LegacyCellBroadcastContentProvider}
+12-27 21:33:45.408 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:33:45.461 W/ActivityManager(  672): Unable to start service Intent { act=com.google.android.play.core.splitinstall.BIND_SPLIT_INSTALL_SERVICE xflg=0x4 pkg=com.android.vending } U=0: not found
+12-27 21:33:45.637 I/ActivityManager(  672): Start proc 2058:com.android.devicelockcontroller/u0a196 for broadcast {com.android.devicelockcontroller/com.android.devicelockcontroller.receivers.RecordBootTimestampReceiver}
+12-27 21:33:45.638 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:33:45.728 I/ActivityManager(  672): Start proc 2065:android.process.media/u0a105 for content provider {com.android.providers.media/com.android.providers.media.LegacyMediaProvider}
+12-27 21:33:45.728 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:33:46.220 W/ActivityManager(  672): pid 672 system sent binder code 1 with flags 1 to frozen apps and got error -32
+12-27 21:33:46.250 W/ActivityManager(  672): pid 672 system sent binder code 1 with flags 1 to frozen apps and got error -32
+12-27 21:33:46.731 W/ActivityManager(  672): pid 672 system sent binder code 1 with flags 1 to frozen apps and got error -32
+12-27 21:33:46.904 W/ActivityManager(  672): pid 672 system sent binder code 1 with flags 1 to frozen apps and got error -32
+12-27 21:33:46.940 W/ActivityManager(  672): pid 672 system sent binder code 1 with flags 1 to frozen apps and got error -32
+12-27 21:33:48.348 I/ActivityManager(  672): Broadcasting: Intent { act=com.android.emulator.multidisplay.START flg=0x400000 cmp=com.android.emulator.multidisplay/.MultiDisplayServiceReceiver }
+12-27 21:33:48.351 W/ActivityManager(  672): Slow operation: 1943ms so far, now at attachApplicationLocked: before bindApplication
+12-27 21:33:48.354 W/ActivityManager(  672): Slow operation: 1946ms so far, now at attachApplicationLocked: immediately before bindApplication
+12-27 21:33:48.373 W/ActivityManager(  672): Slow operation: 1965ms so far, now at attachApplicationLocked: immediately after bindApplication
+12-27 21:33:48.374 W/ActivityManager(  672): Slow operation: 1965ms so far, now at attachApplicationLocked: after updateLruProcessLocked
+12-27 21:33:48.387 W/ActivityManager(  672): Slow operation: 1979ms so far, now at attachApplicationLocked: after updateOomAdjLocked
+12-27 21:33:48.439 I/ActivityManager(  672): Enqueued broadcast Intent { act=com.android.emulator.multidisplay.START flg=0x400000 cmp=com.android.emulator.multidisplay/.MultiDisplayServiceReceiver }: 0
+12-27 21:33:48.567 W/ActivityManager(  672): Slow operation: 167ms so far, now at startProcess: returned from zygote!
+12-27 21:33:48.567 W/ActivityManager(  672): Slow operation: 167ms so far, now at startProcess: done updating battery stats
+12-27 21:33:48.567 W/ActivityManager(  672): Slow operation: 167ms so far, now at startProcess: building log message
+12-27 21:33:48.567 I/ActivityManager(  672): Start proc 2204:com.android.keychain/1000 for service {com.android.keychain/com.android.keychain.KeyChainService}
+12-27 21:33:48.567 W/ActivityManager(  672): Slow operation: 167ms so far, now at startProcess: starting to update pids map
+12-27 21:33:48.567 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:33:48.567 W/ActivityManager(  672): Slow operation: 167ms so far, now at startProcess: done updating pids map
+12-27 21:33:48.567 W/ActivityManager(  672): Slow operation: 145ms so far, now at startProcess: asking zygote to start proc
+12-27 21:33:48.625 W/ActivityManager(  672): Slow operation: 201ms so far, now at startProcess: returned from zygote!
+12-27 21:33:48.625 W/ActivityManager(  672): Slow operation: 202ms so far, now at startProcess: done updating battery stats
+12-27 21:33:48.625 W/ActivityManager(  672): Slow operation: 203ms so far, now at startProcess: building log message
+12-27 21:33:48.625 I/ActivityManager(  672): Start proc 2217:com.android.localtransport/1000 for service {com.android.localtransport/com.android.localtransport.LocalTransportService}
+12-27 21:33:48.625 W/ActivityManager(  672): Slow operation: 203ms so far, now at startProcess: starting to update pids map
+12-27 21:33:48.625 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:33:48.625 W/ActivityManager(  672): Slow operation: 203ms so far, now at startProcess: done updating pids map
+12-27 21:33:49.076 W/ActivityManager(  672): Slow operation: 102ms so far, now at finishAttachApplicationInner: after mServices.attachApplicationLocked
+12-27 21:33:49.076 W/ActivityManager(  672): Slow operation: 102ms so far, now at finishAttachApplicationInner: after dispatching broadcasts
+12-27 21:33:49.082 W/ActivityManager(  672): Slow operation: 108ms so far, now at finishAttachApplicationInner: after updateOomAdjLocked
+12-27 21:33:49.275 W/ActivityManager(  672): Slow operation: 101ms so far, now at finishAttachApplicationInner: after mServices.attachApplicationLocked
+12-27 21:33:49.275 W/ActivityManager(  672): Slow operation: 101ms so far, now at finishAttachApplicationInner: after dispatching broadcasts
+12-27 21:33:50.135 I/AS.AudioService(  672): onSubscriptionsChanged()
+12-27 21:33:50.496 I/ActivityManager(  672): Start proc 2287:com.google.android.as.oss/u0a142 for service {com.google.android.as.oss/com.google.android.apps.miphone.astrea.grpc.AstreaGrpcService}
+12-27 21:33:50.496 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:33:50.958 W/ActivityManager(  672): Slow operation: 71ms so far, now at finishAttachApplicationInner: after mServices.attachApplicationLocked
+12-27 21:33:50.958 W/ActivityManager(  672): Slow operation: 71ms so far, now at finishAttachApplicationInner: after dispatching broadcasts
+12-27 21:33:50.959 W/ActivityManager(  672): Slow operation: 72ms so far, now at finishAttachApplicationInner: after updateOomAdjLocked
+12-27 21:33:51.210 I/ActivityManager(  672): Broadcast completed: result=0
+12-27 21:33:52.569 W/ActivityManager(  672): Service lookup failed: association not allowed between packages com.google.android.as.oss and com.google.android.gms
+12-27 21:33:55.069 I/AS.AudioService(  672): onSubscriptionsChanged()
+12-27 21:33:55.074 I/AS.AudioService(  672): onSubscriptionsChanged()
+12-27 21:33:55.074 I/AS.AudioService(  672): onSubscriptionsChanged()
+12-27 21:33:55.093 I/AS.AudioService(  672): onSubscriptionsChanged()
+12-27 21:33:55.099 I/AS.AudioService(  672): onSubscriptionsChanged()
+12-27 21:33:57.076 I/AS.AudioService(  672): onSubscriptionsChanged()
+12-27 21:33:57.136 I/ActivityManager(  672): Start proc 2533:com.android.carrierconfig/u0a181 for service {com.android.carrierconfig/com.android.carrierconfig.DefaultCarrierConfigService}
+12-27 21:33:57.136 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:33:57.314 W/ActivityManager(  672): Slow operation: 84ms so far, now at attachApplicationLocked: after updateOomAdjLocked
+12-27 21:33:57.964 W/ActivityManager(  672): Slow operation: 278ms so far, now at finishAttachApplicationInner: after mServices.attachApplicationLocked
+12-27 21:33:57.964 W/ActivityManager(  672): Slow operation: 278ms so far, now at finishAttachApplicationInner: after dispatching broadcasts
+12-27 21:33:58.311 W/ActivityManager(  672): Slow operation: 336ms so far, now at startProcess: done updating battery stats
+12-27 21:33:58.311 W/ActivityManager(  672): Slow operation: 336ms so far, now at startProcess: building log message
+12-27 21:33:58.311 I/ActivityManager(  672): Start proc 2623:com.google.android.gms.unstable/u0a145 for service {com.google.android.gms/com.google.android.gms.droidguard.DroidGuardService}
+12-27 21:33:58.311 W/ActivityManager(  672): Slow operation: 336ms so far, now at startProcess: starting to update pids map
+12-27 21:33:58.311 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:33:58.311 W/ActivityManager(  672): Slow operation: 336ms so far, now at startProcess: done updating pids map
+12-27 21:33:58.665 I/ActivityManager(  672): Start proc 2646:com.google.android.partnersetup/u0a139 for broadcast {com.google.android.partnersetup/com.google.android.partnersetup.PhoneStateReceiver}
+12-27 21:33:58.668 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:33:59.075 W/ActivityManager(  672): Slow operation: 375ms so far, now at startProcess: done creating new process record
+12-27 21:33:59.076 W/ActivityManager(  672): Slow operation: 375ms so far, now at startProcess: stepping in to startProcess
+12-27 21:33:59.141 W/ActivityManager(  672): Slow operation: 66ms so far, now at startProcess: building args
+12-27 21:33:59.142 W/ActivityManager(  672): Slow operation: 441ms so far, now at startProcess: done starting proc!
+12-27 21:33:59.150 W/ActivityManager(  672): Slow operation: 67ms so far, now at startProcess: asking zygote to start proc
+12-27 21:33:59.172 W/ActivityManager(  672): Slow operation: 97ms so far, now at startProcess: returned from zygote!
+12-27 21:33:59.246 W/ActivityManager(  672): Slow operation: 171ms so far, now at startProcess: done updating battery stats
+12-27 21:33:59.246 W/ActivityManager(  672): Slow operation: 171ms so far, now at startProcess: building log message
+12-27 21:33:59.246 I/ActivityManager(  672): Start proc 2664:com.google.android.tts/u0a149 for service {com.google.android.tts/com.google.android.apps.speech.tts.googletts.service.GoogleTtsService}
+12-27 21:33:59.246 W/ActivityManager(  672): Slow operation: 171ms so far, now at startProcess: starting to update pids map
+12-27 21:33:59.246 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:33:59.246 W/ActivityManager(  672): Slow operation: 171ms so far, now at startProcess: done updating pids map
+12-27 21:34:01.578 W/ActivityManager(  672): Slow operation: 421ms so far, now at startProcess: done creating new process record
+12-27 21:34:01.579 W/ActivityManager(  672): Slow operation: 423ms so far, now at startProcess: stepping in to startProcess
+12-27 21:34:01.618 W/ActivityManager(  672): Slow operation: 462ms so far, now at startProcess: done starting proc!
+12-27 21:34:01.688 W/ActivityManager(  672): Slow operation: 108ms so far, now at startProcess: returned from zygote!
+12-27 21:34:01.748 W/ActivityManager(  672): Slow operation: 169ms so far, now at startProcess: done updating battery stats
+12-27 21:34:01.748 W/ActivityManager(  672): Slow operation: 169ms so far, now at startProcess: building log message
+12-27 21:34:01.748 I/ActivityManager(  672): Start proc 2746:com.spottventures.onus/u0a216 for top-activity {com.spottventures.onus/com.spottventures.onus.MainActivity}
+12-27 21:34:01.748 W/ActivityManager(  672): Slow operation: 169ms so far, now at startProcess: starting to update pids map
+12-27 21:34:01.748 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:34:01.748 W/ActivityManager(  672): Slow operation: 169ms so far, now at startProcess: done updating pids map
+12-27 21:34:03.641 W/ActivityManager(  672): Slow operation: 1526ms so far, now at finishAttachApplicationInner: after mServices.attachApplicationLocked
+12-27 21:34:03.642 W/ActivityManager(  672): Slow operation: 1526ms so far, now at finishAttachApplicationInner: after dispatching broadcasts
+12-27 21:34:03.695 E/ActivityManager(  672): Sending non-protected broadcast android.intent.action.UPDATE_CT_LOGS from system uid 1000 pkg android
+12-27 21:34:03.695 E/ActivityManager(  672): java.lang.Throwable
+12-27 21:34:03.695 E/ActivityManager(  672): 	at com.android.server.am.BroadcastController.checkBroadcastFromSystem(BroadcastController.java:2145)
+12-27 21:34:03.695 E/ActivityManager(  672): 	at com.android.server.am.BroadcastController.broadcastIntentLockedTraced(BroadcastController.java:1646)
+12-27 21:34:03.695 E/ActivityManager(  672): 	at com.android.server.am.BroadcastController.broadcastIntentLocked(BroadcastController.java:807)
+12-27 21:34:03.695 E/ActivityManager(  672): 	at com.android.server.am.BroadcastController.broadcastIntentInPackage(BroadcastController.java:774)
+12-27 21:34:03.695 E/ActivityManager(  672): 	at com.android.server.am.ActivityManagerService$LocalService.broadcastIntentInPackage(ActivityManagerService.java:17221)
+12-27 21:34:03.695 E/ActivityManager(  672): 	at com.android.server.am.PendingIntentRecord.sendInner(PendingIntentRecord.java:674)
+12-27 21:34:03.695 E/ActivityManager(  672): 	at com.android.server.am.PendingIntentRecord.sendWithResult(PendingIntentRecord.java:380)
+12-27 21:34:03.695 E/ActivityManager(  672): 	at com.android.server.am.ActivityManagerService.sendIntentSender(ActivityManagerService.java:5618)
+12-27 21:34:03.695 E/ActivityManager(  672): 	at android.app.PendingIntent.sendAndReturnResult(PendingIntent.java:1116)
+12-27 21:34:03.695 E/ActivityManager(  672): 	at android.app.PendingIntent.send(PendingIntent.java:1082)
+12-27 21:34:03.695 E/ActivityManager(  672): 	at com.android.server.alarm.AlarmManagerService$DeliveryTracker.deliverLocked(AlarmManagerService.java:5358)
+12-27 21:34:03.695 E/ActivityManager(  672): 	at com.android.server.alarm.AlarmManagerService.deliverAlarmsLocked(AlarmManagerService.java:4322)
+12-27 21:34:03.695 E/ActivityManager(  672): 	at com.android.server.alarm.AlarmManagerService$AlarmThread.run(AlarmManagerService.java:4598)
+12-27 21:34:03.728 W/ActivityManager(  672): Slow operation: 113ms so far, now at finishAttachApplicationInner: after mServices.attachApplicationLocked
+12-27 21:34:03.728 W/ActivityManager(  672): Slow operation: 113ms so far, now at finishAttachApplicationInner: after dispatching broadcasts
+12-27 21:34:04.871 I/ActivityManager(  672): Collecting stacks for pid 1468 into temporary file temp_anr_7532892193086939154.txt
+12-27 21:34:04.873 I/ActivityManager(  672): dumpStackTraces pids=null
+12-27 21:34:04.873 I/ActivityManager(  672): Dumping to /data/anr/anr_2026-12-27-21-34-04-873
+12-27 21:34:05.957 I/AS.AudioService(  672): onSubscriptionsChanged()
+12-27 21:34:05.962 I/AS.AudioService(  672): onSubscriptionsChanged()
+12-27 21:34:05.965 I/AS.AudioService(  672): onSubscriptionsChanged()
+12-27 21:34:06.872 W/ActivityManager(  672): Slow operation: 203ms so far, now at startProcess: returned from zygote!
+12-27 21:34:06.873 W/ActivityManager(  672): Slow operation: 203ms so far, now at startProcess: done updating battery stats
+12-27 21:34:06.873 W/ActivityManager(  672): Slow operation: 204ms so far, now at startProcess: building log message
+12-27 21:34:06.873 I/ActivityManager(  672): Start proc 2848:com.google.android.webview:webview_service/u0a165 for service {com.google.android.webview/org.chromium.android_webview.services.VariationsSeedServer}
+12-27 21:34:06.873 W/ActivityManager(  672): Slow operation: 204ms so far, now at startProcess: starting to update pids map
+12-27 21:34:06.873 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:34:06.874 W/ActivityManager(  672): Slow operation: 204ms so far, now at startProcess: done updating pids map
+12-27 21:34:06.874 W/ActivityManager(  672): Slow operation: 62ms so far, now at startProcess: asking zygote to start proc
+12-27 21:34:07.134 W/ActivityManager(  672): Slow operation: 323ms so far, now at startProcess: done updating battery stats
+12-27 21:34:07.134 W/ActivityManager(  672): Slow operation: 323ms so far, now at startProcess: building log message
+12-27 21:34:07.134 I/ActivityManager(  672): Start proc 2855:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {com.spottventures.onus/org.chromium.content.app.SandboxedProcessService0:0}
+12-27 21:34:07.134 W/ActivityManager(  672): Slow operation: 323ms so far, now at startProcess: starting to update pids map
+12-27 21:34:07.134 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:34:07.134 W/ActivityManager(  672): Slow operation: 323ms so far, now at startProcess: done updating pids map
+12-27 21:34:07.573 W/ActivityManager(  672): Slow operation: 685ms so far, now at startProcess: returned from zygote!
+12-27 21:34:08.330 W/ActivityManager(  672): Slow operation: 682ms so far, now at attachApplicationLocked: before bindApplication
+12-27 21:34:08.330 W/ActivityManager(  672): Slow operation: 682ms so far, now at attachApplicationLocked: immediately before bindApplication
+12-27 21:34:08.331 W/ActivityManager(  672): Slow operation: 682ms so far, now at attachApplicationLocked: immediately after bindApplication
+12-27 21:34:08.331 W/ActivityManager(  672): Slow operation: 682ms so far, now at attachApplicationLocked: after updateLruProcessLocked
+12-27 21:34:08.375 W/ActivityManager(  672): Slow operation: 726ms so far, now at attachApplicationLocked: after updateOomAdjLocked
+12-27 21:34:08.377 W/ActivityManager(  672): Slow operation: 665ms so far, now at finishAttachApplicationInner: after mServices.attachApplicationLocked
+12-27 21:34:08.377 W/ActivityManager(  672): Slow operation: 665ms so far, now at finishAttachApplicationInner: after dispatching broadcasts
+12-27 21:34:09.268 I/ActivityManager(  672): Start proc 2922:com.google.android.rkpdapp/u0a199 for service {com.google.android.rkpdapp/com.android.rkpdapp.service.RemoteProvisioningService}
+12-27 21:34:09.269 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:34:09.791 I/ActivityManager(  672): dumpStackTraces nativepids=null
+12-27 21:34:09.791 I/ActivityManager(  672): dumpStackTraces extraPids=null
+12-27 21:34:09.795 I/ActivityManager(  672): Done dumping
+12-27 21:34:09.796 E/ActivityManager(  672): ANR in com.google.android.gms.persistent
+12-27 21:34:09.796 E/ActivityManager(  672): PID: 1468
+12-27 21:34:09.796 E/ActivityManager(  672): Reason: Broadcast of Intent { act=android.intent.action.SIM_STATE_CHANGED flg=0x15000010 xflg=0x4 cmp=com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver (has extras) }
+12-27 21:34:09.796 E/ActivityManager(  672): ErrorId: f0cdd78d-57c8-471b-94dd-3be8981526fc
+12-27 21:34:09.796 E/ActivityManager(  672): Frozen: false
+12-27 21:34:09.796 E/ActivityManager(  672): Load: 0.0 / 0.0 / 0.0
+12-27 21:34:09.796 E/ActivityManager(  672): ----- Output from /proc/pressure/memory -----
+12-27 21:34:09.796 E/ActivityManager(  672): some avg10=0.44 avg60=0.42 avg300=0.11 total=466696
+12-27 21:34:09.796 E/ActivityManager(  672): full avg10=0.04 avg60=0.04 avg300=0.00 total=103273
+12-27 21:34:09.796 E/ActivityManager(  672): ----- End output from /proc/pressure/memory -----
+12-27 21:34:09.796 E/ActivityManager(  672): ----- Output from /proc/pressure/cpu -----
+12-27 21:34:09.796 E/ActivityManager(  672): some avg10=79.51 avg60=35.30 avg300=9.24 total=30178121
+12-27 21:34:09.796 E/ActivityManager(  672): full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+12-27 21:34:09.796 E/ActivityManager(  672): ----- End output from /proc/pressure/cpu -----
+12-27 21:34:09.796 E/ActivityManager(  672): ----- Output from /proc/pressure/io -----
+12-27 21:34:09.796 E/ActivityManager(  672): some avg10=34.82 avg60=14.73 avg300=4.10 total=13807951
+12-27 21:34:09.796 E/ActivityManager(  672): full avg10=0.67 avg60=2.90 avg300=1.16 total=4418425
+12-27 21:34:09.796 E/ActivityManager(  672): ----- End output from /proc/pressure/io -----
+12-27 21:34:09.796 E/ActivityManager(  672): 
+12-27 21:34:09.796 E/ActivityManager(  672): CPU usage from 31301ms to -23ms ago (2026-12-27 21:33:33.568 to 2026-12-27 21:34:04.892):
+12-27 21:34:09.796 E/ActivityManager(  672):   44% 672/system_server: 30% user + 14% kernel / faults: 83121 minor 427 major
+12-27 21:34:09.796 E/ActivityManager(  672):   29% 546/surfaceflinger: 1.1% user + 27% kernel / faults: 2594 minor
+12-27 21:34:09.796 E/ActivityManager(  672):   14% 508/android.hardware.graphics.composer3-service.ranchu: 0.2% user + 14% kernel / faults: 22 minor
+12-27 21:34:09.796 E/ActivityManager(  672):   6.6% 492/android.hardware.graphics.allocator-service.ranchu: 0.1% user + 6.4% kernel
+12-27 21:34:09.796 E/ActivityManager(  672):   5.8% 611/logcat: 0.2% user + 5.6% kernel / faults: 7 minor
+12-27 21:34:09.796 E/ActivityManager(  672):   1.7% 226/logd: 0.5% user + 1.2% kernel / faults: 1388 minor
+12-27 21:34:09.796 E/ActivityManager(  672):   1.4% 228/servicemanager: 0.3% user + 1.1% kernel / faults: 13 minor
+12-27 21:34:09.796 E/ActivityManager(  672):   1.1% 1/init: 0.1% user + 0.9% kernel / faults: 974 minor
+12-27 21:34:09.796 E/ActivityManager(  672):   0.7% 617/installd: 0.3% user + 0.4% kernel / faults: 5 minor
+12-27 21:34:09.796 E/ActivityManager(  672):   0.4% 473/zygote64: 0% user + 0.4% kernel / faults: 1882 minor
+12-27 21:34:09.796 E/ActivityManager(  672): 96% TOTAL: 33% user + 56% kernel + 2.9% iowait + 3% irq + 0.9% softirq
+12-27 21:34:09.796 E/ActivityManager(  672): CPU usage from 75201ms to 75201ms ago (1970-01-01 00:00:00.000 to 1970-01-01 00:00:00.000) with 0% awake:
+12-27 21:34:09.796 E/ActivityManager(  672): 0% TOTAL: 0% user + 0% kernel
+12-27 21:34:09.978 I/ActivityManager(  672): Killing 1468:com.google.android.gms.persistent/u0a145 (adj 0): bg anr
+12-27 21:34:11.336 W/ActivityManager(  672): pid 1593 com.google.android.inputmethod.latin sent binder code 6 with flags 2 to frozen apps and got error -32
+12-27 21:34:11.343 W/ActivityManager(  672): Scheduling restart of crashed service com.google.android.gms/.gcm.PushMessagingRegistrarProxy in 1000ms for connection
+12-27 21:34:11.343 W/ActivityManager(  672): Scheduling restart of crashed service com.google.android.gms/com.google.android.location.fused.FusedLocationService in 10999ms for connection
+12-27 21:34:11.343 W/ActivityManager(  672): Scheduling restart of crashed service com.google.android.gms/.chimera.PersistentDirectBootAwareApiService in 20999ms for connection
+12-27 21:34:11.343 W/ActivityManager(  672): Scheduling restart of crashed service com.google.android.gms/.geotimezone.GeoTimeZoneService in 30999ms for connection
+12-27 21:34:11.343 W/ActivityManager(  672): Scheduling restart of crashed service com.google.android.gms/.chimera.PersistentBoundBrokerService in 40999ms for connection
+12-27 21:34:11.343 W/ActivityManager(  672): Scheduling restart of crashed service com.google.android.gms/com.google.android.location.internal.server.HardwareArProviderService in 50999ms for connection
+12-27 21:34:11.343 W/ActivityManager(  672): Scheduling restart of crashed service com.google.android.gms/.dtdi.lifecycle.LifecycleService in 60999ms for start-requested
+12-27 21:34:11.343 W/ActivityManager(  672): Scheduling restart of crashed service com.google.android.gms/.auth.easyunlock.authorization.InitializerIntentService in 70999ms for start-requested
+12-27 21:34:11.343 W/ActivityManager(  672): Scheduling restart of crashed service com.google.android.gms/com.google.android.location.internal.server.GoogleLocationService in 80999ms for start-requested
+12-27 21:34:11.343 W/ActivityManager(  672): Scheduling restart of crashed service com.google.android.gms/com.google.android.location.internal.GoogleLocationManagerService in 90999ms for start-requested
+12-27 21:34:11.343 W/ActivityManager(  672): Scheduling restart of crashed service com.google.android.gms/.auth.setup.devicesignals.LockScreenService in 100999ms for start-requested
+12-27 21:34:11.344 W/ActivityManager(  672): Scheduling restart of crashed service com.google.android.gms/.location.geocode.GeocodeService in 110999ms for connection
+12-27 21:34:11.344 W/ActivityManager(  672): Scheduling restart of crashed service com.google.android.gms/.chimera.PersistentInternalBoundBrokerService in 120999ms for connection
+12-27 21:34:11.344 W/ActivityManager(  672): Scheduling restart of crashed service com.google.android.gms/.wearable.service.WearableService in 130999ms for connection
+12-27 21:34:11.344 W/ActivityManager(  672): Scheduling restart of crashed service com.google.android.gms/.auth.proximity.firstparty.FirstPartyDeviceRegistrationService in 140999ms for start-requested
+12-27 21:34:11.344 W/ActivityManager(  672): Scheduling restart of crashed service com.google.android.gms/.auth.proximity.phonehub.PhoneHubService in 150999ms for start-requested
+12-27 21:34:11.344 W/ActivityManager(  672): Scheduling restart of crashed service com.google.android.gms/.common.stats.GmsCoreStatsService in 160999ms for start-requested
+12-27 21:34:11.344 W/ActivityManager(  672): pid 1660 com.google.android.gms sent binder code 31 with flags 2 to frozen apps and got error -32
+12-27 21:34:11.344 W/ActivityManager(  672): pid 2646 com.google.android.partnersetup sent binder code 46 with flags 2 to frozen apps and got error -32
+12-27 21:34:11.347 W/ActivityManager(  672): Scheduling restart of crashed service com.google.android.gms/.chimera.PersistentIntentOperationService in 170995ms for start-requested
+12-27 21:34:11.347 W/ActivityManager(  672): Scheduling restart of crashed service com.google.android.gms/.auth.account.authenticator.GoogleAccountAuthenticatorService in 180995ms for connection
+12-27 21:34:11.347 W/ActivityManager(  672): Scheduling restart of crashed service com.google.android.gms/.nearby.sharing.SendSurfaceService in 190995ms for start-requested
+12-27 21:34:11.347 W/ActivityManager(  672): Scheduling restart of crashed service com.google.android.gms/com.google.android.location.network.NetworkLocationService in 200995ms for connection
+12-27 21:34:11.347 W/ActivityManager(  672): Scheduling restart of crashed service com.google.android.gms/.auth.GetToken in 210995ms for connection
+12-27 21:34:11.347 W/ActivityManager(  672): Scheduling restart of crashed service com.google.android.gms/.chimera.PersistentApiService in 220995ms for connection
+12-27 21:34:11.347 W/ActivityManager(  672): Scheduling restart of crashed service com.google.android.gms/.nearby.sharing.ReceiveSurfaceService in 230995ms for start-requested
+12-27 21:34:11.347 W/ActivityManager(  672): Scheduling restart of crashed service com.google.android.gms/com.google.android.contextmanager.service.ContextManagerService in 240995ms for start-requested
+12-27 21:34:11.526 W/ActivityManager(  672): pid 2664 com.google.android.tts sent binder code 11 with flags 2 to frozen apps and got error -32
+12-27 21:34:11.564 W/ActivityManager(  672): Slow operation: 57ms so far, now at startProcess: returned from zygote!
+12-27 21:34:11.564 W/ActivityManager(  672): Slow operation: 58ms so far, now at startProcess: done updating battery stats
+12-27 21:34:11.564 W/ActivityManager(  672): Slow operation: 58ms so far, now at startProcess: building log message
+12-27 21:34:11.564 I/ActivityManager(  672): Start proc 2980:com.google.android.gms.persistent/u0a145 for broadcast {com.google.android.gms/com.google.android.gms.chimera.GmsIntentOperationService$PersistentInternalReceiver}
+12-27 21:34:11.564 W/ActivityManager(  672): Slow operation: 58ms so far, now at startProcess: starting to update pids map
+12-27 21:34:11.565 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:34:11.565 W/ActivityManager(  672): Slow operation: 58ms so far, now at startProcess: done updating pids map
+12-27 21:34:12.153 I/AS.AudioService(  672): onSubscriptionsChanged()
+12-27 21:34:12.153 I/AS.AudioService(  672): onSubscriptionsChanged()
+12-27 21:34:12.501 W/ActivityManager(  672): pid 2746 com.spottventures.onus sent binder code 46 with flags 2 to frozen apps and got error -32
+12-27 21:34:12.924 I/OnusPlayer( 2746): car autoplay setting: default=on now=on
+12-27 21:34:14.044 W/ActivityManager(  672): Slow operation: 67ms so far, now at startProcess: done updating battery stats
+12-27 21:34:14.044 W/ActivityManager(  672): Slow operation: 68ms so far, now at startProcess: building log message
+12-27 21:34:14.044 I/ActivityManager(  672): Start proc 3081:com.google.android.dialer/u0a135 for service {com.google.android.dialer/com.android.voicemail.impl.DialerVisualVoicemailService}
+12-27 21:34:14.044 W/ActivityManager(  672): Slow operation: 68ms so far, now at startProcess: starting to update pids map
+12-27 21:34:14.044 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:34:14.044 W/ActivityManager(  672): Slow operation: 68ms so far, now at startProcess: done updating pids map
+12-27 21:34:14.145 W/ActivityManager(  672): Slow operation: 75ms so far, now at startProcess: returned from zygote!
+12-27 21:34:14.182 W/ActivityManager(  672): Slow operation: 112ms so far, now at startProcess: done updating battery stats
+12-27 21:34:14.182 W/ActivityManager(  672): Slow operation: 113ms so far, now at startProcess: building log message
+12-27 21:34:14.182 I/ActivityManager(  672): Start proc 3099:com.android.imsserviceentitlement/u0a131 for broadcast {com.android.imsserviceentitlement/com.android.imsserviceentitlement.ImsEntitlementReceiver}
+12-27 21:34:14.182 W/ActivityManager(  672): Slow operation: 113ms so far, now at startProcess: starting to update pids map
+12-27 21:34:14.182 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:34:14.182 W/ActivityManager(  672): Slow operation: 113ms so far, now at startProcess: done updating pids map
+12-27 21:34:14.182 W/ActivityManager(  672): Slow operation: 71ms so far, now at startProcess: asking zygote to start proc
+12-27 21:34:14.198 W/ActivityManager(  672): Slow operation: 87ms so far, now at startProcess: returned from zygote!
+12-27 21:34:14.199 W/ActivityManager(  672): Slow operation: 88ms so far, now at startProcess: done updating battery stats
+12-27 21:34:14.199 W/ActivityManager(  672): Slow operation: 88ms so far, now at startProcess: building log message
+12-27 21:34:14.199 I/ActivityManager(  672): Start proc 3104:com.google.android.apps.wallpaper/u0a186 for content provider {com.google.android.apps.wallpaper/com.google.android.apps.wallpaper.provider.RecentWallpapersProvider}
+12-27 21:34:14.199 W/ActivityManager(  672): Slow operation: 88ms so far, now at startProcess: starting to update pids map
+12-27 21:34:14.199 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:34:14.199 W/ActivityManager(  672): Slow operation: 88ms so far, now at startProcess: done updating pids map
+12-27 21:34:14.802 I/ActivityManager(  672): Start proc 3156:com.google.android.webview:webview_apk/u0a165 for service {com.google.android.webview/org.chromium.android_webview.nonembedded.AwComponentUpdateService}
+12-27 21:34:14.802 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:34:15.068 W/ActivityManager(  672): Slow operation: 75ms so far, now at startProcess: done updating battery stats
+12-27 21:34:15.068 W/ActivityManager(  672): Slow operation: 75ms so far, now at startProcess: building log message
+12-27 21:34:15.068 I/ActivityManager(  672): Start proc 3175:com.android.managedprovisioning/u0a109 for broadcast {com.android.managedprovisioning/com.android.managedprovisioning.ota.PreBootListener}
+12-27 21:34:15.068 W/ActivityManager(  672): Slow operation: 75ms so far, now at startProcess: starting to update pids map
+12-27 21:34:15.077 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:34:15.077 W/ActivityManager(  672): Slow operation: 84ms so far, now at startProcess: done updating pids map
+12-27 21:34:15.762 I/ActivityManager(  672): Start proc 3244:com.google.android.photopicker/u0a212 for broadcast {com.google.android.photopicker/com.android.photopicker.PhotopickerDeviceConfigReceiver}
+12-27 21:34:15.762 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:34:16.067 E/chromium( 3156): [1227/213416.067821:ERROR:aw_component_update_service.cc(285)] No directory found for component llkgjffcdpffmhiakmfcdcblohccpfmo
+12-27 21:34:16.293 W/ActivityManager(  672): Slow operation: 160ms so far, now at finishAttachApplicationInner: after mServices.attachApplicationLocked
+12-27 21:34:16.366 W/ActivityManager(  672): Slow operation: 233ms so far, now at finishAttachApplicationInner: after dispatching broadcasts
+12-27 21:34:16.756 I/ActivityManager(  672): Start proc 3292:com.android.externalstorage/u0a94 for broadcast {com.android.externalstorage/com.android.externalstorage.MountReceiver}
+12-27 21:34:16.756 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:34:17.283 I/ActivityManager(  672): Start proc 3324:com.google.android.packageinstaller/u0a104 for broadcast {com.google.android.packageinstaller/com.android.packageinstaller.PackageInstalledReceiver}
+12-27 21:34:17.284 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:34:17.442 I/ActivityManager(  672): Start proc 3337:com.android.providers.calendar/u0a99 for broadcast {com.android.providers.calendar/com.android.providers.calendar.CalendarUpgradeReceiver}
+12-27 21:34:17.442 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:34:17.680 I/ActivityManager(  672): Start proc 3363:com.android.carrierdefaultapp/u0a114 for broadcast {com.android.carrierdefaultapp/com.android.carrierdefaultapp.CarrierDefaultBroadcastReceiver}
+12-27 21:34:17.680 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:34:18.064 I/AS.AudioService(  672): onSubscriptionsChanged()
+12-27 21:34:18.962 I/ActivityManager(  672): Start proc 3395:com.android.chrome/u0a161 for broadcast {com.android.chrome/com.google.android.apps.chrome.rlz.RevenueStatsConfigurationUpdateReceiver}
+12-27 21:34:18.962 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:34:19.864 W/ActivityManager(  672): Slow operation: 89ms so far, now at startProcess: returned from zygote!
+12-27 21:34:19.864 W/ActivityManager(  672): Slow operation: 90ms so far, now at startProcess: done updating battery stats
+12-27 21:34:19.864 W/ActivityManager(  672): Slow operation: 90ms so far, now at startProcess: building log message
+12-27 21:34:19.864 I/ActivityManager(  672): Start proc 3422:com.google.android.documentsui/u0a103 for broadcast {com.google.android.documentsui/com.android.documentsui.PreBootReceiver}
+12-27 21:34:19.864 W/ActivityManager(  672): Slow operation: 90ms so far, now at startProcess: starting to update pids map
+12-27 21:34:19.864 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:34:19.864 W/ActivityManager(  672): Slow operation: 90ms so far, now at startProcess: done updating pids map
+12-27 21:34:20.753 I/ActivityManager(  672): Posting BOOT_COMPLETED user #0
+12-27 21:34:21.509 I/AS.AudioService(  672): onSubscriptionsChanged()
+12-27 21:34:21.527 I/ActivityManager(  672): Background started FGS: Allowed [callingPackage: com.google.android.apps.wellbeing; callingUid: 10141; uidState: BFGS; uidBFSL: [BFSL]; intent: Intent { xflg=0x4 cmp=com.google.android.apps.wellbeing/com.google.apps.tiktok.concurrent.InternalForegroundService (has extras) }; code:BACKGROUND_ACTIVITY_PERMISSION; tempAllowListReason:<null>; allowWiu:58; targetSdkVersion:35; callerTargetSdkVersion:35; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+12-27 21:34:22.250 I/ActivityManager(  672): Start proc 3567:com.android.traceur/u0a130 for broadcast {com.android.traceur/com.android.traceur.Receiver}
+12-27 21:34:22.250 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:34:22.452 I/ActivityManager(  672): Start proc 3587:com.google.android.onetimeinitializer/u0a143 for broadcast {com.google.android.onetimeinitializer/com.google.android.onetimeinitializer.OneTimeInitializerReceiver}
+12-27 21:34:22.452 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:34:23.346 I/ActivityManager(  672): Start proc 3633:com.android.camera2/u0a153 for broadcast {com.android.camera2/com.android.camera.SetActivitiesCameraReceiver}
+12-27 21:34:23.346 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:34:24.111 I/ActivityManager(  672): Start proc 3664:com.android.devicediagnostics/u0a111 for broadcast {com.android.devicediagnostics/com.android.devicediagnostics.BootCompleteReceiver}
+12-27 21:34:24.111 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:34:24.463 I/ActivityManager(  672): Killing 2058:com.android.devicelockcontroller/u0a196 (adj 0): change com.android.devicelockcontroller
+12-27 21:34:24.477 W/ActivityManager(  672): Scheduling restart of crashed service com.android.devicelockcontroller/.DeviceLockControllerService in 1000ms for connection
+12-27 21:34:24.493 I/ActivityManager(  672):   Force stopping service ServiceRecord{690aedd u0 com.android.devicelockcontroller/.DeviceLockControllerService c:android}
+12-27 21:34:24.494 W/ActivityManager(  672): finishReceiver: no app for android.os.BinderProxy@32f1a81
+12-27 21:34:24.520 W/ActivityManager(  672): Service done with onDestroy, but not inDestroying: ServiceRecord{2ddb966 u0 com.android.devicelockcontroller/androidx.work.impl.background.systemjob.SystemJobService c:android}, app=ProcessRecord{5ec4843 0:com.android.devicelockcontroller/u0a196}
+12-27 21:34:24.630 I/ActivityManager(  672): Start proc 3697:com.android.dynsystem/1000 for broadcast {com.android.dynsystem/com.android.dynsystem.BootCompletedReceiver}
+12-27 21:34:24.630 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:34:24.963 I/ActivityManager(  672): Start proc 3719:com.android.dynsystem:dynsystem/1000 for service {com.android.dynsystem/com.android.dynsystem.DynamicSystemInstallationService}
+12-27 21:34:24.963 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:34:24.972 I/ActivityManager(  672): Start proc 3720:com.android.nfc/1027 for broadcast {com.android.nfc/com.android.nfc.NfcMigrationBootCompleteReceiver}
+12-27 21:34:24.972 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:34:25.294 I/ActivityManager(  672): Killing 3720:com.android.nfc/1027 (adj 905): change com.android.nfc
+12-27 21:34:25.323 I/ActivityManager(  672): Start proc 3753:com.android.shell/2000 for broadcast {com.android.shell/com.android.shell.HeapDumpReceiver}
+12-27 21:34:25.323 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:34:25.652 I/ActivityManager(  672): Killing 1616:com.google.android.ext.services/u0a208 (adj 0): change com.google.android.ext.services
+12-27 21:34:25.657 W/ActivityManager(  672): Scheduling restart of crashed service com.google.android.ext.services/android.ext.services.autofill.InlineSuggestionRenderServiceImpl in 1000ms for connection
+12-27 21:34:25.660 W/ActivityManager(  672): finishReceiver: no app for android.os.BinderProxy@e19263e
+12-27 21:34:25.906 I/ActivityManager(  672): Start proc 3773:com.google.android.configupdater/u0a140 for broadcast {com.google.android.configupdater/com.google.android.configupdater.MainReceiver}
+12-27 21:34:25.906 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:34:25.998 I/ActivityManager(  672): reportOnUserCompletedEvent(0): stored=10, eligible=111
+12-27 21:34:26.095 I/ActivityManager(  672): Start proc 3793:com.google.android.federatedcompute/u0a204 for broadcast {com.google.android.federatedcompute/com.android.federatedcompute.services.FederatedComputeBroadcastReceiver}
+12-27 21:34:26.096 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:34:26.345 I/ActivityManager(  672): Start proc 3820:com.google.android.healthconnect.controller/u0a205 for broadcast {com.google.android.healthconnect.controller/com.android.healthconnect.controller.safetycenter.SafetySourceBroadcastReceiver}
+12-27 21:34:26.345 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:34:26.717 I/ActivityManager(  672): Killing 3820:com.google.android.healthconnect.controller/u0a205 (adj 0): change com.google.android.healthconnect.controller
+12-27 21:34:26.735 W/ActivityManager(  672): finishReceiver: no app for android.os.BinderProxy@b06be
+12-27 21:34:26.788 I/ActivityManager(  672): Start proc 3853:com.google.android.nfc/1027 for broadcast {com.google.android.nfc/com.android.nfc.NfcBootCompletedReceiver}
+12-27 21:34:26.788 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:34:27.221 I/ActivityManager(  672): Killing 3853:com.google.android.nfc/1027 (adj 0): change com.google.android.nfc
+12-27 21:34:27.318 I/ActivityManager(  672): Start proc 3880:com.google.android.ondevicepersonalization.services/u0a203 for broadcast {com.google.android.ondevicepersonalization.services/com.android.ondevicepersonalization.services.OnDevicePersonalizationBroadcastReceiver}
+12-27 21:34:27.318 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:34:27.509 I/ActivityManager(  672): Start proc 3900:com.google.android.projection.gearhead:car/u0a133 for broadcast {com.google.android.projection.gearhead/com.google.android.apps.auto.carservice.gmscorecompatstub.StubComponentInitReceiver}
+12-27 21:34:27.509 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:34:27.653 I/ActivityManager(  672): Start proc 3914:com.google.android.settings.intelligence/u0a136 for broadcast {com.google.android.settings.intelligence/com.google.android.settings.intelligence.modules.contextualcards.impl.JobBootBroadcastReceiver}
+12-27 21:34:27.653 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:34:28.012 E/ActivityManager(  672): Unable to freeze binder for 3914: -11
+12-27 21:34:28.018 I/ActivityManager(  672): Killing 3914:com.google.android.settings.intelligence/u0a136 (adj 0): change com.google.android.settings.intelligence
+12-27 21:34:28.030 W/ActivityManager(  672): finishReceiver: no app for android.os.BinderProxy@1c09d5a
+12-27 21:34:28.032 W/ActivityManager(  672): ProcessRecord{33d89cd 0:com.google.android.settings.intelligence/u0a136} is attached to a previous process 3914
+12-27 21:34:28.056 W/ActivityManager(  672): pid 2980 com.google.android.gms.persistent sent binder code 3 with flags 0 to frozen apps and got error -32
+12-27 21:34:28.075 I/ActivityManager(  672): Killing 0:com.google.android.settings.intelligence/u0a136 (adj -10000): change com.google.android.settings.intelligence
+12-27 21:34:28.083 W/ActivityManager(  672): ProcessRecord{178c468 0:com.google.android.settings.intelligence/u0a136} start not valid, killing pid=3945, killedByAm=true;No entry in mProcessNames;pendingStart=false;
+12-27 21:34:28.099 I/ActivityManager(  672): Start proc 3949:com.google.android.settings.intelligence/u0a136 for broadcast {com.google.android.settings.intelligence/com.google.android.settings.intelligence.modules.contextualcards.impl.JobBootBroadcastReceiver}
+12-27 21:34:28.099 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:34:28.357 I/ActivityManager(  672): Finished processing BOOT_COMPLETED for u0
+12-27 21:34:29.725 I/ActivityManager(  672): Start proc 4018:com.google.android.accessibility.switchaccess/u0a166 for content provider {com.google.android.accessibility.switchaccess/com.google.android.accessibility.switchaccess.systemsettings.search.SwitchAccessSearchIndexablesProvider}
+12-27 21:34:29.796 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:34:29.796 W/ActivityManager(  672): Slow operation: 81ms so far, now at startProcess: done updating pids map
+12-27 21:34:29.846 I/ActivityManager(  672): Start proc 4025:com.google.android.apps.messaging/u0a146 for content provider {com.google.android.apps.messaging/com.google.android.apps.messaging.settings.search.MessagesSearchIndexablesProvider}
+12-27 21:34:29.852 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:34:29.899 W/ActivityManager(  672): Slow operation: 81ms so far, now at startProcess: done updating battery stats
+12-27 21:34:29.899 W/ActivityManager(  672): Slow operation: 81ms so far, now at startProcess: building log message
+12-27 21:34:29.899 I/ActivityManager(  672): Start proc 4037:com.google.android.gms.ui/u0a145 for content provider {com.google.android.gms/com.google.android.gms.accountsettings.content.SettingsSearchContentProvider}
+12-27 21:34:29.899 W/ActivityManager(  672): Slow operation: 81ms so far, now at startProcess: starting to update pids map
+12-27 21:34:29.899 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:34:29.899 W/ActivityManager(  672): Slow operation: 82ms so far, now at startProcess: done updating pids map
+12-27 21:34:29.900 W/ActivityManager(  672): Slow operation: 71ms so far, now at startProcess: asking zygote to start proc
+12-27 21:34:29.909 W/ActivityManager(  672): Slow operation: 79ms so far, now at startProcess: returned from zygote!
+12-27 21:34:29.933 W/ActivityManager(  672): Slow operation: 103ms so far, now at startProcess: done updating battery stats
+12-27 21:34:29.933 W/ActivityManager(  672): Slow operation: 103ms so far, now at startProcess: building log message
+12-27 21:34:29.937 I/ActivityManager(  672): Start proc 4051:com.google.android.healthconnect.controller/u0a205 for content provider {com.google.android.healthconnect.controller/com.android.healthconnect.controller.searchindexables.HealthConnectSearchIndexablesProvider}
+12-27 21:34:29.937 W/ActivityManager(  672): Slow operation: 108ms so far, now at startProcess: starting to update pids map
+12-27 21:34:29.937 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:34:29.938 W/ActivityManager(  672): Slow operation: 108ms so far, now at startProcess: done updating pids map
+12-27 21:34:29.938 W/ActivityManager(  672): Slow operation: 97ms so far, now at startProcess: asking zygote to start proc
+12-27 21:34:29.952 W/ActivityManager(  672): Slow operation: 112ms so far, now at startProcess: returned from zygote!
+12-27 21:34:29.952 W/ActivityManager(  672): Slow operation: 112ms so far, now at startProcess: done updating battery stats
+12-27 21:34:29.952 W/ActivityManager(  672): Slow operation: 112ms so far, now at startProcess: building log message
+12-27 21:34:29.953 I/ActivityManager(  672): Start proc 4057:com.google.android.marvin.talkback/u0a167 for content provider {com.google.android.marvin.talkback/com.google.android.accessibility.talkback.preference.search.TalkBackSearchIndexablesProvider}
+12-27 21:34:29.953 W/ActivityManager(  672): Slow operation: 112ms so far, now at startProcess: starting to update pids map
+12-27 21:34:29.953 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:34:29.953 W/ActivityManager(  672): Slow operation: 113ms so far, now at startProcess: done updating pids map
+12-27 21:34:29.953 W/ActivityManager(  672): Slow operation: 91ms so far, now at startProcess: asking zygote to start proc
+12-27 21:34:29.984 W/ActivityManager(  672): Slow operation: 122ms so far, now at startProcess: returned from zygote!
+12-27 21:34:29.988 W/ActivityManager(  672): Slow operation: 126ms so far, now at startProcess: done updating battery stats
+12-27 21:34:29.988 W/ActivityManager(  672): Slow operation: 126ms so far, now at startProcess: building log message
+12-27 21:34:29.988 I/ActivityManager(  672): Start proc 4061:com.google.android.apps.safetyhub/u0a137 for content provider {com.google.android.apps.safetyhub/com.google.android.apps.safetyhub.platformsettings.search.EmergencySearchIndexablesProvider}
+12-27 21:34:29.988 W/ActivityManager(  672): Slow operation: 126ms so far, now at startProcess: starting to update pids map
+12-27 21:34:29.988 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:34:29.988 W/ActivityManager(  672): Slow operation: 126ms so far, now at startProcess: done updating pids map
+12-27 21:34:30.960 W/ActivityManager(  672): Background start not allowed: service Intent { xflg=0x4 cmp=com.google.android.apps.messaging/.shared.datamodel.action.execution.ActionExecutorImpl$EmptyService } to com.google.android.apps.messaging/.shared.datamodel.action.execution.ActionExecutorImpl$EmptyService from pid=4025 uid=10146 pkg=com.google.android.apps.messaging startFg?=false
+12-27 21:34:30.974 W/ActivityManager(  672): Background start not allowed: service Intent { xflg=0x4 cmp=com.google.android.apps.messaging/.shared.datamodel.action.execution.ActionExecutorImpl$EmptyService } to com.google.android.apps.messaging/.shared.datamodel.action.execution.ActionExecutorImpl$EmptyService from pid=4025 uid=10146 pkg=com.google.android.apps.messaging startFg?=false
+12-27 21:34:32.443 I/ActivityManager(  672): Start proc 4244:com.google.android.adservices.api/u0a210 for service {com.google.android.adservices.api/com.android.adservices.common.AdServicesCommonService}
+12-27 21:34:32.444 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:34:32.474 W/ActivityManager(  672): Background start not allowed: service Intent { xflg=0x4 cmp=com.google.android.apps.messaging/.shared.datamodel.action.execution.ActionExecutorImpl$EmptyService } to com.google.android.apps.messaging/.shared.datamodel.action.execution.ActionExecutorImpl$EmptyService from pid=4025 uid=10146 pkg=com.google.android.apps.messaging startFg?=false
+12-27 21:34:32.921 I/ActivityManager(  672): Background started FGS: Allowed [callingPackage: com.google.android.apps.messaging; callingUid: 10146; uidState: TRNB; uidBFSL: n/a; intent: Intent { xflg=0x4 cmp=com.google.android.apps.messaging/com.google.apps.tiktok.concurrent.InternalForegroundService (has extras) }; code:BACKGROUND_FGS_PERMISSION; tempAllowListReason:<null>; allowWiu:-1; targetSdkVersion:36; callerTargetSdkVersion:36; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+12-27 21:34:32.955 W/ActivityManager(  672): Foreground service started from background can not have location/camera/microphone access: service com.google.android.apps.messaging/com.google.apps.tiktok.concurrent.InternalForegroundService
+12-27 21:34:34.458 I/ActivityManager(  672): Start proc 4321:com.google.android.apps.messaging:rcs/u0a146 for service {com.google.android.apps.messaging/com.google.android.ims.service.JibeService}
+12-27 21:34:34.458 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:34:36.120 W/ActivityManager(  672): Unable to start service Intent { act=grpc.io.action.BIND xflg=0x4 cmp=com.google.android.apps.stargate/.endpointservice.GrpcEndpointService } U=0: not found
+12-27 21:34:36.141 W/ActivityManager(  672): Unbind failed: could not find connection for android.os.BinderProxy@e27b65d
+12-27 21:34:36.998 W/ActivityManager(  672): pid 1660 com.google.android.gms sent binder code 1 with flags 2 to frozen apps and got error -2147483646
+12-27 21:34:37.155 W/ActivityManager(  672): Unable to start service Intent { act=grpc.io.action.BIND xflg=0x4 cmp=com.google.android.apps.stargate/.endpointservice.GrpcEndpointService } U=0: not found
+12-27 21:34:37.156 W/ActivityManager(  672): Unbind failed: could not find connection for android.os.BinderProxy@21f349c
+12-27 21:34:37.706 W/ActivityManager(  672): Receiver with filter android.content.IntentFilter@a922814 already registered for pid 4321, callerPackage is com.google.android.apps.messaging
+12-27 21:34:37.728 W/ActivityManager(  672): Receiver with filter android.content.IntentFilter@2265ac already registered for pid 4321, callerPackage is com.google.android.apps.messaging
+12-27 21:34:39.039 W/ActivityManager(  672): Unable to start service Intent { act=grpc.io.action.BIND xflg=0x4 cmp=com.google.android.apps.stargate/.endpointservice.GrpcEndpointService } U=0: not found
+12-27 21:34:39.044 W/ActivityManager(  672): Unbind failed: could not find connection for android.os.BinderProxy@753a108
+12-27 21:34:39.624 W/ActivityManager(  672): Foreground service started from background can not have location/camera/microphone access: service com.google.android.apps.messaging/com.google.apps.tiktok.concurrent.InternalForegroundService
+12-27 21:34:39.625 I/ActivityManager(  672): Background started FGS: Allowed [callingPackage: com.google.android.apps.messaging; callingUid: 10146; uidState: FGS ; uidBFSL: [BFSL]; intent: Intent { cmp=com.google.android.apps.messaging/com.google.apps.tiktok.concurrent.InternalForegroundService }; code:PROC_STATE_BFGS; tempAllowListReason:<null>; allowWiu:-1; targetSdkVersion:36; callerTargetSdkVersion:36; startForegroundCount:1; bindFromPackage:null: isBindService:false] (Called on SHORT_SERVICE)
+12-27 21:34:40.343 W/ActivityManager(  672): Foreground service started from background can not have location/camera/microphone access: service com.google.android.apps.messaging/com.google.apps.tiktok.concurrent.InternalForegroundService
+12-27 21:34:41.743 W/ActivityManager(  672): Unable to start service Intent { act=grpc.io.action.BIND xflg=0x4 cmp=com.google.android.apps.stargate/.endpointservice.GrpcEndpointService } U=0: not found
+12-27 21:34:41.744 W/ActivityManager(  672): Unbind failed: could not find connection for android.os.BinderProxy@a9f6bdb
+12-27 21:34:43.952 I/ActivityManager(  672): Waited long enough for: ServiceRecord{b3f3d98 u0 com.android.settings/.SettingsDumpService c:com.android.settings}
+12-27 21:34:46.093 W/ActivityManager(  672): Unable to start service Intent { act=grpc.io.action.BIND xflg=0x4 cmp=com.google.android.apps.stargate/.endpointservice.GrpcEndpointService } U=0: not found
+12-27 21:34:46.096 W/ActivityManager(  672): Unbind failed: could not find connection for android.os.BinderProxy@3b148b3
+12-27 21:34:53.438 W/ActivityManager(  672): Unable to start service Intent { act=grpc.io.action.BIND xflg=0x4 cmp=com.google.android.apps.stargate/.endpointservice.GrpcEndpointService } U=0: not found
+12-27 21:34:53.440 W/ActivityManager(  672): Unbind failed: could not find connection for android.os.BinderProxy@f1830b7
+12-27 21:34:59.772 I/ActivityManager(  672): Start proc 4826:com.google.android.ext.services/u0a208 for service {com.google.android.ext.services/android.ext.services.storage.CacheQuotaServiceImpl}
+12-27 21:34:59.772 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:35:02.740 W/ActivityManager(  672): Unable to start service Intent { act=grpc.io.action.BIND xflg=0x4 cmp=com.google.android.apps.stargate/.endpointservice.GrpcEndpointService } U=0: not found
+12-27 21:35:02.742 W/ActivityManager(  672): Unbind failed: could not find connection for android.os.BinderProxy@6051e5
+12-27 21:35:15.205 I/ActivityManager(  672): Start proc 4865:com.google.android.googlequicksearchbox:googleapp/u0a147 for service {com.google.android.googlequicksearchbox/com.google.frameworks.client.data.android.server.tiktok.GoogleappProcessEndpointService}
+12-27 21:35:15.205 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:35:15.531 I/ActivityManager(  672): Start proc 4902:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i1 for  {com.google.android.googlequicksearchbox/org.chromium.content.app.SandboxedProcessService0:0}
+12-27 21:35:15.532 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:35:16.991 W/ActivityManager(  672): Unable to start service Intent { act=grpc.io.action.BIND xflg=0x4 cmp=com.google.android.apps.stargate/.endpointservice.GrpcEndpointService } U=0: not found
+12-27 21:35:16.991 W/ActivityManager(  672): Unbind failed: could not find connection for android.os.BinderProxy@2a0307d
+12-27 21:35:31.616 W/ActivityManager(  672): pid 1789 com.google.android.googlequicksearchbox:interactor sent binder code 2 with flags 1 to frozen apps and got error -32
+12-27 21:35:31.616 I/ActivityManager(  672): Process com.google.android.googlequicksearchbox:search (pid 1892) has died: cch+5 CEM 
+12-27 21:35:31.620 W/ActivityManager(  672): pid 4865 com.google.android.googlequicksearchbox:googleapp sent binder code 2 with flags 1 to frozen apps and got error -32
+12-27 21:35:31.643 W/ActivityManager(  672): pid 672 system sent binder code 1 with flags 1 to frozen apps and got error -32
+12-27 21:35:39.377 W/ActivityManager(  672): Unable to start service Intent { act=grpc.io.action.BIND xflg=0x4 cmp=com.google.android.apps.stargate/.endpointservice.GrpcEndpointService } U=0: not found
+12-27 21:35:39.378 W/ActivityManager(  672): Unbind failed: could not find connection for android.os.BinderProxy@c8b9dc4
+12-27 21:35:40.145 I/ActivityManager(  672): Start proc 5015:com.google.android.googlequicksearchbox:search/u0a147 for service {com.google.android.googlequicksearchbox/com.google.android.apps.gsa.tasks.BackgroundTasksJobService}
+12-27 21:35:40.145 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:35:45.894 W/ActivityManager(  672): pid 3949 com.google.android.settings.intelligence sent binder code 6 with flags 2 to frozen apps and got error -74
+12-27 21:35:45.898 E/ActivityManager(  672): Unable to freeze binder for 3949: -11
+12-27 21:35:45.900 I/ActivityManager(  672): Killing 3949:com.google.android.settings.intelligence/u0a136 (adj 250): change com.google.android.settings.intelligence
+12-27 21:35:45.913 W/ActivityManager(  672): Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.appsearchindexing.impl.AppSearchIndexUpdateJobService in 1000ms for connection
+12-27 21:35:45.924 W/ActivityManager(  672): Unbind failed: could not find connection for android.os.BinderProxy@74ca386
+12-27 21:35:45.974 W/ActivityManager(  672): ProcessRecord{a237cfb 0:com.google.android.settings.intelligence/u0a136} is attached to a previous process 3949
+12-27 21:35:45.993 I/ActivityManager(  672): Start proc 5112:com.google.android.settings.intelligence/u0a136 for service {com.google.android.settings.intelligence/com.google.android.settings.intelligence.modules.routines.impl.RoutinesJobIntentService}
+12-27 21:35:45.993 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:35:46.184 W/ActivityManager(  672): pid 5112 com.google.android.settings.intelligence sent binder code 6 with flags 2 to frozen apps and got error -74
+12-27 21:35:50.175 W/ActivityManager(  672): pid 672 system sent binder code 2 with flags 1 to frozen apps and got error -32
+12-27 21:35:50.175 W/ActivityManager(  672): pid 672 system sent binder code 2 with flags 1 to frozen apps and got error -32
+12-27 21:35:50.187 W/ActivityManager(  672): pid 672 system sent binder code 2 with flags 1 to frozen apps and got error -32
+12-27 21:35:50.202 W/ActivityManager(  672): pid 672 system sent binder code 2 with flags 1 to frozen apps and got error -32
+12-27 21:35:55.865 W/ActivityManager(  672): pid 672 system sent binder code 2 with flags 1 to frozen apps and got error -32
+12-27 21:36:56.536 I/ActivityManager(  672): Killing 1763:android.process.acore/u0a96 (adj 200): Sync transaction while in frozen state
+12-27 21:36:56.545 W/ActivityManager(  672): ProcessRecord{f2f44bc 1763:android.process.acore/u0a96} is attached to a previous process
+12-27 21:36:56.547 W/ActivityManager(  672): Existing proc ProcessRecord{f2f44bc 1763:android.process.acore/u0a96} was killed 7ms ago when adding ProcessRecord{d55c42a 0:android.process.acore/u0a96}
+12-27 21:36:56.614 W/ActivityManager(  672): pid 3081 com.google.android.dialer sent binder code 24 with flags 0 to frozen apps and got error -2147483646
+12-27 21:36:56.648 W/ActivityManager(  672): Slow operation: 101ms so far, now at startProcess: asking zygote to start proc
+12-27 21:36:56.733 W/ActivityManager(  672): Slow operation: 185ms so far, now at startProcess: returned from zygote!
+12-27 21:36:56.733 W/ActivityManager(  672): Slow operation: 186ms so far, now at startProcess: done updating battery stats
+12-27 21:36:56.733 W/ActivityManager(  672): Slow operation: 186ms so far, now at startProcess: building log message
+12-27 21:36:56.733 I/ActivityManager(  672): Start proc 5209:android.process.acore/u0a96 for content provider {com.android.providers.contacts/com.android.providers.contacts.CallLogProvider}
+12-27 21:36:56.733 W/ActivityManager(  672): Slow operation: 186ms so far, now at startProcess: starting to update pids map
+12-27 21:36:56.734 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:36:56.734 W/ActivityManager(  672): Slow operation: 186ms so far, now at startProcess: done updating pids map
+12-27 21:37:00.587 W/ActivityManager(  672): Unable to start service Intent { act=com.google.android.play.core.splitinstall.BIND_SPLIT_INSTALL_SERVICE xflg=0x4 pkg=com.android.vending } U=0: not found
+12-27 21:37:03.654 I/OnusBox ( 2746): open
+12-27 21:37:03.972 E/ActivityManager(  672): Sending non-protected broadcast com.android.settings.battery.action.ACTION_BATTERY_UNPLUGGING from system 1095:com.android.systemui/u0a180 pkg com.android.systemui
+12-27 21:37:03.972 E/ActivityManager(  672): java.lang.Throwable
+12-27 21:37:03.972 E/ActivityManager(  672): 	at com.android.server.am.BroadcastController.checkBroadcastFromSystem(BroadcastController.java:2141)
+12-27 21:37:03.972 E/ActivityManager(  672): 	at com.android.server.am.BroadcastController.broadcastIntentLockedTraced(BroadcastController.java:1646)
+12-27 21:37:03.972 E/ActivityManager(  672): 	at com.android.server.am.BroadcastController.broadcastIntentLocked(BroadcastController.java:807)
+12-27 21:37:03.972 E/ActivityManager(  672): 	at com.android.server.am.BroadcastController.broadcastIntentWithFeature(BroadcastController.java:740)
+12-27 21:37:03.972 E/ActivityManager(  672): 	at com.android.server.am.ActivityManagerService.broadcastIntentWithFeature(ActivityManagerService.java:14408)
+12-27 21:37:03.972 E/ActivityManager(  672): 	at android.app.IActivityManager$Stub.onTransact(IActivityManager.java:2888)
+12-27 21:37:03.972 E/ActivityManager(  672): 	at com.android.server.am.ActivityManagerService.onTransact(ActivityManagerService.java:2735)
+12-27 21:37:03.972 E/ActivityManager(  672): 	at android.os.Binder.execTransactInternal(Binder.java:1421)
+12-27 21:37:03.972 E/ActivityManager(  672): 	at android.os.Binder.execTransact(Binder.java:1365)
+12-27 21:37:05.871 I/OnusBox ( 2746): state null -> OPENING, visible=true
+12-27 21:37:05.957 I/ActivityManager(  672): Background started FGS: Allowed [callingPackage: com.spottventures.onus; callingUid: 10216; uidState: TPSL; uidBFSL: n/a; intent: Intent { xflg=0x4 cmp=com.spottventures.onus/.box.BoxService }; code:ACTIVITY_STARTER; tempAllowListReason:<null>; allowWiu:52; targetSdkVersion:37; callerTargetSdkVersion:37; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+12-27 21:37:10.080 I/OnusBox ( 2746): state OPENING -> ON, visible=false
+12-27 21:37:10.116 I/MediaFocusControl(  672): requestAudioFocus() from uid/pid 10216/2746 AA=USAGE_MEDIA/CONTENT_TYPE_UNKNOWN clientId=android.media.AudioManager@5f1430eorg.chromium.content.browser.AudioFocusDelegate@4fc012f callingPack=com.spottventures.onus req=1 flags=0x0 sdk=37
+12-27 21:37:26.067 I/ActivityManager(  672): Start proc 5364:com.google.android.apps.photos/u0a160 for content provider {com.google.android.apps.photos/com.google.android.apps.photos.cloudpicker.CloudMediaProviderWrapper}
+12-27 21:37:26.067 I/ActivityManager(  672): ProcessObserver broadcast disabled
+12-27 21:38:37.091 I/MediaFocusControl(  672): abandonAudioFocus() from uid/pid 10216/2746 clientId=android.media.AudioManager@5f1430eorg.chromium.content.browser.AudioFocusDelegate@4fc012f callingPack=com.spottventures.onus
+12-27 21:38:37.094 I/OnusBox ( 2746): state ON -> QUIET, visible=false
+12-27 21:38:37.171 I/MediaFocusControl(  672): requestAudioFocus() from uid/pid 10216/2746 AA=USAGE_MEDIA/CONTENT_TYPE_UNKNOWN clientId=android.media.AudioManager@5f1430eorg.chromium.content.browser.AudioFocusDelegate@4fc012f callingPack=com.spottventures.onus req=1 flags=0x0 sdk=37
+12-27 21:38:37.171 I/OnusBox ( 2746): state QUIET -> ON, visible=false
+12-27 21:39:04.257 E/ActivityManager(  672): Sending non-protected broadcast com.android.settings.battery.action.ACTION_BATTERY_PLUGGING from system 1095:com.android.systemui/u0a180 pkg com.android.systemui
+12-27 21:39:04.257 E/ActivityManager(  672): java.lang.Throwable
+12-27 21:39:04.257 E/ActivityManager(  672): 	at com.android.server.am.BroadcastController.checkBroadcastFromSystem(BroadcastController.java:2141)
+12-27 21:39:04.257 E/ActivityManager(  672): 	at com.android.server.am.BroadcastController.broadcastIntentLockedTraced(BroadcastController.java:1646)
+12-27 21:39:04.257 E/ActivityManager(  672): 	at com.android.server.am.BroadcastController.broadcastIntentLocked(BroadcastController.java:807)
+12-27 21:39:04.257 E/ActivityManager(  672): 	at com.android.server.am.BroadcastController.broadcastIntentWithFeature(BroadcastController.java:740)
+12-27 21:39:04.257 E/ActivityManager(  672): 	at com.android.server.am.ActivityManagerService.broadcastIntentWithFeature(ActivityManagerService.java:14408)
+12-27 21:39:04.257 E/ActivityManager(  672): 	at android.app.IActivityManager$Stub.onTransact(IActivityManager.java:2888)
+12-27 21:39:04.257 E/ActivityManager(  672): 	at com.android.server.am.ActivityManagerService.onTransact(ActivityManagerService.java:2735)
+12-27 21:39:04.257 E/ActivityManager(  672): 	at android.os.Binder.execTransactInternal(Binder.java:1421)
+12-27 21:39:04.257 E/ActivityManager(  672): 	at android.os.Binder.execTransact(Binder.java:1365)
+12-27 21:39:14.891 I/MediaFocusControl(  672): abandonAudioFocus() from uid/pid 10216/2746 clientId=android.media.AudioManager@5f1430eorg.chromium.content.browser.AudioFocusDelegate@4fc012f callingPack=com.spottventures.onus
+12-27 21:39:15.060 I/OnusBox ( 2746): state ON -> QUIET, visible=true
+12-27 21:39:15.119 I/OnusBox ( 2746): closed
+12-27 21:39:15.819 I/OnusBox ( 2746): state QUIET -> CLOSED, visible=true
