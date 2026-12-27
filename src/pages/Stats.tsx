@@ -53,7 +53,7 @@ function Board({ s }: { s: Numbers }) {
   const tiles: Array<[string, number, string]> = [
     ["Plays", s.plays, "on ONUS and in the ONUS player on other websites"],
     ["Heard on the radio", s.radio, "listeners who were tuned in when a song of yours was on"],
-    ["Spins on the radio", s.aired, "times a station played you"],
+    ["Spins on the radio", s.aired, s.days > 30 ? "in the last 30 days" : "times a station played you"],
     ["Likes", s.likes, ""],
     ["Comments", s.comments, "from other people"],
     ["Added to playlists", s.kept, "by other people"],
