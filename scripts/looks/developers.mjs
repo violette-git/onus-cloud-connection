@@ -52,7 +52,8 @@ export default async ({ open, say, picture, seen, sideways, APP, workerFetch }) 
   if (!APP) {
     p = await open("/settings", { wide: true });
     const card = p.getByRole("switch", { name: "Let other apps look up my songs" });
-    say("Settings has the switch, on", (await seen(card)) && (await card.getAttribute("aria-checked")) === "true");
+    // It is off and grey until the answer is in, so look for the settled state.
+    say("Settings has the switch, on", await seen(p.getByRole("switch", { name: "Let other apps look up my songs", checked: true, disabled: false })));
     await card.scrollIntoViewIfNeeded();
     await picture(p, "settings");
     p = await open("/admin/api", { wide: true });
