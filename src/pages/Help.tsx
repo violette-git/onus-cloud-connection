@@ -4,7 +4,7 @@ import { ArrowRight, Search, X } from "lucide-react";
 import { DisplaySettings } from "../components/DisplaySettings";
 import { buttonClass } from "../components/ui";
 import { FIRST, GUIDES, OLD_SECTIONS, TOPICS, WORDS, blocksFor, findGuide, guidesIn, topicOf, wordId } from "../guides";
-import { buildIndex, searchGuides, type GuideHit, type WordHit } from "../guides/search";
+import { SMALL, buildIndex, searchGuides, type GuideHit, type WordHit } from "../guides/search";
 import { GuideText } from "../guides/Text";
 import { inApp } from "../guides/where";
 
@@ -13,7 +13,7 @@ const two = (n: number) => String(n).padStart(2, "0");
 
 /** The typed words, marked where they stand in a line of a result. */
 function Marked({ text, typed }: { text: string; typed: string }) {
-  const parts = typed.split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 2);
+  const parts = typed.split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 2 && !SMALL.has(w.toLowerCase()));
   const clean = text.replace(/\*\*/g, "").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1");
   if (!parts.length) return <>{clean}</>;
   const re = new RegExp(`(?<![\\p{L}\\p{N}])(${parts.join("|")})`, "giu");
