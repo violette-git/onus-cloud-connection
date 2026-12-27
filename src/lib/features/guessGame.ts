@@ -36,8 +36,6 @@ export interface GuessDaily {
   pool: number;
 }
 export interface GuessMe {
-  streak: number;
-  best_streak: number;
   played: number;
   right: number;
   points: number;

@@ -138,7 +138,7 @@ export function widthOf(ctx: Ctx, text: string, squeeze: number) {
 }
 
 /** Word wrap with character breaks for words longer than a line. */
-function wrap(ctx: Ctx, text: string, max: number, squeeze: number): string[] {
+export function wrap(ctx: Ctx, text: string, max: number, squeeze: number): string[] {
   const lines: string[] = [];
   let line = "";
   for (const word of text.trim().split(/\s+/)) {
@@ -271,8 +271,8 @@ function statRow(ctx: Ctx, stats: FlyerStat[], x: number, y: number, maxW: numbe
   }
 }
 
-function halftoneCorner(ctx: Ctx) {
-  ctx.fillStyle = C.rule;
+export function halftoneCorner(ctx: Ctx, color: string = C.rule) {
+  ctx.fillStyle = color;
   for (let x = FLYER_W - 6; x > FLYER_W - 560; x -= 16) {
     for (let y = 6; y < 520; y += 16) {
       const d = Math.hypot(FLYER_W - x, y);
@@ -289,12 +289,12 @@ function halftoneCorner(ctx: Ctx) {
  * Snaps every channel to 16 levels. Halftone plates and anti-aliased type make many near-identical
  * colors, which PNG compresses badly; with fewer levels a flyer stays well under 400 KB and looks the same.
  */
-function posterize(ctx: Ctx) {
+export function posterize(ctx: Ctx, w = FLYER_W, h = FLYER_H) {
   const keep = new Set(
     [...Object.values(C), ...PLATE_INKS].map((hex) => parseInt(hex.slice(1), 16)),
   );
   try {
-    const img = ctx.getImageData(0, 0, FLYER_W, FLYER_H);
+    const img = ctx.getImageData(0, 0, w, h);
     const d = img.data;
     for (let i = 0; i < d.length; i += 4) {
       // Flat areas in the brand colors stay exact; only in-between edge and dot colors are snapped.

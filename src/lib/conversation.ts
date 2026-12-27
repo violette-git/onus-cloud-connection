@@ -23,13 +23,17 @@ export function isReactionEmoji(x: string): x is ReactionEmoji {
   return (REACTION_EMOJIS as readonly string[]).includes(x);
 }
 
-export type SortMode = "best" | "top" | "new";
+export type SortMode = "best" | "top" | "new" | "moment";
 export const SORT_MODES: Array<{ key: SortMode; label: string; hint: string }> = [
   { key: "best", label: "Best", hint: "Most liked, with fair room for new comments" },
   { key: "top", label: "Top", hint: "Most upvotes minus downvotes" },
   { key: "new", label: "New", hint: "Newest first" },
 ];
 
+/** Only where enough comments point at a moment of the song (lib/features/new/moments.ts). */
+export const MOMENT_SORT: (typeof SORT_MODES)[number] = { key: "moment", label: "By moment", hint: "In the order of the song" };
+
+/** The choices kept on this device. "By moment" is for one song, so it is not. */
 export function isSortMode(x: unknown): x is SortMode {
   return x === "best" || x === "top" || x === "new";
 }
@@ -39,6 +43,7 @@ export interface FlatComment {
   id: string;
   parent_id: string | null;
   created_at: string;
+  at_ms?: number | null;
 }
 
 export interface Score {
@@ -87,6 +92,10 @@ export function compareNodes(mode: SortMode) {
     const newer = ms(b.comment.created_at) - ms(a.comment.created_at);
     const byId = a.comment.id < b.comment.id ? -1 : a.comment.id > b.comment.id ? 1 : 0;
     if (mode === "new") return newer || byId;
+    if (mode === "moment") {
+      const [x, y] = [a.comment.at_ms ?? Infinity, b.comment.at_ms ?? Infinity];
+      if (x !== y) return x < y ? -1 : 1;
+    }
     const net = b.ups - b.downs - (a.ups - a.downs);
     if (mode === "top") return net || newer || byId;
     const wilson = wilsonLowerBound(b.ups, b.downs) - wilsonLowerBound(a.ups, a.downs);

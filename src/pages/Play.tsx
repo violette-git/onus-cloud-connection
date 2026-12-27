@@ -18,7 +18,7 @@ export default function Play() {
           to="/guess"
           icon={<Ear className="h-5 w-5" aria-hidden />}
           title="ONUS Guess"
-          body="Hear a short clip and call its label: AI, AI+Human, Human+AI or Human. Five a day, a streak to keep, and the answer only after you guess."
+          body="Hear a short clip and call its label: AI, AI+Human, Human+AI or Human. Five a day, every day you play adds up, and the answer only after you guess."
           cta="Play today's five"
         />
         <HubCard

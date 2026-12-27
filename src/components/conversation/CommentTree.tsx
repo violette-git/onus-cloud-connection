@@ -6,7 +6,9 @@ import { supabase } from "../../lib/supabase";
 import type { Comment } from "../../lib/types";
 import { COMMENT_MAX_DEPTH } from "../../lib/constants";
 import { friendlyError } from "../../lib/errors";
+import { canSortByMoment } from "../../lib/features/new/moments";
 import {
+  MOMENT_SORT,
   SORT_MODES,
   ancestorIds,
   applyReactionOverride,
@@ -45,11 +47,11 @@ function loadSort(): SortMode {
   }
 }
 
-/** Best / Top / New, as a small segmented control. */
-export function SortPicker({ value, onChange, className }: { value: SortMode; onChange: (m: SortMode) => void; className?: string }) {
+/** Best / Top / New, as a small segmented control. With `moments`, also the order of the song. */
+export function SortPicker({ value, onChange, moments = false, className }: { value: SortMode; onChange: (m: SortMode) => void; moments?: boolean; className?: string }) {
   return (
     <div role="group" aria-label="Sort comments" className={cx("inline-flex rounded-full border border-ink-600 bg-ink-900 p-0.5", className)}>
-      {SORT_MODES.map((m) => (
+      {[...SORT_MODES, ...(moments ? [MOMENT_SORT] : [])].map((m) => (
         <button
           key={m.key}
           type="button"
@@ -57,7 +59,7 @@ export function SortPicker({ value, onChange, className }: { value: SortMode; on
           aria-pressed={value === m.key}
           title={m.hint}
           className={cx(
-            "inline-flex h-8 items-center rounded-full px-3 font-mono text-[0.6875rem] font-semibold uppercase tracking-[0.08em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring",
+            "inline-flex h-11 min-w-[44px] items-center justify-center rounded-full px-3 font-mono text-[0.6875rem] font-semibold uppercase tracking-[0.08em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring sm:h-8",
             value === m.key ? "bg-paper text-accent-fg" : "text-fg-muted hover:text-fg",
           )}
         >
@@ -70,13 +72,14 @@ export function SortPicker({ value, onChange, className }: { value: SortMode; on
 
 /**
  * Reddit-style threaded comments for one song: replies nest up to COMMENT_MAX_DEPTH, thread lines
- * fold on click, up and down votes, emoji reactions, Best / Top / New, and live updates
+ * fold on click, up and down votes, emoji reactions, Best / Top / New (and By moment), and live updates
  * (realtime when it is there, plus a 5 second poll).
  */
 export function CommentTree({
   songId,
   ownerId,
   compact = false,
+  moments = false,
   headingLevel = 2,
   heading = "Comments",
   className,
@@ -85,6 +88,8 @@ export function CommentTree({
   ownerId: string;
   /** Tighter layout for the radio page. */
   compact?: boolean;
+  /** Comments may point at a moment of the song. Off on the radio, where nobody can go back to it. */
+  moments?: boolean;
   headingLevel?: 2 | 3;
   heading?: string;
   className?: string;
@@ -96,9 +101,10 @@ export function CommentTree({
   const toSignIn = useSignInRedirect();
   const key = convoKeys.thread(songId, userId);
 
-  const [sort, setSortState] = useState<SortMode>(loadSort);
+  const [chosen, setSortState] = useState<SortMode>(loadSort);
   const setSort = (m: SortMode) => {
     setSortState(m);
+    if (m === "moment") return;
     try {
       window.localStorage.setItem(SORT_KEY, m);
     } catch {
@@ -137,6 +143,8 @@ export function CommentTree({
     retry: 1,
   });
   const data = q.data;
+  const byMoment = moments && canSortByMoment(data?.comments ?? []);
+  const sort: SortMode = chosen === "moment" && !byMoment ? "best" : chosen;
 
   const ids = useRef<Set<string>>(new Set());
   ids.current = new Set((data?.comments ?? []).map((c) => c.id));
@@ -284,6 +292,7 @@ export function CommentTree({
     userId,
     maxDepth: COMMENT_MAX_DEPTH,
     compact,
+    moments,
     votesOn: data?.votesOn ?? true,
     reactionsOn: data?.reactionsOn ?? true,
     collapsed,
@@ -316,12 +325,12 @@ export function CommentTree({
           </H>
           {total > 0 && <span className="font-mono text-sm tabular-nums text-fg-subtle">{total}</span>}
         </div>
-        {total > 1 && <SortPicker value={sort} onChange={setSort} />}
+        {total > 1 && <SortPicker value={sort} onChange={setSort} moments={byMoment} />}
       </div>
 
       <div className={cx("card mt-3", compact ? "p-3" : "p-4 sm:p-5")}>
         {user ? (
-          <ConversationComposer songId={songId} compact={compact} onPosted={(c) => onPosted(c, null)} />
+          <ConversationComposer songId={songId} compact={compact} moments={moments} onPosted={(c) => onPosted(c, null)} />
         ) : (
           <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-sm text-fg-muted">Sign in to join the conversation.</p>
