@@ -1,0 +1,138 @@
+import type { Guide } from "../types";
+
+export const START_GUIDES: Guide[] = [
+  {
+    slug: "what-is-onus",
+    topic: "start",
+    title: "What ONUS is",
+    summary: "ONUS is a free radio station that plays all day and all night, and a community for people who make songs with AI tools.",
+    words: ["about onus", "what is this site", "is it free", "how does onus work", "is this suno", "who runs onus", "ai music community", "what can i do here", "cost", "price", "how much is it"],
+    blocks: [
+      { k: "p", t: "You can listen without an account. With one, you can add songs, send them to the radio, like and comment, follow people and work on songs together." },
+      { k: "h", id: "what-you-can-do", t: "What you can do here" },
+      {
+        k: "list",
+        items: [
+          "Listen to [ONUS Radio](/radio). Everyone on a channel hears the same second.",
+          "[Add your songs](/help/add-a-song) from Suno, Treblo, Google Flow Music, Eleven Music, Udio or another tool. Songs made by people are welcome too.",
+          "Find people on [Explore](/explore) and follow them.",
+          "[Make songs with others](/make), ask for a song, or trade reviews.",
+          "Talk in the [chat rooms](/chat) and the [forum](/forum).",
+          "[Play](/play) listening games, like guessing how a song was made.",
+        ],
+      },
+      { k: "p", t: "ONUS is free. No money changes hands between members." },
+      { k: "note", t: "ONUS is run by Spott Ventures LLC. It is not part of Suno or any other music tool. You must be at least 13 to have an account. Under 18, you need a parent's or guardian's OK. The rules are in the [Terms](/terms)." },
+    ],
+    related: ["first-steps", "listen-to-the-radio", "add-a-song"],
+  },
+  {
+    slug: "first-steps",
+    topic: "start",
+    title: "Take your first steps on ONUS",
+    summary: "Make an account with your email or another login, pick a handle, fill in your profile, add a song and follow a few people.",
+    words: ["sign up", "register", "create account", "new here", "how do i start", "getting started", "make a username", "join", "beginner", "first time", "singup", "what is a handle"],
+    blocks: [
+      {
+        k: "steps",
+        items: [
+          "Open [Create an account](/auth?mode=signup). Type your email and a password of at least 8 characters, then press **Next: pick your handle**. You can also press a **Continue with** button for another login shown there.",
+          "Pick your handle. This is your public name, shown with an @. It has 3 to 24 letters, numbers or underscores. Press **Create account**.",
+          "If ONUS says **Check your email**, open the link in that email on the same device.",
+          "Open [Settings](/settings). Add a picture, a few words about you and your genres. Press **Save changes**.",
+          "[Add your first song](/help/add-a-song).",
+          "Open [Explore](/explore?tab=musicians) and press **Follow** on people whose songs you like. Their posts show up in your feed.",
+          "Press **Tune in** on [ONUS Radio](/radio).",
+        ],
+      },
+      { k: "go", to: "/auth?mode=signup", label: "Create an account" },
+      { k: "p", on: "site", t: "Your feed is the **Home** page once you are signed in." },
+      { k: "p", on: "app", t: "In the app, your feed is on the **Community** tab, under **Feed**. Your profile, songs and settings are on the **You** tab." },
+      { k: "fix", q: "It says my handle is taken", a: "Try another one. You can change your handle later in [Settings](/settings), but old links to your page stop working when you do." },
+    ],
+    related: ["sign-in-problems", "your-profile", "add-a-song"],
+  },
+  {
+    slug: "sign-in-problems",
+    topic: "start",
+    title: "I can't sign in",
+    summary: "Press Forgot password? to choose a new one, or Email me a link to get in without a password. If you joined with Google, Discord or GitHub, use that same button.",
+    words: ["cant log in", "login", "log in", "wrong password", "forgot password", "reset password", "locked out", "no email came", "sign in with google", "discord login", "github login", "two accounts", "link my accounts", "magic link", "singin", "confirm email"],
+    blocks: [
+      { k: "go", to: "/auth", label: "Open the sign-in page" },
+      { k: "fix", q: "It says the email and password do not match an account", a: "Check the email for typing mistakes. Then press **Forgot password?**, type your email and press **Send reset link**. The link in the email lets you choose a new password." },
+      { k: "fix", q: "I don't want to use a password", a: "Press **Email me a link**. The email has a link that signs you in. It works once." },
+      { k: "fix", q: "I joined with Google, Discord or GitHub", a: "Press **Continue with** and the same service. If you never made a password, there is none to type." },
+      { k: "fix", q: "It says to confirm my email first", a: "Open the first email ONUS sent you and press the link in it." },
+      { k: "fix", q: "No email came", a: "Look in your spam folder and check the address you typed. If ONUS says too many attempts, wait a minute and try again." },
+      { k: "fix", q: "A button made me a new, empty account", a: "On the page that asks for your name, press **Use my other account**. ONUS removes the empty one. Then sign in the way you did before and connect the service in Settings." },
+      { k: "h", id: "second-login", t: "Add a second way to sign in" },
+      { k: "p", t: "While signed in, open [Settings](/settings), find **Ways to sign in** and press **Connect**. It can have a different email." },
+      { k: "p", t: "Still locked out? Write to hello@onus.social from the email on your account." },
+    ],
+    related: ["first-steps", "get-help", "delete-your-account"],
+  },
+  {
+    slug: "onus-on-your-phone",
+    topic: "start",
+    title: "Put ONUS on your phone",
+    summary: "Add the website to your home screen from your browser. The Android app is open to testers, who ask for a place in the ONUS Discord.",
+    words: ["download app", "is there an app", "android app", "iphone app", "ios", "apk", "install", "home screen", "play store", "app store", "android auto", "car", "tester", "beta"],
+    blocks: [
+      { k: "h", id: "home-screen", t: "Add it to your home screen" },
+      {
+        k: "steps",
+        on: "site",
+        items: [
+          "On your phone, open **Menu**. If you see **Add ONUS to your home screen** as a button, press it.",
+          "On Android without that button: open ONUS in Chrome, press the three dots at the top right, then **Add to Home screen**. Some phones say **Install**.",
+          "On iPhone: open ONUS in Safari, press **Share**, then **Add to Home Screen**.",
+          "Open ONUS from the new icon. It has its own window.",
+        ],
+      },
+      { k: "p", on: "app", t: "You are in the ONUS app already. To use ONUS on another phone, open onus.social there in Chrome or Safari and add it to the home screen from the browser's own menu." },
+      { k: "fix", on: "site", q: "I don't see that choice", a: "You may have opened ONUS inside another app, like Instagram. Open onus.social in Chrome, or in Safari on an iPhone." },
+      { k: "h", on: "site", id: "android-app", t: "The Android app" },
+      {
+        k: "steps",
+        on: "site",
+        items: [
+          "Open [Chat](/chat) and follow the link to the ONUS Discord.",
+          "In the app-testers channel there, press **Ask to test** and say which phone you have.",
+          "Once a moderator says yes, a channel with the download opens for you.",
+        ],
+      },
+      { k: "p", t: "The app plays songs with the screen off, and it works with Android Auto in the car." },
+    ],
+    related: ["listen-to-the-radio", "notifications", "calmer-display"],
+  },
+  {
+    slug: "calmer-display",
+    topic: "start",
+    title: "Make ONUS calmer and easier to read",
+    summary: "Turn on Reduce motion, Simpler look or Larger text in Settings. Each one changes the screen right away.",
+    words: ["bigger text", "font size", "too small", "hard to read", "dyslexia", "stop animations", "dizzy", "accessibility", "turn off motion", "too busy", "epilepsy", "low vision", "adhd", "plain mode"],
+    blocks: [
+      {
+        k: "steps",
+        items: [
+          "Open [Settings](/settings) and go down to **Display**.",
+          "Turn on what helps you.",
+        ],
+      },
+      {
+        k: "list",
+        items: [
+          "**Reduce motion** stops sliding panels, fades and the moving strip of words.",
+          "**Simpler look** takes away the paper texture and tilted pictures, uses plain headings, underlines links and adds a little space between words.",
+          "**Larger text** makes text about 12 percent bigger.",
+        ],
+      },
+      { k: "go", to: "/settings", label: "Open Settings" },
+      { k: "p", t: "These choices are saved on this device only, and nobody else sees them. Set them again on your other devices." },
+      { k: "fix", q: "The sound changes too much between songs", a: "[ONUS Radio](/radio) has a **Volume** control and a **Hosts** switch on the website. With **Hosts** off, the talk between songs is only words on the screen." },
+      { k: "p", t: "Forms on ONUS keep what you typed, so you can stop and come back. See [Get back what you typed](/help/drafts)." },
+    ],
+    related: ["drafts", "listen-to-the-radio", "get-help"],
+  },
+];
