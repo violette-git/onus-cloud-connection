@@ -51,9 +51,12 @@ object BoxPlay {
     private val art = Executors.newSingleThreadExecutor()
     private val sound = BoxSound<AudioPlaybackConfiguration>()
     private var app: Context? = null
-    private var title = ""
+    var title = ""
+        private set
     private var cover: Bitmap? = null
     private var picked: (() -> Unit)? = null
+    /** Only a bare notification so far. */
+    private var plain = false
     private var turn = 0
     private var held = false
     /** When the listener pressed play outside the app, until the song is heard or was asked a second time. 0 is not waiting. */
@@ -72,6 +75,7 @@ object BoxPlay {
     var visible = false
         set(v) {
             field = v
+            if (!v && plain) shown = null
             look()
         }
 
@@ -305,10 +309,12 @@ object BoxPlay {
     /** The service, its notification and the phone's own idea of what plays, all in line with the state. */
     private fun show() {
         if (sound.state == shown) return
-        if (sound.awake && session == null) session = makeSession()
-        // The first moments belong to Suno's page: with the cover loading beside it, its song sometimes never started by
-        // itself. The service does not wait, because Android 17 only lets music go on from one started with ONUS on screen.
-        if (sound.state != State.OPENING) {
+        // The first moments belong to Suno's page: with the cover and the phone's media panel loading beside it, its song
+        // sometimes never started by itself. So those two wait for the first sound, or for ONUS to be left. The service does
+        // not wait, because Android 17 only lets music go on from one that started with ONUS on the screen.
+        plain = sound.state == State.OPENING && session == null && visible
+        if (sound.awake && !plain) {
+            if (session == null) session = makeSession()
             picked?.invoke()
             picked = null
         }

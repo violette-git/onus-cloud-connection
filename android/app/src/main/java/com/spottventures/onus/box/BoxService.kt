@@ -73,7 +73,7 @@ class BoxService : Service() {
             .setContentIntent(BoxPlay.openApp(this))
             .setDeleteIntent(command(STOP))
         val data = BoxPlay.session?.controller?.metadata
-        b.setContentTitle(data?.getString(android.media.MediaMetadata.METADATA_KEY_TITLE) ?: getString(R.string.app_name))
+        b.setContentTitle(BoxPlay.title.ifEmpty { getString(R.string.app_name) })
         b.setContentText(getString(R.string.box_from))
         data?.getBitmap(android.media.MediaMetadata.METADATA_KEY_ALBUM_ART)?.let { b.setLargeIcon(it) }
         // Newer phones draw their buttons from the session instead (BoxPlay.tell).
@@ -83,9 +83,7 @@ class BoxService : Service() {
             else -> Unit
         }
         b.addAction(button(androidx.media3.session.R.drawable.media3_icon_stop, R.string.box_stop, STOP))
-        val style = Notification.MediaStyle().setShowActionsInCompactView(0)
-        BoxPlay.session?.let { style.setMediaSession(it.sessionToken) }
-        b.setStyle(style)
+        BoxPlay.session?.let { b.setStyle(Notification.MediaStyle().setShowActionsInCompactView(0).setMediaSession(it.sessionToken)) }
         if (Build.VERSION.SDK_INT >= 31) b.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
         return b.build()
     }
