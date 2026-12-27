@@ -224,12 +224,12 @@ if (kind === "first") {
 }
 
 if (kind === "queue") {
-  await go("/explore?tab=trending"); await sleep(5000);
-  await ask(`(() => { window.__q = []; const o = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === "onus:app-queue") { const q = JSON.parse(v); window.__q.push([Math.round(performance.now() / 1000), q.list.length, q.index, q.from, new Error().stack.split("\\n").slice(2, 7).map((l) => l.trim().slice(0, 90)).join(" < ")]); } return o.call(this, k, v); }; })()`);
-  const look = async (w) => note(`${w}: page ${await ask("Math.round(performance.now() / 1000)")} s, stored ${await ask(`JSON.parse(localStorage.getItem("onus:app-queue") ?? "{}").list?.length`)}, phone's own list ${sh("dumpsys media_session").match(/queueTitle=[^\n]*size=(\d+)/g)}, state ${session("file")}, at ${await ask("location.pathname + location.search")}, writes ${await ask("JSON.stringify(window.__q)")}`);
-  await look("before"); note(`row ${await ask(`${fileRow}?.getAttribute("aria-label")`)}`); await tap(fileRow); await sleep(4000); await look("4 s"); await sleep(16000); await look("20 s");
-  home(); await sleep(40000); await look("away 40 s"); await front(); await look("back"); await sleep(8000); await look("back 8 s"); picture("queue");
-  home(); await sleep(200000); await look("away 200 s"); await front(); await sleep(8000); await look("back again");
+  await ask(`(() => { window.__q = []; const o = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === "onus:app-queue") { const q = JSON.parse(v); window.__q.push([Math.round(performance.now() / 1000), q.list.length, q.index, q.from, q.list[q.index]?.title]); } return o.call(this, k, v); }; })()`);
+  const many = () => ask(`JSON.parse(localStorage.getItem("onus:app-queue") ?? "{}").list?.length ?? 0`);
+  const look = async (w) => note(`${w}: page ${await ask("Math.round(performance.now() / 1000)")} s, stored ${await many()}, state ${session("file")}, at ${await ask("location.pathname + location.search")}, writes ${await ask("JSON.stringify(window.__q)")}`);
+  for (const path of ["/explore?tab=trending", "/explore?tab=trending", "/played", "/explore?tab=new"]) { await go(path); await sleep(5000); if (!(await until(() => ask(`!!${fileRow}`), 15000))) continue; note(`row on ${path}: ${await ask(`${fileRow}?.getAttribute("aria-label")`)}, of ${await ask(`document.querySelectorAll("main .oa-row").length`)} rows`); await tap(fileRow); await until(() => session("file") === 3, 20000); await look("after the tap"); if ((await many()) > 3) break; }
+  await sleep(10000); await look("10 s later"); picture("queue");
+  home(); await sleep(150000); await front(); await sleep(8000); await look("back");
 }
 
 if (kind === "starts") {
