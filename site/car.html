@@ -1,0 +1,27 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="style.css"><style>
+body{background:#1c1c1e;display:block;font-family:Archivo;color:#fff;min-height:0}
+.screen{width:1280px;height:720px;position:relative;background:#000;display:flex;overflow:hidden}
+.rail{width:92px;flex:none;display:flex;flex-direction:column;align-items:center;gap:26px;padding:26px 0;color:#c9cdd2;font:600 22px Archivo}
+.rail i{width:52px;height:52px;border-radius:50%;background:#2b2d31}.rail i.on{background:#d7ff3f}.rail b{margin-top:auto;display:grid;grid-template-columns:repeat(2,16px);gap:8px}.rail b u{width:16px;height:16px;border-radius:5px;background:#c9cdd2}
+.card{flex:1;margin:18px 18px 18px 0;border-radius:28px;background:#17181b;display:flex;gap:52px;align-items:center;padding:0 56px;position:relative;overflow:hidden}
+.card>canvas{width:452px;height:452px;border-radius:20px;flex:none}
+.t{flex:1;display:flex;flex-direction:column}h1{font:700 52px/1.08 Archivo;margin:0 0 14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.t p{font:500 28px/1.3 Archivo;color:#c5c8cd}
+.bar{height:6px;border-radius:3px;background:#44474d;margin:46px 0 12px;position:relative}.bar s{position:absolute;inset:0 auto 0 0;background:#fff;border-radius:3px}
+.time{display:flex;justify-content:space-between;font:500 20px Mono;color:#aeb2b8}
+.keys{display:flex;align-items:center;justify-content:space-between;margin-top:34px;padding:0 10px}.keys svg{width:52px;height:52px}.keys .go{width:104px;height:104px;border-radius:34px;background:#fff;display:grid;place-items:center}
+.tag{position:absolute;right:26px;top:18px;font:600 17px Mono;color:#8d9198;letter-spacing:.04em}
+.app{position:absolute;left:56px;top:26px;font:600 22px Archivo;color:#c5c8cd}
+#sheet{display:grid;grid-template-columns:repeat(2,1280px);gap:28px;padding:28px;width:max-content}
+#cmp{padding:36px;width:max-content;background:#1c1c1e}#cmp .row{display:flex;gap:30px;margin-bottom:34px;align-items:flex-end}#cmp canvas{border-radius:16px;display:block}#cmp div>p{font:600 26px Archivo;margin:0 0 12px}
+</style><main></main><script src="songs.js"></script><script src="art.js"></script><script>
+const K={heart:'<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.6 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z" fill="none" stroke="#fff" stroke-width="1.8"/>',list:'<path d="M4 7h16M4 12h16M4 17h10" stroke="#fff" stroke-width="2" stroke-linecap="round"/>'};
+const clock=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
+async function screen(s,look){const d=document.createElement("div");d.className="screen";const len=s.levels?atob(s.levels).length/120:200,p=s.at/len;
+ d.innerHTML=`<div class="rail"><span>2:47</span><i></i><i class="on"></i><i></i><b><u></u><u></u><u></u><u></u></b></div><div class="card"><span class="app">ONUS</span><span class="tag">MOCK-UP</span><div class="t"><h1></h1><p></p><div class="bar"><s style="width:${p*100}%"></s></div><div class="time"><span>${clock(s.at)}</span><span>${clock(len)}</span></div><div class="keys"><svg viewBox="0 0 24 24">${K.heart}</svg><div class="go"><svg viewBox="0 0 24 24" fill="#111"><rect x="6" y="5" width="4.4" height="14" rx="1.2"/><rect x="13.6" y="5" width="4.4" height="14" rx="1.2"/></svg></div><svg viewBox="0 0 24 24">${K.list}</svg></div></div></div>`;
+ d.querySelector("h1").textContent=s.title;d.querySelector(".t p").textContent=`@${s.handle} · ONUS ${s.station}`;d.querySelector(".t").before(await art(s,look));return d}
+(async()=>{await document.fonts.ready;const m=document.querySelector("main"),[kind,look]=location.hash.slice(1).split(",");
+ if(kind==="sheet"){m.id="sheet";for(const s of SONGS)m.append(await screen(s,look))}
+ else{m.id="cmp";for(const s of SONGS){const r=document.createElement("div");r.className="row";for(const[l,n]of[["today","Today"],["band","Strip under the cover"],["over","Dots over the cover"]]){const b=document.createElement("div");b.innerHTML=`<p>${n}</p>`;const c=await art(s,l);c.style.width="440px";b.append(c);r.append(b)}for(const l of["band","over"]){const b=document.createElement("div");const c=await art(s,l);c.style.width="150px";b.append(c);r.append(b)}m.append(r)}}
+ document.title="done"})();
+</script>
