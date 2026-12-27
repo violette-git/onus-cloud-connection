@@ -20,6 +20,16 @@ export interface BlendHost {
   moved: () => void;
 }
 const wait = (ms: number) => new Promise<void>((go) => setTimeout(go, ms));
+/** Resolves once the song really moves on: opened, found its place and has sound to play. */
+async function running(a: HTMLAudioElement, most: number): Promise<void> {
+  const until = performance.now() + most;
+  await wait(60);
+  for (let was = a.currentTime; performance.now() < until; was = a.currentTime) {
+    await wait(40);
+    const on = a.currentTime - was;
+    if (!a.seeking && a.readyState > 2 && on > 0.01 && on < 0.5) return;
+  }
+}
 
 /** An iPhone ignores a page that turns sound down, so there songs simply follow each other. */
 function canTurnDown(a: HTMLAudioElement): boolean {
@@ -101,18 +111,18 @@ export class Blender {
       a.src = next.src;
       this.host.moved();
       void a.play().catch(() => undefined);
-      await Promise.race([ready.then(() => new Promise<void>((go) => a.addEventListener("timeupdate", () => go(), { once: true }))), wait(4000)]);
+      await Promise.race([ready, wait(4000)]);
+      await running(a, 3000);
       // A jump takes this device some time, and the other song moves on meanwhile: what is left after one jump is that time.
       let late = 0;
-      for (let i = 0; plan.beats && i < 5 && !gone() && a.readyState > 2; i++) {
+      for (let i = 0; plan.beats && i < 5 && !gone(); i++) {
         const off = behind(plan.beats, t.currentTime, a.currentTime);
         if (Math.abs(off) < 0.025) break;
         if (i) late += off;
         // Forward by up to a beat: going back would play a moment twice.
         const jump = off + late;
         a.currentTime += jump < 0.01 ? jump + plan.beats.b.every : jump;
-        await Promise.race([new Promise<void>((go) => a.addEventListener("seeked", () => go(), { once: true })), wait(700)]);
-        await wait(180);
+        await running(a, 900);
       }
       const length = Math.max(2, plan.length - (performance.now() - started) / 1000);
       const from = performance.now();
