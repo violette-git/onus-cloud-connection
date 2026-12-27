@@ -163,7 +163,7 @@ export default async ({ open, say, picture, sideways, APP, BASE, workerFetch, ou
       const box = p.getByRole("dialog");
       await seen(box.getByRole("button", { name: "Change cover" }));
       await picture(box, `${size}-7-cover`);
-      say(`${size}: the cover buttons fit`, (await sideways(p)) <= 0);
+      say(`${size}: the cover buttons fit`, (await sideways(p)) <= 0 && (await box.evaluate((d) => { const edge = d.getBoundingClientRect().right - 16; return [...d.querySelectorAll('section[aria-label="Cover"] button')].every((b) => b.getBoundingClientRect().right <= edge); })));
       await box.getByTestId("pick-cover").setInputFiles({ name: "demo.png", mimeType: "image/png", buffer: Buffer.from(png) });
       await seen(p.getByText("The new cover is up."));
       await box.getByRole("button", { name: "Take cover off" }).click();

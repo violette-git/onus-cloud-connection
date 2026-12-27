@@ -768,7 +768,7 @@ function AttachedFile({ file, songTitle, tool, radioOk }: { file: SongFile; song
           checked={file.on_radio}
           onChange={(v) => void change("radio", v)}
           label="Play it on ONUS Radio"
-          description={file.on_radio ? "On the station for everyone who tunes in." : "Only in the ONUS app for now."}
+          description={!file.on_radio ? "Only in the ONUS app for now." : hidden ? "Once the check is done." : "On the station for everyone who tunes in."}
           disabled={saving !== null || hidden || (!radioOk && !file.on_radio)}
         />
         {!radioOk ? <p className="-mt-2 text-xs text-fg-muted">This song can't play on ONUS Radio. {toolInfo(tool).rightsNote}</p> : null}
