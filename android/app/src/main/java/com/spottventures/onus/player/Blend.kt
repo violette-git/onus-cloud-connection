@@ -165,6 +165,7 @@ class Blend(
         val started = System.nanoTime()
         fun sinceMs() = (System.nanoTime() - started) / 1_000_000
         var tries = 0
+        var late = 0L
         fun fade(from: Long, length: Long) {
             if (!running) return
             val x = ((sinceMs() - from).toDouble() / length).coerceIn(0.0, 1.0)
@@ -176,9 +177,12 @@ class Blend(
             if (!running) return
             if (!player.isPlaying && sinceMs() < 4000) { main.postDelayed({ align() }, 40); return }
             val off = p.behindMs(t.currentPosition, player.currentPosition)
-            if (abs(off) > 25 && tries++ < 3 && p.b != null) {
+            if (abs(off) > 25 && tries < 5 && p.b != null) {
+                // A jump takes the phone some time, and the other song moves on meanwhile: what is left after one jump is that time.
+                if (tries++ > 0) late += off
                 // Forward by up to a beat: going back would play a moment twice.
-                player.seekTo(player.currentPosition + (if (off < 0) off + (60_000 / p.b.bpm).toLong() else off))
+                val jump = off + late
+                player.seekTo(player.currentPosition + (if (jump < 10) jump + (60_000 / p.b.bpm).toLong() else jump))
                 main.postDelayed({ align() }, 220)
                 return
             }
