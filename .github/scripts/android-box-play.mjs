@@ -236,13 +236,12 @@ if (kind === "end") {
 
 if (kind === "file") {
   // Only the phone's own player and Android's list of sounds are asked: the page may sleep, that player may not.
-  for (const path of ["/explore?tab=trending", "/played", "/explore?tab=new"]) { await go(path); if (await until(() => ask(`!!${fileRow}`), 15000)) break; }
-  await sleep(4000); await tap(fileRow); say("A song with a file, not saved on the phone, starts", Boolean(await until(() => session("file") === 3, 30000)));
+  const many = () => ask(`JSON.parse(localStorage.getItem("onus:app-queue") ?? "{}").list?.length ?? 0`);
+  for (const path of ["/explore?tab=trending", "/explore?tab=trending", "/played", "/explore?tab=new"]) { await go(path); await sleep(5000); if (!(await until(() => ask(`!!${fileRow}`), 15000))) continue; await tap(fileRow); if ((await until(() => session("file") === 3, 20000)) && (await many()) > 3) break; }
+  say("A song with a file, not saved on the phone, starts", session("file") === 3 && (await many()) > 3, `${await many()} songs in line`);
   const place = async () => JSON.parse((await ask(`JSON.stringify({ i: JSON.parse(localStorage.getItem("onus:app-queue") ?? "{}").index, of: JSON.parse(localStorage.getItem("onus:app-queue") ?? "{}").list?.length, at: Number(localStorage.getItem("onus:app-queue-at")) })`)) ?? "null");
   for (const [name, leave] of [["Home, another app in front", home], ["Screen off, the phone asleep", SLEEP]]) {
-    // From the top each time, so the song (about six minutes) is not over by itself; five minutes is shorter than it.
-    press("stop"); await sleep(2000); await until(() => ask(`!!${fileRow}`), 8000); await tap(fileRow); await until(() => session("file") === 3, 30000); await ask(`localStorage.setItem("onus:app-queue-at", "0")`);
-    const a = { ...(await place()), at: 0 }; leave(); const t0 = Date.now(); let quiet = 0, looks = 0;
+    const a = await place(); leave(); const t0 = Date.now(); let quiet = 0, looks = 0;
     while (Date.now() - t0 < Math.min(ms, 300000)) { await sleep(20000); looks++; if (!sounds()) quiet++; }
     const st = session("file"); if (leave === SLEEP) AWAKE(); await front(); await sleep(8000); const b = await place();
     say(name, st === 3 && quiet <= 1 && Boolean(b) && (b.i !== a.i || b.at > a.at + 60), `${Math.round((Date.now() - t0) / 1000)} s away, silent at ${quiet} of ${looks} looks, from song ${a?.i} of ${a?.of} at ${a?.at} s to song ${b?.i} at ${b?.at} s, phone ${st}`);
