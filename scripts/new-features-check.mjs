@@ -107,6 +107,7 @@ for (const f of readdirSync("scripts/looks").filter((x) => x.endsWith(".mjs") &&
     say("finished", false, e.stack ?? e.message);
     for (const [i, c] of contexts.entries()) for (const p of c.pages()) await picture(p, `stopped-${i}`);
   }
+  workerFetch.length = 0; // a look that stopped halfway leaves nothing for the next one
   say("no errors on the pages", faults.length === 0, faults.join("; "));
   for (const c of contexts) await c.close().catch(() => undefined);
   writeFileSync(`${out}/${where}-${name}-results.md`, `## ${name}\n\n| Check | Result | Seen |\n|---|---|---|\n${rows.join("\n")}\n`);
