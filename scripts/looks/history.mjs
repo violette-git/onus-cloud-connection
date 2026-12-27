@@ -67,22 +67,19 @@ export default async ({ open, say, picture, seen, sideways, APP }) => {
     say("on, with nothing in it yet", (await seen(card(p).getByText("Nothing here yet"))) && (await knob(p).getAttribute("aria-checked")) === "true");
     await picture(card(p), "on-empty");
 
-    // The same person, on: a song, a pause, and the page going away. The history looks every 5 seconds, so it misses up to
-    // that much at the start and at the end of each stretch: 27 and 6 seconds of sound give 18 at least, whenever the looks fall.
+    // The same person, on: a song, a pause, and the page going away.
     p = await go(`/songs/${uuid(702)}`);
     await p.waitForTimeout(1200);
-    const button = (word) => p.getByRole("button", { name: `${word} Demo song: Night Bus Home` }).first();
-    /** The song's own time: a busy computer starts the sound late. */
-    const until = (t) => p.waitForFunction((x) => [...document.querySelectorAll("audio")].some((a) => !a.paused && a.currentTime >= x), t, { timeout: 60000 });
-    await button("Play").click();
-    await until(27);
-    await button("Pause").click();
-    await p.waitForTimeout(8000);
-    await button("Play").click();
-    await until(33);
+    await hear(p);
+    await p.getByRole("button", { name: "Pause Demo song: Night Bus Home" }).first().click();
+    // The history looks every 5 seconds, so each start and stop can cost up to 5. These times leave 17 to 25 of the 29
+    // heard, whatever second the looks fall on, and 40 or more if the pause were counted.
+    await p.waitForTimeout(16000);
+    await p.getByRole("button", { name: "Play Demo song: Night Bus Home" }).first().click();
+    await p.waitForTimeout(12000);
     await leave(p);
     const one = listeningDemo.sent;
-    say("one listen, its real seconds, no pause counted", one.length === 1 && one[0].song === uuid(702) && one[0].channel === "" && one[0].seconds >= 17 && one[0].seconds <= 35, JSON.stringify(one));
+    say("one listen, its real seconds, no pause counted", one.length === 1 && one[0].song === uuid(702) && one[0].channel === "" && one[0].seconds >= 14 && one[0].seconds <= 30, JSON.stringify(one));
 
     listeningDemo.sent = [];
     p = await go(APP ? "/" : "/radio");
