@@ -40,6 +40,9 @@ object BoxPlay {
     private const val TAG = "OnusBox"
     private const val LOOK_MS = 5_000L
     private const val STOP = "stop"
+    private const val SILENT_MS = 4_000L
+    /** The web view shuts its sound about ten seconds after a pause. Silence later than this has another reason. */
+    private const val FORGET_MS = 14_000L
 
     private val main = Handler(Looper.getMainLooper())
     private val art = Executors.newSingleThreadExecutor()
@@ -49,6 +52,8 @@ object BoxPlay {
     private var cover: Bitmap? = null
     private var turn = 0
     private var held = false
+    /** When the listener pressed play outside the app, until the song is heard or was asked a second time. 0 is not waiting. */
+    private var released = 0L
     private var watching = false
     private var lock: PowerManager.WakeLock? = null
     private var shown: State? = null
@@ -80,6 +85,7 @@ object BoxPlay {
         giveBack()
         title = name
         cover = null
+        released = 0L
         sound.open(active(), now)
         watch(true)
         if (session == null) session = makeSession()
@@ -106,6 +112,7 @@ object BoxPlay {
 
     fun pause() {
         if (held || !sound.awake || sound.state == State.QUIET) return
+        released = 0L
         held = audio.requestAudioFocus(ask) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
         Log.i(TAG, "pause, held=$held")
         if (held) sound.hold(now)
@@ -115,12 +122,9 @@ object BoxPlay {
     fun play() {
         if (!held) return
         Log.i(TAG, "play")
-        // Given back twice in one breath. When a chirp from another app came just before the pause, the web view takes the
-        // first time only as the end of that chirp and stays paused. Otherwise the second one is not heard.
-        audio.abandonAudioFocusRequest(ask)
-        audio.requestAudioFocus(ask)
         giveBack()
         sound.release(now)
+        released = now
         show()
     }
 
@@ -143,6 +147,29 @@ object BoxPlay {
                 }
             }, main)
             .build()
+    }
+
+    /**
+     * Play was pressed and nothing sounds. That happens when another app's chirp came just before the pause: the web view
+     * takes the sound it gets back only as the end of that chirp. Asking and giving back once more starts it.
+     */
+    private fun askAgain() {
+        if (released == 0L || held) return
+        val silent = sound.state == State.QUIET || sound.state == State.OPENING && now - released > SILENT_MS
+        if (now - released > FORGET_MS) released = 0L
+        if (!silent || released == 0L) return
+        released = 0L
+        Log.i(TAG, "play did not take, once more")
+        if (audio.requestAudioFocus(ask) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) return
+        held = true
+        sound.hold(now)
+        main.postDelayed({
+            if (held && sound.state == State.HELD) {
+                giveBack()
+                sound.release(now)
+                show()
+            }
+        }, 700)
     }
 
     private fun giveBack() {
@@ -191,7 +218,9 @@ object BoxPlay {
     private fun look(playing: Set<AudioPlaybackConfiguration>? = null) {
         if (app == null || sound.state == State.CLOSED) return
         val mode = audio.mode
-        sound.look(playing ?: active(), visible, mode == AudioManager.MODE_IN_CALL || mode == AudioManager.MODE_IN_COMMUNICATION || mode == AudioManager.MODE_RINGTONE, now)
+        val call = mode == AudioManager.MODE_IN_CALL || mode == AudioManager.MODE_IN_COMMUNICATION || mode == AudioManager.MODE_RINGTONE
+        sound.look(playing ?: active(), visible, call, now)
+        if (call) released = 0L else askAgain()
         show()
     }
 

@@ -44,7 +44,7 @@ const ask = (e) => run(e);
 async function suno() {
   const c = contexts.filter((x) => x.origin === "https://suno.com" && x.main).pop();
   if (!c) return null;
-  const v = await run(`(() => { const m = [...document.querySelectorAll("audio,video")].filter((x) => x.duration > 0 || !x.paused).sort((a, b) => (b.duration || 0) - (a.duration || 0)); const a = m.find((x) => !x.paused) ?? m[0]; return { on: !!a && !a.paused && a.readyState > 2, t: a ? a.currentTime : 0, d: a?.duration || 0 }; })()`, c);
+  const v = await run(`(() => { const m = [...document.querySelectorAll("audio,video")].filter((x) => x.duration > 0 || !x.paused).sort((a, b) => (b.duration || 0) - (a.duration || 0)); const a = m.find((x) => !x.paused) ?? m[0]; return { on: !!a && !a.paused && a.readyState > 2, t: a ? a.currentTime : 0, d: Number.isFinite(a?.duration) ? a.duration : 0 }; })()`, c);
   return v ? { ...v, at: Date.now() } : null;
 }
 const until = async (f, ms = 15000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { const v = await f(); if (v) return { v, ms: Date.now() - t0 }; await sleep(300); } return null; };
@@ -144,7 +144,7 @@ const start = async (i) => {
   await until(() => ask(`!!${embedRow(i)}`), 30000);
   const old = await ask(`document.querySelector(".oa-dock iframe")?.src ?? ""`);
   for (let go = 1; go < 5; go++) { await tap(embedRow(i)); if (await until(async () => { const now = await ask(`document.querySelector(".oa-dock iframe")?.src ?? ""`); return now && now !== old; }, 6000)) break; note(`finger ${go} missed song ${i + 1}`); }
-  await sleep(1500); const hit = await until(async () => { const s = await suno(); return s?.on && s.t > 0.5 && s.d > 0 && s; }, 60000); say(`Song ${i + 1} without a file starts`, Boolean(hit), hit ? `${hit.v.d.toFixed(0)} s long` : ""); await sleep(3000); return hit; };
+  await sleep(1500); const hit = await until(async () => { const s = await suno(); return s?.on && s.t > 0.5 && s; }, 60000); say(`Song ${i + 1} without a file starts`, Boolean(hit), hit ? (hit.v.d ? `${hit.v.d.toFixed(0)} s long` : "its length is not told") : ""); await sleep(3000); return hit; };
 const ms = Number(minutes) * 60000;
 const SLEEP = () => { sh("input keyevent KEYCODE_SLEEP"); sh("dumpsys battery unplug"); sh("dumpsys deviceidle enable all"); sh("dumpsys deviceidle force-idle deep"); };
 const AWAKE = () => { sh("dumpsys deviceidle unforce"); sh("dumpsys battery reset"); };
@@ -183,7 +183,7 @@ if (kind === "hands") {
   sh("am start -n test.othersound/.Main --ei seconds 20 --ez moment true"); await sleep(9000); const during = await on(); await sleep(20000);
   say("Another app speaks for a moment: on again after", during === false && (await on()) === true && session("box") === 3 && service("BoxService"), `during ${during}, after ${await on()}, box ${session("box")}`);
 
-  sh("am start -n test.othersound/.Main --ei seconds 8 --ez chirp true"); await sleep(4500); press("pause"); await sleep(9000); const hush = await on(); press("play"); await sleep(3000);
+  sh("am start -n test.othersound/.Main --ei seconds 8 --ez chirp true"); await sleep(4500); press("pause"); await sleep(9000); const hush = await on(); press("play"); await until(on, 12000); await sleep(1000);
   say("Paused during another app's chirp, played again after", hush === false && (await on()) === true && session("box") === 3, `paused ${hush === false}, after ${await on()}, box ${session("box")}`);
 
   // In the app: Suno's own button, and the phone's idea of it.
@@ -223,7 +223,7 @@ if (kind === "starts") {
 if (kind === "end") {
   // The shortest of the first songs, so its end comes soon.
   await start(0); let s = await suno();
-  for (let i = 1; i < 8 && s && s.d > 100; i++) { await start(i); s = (await suno()) ?? s; }
+  for (let i = 1; i < 8 && s && !(s.d > 0 && s.d < 100); i++) { await start(i); s = (await suno()) ?? s; }
   home(); const wait = Math.max(0, (s.d - s.t) * 1000) + 25000; note(`waiting ${Math.round(wait / 1000)} s for the end of a ${Math.round(s.d)} s song`); await sleep(wait);
   const e = await suno(); note(`at its end, off the screen: ${e?.on ? `it started over and is at ${e.t.toFixed(0)} s` : `it stopped at ${e?.t.toFixed(0)} s`}, box ${session("box")}`);
   say("At the end the phone and the player agree", (e?.on === true) === (session("box") === 3), `player ${e?.on}, box ${session("box")}`);
