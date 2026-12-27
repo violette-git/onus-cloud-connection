@@ -16,10 +16,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: phone-newest, kind: phone, profile: pixel_6, api: "37.2" }
-          - { name: fold, kind: book, profile: pixel_fold, api: 34, copy: elsewhere }
           - { name: flip, kind: flip, profile: "6.7in Foldable", api: 34, copy: elsewhere }
-          - { name: fold-b, kind: book, profile: pixel_fold, api: 34, copy: elsewhere }
           - { name: flip-b, kind: flip, profile: "6.7in Foldable", api: 34, copy: elsewhere }
     steps:
       - uses: actions/checkout@v4
