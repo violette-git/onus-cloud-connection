@@ -1,0 +1,29 @@
+# Puts the online Tape Deck's Worker and machine on Cloudflare. Only when started by hand.
+# Needs the repo secret CLOUDFLARE_API_TOKEN (Workers Scripts Edit, Containers Edit, Workers R2 Storage Edit) and the Workers Paid plan.
+name: Deploy the online deck
+on:
+  workflow_dispatch:
+concurrency:
+  group: deploy-onus-live
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CLOUDFLARE_ACCOUNT_ID: 46dc8e0b61a6e20a01f9752662fa9b1f
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    defaults:
+      run:
+        working-directory: onus-live/worker
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npx wrangler deploy
+      - name: Make the station's own secret, once
+        run: |
+          if ! npx wrangler secret list | grep -q STATION_TOKEN; then openssl rand -hex 32 | npx wrangler secret put STATION_TOKEN; fi
