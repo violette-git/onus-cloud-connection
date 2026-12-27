@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { Inbox as InboxIcon } from "lucide-react";
+import { Inbox as InboxIcon, Music2 } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { supabase } from "../lib/supabase";
 import { MESSAGE_SELECT } from "../lib/selects";
@@ -55,7 +55,7 @@ export default function InboxPage() {
   return (
     <div className="container-onus py-12 sm:py-16">
       <div className="mx-auto max-w-3xl">
-        <PageHeader eyebrow="Inbox" title="Messages" description="Private conversations with requesters, creators and collaborators." />
+        <PageHeader eyebrow="Inbox" title="Messages" description="Private conversations, and the songs you and your friends send each other." />
         <div className="mt-10">
           {q.isLoading ? (
             <div className="card divide-y divide-ink-600" aria-busy="true">
@@ -96,6 +96,13 @@ export default function InboxPage() {
                         </div>
                         <p className={cx("mt-0.5 truncate text-sm", c.unread > 0 ? "text-fg-soft" : "text-fg-subtle")}>
                           {mine ? "You: " : ""}
+                          {c.last.has_song && (
+                            <>
+                              <Music2 className="mr-1 inline h-3.5 w-3.5 align-[-2px]" aria-hidden />
+                              {c.last.song ? c.last.song.title : "A song"}
+                              {c.last.body ? ". " : ""}
+                            </>
+                          )}
                           {c.last.body}
                         </p>
                       </div>

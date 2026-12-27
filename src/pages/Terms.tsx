@@ -3,7 +3,7 @@ import { Prose } from "../components/Prose";
 
 export default function TermsPage() {
   return (
-    <Prose title="Terms" updated="December 26, 2026">
+    <Prose title="Terms" updated="December 27, 2026">
       <section>
         <h2>What ONUS is</h2>
         <p>

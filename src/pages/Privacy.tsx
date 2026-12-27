@@ -37,7 +37,8 @@ export default function PrivacyPage() {
         <ul>
           <li>Profiles, requests, deliveries, collab posts and replies are public.</li>
           <li>A pitch is visible only to the person who sent it and the person who posted the request.</li>
-          <li>Messages are visible only to the two people in the conversation.</li>
+          <li>Messages, and the songs you send in them, are visible only to the two people in the conversation.</li>
+          <li>A comment that tags you links to your page for everyone who can read it. You can take the tag off, and Settings has who may tag you or send you songs.</li>
         </ul>
       </section>
       <section>
