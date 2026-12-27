@@ -75,6 +75,7 @@ assert.equal(auditTargetLink({ target_type: "user", target_id: "demo_x" }), "/ad
 assert.equal(auditTargetLink({ target_type: "song", target_id: U }), `/admin/songs/${U}`);
 assert.equal(auditTargetLink({ target_type: "flag", target_id: "hosts" }), "/admin/flags#flag-hosts");
 assert.equal(auditTargetLink({ target_type: "error", target_id: "fp1" }), "/admin/errors?status=all&fp=fp1");
+assert.equal(auditTargetLink({ target_type: "api_key", target_id: U }), "/admin/api");
 assert.equal(auditTargetLink({ target_type: null, target_id: null }), null);
 console.log("drill-down link helpers ok");
 

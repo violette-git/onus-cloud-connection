@@ -63,7 +63,7 @@ export const ACCOUNT_GUIDES: Guide[] = [
     topic: "account",
     title: "What other people can see about you",
     summary: "Your profile, songs, posts and comments are public. Your email, messages, numbers, plans and listening history are not.",
-    words: ["privacy", "private account", "who can see my profile", "is my email public", "listening history", "tracking", "data", "delete history", "hide what i listen to", "anonymous", "stalker", "personal information", "location"],
+    words: ["api", "opt out", "privacy", "private account", "who can see my profile", "is my email public", "listening history", "tracking", "data", "delete history", "hide what i listen to", "anonymous", "stalker", "personal information", "location"],
     blocks: [
       { k: "h", id: "public", t: "Everyone can see" },
       { k: "list", items: ["Your profile, songs, playlists, posts, comments and forum topics.", "Who you follow and who follows you.", "Your requests, collab posts and what you write in chat rooms.", "Your city, if you added it to your profile or to a city scene."] },
@@ -75,6 +75,8 @@ export const ACCOUNT_GUIDES: Guide[] = [
       { k: "h", id: "usage-counts", t: "Usage counts" },
       { k: "p", t: "ONUS counts page views and plays without your name. To stop this in your browser, turn off **Share anonymous usage counts** in Settings. The [Privacy](/privacy) page has the full list." },
       { k: "fix", q: "Someone joined with my invite link, or I joined with theirs", a: "The person whose link was used sees who joined and the songs they add. Press **Step out of it** on [Invite](/invite) to leave." },
+      { k: "h", id: "other-apps", t: "Other apps" },
+      { k: "p", t: "Other apps can look up public songs, artists and playlists, and link to them. They never get your song files, email or messages. To keep yours out, turn off **Let other apps look up my songs** in [Settings](/settings#other-apps)." },
     ],
     related: ["report-or-block", "delete-your-account", "notifications"],
   },

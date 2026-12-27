@@ -177,6 +177,9 @@ export function auditTargetLink(r: { target_type: string | null; target_id: stri
       return uuid ? `/posts/${id}` : null;
     case "flag":
       return `/admin/flags#flag-${encodeURIComponent(id)}`;
+    case "api":
+    case "api_key":
+      return "/admin/api";
     case "error":
       return `/admin/errors?status=all&fp=${encodeURIComponent(id)}`;
     case "radio":

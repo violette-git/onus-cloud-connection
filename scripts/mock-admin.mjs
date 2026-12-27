@@ -150,6 +150,20 @@ const audit = (action, target_type, target_id, detail = {}) => {
   auditRows = [{ id: auditNext++, at: new Date().toISOString(), actor_handle: "demo_you", action, target_type, target_id, detail }, ...auditRows];
 };
 
+/* ---------------- the public API ---------------- */
+const apiSettings = { enabled: true, per_key_daily: 1000, total_daily: 20000, per_key_minute: 60, updated_at: iso(600) };
+const apiDemoKeys = [
+  { id: uuid(9801), owner_id: uuid(2), handle: "demo_creator", name: "Demo app: song finder", hint: "k7mp", created_at: iso(60 * 24 * 12), last_used_on: dayStr(0), daily_cap: null, reason: null, off_at: null, calls_today: 412, calls_7d: 2310, state: "on" },
+  { id: uuid(9802), owner_id: uuid(1), handle: "demo_you", name: "Demo app: radio light", hint: "x2qd", created_at: iso(60 * 24 * 5), last_used_on: dayStr(1), daily_cap: 5000, reason: null, off_at: null, calls_today: 0, calls_7d: 96, state: "on" },
+  { id: uuid(9803), owner_id: uuid(3), handle: "demo_kestrel", name: "Demo app: copier", hint: "9vva", created_at: iso(60 * 24 * 20), last_used_on: dayStr(8), daily_cap: null, reason: "Demo reason: it copied every page.", off_at: iso(60 * 24 * 8), calls_today: 0, calls_7d: 0, state: "off_admin" },
+];
+const apiKeyChange = (id, action, change) => {
+  const k = apiDemoKeys.find((x) => x.id === id);
+  if (k) Object.assign(k, change);
+  audit(action, "api_key", id, {});
+  return null;
+};
+
 /* ---------------- radio ---------------- */
 const CHANNELS = [
   { channel_id: "onus", name: "ONUS Radio" },
@@ -530,6 +544,19 @@ export const ADMIN_RPCS = {
     audit("flag.set", "flag", f.key, { enabled: f.enabled });
     return f;
   },
+  admin_api_overview: () => {
+    const days = Array.from({ length: 30 }, (_, i) => ({ day: dayStr(29 - i), calls: 120 + ((i * 37) % 90) * 9, keys: 1 + (i % 3) }));
+    return { settings: apiSettings, days, opted_out: 1, keys_total: apiDemoKeys.length, keys: apiDemoKeys };
+  },
+  admin_api_settings_set: (args) => {
+    for (const [from, to] of [["p_enabled", "enabled"], ["p_per_key_daily", "per_key_daily"], ["p_total_daily", "total_daily"], ["p_per_key_minute", "per_key_minute"]]) if (args[from] != null) apiSettings[to] = args[from];
+    apiSettings.updated_at = new Date().toISOString();
+    audit("api.settings", "api", "settings", { on: apiSettings.enabled });
+    return apiSettings;
+  },
+  admin_api_key_off: (args) => apiKeyChange(args.p_id, "api.key_off", { state: "off_admin", reason: args.p_reason, off_at: new Date().toISOString() }),
+  admin_api_key_on: (args) => apiKeyChange(args.p_id, "api.key_on", { state: "on", reason: null, off_at: null }),
+  admin_api_key_cap: (args) => apiKeyChange(args.p_id, "api.key_cap", { daily_cap: args.p_cap }),
   /* demo-build stand-ins for the stream and radio_settings reads (not real RPCs) */
   __feature_flags: () => ADMIN_FLAGS,
   __radio_settings: () => radioSettings,
@@ -563,6 +590,7 @@ export const ADMIN_MOCK_ROUTES = [
   ["admin-health", "/admin/health", "Tape Deck heartbeat"],
   ["admin-radio", "/admin/radio", "Stream switch"],
   ["admin-flags", "/admin/flags", "Song file uploads"],
+  ["admin-api", "/admin/api", "Demo app: song finder"],
   ["admin-team", "/admin/team", "demo_tidewater"],
   ["admin-audit", "/admin/audit", "provenance.approve"],
   ["admin-audit-target", `/admin/audit?target=${uuid(9003)}`, "Target 00000000..."],

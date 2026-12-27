@@ -460,6 +460,7 @@ function Footer() {
             <div className="flex flex-col">
               <span className="label mb-2">About</span>
               <Link to="/help" className={FOOTER_LINK}>Help and glossary</Link>
+              <Link to="/developers" className={FOOTER_LINK}>Developers</Link>
               <Link to="/terms" className={FOOTER_LINK}>Terms</Link>
               <Link to="/privacy" className={FOOTER_LINK}>Privacy</Link>
               <Link to="/copyright" className={FOOTER_LINK}>Copyright</Link>

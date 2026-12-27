@@ -1,0 +1,2001 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "ONUS API",
+    "version": "1.0.0",
+    "summary": "Look up public songs, artists, playlists and the radio on ONUS.",
+    "description": "Read only. Make a free key at https://onus.social/developers and send it with every call: Authorization: Bearer onus_...\n\nEach key has 1,000 calls a day and 60 a minute. The day starts at midnight UTC. Answers are always live: look something up again within 24 hours before you show it, so songs that are gone from ONUS leave your app too. Song files are not part of the API. Link to the song's page instead.",
+    "contact": {
+      "name": "ONUS",
+      "url": "https://onus.social/developers"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://onus.social/api/v1"
+    }
+  ],
+  "security": [
+    {
+      "key": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "Songs"
+    },
+    {
+      "name": "Artists"
+    },
+    {
+      "name": "Playlists"
+    },
+    {
+      "name": "Radio"
+    },
+    {
+      "name": "Search"
+    }
+  ],
+  "paths": {
+    "/songs": {
+      "get": {
+        "operationId": "listSongs",
+        "tags": [
+          "Songs"
+        ],
+        "summary": "Find songs",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/q"
+          },
+          {
+            "$ref": "#/components/parameters/artist"
+          },
+          {
+            "$ref": "#/components/parameters/genre"
+          },
+          {
+            "$ref": "#/components/parameters/made_with"
+          },
+          {
+            "$ref": "#/components/parameters/ai_label"
+          },
+          {
+            "$ref": "#/components/parameters/sort"
+          },
+          {
+            "$ref": "#/components/parameters/limit"
+          },
+          {
+            "$ref": "#/components/parameters/cursor"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "headers": {
+              "X-RateLimit-Limit": {
+                "$ref": "#/components/headers/X-RateLimit-Limit"
+              },
+              "X-RateLimit-Remaining": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SongList"
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "7d0f3c52-9a41-4b8e-8f0a-2c6d1e5b9a10",
+                      "title": "Night Bus Home",
+                      "artist": {
+                        "handle": "demo_tidewater",
+                        "name": "Demo Tidewater",
+                        "page": "https://onus.social/u/demo_tidewater"
+                      },
+                      "page": "https://onus.social/songs/7d0f3c52-9a41-4b8e-8f0a-2c6d1e5b9a10",
+                      "description": "A slow one for the last ride.",
+                      "genres": [
+                        "Ambient",
+                        "Lo-fi"
+                      ],
+                      "made_with": "suno",
+                      "model_version": "v5",
+                      "ai_label": "AI+Human",
+                      "source_url": "https://suno.com/song/3f2a1b4c-5d6e-4f70-8a9b-0c1d2e3f4a5b",
+                      "image": "https://onus.social/og/song/7d0f3c52-9a41-4b8e-8f0a-2c6d1e5b9a10.png",
+                      "likes": 12,
+                      "added_at": "2026-12-01T10:00:00Z"
+                    }
+                  ],
+                  "next": "n-0-1764583200123456-7d0f3c529a414b8e8f0a2c6d1e5b9a10"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/NoKey"
+          },
+          "403": {
+            "$ref": "#/components/responses/KeyOff"
+          },
+          "429": {
+            "$ref": "#/components/responses/Limit"
+          },
+          "500": {
+            "$ref": "#/components/responses/Server"
+          },
+          "503": {
+            "$ref": "#/components/responses/Off"
+          }
+        }
+      }
+    },
+    "/songs/{id}": {
+      "get": {
+        "operationId": "getSong",
+        "tags": [
+          "Songs"
+        ],
+        "summary": "One song",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/songId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "headers": {
+              "X-RateLimit-Limit": {
+                "$ref": "#/components/headers/X-RateLimit-Limit"
+              },
+              "X-RateLimit-Remaining": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Song"
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "id": "7d0f3c52-9a41-4b8e-8f0a-2c6d1e5b9a10",
+                    "title": "Night Bus Home",
+                    "artist": {
+                      "handle": "demo_tidewater",
+                      "name": "Demo Tidewater",
+                      "page": "https://onus.social/u/demo_tidewater"
+                    },
+                    "page": "https://onus.social/songs/7d0f3c52-9a41-4b8e-8f0a-2c6d1e5b9a10",
+                    "description": "A slow one for the last ride.",
+                    "genres": [
+                      "Ambient",
+                      "Lo-fi"
+                    ],
+                    "made_with": "suno",
+                    "model_version": "v5",
+                    "ai_label": "AI+Human",
+                    "source_url": "https://suno.com/song/3f2a1b4c-5d6e-4f70-8a9b-0c1d2e3f4a5b",
+                    "image": "https://onus.social/og/song/7d0f3c52-9a41-4b8e-8f0a-2c6d1e5b9a10.png",
+                    "likes": 12,
+                    "added_at": "2026-12-01T10:00:00Z"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/NoKey"
+          },
+          "403": {
+            "$ref": "#/components/responses/KeyOff"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/Limit"
+          },
+          "500": {
+            "$ref": "#/components/responses/Server"
+          },
+          "503": {
+            "$ref": "#/components/responses/Off"
+          }
+        }
+      }
+    },
+    "/artists": {
+      "get": {
+        "operationId": "listArtists",
+        "tags": [
+          "Artists"
+        ],
+        "summary": "Find artists",
+        "description": "Newest first. Words match on name, handle and genre.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/q"
+          },
+          {
+            "$ref": "#/components/parameters/genre"
+          },
+          {
+            "$ref": "#/components/parameters/limit"
+          },
+          {
+            "$ref": "#/components/parameters/cursor"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "headers": {
+              "X-RateLimit-Limit": {
+                "$ref": "#/components/headers/X-RateLimit-Limit"
+              },
+              "X-RateLimit-Remaining": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArtistList"
+                },
+                "example": {
+                  "data": [
+                    {
+                      "handle": "demo_tidewater",
+                      "name": "Demo Tidewater",
+                      "page": "https://onus.social/u/demo_tidewater",
+                      "bio": "Quiet songs from the coast.",
+                      "genres": [
+                        "Ambient",
+                        "Lo-fi"
+                      ],
+                      "tools": [
+                        "suno"
+                      ],
+                      "open_to_collabs": true,
+                      "open_to_requests": false,
+                      "song_count": 14,
+                      "followers": 31,
+                      "joined": "2026-10"
+                    }
+                  ],
+                  "next": null
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/NoKey"
+          },
+          "403": {
+            "$ref": "#/components/responses/KeyOff"
+          },
+          "429": {
+            "$ref": "#/components/responses/Limit"
+          },
+          "500": {
+            "$ref": "#/components/responses/Server"
+          },
+          "503": {
+            "$ref": "#/components/responses/Off"
+          }
+        }
+      }
+    },
+    "/artists/{handle}": {
+      "get": {
+        "operationId": "getArtist",
+        "tags": [
+          "Artists"
+        ],
+        "summary": "One artist",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/handle"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "headers": {
+              "X-RateLimit-Limit": {
+                "$ref": "#/components/headers/X-RateLimit-Limit"
+              },
+              "X-RateLimit-Remaining": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Artist"
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "handle": "demo_tidewater",
+                    "name": "Demo Tidewater",
+                    "page": "https://onus.social/u/demo_tidewater",
+                    "bio": "Quiet songs from the coast.",
+                    "genres": [
+                      "Ambient",
+                      "Lo-fi"
+                    ],
+                    "tools": [
+                      "suno"
+                    ],
+                    "open_to_collabs": true,
+                    "open_to_requests": false,
+                    "song_count": 14,
+                    "followers": 31,
+                    "joined": "2026-10"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/NoKey"
+          },
+          "403": {
+            "$ref": "#/components/responses/KeyOff"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/Limit"
+          },
+          "500": {
+            "$ref": "#/components/responses/Server"
+          },
+          "503": {
+            "$ref": "#/components/responses/Off"
+          }
+        }
+      }
+    },
+    "/artists/{handle}/songs": {
+      "get": {
+        "operationId": "listArtistSongs",
+        "tags": [
+          "Artists"
+        ],
+        "summary": "An artist's songs",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/handle"
+          },
+          {
+            "$ref": "#/components/parameters/q"
+          },
+          {
+            "$ref": "#/components/parameters/genre"
+          },
+          {
+            "$ref": "#/components/parameters/made_with"
+          },
+          {
+            "$ref": "#/components/parameters/ai_label"
+          },
+          {
+            "$ref": "#/components/parameters/sort"
+          },
+          {
+            "$ref": "#/components/parameters/limit"
+          },
+          {
+            "$ref": "#/components/parameters/cursor"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "headers": {
+              "X-RateLimit-Limit": {
+                "$ref": "#/components/headers/X-RateLimit-Limit"
+              },
+              "X-RateLimit-Remaining": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SongList"
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "7d0f3c52-9a41-4b8e-8f0a-2c6d1e5b9a10",
+                      "title": "Night Bus Home",
+                      "artist": {
+                        "handle": "demo_tidewater",
+                        "name": "Demo Tidewater",
+                        "page": "https://onus.social/u/demo_tidewater"
+                      },
+                      "page": "https://onus.social/songs/7d0f3c52-9a41-4b8e-8f0a-2c6d1e5b9a10",
+                      "description": "A slow one for the last ride.",
+                      "genres": [
+                        "Ambient",
+                        "Lo-fi"
+                      ],
+                      "made_with": "suno",
+                      "model_version": "v5",
+                      "ai_label": "AI+Human",
+                      "source_url": "https://suno.com/song/3f2a1b4c-5d6e-4f70-8a9b-0c1d2e3f4a5b",
+                      "image": "https://onus.social/og/song/7d0f3c52-9a41-4b8e-8f0a-2c6d1e5b9a10.png",
+                      "likes": 12,
+                      "added_at": "2026-12-01T10:00:00Z"
+                    }
+                  ],
+                  "next": null
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/NoKey"
+          },
+          "403": {
+            "$ref": "#/components/responses/KeyOff"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/Limit"
+          },
+          "500": {
+            "$ref": "#/components/responses/Server"
+          },
+          "503": {
+            "$ref": "#/components/responses/Off"
+          }
+        }
+      }
+    },
+    "/playlists": {
+      "get": {
+        "operationId": "listPlaylists",
+        "tags": [
+          "Playlists"
+        ],
+        "summary": "Find playlists and albums",
+        "description": "Newest first. Words match on title and the owner's name and handle.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/q"
+          },
+          {
+            "$ref": "#/components/parameters/artist"
+          },
+          {
+            "$ref": "#/components/parameters/kind"
+          },
+          {
+            "$ref": "#/components/parameters/limit"
+          },
+          {
+            "$ref": "#/components/parameters/cursor"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "headers": {
+              "X-RateLimit-Limit": {
+                "$ref": "#/components/headers/X-RateLimit-Limit"
+              },
+              "X-RateLimit-Remaining": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaylistList"
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "1b2e4d6f-3c5a-4e7b-9d8c-0a1b2c3d4e5f",
+                      "title": "Late rides",
+                      "kind": "playlist",
+                      "description": "For the way home.",
+                      "owner": {
+                        "handle": "demo_tidewater",
+                        "name": "Demo Tidewater",
+                        "page": "https://onus.social/u/demo_tidewater"
+                      },
+                      "page": "https://onus.social/playlists/1b2e4d6f-3c5a-4e7b-9d8c-0a1b2c3d4e5f",
+                      "song_count": 1
+                    }
+                  ],
+                  "next": null
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/NoKey"
+          },
+          "403": {
+            "$ref": "#/components/responses/KeyOff"
+          },
+          "429": {
+            "$ref": "#/components/responses/Limit"
+          },
+          "500": {
+            "$ref": "#/components/responses/Server"
+          },
+          "503": {
+            "$ref": "#/components/responses/Off"
+          }
+        }
+      }
+    },
+    "/playlists/{id}": {
+      "get": {
+        "operationId": "getPlaylist",
+        "tags": [
+          "Playlists"
+        ],
+        "summary": "One playlist with its songs",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/playlistId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "headers": {
+              "X-RateLimit-Limit": {
+                "$ref": "#/components/headers/X-RateLimit-Limit"
+              },
+              "X-RateLimit-Remaining": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/PlaylistWithSongs"
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "id": "1b2e4d6f-3c5a-4e7b-9d8c-0a1b2c3d4e5f",
+                    "title": "Late rides",
+                    "kind": "playlist",
+                    "description": "For the way home.",
+                    "owner": {
+                      "handle": "demo_tidewater",
+                      "name": "Demo Tidewater",
+                      "page": "https://onus.social/u/demo_tidewater"
+                    },
+                    "page": "https://onus.social/playlists/1b2e4d6f-3c5a-4e7b-9d8c-0a1b2c3d4e5f",
+                    "song_count": 1,
+                    "songs": [
+                      {
+                        "id": "7d0f3c52-9a41-4b8e-8f0a-2c6d1e5b9a10",
+                        "title": "Night Bus Home",
+                        "artist": {
+                          "handle": "demo_tidewater",
+                          "name": "Demo Tidewater",
+                          "page": "https://onus.social/u/demo_tidewater"
+                        },
+                        "page": "https://onus.social/songs/7d0f3c52-9a41-4b8e-8f0a-2c6d1e5b9a10",
+                        "description": "A slow one for the last ride.",
+                        "genres": [
+                          "Ambient",
+                          "Lo-fi"
+                        ],
+                        "made_with": "suno",
+                        "model_version": "v5",
+                        "ai_label": "AI+Human",
+                        "source_url": "https://suno.com/song/3f2a1b4c-5d6e-4f70-8a9b-0c1d2e3f4a5b",
+                        "image": "https://onus.social/og/song/7d0f3c52-9a41-4b8e-8f0a-2c6d1e5b9a10.png",
+                        "likes": 12,
+                        "added_at": "2026-12-01T10:00:00Z"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/NoKey"
+          },
+          "403": {
+            "$ref": "#/components/responses/KeyOff"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/Limit"
+          },
+          "500": {
+            "$ref": "#/components/responses/Server"
+          },
+          "503": {
+            "$ref": "#/components/responses/Off"
+          }
+        }
+      }
+    },
+    "/radio/channels": {
+      "get": {
+        "operationId": "listChannels",
+        "tags": [
+          "Radio"
+        ],
+        "summary": "The radio channels",
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "headers": {
+              "X-RateLimit-Limit": {
+                "$ref": "#/components/headers/X-RateLimit-Limit"
+              },
+              "X-RateLimit-Remaining": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data",
+                    "next"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Channel"
+                      }
+                    },
+                    "next": {
+                      "type": "null"
+                    }
+                  }
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "onus",
+                      "name": "ONUS Radio",
+                      "tagline": "Everything, all day and night.",
+                      "open": true,
+                      "page": "https://onus.social/radio?ch=onus"
+                    }
+                  ],
+                  "next": null
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/NoKey"
+          },
+          "403": {
+            "$ref": "#/components/responses/KeyOff"
+          },
+          "429": {
+            "$ref": "#/components/responses/Limit"
+          },
+          "500": {
+            "$ref": "#/components/responses/Server"
+          },
+          "503": {
+            "$ref": "#/components/responses/Off"
+          }
+        }
+      }
+    },
+    "/radio/now": {
+      "get": {
+        "operationId": "getRadioNow",
+        "tags": [
+          "Radio"
+        ],
+        "summary": "What is on the radio now",
+        "description": "Ask again after ends_at instead of every few seconds.",
+        "parameters": [
+          {
+            "name": "channel",
+            "in": "query",
+            "description": "The channel's id. Leave it out for the main channel.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "onus"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "headers": {
+              "X-RateLimit-Limit": {
+                "$ref": "#/components/headers/X-RateLimit-Limit"
+              },
+              "X-RateLimit-Remaining": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/RadioNow"
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "channel": {
+                      "id": "onus",
+                      "name": "ONUS Radio",
+                      "tagline": "Everything, all day and night.",
+                      "open": true,
+                      "page": "https://onus.social/radio?ch=onus"
+                    },
+                    "now": {
+                      "kind": "song",
+                      "song": {
+                        "id": "7d0f3c52-9a41-4b8e-8f0a-2c6d1e5b9a10",
+                        "title": "Night Bus Home",
+                        "artist": {
+                          "handle": "demo_tidewater",
+                          "name": "Demo Tidewater",
+                          "page": "https://onus.social/u/demo_tidewater"
+                        },
+                        "page": "https://onus.social/songs/7d0f3c52-9a41-4b8e-8f0a-2c6d1e5b9a10",
+                        "description": "A slow one for the last ride.",
+                        "genres": [
+                          "Ambient",
+                          "Lo-fi"
+                        ],
+                        "made_with": "suno",
+                        "model_version": "v5",
+                        "ai_label": "AI+Human",
+                        "source_url": "https://suno.com/song/3f2a1b4c-5d6e-4f70-8a9b-0c1d2e3f4a5b",
+                        "image": "https://onus.social/og/song/7d0f3c52-9a41-4b8e-8f0a-2c6d1e5b9a10.png",
+                        "likes": 12,
+                        "added_at": "2026-12-01T10:00:00Z"
+                      },
+                      "started_at": "2026-12-27T18:04:10Z",
+                      "ends_at": "2026-12-27T18:07:12Z"
+                    },
+                    "next": {
+                      "kind": "song",
+                      "song": null,
+                      "started_at": "2026-12-27T18:07:24Z",
+                      "ends_at": "2026-12-27T18:10:40Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/NoKey"
+          },
+          "403": {
+            "$ref": "#/components/responses/KeyOff"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/Limit"
+          },
+          "500": {
+            "$ref": "#/components/responses/Server"
+          },
+          "503": {
+            "$ref": "#/components/responses/Off"
+          }
+        }
+      }
+    },
+    "/search": {
+      "get": {
+        "operationId": "search",
+        "tags": [
+          "Search"
+        ],
+        "summary": "Look in songs, artists and playlists at once",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "description": "Words to look for, up to 100 characters. Any order, any case, with or without accents, and part of a word is enough. Songs match on title, artist name, handle and genre.",
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "example": "night bus",
+            "required": true
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "How many of each kind to send, 1 to 10.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10,
+              "default": 5
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "headers": {
+              "X-RateLimit-Limit": {
+                "$ref": "#/components/headers/X-RateLimit-Limit"
+              },
+              "X-RateLimit-Remaining": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "songs",
+                        "artists",
+                        "playlists"
+                      ],
+                      "properties": {
+                        "songs": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/Song"
+                          }
+                        },
+                        "artists": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/Artist"
+                          }
+                        },
+                        "playlists": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/Playlist"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "songs": [
+                      {
+                        "id": "7d0f3c52-9a41-4b8e-8f0a-2c6d1e5b9a10",
+                        "title": "Night Bus Home",
+                        "artist": {
+                          "handle": "demo_tidewater",
+                          "name": "Demo Tidewater",
+                          "page": "https://onus.social/u/demo_tidewater"
+                        },
+                        "page": "https://onus.social/songs/7d0f3c52-9a41-4b8e-8f0a-2c6d1e5b9a10",
+                        "description": "A slow one for the last ride.",
+                        "genres": [
+                          "Ambient",
+                          "Lo-fi"
+                        ],
+                        "made_with": "suno",
+                        "model_version": "v5",
+                        "ai_label": "AI+Human",
+                        "source_url": "https://suno.com/song/3f2a1b4c-5d6e-4f70-8a9b-0c1d2e3f4a5b",
+                        "image": "https://onus.social/og/song/7d0f3c52-9a41-4b8e-8f0a-2c6d1e5b9a10.png",
+                        "likes": 12,
+                        "added_at": "2026-12-01T10:00:00Z"
+                      }
+                    ],
+                    "artists": [
+                      {
+                        "handle": "demo_tidewater",
+                        "name": "Demo Tidewater",
+                        "page": "https://onus.social/u/demo_tidewater",
+                        "bio": "Quiet songs from the coast.",
+                        "genres": [
+                          "Ambient",
+                          "Lo-fi"
+                        ],
+                        "tools": [
+                          "suno"
+                        ],
+                        "open_to_collabs": true,
+                        "open_to_requests": false,
+                        "song_count": 14,
+                        "followers": 31,
+                        "joined": "2026-10"
+                      }
+                    ],
+                    "playlists": [
+                      {
+                        "id": "1b2e4d6f-3c5a-4e7b-9d8c-0a1b2c3d4e5f",
+                        "title": "Late rides",
+                        "kind": "playlist",
+                        "description": "For the way home.",
+                        "owner": {
+                          "handle": "demo_tidewater",
+                          "name": "Demo Tidewater",
+                          "page": "https://onus.social/u/demo_tidewater"
+                        },
+                        "page": "https://onus.social/playlists/1b2e4d6f-3c5a-4e7b-9d8c-0a1b2c3d4e5f",
+                        "song_count": 1
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/NoKey"
+          },
+          "403": {
+            "$ref": "#/components/responses/KeyOff"
+          },
+          "429": {
+            "$ref": "#/components/responses/Limit"
+          },
+          "500": {
+            "$ref": "#/components/responses/Server"
+          },
+          "503": {
+            "$ref": "#/components/responses/Off"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "key": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Your ONUS key: onus_ and 40 characters."
+      }
+    },
+    "headers": {
+      "X-RateLimit-Limit": {
+        "description": "Calls this key has each day.",
+        "schema": {
+          "type": "integer"
+        }
+      },
+      "X-RateLimit-Remaining": {
+        "description": "Calls left today.",
+        "schema": {
+          "type": "integer"
+        }
+      },
+      "X-RateLimit-Reset": {
+        "description": "When the next day starts, in seconds since 1970 (midnight UTC).",
+        "schema": {
+          "type": "integer"
+        }
+      },
+      "Retry-After": {
+        "description": "Seconds to wait before the next call.",
+        "schema": {
+          "type": "integer"
+        }
+      }
+    },
+    "parameters": {
+      "q": {
+        "name": "q",
+        "in": "query",
+        "description": "Words to look for, up to 100 characters. Any order, any case, with or without accents, and part of a word is enough. Songs match on title, artist name, handle and genre.",
+        "schema": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "example": "night bus"
+      },
+      "artist": {
+        "name": "artist",
+        "in": "query",
+        "description": "Only this artist, by handle.",
+        "schema": {
+          "type": "string"
+        },
+        "example": "demo_tidewater"
+      },
+      "genre": {
+        "name": "genre",
+        "in": "query",
+        "description": "Only this genre.",
+        "schema": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "example": "Lo-fi"
+      },
+      "made_with": {
+        "name": "made_with",
+        "in": "query",
+        "description": "Only songs made with this tool.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "suno",
+            "treblo",
+            "flow_music",
+            "eleven_music",
+            "udio",
+            "other"
+          ]
+        }
+      },
+      "ai_label": {
+        "name": "ai_label",
+        "in": "query",
+        "description": "Only songs whose artist picked this label. Write the plus sign as %2B.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "AI",
+            "AI+Human",
+            "Human+AI",
+            "Human"
+          ]
+        }
+      },
+      "sort": {
+        "name": "sort",
+        "in": "query",
+        "description": "The order.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "newest",
+            "liked"
+          ],
+          "default": "newest"
+        }
+      },
+      "limit": {
+        "name": "limit",
+        "in": "query",
+        "description": "How many to send, 1 to 50.",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "default": 20
+        }
+      },
+      "cursor": {
+        "name": "cursor",
+        "in": "query",
+        "description": "The next value from the page before. Keep the same filters and sort.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "kind": {
+        "name": "kind",
+        "in": "query",
+        "description": "Only playlists, or only albums.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "playlist",
+            "album"
+          ]
+        }
+      },
+      "songId": {
+        "name": "id",
+        "in": "path",
+        "description": "The song's id.",
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "required": true,
+        "example": "7d0f3c52-9a41-4b8e-8f0a-2c6d1e5b9a10"
+      },
+      "playlistId": {
+        "name": "id",
+        "in": "path",
+        "description": "The playlist's id.",
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "required": true,
+        "example": "1b2e4d6f-3c5a-4e7b-9d8c-0a1b2c3d4e5f"
+      },
+      "handle": {
+        "name": "handle",
+        "in": "path",
+        "description": "The artist's handle, in any case.",
+        "schema": {
+          "type": "string",
+          "pattern": "^@?[A-Za-z0-9_]{3,24}$"
+        },
+        "required": true,
+        "example": "demo_tidewater"
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "Something in the call needs fixing. The message names it.",
+        "headers": {
+          "X-RateLimit-Limit": {
+            "$ref": "#/components/headers/X-RateLimit-Limit"
+          },
+          "X-RateLimit-Remaining": {
+            "$ref": "#/components/headers/X-RateLimit-Remaining"
+          },
+          "X-RateLimit-Reset": {
+            "$ref": "#/components/headers/X-RateLimit-Reset"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "examples": {
+              "bad_request": {
+                "value": {
+                  "error": {
+                    "code": "bad_request",
+                    "message": "\"limit\" has to be a whole number from 1 to 50.",
+                    "docs": "https://onus.social/developers#errors"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "NoKey": {
+        "description": "There is no key, or it is not right.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "examples": {
+              "missing_key": {
+                "value": {
+                  "error": {
+                    "code": "missing_key",
+                    "message": "Send your key with every call, in a header: Authorization: Bearer onus_... Make a free key at https://onus.social/developers.",
+                    "docs": "https://onus.social/developers#errors"
+                  }
+                }
+              },
+              "bad_key": {
+                "value": {
+                  "error": {
+                    "code": "bad_key",
+                    "message": "This key is not right. Check that you copied all 45 characters, or make a new one at https://onus.social/developers.",
+                    "docs": "https://onus.social/developers#errors"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "KeyOff": {
+        "description": "The key is switched off.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "examples": {
+              "key_off": {
+                "value": {
+                  "error": {
+                    "code": "key_off",
+                    "message": "ONUS switched this key off. See your keys at https://onus.social/developers.",
+                    "docs": "https://onus.social/developers#errors"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "Nothing has this id or handle, or it is not open to other apps.",
+        "headers": {
+          "X-RateLimit-Limit": {
+            "$ref": "#/components/headers/X-RateLimit-Limit"
+          },
+          "X-RateLimit-Remaining": {
+            "$ref": "#/components/headers/X-RateLimit-Remaining"
+          },
+          "X-RateLimit-Reset": {
+            "$ref": "#/components/headers/X-RateLimit-Reset"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "examples": {
+              "not_found": {
+                "value": {
+                  "error": {
+                    "code": "not_found",
+                    "message": "No song has this id, or it is not open to other apps.",
+                    "docs": "https://onus.social/developers#errors"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "Limit": {
+        "description": "A limit is reached. Wait for the seconds in Retry-After.",
+        "headers": {
+          "X-RateLimit-Limit": {
+            "$ref": "#/components/headers/X-RateLimit-Limit"
+          },
+          "X-RateLimit-Remaining": {
+            "$ref": "#/components/headers/X-RateLimit-Remaining"
+          },
+          "X-RateLimit-Reset": {
+            "$ref": "#/components/headers/X-RateLimit-Reset"
+          },
+          "Retry-After": {
+            "$ref": "#/components/headers/Retry-After"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "examples": {
+              "over_daily_cap": {
+                "value": {
+                  "error": {
+                    "code": "over_daily_cap",
+                    "message": "This key has used its 1,000 calls for today. It starts again at midnight UTC.",
+                    "docs": "https://onus.social/developers#errors"
+                  }
+                }
+              },
+              "too_fast": {
+                "value": {
+                  "error": {
+                    "code": "too_fast",
+                    "message": "That is more than 60 calls in one minute. Wait a moment, then go on more slowly.",
+                    "docs": "https://onus.social/developers#errors"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "Server": {
+        "description": "ONUS could not answer.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "examples": {
+              "server": {
+                "value": {
+                  "error": {
+                    "code": "server",
+                    "message": "ONUS could not answer just now. Try again in a minute.",
+                    "docs": "https://onus.social/developers#errors"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "Off": {
+        "description": "The whole API is switched off.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "examples": {
+              "api_off": {
+                "value": {
+                  "error": {
+                    "code": "api_off",
+                    "message": "The ONUS API is switched off right now. Try again later.",
+                    "docs": "https://onus.social/developers#errors"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Person": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "handle",
+          "name",
+          "page"
+        ],
+        "properties": {
+          "handle": {
+            "type": "string",
+            "description": "The artist's handle, 3 to 24 letters, numbers or underscores."
+          },
+          "name": {
+            "type": "string",
+            "description": "The name they show. The handle when they have not set one."
+          },
+          "page": {
+            "type": "string",
+            "description": "Their page on ONUS.",
+            "format": "uri"
+          }
+        }
+      },
+      "Song": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "artist",
+          "page",
+          "description",
+          "genres",
+          "made_with",
+          "model_version",
+          "ai_label",
+          "source_url",
+          "image",
+          "likes",
+          "added_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The song's id on ONUS.",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string",
+            "description": "Title."
+          },
+          "artist": {
+            "$ref": "#/components/schemas/Person"
+          },
+          "page": {
+            "type": "string",
+            "description": "The song's page on ONUS. Link here.",
+            "format": "uri"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What the artist wrote about it."
+          },
+          "genres": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Up to 6 genres."
+          },
+          "made_with": {
+            "type": "string",
+            "enum": [
+              "suno",
+              "treblo",
+              "flow_music",
+              "eleven_music",
+              "udio",
+              "other"
+            ],
+            "description": "The tool it was made with."
+          },
+          "model_version": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The tool's model version, when known."
+          },
+          "ai_label": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "AI",
+              "AI+Human",
+              "Human+AI",
+              "Human",
+              null
+            ],
+            "description": "The label the artist picked, exactly as they picked it. Null when they have not picked one."
+          },
+          "source_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri",
+            "description": "The song's own page on the tool it was made with."
+          },
+          "image": {
+            "type": "string",
+            "description": "A 1200 x 630 PNG card that ONUS draws for the song. It can be up to a day behind a change of title.",
+            "format": "uri"
+          },
+          "likes": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Likes on ONUS."
+          },
+          "added_at": {
+            "type": "string",
+            "description": "When it was added to ONUS, in UTC.",
+            "format": "date-time"
+          }
+        }
+      },
+      "Artist": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "handle",
+          "name",
+          "page",
+          "bio",
+          "genres",
+          "tools",
+          "open_to_collabs",
+          "open_to_requests",
+          "song_count",
+          "followers",
+          "joined"
+        ],
+        "properties": {
+          "handle": {
+            "type": "string",
+            "description": "The artist's handle, 3 to 24 letters, numbers or underscores."
+          },
+          "name": {
+            "type": "string",
+            "description": "The name they show. The handle when they have not set one."
+          },
+          "page": {
+            "type": "string",
+            "description": "Their page on ONUS.",
+            "format": "uri"
+          },
+          "bio": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What they wrote about themselves."
+          },
+          "genres": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Their genres."
+          },
+          "tools": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The tools they said they use."
+          },
+          "open_to_collabs": {
+            "type": "boolean",
+            "description": "They are open to collabs."
+          },
+          "open_to_requests": {
+            "type": "boolean",
+            "description": "They take song requests."
+          },
+          "song_count": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Songs on ONUS."
+          },
+          "followers": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Followers on ONUS."
+          },
+          "joined": {
+            "type": "string",
+            "description": "The month they joined, like 2026-10.",
+            "pattern": "^[0-9]{4}-[0-9]{2}$"
+          }
+        }
+      },
+      "Playlist": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "kind",
+          "description",
+          "owner",
+          "page",
+          "song_count"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The playlist's id on ONUS.",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string",
+            "description": "Title."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "playlist",
+              "album"
+            ]
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What its owner wrote about it."
+          },
+          "owner": {
+            "$ref": "#/components/schemas/Person"
+          },
+          "page": {
+            "type": "string",
+            "description": "Its page on ONUS.",
+            "format": "uri"
+          },
+          "song_count": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Songs in it that are open to other apps."
+          }
+        }
+      },
+      "PlaylistWithSongs": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "kind",
+          "description",
+          "owner",
+          "page",
+          "song_count",
+          "songs"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The playlist's id on ONUS.",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string",
+            "description": "Title."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "playlist",
+              "album"
+            ]
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What its owner wrote about it."
+          },
+          "owner": {
+            "$ref": "#/components/schemas/Person"
+          },
+          "page": {
+            "type": "string",
+            "description": "Its page on ONUS.",
+            "format": "uri"
+          },
+          "song_count": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Songs in it that are open to other apps."
+          },
+          "songs": {
+            "type": "array",
+            "maxItems": 500,
+            "items": {
+              "$ref": "#/components/schemas/Song"
+            },
+            "description": "Its songs in order, up to 500."
+          }
+        }
+      },
+      "Channel": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "tagline",
+          "open",
+          "page"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The channel's id, like onus."
+          },
+          "name": {
+            "type": "string",
+            "description": "Name."
+          },
+          "tagline": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "A short line about it."
+          },
+          "open": {
+            "type": "boolean",
+            "description": "False while the channel waits for more songs."
+          },
+          "page": {
+            "type": "string",
+            "description": "The radio page on this channel.",
+            "format": "uri"
+          }
+        }
+      },
+      "OnAir": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "song",
+          "started_at",
+          "ends_at"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "song",
+              "host"
+            ],
+            "description": "A song, or a host talking between songs."
+          },
+          "song": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Song"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The song. Null while a host talks, and when the artist keeps their songs out of other apps."
+          },
+          "started_at": {
+            "type": "string",
+            "description": "When it starts, in UTC.",
+            "format": "date-time"
+          },
+          "ends_at": {
+            "type": "string",
+            "description": "When it ends, in UTC.",
+            "format": "date-time"
+          }
+        }
+      },
+      "RadioNow": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "channel",
+          "now",
+          "next"
+        ],
+        "properties": {
+          "channel": {
+            "$ref": "#/components/schemas/Channel"
+          },
+          "now": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/OnAir"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What is on. Null when nothing is lined up at this moment."
+          },
+          "next": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/OnAir"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The next song, when it is known."
+          }
+        }
+      },
+      "SongList": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "data",
+          "next"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Song"
+            }
+          },
+          "next": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Send this back as cursor for the next page. Null on the last page."
+          }
+        }
+      },
+      "ArtistList": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "data",
+          "next"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Artist"
+            }
+          },
+          "next": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Send this back as cursor for the next page. Null on the last page."
+          }
+        }
+      },
+      "PlaylistList": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "data",
+          "next"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Playlist"
+            }
+          },
+          "next": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Send this back as cursor for the next page. Null on the last page."
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "code",
+              "message",
+              "docs"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "missing_key",
+                  "bad_key",
+                  "key_off",
+                  "api_off",
+                  "over_daily_cap",
+                  "too_fast",
+                  "bad_request",
+                  "not_found",
+                  "wrong_method",
+                  "server"
+                ]
+              },
+              "message": {
+                "type": "string",
+                "description": "What to do, in plain words."
+              },
+              "docs": {
+                "type": "string",
+                "description": "Where the errors are explained.",
+                "format": "uri"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
