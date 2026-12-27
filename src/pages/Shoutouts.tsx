@@ -151,7 +151,7 @@ function Recorder({ voice, onVoice }: { voice: { blob: Blob; seconds: number } |
       setNow(Date.now());
       setSince(Date.now());
     } catch {
-      setSaid("ONUS can't reach a microphone here. Allow it when your browser asks. In the app, open onus.social in your phone's browser for a voice message.");
+      setSaid("ONUS can't reach a microphone here. Allow it when you're asked, or in your phone's settings for ONUS. If that doesn't help, update the app or open onus.social in your browser.");
     }
   };
   const s = since === null ? 0 : Math.min(CALL_MAX_S, Math.floor((now - since) / 1000));
