@@ -69,7 +69,22 @@ async function open() {
   throw new Error("the app did not open the page");
 }
 const shot = (name) => writeFileSync(`${out}/${name}.png`, adbRaw("exec-out", "screencap", "-p"));
-const dump = () => { sh("rm -f /sdcard/ui.xml; uiautomator dump /sdcard/ui.xml"); return adbRaw("exec-out", "cat", "/sdcard/ui.xml").toString(); };
+const read = () => { sh("rm -f /sdcard/ui.xml; uiautomator dump /sdcard/ui.xml"); return adbRaw("exec-out", "cat", "/sdcard/ui.xml").toString(); };
+/** What the screen says. A slow simulated phone's home screen can freeze and cover ONUS with its own box: press Wait there, as a person would. ONUS freezing is a failure. */
+function dump() {
+  let ui = read();
+  for (let i = 0; i < 5; i++) {
+    const frozen = ui.match(/ text="([^"]+) isn.{1,6}t responding"/)?.[1];
+    if (!frozen) break;
+    if (/onus/i.test(frozen)) { say(false, "ONUS keeps answering", `${frozen} stopped responding`); break; }
+    const box = ui.match(/resource-id="android:id\/aerr_wait"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/);
+    if (!box) break;
+    console.log(`CHECK   ${frozen} froze on the simulated phone, pressing Wait`);
+    sh(`input tap ${(+box[1] + +box[3]) / 2} ${(+box[2] + +box[4]) / 2}; sleep 2`);
+    ui = read();
+  }
+  return ui;
+}
 const allowed = () => /RECORD_AUDIO: granted=true/.test(sh(`dumpsys package ${PKG}`));
 const asking = (ui) => /permission_(allow|deny)/.test(ui);
 async function press(id) {
