@@ -89,7 +89,8 @@ async function reach() {
   shot("no-page");
   return false;
 }
-const shot = (name) => writeFileSync(`${out}/${name}.png`, adbRaw("exec-out", "screencap", "-p"));
+// A fold has two screens, and says so in front of the picture.
+const shot = (name) => { const p = adbRaw("exec-out", "screencap", "-p"); writeFileSync(`${out}/${name}.png`, p.subarray(Math.max(0, p.indexOf(Buffer.from([0x89, 0x50, 0x4e, 0x47]))))); };
 const q = (s) => `'${s.replace(/'/g, `'\\''`)}'`;
 const kill = () => { run++; ws?.close(); sh(`am force-stop ${PKG}`); };
 const share = (extra, type = "text/plain", more = "") => sh(`am start -W -a android.intent.action.SEND -t ${type} ${extra} ${more} -n ${PKG}/.MainActivity`);
@@ -130,6 +131,15 @@ async function tapOn(re, { hold = false, tries = 8 } = {}) {
   }
   console.log("CHECK   not on the screen:", String(re), "but", nodes().map((x) => x.text || x.desc).filter(Boolean).join(" / ").slice(0, 400));
   return false;
+}
+/** Opens the Downloads folder in the phone's picker or its Files app. Both begin at the newest files. */
+async function downloads() {
+  for (let i = 0; i < 4 && !nodes().some((x) => x.text === "Demo Kettle.wav"); i++) {
+    await tapOn(/^Show roots$/, { tries: 2 });
+    await sleep(2);
+    await tapOn(/^Downloads$/, { tries: 3 });
+    await sleep(2);
+  }
 }
 const front = () => sh("dumpsys activity activities | grep -E 'topResumedActivity|mResumedActivity'").trim().split("\n")[0] ?? "";
 
@@ -260,14 +270,14 @@ if (btn) {
   await calm();
   shot("9-picker");
   say(/documentsui/.test(front()), "Choose files opens the phone's picker", front());
-  if (!nodes().some((x) => /Demo Lantern/.test(x.text))) { await tapOn(/^Show roots$/, { tries: 2 }); await tapOn(/^Downloads$/, { tries: 3 }); }
+  await downloads();
   const all = nodes().map((x) => x.text).filter((t) => /^Demo /.test(t));
   console.log("CHECK   files shown", all.join(" / "));
-  await tapOn(/^Demo Lantern\.mp3$/, { hold: true });
+  await tapOn(/^Demo Kettle\.wav$/, { hold: true });
   await tapOn(/^Demo songs\.zip$/);
   shot("10-picked");
   await tapOn(/^(Select|Open)$/i);
-  [ok, seen] = await holds(/Demo Lantern Tagged/, /Demo Zip One/, /Demo Zip Two/);
+  [ok, seen] = await holds(/Demo Kettle Tagged/, /Demo Zip One/, /Demo Zip Two/);
   shot("11-picked-in-the-box");
   say(ok, "a song and a ZIP picked together are both read", seen);
 } else say(false, "Choose files is on the page", (await text()).slice(0, 200));
@@ -276,9 +286,9 @@ kill();
 sh("am start -W -a android.intent.action.VIEW -t vnd.android.document/root -d content://com.android.providers.downloads.documents/root/downloads");
 await sleep(4);
 await calm();
-if (!nodes().some((x) => /Demo Lantern/.test(x.text))) { await tapOn(/^Show roots$/, { tries: 2 }); await tapOn(/^Downloads$/, { tries: 3 }); }
-if (await tapOn(/^Demo Lantern\.mp3$/, { hold: true, tries: 3 })) {
-  await tapOn(/^Demo Kettle\.wav$/);
+await downloads();
+if (await tapOn(/^Demo Kettle\.wav$/, { hold: true, tries: 3 })) {
+  await tapOn(/^Demo Big\.wav$/);
   await tapOn(/^Share$|action_menu_share/);
   await sleep(3);
   shot("12-share-sheet");
@@ -286,7 +296,7 @@ if (await tapOn(/^Demo Lantern\.mp3$/, { hold: true, tries: 3 })) {
   shot("13-share-sheet-onus");
   const picked = await tapOn(/^ONUS/, { tries: 3 });
   await reach();
-  [ok, seen] = await holds(/Demo Lantern Tagged/, /Demo Kettle Tagged/);
+  [ok, seen] = await holds(/Demo Big Tagged/, /Demo Kettle Tagged/);
   shot("14-two-files-shared");
   say(picked && ok, "two files shared from the phone's own Files app open in the box", seen);
 } else { shot("12-files-app"); say(false, "the phone's Files app shows the songs", front()); }
