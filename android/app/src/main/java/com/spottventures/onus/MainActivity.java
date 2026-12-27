@@ -7,7 +7,9 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
 import android.webkit.RenderProcessGoneDetail;
+import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
 import androidx.activity.EdgeToEdge;
 import androidx.activity.SystemBarStyle;
@@ -18,6 +20,8 @@ import com.spottventures.onus.fold.HiddenScreenFix;
 import com.spottventures.onus.fold.OnusFoldPlugin;
 import com.spottventures.onus.player.OnusPlayerPlugin;
 import com.spottventures.onus.push.OnusPushPlugin;
+import com.spottventures.onus.share.OnusSharePlugin;
+import java.util.Map;
 
 public class MainActivity extends BridgeActivity {
 
@@ -29,6 +33,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(OnusPlayerPlugin.class);
         registerPlugin(OnusPushPlugin.class);
         registerPlugin(OnusFoldPlugin.class);
+        registerPlugin(OnusSharePlugin.class);
         super.onCreate(savedInstanceState);
         // ONUS is always dark. Without saying so, a phone in light mode with buttons at the bottom draws a pale strip there.
         SystemBarStyle clear = SystemBarStyle.dark(Color.TRANSPARENT);
@@ -127,6 +132,38 @@ public class MainActivity extends BridgeActivity {
             super.onRenderProcessGone(view, detail);
             owner.getActivity().recreate();
             return true;
+        }
+
+        /**
+         * A web page may fetch the next page early, before the tap is finished (Cloudflare's Speed Brain asks for that).
+         * When that early fetch fails, the web view reports it as if the page itself had failed, and Capacitor would
+         * replace a working screen with the no-connection page. So an early fetch never counts. A page that says no
+         * (403, 404) shows itself: only a broken server (500 and up) gets the no-connection page.
+         */
+        @Override
+        public void onReceivedHttpError(WebView view, WebResourceRequest request, WebResourceResponse errorResponse) {
+            if (request.isForMainFrame()) {
+                boolean early = isEarlyFetch(request);
+                Log.i("ONUS", "page answer " + errorResponse.getStatusCode() + " early=" + early + " " + request.getUrl().getPath());
+                if (early || errorResponse.getStatusCode() < 500) return;
+            }
+            super.onReceivedHttpError(view, request, errorResponse);
+        }
+
+        @Override
+        public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+            if (request.isForMainFrame() && isEarlyFetch(request)) return;
+            super.onReceivedError(view, request, error);
+        }
+
+        private static boolean isEarlyFetch(WebResourceRequest request) {
+            Map<String, String> headers = request.getRequestHeaders();
+            if (headers == null) return false;
+            for (Map.Entry<String, String> h : headers.entrySet()) {
+                String name = h.getKey();
+                if (("Sec-Purpose".equalsIgnoreCase(name) || "Purpose".equalsIgnoreCase(name)) && String.valueOf(h.getValue()).contains("prefetch")) return true;
+            }
+            return false;
         }
 
         @Override
