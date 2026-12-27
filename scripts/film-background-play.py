@@ -25,14 +25,22 @@ sh(f"pm grant {P} android.permission.POST_NOTIFICATIONS; settings put global hid
 sh(f"am start -W -n {P}/.MainActivity"); time.sleep(25)
 sh("input keyevent KEYCODE_HOME"); time.sleep(15); calm()
 sh(f"am start -W -n {P}/.MainActivity"); time.sleep(10); calm()
-rec = subprocess.Popen(["adb", "shell", "screenrecord --time-limit 80 --bit-rate 6000000 --size 720x1560 /sdcard/v.mp4"])
+def until(want, seconds):
+    end = time.time() + seconds
+    while time.time() < end:
+        if want in (state() or ""): return True
+        time.sleep(1)
+    return False
+print("FILM warm", tap(r"^(Tune in|Play)\b"), until("PLAYING", 90)); time.sleep(5)
+sh("cmd media_session dispatch pause"); time.sleep(4)
+rec = subprocess.Popen(["adb", "shell", "screenrecord --time-limit 120 --bit-rate 6000000 --size 720x1560 /sdcard/v.mp4"])
 time.sleep(3)
-print("FILM tune in", tap(r"^(Tune in|Play)\b")); time.sleep(12); print("FILM state", state())
+print("FILM tune in", tap(r"^(Tune in|Play)\b"), until("PLAYING", 45)); time.sleep(8)
 sh("input keyevent KEYCODE_HOME"); time.sleep(7); print("FILM home", state())
 sh("cmd statusbar expand-notifications"); time.sleep(8)
 sh("cmd media_session dispatch pause"); time.sleep(4); print("FILM paused", state())
 sh("cmd media_session dispatch play"); time.sleep(6); print("FILM again", state())
 sh("cmd statusbar collapse"); time.sleep(3)
 sh(f"am start -n {P}/.MainActivity"); time.sleep(6)
-rec.wait(timeout=95); time.sleep(2)
+rec.wait(timeout=140); time.sleep(2)
 adb("pull", "/sdcard/v.mp4", "out/ONUS background playback.mp4", t=120)
