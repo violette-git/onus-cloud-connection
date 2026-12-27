@@ -12,7 +12,7 @@ ONUS is a home for AI musicians on any tool (Suno, Treblo, Google Flow Music, El
 - **Notifications.** Follows, likes, comments, replies, tags, pitches, deliveries and collab replies, created by database triggers. A bell in the navbar shows the unread count (polled every 30 seconds).
 - **Song requests.** Someone describes a custom song (story, genres, mood, optional budget and deadline). Creators pitch with a message, a price and a Suno sample. The requester picks one, the creator delivers a suno.com link that plays right on the request, and the requester approves it.
 - **Collabs.** A creator posts what a track needs (vocals, lyrics, beat or arrangement, cover art, video, mixing or mastering, a feature verse). Others reply with ideas and Suno links. The author closes the post when done.
-- **Messages.** Private 1:1 messages. A message can carry a song with a play button (`send_song`, migration `20261227210000`): to people who follow each other, or to someone who already wrote to you. A deleted or hidden song leaves the message without the song.
+- **Messages.** Private 1:1 messages, and groups of up to 20 friends (`message_groups`, everything through the `group_` functions, migration `20261228000000`). A message can carry a song with a play button (`send_song`, migration `20261227210000`): to people who follow each other, or to someone who already wrote to you. A deleted or hidden song leaves the message without the song.
 - **Tags.** `@name` in a comment on a song or a post links to that account (`comment_tags`, so it survives a new handle) and sends one notification that opens the comment. Settings has who may send songs and who may tag; blocked people can do neither.
 
 Likes and follows update right away and roll back with a toast if the server refuses. Every count comes from the database views; the app never shows invented numbers or demo data.
@@ -41,7 +41,7 @@ ONUS is independent and isn't affiliated with Suno.
 | `/requests`, `/requests/new`, `/requests/:id` | Song requests |
 | `/collabs`, `/collabs/new`, `/collabs/:id` | Collabs |
 | `/u/:handle`, `/u/:handle/followers`, `/u/:handle/following` | Profiles and follow lists (`?tab=` picks a profile tab) |
-| `/inbox`, `/inbox/:handle` | Messages (signed in) |
+| `/inbox`, `/inbox/:handle`, `/inbox/g/:id` | Messages with one person or a group (signed in) |
 | `/settings` | Profile, accent, links, pinned song, followed genres, account |
 | `/chat`, `/chat/:slug` | Chat rooms; rooms linked to the ONUS Discord server also show on Discord |
 | `/radio` | ONUS Radio (24/7): channels of creator-sent songs with a host per channel and time blocks like Late Night; `?ch=<id>` opens a channel |
