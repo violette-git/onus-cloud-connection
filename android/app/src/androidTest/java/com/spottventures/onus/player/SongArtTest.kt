@@ -125,14 +125,44 @@ class SongArtTest {
             })
         }
         assertTrue("list came", got.await(25, TimeUnit.SECONDS))
-        val pick = rows.first { it.mediaId.orEmpty().startsWith(CarLibrary.SONG_PREFIX) }
+        val pick = rows[1]
         note("list: ${rows.size} rows, picked ${pick.description.title}, its small picture ${pick.description.iconUri?.getQueryParameter("d") ?: pick.description.iconUri}")
         pick.description.iconUri?.let { open(it, "list-row") }
         c.transportControls.playFromMediaId(pick.mediaId, null)
         val song = picture(c, "song") { it.getString(MediaMetadataCompat.METADATA_KEY_TITLE) == pick.description.title.toString() }
         check(song, "car-song", c)
+
+        // The rest of the list plays after it, and the car gets a next button until the last song.
+        fun title(i: Int) = rows[i].description.title.toString()
+        fun next() = (c.playbackState.actions and PlaybackStateCompat.ACTION_SKIP_TO_NEXT) != 0L
+        assertEquals("the whole list is queued", rows.size, c.queue?.size)
+        assertTrue("next button", next())
+        c.transportControls.skipToNext()
+        waitFor(c, "next gives ${title(2)}") { it.at(2) }
+        c.transportControls.skipToPrevious()
+        waitFor(c, "previous goes back to ${title(1)}") { it.at(1) }
+        waitFor(c, "the length is known") { c.metadata.getLong(MediaMetadataCompat.METADATA_KEY_DURATION) > 10_000 && c.playbackState.state == PlaybackStateCompat.STATE_PLAYING }
+        c.transportControls.seekTo(c.metadata.getLong(MediaMetadataCompat.METADATA_KEY_DURATION) - 3_000)
+        waitFor(c, "the next song starts by itself") { it.at(2) && c.playbackState.state == PlaybackStateCompat.STATE_PLAYING }
+        c.transportControls.skipToQueueItem(c.queue.last().queueId)
+        waitFor(c, "the last song") { it.at(rows.size - 1) }
+        waitFor(c, "no next button at the end of the list") { !next() }
         c.transportControls.stop()
         inst.runOnMainSync { browser.disconnect() }
+    }
+
+    /** The place of the song on now in the queue. */
+    private fun MediaControllerCompat.at(i: Int): Boolean =
+        queue?.getOrNull(i)?.queueId == playbackState.activeQueueItemId &&
+            queue?.getOrNull(i)?.description?.title?.toString() == metadata?.getString(MediaMetadataCompat.METADATA_KEY_TITLE)
+
+    private fun waitFor(c: MediaControllerCompat, what: String, right: (MediaControllerCompat) -> Boolean) {
+        val end = SystemClock.elapsedRealtime() + 25_000
+        while (SystemClock.elapsedRealtime() < end) {
+            if (right(c)) { note("ok: $what"); return }
+            Thread.sleep(250)
+        }
+        throw AssertionError("$what. On now: ${c.metadata?.getString(MediaMetadataCompat.METADATA_KEY_TITLE)}, item ${c.playbackState?.activeQueueItemId}, state ${c.playbackState?.state}")
     }
 
     private fun check(m: MediaMetadataCompat, name: String, c: MediaControllerCompat) {

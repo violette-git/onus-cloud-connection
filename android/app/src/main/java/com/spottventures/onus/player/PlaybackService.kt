@@ -842,6 +842,18 @@ class PlaybackService : MediaLibraryService() {
             }
             searchQueryOf(mediaItems)?.let { return playFromSearch(it) }
             radio.stop()
+            // A song tapped in one of the car's lists: the rest of that list plays after it.
+            val tapped = mediaItems.singleOrNull()?.takeIf { it.localConfiguration == null && it.requestMetadata.mediaUri == null }?.mediaId
+            if (tapped != null && CarLibrary.listOf(tapped) != null) {
+                val at = if (startPositionMs == C.TIME_UNSET) 0L else startPositionMs
+                CarLibrary.listWith(tapped)?.let { (list, i) ->
+                    return Futures.immediateFuture(MediaSession.MediaItemsWithStartPosition(list, i, at))
+                }
+                if (CarLibrary.known[tapped] == null) return work.submit<MediaSession.MediaItemsWithStartPosition> {
+                    val (list, i) = CarLibrary.readListWith(ctx, tapped) ?: throw UnsupportedOperationException("that song is not in its list any more")
+                    MediaSession.MediaItemsWithStartPosition(list, i, at)
+                }
+            }
             return super.onSetMediaItems(mediaSession, controller, mediaItems, startIndex, startPositionMs)
         }
 
