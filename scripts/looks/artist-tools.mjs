@@ -66,11 +66,11 @@ export default async ({ open, say, picture, seen, sideways, APP }) => {
   const pick = p.getByRole("group", { name: "Your pick" }).getByRole("button", { name: "Version 1" });
   say("a pick waits until both were heard", await pick.isDisabled());
   await p.getByRole("button", { name: "Play Version 1" }).click();
-  await p.waitForTimeout(15800);
+  await p.waitForTimeout(18500);
   await p.getByRole("button", { name: "Play Version 2" }).click();
   const place = await p.locator("audio").nth(1).evaluate((a) => a.currentTime);
   say("the other version goes on at the same place", place > 13 && (await p.locator("audio").nth(0).evaluate((a) => a.paused)), `${place}`);
-  await p.waitForTimeout(16500);
+  await p.waitForTimeout(18500);
   await pick.click();
   await p.getByRole("button", { name: "The voice" }).click();
   await picture(p, "version-pick");

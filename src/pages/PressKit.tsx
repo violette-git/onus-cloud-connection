@@ -63,7 +63,7 @@ function Shown({ kit, name, onEdit }: { kit: Kit; name: string; onEdit: () => vo
   const facts: Array<[string, ReactNode]> = [
     ["Songs on ONUS", kit.songs_total],
     ...(kit.founding ? [["Founding artist", `No. ${kit.founding} of 100`] as [string, ReactNode]] : []),
-    ...(kit.aired ? [["Spins on ONUS Radio, last 90 days", kit.aired] as [string, ReactNode]] : []),
+    ...(kit.aired ? [["Spins on ONUS Radio, last 30 days", kit.aired] as [string, ReactNode]] : []),
     ...(p.location ? [["Based in", p.location] as [string, ReactNode]] : []),
     ...(p.genres.length ? [["Genres", p.genres.slice(0, 5).join(", ")] as [string, ReactNode]] : []),
     ["On ONUS since", new Date(p.created_at).toLocaleDateString(undefined, { month: "long", year: "numeric" })],

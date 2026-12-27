@@ -63,6 +63,7 @@ function Listen({ test, queryKey }: { test: Test; queryKey: unknown[] }) {
   };
   const { claim, release } = usePlaySource("versions", stop);
   useEffect(() => () => release(), [release]);
+  // This page speaks to the lock for both files (data-onus-radio keeps them from claiming it one by one).
   // Counts what is really heard, a second at a time.
   useEffect(() => {
     if (on === null) return;
@@ -85,7 +86,12 @@ function Listen({ test, queryKey }: { test: Test; queryKey: unknown[] }) {
     from?.pause();
     // The same place in the other version, so the two are easy to compare.
     const start = from ? from.currentTime : Math.abs(a.currentTime - at) > 1 ? at : a.currentTime;
-    if (a.readyState >= 1) a.currentTime = Number.isFinite(a.duration) ? Math.min(start, Math.max(0, a.duration - 1)) : start;
+    const place = () => {
+      a.currentTime = Number.isFinite(a.duration) ? Math.min(start, Math.max(0, a.duration - 1)) : start;
+    };
+    // A phone may not have looked at the file yet.
+    if (a.readyState >= 1) place();
+    else a.addEventListener("loadedmetadata", place, { once: true });
     setLast(i);
     setOn(i);
     try {
@@ -166,7 +172,7 @@ function Listen({ test, queryKey }: { test: Test; queryKey: unknown[] }) {
                 ) : (
                   <p className="mt-3 text-sm text-fg-muted">Its audio file is gone.</p>
                 )}
-                {s.file && <audio ref={(el) => void (audio.current[i] = el)} src={audioUrl(s.file.key)} preload="metadata" onEnded={() => setOn(null)} />}
+                {s.file && <audio ref={(el) => void (audio.current[i] = el)} src={audioUrl(s.file.key)} preload="metadata" data-onus-radio="" onEnded={() => setOn(null)} />}
                 {s.song && (
                   <Link to={`/songs/${s.song.id}`} className="mt-3 block break-words font-semibold hover:underline">
                     {s.song.title}
