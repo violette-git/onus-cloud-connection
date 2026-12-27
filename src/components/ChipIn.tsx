@@ -597,7 +597,7 @@ export function RequestPointsNote({ request }: { request: SongRequest }) {
         </p>
         <p className="mt-1 text-xs text-fg-subtle">
           {POINTS_NOTE}{" "}
-          <Link to="/help#requests" className="underline underline-offset-2 hover:text-fg">
+          <Link to="/help/fill-a-request#points" className="underline underline-offset-2 hover:text-fg">
             How points work
           </Link>
         </p>
