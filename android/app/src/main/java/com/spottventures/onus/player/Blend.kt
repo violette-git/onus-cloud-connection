@@ -186,6 +186,7 @@ class Blend(
                 main.postDelayed({ align() }, 220)
                 return
             }
+            Log.i(TAG, "blend: beats $off ms apart after $tries jumps, ${sinceMs()} ms in")
             fade(sinceMs(), max(2000, p.lengthMs - sinceMs()))
         }
         main.postDelayed({ align() }, 120)
@@ -195,6 +196,7 @@ class Blend(
     private fun finish() {
         running = false
         volume.blend = 1f
+        Log.i(TAG, "blend: done, ${player.currentMediaItem?.mediaId} at ${player.currentPosition} ms, playing ${player.isPlaying}")
         drop()
         again(5000)
     }
