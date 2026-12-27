@@ -23,6 +23,7 @@ for f in 'admin_caps_for' 'admin_role_of' 'admin_role()' 'admin_can' 'admin_need
 done > "$DIR/admin.sql"
 sed -n '/^create or replace function public.car_song_item/,/^\$\$;/p' "$S/migrations/20261218120000_onus_song_files.sql" > "$DIR/car.sql"
 sed -n '/^create or replace function public.car_songs/,/^end \$\$;/p' "$S/tests/public_reads_undo.sql" >> "$DIR/car.sql"
+echo 'revoke all on function public.car_songs(text, text, integer) from public;' >> "$DIR/car.sql"
 chmod a+r "$DIR"/*.sql
 for f in public_api_stub admin car; do "${PSQL[@]}" -f "$DIR/$f.sql"; done
 SNAP="select md5(string_agg(x, '|' order by x)) from (select oid::regprocedure::text || pg_get_functiondef(oid) || coalesce(proacl::text, '') x from pg_proc where pronamespace = 'public'::regnamespace and prokind = 'f'
