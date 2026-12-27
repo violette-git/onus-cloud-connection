@@ -1,7 +1,7 @@
 // Plays songs in the ONUS app on a simulated phone and leaves the app: Home, screen off with the phone asleep, a call,
 // another app's music, headphones out, the notification's buttons, swiping ONUS away, the end of the song.
 // Asks Suno's own player only whether it is playing and how far it is. Nothing is saved from it.
-// Usage: node android-box-play.mjs <apk> <other-sound.apk> <out dir> <away|asleep|long|hands|end|file|starts> [minutes]
+// Usage: node android-box-play.mjs <apk> <other-sound.apk> <out dir> <away|asleep|long|hands|end|file|starts|first> [minutes]
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { quietOldWebView } from "./android-old-webview.mjs";
@@ -203,6 +203,24 @@ if (kind === "hands") {
   // One song with a file takes over.
   await front(); for (const path of ["/explore?tab=trending", "/played", "/explore?tab=new"]) { await go(path); if (await until(() => ask(`!!${fileRow}`), 6000)) break; }
   await tap(fileRow); await sleep(8000); say("A song with a file takes over", (await box()) === 0 && session("file") === 3 && session("box") === 0 && !service("BoxService"), `file ${session("file")}, box ${session("box")}`);
+}
+
+if (kind === "first") {
+  // The first song after a fresh install, twelve times: nothing of Suno's page is on the phone yet.
+  let good = 0; const slow = [];
+  for (let i = 0; i < 12; i++) {
+    try { ws.close(); } catch { /* gone already */ }
+    sh(`pm clear ${PKG}`); sh(`pm grant ${PKG} android.permission.POST_NOTIFICATIONS`); sh(`am start -W -n ${PKG}/.MainActivity`);
+    let up = false; const t0 = Date.now(); while (!up && Date.now() - t0 < 60000) { await sleep(3000); up = await connect().then(() => true, () => false); }
+    await sleep(5000); await ask(`localStorage.setItem("onus.noTrack", "1")`); await go("/explore?tab=new"); await until(() => ask(`!!${embedRow(0)}`), 30000); await sleep(2000);
+    for (let f = 0; f < 4; f++) { await tap(embedRow(0)); if (await until(() => box(), 5000)) break; }
+    const hit = await until(async () => { const s = await suno(); return s?.on && s.t > 0.3; }, 30000);
+    if (hit) { good++; slow.push((hit.ms / 1000).toFixed(1)); } else {
+      const c = contexts.filter((x) => x.origin === "https://suno.com" && x.main).pop();
+      note(`time ${i + 1} did not start: boxes ${await box()}, ${c ? await run(`JSON.stringify([...document.querySelectorAll("audio,video")].map((a) => ({ paused: a.paused, t: a.currentTime, d: a.duration, ready: a.readyState, net: a.networkState, err: a.error?.message ?? null, src: !!a.currentSrc }))) + " " + document.readyState`, c) : "Suno's page never came"}, box ${session("box")}`); picture(`no-first-${i + 1}`);
+    }
+  }
+  say("The first song after a fresh install", good === 12, `${good} of 12 started, after ${slow.join(", ")} s`);
 }
 
 if (kind === "starts") {
