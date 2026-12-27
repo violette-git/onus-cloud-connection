@@ -290,7 +290,7 @@ export default function NotificationsPage() {
         <PageHeader
           eyebrow="Notifications"
           title="What is new"
-          description="Follows, likes, comments, replies, tags and updates on your requests and collabs."
+          description="Follows, likes, reposts, comments, tags, invites and updates on your requests and collabs."
           actions={
             list.length > 0 ? (
               <Button variant="secondary" size="sm" onClick={() => void markAll()} disabled={!anyUnread}>
