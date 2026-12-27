@@ -92,6 +92,12 @@ html[data-shape="side"] .oa-page header.flex-col { flex-direction: row; align-it
 /* A row of filters bleeds to the screen's edge, and not past it */
 html[data-shape="mini"] .oa-page .-mx-6 { margin-inline: -16px; padding-inline: 16px; }
 
+/* While you were away (Listen, and the station page): two songs across, the gap on the crease */
+html:is([data-shape="wide"], [data-shape="side"]) .oa-away { padding-left: calc(var(--pg-pad) + var(--oa-l, 0px)); padding-right: calc(var(--pg-pad) + env(safe-area-inset-right, 0px)); }
+html:is([data-shape="wide"], [data-shape="side"]) .away-list { grid-template-columns: var(--pg-a) minmax(0, 1fr); column-gap: var(--pg-gap); }
+/* On its side the small player floats over the lower left corner: the last buttons can scroll clear of it */
+html[data-shape="side"] .oa-away { padding-bottom: 96px; }
+
 /* Boards: two across from the smallest open fold up (the website starts at 640), the gap on the crease */
 html:is([data-shape="wide"], [data-shape="side"]) .oa-page .grid[class*="sm:grid-cols-2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 html:is([data-shape="wide"], [data-shape="side"])[data-crease="vertical"] .oa-page .grid[class*="sm:grid-cols-2"][class*="lg:grid-cols-3"]:not([class*="xl:"], .grid:has(> aside) *) { grid-template-columns: var(--pg-a) minmax(0, 1fr); column-gap: var(--pg-gap); }

@@ -1,0 +1,72 @@
+name: App window and files check
+
+# Taps, saves and shares on simulated phones, against a tiny site on the build computer (never the live site).
+on:
+  pull_request:
+    paths:
+      - 'android/app/src/main/java/com/spottventures/onus/MainActivity.java'
+      - 'android/app/src/main/java/com/spottventures/onus/share/**'
+      - '.github/scripts/android-app-check.mjs'
+      - '.github/workflows/app-files-check.yml'
+  push:
+    branches: [app-files]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Android ${{ matrix.api }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [28, 34, 36]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@v4
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Point the app at the tiny site
+        run: |
+          jq '.server = {url: "http://localhost:8099", cleartext: true, errorPath: .server.errorPath} | .android.webContentsDebuggingEnabled = true' capacitor.config.json > c.tmp && mv c.tmp capacitor.config.json
+          sed -i '0,/<application/s//<application android:usesCleartextTraffic="true"/' android/app/src/debug/AndroidManifest.xml
+          grep -n usesCleartext android/app/src/debug/AndroidManifest.xml
+          npx cap sync android
+      - run: cd android && ./gradlew --no-daemon -q testDebugUnitTest assembleDebug && cp app/build/outputs/apk/debug/*.apk ../fixed.apk
+      # The same app without the fix has to fail, or the check proves nothing.
+      - if: matrix.api == 36
+        run: |
+          python3 - <<'P'
+          import re
+          p='android/app/src/main/java/com/spottventures/onus/MainActivity.java'
+          s=open(p).read(); n=s.replace('boolean early = isEarlyFetch(request);','boolean early = false;'); assert s!=n; open(p,'w').write(n)
+          P
+          cd android && ./gradlew --no-daemon -q assembleDebug && cp app/build/outputs/apk/debug/*.apk ../unfixed.apk
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        timeout-minutes: 20
+        env: { QEMU_AUDIO_DRV: none }
+        with:
+          ram-size: 4096M
+          cores: 4
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          force-avd-creation: true
+          emulator-options: -no-snapshot -no-window -gpu swangle_indirect -no-boot-anim -camera-back none
+          disable-animations: true
+          script: node .github/scripts/android-app-check.mjs fixed.apk results && ( [ ! -f unfixed.apk ] || node .github/scripts/android-app-check.mjs unfixed.apk results/without bad )
+      - if: always()
+        run: cat results/results.md results/without/results.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'files-${{ matrix.api }}', path: results, if-no-files-found: warn }

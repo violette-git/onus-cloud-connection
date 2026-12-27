@@ -27,6 +27,7 @@ import android.net.ConnectivityManager
 import android.net.Network
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.util.Log
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
@@ -35,6 +36,7 @@ import androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy
 import java.util.concurrent.Executors
 import com.spottventures.onus.MainActivity
 import com.spottventures.onus.BuildConfig
+import com.spottventures.onus.wake.WakeRules
 import androidx.media3.session.MediaConstants
 
 /**
@@ -50,18 +52,16 @@ class PlaybackService : MediaLibraryService() {
     /** The raw player, for starting the radio when the car connects. */
     private var exo: ExoPlayer? = null
 
+    private var loud: Loudness? = null
+    private var sleep: SleepTimer? = null
+    private val heard = HeardMeter()
+
     override fun onCreate() {
         super.onCreate()
         BrowseTree.pkg = packageName
         CoverArt.appContext = applicationContext
         val player = ExoPlayer.Builder(this)
-            .setAudioAttributes(
-                AudioAttributes.Builder()
-                    .setUsage(C.USAGE_MEDIA)
-                    .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
-                    .build(),
-                /* handleAudioFocus = */ true
-            )
+            .setAudioAttributes(MEDIA_SOUND, /* handleAudioFocus = */ true)
             .setHandleAudioBecomingNoisy(true)
             // Keeps the CPU and Wi-Fi awake while streaming with the screen off.
             .setWakeMode(C.WAKE_MODE_NETWORK)
@@ -79,7 +79,9 @@ class PlaybackService : MediaLibraryService() {
         )
 
         exo = player
-        val clock = RadioClock(player)
+        val volume = Loudness(player)
+        loud = volume
+        val clock = RadioClock(player, volume)
         radio = clock
         // The channel the listener picked (page, car or voice) and the lineup, shared with the page.
         val appCtx = applicationContext
@@ -99,6 +101,13 @@ class PlaybackService : MediaLibraryService() {
             .setSessionActivity(openApp)
             .setMediaButtonPreferences(ImmutableList.of(likeButton(false), dislikeButton(false)))
             .build()
+        // Pausing through the guarded player makes it the listener's own pause: nothing automatic starts it again.
+        val timer = SleepTimer(player, volume) { guarded.pause() }
+        sleep = timer
+        SleepTimer.running = timer
+        clock.onStreamSong = { timer.onStreamSong() }
+        playbackService = this
+        HeardLog.later(this) { it.adopt() }
         player.addListener(object : Player.Listener {
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
                 waitingForNetwork = false
@@ -107,6 +116,22 @@ class PlaybackService : MediaLibraryService() {
                 refreshLike()
                 applyRadioCommands()
                 checkStations(null) // moves the "Tuned in" mark to the station now playing
+                timer.onSong(reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO)
+                // The same song from the top is a new listen.
+                if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT) heard.end(SystemClock.elapsedRealtime())?.let { done -> HeardLog.later(this@PlaybackService) { it.add(done) } }
+            }
+
+            override fun onPlaybackStateChanged(playbackState: Int) {
+                if (playbackState == Player.STATE_ENDED) timer.onSongEnded()
+            }
+
+            override fun onPositionDiscontinuity(oldPosition: Player.PositionInfo, newPosition: Player.PositionInfo, reason: Int) {
+                // Someone moved in the song. A jump to another song is told to the timer above, which needs to know the old one.
+                if (oldPosition.mediaItemIndex == newPosition.mediaItemIndex) timer.check()
+            }
+
+            override fun onEvents(player: Player, events: Player.Events) {
+                if (events.containsAny(Player.EVENT_IS_PLAYING_CHANGED, Player.EVENT_MEDIA_ITEM_TRANSITION, Player.EVENT_TIMELINE_CHANGED, Player.EVENT_MEDIA_METADATA_CHANGED)) noteHeard()
             }
 
             override fun onTimelineChanged(timeline: androidx.media3.common.Timeline, reason: Int) {
@@ -135,6 +160,10 @@ class PlaybackService : MediaLibraryService() {
                         reason == Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_FOCUS_LOSS)) {
                     UserPlay.set(false, "audio became noisy or focus lost")
                 }
+                if (playWhenReady) timer.onPlay()
+                else if (reason == Player.PLAY_WHEN_READY_CHANGE_REASON_END_OF_MEDIA_ITEM) timer.onSongEnded()
+                // The radio pauses the player by itself between songs; only the listener's own pause ends a wake-up.
+                if (!playWhenReady && !UserPlay.wants) wakeOver()
             }
 
             override fun onPlayerError(error: PlaybackException) {
@@ -148,6 +177,73 @@ class PlaybackService : MediaLibraryService() {
     }
 
     private val main = Handler(Looper.getMainLooper())
+
+    /** Tells the listening list what sounds now. Does nothing while the list is off. */
+    fun noteHeard() {
+        val p = exo ?: return
+        if (!HeardLog.file(this).on()) { heard.drop(); return }
+        val extras = p.currentMediaItem?.mediaMetadata?.extras
+        val done = heard.update(
+            extras?.getString("song_id")?.takeIf { it.isNotEmpty() },
+            extras?.getString(RadioClock.EXTRA_CHANNEL_ID),
+            p.isPlaying,
+            SystemClock.elapsedRealtime(),
+            System.currentTimeMillis()
+        )
+        val paused = if (p.isPlaying) null else heard.open()
+        if (done == null && paused == null) return
+        HeardLog.later(this) { list ->
+            done?.let { list.add(it) }
+            paused?.let { list.hold(it) }
+        }
+    }
+
+    /** A wake-up song is on: it sounds as an alarm does (alarm volume, also in Do not disturb) and starts quietly. */
+    private var waking = false
+    private var riseFrom = 0L
+    private var hushed = false
+
+    /** WakeService calls this right before it starts the music. */
+    fun wakeBegin() {
+        val p = exo ?: return
+        sleep?.clear()
+        waking = true
+        riseFrom = 0L
+        hushed = false
+        // The player only handles audio focus for media sound, so WakeService holds the focus for an alarm.
+        p.setAudioAttributes(ALARM_SOUND, /* handleAudioFocus = */ false)
+        main.removeCallbacks(rise)
+        rise.run()
+    }
+
+    /** Quiet during a phone call. The music goes on underneath. */
+    fun wakeHush(on: Boolean) {
+        if (!waking) return
+        hushed = on
+        main.removeCallbacks(rise)
+        rise.run()
+    }
+
+    private val rise: Runnable = object : Runnable {
+        override fun run() {
+            val p = exo ?: return
+            if (!waking || sleep?.on == true) return
+            val now = SystemClock.elapsedRealtime()
+            if (riseFrom == 0L && p.isPlaying) riseFrom = now
+            val since = if (riseFrom == 0L) 0L else now - riseFrom
+            loud?.slow = if (hushed) 0f else WakeRules.level(since)
+            if (since < WakeRules.RISE_MS) main.postDelayed(this, 250)
+        }
+    }
+
+    private fun wakeOver() {
+        if (!waking) return
+        waking = false
+        main.removeCallbacks(rise)
+        loud?.slow = 1f
+        exo?.repeatMode = Player.REPEAT_MODE_OFF
+        exo?.setAudioAttributes(MEDIA_SOUND, /* handleAudioFocus = */ true)
+    }
 
     /**
      * Android Auto connected: if nothing is playing, start the radio so the car opens on it,
@@ -343,6 +439,11 @@ class PlaybackService : MediaLibraryService() {
     override fun onDestroy() {
         main.removeCallbacksAndMessages(null)
         if (debugService === this) debugService = null
+        if (playbackService === this) playbackService = null
+        if (SleepTimer.running === sleep) SleepTimer.running = null
+        sleep?.release()
+        sleep = null
+        heard.end(SystemClock.elapsedRealtime())?.let { done -> HeardLog.later(this) { it.add(done) } }
         netCallback?.let { cb ->
             try { getSystemService(ConnectivityManager::class.java)?.unregisterNetworkCallback(cb) } catch (e: Exception) { Log.w(TAG, "unregister network watch failed: ${e.message}") }
         }
@@ -859,6 +960,13 @@ class PlaybackService : MediaLibraryService() {
 }
 
 private const val TAG = "OnusPlayer"
+
+/** The running service (main thread only), for what a media controller can't ask for: wake-up songs and the listening list. */
+var playbackService: PlaybackService? = null
+
+private val MEDIA_SOUND: AudioAttributes = AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MUSIC).build()
+private val ALARM_SOUND: AudioAttributes = AudioAttributes.Builder().setUsage(C.USAGE_ALARM).setContentType(C.AUDIO_CONTENT_TYPE_MUSIC).build()
+
 /** How often a connected car's station list is compared with the server. */
 private const val STATION_CHECK_MS = 3 * 60_000L
 /** The running service, for the debug hooks only. */

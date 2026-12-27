@@ -15,6 +15,7 @@ import { useTitle } from "../hooks/useDocumentTitle";
 import { useFollowingSet, useLikedSet, usePostStats, useProfileStats } from "../hooks/useSocial";
 import { Avatar } from "../components/Avatar";
 import { MyAvatarButton, MyBannerButton } from "../components/PictureEditor";
+import { DaysCard } from "../components/DaysCard";
 import { CollabCard, RequestCard } from "../components/Cards";
 import { ConfirmDialog } from "../components/Dialog";
 import { NewPlaylistButton, sortPlaylists } from "../components/Playlists";
@@ -664,6 +665,8 @@ export default function ProfilePage() {
       <ProfileTop profile={profile} isMe={isMe} />
 
       <ProfileReactionsBlock profileId={profile.id} />
+
+      {isMe && <DaysCard className="mt-8" />}
 
       <div className="mt-10">
         <Tabs<TabKey> label="Profile sections" panelId="profile-panel" value={tab} onChange={(k) => setParams(k === "songs" ? {} : { tab: k }, { replace: true })} tabs={TAB_LIST} />

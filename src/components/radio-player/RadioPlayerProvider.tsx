@@ -54,13 +54,17 @@ import {
   type RadioLineup,
 } from "../../lib/features/radioChannels";
 import { STREAM_POLL_MS, fetchStreamNow, streamAllowed, streamKeys, streamShowing, type StreamNow, type StreamShowing } from "../../lib/features/radioStream";
+import type { HeardNow } from "../../lib/features/new/heard";
 import { useSongCover } from "../../lib/cover";
 import { installMediaLock, playLock } from "../../lib/playLock";
+import { registerSleepTarget } from "../../lib/sleepTimer";
 import { StreamPlayer } from "../StreamPlayer";
 import { useResolvedShowing } from "./resolveStreamSong";
 import { hasNativePlayer, nativePlayer, songLoaded, type NativePlayerState } from "../../native/onusPlayer";
 import { canTurnDown, fetchHost, hostBreakUrl, HostSpeaker, lineFits, lineToFetch, readHostsPref, saveHostsPref, tagFits } from "./hostBreak";
 import { useFlag } from "../../lib/flags";
+import { heardFrom } from "../../lib/history";
+import { useRadioVisit } from "../../lib/radioVisits";
 import { track } from "../../lib/track";
 import { Levels, useLevels, type Sound } from "../../lib/levels/levels";
 import { RATE, measure } from "../../lib/levels/measure.mjs";
@@ -369,7 +373,10 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
   const loadedFor = useRef<number | null>(null);
   const [blocked, setBlocked] = useState(false);
   const [failedId, setFailedId] = useState<number | null>(null);
-  const [volume, setVolume] = useState(80);
+  const [picked, setVolume] = useState(80);
+  /** The sleep timer turns the sound down over its last seconds: 1 is the listener's own volume. */
+  const [sleepLevel, setSleepLevel] = useState(1);
+  const volume = picked * sleepLevel;
   const [hosts, setHosts] = useState(true);
   const speakerRef = useRef<HostSpeaker | null>(null);
   const tagAskedFor = useRef<number | null>(null);
@@ -796,6 +803,19 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
     return () => window.clearInterval(id);
   }, [tunedIn]);
 
+  /* ---------------- the listener's own history and visits (history.ts, radioVisits.ts) ---------------- */
+  // The song on now, only while radio audio really sounds. A host's words are not a song. The phone's own player keeps
+  // its own log (native/heardBridge.ts), so nothing is noted here for it.
+  const heardRef = useRef<() => HeardNow | null>(() => null);
+  heardRef.current = () => {
+    const songId = useStream ? showing?.song_id : cur?.kind === "song" ? cur.track.song_id : null;
+    if (!webOn || !songId) return null;
+    const sounding = Array.from(document.querySelectorAll<HTMLAudioElement>("audio[data-onus-radio]")).some((a) => !a.paused && a.readyState > 2 && !a.muted && a.volume > 0);
+    return sounding ? { song: songId, channel: channelId } : null;
+  };
+  useEffect(() => heardFrom("radio", () => heardRef.current()), []);
+  useRadioVisit(channelId, tunedIn && lineupSettled, { sounding: true, alongside: native });
+
   /* ---------------- one sound at a time (playLock.ts) ---------------- */
   // Every <audio> and <video> on the site joins the play lock. The radio is one more player in it:
   // when anything else starts (a song, a video, a Suno or TikTok player), the radio pauses, which also
@@ -813,6 +833,23 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
       playLock.register(RADIO_LOCK_ID, () => {
         // Songs started from the car reach the page after the phone switched to them: leave them playing.
         if (tunedRef.current) quietRef.current(songLoaded());
+      }),
+    [],
+  );
+
+  // The sleep timer: "this song" is the one on air, or the one the host is introducing. The stream does not say when a song ends.
+  const songOnRef = useRef<{ key: string; ends: number | null } | null>(null);
+  songOnRef.current = useStream ? (showing ? { key: `${showing.song_id ?? ""}|${showing.title ?? ""}`, ends: null } : null) : song ? { key: String(song.id), ends: song.ends_ms } : null;
+  useEffect(
+    () =>
+      registerSleepTarget(RADIO_LOCK_ID, {
+        playing: () => tunedRef.current,
+        song: () => {
+          const on = songOnRef.current;
+          return on && { key: on.key, leftMs: on.ends === null ? null : Math.max(0, on.ends - (Date.now() + skewRef.current)) };
+        },
+        level: setSleepLevel,
+        pause: () => pauseRef.current(),
       }),
     [],
   );
@@ -893,7 +930,7 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
     tunedIn,
     blocked,
     failedId,
-    volume,
+    volume: picked,
     hosts,
     hostsAvailable,
     changeHosts,
