@@ -17,6 +17,8 @@ import { Avatar } from "../components/Avatar";
 import { ConfirmDialog, Modal } from "../components/Dialog";
 import { FormError, TextArea, TextField } from "../components/Field";
 import { addSongToPlaylist } from "../components/Playlists";
+import { ReportButton } from "../components/ReportButton";
+import { PlaylistPeople } from "../components/together/PlaylistPeople";
 import { ShareButton } from "../components/ShareButton";
 import { SongRow } from "../components/Songs";
 import { EmptyState, ErrorState, PageLoading } from "../components/States";
@@ -178,6 +180,10 @@ export default function PlaylistDetail() {
     );
   if (!playlist) return <Missing />;
   const isOwner = user?.id === playlist.owner_id;
+  const isIn = Boolean(user && playlist.people?.some((p) => p.state === "in" && p.user?.id === user.id));
+  /** The owner takes any song out, a friend who builds along only their own. */
+  const canRemove = (r: PlaylistSong) => isOwner || (isIn && r.added_by === user?.id);
+  const shared = Boolean(playlist.people?.some((p) => p.state === "in"));
   const album = playlist.kind === "album";
   const thing = album ? "album" : "playlist";
   const coverSong = album ? (rows.find((r) => r.song_id === playlist.cover_song_id) ?? rows[0])?.song : undefined;
@@ -272,6 +278,7 @@ export default function PlaylistDetail() {
           </div>
         </header>
         {playlist.description && <p className="mt-5 max-w-2xl whitespace-pre-line break-words text-fg-soft">{playlist.description}</p>}
+        <PlaylistPeople playlist={playlist} viewer={user?.id} />
         <div className="mt-6 flex flex-wrap gap-2">
           <ShareButton path={`/playlists/${playlist.id}`} />
           {isOwner && (
@@ -289,6 +296,7 @@ export default function PlaylistDetail() {
               </Button>
             </>
           )}
+          {!isOwner && <ReportButton targetType="playlist" targetId={playlist.id} className="ml-auto" />}
         </div>
 
         <div className="mt-8">
@@ -304,8 +312,8 @@ export default function PlaylistDetail() {
             <EmptyState
               icon={<ListMusic className="h-5 w-5" aria-hidden />}
               title={album ? "No songs on it yet" : "This playlist is empty"}
-              body={isOwner && !album ? "Open any song on ONUS and choose Add to playlist." : undefined}
-              action={isOwner && album ? <Button onClick={() => setAdding(true)}>Add your songs</Button> : isOwner ? <ButtonLink to="/explore">Explore songs</ButtonLink> : undefined}
+              body={(isOwner || isIn) && !album ? "Open any song on ONUS and choose Add to playlist." : undefined}
+              action={isOwner && album ? <Button onClick={() => setAdding(true)}>Add your songs</Button> : isOwner || isIn ? <ButtonLink to="/explore">Explore songs</ButtonLink> : undefined}
             />
           ) : (
             <ol className="space-y-3">
@@ -317,8 +325,16 @@ export default function PlaylistDetail() {
                     liked={liked.data?.has(r.song_id)}
                     rank={i + 1}
                     actions={
-                      isOwner ? (
+                      canRemove(r) || (shared && r.adder) ? (
                         <div className="flex items-center gap-1">
+                          {shared && r.adder && (
+                            <Link to={`/u/${r.adder.handle}`} className="mr-1 inline-flex min-h-8 items-center gap-1.5 text-xs text-fg-muted hover:text-fg" aria-label={`Added by ${displayName(r.adder)}`} data-tip={`Added by ${displayName(r.adder)}`} data-tip-pos="top" data-tip-align="end">
+                              <Avatar profile={r.adder} size="xs" />
+                              <span className="sm:sr-only">{displayName(r.adder)}</span>
+                            </Link>
+                          )}
+                          {isOwner && (
+                            <>
                           <button type="button" className={iconBtn} disabled={working || i === 0} onClick={() => void move(i, -1)} aria-label={`Move ${r.song.title} up`} data-tip="Move up" data-tip-pos="top">
                             <ArrowUp className="h-4 w-4" aria-hidden />
                           </button>
@@ -333,9 +349,13 @@ export default function PlaylistDetail() {
                           >
                             <ArrowDown className="h-4 w-4" aria-hidden />
                           </button>
+                            </>
+                          )}
+                          {canRemove(r) && (
                           <button type="button" className={iconBtn} disabled={working} onClick={() => void removeSong(r.song_id, r.song.title)} aria-label={`Remove ${r.song.title}`} data-tip={`Remove from ${thing}`} data-tip-pos="top" data-tip-align="end">
                             <X className="h-4 w-4" aria-hidden />
                           </button>
+                          )}
                         </div>
                       ) : undefined
                     }
