@@ -53,6 +53,7 @@ object BoxPlay {
     private var app: Context? = null
     private var title = ""
     private var cover: Bitmap? = null
+    private var picked: (() -> Unit)? = null
     private var turn = 0
     private var held = false
     /** When the listener pressed play outside the app, until the song is heard or was asked a second time. 0 is not waiting. */
@@ -69,6 +70,13 @@ object BoxPlay {
 
     /** ONUS is on the screen. */
     var visible = false
+        set(v) {
+            field = v
+            look()
+        }
+
+    /** ONUS is in front and the listener's hands are on it. Goes off before ONUS leaves the screen. */
+    var inHand = false
         set(v) {
             field = v
             look()
@@ -95,8 +103,7 @@ object BoxPlay {
         openedAt = now
         sound.open(active(), now)
         watch(true)
-        if (session == null) session = makeSession()
-        loadCover(songId, picture)
+        picked = { loadCover(songId, picture) }
         shown = null
         show()
         Log.i(TAG, "open")
@@ -305,6 +312,14 @@ object BoxPlay {
     /** The service, its notification and the phone's own idea of what plays, all in line with the state. */
     private fun show() {
         if (sound.state == shown) return
+        // The first moments belong to Suno's page. With the service, its notification and the cover all loading beside it, its
+        // song sometimes never started by itself (4 of 48 tries). So they wait for the first sound, or for ONUS to be left.
+        if (sound.state == State.OPENING && inHand && !BoxService.up) return
+        if (sound.awake) {
+            if (session == null) session = makeSession()
+            picked?.invoke()
+            picked = null
+        }
         Log.i(TAG, "state $shown -> ${sound.state}, visible=$visible")
         shown = sound.state
         tell()
