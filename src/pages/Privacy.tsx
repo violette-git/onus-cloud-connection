@@ -60,7 +60,7 @@ export default function PrivacyPage() {
         <h2>The phone app</h2>
         <p>
           The Android app keeps your sign-in in its own storage on your phone, where other apps can't read it. It asks for permission to send notifications, so its player controls can
-          show. It never asks for your location, contacts, camera or microphone. When you add a picture, the phone's own photo picker opens and the app gets only the photo you choose. Settings has the same choices as the website.
+          show. It asks for the microphone only when you press Record for a voice message, and never for your location, contacts or camera. When you add a picture, the phone's own photo picker opens and the app gets only the photo you choose. Settings has the same choices as the website.
         </p>
       </section>
       <section>
