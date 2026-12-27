@@ -117,7 +117,7 @@ function PassedOn({ post, song }: { post: Post; song?: FeedSong | null }) {
   if (!post.song) return <p className="mt-4 rounded-card border border-dashed border-line px-3 py-3 text-sm text-fg-muted">This song isn't on ONUS right now.</p>;
   return (
     <div className="mt-4">
-      <SongRow song={post.song} stats={song?.stats ?? stats.data?.get(post.song.id)} liked={song?.liked ?? liked.data?.has(post.song.id)} />
+      <SongRow song={post.song} tight stats={song?.stats ?? stats.data?.get(post.song.id)} liked={song?.liked ?? liked.data?.has(post.song.id)} />
     </div>
   );
 }
