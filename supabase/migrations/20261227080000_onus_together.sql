@@ -126,6 +126,7 @@ create or replace function public.party_tell_trigger() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
   if exists (select 1 from public.parties p where p.told_at is null and p.starts_at < now() + interval '10 minutes' and p.ends_at > now()) then perform public.party_tell(); end if;
+  delete from public.parties where ends_at < now() - interval '30 days';
   return null;
 exception when others then return null; -- the radio never waits for a party
 end $$;
@@ -144,6 +145,7 @@ create or replace function public.party_list() returns jsonb
 language plpgsql security definer set search_path = '' as $$
 begin
   perform public.party_tell();
+  delete from public.parties where ends_at < now() - interval '30 days';
   return coalesce((select jsonb_agg(public.party_json(p) order by p.starts_at) from (
     select * from public.parties x where x.ends_at > now() and (auth.uid() is null or not public.collab_blocked(auth.uid(), x.host_id)) order by x.starts_at limit 40) p), '[]'::jsonb);
 end $$;

@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowLeftRight, BookOpen, CalendarDays, Gift, Handshake, Music2, Radio, Repeat2, SplitSquareHorizontal } from "lucide-react";
+import { ArrowLeftRight, BookOpen, CalendarDays, Gift, Handshake, LifeBuoy, Music2, Radio, Repeat2, SplitSquareHorizontal, Users } from "lucide-react";
 import { HubCard, PageHeader } from "../components/Cards";
 
 /** One place for the ways to make songs with other people. */
@@ -74,6 +74,20 @@ export default function MakePage() {
           title="Sealed songs"
           body="Give a song as a gift. It opens from a private link, on a day you pick, in three steps, and the person can send you a reaction."
           cta="See sealed songs"
+        />
+        <HubCard
+          to="/crews"
+          icon={<Users className="h-5 w-5" aria-hidden />}
+          title="Crews"
+          body="Up to 12 artists under one name, with a chart of only their songs."
+          cta="See the crews"
+        />
+        <HubCard
+          to="/mentors"
+          icon={<LifeBuoy className="h-5 w-5" aria-hidden />}
+          title="Mentors"
+          body="Artists who have done it a while help the ones who just started, one question at a time."
+          cta="Find a mentor"
         />
       </ul>
       <p className="mt-8 text-sm text-fg-muted">
