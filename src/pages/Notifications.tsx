@@ -76,6 +76,10 @@ function describe(n: AppNotification, titles: Titles | undefined): { text: strin
       return { text: n.song_id ? "commented on your song" : "commented on your post", target: n.song_id ? song : post, to: onItem };
     case "reply":
       return { text: "replied to your comment on", target: itemName, to: onItem };
+    case "tag": {
+      const at = n.comment_id ? `#comment-${n.comment_id}` : "#comments";
+      return { text: "tagged you in a comment on", target: n.song_id ? song ?? "a song" : post ? `the post "${post}"` : "a post", to: n.song_id ? `/songs/${n.song_id}${at}` : n.post_id ? `/posts/${n.post_id}${at}` : actor };
+    }
     case "forum_reply":
       return { text: "replied to your topic", target: topic, to: n.topic_id ? `/forum/${n.topic_id}` : "/forum" };
     case "pitch":
@@ -272,7 +276,7 @@ export default function NotificationsPage() {
         <PageHeader
           eyebrow="Notifications"
           title="What is new"
-          description="Follows, likes, comments, replies and updates on your requests and collabs."
+          description="Follows, likes, comments, replies, tags and updates on your requests and collabs."
           actions={
             list.length > 0 ? (
               <Button variant="secondary" size="sm" onClick={() => void markAll()} disabled={!anyUnread}>

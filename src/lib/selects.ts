@@ -9,12 +9,14 @@ export const DELIVERY_SELECT = `*, creator:profiles!deliveries_creator_id_fkey($
 export const DELIVERY_WITH_REQUEST_SELECT = `*, request:song_requests!deliveries_request_id_fkey(id,title,status)`;
 export const COLLAB_SELECT = `*, author:profiles!collab_posts_author_id_fkey(${P_SUNO})`;
 export const REPLY_SELECT = `*, author:profiles!collab_replies_author_id_fkey(${P_SUNO})`;
-export const MESSAGE_SELECT = `*, sender:profiles!messages_sender_id_fkey(${P}), recipient:profiles!messages_recipient_id_fkey(${P})`;
+export const MESSAGE_SELECT = `*, sender:profiles!messages_sender_id_fkey(${P}), recipient:profiles!messages_recipient_id_fkey(${P}), song:songs!messages_song_id_fkey(id,title)`;
+/** A conversation: each message with the song it carries, as much of it as a cover, its tags and a player need. */
+export const THREAD_SELECT = `*, song:songs!messages_song_id_fkey(id,owner_id,title,genres,created_at,cover_url,cover_checked_at,suno_url,suno_song_id,made_with,model_version,ai_level,source_url, owner:profiles!songs_owner_id_fkey(${P}))`;
 
 /* Social suite */
 export const SONG_SELECT = `*, owner:profiles!songs_owner_id_fkey(${P_SUNO})`;
 export const POST_SELECT = `*, author:profiles!posts_author_id_fkey(${P}), song:songs!posts_song_id_fkey(*, owner:profiles!songs_owner_id_fkey(${P}))`;
-export const COMMENT_SELECT = `*, author:profiles!comments_author_id_fkey(${P})`;
+export const COMMENT_SELECT = `*, author:profiles!comments_author_id_fkey(${P}), tags:comment_tags(handle, user:profiles!comment_tags_user_id_fkey(id,handle))`;
 export const FORUM_TOPIC_SELECT = `*, author:profiles!forum_topics_author_id_fkey(${P})`;
 export const FORUM_TOPIC_DETAIL_SELECT = `*, author:profiles!forum_topics_author_id_fkey(${P}), song:songs!forum_topics_song_id_fkey(*, owner:profiles!songs_owner_id_fkey(${P}))`;
 export const FORUM_REPLY_SELECT = `*, author:profiles!forum_replies_author_id_fkey(${P})`;

@@ -11,6 +11,7 @@ import { momentTrouble, parseMoment } from "../../lib/features/new/moments";
 import { useMomentPlayer } from "../../lib/momentPlayer";
 import { Button, cx } from "../ui";
 import { MomentField } from "./MomentField";
+import { TagBox } from "./TagBox";
 
 /** Write a comment or a reply on a song. Keeps a draft on this device until it posts. */
 export function ConversationComposer({
@@ -101,16 +102,17 @@ export function ConversationComposer({
       <label className="sr-only" htmlFor={id}>
         {label}
       </label>
-      <textarea
+      <TagBox
         id={id}
+        on={{ kind: "song", id: songId }}
         className={cx("input resize-y leading-relaxed", compact || parentId ? "min-h-[64px]" : "min-h-[84px]")}
         rows={parentId ? 2 : 3}
         value={body}
         maxLength={LIMITS.commentBody.max}
-        onChange={(e) => {
-          if (timed && !e.target.value) setTypedAt(null);
+        onText={(text) => {
+          if (timed && !text) setTypedAt(null);
           else if (timed && !body) setTypedAt(player.now());
-          setBody(e.target.value);
+          setBody(text);
         }}
         onKeyDown={onKeyDown}
         placeholder={parentId ? `Reply to ${replyingTo ?? "this comment"}` : "What do you hear? Say something kind and useful"}

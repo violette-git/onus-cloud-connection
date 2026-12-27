@@ -10,6 +10,7 @@ import { SongCoverPlate } from "./CoverPlate";
 import { MarkTape, SignalBars, useSongMark } from "./OnAir";
 import { stateWord, useSongButton } from "../lib/embedPlayer";
 import { StateIcon } from "./PlayCard";
+import { SendSongButton } from "./send/SendSong";
 import { CommentCount, LikeButton } from "./Social";
 import { Tag, cx } from "./ui";
 import { MadeTags, MadeTagsView } from "./MadeTags";
@@ -111,6 +112,7 @@ export function SongRow({
           <Link to={`/songs/${song.id}#comments`} className="hidden min-h-[32px] items-center rounded-sm px-1.5 hover:bg-ink-800 hover:text-fg sm:inline-flex" aria-label={`Comments on ${song.title}`}>
             <CommentCount count={stats?.comment_count} />
           </Link>
+          <SendSongButton song={song} iconOnly className="hidden sm:inline-flex" />
           {actions && <div className="hidden sm:flex">{actions}</div>}
         </div>
       </div>

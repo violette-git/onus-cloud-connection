@@ -12,6 +12,7 @@ import { ReportButton } from "../ReportButton";
 import { cx } from "../ui";
 import { ConversationComposer } from "./Composer";
 import { ReactionBar } from "./ReactionBar";
+import { TagText, UntagButton } from "./TagText";
 import { VoteArrows } from "./VoteArrows";
 
 export interface TreeCtx {
@@ -95,7 +96,7 @@ export function CommentNode({ node }: { node: TreeNode<Comment> }) {
         </button>
       )}
 
-      <article aria-labelledby={headingId}>
+      <article id={t.compact ? undefined : `comment-${c.id}`} aria-labelledby={headingId} className="scroll-mt-24 rounded-md">
         <header className="flex min-h-[24px] items-center gap-2">
           <Link to={c.author ? `/u/${c.author.handle}` : "#"} className="shrink-0 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring" tabIndex={-1} aria-hidden>
             <Avatar profile={c.author} size={g.avatar} className={cx(isCollapsed && "opacity-60")} />
@@ -143,7 +144,9 @@ export function CommentNode({ node }: { node: TreeNode<Comment> }) {
             <div className="flex items-start gap-1">
               {/* As tall as a thumb, and pulled up and down so the words keep their place. */}
               {moment !== null && <MomentChip songId={t.songId} seconds={moment} className="-my-2 mr-1" />}
-              <p className="mt-0.5 min-w-0 flex-1 whitespace-pre-line break-words text-[0.9375rem] leading-relaxed text-fg-soft">{c.body}</p>
+              <p className="mt-0.5 min-w-0 flex-1 whitespace-pre-line break-words text-[0.9375rem] leading-relaxed text-fg-soft">
+                <TagText comment={c} />
+              </p>
             </div>
 
             <div className="-ml-1 mt-2 flex flex-wrap items-center gap-1.5">
@@ -166,6 +169,7 @@ export function CommentNode({ node }: { node: TreeNode<Comment> }) {
                   <Trash2 className="h-3.5 w-3.5" aria-hidden /> Delete
                 </button>
               )}
+              <UntagButton comment={c} />
               {!mine && <ReportButton targetType="comment" targetId={c.id} />}
             </div>
 

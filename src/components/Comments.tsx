@@ -1,5 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
+import { TagBox } from "./conversation/TagBox";
+import { TagText, UntagButton } from "./conversation/TagText";
+import { useCommentInAddress } from "./conversation/useCommentInAddress";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CornerDownRight, MessageCircle, Trash2 } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
@@ -69,13 +72,14 @@ function Composer({
       <label className="sr-only" htmlFor={`c-${parentId ?? "root"}-${target.id}`}>
         {label}
       </label>
-      <textarea
+      <TagBox
+        on={target}
         id={`c-${parentId ?? "root"}-${target.id}`}
         className="input min-h-[72px] resize-y leading-relaxed"
         rows={parentId ? 2 : 3}
         value={body}
         maxLength={LIMITS.commentBody.max}
-        onChange={(e) => setBody(e.target.value)}
+        onText={setBody}
         placeholder={parentId ? "Reply to this comment" : "Say something kind and useful"}
         autoFocus={autoFocus}
         aria-invalid={error ? true : undefined}
@@ -117,7 +121,7 @@ function CommentItem({
 }) {
   const { user } = useAuth();
   return (
-    <div className="flex gap-3">
+    <div id={`comment-${comment.id}`} className="flex scroll-mt-24 gap-3 rounded-md">
       <Link to={comment.author ? `/u/${comment.author.handle}` : "#"} className="shrink-0" aria-label={displayName(comment.author)}>
         <Avatar profile={comment.author} size={isReply ? "xs" : "sm"} />
       </Link>
@@ -132,7 +136,9 @@ function CommentItem({
           )}
           <span className="text-xs text-fg-subtle">{timeAgo(comment.created_at)}</span>
         </div>
-        <p className="mt-1 whitespace-pre-line break-words text-sm text-fg-soft">{comment.body}</p>
+        <p className="mt-1 whitespace-pre-line break-words text-sm text-fg-soft">
+          <TagText comment={comment} />
+        </p>
         <div className="-ml-2 mt-1 flex flex-wrap items-center gap-1">
           {onReply && user && (
             <button type="button" onClick={onReply} className="btn-quiet">
@@ -144,6 +150,7 @@ function CommentItem({
               <Trash2 className="h-3.5 w-3.5" aria-hidden /> Delete
             </button>
           )}
+          <UntagButton comment={comment} />
           {user?.id !== comment.author_id && <ReportButton targetType="comment" targetId={comment.id} />}
         </div>
       </div>
@@ -176,6 +183,7 @@ export function Comments({ target }: { target: Target }) {
   const refresh = () => Promise.all([qc.invalidateQueries({ queryKey: key }), qc.invalidateQueries({ queryKey: ["stats", target.kind] })]);
 
   const all = q.data ?? [];
+  useCommentInAddress(q.data);
   const top = all.filter((c) => !c.parent_id);
   const replies = (id: string) => all.filter((c) => c.parent_id === id);
   const canDelete = (c: Comment) => Boolean(user) && (c.author_id === user!.id || target.ownerId === user!.id);
