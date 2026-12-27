@@ -23,7 +23,7 @@ const RECORD = `window.record=async(ms)=>{window.__r=null;try{
 const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
 const c=new AudioContext(),parts=[],m=new MediaRecorder(s);m.ondataavailable=e=>e.data.size&&parts.push(e.data);
 const done=new Promise(r=>m.onstop=r);m.start();await new Promise(r=>setTimeout(r,ms));m.stop();s.getTracks().forEach(t=>t.stop());await done;
-const b=new Blob(parts,{type:m.mimeType});const h=await c.decodeAudioData(await b.arrayBuffer());
+const b=new Blob(parts,{type:m.mimeType});const h=await c.decodeAudioData(await new Response(b).arrayBuffer());
 window.__r=JSON.stringify({bytes:b.size,seconds:h.duration,type:m.mimeType,off:s.getTracks().every(t=>t.readyState==='ended')})}
 catch(e){window.__r=JSON.stringify({error:e.name,message:e.message})}
 if(window!==parent)parent.postMessage(window.__r,'*')};`;
@@ -70,6 +70,11 @@ async function press(id) {
     await sleep(1);
   }
   shot(`no-${id.split("|")[0]}`);
+  console.log("CHECK   front", sh("dumpsys activity activities | grep -E 'topResumedActivity|mResumedActivity'").trim().replace(/\s+/g, " ").slice(0, 300));
+  console.log("CHECK   window", sh("dumpsys window | grep -E 'mCurrentFocus|mFocusedApp'").trim().replace(/\s+/g, " ").slice(0, 300));
+  console.log("CHECK   words", [...dump().matchAll(/ text="([^"]+)"/g)].map((m) => m[1]).join(" / ").slice(0, 300) || "none could be read");
+  console.log("CHECK   ids", [...dump().matchAll(/resource-id="([^"]+)"/g)].map((m) => m[1]).join(" ").slice(0, 400));
+  console.log("CHECK   phone", sh("logcat -d -s ONUS:* Capacitor:* chromium:* GrantPermissionsActivity:* ActivityTaskManager:*").split("\n").slice(-12).join("\nCHECK   phone "));
   return false;
 }
 async function answer(name = "__r", limit = 20) {
