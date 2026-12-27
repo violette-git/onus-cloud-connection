@@ -24,6 +24,8 @@ export interface EmbedPlay {
   height: number;
   /** Only Suno's player needs what a sandbox takes away. */
   sandbox: boolean;
+  /** The cover, for the phone's own controls. */
+  art?: string | null;
 }
 
 /** The height Suno's player still shows the cover, the play button and the time bar at. */
@@ -51,11 +53,11 @@ export function linkEmbed(url: string | null | undefined, title: string, songId:
 }
 
 /** How a song without a file can play here, or null when it only opens on its own page or site. */
-export function embedOf(song: Pick<Song, "id" | "title" | "suno_url" | "suno_song_id" | "made_with" | "source_url">): EmbedPlay | null {
+export function embedOf(song: Pick<Song, "id" | "title" | "suno_url" | "suno_song_id" | "made_with" | "source_url"> & { cover_url?: string | null }): EmbedPlay | null {
   if ((song.made_with ?? "suno") === "suno" && song.suno_url) {
     const link = parseSunoUrl(song.suno_url);
     const id = song.suno_song_id ?? (link?.kind === "song" ? link.id : null);
-    return id ? sunoEmbed(id, song.title, song.id) : null;
+    return id ? { ...sunoEmbed(id, song.title, song.id), art: song.cover_url } : null;
   }
   return song.made_with === "udio" ? null : linkEmbed(song.source_url, song.title, song.id);
 }

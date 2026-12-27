@@ -69,6 +69,12 @@
             </intent-filter>
         </service>
 
+        <!-- Lets the small Suno player in the page play on with the screen off or another app in front (box/BoxPlay.kt). -->
+        <service
+            android:name=".box.BoxService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+
         <!-- The wake-up song. Both can start before the phone is unlocked, because phones restart themselves at night. -->
         <receiver
             android:name=".wake.WakeReceiver"

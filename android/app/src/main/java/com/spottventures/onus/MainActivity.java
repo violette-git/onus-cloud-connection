@@ -17,6 +17,7 @@ import com.getcapacitor.Bridge;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.BridgeWebViewClient;
 import com.getcapacitor.PluginHandle;
+import com.spottventures.onus.box.OnusBoxPlugin;
 import com.spottventures.onus.fold.HiddenScreenFix;
 import com.spottventures.onus.fold.OnusFoldPlugin;
 import com.spottventures.onus.player.OnusPlayerPlugin;
@@ -38,6 +39,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         registerPlugin(OnusPlayerPlugin.class);
+        registerPlugin(OnusBoxPlugin.class);
         registerPlugin(OnusPushPlugin.class);
         registerPlugin(OnusFoldPlugin.class);
         registerPlugin(OnusWakePlugin.class);
