@@ -105,7 +105,7 @@ function SendForm() {
         <>
           <Recorder voice={voice} onVoice={setVoice} />
           <label className="flex cursor-pointer items-start gap-3">
-            <input type="checkbox" checked={own} onChange={(e) => setOwn(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-current" />
+            <input type="checkbox" checked={own} onChange={(e) => { setOwn(e.target.checked); setError(null); }} className="mt-0.5 h-5 w-5 shrink-0 accent-current" />
             <span className="text-sm">This is my own voice, and ONUS may play it on the radio.</span>
           </label>
         </>
