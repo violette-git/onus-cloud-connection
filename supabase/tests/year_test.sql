@@ -10,15 +10,15 @@ begin
   end;
   raise exception 'FAILED: went through: %', p_sql;
 end $$;
-\set a '''00000000-0000-4000-8000-000000000001'''
-\set b '''00000000-0000-4000-8000-000000000002'''
+\set a '''00000000-0000-4000-8000-000000000091'''
+\set b '''00000000-0000-4000-8000-000000000092'''
 insert into public.profiles (id, handle, display_name) values (:a, 'year_a', 'Year A'), (:b, 'year_b', '') on conflict (id) do nothing;
 insert into public.songs (id, owner_id, title) values ('00000000-0000-4000-9000-000000000011', :b, 'Heard most'), ('00000000-0000-4000-9000-000000000012', :b, 'Heard less'), ('00000000-0000-4000-9000-000000000013', :a, 'My own');
 insert into public.radio_channels (id, name) values ('demo', 'Demo Channel') on conflict do nothing;
 select public.t_as(null);
 select public.t_no('select public.year_mine()', 'Sign in');
 select public.t_as(:a);
-select public.t_ok(public.year_mine(2026)->'heard' = 'null'::jsonb and public.year_mine(2026)->'on_since' = 'null'::jsonb and public.year_mine(2026)->'made' ? 'songs', 'no history: only what was made');
+select public.t_ok(public.year_mine(2026)->'heard' = 'null'::jsonb and public.year_mine(2026)->'on_since' = 'null'::jsonb and public.year_mine(2026)->'made'->>'songs' = '1', 'no history: only what was made');
 insert into public.listening_days values (:a, '2026-03-01', '00000000-0000-4000-9000-000000000011', 'demo', 4, 1200), (:a, '2026-07-04', '00000000-0000-4000-9000-000000000012', '', 1, 300), (:a, '2025-12-31', '00000000-0000-4000-9000-000000000012', '', 9, 9000), (:b, '2026-07-04', '00000000-0000-4000-9000-000000000012', '', 1, 6000);
 insert into public.song_likes (song_id, user_id, created_at) values ('00000000-0000-4000-9000-000000000013', :b, '2026-05-01'), ('00000000-0000-4000-9000-000000000013', :a, '2026-05-01');
 insert into public.follows values (:b, :a, '2026-05-01');
