@@ -1,0 +1,5 @@
+- PASS the app shows the page
+- PASS the phone's photo picker opens: topResumedActivity=ActivityRecord{123143404 u0 com.google.android.photopicker/com.android.photopicker.PhotopickerGetContentActivity t8}
+- PASS without asking for any permission
+- PASS the app gets the photo, the right way up: GOT 1200x1600 image/jpeg 67492
+- PASS no crash
