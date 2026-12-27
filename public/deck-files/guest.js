@@ -83,7 +83,7 @@ A.gueststep = (v) => { const n = +v, room = guestRoom(); if (n > room && !(room 
 A.guestnext = () => A.gueststep(S.show.agreed ? 3 : 2);
 A.guesttick = (v, el) => { const st = guestSt(); st.agree[el.dataset.k] = v; st.err = ''; UI.draw(); };
 A.guestname = (v) => { guestSt().name = v; };
-A.guestagree = async () => { const st = guestSt(), miss = guestBoxes().filter(([k]) => !st.agree[k]).length; st.err = miss ? `Tick ${miss === 4 ? 'all four boxes' : miss === 1 ? 'the last box' : 'the other ' + miss + ' boxes'} first.` : st.name.trim().split(/\s+/).length < 2 ? 'Type your first and last name.' : ''; if (!st.err) try { await S.rpc('live_show_agree', { p_id: S.show.id, p_name: st.name, p_version: guestRules }); S.show.agreed = true; S.guestStep = 3; scrollTo(0, 0); } catch (e) { st.err = esc(e.message); } UI.draw(); };
+A.guestagree = async () => { const st = guestSt(), miss = guestBoxes().filter(([k]) => !st.agree[k]).length; st.err = miss ? `Tick ${miss === 4 ? 'all four boxes' : miss === 1 ? 'the last box' : 'the other ' + miss + ' boxes'} first.` : st.name.trim().split(/\s+/).length < 2 ? 'Type your first and last name.' : ''; if (!st.err) try { await S.rpc('live_show_agree', { p_id: S.show.id, p_name: st.name, p_version: guestRules }); S.show.agreed = true; S.loadSongs(); S.guestStep = 3; scrollTo(0, 0); } catch (e) { st.err = esc(e.message); } UI.draw(); };
 const guestRules = '2026-12-27'; // change this when the wording of guestBoxes changes, so we know what each person agreed to
 
 /* The line to the station. The page never says "I'm on air": it shows what the station says. */

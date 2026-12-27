@@ -14,6 +14,8 @@ const S = {
     let r; try { r = await fetch(LIVE + path, { method: method || (body ? 'POST' : 'GET'), headers: { authorization: 'Bearer ' + t, ...(body ? { 'content-type': 'application/json' } : {}) }, body: body && JSON.stringify(body) }); } catch { throw new Error('The live server does not answer. Try again in a moment.'); }
     const a = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(a.error || 'That did not work.'), { final: [401, 403, 409].includes(r.status) }); return a;
   },
+  /* What a guest who may play ONUS songs can pick from. */
+  async loadSongs() { if (this.show.music !== 'onus' || this.songs.length) return; try { this.songs = (await this.rpc('live_song_list', { p_show: this.show.id })).map((t) => ({ ...t, url: '/radio/audio/' + t.key.replace(/^radio\//, '') })); UI.draw(); } catch { /* the mixer still works */ } },
   lineOpen() { return this.lineState === 'open'; }, tell(m) { return !!this.line && this.lineOpen() && this.line.tell(m); },
   notify(text, level) { UI.toast(text, level === 'info' ? '' : level); },
   toShow(r) { return ShowClock.make({ id: r.id, title: r.title, guest: r.guest_name, account: r.handle ? '@' + r.handle : '', kind: r.kind, minutes: r.minutes, music: r.music, permission: r.permission, replay: r.replay, startAt: r.start_ms, openMin: r.open_min, autoStart: r.auto_start, notes: r.note ? r.note.split('\n') : null, agreed: r.agreed, status: r.status }); },

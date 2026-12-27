@@ -12,7 +12,7 @@ window.onusDeckStart = async (sb) => {
       const r = await S.rpc('live_show_get', { p_id: show }); S.skew = r.server_now_ms - Date.now(); S.show = S.toShow(r); if (r.status !== 'booked') { S.gate = gate('This show was cancelled', 'Ask the station for a new time.'); return begin(); }
       if (ShowClock.endsAt(S.show) < S.now()) Object.assign(S.show, { phase: 'over', why: 'time' }); await S.loadList(); setInterval(() => S.loadList(), 60000);
       if (S.show.agreed && guestDoor()) S.guestStep = 3;
-      if (S.show.music === 'onus') sb.from('radio_tracks').select('id, duration_ms, content_type, r2_key, song:songs(title), by:profiles(handle)').eq('status', 'active').limit(1000).then((q) => { S.songs = (q.data || []).map((t) => ({ id: t.id, title: t.song?.title || 'Untitled', artist: t.by?.handle || '', len: t.duration_ms, url: '/radio/audio/' + t.r2_key.replace(/^radio\//, '') })).sort((a, b) => a.title.localeCompare(b.title)); UI.draw(); });
+      if (S.show.agreed) S.loadSongs();
       return begin();
     }
     if ((await S.rpc('radio_is_admin')) !== true) { S.gate = gate('The Tape Deck is locked', 'This account isn\'t the station owner\'s. If you were invited to a show, open the link the station sent you.', link('/', 'Go to ONUS')); return begin(); }

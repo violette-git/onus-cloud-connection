@@ -116,11 +116,21 @@ begin
   return jsonb_build_object('role', 'guest', 'user', auth.uid(), 'show', public.live_show_json(s));
 end $$;
 
+-- What a guest with "ONUS songs only" may play from their page: the same songs the radio itself may play, no more.
+create or replace function public.live_song_list(p_show text) returns jsonb language plpgsql stable security definer set search_path to '' as $$
+begin
+  if not exists (select 1 from public.live_shows s where s.id = p_show and s.guest_id = auth.uid() and s.status = 'booked' and s.music = 'onus' and s.agreed_at is not null) then
+    raise exception 'This invite is for another ONUS account, or it does not exist.' using errcode = '42501'; end if;
+  return coalesce((select jsonb_agg(jsonb_build_object('id', t.id, 'title', g.title, 'artist', p.handle, 'len', t.duration_ms, 'key', t.r2_key, 'explicit', t.explicit) order by lower(g.title))
+    from public.radio_tracks t join public.songs g on g.id = t.song_id join public.profiles p on p.id = g.owner_id
+    where t.status = 'active' and t.on_radio and public.radio_track_cleared(t) and g.radio_ok and g.hidden_at is null), '[]'::jsonb);
+end $$;
+
 create or replace function public.live_air_set(p_source text) returns text language plpgsql security definer set search_path to '' as $$
 begin perform public.live_need_owner(); update public.radio_settings set air_source = p_source, updated_at = now(), updated_by = auth.uid() where id = 1;
   perform public.admin_log('live_air_set', 'radio', p_source); return p_source; end $$;
 
 revoke all on function public.live_need_owner(), public.live_show_json(public.live_shows), public.live_show_save(jsonb), public.live_show_cancel(text), public.live_show_list(), public.live_show_get(text),
-  public.live_show_agree(text, text, text), public.live_pass(text, text), public.live_air_set(text) from public, anon, authenticated;
+  public.live_show_agree(text, text, text), public.live_pass(text, text), public.live_song_list(text), public.live_air_set(text) from public, anon, authenticated;
 grant execute on function public.live_show_save(jsonb), public.live_show_cancel(text), public.live_show_list(), public.live_show_get(text),
-  public.live_show_agree(text, text, text), public.live_pass(text, text), public.live_air_set(text) to authenticated;
+  public.live_show_agree(text, text, text), public.live_pass(text, text), public.live_song_list(text), public.live_air_set(text) to authenticated;

@@ -16,8 +16,13 @@ create table public.radio_settings (id int primary key, stream_enabled boolean, 
 create table public.audit (a text, t text, i text, d jsonb);
 create function public.radio_is_admin() returns boolean language sql stable security definer as $$ select exists (select 1 from public.radio_admins where user_id = auth.uid()) $$;
 create function public.admin_log(a text, t text, i text, d jsonb default '{}') returns void language sql security definer as $$ insert into public.audit values (a, t, i, d) $$;
+create table public.songs (id int primary key, title text, owner_id uuid, radio_ok boolean, hidden_at timestamptz);
+create table public.radio_tracks (id int, song_id int, duration_ms int, r2_key text, status text, on_radio boolean, explicit boolean, cleared boolean);
+create function public.radio_track_cleared(p public.radio_tracks) returns boolean language sql stable as $$ select p.cleared $$;
 insert into auth.users select ('00000000-0000-4000-8000-00000000000' || n)::uuid from generate_series(1, 3) n;
 insert into public.profiles values ('00000000-0000-4000-8000-000000000001', 'owner'), ('00000000-0000-4000-8000-000000000002', 'Marrow'), ('00000000-0000-4000-8000-000000000003', 'other');
+insert into public.songs values (1, 'Plays', '00000000-0000-4000-8000-000000000003', true, null), (2, 'Hidden', '00000000-0000-4000-8000-000000000003', true, now()), (3, 'Not cleared', '00000000-0000-4000-8000-000000000003', true, null);
+insert into public.radio_tracks values (1, 1, 1000, 'radio/a.mp3', 'active', true, false, true), (2, 2, 1000, 'radio/b.mp3', 'active', true, false, true), (3, 3, 1000, 'radio/c.mp3', 'active', true, false, false);
 insert into public.radio_admins values ('00000000-0000-4000-8000-000000000001');
 S
 "${P[@]}" -1 -f - < "$ROOT/supabase/migrations/20261227020000_onus_live_shows.sql"; "${P[@]}" -1 -f - < "$ROOT/supabase/migrations/20261227020000_onus_live_shows.sql" 2>/dev/null
