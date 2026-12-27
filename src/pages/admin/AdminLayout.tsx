@@ -28,12 +28,13 @@ import {
   Ear,
   Tags,
 } from "lucide-react";
+import { backupAlarm } from "../../lib/features/backups";
 import { useAuth } from "../../auth/AuthProvider";
 import { LogoMark } from "../../components/Logo";
 import { ErrorState } from "../../components/States";
 import { ButtonLink, cx } from "../../components/ui";
 import { SkeletonRows } from "./kit";
-import { ADMIN_DEMO, ROLE_LABEL, adminKeys, fetchOverview, fetchWhoami, type AdminCap, type AdminWhoami } from "../../lib/features/admin";
+import { ADMIN_DEMO, ROLE_LABEL, adminKeys, fetchBackups, fetchOverview, fetchWhoami, type AdminCap, type AdminWhoami } from "../../lib/features/admin";
 
 type BadgeKey = "open_reports" | "open_errors" | "provenance_waiting";
 interface NavItem {
@@ -129,6 +130,8 @@ function Shell({ me }: { me: AdminWhoami }) {
   const can = (c: AdminCap) => me.caps.includes(c);
   const counts = useQuery({ queryKey: adminKeys.overview, queryFn: fetchOverview, enabled: can("overview"), staleTime: 60_000 });
   const k = counts.data?.kpis;
+  const backups = useQuery({ queryKey: adminKeys.backups, queryFn: fetchBackups, enabled: can("health"), staleTime: 60_000 });
+  const alarm = backupAlarm(backups.data, Date.now());
 
   return (
     <div className="min-h-screen text-fg min-[860px]:flex">
@@ -220,6 +223,11 @@ function Shell({ me }: { me: AdminWhoami }) {
           </p>
         )}
         <div className="mx-auto max-w-[1240px]">
+          {alarm && (
+            <Link to="/admin/health#health-backups-h" className="mb-6 block border-l-4 border-danger bg-ink-850 px-4 py-3 text-sm text-fg hover:bg-ink-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring" role="alert">
+              <strong className="font-semibold text-danger">Backups need a look.</strong> {alarm}
+            </Link>
+          )}
           <Suspense fallback={<SkeletonRows rows={6} />}>
             <Outlet context={me} />
           </Suspense>

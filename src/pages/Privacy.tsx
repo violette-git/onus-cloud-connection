@@ -3,7 +3,7 @@ import { Prose } from "../components/Prose";
 
 export default function PrivacyPage() {
   return (
-    <Prose title="Privacy" updated="December 26, 2026">
+    <Prose title="Privacy" updated="December 27, 2026">
       <section>
         <h2>Who we are</h2>
         <p>
@@ -180,6 +180,10 @@ export default function PrivacyPage() {
         <p>
           What you add stays until you delete it or delete your account. Usage counts and error notes are deleted after 90 days.
         </p>
+        <p>
+          Every night we make a locked safety copy of the ONUS database, and we keep a second copy of song files and pictures. When you delete something, it leaves ONUS
+          right away and leaves these copies about 30 days later. We only use them to bring ONUS back if something breaks.
+        </p>
       </section>
       {/* Facebook and other services link here for how to delete an account: keep this id. */}
       <section id="deleting-your-account">
@@ -195,7 +199,7 @@ export default function PrivacyPage() {
           <li>Your listening history, if you turned it on.</li>
         </ul>
         <p>
-          A few things stay: usage counts, which are no longer linked to your account and are deleted after 90 days anyway; reports other people sent about your account,
+          A few things stay: our safety copies, which clear after about 30 days; usage counts, which are no longer linked to your account and are deleted after 90 days anyway; reports other people sent about your account,
           kept so moderators have a record; and chat messages already copied to the ONUS Discord server, which stay on Discord. If you can't sign in, email{" "}
           <a href="mailto:hello@onus.social" className="link">
             hello@onus.social

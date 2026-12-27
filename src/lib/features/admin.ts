@@ -14,6 +14,7 @@ import { supabase } from "../supabase";
 import { removeMemberPicture, type PictureKind } from "./pictures";
 import { fetchRadioSettings, fetchStreamNow, setRadioStream, type RadioSettings, type StreamNow } from "./radioStream";
 import { genreSetArgs, inWindow, memberMatches, type GenreMode, type PreviousGenres, type WindowFilter } from "./adminLogic";
+import type { AdminBackups } from "./backups";
 
 export const ADMIN_DEMO: boolean = import.meta.env.VITE_ADMIN_DEMO === "1";
 
@@ -654,6 +655,9 @@ export async function errorSet(p: { fingerprint: string; status: ErrorStatus }):
   await rpc("admin_error_set", { p_fingerprint: p.fingerprint, p_status: p.status });
 }
 
+/** How the nightly safety copies are doing. */
+export const fetchBackups = (): Promise<AdminBackups> => rpc<AdminBackups>("admin_backups");
+
 export async function fetchHealth(): Promise<AdminHealth> {
   const d = await rpc<Partial<AdminHealth> | null>("admin_health");
   return {
@@ -728,6 +732,7 @@ export const adminKeys = {
   errors: (status: ErrorStatus | "all") => ["admin", "errors", status] as const,
   errorEvents: (fp: string) => ["admin", "error-events", fp] as const,
   health: ["admin", "health"] as const,
+  backups: ["admin", "backups"] as const,
   team: ["admin", "team"] as const,
   audit: ["admin", "audit"] as const,
   flags: ["feature_flags"] as const,

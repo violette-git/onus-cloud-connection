@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { agoText } from "../../lib/features/radioStream";
-import { adminKeys, fetchHealth, type AdminHealth } from "../../lib/features/admin";
+import { adminKeys, fetchBackups, fetchHealth, type AdminHealth } from "../../lib/features/admin";
+import { backupRows } from "../../lib/features/backups";
 import type { StreamNow } from "../../lib/features/radioStream";
 import { heartbeatAge, heartbeatState, nowPlayingText, useDeckNow } from "./DeckStatus";
 import { AdminHeader, CapGate, HealthCheck, Kpi, KpiGrid, Loadable, MoreLink, Panel, ago, fmt, useWhoami } from "./kit";
@@ -18,6 +19,7 @@ export default function AdminHealth() {
 
 function HealthBody() {
   const q = useQuery({ queryKey: adminKeys.health, queryFn: fetchHealth, refetchInterval: 60_000 });
+  const backups = useQuery({ queryKey: adminKeys.backups, queryFn: fetchBackups, refetchInterval: 60_000 });
   const deck = useDeckNow();
   const me = useWhoami();
   /** Keep a check's link only when this role can open the page it goes to. */
@@ -29,14 +31,17 @@ function HealthBody() {
         {(h) => {
           const deckChecks = deckRows(deck.data, deck.isError, deck.isLoading, h).map(gate);
           const dbChecks = dbRows(h).map(gate);
+          const copyChecks: Row[] = backups.data
+            ? backupRows(backups.data, Date.now())
+            : [{ state: "warn", label: "Nightly copy", value: backups.isError ? "no answer" : "checking", why: backups.isError ? "The database did not say how the copies are doing." : "Asking the database." }];
           const can = (c: AdminCap) => me.caps.includes(c);
-          const all = [...deckChecks, ...dbChecks];
+          const all = [...deckChecks, ...dbChecks, ...copyChecks];
           const bad = all.filter((c) => c.state === "bad").length;
           const warn = all.filter((c) => c.state === "warn").length;
           return (
             <div className="space-y-6">
               <KpiGrid className="xl:grid-cols-4">
-                <Kpi label="Checks passing" value={`${all.length - bad - warn}/${all.length}`} note={bad ? `${bad} need fixing` : warn ? `${warn} worth a look` : "All green"} tone={bad ? "danger" : warn ? "warn" : "accent"} to={bad || warn ? `#${firstNotOk(deckChecks, dbChecks)}` : "#health-deck"} />
+                <Kpi label="Checks passing" value={`${all.length - bad - warn}/${all.length}`} note={bad ? `${bad} need fixing` : warn ? `${warn} worth a look` : "All green"} tone={bad ? "danger" : warn ? "warn" : "accent"} to={bad || warn ? `#${firstNotOk(deckChecks, dbChecks, copyChecks)}` : "#health-deck"} />
                 <Kpi label="Events, 24 h" value={fmt(h.events_24h)} note={`Last one ${ago(h.last_event_at)}`} tone="fg" to={can("analytics") ? "/admin/analytics?days=7" : "#health-db"} />
                 <Kpi label="Errors, 24 h" value={fmt(h.errors_24h)} note="Error events from every app" tone={h.errors_24h > 50 ? "danger" : "fg"} to={can("errors") ? "/admin/errors" : "#health-db"} />
                 <Kpi label="Radio ahead" value={`${fmt(h.schedule_ahead_min)} min`} note="Songs scheduled past now" tone="fg" to={can("radio") ? "/admin/radio" : can("songs") ? "/admin/songs?filter=on_radio" : "#health-db"} />
@@ -50,6 +55,11 @@ function HealthBody() {
                 <Panel title="Database and radio" id="health-db" bodyClass="p-0" meta={can("errors") ? <MoreLink to="/admin/errors">Errors</MoreLink> : null}>
                   {dbChecks.map((c) => (
                     <HealthCheck key={c.label} state={c.state} label={c.label} value={c.value} why={c.why} to={c.to} toLabel={c.toLabel} />
+                  ))}
+                </Panel>
+                <Panel title="Backups" id="health-backups" bodyClass="p-0">
+                  {copyChecks.map((c) => (
+                    <HealthCheck key={c.label} state={c.state} label={c.label} value={c.value} why={c.why} />
                   ))}
                 </Panel>
               </div>
@@ -74,9 +84,10 @@ interface Row {
 }
 
 /** The panel holding the first check that is not green. */
-function firstNotOk(deck: Row[], db: Row[]): string {
+function firstNotOk(deck: Row[], db: Row[], copies: Row[]): string {
   if (deck.some((r) => r.state !== "ok")) return "health-deck";
-  return db.some((r) => r.state !== "ok") ? "health-db" : "health-deck";
+  if (db.some((r) => r.state !== "ok")) return "health-db";
+  return copies.some((r) => r.state !== "ok") ? "health-backups-h" : "health-deck";
 }
 
 const RADIO = { to: "/admin/radio", toLabel: "Radio page", cap: "radio" as AdminCap };
