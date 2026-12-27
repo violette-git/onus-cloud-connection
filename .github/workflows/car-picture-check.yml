@@ -3,7 +3,7 @@ name: Car picture check
 
 on:
   push:
-    branches: ["car-picture*"]
+    branches: ["car-picture*", "car-list*"]
   workflow_dispatch:
 
 permissions:
