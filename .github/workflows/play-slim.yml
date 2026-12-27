@@ -1,0 +1,75 @@
+name: Google Play file without the code map
+
+# Takes the tested bundle from an earlier Google Play build, takes out the code map (only used to read crash
+# reports), signs it again with the same upload key, and checks that nothing else changed.
+on:
+  push:
+    branches: [play-car-try]
+
+permissions:
+  contents: write
+  actions: read
+
+env:
+  RUN: '52054865903'
+  CODE: '1008'
+
+jobs:
+  slim:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: play-build
+          path: app
+          run-id: ${{ env.RUN }}
+          github-token: ${{ github.token }}
+      - name: Get the tool that makes the signing key
+        run: |
+          python -m venv "$RUNNER_TEMP/signing"
+          "$RUNNER_TEMP/signing/bin/pip" install --quiet --only-binary :all: --require-hashes -r .github/scripts/test-signing-key.txt
+      - name: Take out the map and sign
+        env:
+          ANDROID_TEST_KEY_PASSWORD: ${{ secrets.ANDROID_TEST_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          mkdir out
+          sha256sum "app/onus-play-$CODE.aab"
+          cp "app/onus-play-$CODE.aab" out/onus.aab
+          unzip -p out/onus.aab BUNDLE-METADATA/com.android.tools.build.obfuscation/proguard.map | gzip -9 > out/map.txt.gz
+          zip -q -d out/onus.aab 'META-INF/*' 'BUNDLE-METADATA/com.android.tools.build.obfuscation/*'
+          STORE_PASSWORD=$(openssl rand -hex 24); echo "::add-mask::$STORE_PASSWORD"; export STORE_PASSWORD
+          "$RUNNER_TEMP/signing/bin/python" .github/scripts/play-upload-key.py "$RUNNER_TEMP/upload.p12"
+          jarsigner -keystore "$RUNNER_TEMP/upload.p12" -storetype pkcs12 -storepass:env STORE_PASSWORD -digestalg SHA-256 -sigalg SHA256withRSA out/onus.aab onus-upload > /dev/null
+          rm -f "$RUNNER_TEMP/upload.p12"
+          jarsigner -verify out/onus.aab | head -3
+          keytool -printcert -jarfile out/onus.aab | grep -E "SHA1|SHA256"
+          keytool -printcert -jarfile "app/onus-play-$CODE.aab" | grep -E "SHA1|SHA256"
+          python3 -I - <<'P'
+          import os, zipfile
+          a = zipfile.ZipFile(f"app/onus-play-{os.environ['CODE']}.aab"); b = zipfile.ZipFile("out/onus.aab")
+          crc = lambda z: {i.filename: i.CRC for i in z.infolist() if not i.filename.startswith("META-INF/")}
+          x, y = crc(a), crc(b)
+          gone = sorted(set(x) - set(y))
+          print("taken out:", gone, "| added:", sorted(set(y) - set(x)), "| changed:", [k for k in y if x.get(k) != y[k]], "| same:", len(y))
+          assert gone == ["BUNDLE-METADATA/com.android.tools.build.obfuscation/proguard.map"] and all(x.get(k) == v for k, v in y.items())
+          P
+          curl -sSLo bundletool.jar https://github.com/google/bundletool/releases/download/1.18.1/bundletool-all-1.18.1.jar
+          java -jar bundletool.jar validate --bundle=out/onus.aab | head -5
+          ls -l out; sha256sum out/onus.aab
+      - name: Save it
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd out && git init -q && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -q -m "ONUS Google Play build $CODE without the code map"
+          git push -q "https://x-access-token:$GH_TOKEN@github.com/${{ github.repository }}.git" "HEAD:refs/onus-play/$CODE-slim"
