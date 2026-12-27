@@ -23,6 +23,7 @@ import { mock_moments } from "./mock-moments.mjs";
 import { mock_listening } from "./mock-listening.mjs";
 import { ADMIN_LIVE_ROUTES, ADMIN_MOCK_ROUTES, ADMIN_RPCS, ADMIN_TABLES } from "./mock-admin.mjs";
 import { SOCIAL_MOCK_ROUTES, SOCIAL_TABLES } from "./mock-social.mjs";
+import { GUIDE_SLUGS } from "../src/guides/slugs.ts";
 
 export const SUPABASE = "https://lskrhgtxospgnjucjtdp.supabase.co";
 export const STORAGE_KEY = "sb-lskrhgtxospgnjucjtdp-auth-token";
@@ -789,6 +790,9 @@ export const MOCK_ROUTES = [
   ["copyright", "/copyright", "Copyright"],
   ["child-safety", "/child-safety", "Child safety"],
   ["help", "/help", "Words we use"],
+  ["help-search", "/help?q=cant+log+in", "I can't sign in"],
+  ["help-nothing", "/help?q=zzzzzz", "No guide for that yet"],
+  ...GUIDE_SLUGS.map((s) => [`guide-${s}`, `/help/${s}`, "Read next"]),
   ["not-found", "/this-page-does-not-exist", "ONUS"],
   ["song-missing", `/songs/${missing}`, "Song not found"],
   ...IDEAS_B.mockRoutes,
@@ -848,7 +852,7 @@ export const MOCK_ROUTES = [
   ["settings-featured-list", "/settings", "2 of 6 used"],
   ["explore-open-collabs", "/explore?tab=musicians&open=collabs", "Open to collabs"],
   ["collabs-find-people", "/collabs", "Find people open to collabs"],
-  ["help-collaborators", "/help", "Collaborators on a profile"],
+  ["help-first", "/help", "What are you stuck on?"],
   /* end profile extras routes */
   ...GIFTS.mockRoutes,
   ...CONVO.mockRoutes,
@@ -915,6 +919,7 @@ export const LIVE_ROUTES = [
   ["copyright", "/copyright"],
   ["child-safety", "/child-safety"],
   ["help", "/help"],
+  ["guide", "/help/song-on-the-radio"],
   ["not-found", "/this-page-does-not-exist"],
   ...IDEAS_B.liveRoutes,
   /* ideas-c routes */

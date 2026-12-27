@@ -308,6 +308,13 @@ export default function AuthPage() {
                 </button>
               </div>
             )}
+            {mode === "signin" && (
+              <div className="-mb-2 -mt-2 text-center">
+                <Link to="/help/sign-in-problems" className="pass-quiet">
+                  Can't get in?
+                </Link>
+              </div>
+            )}
             {(picking || mode === "link" || mode === "forgot") && (
               <div className="-mb-2 mt-1 text-center">
                 <button type="button" onClick={() => (picking ? setStep(1) : switchMode("signin"))} className="pass-quiet">
