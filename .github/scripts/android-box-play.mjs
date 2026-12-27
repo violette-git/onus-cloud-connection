@@ -224,13 +224,14 @@ if (kind === "first") {
 }
 
 if (kind === "hurry") {
-  // Left at once, before the song has sounded: with Home, and with the screen off.
-  for (const [name, i, leave] of [["Home right after the tap", 0, home], ["Screen off right after the tap", 1, SLEEP]]) {
+  // Left at once, before the song has sounded: with Home, and with the screen off. A phone only sleeps deeply much later.
+  const dark = () => { sh("dumpsys battery unplug"); sh("input keyevent KEYCODE_SLEEP"); };
+  for (const [name, i, leave] of [["Home right after the tap", 0, home], ["Screen off right after the tap", 1, dark], ["Screen off right after the tap, again", 2, dark]]) {
     await until(() => ask(`!!${embedRow(i)}`), 30000); const old = await ask(`document.querySelector(".oa-dock iframe")?.src ?? ""`);
     for (let f = 0; f < 4; f++) { await tap(embedRow(i)); if (await until(async () => { const now = await ask(`document.querySelector(".oa-dock iframe")?.src ?? ""`); return now && now !== old; }, 5000)) break; }
     const early = (await suno())?.on; leave(); await sleep(120000); const s = await suno();
     say(name, s?.on === true && session("box") === 3 && service("BoxService"), `sounded before leaving ${early === true}, after 120 s playing ${s?.on} at ${s?.t.toFixed(0)} s, box ${session("box")}, service ${service("BoxService")}`);
-    if (leave === SLEEP) AWAKE(); await front(); await tap(`document.querySelector('.oa-docks button')`); await sleep(3000);
+    if (leave !== home) AWAKE(); await front(); await tap(`document.querySelector('.oa-docks button')`); await sleep(3000);
   }
 }
 
