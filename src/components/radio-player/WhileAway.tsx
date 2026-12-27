@@ -2,7 +2,7 @@
  * "While you were away" in the app: under the player on Listen, and on the station page. Its songs go to the app's
  * player as a queue. AwayNote is the label on the cover that leads there, because the player fills the first screen.
  */
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowDown } from "lucide-react";
 import { useSongPlayer } from "../../app/context";
