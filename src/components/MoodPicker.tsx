@@ -3,6 +3,7 @@ import { useState } from "react";
 import { blendsOn, setBlends } from "../lib/blend/feels";
 import { MOODS, moodQueue, useMoodSongs, type Mood } from "../lib/features/mood";
 import type { Song } from "../lib/types";
+import { nativePlayer } from "../native/onusPlayer";
 import { friendlyError } from "../lib/errors";
 import { Toggle } from "./Field";
 import { cx } from "./ui";
@@ -55,6 +56,7 @@ export function BlendSwitch() {
       checked={on}
       onChange={(v) => {
         setBlends(v);
+        void nativePlayer.setBlends(v);
         setOn(v);
       }}
       label="Smooth blends"

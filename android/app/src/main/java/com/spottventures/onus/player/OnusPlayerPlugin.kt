@@ -482,6 +482,13 @@ class OnusPlayerPlugin : Plugin() {
         call.resolve(out)
     }
 
+    /** Smooth blends between the songs of a queue: { on }. */
+    @PluginMethod
+    fun setBlends(call: PluginCall) {
+        Blend.set(context, call.getBoolean("on", true) ?: true)
+        call.resolve()
+    }
+
     /** Radio host settings. No "voices" here: that is how the page knows this is not the old phone voice. */
     @PluginMethod
     fun getVoiceSettings(call: PluginCall) {
