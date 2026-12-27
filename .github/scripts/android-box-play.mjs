@@ -1,7 +1,7 @@
 // Plays songs in the ONUS app on a simulated phone and leaves the app: Home, screen off with the phone asleep, a call,
 // another app's music, headphones out, the notification's buttons, swiping ONUS away, the end of the song.
 // Asks Suno's own player only whether it is playing and how far it is. Nothing is saved from it.
-// Usage: node android-box-play.mjs <apk> <other-sound.apk> <out dir> <away|asleep|long|hands|end|file|starts|first> [minutes]
+// Usage: node android-box-play.mjs <apk> <other-sound.apk> <out dir> <away|asleep|long|hands|end|file|starts|first|hurry> [minutes]
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { quietOldWebView } from "./android-old-webview.mjs";
@@ -223,6 +223,17 @@ if (kind === "first") {
   say("The first song after a fresh install", good === 12, `${good} of 12 started, after ${slow.join(", ")} s`);
 }
 
+if (kind === "hurry") {
+  // Left at once, before the song has sounded: with Home, and with the screen off.
+  for (const [name, i, leave] of [["Home right after the tap", 0, home], ["Screen off right after the tap", 1, SLEEP]]) {
+    await until(() => ask(`!!${embedRow(i)}`), 30000); const old = await ask(`document.querySelector(".oa-dock iframe")?.src ?? ""`);
+    for (let f = 0; f < 4; f++) { await tap(embedRow(i)); if (await until(async () => { const now = await ask(`document.querySelector(".oa-dock iframe")?.src ?? ""`); return now && now !== old; }, 5000)) break; }
+    const early = (await suno())?.on; leave(); await sleep(120000); const s = await suno();
+    say(name, s?.on === true && session("box") === 3 && service("BoxService"), `sounded before leaving ${early === true}, after 120 s playing ${s?.on} at ${s?.t.toFixed(0)} s, box ${session("box")}, service ${service("BoxService")}`);
+    if (leave === SLEEP) AWAKE(); await front(); await tap(`document.querySelector('.oa-docks button')`); await sleep(3000);
+  }
+}
+
 if (kind === "starts") {
   // How often one tap is enough: thirty taps, five songs in turn. A song that never starts gets a look at what its box says.
   let good = 0; const slow = [];
@@ -255,7 +266,7 @@ if (kind === "end") {
 if (kind === "file") {
   // Only the phone's own player and Android's list of sounds are asked: the page may sleep, that player may not.
   const many = () => ask(`JSON.parse(localStorage.getItem("onus:app-queue") ?? "{}").list?.length ?? 0`);
-  for (const path of ["/explore?tab=trending", "/explore?tab=trending", "/played", "/explore?tab=new"]) { await go(path); await sleep(5000); if (!(await until(() => ask(`!!${fileRow}`), 15000))) continue; await tap(fileRow); if ((await until(() => session("file") === 3, 20000)) && (await many()) > 3) break; }
+  for (const path of ["/explore?tab=trending", "/explore?tab=trending", "/played", "/explore?tab=new"]) { await go(path); await sleep(5000); if (!(await until(() => ask(`!!${fileRow}`), 15000))) continue; await tap(fileRow); if ((await until(() => session("file") === 3, 20000)) && (await until(async () => (await many()) > 3, 8000))) break; }
   say("A song with a file, not saved on the phone, starts", session("file") === 3 && (await many()) > 3, `${await many()} songs in line`);
   const place = async () => JSON.parse((await ask(`JSON.stringify({ i: JSON.parse(localStorage.getItem("onus:app-queue") ?? "{}").index, of: JSON.parse(localStorage.getItem("onus:app-queue") ?? "{}").list?.length, at: Number(localStorage.getItem("onus:app-queue-at")) })`)) ?? "null");
   for (const [name, leave] of [["Home, another app in front", home], ["Screen off, the phone asleep", SLEEP]]) {
