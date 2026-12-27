@@ -23,7 +23,7 @@ export function useMyPlaylists(enabled = true) {
 }
 
 /** "with Ada" on someone else's list, "with friends" on yours. */
-export const togetherLine = (p: MyPlaylist): string | null => (p.state === "mine" ? (p.people ? "Built with friends" : null) : `${displayName({ handle: p.owner_handle, display_name: p.owner_name, avatar_url: null })}'s, built together`);
+export const togetherLine = (p: MyPlaylist): string | null => (p.state === "mine" ? (p.people ? "Built with friends" : null) : `${displayName({ handle: p.owner_handle, display_name: p.owner_name })}'s, built together`);
 
 function useAllMyPlaylists(enabled: boolean) {
   const { user } = useAuth();

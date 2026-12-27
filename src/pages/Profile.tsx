@@ -238,7 +238,7 @@ function ProfilePlaylists({ profileId, isMe }: { profileId: string; isMe: boolea
   const theirs = isMe ? [...together.asked, ...(together.data ?? []).filter((p) => p.state === "in")] : [];
   const mine = new Map((together.data ?? []).map((p) => [p.id, togetherLine(p)]));
   const rows = [
-    ...theirs.map((p) => ({ p, note: p.state === "asked" ? `${displayName({ handle: p.owner_handle, display_name: p.owner_name, avatar_url: null })} wants to build it with you` : togetherLine(p) })),
+    ...theirs.map((p) => ({ p, note: p.state === "asked" ? `${displayName({ handle: p.owner_handle, display_name: p.owner_name })} wants to build it with you` : togetherLine(p) })),
     ...(q.data ?? []).map((p) => ({ p, note: mine.get(p.id) ?? null })),
   ];
   return (
