@@ -15,6 +15,7 @@ registerHooks({
     return next(name, ctx);
   },
 });
+const { readSongTags } = await import("./songTags.ts");
 const { readTags, sunoClaims } = await import("../../../radio/tags.ts");
 const { handleRadio } = await import("../../../radio/routes.ts");
 const { handlePicture } = await import("../../../pictures/routes.ts");
@@ -43,58 +44,74 @@ const suno = (name, link = LINK, title = "Demo song") => tag([frame("TIT2", utf1
 const wav = (...chunks) => cat("RIFF", le(9), "WAVE", ...chunks.map(([id, body]) => cat(id, le(body.length), body, body.length % 2 ? [0] : [])));
 const mp3 = (t = Buffer.alloc(0), frames = 1300) => cat(t, ...Array(frames).fill(cat([0xff, 0xfb, 0x90, 0x00], new Uint8Array(413))));
 
-test("reads the title, the name and the song from a Suno download", () => {
-  assert.deepEqual(readTags(mp3(suno("Demo Name"), 2)), { title: "Demo song", artist: "Demo Name", sunoId: SID });
-  assert.deepEqual(sunoClaims(suno("Demo Name")), { name: "Demo Name", sunoId: SID });
-  assert.equal(readTags(suno("x", `${LINK.toUpperCase().replace("HTTPS://SUNO.COM/SONG", "https://www.suno.com/song")}?sh=1\0`)).sunoId, SID, "a www address, capitals and a query are fine");
+test("reads the title, the name and the song from a Suno download", async () => {
+  assert.deepEqual(await readTags(mp3(suno("Demo Name"), 2)), { title: "Demo song", artist: "Demo Name", sunoId: SID });
+  assert.deepEqual(await sunoClaims(suno("Demo Name")), { name: "Demo Name", sunoId: SID });
+  assert.equal((await readTags(suno("x", `${LINK.toUpperCase().replace("HTTPS://SUNO.COM/SONG", "https://www.suno.com/song")}?sh=1\0`))).sunoId, SID, "a www address, capitals and a query are fine");
 });
-test("every way of writing text, in both versions", () => {
+test("every way of writing text, in both versions", async () => {
   for (const v of [3, 4])
     for (const [how, say] of [["latin", latin], ["utf-16", utf16], ["utf-16 big", utf16be], ["utf-8", utf8]])
-      assert.equal(readTags(tag([frame("TPE1", say("Zoë B"), { v })], { v })).artist, "Zoë B", `${how} in 2.${v}`);
-  assert.equal(readTags(tag([frame("TPE1", utf8("愛 🎧"))])).artist, "愛 🎧");
-  assert.equal(readTags(tag([frame("TPE1", utf8("One\0Two"))])).artist, "One", "the first of several");
-  assert.equal(readTags(tag([frame("TPE1", utf8("  a \n b\u200b\u0007 \0"))])).artist, "a b", "one line, nothing hidden");
-  assert.equal([...readTags(tag([frame("TPE1", utf8("🎧".repeat(300)))])).artist].length, 80);
-  assert.equal(readTags(tag([frame("TPE1", utf8(" \u200b "))])).artist, null);
+      assert.equal((await readTags(tag([frame("TPE1", say("Zoë B"), { v })], { v }))).artist, "Zoë B", `${how} in 2.${v}`);
+  assert.equal((await readTags(tag([frame("TPE1", utf8("愛 🎧"))]))).artist, "愛 🎧");
+  assert.equal((await readTags(tag([frame("TPE1", utf8("One\0Two"))]))).artist, "One", "the first of several");
+  assert.equal((await readTags(tag([frame("TPE1", utf8("  a \n b\u200b\u0007 \0"))]))).artist, "a b", "one line, nothing hidden");
+  assert.equal([...(await readTags(tag([frame("TPE1", utf8("🎧".repeat(300)))]))).artist].length, 80);
+  assert.equal((await readTags(tag([frame("TPE1", utf8(" \u200b "))]))).artist, null);
 });
-test("the odd corners of the format", () => {
+test("the odd corners of the format", async () => {
   const long = "n".repeat(200);
   const next = () => frame("TIT2", utf8("Next"));
-  assert.equal(readTags(tag([frame("APIC", new Uint8Array(300), { size: be(300) }), next()])).title, "Next", "2.4 sizes written the 2.3 way");
-  assert.equal(readTags(tag([frame("TXXX", utf8(long)), next()])).title, "Next");
-  assert.equal(readTags(cat("ID3", [4, 0, 0x40], safe(60), safe(6), [1, 0], next(), new Uint8Array(40))).title, "Next", "an extended header");
-  assert.equal(readTags(tag([frame("TPE1", cat([1, 0xff, 0x00, 0xfe], Buffer.from("Hi", "utf16le")), { how: 0x02 })])).artist, "Hi", "a frame with unsynchronisation");
-  assert.equal(readTags(tag([frame("TPE1", cat(safe(3), utf8("Hi")), { how: 0x01 })])).artist, "Hi", "a frame that states its length");
-  assert.equal(readTags(cat("ID3", [3, 0, 0x80], safe(18), "TPE1", be(7), [0, 0, 1, 0xff, 0x00, 0xfe], Buffer.from("Hi", "utf16le"))).artist, "Hi", "a whole tag with it");
-  assert.equal(readTags(tag([frame("TPE1", utf8("x"), { how: 0x08 }), next()])).artist, null, "squeezed: left alone");
+  assert.equal((await readTags(tag([frame("APIC", new Uint8Array(300), { size: be(300) }), next()]))).title, "Next", "2.4 sizes written the 2.3 way");
+  assert.equal((await readTags(tag([frame("TXXX", utf8(long)), next()]))).title, "Next");
+  assert.equal((await readTags(cat("ID3", [4, 0, 0x40], safe(60), safe(6), [1, 0], next(), new Uint8Array(40)))).title, "Next", "an extended header");
+  assert.equal((await readTags(tag([frame("TPE1", cat([1, 0xff, 0x00, 0xfe], Buffer.from("Hi", "utf16le")), { how: 0x02 })]))).artist, "Hi", "a frame with unsynchronisation");
+  assert.equal((await readTags(tag([frame("TPE1", cat(safe(3), utf8("Hi")), { how: 0x01 })]))).artist, "Hi", "a frame that states its length");
+  assert.equal((await readTags(cat("ID3", [3, 0, 0x80], safe(18), "TPE1", be(7), [0, 0, 1, 0xff, 0x00, 0xfe], Buffer.from("Hi", "utf16le")))).artist, "Hi", "a whole tag with it");
+  assert.equal((await readTags(tag([frame("TPE1", utf8("x"), { how: 0x08 }), next()]))).artist, null, "squeezed: left alone");
 });
-test("a WAV carries the same tags in its own part, before or after the sound", () => {
+test("a WAV carries the same tags in its own part, before or after the sound", async () => {
   const t = suno("Demo Name");
-  for (const w of [wav(["fmt ", new Uint8Array(16)], ["data", new Uint8Array(1001)], ["id3 ", t]), wav(["ID3 ", t], ["data", new Uint8Array(10)])]) assert.equal(sunoClaims(w).name, "Demo Name");
-  assert.deepEqual(sunoClaims(wav(["data", new Uint8Array(99)])), { name: null, sunoId: null });
+  for (const w of [wav(["fmt ", new Uint8Array(16)], ["data", new Uint8Array(1001)], ["id3 ", t]), wav(["ID3 ", t], ["data", new Uint8Array(10)])]) assert.equal((await sunoClaims(w)).name, "Demo Name");
+  assert.deepEqual(await sunoClaims(wav(["data", new Uint8Array(99)])), { name: null, sunoId: null });
 });
-test("only a real Suno song link counts, and a name counts only next to one", () => {
+test("only a real Suno song link counts, and a name counts only next to one", async () => {
   for (const bad of [`https://suno.com.evil.example/song/${SID}`, `http://suno.com/song/${SID}`, `https://suno.com/song/${SID}0`, "https://suno.com/s/abc", `https://evil.example/?https://suno.com/song/${SID}`])
-    assert.deepEqual(sunoClaims(suno("Demo Name", bad)), { name: null, sunoId: null }, bad);
-  assert.deepEqual(sunoClaims(tag([frame("TPE1", utf8("My band"))])), { name: null, sunoId: null }, "a file from another program");
+    assert.deepEqual(await sunoClaims(suno("Demo Name", bad)), { name: null, sunoId: null }, bad);
+  assert.deepEqual(await sunoClaims(tag([frame("TPE1", utf8("My band"))])), { name: null, sunoId: null }, "a file from another program");
 });
-test("broken, cut and hostile files never throw and never take long", () => {
+test("the page and the worker read every file the same way", async () => {
+  const note = `made with suno; created=2026-01-01T00:00:00; id=${SID}`;
+  const info = (id, text) => cat(id, le(text.length + 1), text, [0], text.length % 2 ? [] : [0]);
+  const box = (id, ...x) => { const b = cat(...x); return cat(be(b.length + 8), id, b); };
+  const said = (text) => box("data", be(1), be(0), Buffer.from(text));
+  for (const [what, file] of Object.entries({
+    "a note with the id": tag([frame("TPE1", utf8("Demo Name")), frame("COMM", cat([3], "eng", [0], note))]),
+    "the id in another note": tag([frame("TXXX", cat([3], "comment", [0], note)), frame("TPE1", utf8(" \0Demo\u200b Name\0Two"))]),
+    "a WAV with a list": wav(["LIST", cat("INFO", info("IART", "Demo Name"), info("ICMT", note))], ["data", new Uint8Array(9)]),
+    "an M4A": cat(box("ftyp", "M4A "), box("moov", box("udta", box("meta", be(0), box("ilst", box("\u00a9ART", said("Demo Name")), box("\u00a9cmt", said(note)))))), box("mdat", new Uint8Array(999))),
+  })) {
+    const page = await readSongTags(new Blob([file]));
+    assert.deepEqual([page.artist, page.sunoId], ["Demo Name", SID], what);
+    assert.deepEqual(await sunoClaims(file), { name: page.artist, sunoId: page.sunoId }, what);
+  }
+});
+test("broken, cut and hostile files never throw and never take long", async () => {
   const whole = suno("Demo Name");
-  for (let n = 0; n <= whole.length; n++) readTags(whole.subarray(0, n));
+  for (let n = 0; n <= whole.length; n++) await readTags(whole.subarray(0, n));
   let seed = 7;
   const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
   const started = performance.now();
   for (let i = 0; i < 3000; i++) {
     const b = Buffer.from(i % 2 ? whole : wav(["id3 ", whole]));
     for (let k = 0; k < 6; k++) b[Math.floor(rnd() * b.length)] = Math.floor(rnd() * 256);
-    const t = readTags(b);
+    const t = await readTags(b);
     assert.ok(t.artist === null || [...t.artist].length <= 80);
   }
-  assert.deepEqual(readTags(new Uint8Array(0)), { title: null, artist: null, sunoId: null });
-  readTags(cat("RIFF", le(0), "WAVE", "data", [255, 255, 255, 255], new Uint8Array(64)));
-  readTags(cat("RIFF", le(0), "WAVE", ...Array(100000).fill(cat("junk", le(0)))));
-  readTags(cat("ID3", [4, 0, 0], safe(2 ** 27), ...Array(100000).fill(frame("TXXX", new Uint8Array(0)))));
+  assert.deepEqual(await readTags(new Uint8Array(0)), { title: null, artist: null, sunoId: null });
+  await readTags(cat("RIFF", le(0), "WAVE", "data", [255, 255, 255, 255], new Uint8Array(64)));
+  await readTags(cat("RIFF", le(0), "WAVE", ...Array(100000).fill(cat("junk", le(0)))));
+  await readTags(cat("ID3", [4, 0, 0], safe(2 ** 27), ...Array(100000).fill(frame("TXXX", new Uint8Array(0)))));
   assert.ok(performance.now() - started < 5000);
 });
 

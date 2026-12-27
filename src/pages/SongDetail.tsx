@@ -15,6 +15,7 @@ import { useSongStats } from "../hooks/useSocial";
 import { usePlayables } from "../app/songs";
 import { Avatar } from "../components/Avatar";
 import { SongCoverPlate } from "../components/CoverPlate";
+import { SongCoverTool } from "../components/SongCoverTool";
 import { MarkTape, SignalBars, useSongMark } from "../components/OnAir";
 import { ConfirmDialog, Modal } from "../components/Dialog";
 import { AddToPlaylistButton } from "../components/Playlists";
@@ -325,6 +326,7 @@ export default function SongDetail() {
       </div>
 
       <Modal open={editing} onClose={() => setEditing(false)} title="Edit song">
+        <SongCoverTool song={song} />
         <SongEditForm
           initial={{ title: song.title, description: song.description ?? "", genres: song.genres ?? [] }}
           tool={{

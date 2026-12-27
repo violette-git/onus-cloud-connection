@@ -245,6 +245,9 @@ export default function HelpPage() {
             <ul className="mt-3">
               <li>Songs with a file can play on ONUS Radio and in the app. You can add 20 files a day.</li>
               <li>No file? Paste the Suno links instead, one or a whole list, and type each title. Those songs play in Suno's own player.</li>
+              <li>
+                Share from the Suno app: press Share on a song and pick ONUS, and it opens in the box. This works in the newest ONUS app, and with ONUS added to an Android home screen from Chrome. On an iPhone, choose Copy link in Suno and paste it.
+              </li>
               <li>The first time you add files, ONUS asks which Suno plan you downloaded them on and whether the songs are yours. You can have it use the same answers every time.</li>
               <li>Pick a genre when a song is up. Without one, it only plays on the main channel.</li>
             </ul>

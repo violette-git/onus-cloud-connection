@@ -6,10 +6,10 @@ import { cleanJpeg } from "../../src/pictures/jpeg.ts";
 import { ME, uuid } from "../mock-data.mjs";
 
 const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "content-type": "application/json" };
-const TITLES = ["Cloakroom ticket", "Salt lamp", "Porch light", "Paper route", "Tin roof", "Second kettle", "Ferry timetable", "Loose change", "Allotment", "A long goodbye to the last bus out of town"].map((t) => `Demo ${t.toLowerCase()}`);
+export const TITLES = ["Cloakroom ticket", "Salt lamp", "Porch light", "Paper route", "Tin roof", "Second kettle", "Ferry timetable", "Loose change", "Allotment", "A long goodbye to the last bus out of town"].map((t) => `Demo ${t.toLowerCase()}`);
 const INKS = [[255, 90, 168], [124, 200, 255], [215, 255, 63], [255, 138, 61], [201, 167, 255]];
-const sid = (n) => `0f0e0d0c-0b0a-4908-8706-${String(n).padStart(12, "0")}`;
-const linkOf = (n) => `https://suno.com/song/${sid(n)}`;
+export const sid = (n) => `0f0e0d0c-0b0a-4908-8706-${String(n).padStart(12, "0")}`;
+export const linkOf = (n) => `https://suno.com/song/${sid(n)}`;
 
 /* ---------- made-up files ---------- */
 const le = (n) => { const b = Buffer.alloc(4); b.writeUInt32LE(n); return b; };
@@ -22,7 +22,7 @@ function png([r, g, b], n) {
   const part = (name, body) => { const x = Buffer.concat([Buffer.from(name), body]); return Buffer.concat([be(body.length), x, be(crcOf(x))]); };
   return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 13, 10, 26, 10]), part("IHDR", Buffer.concat([be(side), be(side), Buffer.from([8, 2, 0, 0, 0])])), part("IDAT", deflateSync(rows)), part("IEND", Buffer.alloc(0))]);
 }
-function song({ title, n, artist = "demo.maker", lyrics, seconds = 34, name, tagged = true }) {
+export function song({ title, n, artist = "demo.maker", lyrics, seconds = 34, name, tagged = true }) {
   const rate = 8000;
   const frames = Buffer.concat([
     frame("TIT2", [3], title), frame("WOAS", n ? linkOf(n) : "https://example.com"), frame("TPE1", [3], artist),
@@ -65,7 +65,7 @@ function zipOf(files) {
 const ten = () => TITLES.map((title, i) => song({ title, n: i + 1 }));
 
 /** A made-up ONUS behind the page: remembers what was sent and answers as the real one would. */
-function onus({ standing = true, left = 20, names = ["demo.maker"], songs = [], held = {}, flag = true, noConfirm = false, confirmName = "ok", lyricsFail = false } = {}) {
+export function onus({ standing = true, left = 20, names = ["demo.maker"], songs = [], held = {}, flag = true, noConfirm = false, confirmName = "ok", lyricsFail = false } = {}) {
   const log = { songs: [], files: [], covers: [], lyrics: [], genres: [], standing: [], names: [], confirms: 0 };
   const mine = [
     { id: uuid(701), title: "Demo song: Porch Light", suno_song_id: sid(501), genres: ["Soul"], made_with: "suno", ai_level: "ai_core" },
@@ -131,7 +131,7 @@ function onus({ standing = true, left = 20, names = ["demo.maker"], songs = [], 
   return { routes, log, mine };
 }
 
-const SIZES = [["phone", {}], ["small-phone", { size: [320, 640] }], ["flip", { size: [360, 374] }], ["fold", { size: [768, 830] }], ["wide", { wide: true }]];
+export const SIZES = [["phone", {}], ["small-phone", { size: [320, 640] }], ["flip", { size: [360, 374] }], ["fold", { size: [768, 830] }], ["wide", { wide: true }]];
 const SCREEN = { fullPage: true };
 
 export default async ({ open, say, picture, seen: soon, sideways, workerFetch, out }) => {

@@ -656,7 +656,7 @@ function addArgs(t: SongFileTicket): Record<string, unknown> {
  * the database compares what the file says, not what a browser says it says (song_file_add_checked).
  */
 async function addChecked(cfg: RadioConfig, who: Who, secret: string, file: SongFileTicket, bytes: Uint8Array): Promise<{ ok: boolean; status: number; data: unknown }> {
-  const { name, sunoId } = sunoClaims(bytes);
+  const { name, sunoId } = await sunoClaims(bytes);
   const ticket = await uploadTicket(secret, [...ticketParts(file), sunoId ?? "", name ?? ""], "v3");
   return rpc(cfg, who, "song_file_add_checked", { ...addArgs(file), p_suno_id: sunoId, p_suno_name: name, p_ticket: ticket });
 }

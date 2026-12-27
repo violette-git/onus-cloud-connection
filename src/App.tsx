@@ -283,6 +283,7 @@ export function App() {
               </RequireAuth>
             }
           />
+          <Route path="songs/shared" element={<Navigate to="/songs/new?shared=1&missed=1" replace />} />
           <Route path="songs/:id" element={<SongDetail />} />
           <Route path="songs/:id/family" element={<SongFamily />} />
           <Route path="posts/:id" element={<PostDetail />} />

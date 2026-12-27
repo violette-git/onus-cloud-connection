@@ -87,7 +87,7 @@ test("sizes that lie, cut files and noise give empty answers, never an error", a
 test("a long title is cut and control characters go", async () => {
   const t = await read(tag(4, [frame(4, "TIT2", cat([3], enc.encode(`a\u0007b\n${"y".repeat(400)}`)))]));
   assert.equal(t.title.length, 200);
-  assert.ok(t.title.startsWith("a b y"));
+  assert.ok(t.title.startsWith("ab y"));
 });
 
 const chunk = (name, body) => cat(name, l32(body.length), body, body.length % 2 ? [0] : []);

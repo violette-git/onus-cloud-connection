@@ -101,7 +101,8 @@ test("the name is asked about once, the most common one, only when the person ha
   assert.equal(nameToAsk(rows, { names: [], notMine: ["TWO"] }), "One");
   assert.equal(nameToAsk(rows, { names: ["x"], notMine: [] }), null);
   assert.equal(nameToAsk(rows, { names: null, notMine: [] }), null);
-  assert.equal(sameName(" @Demo  Maker"), "demo maker");
+  for (const n of [" @Demo  Maker", "demo.maker", "Demo_Maker", "demomaker"]) assert.equal(sameName(n), "demomaker");
+  assert.equal(sameName("._."), "._.");
 });
 
 test("rows that need the person float up, and stay put once they are sorted", () => {
