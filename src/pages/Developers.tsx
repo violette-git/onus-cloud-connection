@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { Check, Copy, FileJson, Play, Search } from "lucide-react";
+import { Check, ChevronDown, Copy, FileJson, Play, Search } from "lucide-react";
 import { ApiKeys } from "../components/ApiKeys";
 import { useToast } from "../components/Toast";
 import { Button, buttonClass, cx } from "../components/ui";
@@ -295,8 +295,8 @@ export default function DevelopersPage() {
             </div>
           ))}
         </nav>
-        <details className="mt-3 rounded-card border border-ink-600 bg-ink-900 lg:hidden">
-          <summary className="flex min-h-[44px] cursor-pointer items-center px-4 font-semibold text-fg">On this page</summary>
+        <details className="group mt-3 rounded-card border border-ink-600 bg-ink-900 lg:hidden">
+          <summary className="flex min-h-[44px] cursor-pointer items-center justify-between px-4 font-semibold text-fg">On this page <ChevronDown className="h-5 w-5 text-fg-muted transition-transform group-open:rotate-180" aria-hidden /></summary>
           <ul className="border-t border-ink-600 px-4 py-2 sm:columns-2">
             {NAV.flatMap((g) => g.items).map((i) => <li key={i.id}><a href={`#${i.id}`} className="link inline-flex min-h-[36px] items-center text-sm">{i.title}</a></li>)}
           </ul>
