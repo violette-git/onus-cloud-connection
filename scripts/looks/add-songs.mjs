@@ -134,7 +134,7 @@ export function onus({ standing = true, left = 20, names = ["demo.maker"], songs
 export const SIZES = [["phone", {}], ["small-phone", { size: [320, 640] }], ["flip", { size: [360, 374] }], ["fold", { size: [768, 830] }], ["wide", { wide: true }]];
 const SCREEN = { fullPage: true };
 
-export default async ({ open, say, picture, seen: soon, sideways, workerFetch, out }) => {
+export default async ({ open, say, picture, seen: soon, sideways, workerFetch, out, APP }) => {
   // Making the smaller copies takes a while on a busy machine.
   const seen = (l) => l.first().waitFor({ state: "visible", timeout: 45_000 }).then(() => true, () => false);
 
@@ -163,8 +163,8 @@ export default async ({ open, say, picture, seen: soon, sideways, workerFetch, o
     let presses = 0;
     const press = async (l) => (await l.click(), presses++);
     const p = await open(size === "phone" || size === "wide" ? `/u/${ME.handle}` : "/songs/new", { ...opts, routes: house.routes });
-    if (size === "phone") await press(p.getByRole("link", { name: "Add songs", exact: true }).first());
-    if (size === "wide") {
+    if (size === "phone" || (APP && size === "wide")) await press(p.getByRole("link", { name: "Add songs", exact: true }).first());
+    if (size === "wide" && !APP) {
       const head = p.locator("header").getByRole("link", { name: "Add songs" });
       say("wide: Add songs is in the header", await seen(head));
       say("wide: and the header still fits", (await sideways(p)) <= 0 && (await p.evaluate(() => { const r = document.querySelector("header .container-onus").getBoundingClientRect(); const last = [...document.querySelectorAll("header .container-onus a, header .container-onus button")].filter((x) => x.offsetWidth).map((x) => x.getBoundingClientRect()); return last.every((x) => x.right <= r.right + 1 && x.height <= 50) && Math.max(...last.map((x) => x.right)) <= innerWidth; })));

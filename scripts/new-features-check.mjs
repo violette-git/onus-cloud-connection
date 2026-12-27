@@ -69,6 +69,8 @@ for (const f of readdirSync("scripts/looks").filter((x) => x.endsWith(".mjs") &&
     console.log(ok ? "pass" : "FAIL", `${name}: ${what}`, more);
   };
   const contexts = [];
+  // What one look answers for the worker is not left for the next one.
+  workerFetch.length = 0;
   /** A fresh page with demo data. opts: signedIn, wide, size [w, h], app (false = the plain website even in an app run), routes [[glob, handler]] */
   const open = async (path, opts = {}) => {
     const { signedIn = true, wide = false, size, routes: more = [] } = opts;

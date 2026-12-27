@@ -111,7 +111,18 @@ const shelf = () => sh(`run-as ${PKG} ls cache/incoming`).trim().split(/\s+/).fi
 const nothingSent = async () => ((await val("sessionStorage.sent ?? ''")) ?? "") === "";
 const dump = () => { sh("rm -f /sdcard/ui.xml; uiautomator dump /sdcard/ui.xml"); return adbRaw("exec-out", "cat", "/sdcard/ui.xml").toString(); };
 const nodes = () => [...dump().matchAll(/<node[^>]*>/g)].map(([t]) => { const a = (k) => (new RegExp(` ${k}="([^"]*)"`).exec(t)?.[1] ?? "").replace(/&amp;/g, "&"); const [x1, y1, x2, y2] = (a("bounds").match(/\d+/g) ?? [0, 0, 0, 0]).map(Number); return { text: a("text"), desc: a("content-desc"), id: a("resource-id"), x: (x1 + x2) / 2, y: (y1 + y2) / 2 }; });
+/** Slow simulated phones say that their own home screen hangs, on top of everything. */
+async function calm() {
+  for (let i = 0; i < 3; i++) {
+    const all = nodes();
+    if (!all.some((x) => /isn't responding|keeps stopping/.test(x.text))) return;
+    const go = all.find((x) => /^Close app$/.test(x.text)) ?? all.find((x) => /^Wait$/.test(x.text));
+    if (go) sh(`input tap ${go.x} ${go.y}`);
+    await sleep(3);
+  }
+}
 async function tapOn(re, { hold = false, tries = 8 } = {}) {
+  await calm();
   for (let i = 0; i < tries; i++) {
     const at = nodes().find((x) => re.test(x.text) || re.test(x.desc) || re.test(x.id));
     if (at) { sh(hold ? `input swipe ${at.x} ${at.y} ${at.x} ${at.y} 900` : `input tap ${at.x} ${at.y}`); await sleep(1.5); return true; }
@@ -240,11 +251,13 @@ kill();
 sh(`am start -W -a android.intent.action.VIEW -d 'onus://open/songs/new' ${PKG}`);
 await reach();
 await sleep(5);
+await calm();
 const btn = JSON.parse((await val(`(()=>{const b=[...document.querySelectorAll('main button')].find(b=>/Choose files/i.test(b.textContent));if(!b)return null;b.scrollIntoView({block:'center'});const r=b.getBoundingClientRect();return JSON.stringify({x:(r.x+r.width/2)*devicePixelRatio,y:(r.y+r.height/2)*devicePixelRatio})})()`)) ?? "null");
 if (btn) {
   const [, left, top] = dump().match(/class="android\.webkit\.WebView"[^>]*bounds="\[(\d+),(\d+)\]/) ?? [0, 0, 0];
   sh(`input tap ${Math.round(btn.x + +left)} ${Math.round(btn.y + +top)}`);
   await sleep(5);
+  await calm();
   shot("9-picker");
   say(/documentsui/.test(front()), "Choose files opens the phone's picker", front());
   if (!nodes().some((x) => /Demo Lantern/.test(x.text))) { await tapOn(/^Show roots$/, { tries: 2 }); await tapOn(/^Downloads$/, { tries: 3 }); }
@@ -262,6 +275,7 @@ if (btn) {
 kill();
 sh("am start -W -a android.intent.action.VIEW -t vnd.android.document/root -d content://com.android.providers.downloads.documents/root/downloads");
 await sleep(4);
+await calm();
 if (!nodes().some((x) => /Demo Lantern/.test(x.text))) { await tapOn(/^Show roots$/, { tries: 2 }); await tapOn(/^Downloads$/, { tries: 3 }); }
 if (await tapOn(/^Demo Lantern\.mp3$/, { hold: true, tries: 3 })) {
   await tapOn(/^Demo Kettle\.wav$/);
