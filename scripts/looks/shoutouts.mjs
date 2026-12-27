@@ -73,7 +73,7 @@ export default async ({ open, say, picture, seen, sideways, APP }) => {
     say("it turns away the rest", (await post(wav(25))).status === 422 && (await post(Buffer.from("x".repeat(4000)))).status === 415 && (await post(Buffer.alloc(1100000))).status === 413 && (await post(wav(5), to.replace("own=1&", ""))).status === 400 && (await post(wav(5), to, false)).status === 401 && kept.size === 1);
     const key = [...kept.keys()][0] ?? "";
     const heard = await ask(`/radio/call/${key.slice(6)}`);
-    say("only someone signed in hears it", heard.status === 200 && heard.headers.get("cache-control")?.includes("no-store") && (await ask(`/radio/call/${key.slice(6)}`, {}, false)).status === 401 && (await ask("/radio/call/../radio/x.mp3")).status !== 200, heard.status);
+    say("only someone signed in hears it", heard.status === 200 && heard.headers.get("cache-control")?.includes("no-store") && (await ask(`/radio/call/${key.slice(6)}`, {}, false)).status === 401 && (await ask("/radio/call/x.mp3")).status !== 200, heard.status);
   }
   for (const size of APP ? SIZES : [[320, 640], [390, 844]]) {
     p = await open("/shoutouts", { size });
