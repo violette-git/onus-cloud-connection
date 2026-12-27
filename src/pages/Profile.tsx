@@ -19,7 +19,7 @@ import { MyAvatarButton, MyBannerButton } from "../components/PictureEditor";
 import { DaysCard } from "../components/DaysCard";
 import { CollabCard, RequestCard } from "../components/Cards";
 import { ConfirmDialog } from "../components/Dialog";
-import { NewPlaylistButton, sortPlaylists } from "../components/Playlists";
+import { NewPlaylistButton, sortPlaylists, togetherLine, useMyPlaylists } from "../components/Playlists";
 import { PostCard } from "../components/Posts";
 import { ReportButton } from "../components/ReportButton";
 import { FlyerButton } from "../components/ShareButton";
@@ -233,6 +233,14 @@ function ProfilePlaylists({ profileId, isMe }: { profileId: string; isMe: boolea
       return sortPlaylists((data ?? []) as Playlist[]);
     },
   });
+  // On your own page also the ones you build with a friend, and open invites first.
+  const together = useMyPlaylists(isMe);
+  const theirs = isMe ? [...together.asked, ...(together.data ?? []).filter((p) => p.state === "in")] : [];
+  const mine = new Map((together.data ?? []).map((p) => [p.id, togetherLine(p)]));
+  const rows = [
+    ...theirs.map((p) => ({ p, note: p.state === "asked" ? `${displayName({ handle: p.owner_handle, display_name: p.owner_name, avatar_url: null })} wants to build it with you` : togetherLine(p) })),
+    ...(q.data ?? []).map((p) => ({ p, note: mine.get(p.id) ?? null })),
+  ];
   return (
     <div>
       {isMe && (
@@ -244,7 +252,7 @@ function ProfilePlaylists({ profileId, isMe }: { profileId: string; isMe: boolea
         <SkeletonCards count={3} />
       ) : q.isError ? (
         <ErrorState error={q.error} onRetry={() => q.refetch()} />
-      ) : !q.data?.length ? (
+      ) : !rows.length ? (
         <EmptyState
           icon={<ListMusic className="h-5 w-5" aria-hidden />}
           title="No playlists yet"
@@ -252,13 +260,14 @@ function ProfilePlaylists({ profileId, isMe }: { profileId: string; isMe: boolea
         />
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {q.data.map((p) => (
+          {rows.map(({ p, note }) => (
             <li key={p.id}>
               <Link to={`/playlists/${p.id}`} className="card card-hover flex h-full items-start gap-4 p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring">
                 <CoverPlate seed={p.id} title={p.title} className="h-12 w-12" />
                 <span className="min-w-0">
                   <span className="block truncate font-semibold text-fg">{p.title}</span>
                   {p.description && <span className="mt-1 line-clamp-2 block text-sm text-fg-muted">{p.description}</span>}
+                  {note && <span className="mt-1 block text-xs font-medium text-accent-text">{note}</span>}
                 </span>
               </Link>
             </li>

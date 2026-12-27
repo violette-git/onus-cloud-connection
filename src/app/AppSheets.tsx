@@ -2,17 +2,18 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { CalendarHeart, Clapperboard, Code, ArrowDown, ArrowLeftRight, ArrowRight, ArrowUp, AudioLines, Check, Disc3, Gift, HandHeart, Heart, ListEnd, ListMusic, ListPlus, MessageSquareText, Mic, Moon, Plus, Quote, Radio, ScrollText, Send, Share2, User, Users, Waypoints, X } from "lucide-react";
+import { CalendarHeart, Clapperboard, Code, ArrowDown, ArrowLeftRight, ArrowRight, ArrowUp, AudioLines, Check, Disc3, Gift, HandHeart, Heart, ListEnd, ListMusic, ListPlus, MessageSquareText, Mic, Moon, Plus, Quote, Radio, Repeat2, ScrollText, Send, Share2, User, Users, Waypoints, X } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { SongCoverPlate } from "../components/CoverPlate";
 import { CommentTree } from "../components/conversation/CommentTree";
 import { SongVoteBar } from "../components/conversation/SongVoteBar";
 import { EMBED_LABEL, EmbedDialog, useSongEmbed } from "../components/embed/EmbedCode";
 import { MadeTags, MadeTagsView } from "../components/MadeTags";
-import { PlaylistForm, addSongToPlaylist, useMyPlaylists } from "../components/Playlists";
+import { PlaylistForm, addSongToPlaylist, togetherLine, useMyPlaylists } from "../components/Playlists";
 import { BlockSchedule } from "../components/radio-player/ChannelPicker";
 import { useRadioPlayer } from "../components/radio-player/RadioPlayerProvider";
 import { ReportButton } from "../components/ReportButton";
+import { RepostLazy } from "../components/repost/RepostButton";
 import { SendSongLazy } from "../components/send/SendSongButton";
 import { SleepChoices } from "../components/SleepTimer";
 import { ErrorState, PageLoading } from "../components/States";
@@ -47,7 +48,9 @@ export function AppSheets() {
     case "addto":
       return open.id ? <AddToSheet key={key} id={open.id} onClose={close} /> : null;
     case "send":
-      return open.id ? <SendSheet key={key} id={open.id} onClose={close} /> : null;
+      return open.id ? <PassOnSheet key={key} id={open.id} how="send" onClose={close} /> : null;
+    case "repost":
+      return open.id ? <PassOnSheet key={key} id={open.id} how="repost" onClose={close} /> : null;
     case "next":
       return <NextSheet key={key} onClose={close} />;
     case "queue":
@@ -198,6 +201,7 @@ function MoreSheet({ id, onClose }: { id: string | null; onClose: () => void }) 
           {hasFile && song && <Lead icon={<ListMusic aria-hidden />} title="Play next" end={null} onClick={() => void s.add(song, "next").then(onClose)} />}
           {hasFile && song && <Lead icon={<ListEnd aria-hidden />} title="Add to the end of the queue" end={null} onClick={() => void s.add(song, "last").then(onClose)} />}
           <Lead icon={<Send aria-hidden />} title="Send to a friend" note="It plays right in your messages" onClick={() => sheet.show("send", id)} />
+          {song && user?.id !== song.owner_id && <Lead icon={<Repeat2 aria-hidden />} title="Repost" note="It shows up for your followers" onClick={() => sheet.show("repost", id)} />}
           <Lead icon={<ListPlus aria-hidden />} title="Add to a playlist" onClick={() => sheet.show("addto", id)} />
           <Lead icon={<Disc3 aria-hidden />} title="Song page" note="Credits, style, lyrics, family tree" onClick={() => sheet.leave(`/songs/${id}`)} />
           {song?.owner && <Lead icon={<User aria-hidden />} title={`@${song.owner.handle}`} note="Their songs, posts and playlists" onClick={() => sheet.leave(`/u/${song.owner!.handle}`)} />}
@@ -222,23 +226,24 @@ function MoreSheet({ id, onClose }: { id: string | null; onClose: () => void }) 
   );
 }
 
-/** Send the song to a friend, in ONUS itself. */
-function SendSheet({ id, onClose }: { id: string; onClose: () => void }) {
+/** Send the song to a friend, or pass it on to your followers, in ONUS itself. */
+function PassOnSheet({ id, how, onClose }: { id: string; how: "send" | "repost"; onClose: () => void }) {
   const { user } = useAuth();
   const toSignIn = useSignInRedirect();
   const q = useSongById(id);
+  const Panel = how === "send" ? SendSongLazy : RepostLazy;
   return (
-    <Sheet title="Send to a friend" onClose={onClose} tall>
+    <Sheet title={how === "send" ? "Send to a friend" : "Repost this song"} onClose={onClose} tall={how === "send"}>
       <div className="px-4 pb-6 pt-1">
         {!user ? (
           <>
-            <p className="oa-note">Sign in to send songs to your friends on ONUS.</p>
+            <p className="oa-note">{how === "send" ? "Sign in to send songs to your friends on ONUS." : "Sign in to repost songs."}</p>
             <Button className="mt-4" onClick={toSignIn}>
               Sign in
             </Button>
           </>
         ) : q.data ? (
-          <SendSongLazy song={q.data} onDone={onClose} />
+          <Panel song={q.data} onDone={onClose} />
         ) : q.isError ? (
           <ErrorState compact error={q.error} onRetry={() => void q.refetch()} />
         ) : q.isSuccess ? (
@@ -307,7 +312,7 @@ function AddToSheet({ id, onClose }: { id: string; onClose: () => void }) {
           <Lead icon={<Heart className={cx(vote.liked && "fill-current text-flare")} aria-hidden />} title="Liked songs" note="Same as pressing the heart" pressed={vote.liked} end={vote.liked ? <Check aria-hidden /> : null} onClick={() => void vote.press(1)} />
           {(lists.data ?? []).map((p) => {
             const there = inside.data?.has(p.id) ?? false;
-            return <Lead key={p.id} icon={<ListMusic aria-hidden />} title={p.title} note={busy === p.id ? "Adding" : undefined} pressed={there} end={there ? <Check aria-label="Already in it" /> : null} onClick={() => !there && !busy && void add(p)} />;
+            return <Lead key={p.id} icon={<ListMusic aria-hidden />} title={p.title} note={busy === p.id ? "Adding" : togetherLine(p) ?? undefined} pressed={there} end={there ? <Check aria-label="Already in it" /> : null} onClick={() => !there && !busy && void add(p)} />;
           })}
           {lists.isError && <Note>Your playlists could not load right now.</Note>}
           <Lead icon={<Plus aria-hidden />} title="New playlist" end={null} onClick={() => setMaking(true)} />
