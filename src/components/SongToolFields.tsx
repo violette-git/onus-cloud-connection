@@ -207,7 +207,7 @@ export function AiLevelPicker({
           ? "Every song needs one. You decide which fits, and it shows on the song's cover and page."
           : "Pick the label that fits your song. You decide what fits. It shows on the song page."}
       </p>
-      <div className="grid gap-2 sm:grid-cols-2" role="radiogroup">
+      <div className={cx("grid gap-2 sm:grid-cols-2", required && "min-[360px]:grid-cols-2")} role="radiogroup">
         {rows.map((l) => {
           const on = (value ?? "") === l.id;
           return (

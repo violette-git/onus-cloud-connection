@@ -1,7 +1,7 @@
 /** One song in the "Add songs" list: a compact line, what it still needs, and its details when opened. */
 import { memo, useId, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { AlertCircle, Check, ChevronDown } from "lucide-react";
+import { AlertCircle, Check, ChevronDown, ExternalLink } from "lucide-react";
 import type { AddRow, RowPatch } from "../../hooks/useAddSongs";
 import { useSunoLink } from "../../hooks/useSunoLink";
 import { canonicalSunoUrl } from "../../lib/features/songTools";
@@ -85,7 +85,7 @@ export const AddSongRow = memo(
     const link = useSunoLink(row.link, (l) => set({ link: l, linkError: null, finding: false }));
     const makes = !plan.songId && !row.madeSongId;
     const song = plan.songId ? songs.get(plan.songId) : undefined;
-    const title = song && row.pick ? songName(song) : row.title.trim() || (song ? songName(song) : row.kind === "link" ? "Song from a link" : row.name);
+    const title = song && row.pick ? songName(song) : row.title.trim() || (song ? songName(song) : row.name);
 
     // A box that was asked for stays while the row is held, or it would vanish at the first letter typed.
     const asked = useRef({ title: false, link: false });
@@ -97,9 +97,16 @@ export const AddSongRow = memo(
 
     const titleBox = (label: ReactNode, ask: boolean) => (
       <div>
-        <label htmlFor={`${id}-t${ask ? "a" : ""}`} className="field-label">
-          {label}
-        </label>
+        <div className="flex items-baseline justify-between gap-3">
+          <label htmlFor={`${id}-t${ask ? "a" : ""}`} className="field-label">
+            {label}
+          </label>
+          {ask && row.kind === "link" && !row.linkError ? (
+            <a href={row.link} target="_blank" rel="noopener noreferrer" className="link -my-3 inline-flex min-h-11 items-center gap-1 text-sm">
+              Hear it on Suno <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+            </a>
+          ) : null}
+        </div>
         <input
           id={`${id}-t${ask ? "a" : ""}`}
           className="input"

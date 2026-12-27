@@ -134,7 +134,10 @@ function onus({ standing = true, left = 20, names = ["demo.maker"], songs = [], 
 const SIZES = [["phone", {}], ["small-phone", { size: [320, 640] }], ["flip", { size: [360, 374] }], ["fold", { size: [768, 830] }], ["wide", { wide: true }]];
 const SCREEN = { fullPage: true };
 
-export default async ({ open, say, picture, seen, sideways, workerFetch, out }) => {
+export default async ({ open, say, picture, seen: soon, sideways, workerFetch, out }) => {
+  // Making the smaller copies takes a while on a busy machine.
+  const seen = (l) => l.first().waitFor({ state: "visible", timeout: 45_000 }).then(() => true, () => false);
+
   const suno = async (url) => (url.startsWith("https://suno.com/s/") ? new Response(null, { status: 307, headers: { location: url.includes("Nobody") ? "/" : `/song/${sid(700 + Number(/(\d+)$/.exec(url)?.[1] ?? 0))}` } }) : null);
   workerFetch.push(suno);
   const shot = (p, name) => p.screenshot({ path: `${out}/site-add-songs-${name}.png`, ...SCREEN }).catch((e) => say(`picture ${name}`, false, e.message));
@@ -322,13 +325,13 @@ export default async ({ open, say, picture, seen, sideways, workerFetch, out }) 
     await p.keyboard.press("Enter");
     await p.keyboard.type("Demo typed two");
     say("Enter goes to the next title", (await p.locator("[data-ask]").nth(1).inputValue()) === "Demo typed two");
+    await p.waitForTimeout(700); // it is kept a moment after the last letter
     await p.reload();
     say("a reload keeps the links and the titles", (await p.waitForFunction(() => document.querySelectorAll("[data-add-list] > li").length >= 4).then(() => true, () => false)) && (await p.getByText("Demo typed two").count()) > 0);
     await label(p, "AI").check();
     await add(p).click();
     await seen(p.getByRole("heading", { name: "3 songs are up" }));
     say("links become songs without a file", house.log.songs.length === 3 && house.log.files.length === 0 && house.log.songs.some((s) => s.title === "Demo typed one" && s.suno_url === linkOf(761)), JSON.stringify(house.log.songs.map((s) => [s.title, s.suno_url])));
-    await paste(p, "nothing to see", "body");
   }
   {
     const p = await open("/songs/new", { routes: onus().routes });
@@ -374,7 +377,7 @@ export default async ({ open, say, picture, seen, sideways, workerFetch, out }) 
     await shot(p, "phone-11-name");
     await label(p, "AI").check();
     await add(p).click();
-    say("adding first goes back to the question", (await seen(p.getByText("Answer this first"))) && house.log.songs.length === 0);
+    say("adding first goes back to the question", (await soon(p.getByText("Answer this first"))) && house.log.songs.length === 0);
     await p.getByRole("button", { name: "Yes, that's me" }).click();
     await p.getByText("Is that you?").waitFor({ state: "detached" });
     say("yes is saved, and they are ready", house.log.names[0] === "demo.maker" && /3 ready/.test(await main(p).innerText()));

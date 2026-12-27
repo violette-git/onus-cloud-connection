@@ -84,7 +84,7 @@ export function FinishSongs({ uid, songs }: { uid: string; songs: FinishSong[] }
               <div className="pb-5">
                 <div className="flex flex-wrap gap-2" role="group" aria-label={`Genres for ${s.title}`}>
                   {GENRE_PRESETS.map((g) => (
-                    <Chip key={g} className="min-h-11" selected={genres.includes(g)} onClick={() => toggle(s.id, g)}>
+                    <Chip key={g} className="max-[1023px]:min-h-11" selected={genres.includes(g)} onClick={() => toggle(s.id, g)}>
                       {g}
                     </Chip>
                   ))}

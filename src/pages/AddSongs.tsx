@@ -12,7 +12,7 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertCircle, ArrowRight, FolderOpen, Info, Plus } from "lucide-react";
+import { AlertCircle, ArrowRight, ChevronDown, FolderOpen, Info, Plus } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { peekDraft, useDraft } from "../hooks/useDraft";
 import { useAddSongs, type AddRow } from "../hooks/useAddSongs";
@@ -320,7 +320,7 @@ export default function AddSongsPage() {
                 ) : null}
               </section>
 
-              <form ref={formRef} onSubmit={(e) => void submit(e)} noValidate data-add-next className="card flex min-w-0 flex-col gap-6 p-5 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto" aria-label="Before they go up">
+              <form ref={formRef} onSubmit={(e) => void submit(e)} noValidate data-add-next className={cx("card flex min-w-0 flex-col gap-6 p-5", (running || standing || !hasFiles || paused || free) && "lg:sticky lg:top-20")} aria-label="Before they go up">
                 {running ? (
                   <div role="status" aria-live="polite" className="flex flex-col gap-3">
                     <p className="font-display text-2xl font-extrabold uppercase stretch-75">
@@ -641,7 +641,7 @@ function Done({
       : "They're on your page and play in Suno's own player. Add their files later to get them on the radio."
     : radio === up.length
       ? "They're on your page, in the app and in line for the radio."
-      : `${radio ? `${radio} in line for the radio, ` : ""}${played.length} playing in the app${fine.length > played.length ? `, ${fine.length - played.length} as Suno links` : ""}.`;
+      : `${radio ? `${radio} in line for the radio, ` : ""}${played.length} playing in the app${fine.length > played.length ? `, ${fine.length - played.length} as ${fine.length - played.length === 1 ? "a Suno link" : "Suno links"}` : ""}.`;
   return (
     <>
       <div className="rounded-cut bg-accent px-6 py-8 text-accent-fg bold:shadow-print-lg sm:px-9 sm:py-10">
@@ -668,13 +668,13 @@ function Done({
           <ul className="mt-3 flex flex-col gap-1.5 text-sm text-fg-soft">
             {back.slice(0, 5).map((r) => (
               <li key={r.key}>
-                <span className="font-semibold text-fg">{r.title.trim() || r.name || "A link"}:</span> {r.message ?? plans.get(r.key)?.text}
+                <span className="font-semibold text-fg">{r.title.trim() || r.name}:</span> {r.message ?? plans.get(r.key)?.text}
               </li>
             ))}
             {back.length > 5 ? <li>And {back.length - 5} more.</li> : null}
           </ul>
           <Button className="mt-4" onClick={onAgain}>
-            Go back to them
+            Go back to {back.length === 1 ? "it" : "them"}
           </Button>
         </section>
       ) : null}
@@ -778,8 +778,9 @@ function NoFileYet({ songs: all }: { songs: MySongForFiles[] }) {
   );
   return (
     <details className="group border-y border-ink-600">
-      <summary className="flex min-h-12 cursor-pointer items-center py-2 text-sm font-semibold text-fg-soft hover:text-fg">
+      <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 py-2 [&::-webkit-details-marker]:hidden text-sm font-semibold text-fg-soft hover:text-fg">
         {without.length === 1 ? "1 song on your page has no file yet" : `${without.length} songs on your page have no file yet`}
+        <ChevronDown className="ml-auto h-5 w-5 shrink-0 text-fg-muted transition-transform group-open:rotate-180" aria-hidden />
       </summary>
       <div className="pb-4">
         {suno.length ? (
