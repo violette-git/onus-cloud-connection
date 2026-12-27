@@ -122,6 +122,18 @@ function describe(n: AppNotification, titles: Titles | undefined): { text: strin
       return { text: "sent the station a dedication or a voice message with", target: song ?? "a song", to: "/admin/radio#radio-shouts" };
     case "shout_on":
       return { text: "plays your dedication or voice message in a few minutes, with", target: song ?? "your song", to: "/radio" };
+    case "party_soon":
+      return { text: "starts a listening party in a few minutes:", target: "go to the party", to: "/parties" };
+    case "crew_ask":
+      return { text: "wants you in", target: "their crew", to: "/crews" };
+    case "crew_in":
+      return { text: "joined", target: "your crew", to: "/crews" };
+    case "mentor_ask":
+      return { text: "wants your help.", target: "Read the question", to: "/mentors" };
+    case "mentor_yes":
+      return { text: "said yes and helps you.", target: "Write to them", to: n.actor ? `/inbox/${n.actor.handle}` : "/mentors" };
+    case "invite_in":
+      return { text: "joined ONUS with your link.", target: "See your chain", to: "/invite" };
     case "battle_on":
       return { text: "is up against you in a song battle with", target: song ?? "your song", to: "/battles" };
     case "swap_thanks":

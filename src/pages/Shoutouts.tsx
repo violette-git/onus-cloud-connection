@@ -1,16 +1,16 @@
 /** /shoutouts: dedicate a song on the radio to someone, or leave the station a voice message. */
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Mic, Search, Square } from "lucide-react";
+import { Mic, Square } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { PageHeader } from "../components/Cards";
-import { SongCoverPlate } from "../components/CoverPlate";
 import { FormError } from "../components/Field";
+import { SongPick } from "../components/SongPick";
 import { VoiceKey } from "../components/radio-player/Shoutout";
 import { useToast } from "../components/Toast";
 import { Button, Chip, cx } from "../components/ui";
 import { friendlyError } from "../lib/errors";
-import { findSongs, whenText, type HourSong } from "../lib/features/radioHours";
+import { whenText, type HourSong } from "../lib/features/radioHours";
 import { CALL_MAX_S, NOTE_MAX, STATE_WORD, TO_MAX, dedicate, dropShout, fetchMyShouts, sendCall, shoutKeys, type Shout } from "../lib/features/shoutouts";
 import { canRecord, startRecording, type Recording } from "../lib/voice/record";
 
@@ -115,50 +115,6 @@ function SendForm() {
         Send it to the station
       </Button>
     </form>
-  );
-}
-
-function SongPick({ value, onChange }: { value: HourSong | null; onChange: (s: HourSong | null) => void }) {
-  const [text, setText] = useState("");
-  const q = useQuery({ queryKey: ["radio-hours", "find", text.trim()], queryFn: () => findSongs(text.trim()), staleTime: 60_000, placeholderData: (was) => was, enabled: value === null });
-  if (value)
-    return (
-      <div className="flex items-center gap-3 rounded border-[1.5px] border-fg p-3">
-        <SongCoverPlate song={value} title={value.title} tags={false} className="w-12 shrink-0" />
-        <span className="min-w-0 flex-1">
-          <span className="block truncate font-semibold">{value.title}</span>
-          <span className="block truncate text-sm text-fg-muted">@{value.handle}</span>
-        </span>
-        <Button variant="ghost" size="sm" onClick={() => onChange(null)}>
-          Change
-        </Button>
-      </div>
-    );
-  return (
-    <div>
-      <label htmlFor="song-find" className="text-sm font-semibold">
-        Which song?
-      </label>
-      <div className="relative">
-        <Search className="pointer-events-none absolute left-3 top-1/2 mt-0.5 h-5 w-5 -translate-y-1/2 text-fg-muted" aria-hidden />
-        <input id="song-find" type="search" value={text} onChange={(e) => setText(e.target.value)} placeholder="Song or artist" className={cx(input, "pl-11")} />
-      </div>
-      <ul className="mt-2 max-h-64 divide-y divide-ink-600 overflow-y-auto border-y border-ink-600" data-testid="song-find">
-        {(q.data ?? []).map((s) => (
-          <li key={s.id}>
-            <button type="button" onClick={() => onChange(s)} className="flex w-full items-center gap-3 py-2 text-left hover:bg-ink-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-ring">
-              <SongCoverPlate song={s} title={s.title} tags={false} className="w-11 shrink-0" />
-              <span className="min-w-0">
-                <span className="block truncate font-semibold">{s.title}</span>
-                <span className="block truncate text-sm text-fg-muted">@{s.handle}</span>
-              </span>
-            </button>
-          </li>
-        ))}
-        {q.data?.length === 0 && <li className="py-4 text-sm text-fg-muted">No song by that name on the radio.</li>}
-        {q.isError && <li className="py-4 text-sm text-warn">{friendlyError(q.error)}</li>}
-      </ul>
-    </div>
   );
 }
 

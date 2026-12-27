@@ -482,6 +482,10 @@ function Rooms() {
 const WALL: Array<[string, string, string]> = [
   ["Feed", "Posts from people you follow", "/feed"],
   ["Forum", "Longer talks, by topic", "/forum"],
+  ["Listening parties", "The same song at the same second", "/parties"],
+  ["Crews", "Small groups with their own chart", "/crews"],
+  ["City scenes", "A city's top 10", "/scenes"],
+  ["Mentors", "Help from artists who did it before", "/mentors"],
   ["Find people", "Who is open to work together", "/find"],
   ["Collabs", "Songs that need a hand", "/collabs"],
   ["Review swap", "Three honest reviews of your song", "/swap"],
@@ -489,6 +493,7 @@ const WALL: Array<[string, string, string]> = [
   ["Requests", "Songs people want made", "/requests"],
   ["Recipes", "Prompts to copy or fork", "/recipes"],
   ["Relays", "One prompt, passed around", "/relays"],
+  ["Invite", "Bring people in and see what they make", "/invite"],
 ];
 
 export function CommunityPage() {
