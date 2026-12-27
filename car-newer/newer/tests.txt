@@ -1,0 +1,55 @@
+INSTRUMENTATION_STATUS: class=com.spottventures.onus.player.SongArtTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=
+com.spottventures.onus.player.SongArtTest:
+INSTRUMENTATION_STATUS: test=pictures
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.spottventures.onus.player.SongArtTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: kept on the phone
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.spottventures.onus.player.SongArtTest.pictures(SongArtTest.kt:84)
+
+INSTRUMENTATION_STATUS: stream=
+Error in pictures(com.spottventures.onus.player.SongArtTest):
+java.lang.AssertionError: kept on the phone
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.spottventures.onus.player.SongArtTest.pictures(SongArtTest.kt:84)
+
+INSTRUMENTATION_STATUS: test=pictures
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=com.spottventures.onus.player.SongArtTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=car
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.spottventures.onus.player.SongArtTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=car
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 35.286
+There was 1 failure:
+1) pictures(com.spottventures.onus.player.SongArtTest)
+java.lang.AssertionError: kept on the phone
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.spottventures.onus.player.SongArtTest.pictures(SongArtTest.kt:84)
+
+FAILURES!!!
+Tests run: 2,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1
