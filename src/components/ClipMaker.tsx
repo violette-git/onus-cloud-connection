@@ -12,13 +12,15 @@ import { useDisplayPrefs } from "../lib/displayPrefs";
 import { fetchSongGameStatus, guessKeys } from "../lib/features/guessGame";
 import { clock } from "../lib/features/guessLogic";
 import { CLIP_S, bestMoment, clampStart, clipEnding, clipLength, clipPage, firstStart, type ClipLook, type ClipShape } from "../lib/features/new/clip";
-import { download, flyerFilename, shareOrDownload } from "../lib/flyer";
+import { FLYER_STUCK, download, flyerFilename, shareOrDownload } from "../lib/flyer";
 import { useLevels } from "../lib/levels/levels";
 import { aiTag, madeTag } from "../lib/models";
 import { isOnusApp } from "../lib/socialAuthCore";
 import { track } from "../lib/track";
 import type { Song } from "../lib/types";
 import { usePlaySource } from "../lib/usePlayLock";
+import { canShareFiles } from "../native/onusShare";
+import { useToast } from "./Toast";
 import { Button, buttonClass, cx } from "./ui";
 
 const SHAPES: Array<{ id: ClipShape; name: string; note: string }> = [
@@ -55,8 +57,8 @@ interface Props {
 }
 
 export default function ClipMaker(props: Props) {
-  // The phone app's own window can neither save a video nor share one.
-  if (typeof navigator !== "undefined" && isOnusApp(navigator.userAgent)) return <InTheBrowser {...props} />;
+  // The phone app's own window can record a video, but only the app itself can save or share it. Older installs can't.
+  if (typeof navigator !== "undefined" && isOnusApp(navigator.userAgent) && !(canShareFiles() && recorderType())) return <InTheBrowser {...props} />;
   return <Maker {...props} />;
 }
 
@@ -94,6 +96,7 @@ function InTheBrowser({ song, onClose }: Props) {
 
 function Maker({ song, src, durationMs, onClose }: Props) {
   const [prefs] = useDisplayPrefs();
+  const toast = useToast();
   const measured = useLevels(song.id);
   const game = useQuery({ queryKey: guessKeys.songStatus(song.id), queryFn: () => fetchSongGameStatus(song.id), staleTime: 30_000, retry: false });
 
@@ -259,22 +262,43 @@ function Maker({ song, src, durationMs, onClose }: Props) {
     setPhase("idle");
   };
 
+  /** The video is on its way out of the app: a big one takes a moment. */
+  const [moving, setMoving] = useState(false);
   const busy = phase === "recording";
   const done = phase === "done" && video;
   const sharing = useMemo(() => {
     if (!video) return false;
+    if (canShareFiles()) return true;
     const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
     return Boolean(typeof nav.share === "function" && nav.canShare?.({ files: [new File([video.blob], video.name, { type: video.blob.type })] }));
   }, [video]);
-  const save = () => {
-    if (!video) return;
-    download(video.blob, video.name);
-    track("share", { props: { via: "clip" } });
+  const save = async () => {
+    if (!video || moving) return;
+    setMoving(true);
+    try {
+      const how = await download(video.blob, video.name);
+      if (how === "stuck") return toast.error(FLYER_STUCK);
+      if (how === "cancelled") return;
+      if (canShareFiles()) toast.success("Clip saved. Look in your phone's Downloads.");
+      track("share", { props: { via: "clip" } });
+    } catch {
+      toast.error("The clip could not be saved. Check that your phone has room, then try again.");
+    } finally {
+      setMoving(false);
+    }
   };
   const share = async () => {
-    if (!video) return;
-    const how = await shareOrDownload(video.blob, video.name, title, `https://onus.social/songs/${id}`);
-    if (how !== "cancelled") track("share", { props: { via: "clip" } });
+    if (!video || moving) return;
+    setMoving(true);
+    try {
+      const how = await shareOrDownload(video.blob, video.name, title, `https://onus.social/songs/${id}`);
+      if (how === "stuck") return toast.error(FLYER_STUCK);
+      if (how !== "cancelled") track("share", { props: { via: "clip" } });
+    } catch {
+      toast.error("The clip could not be shared. Try Save instead.");
+    } finally {
+      setMoving(false);
+    }
   };
 
   const picture = "mx-auto block h-auto max-h-[46svh] w-auto max-w-full rounded-sm border border-ink-600 md:max-h-[min(80svh,27rem)]";
@@ -298,11 +322,11 @@ function Maker({ song, src, durationMs, onClose }: Props) {
             </p>
             {clipEnding(video.blob.type) === "webm" && <p className="mt-2 text-sm text-fg-soft">This browser saves WebM video, and some apps only take MP4. For those, make the clip in Chrome or Safari.</p>}
             <div className="mt-5 flex flex-wrap gap-3">
-              <Button onClick={save}>
+              <Button onClick={() => void save()} loading={moving}>
                 <Download className="h-4 w-4" aria-hidden /> Save
               </Button>
               {sharing && (
-                <Button variant="secondary" onClick={() => void share()}>
+                <Button variant="secondary" disabled={moving} onClick={() => void share()}>
                   <Share2 className="h-4 w-4" aria-hidden /> Share
                 </Button>
               )}

@@ -7,6 +7,7 @@ import { rememberMyShare, shareUrl } from "../lib/trendSignals";
 import { useToast } from "./Toast";
 import { Button } from "./ui";
 import { shareOrigin } from "../lib/siteAddress";
+import { canShareFiles } from "../native/onusShare";
 
 /** What a page puts on its flyer. The address is the page's own unless given. */
 export type FlyerContent = Omit<FlyerInput, "url" | "simple">;
@@ -53,13 +54,14 @@ export function FlyerButton({ flyer, path, label = "Share flyer", className }: {
   const make = async () => {
     setBusy(true);
     try {
-      const { renderFlyer, shareOrDownload, flyerFilename } = await import("../lib/flyer");
+      const { FLYER_STUCK, renderFlyer, shareOrDownload, flyerFilename } = await import("../lib/flyer");
       const url = `${shareOrigin()}${path}`;
       const blob = await renderFlyer({ ...flyer, url, simple: prefs.simple });
       const result = await shareOrDownload(blob, flyerFilename(flyer.title), flyer.title, shareUrl(shareOrigin(), path));
+      if (result === "stuck") return toast.error(FLYER_STUCK);
       rememberMyShare(path);
       if (result !== "cancelled") track("share", { props: { via: "flyer" } });
-      if (result === "downloaded") toast.success("Flyer saved. Look in your downloads.");
+      if (result === "downloaded") toast.success(canShareFiles() ? "Flyer saved. Look in your phone's Pictures." : "Flyer saved. Look in your downloads.");
     } catch {
       toast.error("The flyer could not be made in this browser. Copy link still works.");
     } finally {

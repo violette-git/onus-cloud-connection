@@ -214,6 +214,38 @@ export default async ({ open, say, picture, seen, sideways, APP, out }) => {
   await picture(inApp.locator("#clip"), "in-the-phone-app");
 
   if (APP) {
+    // An app that can hand files to the phone. The phone's side is written down here instead of doing anything.
+    const UA = "Mozilla/5.0 (Linux; Android 15; wv) AppleWebKit/537.36 Chrome/143 Mobile Safari/537.36 ONUS-Android";
+    const phone = async (page, can) => {
+      await page.addInitScript(([ua, can]) => {
+        Object.defineProperty(navigator, "userAgent", { get: () => ua });
+        if (!can) return;
+        window.__phone = { bytes: 0, calls: [] };
+        window.androidBridge = { postMessage() {} };
+        window.Capacitor = {
+          PluginHeaders: [{ name: "OnusShare", methods: ["begin", "append", "shareFile", "saveFile", "drop"].map((name) => ({ name, rtype: "promise" })) }],
+          nativePromise: async (plugin, method, options) => {
+            if (plugin !== "OnusShare") throw new Error("not here");
+            if (method === "append") window.__phone.bytes += atob(options.data).length;
+            else window.__phone.calls.push([method, options]);
+            return method === "begin" ? { id: "one" } : method === "shareFile" ? { result: "shared" } : method === "saveFile" ? { place: "pictures" } : undefined;
+          },
+        };
+      }, [UA, can]);
+      await page.reload();
+      return page;
+    };
+    const can = await phone(await open(MINE, { routes }), true);
+    await can.getByRole("button", { name: "Share flyer" }).click();
+    await can.waitForFunction(() => window.__phone.calls.some(([m]) => m === "shareFile"), undefined, { timeout: 20000 }).catch(() => undefined);
+    const heard = await can.evaluate(() => window.__phone);
+    say("Share flyer hands the whole picture to the phone's share sheet", heard.bytes > 20000 && heard.calls[0]?.[1].mime === "image/png" && /^onus-flyer-.*\.png$/.test(heard.calls[0]?.[1].name) && heard.calls[1]?.[0] === "shareFile" && /onus\.social\/songs\//.test(heard.calls[1][1].text), JSON.stringify(heard));
+    await can.getByRole("button", { name: "Make a clip", exact: true }).click();
+    say("the clip maker opens inside an app that can save files", await seen(can.getByRole("button", { name: "Make the clip" })));
+    const cannot = await phone(await open(MINE, { routes }), false);
+    await cannot.getByRole("button", { name: "Share flyer" }).click();
+    say("an older app says where to go for the flyer", await seen(cannot.getByText(/This version of the app can't save files/)));
+
     const x = await open("/explore", { routes });
     await x.getByRole("button", { name: "More for Demo song: Porch Light" }).first().click();
     await x.getByRole("dialog").getByText("Make a video clip").click();
