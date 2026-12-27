@@ -323,14 +323,40 @@ moving = not words and bool(play_button())
 check("the ONUS screens load", moving or any(re.search(r"Listen|Explore", w) for w in words), "the radio, by its play button" if moving else f"{len(words)} things on screen")
 
 # ---- the tabs, touched the way a finger does (opening a page by its link does not find a tab that fails) ----
+# The tab bar stays put, so its places are kept: the radio screen moves, and often its words cannot be read.
+places, before = {}, words
+
+
+def keep_places():
+    for n in nodes():
+        if n[0] in ("Explore", "Library", "Community", "You", "Listen"):
+            places[n[0]] = ((n[1] + n[3]) // 2, (n[2] + n[4]) // 2)
+
+
+for _ in range(4):
+    keep_places()
+    if len(places) == 5:
+        break
+if len(places) < 5:
+    # A still page has the same bar. The tabs are then pressed from there.
+    go("/help")
+    time.sleep(8)
+    keep_places()
 for tab in ("Explore", "Library", "Community", "You", "Listen"):
-    pressed = tap(rf"^{tab}$", f"tab-{tab.lower()}")
+    pressed = places.get(tab)
+    if pressed:
+        sh(f"input tap {pressed[0]} {pressed[1]}")
     time.sleep(6)
     shot(f"tab-{tab.lower()}")
     words = [n[0] for n in nodes()]
     lost = any(re.search(r"[Dd]ead [Aa]ir|DEAD AIR|can't reach the internet", w) for w in words)
     moving = tab == "Listen" and not words and bool(play_button())
-    check(f"the {tab} tab opens", bool(pressed) and not lost and (moving or len(words) > 5), "the radio, by its play button" if moving else f"{len(words)} things on screen" + (", but it is the no-connection page" if lost else ""))
+    changed = words != before
+    before = words
+    why = "" if pressed else ", the tab was not found"
+    why += ", but it is the no-connection page" if lost else ""
+    why += "" if changed else ", but the page did not change"
+    check(f"the {tab} tab opens", bool(pressed) and not lost and changed and (moving or len(words) > 5), "the radio, by its play button" if moving else f"{len(words)} things on screen{why}")
 
 # ---- radio ----
 go("/radio")
