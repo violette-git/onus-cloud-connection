@@ -69,8 +69,8 @@ export default async ({ open, say, picture, seen, sideways, APP }) => {
   await p.waitForTimeout(18500);
   await p.getByRole("button", { name: "Play Version 2" }).click();
   // The second file is only looked at once it is asked for, so give it a moment to arrive.
-  const place = await p.waitForFunction(() => { const a = document.querySelectorAll("audio")[1]; return a.currentTime > 13 && a.currentTime < 24 && a.currentTime; }, null, { timeout: 8000 }).then((h) => h.jsonValue(), () => 0);
-  say("the other version goes on at the same place", place > 13 && (await p.locator("audio").nth(0).evaluate((a) => a.paused)), `${place}`);
+  const place = await p.waitForFunction(() => { const a = document.querySelectorAll("main audio")[1]; return a.currentTime > 13 && a.currentTime < 24 && a.currentTime; }, null, { timeout: 8000 }).then((h) => h.jsonValue(), () => 0);
+  say("the other version goes on at the same place", place > 13 && (await p.locator("main audio").nth(0).evaluate((a) => a.paused)), `${place}`);
   await p.waitForTimeout(18500);
   await pick.click();
   await p.getByRole("button", { name: "The voice" }).click();
