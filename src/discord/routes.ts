@@ -260,10 +260,15 @@ export async function upsertPanel(api: Api, channelId: string, botId: string, ki
   const base = { panel: kind, channel: channelId };
   const recent = await api("GET", `/channels/${channelId}/messages?limit=50`);
   if (!recent.ok) return { ...base, action: "failed", detail: `Discord did not show the channel's messages (${recent.status}).` };
-  let found = findPanel([Array.isArray(recent.data) ? recent.data : []], botId, kind);
+  const lists: unknown[][] = [Array.isArray(recent.data) ? recent.data : []];
+  let found = findPanel(lists, botId, kind);
   if (!found) {
     const pins = await api("GET", `/channels/${channelId}/pins`);
-    if (pins.ok) found = findPanel([readPins(pins.data)], botId, kind);
+    // Without the pins we can't be sure there is no panel, so post nothing this time: a missing look costs one
+    // round, a wrong post is one more message in the channel for everyone.
+    if (!pins.ok) return { ...base, action: "failed", detail: `Discord did not show the channel's pins (${pins.status}).` };
+    lists.push(readPins(pins.data));
+    found = findPanel(lists, botId, kind, msg);
   }
   if (found) {
     if (readMarker(found)?.v && readMarker(found)?.v === panelHash(msg)) return { ...base, action: "unchanged", message_id: found.id };
