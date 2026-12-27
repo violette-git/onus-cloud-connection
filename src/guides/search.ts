@@ -23,7 +23,7 @@ export interface WordHit {
   score: number;
 }
 
-const SMALL = new Set(
+export const SMALL = new Set(
   "a an and any are as at be been but by can cant could did do does doesnt dont for from get gets getting go had has have help hi how i id if im in into is isnt it its ive just like make me my need no not of off on one onus or our please put so some something that the their them then there these they thing this to too up us use using want was we were what when where which who why will with wont would you your".split(" "),
 );
 
