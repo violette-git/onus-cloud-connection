@@ -124,7 +124,7 @@ function Shown({ kit, name, onEdit }: { kit: Kit; name: string; onEdit: () => vo
                         </Link>
                         <div className="mt-1.5 flex flex-wrap items-center gap-2 text-sm text-fg-muted">
                           <MadeTags id={s.id} song={s} />
-                          <span>{s.genres.slice(0, 2).join(", ")}</span>
+                          <span>{(s.genres ?? []).slice(0, 2).join(", ")}</span>
                         </div>
                       </div>
                     </div>

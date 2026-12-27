@@ -31,7 +31,7 @@ export function mock_tools({ uuid, iso, songs, ME, P2 }) {
   const file = (n) => ({ key: `radio/demo-${n}.mp3`, duration_ms: 184000 });
   const all = () => (toolsDemo.tests ??= {
     [T1]: { id: T1, mine: false, open: true, closes_at: iso(-60 * 24 * 9), artist: { handle: P2.handle, display_name: P2.display_name }, pick: null, a: 702, b: 704, votes: { a: 7, b: 3 }, why: {} },
-    [T2]: { id: T2, mine: true, open: true, closes_at: iso(-60 * 24 * 4), artist: { handle: ME.handle, display_name: ME.display_name }, pick: null, a: 701, b: 703, votes: { a: 12, b: 5 }, why: { "a:voice": 8, "a:beat": 3, "b:energy": 4 } },
+    [T2]: { id: T2, mine: true, open: true, closes_at: iso(-60 * 24 * 4), artist: { handle: ME.handle, display_name: ME.display_name }, pick: null, a: 701, b: 703, votes: { a: 14, b: 3 }, why: { "a:voice": 9, "a:beat": 4, "b:energy": 2 } },
   });
   const show = (t) => {
     if (!t) return null;
