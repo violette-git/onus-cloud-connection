@@ -18,6 +18,7 @@
  * - POST /api/account/delete: deletes the signed-in person's account and their files in R2 (src/account/routes.ts).
  * - /api/picture, /api/picture/remove, /api/picture/<key>.jpg: uploaded profile pictures and banners (src/pictures/routes.ts).
  * - GET /embed/song/<id>, /embed/radio[/<station>] and /api/oembed: the ONUS player for other websites (src/embed/routes.ts).
+ * - GET /api/v1/...: the public API for other apps, read only (src/publicApi/routes.ts).
  * - GET /sitemap.xml: public pages, songs and profiles for search engines (src/og/sitemap.ts), cached an hour.
  * - GET /api/social/status, POST /api/social/post, POST /api/social/tick: Bluesky auto-posting for the
  *   launch posts on /admin/posts (src/social/routes.ts). 404 until BSKY_HANDLE and BSKY_APP_PASSWORD are set.
@@ -37,6 +38,7 @@ import { handleAccount, isAccountApi } from "../account/routes";
 import { handlePicture, isPictureApi } from "../pictures/routes";
 import { handleGame, isGameApi } from "../game/routes";
 import { handleEmbed, isEmbedPath } from "../embed/routes";
+import { handlePublicApi, isPublicApi, publicApiFailed } from "../publicApi/routes";
 import { SITEMAP_PATH, SITEMAP_TTL, sitemapXml } from "./sitemap";
 
 declare const __SUPABASE_URL__: string;
@@ -219,6 +221,14 @@ export default {
       } catch (err) {
         reportWorkerError(ctx, SB, "sitemap", err, pathname);
         return env.ASSETS.fetch(request);
+      }
+    }
+    if (isPublicApi(pathname)) {
+      try {
+        return await handlePublicApi(request, SB);
+      } catch (err) {
+        reportWorkerError(ctx, SB, "public-api", err, "/api/v1");
+        return publicApiFailed(request);
       }
     }
     if (isAccountApi(pathname)) {

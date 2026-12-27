@@ -33,8 +33,13 @@ SNAP="select md5(string_agg(x, '|' order by x)) from (select oid::regprocedure::
 BEFORE="$("${PSQL[@]}" -Atc "$SNAP")"
 for _ in 1 2; do "${PSQL[@]}" -1 -f "$DIR/$(basename "$API")" 2>&1 | grep -v skipping || true; done
 "${PSQL[@]}" -o /dev/null -f "$DIR/public_api_test.sql" 2>&1 | sed 's/^psql:[^ ]* NOTICE:  /  /'
-# Two hundred calls at the same moment with one key: exactly its limit gets through, and nothing waits forever.
+# The same questions through the worker's own code, each answer held against public/developers/openapi.json.
 KEY="$("${PSQL[@]}" -Atc "select key from t.keys where who = 'dev2'")"
+"${PSQL[@]}" -c "delete from public.api_usage where true"
+PUBLIC_API_KEY="$KEY" PUBLIC_API_PSQL="$(printf '%s\n' "${PSQL[@]}" | node -e 'console.log(JSON.stringify(require("fs").readFileSync(0, "utf8").trim().split("\n")))')" \
+  node --experimental-strip-types --no-warnings --test --test-name-pattern "a real database" "$ROOT/scripts/public-api-test.mjs" > "$DIR/node.txt" 2>&1 || { cat "$DIR/node.txt"; exit 1; }
+grep -Eq '^(#|ℹ) pass 1$' "$DIR/node.txt" && echo '  ok: through the worker, every path answers as openapi.json says' || { cat "$DIR/node.txt"; exit 1; }
+# Two hundred calls at the same moment with one key: exactly its limit gets through, and nothing waits forever.
 "${PSQL[@]}" -c "delete from public.api_usage where true; update public.api_settings set per_key_daily = 100, per_key_minute = 600 where id"
 printf "select public.public_api('%s', 'songs', '{}') ->> 'status';\n" "$KEY" > "$DIR/one.sql"
 for _ in $(seq 1 10); do (for _ in $(seq 1 20); do cat "$DIR/one.sql"; done | "${PSQL[@]}" -At > "$(mktemp "$DIR/out.XXXXXX")") & done; wait

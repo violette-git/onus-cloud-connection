@@ -177,16 +177,16 @@ language plpgsql stable set search_path = '' as $$
 begin
   if p_liked then
     return query
-      select s.id, s.created_at, k.n from public.songs s join public.profiles p on p.id = s.owner_id
-      cross join lateral (select count(*) as n from public.song_likes l where l.song_id = s.id) k
+      select s.id, s.created_at, coalesce(k.n, 0) from public.songs s join public.profiles p on p.id = s.owner_id
+      left join (select l.song_id, count(*) as n from public.song_likes l group by l.song_id) k on k.song_id = s.id
       cross join lateral (select case when cardinality(p_words) = 0 then '' else public.api_fold(concat_ws(E'\n', s.title, p.display_name, p.handle::text, array_to_string(s.genres, E'\n'))) end as hay offset 0) h
       where s.hidden_at is null and s.owner_id not in (select c.user_id from public.api_closed_people() c)
         and (p_artist is null or s.owner_id = p_artist)
         and (p_made_with is null or s.made_with = p_made_with) and (p_level is null or s.ai_level = p_level)
         and (p_genre is null or exists (select 1 from unnest(s.genres) g where lower(g) = p_genre))
-        and (p_after_id is null or (k.n, s.created_at, s.id) < (p_after_likes, p_after_at, p_after_id))
+        and (p_after_id is null or (coalesce(k.n, 0), s.created_at, s.id) < (p_after_likes, p_after_at, p_after_id))
         and not exists (select 1 from unnest(p_words) w where strpos(h.hay, w) = 0)
-      order by k.n desc, s.created_at desc, s.id desc limit p_limit;
+      order by coalesce(k.n, 0) desc, s.created_at desc, s.id desc limit p_limit;
   else
     return query
       select s.id, s.created_at, 0::bigint from public.songs s join public.profiles p on p.id = s.owner_id
