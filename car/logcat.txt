@@ -1,0 +1,119 @@
+12-27 03:59:45.944   550  1828 I ActivityManager: Broadcasting: Intent { act=com.spottventures.onus.DEBUG_CAR flg=0x400000 cmp=com.spottventures.onus/.player.DebugPlayReceiver }
+12-27 03:59:45.945   550  1828 I ActivityManager: Enqueued broadcast Intent { act=com.spottventures.onus.DEBUG_CAR flg=0x400000 cmp=com.spottventures.onus/.player.DebugPlayReceiver }: 0
+12-27 03:59:45.960   550   581 I ActivityManager: Start proc 7218:com.spottventures.onus/u0a192 for broadcast {com.spottventures.onus/com.spottventures.onus.player.DebugPlayReceiver}
+12-27 03:59:45.980  7218  7218 I ttventures.onus: Using CollectorTypeCC GC.
+12-27 03:59:45.986  7218  7218 W ttventures.onus: Unexpected CPU variant for x86: x86_64.
+12-27 03:59:45.986  7218  7218 W ttventures.onus: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-27 03:59:45.990  7218  7218 E ttventures.onus: Not starting debugger since process cannot load the jdwp agent.
+12-27 03:59:46.054  7218  7218 D nativeloader: Configuring clns-6 for other apk /data/app/~~KdxB__kiyBhyVwo38cKDRQ==/com.spottventures.onus-xA59VGQm_JlSGiQxV0vDmA==/base.apk. target_sdk_version=37, uses_libraries=, library_path=/data/app/~~KdxB__kiyBhyVwo38cKDRQ==/com.spottventures.onus-xA59VGQm_JlSGiQxV0vDmA==/lib/x86_64:/data/app/~~KdxB__kiyBhyVwo38cKDRQ==/com.spottventures.onus-xA59VGQm_JlSGiQxV0vDmA==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.spottventures.onus
+12-27 03:59:46.078  7218  7218 V GraphicsEnvironment: ANGLE GameManagerService for com.spottventures.onus: false
+12-27 03:59:46.078  7218  7218 V GraphicsEnvironment: com.spottventures.onus is not listed in per-application setting
+12-27 03:59:46.098  7218  7218 I MediaController: Init 6166dbd [AndroidXMedia3/1.8.0] [emu64xa, sdk_gphone64_x86_64, Google, 34]
+12-27 03:59:46.102  7218  7218 I ExoPlayerImpl: Init 2bf8a80 [AndroidXMedia3/1.8.0] [emu64xa, sdk_gphone64_x86_64, Google, 34]
+12-27 03:59:46.108  7218  7218 I MediaSessionImpl: Init 1f42998 [AndroidXMedia3/1.8.0] [emu64xa, sdk_gphone64_x86_64, Google, 34]
+12-27 03:59:46.110  7218  7218 I MediaSessionCompat: Couldn't find a unique registered media button receiver in the given context.
+12-27 03:59:46.111   550  2053 I MediaSessionStack: addSession to bottom of stack | record: com.spottventures.onus/androidx.media3.session.id. (userId=0)
+12-27 03:59:46.111   550  2053 D MediaSessionService: Media button session is changed to com.spottventures.onus/androidx.media3.session.id. (userId=0)
+12-27 03:59:46.111  1111  1111 I MediaPlayerList: Adding wrapped media player: com.spottventures.onus at key: 2
+12-27 03:59:46.111  1111  1111 I MediaPlayerList: onMediaKeyEventSessionChanged: token=com.spottventures.onus
+12-27 03:59:46.112  1111  1111 D MediaPlayerList: setActivePlayer(): setting player to com.spottventures.onus
+12-27 03:59:46.112  1111  1111 E MediaControllerCompat: 	at android.support.v4.media.session.IMediaSession$Stub$Proxy.unregisterCallbackListener(IMediaSession.java:727)
+12-27 03:59:46.112  1111  1111 E MediaControllerCompat: 	at android.media.session.MediaSessionManager$OnMediaKeyEventSessionChangedListenerStub.lambda$onMediaKeyEventSessionChanged$0(MediaSessionManager.java:1410)
+12-27 03:59:46.112  1111  1111 E MediaControllerCompat: 	at android.media.session.MediaSessionManager$OnMediaKeyEventSessionChangedListenerStub$$ExternalSyntheticLambda0.run(Unknown Source:6)
+12-27 03:59:46.113   550   899 I MediaSessionService: tempAllowlistTargetPkgIfPossible callingPackage:com.google.android.bluetooth targetPackage:com.spottventures.onus reason:MediaSessionRecord:android.support.v4.media.session.command.GET_EXTRA_BINDER [WIU] [FGS]
+12-27 03:59:46.117   550  2093 D ConnectivityService: requestNetwork for uid/pid:10192/7218 activeRequest: null callbackRequest: 157 [NetworkRequest [ REQUEST id=158, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.spottventures.onus UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-27 03:59:46.118  7218  7218 I OnusPlayer: car autoplay setting: default=off now=off
+12-27 03:59:46.119   550   832 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=158, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.spottventures.onus UnderlyingNetworks: Null] ]
+12-27 03:59:46.119   550   832 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=158, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.spottventures.onus UnderlyingNetworks: Null] ]
+12-27 03:59:46.119   550   832 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=158, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.spottventures.onus UnderlyingNetworks: Null] ]
+12-27 03:59:46.119   550   832 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=158, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.spottventures.onus UnderlyingNetworks: Null] ]
+12-27 03:59:46.120  7218  7218 I MediaController: Init 21128c8 [AndroidXMedia3/1.8.0] [emu64xa, sdk_gphone64_x86_64, Google, 34]
+12-27 03:59:46.121  7218  7218 I OnusDebugPlay: debug car connected
+12-27 03:59:46.123  1111  1111 I MediaPlayerList: Adding wrapped media player: com.spottventures.onus at key: 2
+12-27 03:59:46.123  1111  1111 I MediaPlayerList: onMediaKeyEventSessionChanged: token=com.spottventures.onus
+12-27 03:59:46.124  1111  1111 D MediaPlayerList: setActivePlayer(): setting player to com.spottventures.onus
+12-27 03:59:46.131  1111  1111 V AudioMediaPlayerWrapper: onQueueChanged(): com.spottventures.onus tried to update with no queue
+12-27 03:59:46.131  1111  1111 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=451266, actions=7339653, custom actions=[], active item id=0, error=null}
+12-27 03:59:46.132  1111  1111 D MediaPlayerList: onActiveSessionsChanged: controller: com.spottventures.onus
+12-27 03:59:46.133  1111  1111 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=451266, actions=7339653, custom actions=[], active item id=0, error=null}
+12-27 03:59:46.134  1111  1111 D MediaPlayerList: onActiveSessionsChanged: controller: com.spottventures.onus
+12-27 03:59:47.623  7218  7218 I MediaController: Release 6166dbd [AndroidXMedia3/1.8.0] [emu64xa, sdk_gphone64_x86_64, Google, 34] [media3.common, media3.session, media3.exoplayer, media3.decoder]
+12-27 03:59:47.623  7218  7218 I OnusDebugPlay: debug controller released
+12-27 03:59:47.625  7218  7218 I ExoPlayerImpl: Release 2bf8a80 [AndroidXMedia3/1.8.0] [emu64xa, sdk_gphone64_x86_64, Google, 34] [media3.common, media3.session, media3.exoplayer, media3.decoder]
+12-27 03:59:47.626  7218  7218 I MediaSessionImpl: Release 1f42998 [AndroidXMedia3/1.8.0] [emu64xa, sdk_gphone64_x86_64, Google, 34] [media3.common, media3.session, media3.exoplayer, media3.decoder]
+12-27 03:59:47.626   550   899 I MediaSessionStack: removeSession | record: com.spottventures.onus/androidx.media3.session.id. (userId=0)
+12-27 03:59:47.626   550   899 D MediaSessionService: Media button session is changed to null
+12-27 03:59:47.627  1111  1111 W AudioMediaPlayerWrapper: The session was destroyed com.spottventures.onus
+12-27 03:59:47.627  1111  1111 D MediaPlayerList: sessionUpdatedCallback(): packageName: com.spottventures.onus
+12-27 03:59:47.627  7218  7218 I MediaController: Release 21128c8 [AndroidXMedia3/1.8.0] [emu64xa, sdk_gphone64_x86_64, Google, 34] [media3.common, media3.session, media3.exoplayer, media3.decoder]
+12-27 03:59:47.628  1111  1111 W AudioMediaPlayerWrapper: The session was destroyed com.spottventures.onus
+12-27 03:59:47.628  1111  1111 D MediaPlayerList: sessionUpdatedCallback(): packageName: com.spottventures.onus
+12-27 03:59:52.033  7218  7246 D ProfileInstaller: Skipping profile installation for com.spottventures.onus
+12-27 04:00:06.140   550   640 D ActivityManager: freezing 7218 com.spottventures.onus
+12-27 04:00:16.007   550  2083 I ActivityManager: Force stopping com.spottventures.onus appid=10192 user=0: from pid 7295
+12-27 04:00:16.008   550  2083 I ActivityManager: Killing 7218:com.spottventures.onus/u0a192 (adj 915): stop com.spottventures.onus due to from pid 7295
+12-27 04:00:16.023  1128  1128 D CarrierSvcBindHelper: onHandleForceStop: [com.spottventures.onus]
+12-27 04:00:16.026   550   864 V ActivityManager: Got obituary of 7218:com.spottventures.onus
+12-27 04:00:16.137   910   983 V WindowManagerShell: Transition requested: android.os.BinderProxy@72d2733 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=9 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.spottventures.onus/.MainActivity } baseActivity=ComponentInfo{com.spottventures.onus/com.spottventures.onus.MainActivity} topActivity=ComponentInfo{com.spottventures.onus/com.spottventures.onus.MainActivity} origActivity=null realActivity=ComponentInfo{com.spottventures.onus/com.spottventures.onus.MainActivity} numActivities=1 lastActiveTime=481287 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@49d6af0} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{33bd869 com.spottventures.onus.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-27 04:00:16.137   550  2093 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.spottventures.onus/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-27 04:00:16.157   550  2083 D CoreBackPreview: Window{5765044 u0 Splash Screen com.spottventures.onus}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@7d0d7f3, mPriority=0, mIsAnimationCallback=false}
+12-27 04:00:16.164   550   581 I ActivityManager: Start proc 7307:com.spottventures.onus/u0a192 for next-top-activity {com.spottventures.onus/com.spottventures.onus.MainActivity}
+12-27 04:00:16.200  7307  7307 I ttventures.onus: Using CollectorTypeCC GC.
+12-27 04:00:16.202  7307  7307 W ttventures.onus: Unexpected CPU variant for x86: x86_64.
+12-27 04:00:16.202  7307  7307 W ttventures.onus: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-27 04:00:16.203  7307  7307 E ttventures.onus: Not starting debugger since process cannot load the jdwp agent.
+12-27 04:00:16.295  7307  7307 D nativeloader: Configuring clns-6 for other apk /data/app/~~KdxB__kiyBhyVwo38cKDRQ==/com.spottventures.onus-xA59VGQm_JlSGiQxV0vDmA==/base.apk. target_sdk_version=37, uses_libraries=, library_path=/data/app/~~KdxB__kiyBhyVwo38cKDRQ==/com.spottventures.onus-xA59VGQm_JlSGiQxV0vDmA==/lib/x86_64:/data/app/~~KdxB__kiyBhyVwo38cKDRQ==/com.spottventures.onus-xA59VGQm_JlSGiQxV0vDmA==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.spottventures.onus
+12-27 04:00:16.300   550   569 V WindowManager: Sent Transition #21 createdAt=12-27 04:00:16.131 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=9 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.spottventures.onus/.MainActivity } baseActivity=ComponentInfo{com.spottventures.onus/com.spottventures.onus.MainActivity} topActivity=ComponentInfo{com.spottventures.onus/com.spottventures.onus.MainActivity} origActivity=null realActivity=ComponentInfo{com.spottventures.onus/com.spottventures.onus.MainActivity} numActivities=1 lastActiveTime=481287 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{8ba21e0 Task{bfda298 #9 type=standard A=10192:com.spottventures.onus}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{d2dc99 com.spottventures.onus.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-27 04:00:16.300   550   569 V WindowManager:     info={id=21 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{8ba21e0 Task{bfda298 #9 type=standard A=10192:com.spottventures.onus}}} m=OPEN f=NONE leash=Surface(name=Task=9)/@0x22fb012 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{6d202fb Task{c6f6b71 #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x7c5886f sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-27 04:00:16.307  7307  7307 V GraphicsEnvironment: ANGLE GameManagerService for com.spottventures.onus: false
+12-27 04:00:16.307  7307  7307 V GraphicsEnvironment: com.spottventures.onus is not listed in per-application setting
+12-27 04:00:16.449  7307  7307 W ttventures.onus: Entry not found
+12-27 04:00:16.694   550   581 I ActivityManager: Start proc 7341:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i1 for  {com.spottventures.onus/org.chromium.content.app.SandboxedProcessService0:0}
+12-27 04:00:16.728  7307  7350 W chromium: [WARNING:dns_config_service_android.cc(115)] Failed to read DnsConfig.
+12-27 04:00:16.745  7341  7341 I cr_WebViewApkApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-27 04:00:16.771   550   864 D ConnectivityService: requestNetwork for uid/pid:10192/7307 activeRequest: null callbackRequest: 159 [NetworkRequest [ REQUEST id=160, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.spottventures.onus UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-27 04:00:16.772   550   832 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=160, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.spottventures.onus UnderlyingNetworks: Null] ]
+12-27 04:00:16.772   550   832 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=160, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.spottventures.onus UnderlyingNetworks: Null] ]
+12-27 04:00:16.772   550   832 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=160, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.spottventures.onus UnderlyingNetworks: Null] ]
+12-27 04:00:16.772   550   832 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=160, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.spottventures.onus UnderlyingNetworks: Null] ]
+12-27 04:00:16.809  7307  7307 D Capacitor: Starting BridgeActivity
+12-27 04:00:16.813  7307  7307 I MediaController: Init 55ce67 [AndroidXMedia3/1.8.0] [emu64xa, sdk_gphone64_x86_64, Google, 34]
+12-27 04:00:16.925   550  2091 D CoreBackPreview: Window{d0f18ad u0 com.spottventures.onus/com.spottventures.onus.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@5377819, mPriority=0, mIsAnimationCallback=false}
+12-27 04:00:16.927  7307  7307 I ExoPlayerImpl: Init d276835 [AndroidXMedia3/1.8.0] [emu64xa, sdk_gphone64_x86_64, Google, 34]
+12-27 04:00:16.942  7307  7307 I MediaSessionImpl: Init 9f352b1 [AndroidXMedia3/1.8.0] [emu64xa, sdk_gphone64_x86_64, Google, 34]
+12-27 04:00:16.960  7307  7307 I MediaSessionCompat: Couldn't find a unique registered media button receiver in the given context.
+12-27 04:00:16.987   550   899 I MediaSessionStack: addSession to bottom of stack | record: com.spottventures.onus/androidx.media3.session.id. (userId=0)
+12-27 04:00:16.987   550   899 D MediaSessionService: Media button session is changed to com.spottventures.onus/androidx.media3.session.id. (userId=0)
+12-27 04:00:16.996  1111  1111 I MediaPlayerList: Adding wrapped media player: com.spottventures.onus at key: 2
+12-27 04:00:16.996  1111  1111 I MediaPlayerList: onMediaKeyEventSessionChanged: token=com.spottventures.onus
+12-27 04:00:16.997  1111  1111 D MediaPlayerList: setActivePlayer(): setting player to com.spottventures.onus
+12-27 04:00:16.998   550   864 D ConnectivityService: requestNetwork for uid/pid:10192/7307 activeRequest: null callbackRequest: 162 [NetworkRequest [ REQUEST id=163, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.spottventures.onus UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-27 04:00:16.998   550   832 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=163, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.spottventures.onus UnderlyingNetworks: Null] ]
+12-27 04:00:16.998   550   832 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=163, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.spottventures.onus UnderlyingNetworks: Null] ]
+12-27 04:00:16.998   550   832 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=163, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.spottventures.onus UnderlyingNetworks: Null] ]
+12-27 04:00:16.998   550   832 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=163, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.spottventures.onus UnderlyingNetworks: Null] ]
+12-27 04:00:17.014  7307  7307 I OnusPlayer: car autoplay setting: default=off now=off
+12-27 04:00:17.026  1111  1111 E MediaControllerCompat: 	at android.support.v4.media.session.IMediaSession$Stub$Proxy.unregisterCallbackListener(IMediaSession.java:727)
+12-27 04:00:17.026  1111  1111 E MediaControllerCompat: 	at android.media.session.MediaSessionManager$OnMediaKeyEventSessionChangedListenerStub.lambda$onMediaKeyEventSessionChanged$0(MediaSessionManager.java:1410)
+12-27 04:00:17.026  1111  1111 E MediaControllerCompat: 	at android.media.session.MediaSessionManager$OnMediaKeyEventSessionChangedListenerStub$$ExternalSyntheticLambda0.run(Unknown Source:6)
+12-27 04:00:17.029   550   864 I MediaSessionService: tempAllowlistTargetPkgIfPossible callingPackage:com.google.android.bluetooth targetPackage:com.spottventures.onus reason:MediaSessionRecord:android.support.v4.media.session.command.GET_EXTRA_BINDER [WIU] [FGS]
+12-27 04:00:17.048  1111  1111 I MediaPlayerList: Adding wrapped media player: com.spottventures.onus at key: 2
+12-27 04:00:17.048  1111  1111 I MediaPlayerList: onMediaKeyEventSessionChanged: token=com.spottventures.onus
+12-27 04:00:17.048  1111  1111 D MediaPlayerList: setActivePlayer(): setting player to com.spottventures.onus
+12-27 04:00:17.055  1111  1111 D MediaPlayerList: onActiveSessionsChanged: controller: com.spottventures.onus
+12-27 04:00:17.057  1111  1111 D MediaPlayerList: onActiveSessionsChanged: controller: com.spottventures.onus
+12-27 04:00:17.176  7307  7307 I MediaController: Init 88354f6 [AndroidXMedia3/1.8.0] [emu64xa, sdk_gphone64_x86_64, Google, 34]
+12-27 04:00:17.178  1111  1111 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=482327, actions=7339653, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-27 04:00:17.178  1111  1111 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-27 04:00:17.178  1111  1111 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.spottventures.onus : PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=482327, actions=7339653, custom actions=[Action:mName='Like, mIcon=2131165323, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Dislike, mIcon=2131165376, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-27 04:00:17.178  1111  1111 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.spottventures.onus tried to update with no new data
+12-27 04:00:17.227  7341  7396 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-27 04:00:17.228  7341  7396 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-27 04:00:17.608   550   569 I ActivityTaskManager: Displayed com.spottventures.onus/.MainActivity for user 0: +1s457ms
+12-27 04:00:17.617   550   899 I ImeTracker: com.spottventures.onus:80334c37: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-27 04:00:17.617   550   899 I ImeTracker: com.spottventures.onus:80334c37: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-27 04:00:17.628  1662  1662 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.spottventures.onus fieldId=0 fieldName=null extras=null}, false)
+12-27 04:00:17.665   550  2093 W InputManager-JNI: Input channel object '5765044 Splash Screen com.spottventures.onus (client)' was disposed without first being removed with the input manager!
+12-27 04:00:21.766   550   580 W ProcessStats: Tracking association SourceState{1267b8f com.spottventures.onus/10192 BTop #12648} whose proc state 2 is better than process ProcessState{3ba0e0e com.google.android.gms.persistent/10128 pkg=com.google.android.gms} proc state 4 (111 skipped)
+12-27 04:00:22.274  7307  7427 D ProfileInstaller: Skipping profile installation for com.spottventures.onus
+12-27 04:00:31.207  7307  7307 I ONUS    : page answer 403 early=false /
