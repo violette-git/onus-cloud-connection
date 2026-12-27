@@ -62,7 +62,7 @@ export function Modal({ open, onClose, title, description, children, footer }: M
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="relative w-full max-w-md moving:animate-pop-in rounded-card border border-ink-500 bg-ink-850 p-6 shadow-2xl focus:outline-none"
+        className="relative max-h-full w-full max-w-md overflow-y-auto overscroll-contain moving:animate-pop-in rounded-card border border-ink-500 bg-ink-850 p-6 shadow-2xl focus:outline-none"
       >
         <button
           type="button"
