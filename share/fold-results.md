@@ -1,0 +1,35 @@
+## Share menu: sdk_gphone64_x86_64, Android 14
+
+- PASS in the Share menu for one text/plain
+- PASS in the Share menu for one audio/mpeg
+- PASS in the Share menu for one audio/x-wav
+- PASS in the Share menu for one application/zip
+- PASS in the Share menu for many audio/*
+- PASS not in the Share menu for one image/png
+- PASS not in the Share menu for one video/mp4
+- PASS not in the Share menu for many image/*
+- FAIL a Suno link shared from cold opens in the box, with its name: /songs/new?shared=1 Skip to content Back Explore Add songs PUT YOUR SONG FILES IN HERE CHOOSE FILES MP3, WAV or M4A, or the ZIP from Suno's Download All. You can also drop them anywhere on this page. Or paste Suno links 1 song on your page has no file yet Made with another tool, or want to fill in everything? Use the f
+- PASS and nothing is added by itself
+- FAIL the phone let go of it: 1798361695894-cb9bd7a2,1798361695902-2e803ced
+- FAIL the button waits for the person
+- FAIL a second share joins the open list, without loading the page again: /songs/new?shared=1 Skip to content Back Explore Add songs PUT YOUR SONG FILES IN HERE CHOOSE FILES MP3, WAV or M4A, or the ZIP from Suno's Download All. You can also drop them anywhere on this page. Or paste Suno links 1 song on your page has no file yet Made with another tool, or want to fill in everything? Use the f
+- FAIL a share while ONUS shows another page goes to the box, without loading the page again: /songs/new?shared=1 Skip to content Back Listen Add songs PUT YOUR SONG FILES IN HERE CHOOSE FILES MP3, WAV or M4A, or the ZIP from Suno's Download All. You can also drop them anywhere on this page. Or paste Suno links 1 song on your page has no file yet Made with another tool, or want to fill in everything? Use the fu
+- FAIL Back goes to the page from before: /songs/new?shared=1
+- FAIL opened again from the recent apps, an old share doesn't come back: /songs/new?shared=1
+- FAIL Demo Lantern.mp3 (0.6 MB) opens in the box with the title inside it: /songs/new?shared=1 Skip to content Back Explore Add songs PUT YOUR SONG FILES IN HERE CHOOSE FILES MP3, WAV or M4A, or the ZIP from Suno's Download All. You can also drop them anywhere on this page. Or paste Suno links 1 song on your page has no file yet Made with another tool, or want to fill in everything? Use the f
+- FAIL Demo Lantern.mp3: nothing added by itself, and the copy is gone from the phone: 1798361695894-cb9bd7a2,1798361695902-2e803ced,1798361727538-045e3fdd,1798361761653-72c87fe9,1798361789912-c0b98f9a,1798361807172-d4197abd,1798361807188-a15be1be
+- FAIL Demo Big.wav (28.6 MB) opens in the box with the title inside it: /songs/new?shared=1 Skip to content Back Explore Add songs PUT YOUR SONG FILES IN HERE CHOOSE FILES MP3, WAV or M4A, or the ZIP from Suno's Download All. You can also drop them anywhere on this page. Or paste Suno links 1 song on your page has no file yet Made with another tool, or want to fill in everything? Use the f
+- FAIL Demo Big.wav: nothing added by itself, and the copy is gone from the phone: 1798361695894-cb9bd7a2,1798361695902-2e803ced,1798361727538-045e3fdd,1798361761653-72c87fe9,1798361789912-c0b98f9a,1798361807172-d4197abd,1798361807188-a15be1be,1798361837408-43c1f5e7,1798361837563-31413299
+- FAIL Demo songs.zip (0.9 MB) opens in the box with the title inside it: /songs/new?shared=1 Skip to content Back Explore Add songs PUT YOUR SONG FILES IN HERE CHOOSE FILES MP3, WAV or M4A, or the ZIP from Suno's Download All. You can also drop them anywhere on this page. Or paste Suno links 1 song on your page has no file yet Made with another tool, or want to fill in everything? Use the f
+- FAIL Demo songs.zip: nothing added by itself, and the copy is gone from the phone: 1798361695902-2e803ced,1798361727538-045e3fdd,1798361761653-72c87fe9,1798361789912-c0b98f9a,1798361807172-d4197abd,1798361807188-a15be1be,1798361837408-43c1f5e7,1798361837563-31413299,1798361868043-0b4444f6,1798361868073-95799e63
+- PASS ONUS's own files can't be shared in: Skip to content Back Explore Add songs PUT YOUR SONG FILES IN HERE CHOOSE FILES MP3, WAV or M4A, or the ZIP from Suno's Download All. You can also drop them anywhere on this page. Or paste Suno links 
+- PASS a file path can't be shared in: Skip to content Back Explore Add songs PUT YOUR SONG FILES IN HERE CHOOSE FILES MP3, WAV or M4A, or the ZIP from Suno's Download All. You can also drop them anywhere on this page. Or paste Suno links 
+- FAIL signed out, it asks to sign in first, and the song waits: /auth?next=%2Fsongs%2Fnew%3Fshared%3D1 1798361837408-43c1f5e7,1798361837563-31413299,1798361868043-0b4444f6,1798361868073-95799e63,1798361899092-27d663c3,1798361899100-053d1161,1798361909161-5aa76a48,1798361909174-b5564c19,1798361919626-a928ba5b,1798361919637-950b74f5
+- FAIL after signing in the song is in the box: /songs/new?shared=1 Skip to content Back Explore Add songs PUT YOUR SONG FILES IN HERE CHOOSE FILES MP3, WAV or M4A, or the ZIP from Suno's Download All. You can also drop them anywhere on this page. Or paste Suno links 1 song on your page has no file yet Made with another tool, or want to fill in everything? Use the f
+- PASS an older site opens its own page for adding songs: OLDER SITE /songs/new
+- PASS and again while it is open
+- FAIL once the site is new, both are still there: /songs/new?shared=1 Skip to content Back Explore Add songs PUT YOUR SONG FILES IN HERE CHOOSE FILES MP3, WAV or M4A, or the ZIP from Suno's Download All. You can also drop them anywhere on this page. Or paste Suno links 1 song on your page has no file yet Made with another tool, or want to fill in everything? Use the f
+- FAIL Choose files opens the phone's picker: topResumedActivity=ActivityRecord{4b72c68 u0 com.spottventures.onus/.MainActivity t19}
+- FAIL a song and a ZIP picked together are both read: /songs/new Skip to content Back Explore Add songs PUT YOUR SONG FILES IN HERE CHOOSE FILES MP3, WAV or M4A, or the ZIP from Suno's Download All. You can also drop them anywhere on this page. Or paste Suno links 1 song on your page has no file yet Made with another tool, or want to fill in everything? Use the f
+- FAIL the phone's Files app shows the songs: topResumedActivity=ActivityRecord{4cbae67 u0 com.google.android.documentsui/com.android.documentsui.files.FilesActivity t20}
+- PASS no crash

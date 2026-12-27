@@ -1,0 +1,35 @@
+## Share menu: sdk_gphone64_x86_64, Android 17
+
+- PASS in the Share menu for one text/plain
+- PASS in the Share menu for one audio/mpeg
+- PASS in the Share menu for one audio/x-wav
+- PASS in the Share menu for one application/zip
+- PASS in the Share menu for many audio/*
+- PASS not in the Share menu for one image/png
+- PASS not in the Share menu for one video/mp4
+- PASS not in the Share menu for many image/*
+- FAIL a Suno link shared from cold opens in the box, with its name: /songs/new?shared=1 Skip to content Back Explore Add songs PUT YOUR SONG FILES IN HERE CHOOSE FILES MP3, WAV or M4A, or the ZIP from Suno's Download All. Or paste Suno links 1 song on your page has no file yet Made with another tool, or want to fill in everything? Use the full form Listen Explore Library Community You 
+- PASS and nothing is added by itself
+- FAIL the phone let go of it: 1798361730602-fbc64f0e,1798361730632-ae5c0e50
+- FAIL the button waits for the person
+- FAIL a second share joins the open list, without loading the page again: /songs/new?shared=1 Skip to content Back Explore Add songs PUT YOUR SONG FILES IN HERE CHOOSE FILES MP3, WAV or M4A, or the ZIP from Suno's Download All. Or paste Suno links 1 song on your page has no file yet Made with another tool, or want to fill in everything? Use the full form Listen Explore Library Community You 
+- FAIL a share while ONUS shows another page goes to the box, without loading the page again: /songs/new?shared=1 Skip to content Back Listen Add songs PUT YOUR SONG FILES IN HERE CHOOSE FILES MP3, WAV or M4A, or the ZIP from Suno's Download All. Or paste Suno links 1 song on your page has no file yet Made with another tool, or want to fill in everything? Use the full form Listen Explore Library Community You ,
+- FAIL Back goes to the page from before: /songs/new?shared=1
+- FAIL opened again from the recent apps, an old share doesn't come back: /songs/new?shared=1
+- FAIL Demo Lantern.mp3 (0.6 MB) opens in the box with the title inside it: /songs/new?shared=1 Skip to content Back Explore Add songs PUT YOUR SONG FILES IN HERE CHOOSE FILES MP3, WAV or M4A, or the ZIP from Suno's Download All. Or paste Suno links 1 song on your page has no file yet Made with another tool, or want to fill in everything? Use the full form Listen Explore Library Community You 
+- FAIL Demo Lantern.mp3: nothing added by itself, and the copy is gone from the phone: 1798361730602-fbc64f0e,1798361730632-ae5c0e50,1798361764186-d6605fa2,1798361798166-360b93cd,1798361826390-f64690ef,1798361843381-d8f8a098,1798361843431-b4453a82
+- FAIL Demo Big.wav (28.6 MB) opens in the box with the title inside it: /songs/new?shared=1 Skip to content Back Explore Add songs PUT YOUR SONG FILES IN HERE CHOOSE FILES MP3, WAV or M4A, or the ZIP from Suno's Download All. Or paste Suno links 1 song on your page has no file yet Made with another tool, or want to fill in everything? Use the full form Listen Explore Library Community You 
+- FAIL Demo Big.wav: nothing added by itself, and the copy is gone from the phone: 1798361730602-fbc64f0e,1798361730632-ae5c0e50,1798361764186-d6605fa2,1798361798166-360b93cd,1798361826390-f64690ef,1798361843381-d8f8a098,1798361843431-b4453a82,1798361873797-c0a3289d,1798361873966-c026b0a2
+- FAIL Demo songs.zip (0.9 MB) opens in the box with the title inside it: /songs/new?shared=1 Skip to content Back Explore Add songs PUT YOUR SONG FILES IN HERE CHOOSE FILES MP3, WAV or M4A, or the ZIP from Suno's Download All. Or paste Suno links 1 song on your page has no file yet Made with another tool, or want to fill in everything? Use the full form Listen Explore Library Community You 
+- FAIL Demo songs.zip: nothing added by itself, and the copy is gone from the phone: 1798361730632-ae5c0e50,1798361764186-d6605fa2,1798361798166-360b93cd,1798361826390-f64690ef,1798361843381-d8f8a098,1798361843431-b4453a82,1798361873797-c0a3289d,1798361873966-c026b0a2,1798361904870-37ce46e3,1798361904932-2684545c
+- PASS ONUS's own files can't be shared in: Skip to content Back Explore Add songs PUT YOUR SONG FILES IN HERE CHOOSE FILES MP3, WAV or M4A, or the ZIP from Suno's Download All. Or paste Suno links 1 song on your page has no file yet Made with 
+- PASS a file path can't be shared in: Skip to content Back Explore Add songs PUT YOUR SONG FILES IN HERE CHOOSE FILES MP3, WAV or M4A, or the ZIP from Suno's Download All. Or paste Suno links 1 song on your page has no file yet Made with 
+- FAIL signed out, it asks to sign in first, and the song waits: /auth?next=%2Fsongs%2Fnew%3Fshared%3D1 1798361873797-c0a3289d,1798361873966-c026b0a2,1798361904870-37ce46e3,1798361904932-2684545c,1798361935167-bbd2f13c,1798361935205-7c735a9a,1798361945466-c021c70c,1798361945509-c61e64ae,1798361956006-6e482330,1798361956024-0cd16bd0
+- FAIL after signing in the song is in the box: /songs/new?shared=1 Skip to content Back Explore Add songs PUT YOUR SONG FILES IN HERE CHOOSE FILES MP3, WAV or M4A, or the ZIP from Suno's Download All. Or paste Suno links 1 song on your page has no file yet Made with another tool, or want to fill in everything? Use the full form Listen Explore Library Community You 
+- PASS an older site opens its own page for adding songs: OLDER SITE /songs/new
+- PASS and again while it is open
+- FAIL once the site is new, both are still there: /songs/new?shared=1 Skip to content Back Explore Add songs PUT YOUR SONG FILES IN HERE CHOOSE FILES MP3, WAV or M4A, or the ZIP from Suno's Download All. Or paste Suno links 1 song on your page has no file yet Made with another tool, or want to fill in everything? Use the full form Listen Explore Library Community You 
+- PASS Choose files opens the phone's picker: topResumedActivity=ActivityRecord{240875854 u0 com.google.android.documentsui/com.android.documentsui.picker.PickActivity t19}
+- FAIL a song and a ZIP picked together are both read: /songs/new Demo Zip One Ready Open details / Demo Zip Two Ready Open details
+- FAIL the phone's Files app shows the songs: topResumedActivity=ActivityRecord{240092167 u0 com.google.android.documentsui/com.android.documentsui.files.FilesActivity t20}
+- PASS no crash
