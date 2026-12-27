@@ -48,7 +48,18 @@ export async function shareFile(blob: Blob, filename: string, title: string, tex
   return (await OnusShare.shareFile({ id, title, text })).result;
 }
 
-/** Saves the file on the phone: a picture in Pictures (so it is in the gallery), anything else in Downloads. */
-export async function saveFile(blob: Blob, filename: string): Promise<void> {
-  await OnusShare.saveFile({ id: await hand(blob, filename) });
+/**
+ * Saves the file on the phone: a picture in Pictures (so it is in the gallery), anything else in Downloads. Android 9
+ * and older ask the person where to put it, and false means they backed out of that.
+ */
+export async function saveFile(blob: Blob, filename: string): Promise<boolean> {
+  const id = await hand(blob, filename);
+  try {
+    await OnusShare.saveFile({ id });
+    return true;
+  } catch (e) {
+    void OnusShare.drop({ id }).catch(() => undefined);
+    if ((e as { code?: string })?.code === "CANCELLED") return false;
+    throw e;
+  }
 }

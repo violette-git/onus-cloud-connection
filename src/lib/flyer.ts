@@ -461,10 +461,9 @@ export async function shareOrDownload(blob: Blob, filename: string, text: string
 }
 
 /** Saves the file to the device: its downloads, or the phone's own folders in the app (a picture goes to Pictures there). */
-export async function download(blob: Blob, filename: string): Promise<"downloaded" | "stuck"> {
+export async function download(blob: Blob, filename: string): Promise<"downloaded" | "cancelled" | "stuck"> {
   if (canShareFiles()) {
-    await saveFile(blob, filename);
-    return "downloaded";
+    return (await saveFile(blob, filename)) ? "downloaded" : "cancelled";
   }
   // A download link does nothing at all in the app's own window.
   if (isOnusApp(navigator.userAgent)) return "stuck";

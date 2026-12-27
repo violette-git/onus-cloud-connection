@@ -276,7 +276,9 @@ function Maker({ song, src, durationMs, onClose }: Props) {
     if (!video || moving) return;
     setMoving(true);
     try {
-      if ((await download(video.blob, video.name)) === "stuck") return toast.error(FLYER_STUCK);
+      const how = await download(video.blob, video.name);
+      if (how === "stuck") return toast.error(FLYER_STUCK);
+      if (how === "cancelled") return;
       if (canShareFiles()) toast.success("Clip saved. Look in your phone's Downloads.");
       track("share", { props: { via: "clip" } });
     } catch {
