@@ -118,6 +118,7 @@ export default async ({ open, say, picture, sideways, APP, BASE, workerFetch, ou
     const p = await open("/radio", { signedIn: false, routes: house.routes });
     await ready(p);
     await share(p, { title: "Demo Later", text: linkOf(47), file: song({ title: "Demo ferry", n: 48 }) });
+    await p.waitForURL((u) => u.pathname === "/auth");
     const next = new URL(p.url()).searchParams.get("next");
     say("signed out it asks to sign in first", new URL(p.url()).pathname === "/auth" && next === "/songs/new?shared=1", p.url());
     await p.evaluate(([k, s]) => localStorage.setItem(k, s), [STORAGE_KEY, JSON.stringify(fakeSession())]);
@@ -162,7 +163,7 @@ export default async ({ open, say, picture, sideways, APP, BASE, workerFetch, ou
       const box = p.getByRole("dialog");
       await seen(box.getByRole("button", { name: "Change cover" }));
       await picture(box, `${size}-7-cover`);
-      say(`${size}: the cover buttons fit`, (await sideways(p)) <= 0);
+      say(`${size}: the cover buttons fit`, (await sideways(p)) <= 0 && (await box.evaluate((d) => { const edge = d.getBoundingClientRect().right - 16; return [...d.querySelectorAll('section[aria-label="Cover"] button')].every((b) => b.getBoundingClientRect().right <= edge); })));
       await box.getByTestId("pick-cover").setInputFiles({ name: "demo.png", mimeType: "image/png", buffer: Buffer.from(png) });
       await seen(p.getByText("The new cover is up."));
       await box.getByRole("button", { name: "Take cover off" }).click();
