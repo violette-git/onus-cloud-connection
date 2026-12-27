@@ -23,7 +23,7 @@ const RECORD = `window.record=async(ms)=>{window.__r=null;try{
 const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
 const c=new AudioContext(),parts=[],m=new MediaRecorder(s);m.ondataavailable=e=>e.data.size&&parts.push(e.data);
 const done=new Promise(r=>m.onstop=r);m.start();await new Promise(r=>setTimeout(r,ms));m.stop();s.getTracks().forEach(t=>t.stop());await done;
-const b=new Blob(parts,{type:m.mimeType});const h=await c.decodeAudioData(await new Response(b).arrayBuffer());
+const b=new Blob(parts,{type:m.mimeType});const h=await c.decodeAudioData(await new Response(b).arrayBuffer());await c.close();
 window.__r=JSON.stringify({bytes:b.size,seconds:h.duration,type:m.mimeType,off:s.getTracks().every(t=>t.readyState==='ended')})}
 catch(e){window.__r=JSON.stringify({error:e.name,message:e.message})}
 if(window!==parent)parent.postMessage(window.__r,'*')};`;
@@ -56,7 +56,11 @@ async function open() {
       ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id) wait.get(d.id)?.(d.result ?? d.error); };
       if (await val("document.body.innerText.includes('PAGE /')")) return;
     } catch { /* not up yet */ }
+    if (i === 6) { console.log("CHECK   no page yet, starting the app again"); sh(`am force-stop ${PKG}; am start -W -n ${PKG}/.MainActivity`); }
   }
+  shot("no-page");
+  console.log("CHECK   front", sh("dumpsys activity activities | grep -E 'topResumedActivity|mResumedActivity'").trim().replace(/\s+/g, " ").slice(0, 300), "process", sh(`pidof ${PKG}`).trim() || "none");
+  console.log("CHECK   words", [...dump().matchAll(/ text="([^"]+)"/g)].map((m) => m[1]).join(" / ").slice(0, 300));
   throw new Error("the app did not open the page");
 }
 const shot = (name) => writeFileSync(`${out}/${name}.png`, adbRaw("exec-out", "screencap", "-p"));
