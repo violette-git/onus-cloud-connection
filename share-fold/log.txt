@@ -1,0 +1,1146 @@
+--------- beginning of main
+12-28 22:04:08.414  1931  2657 W chromium: [1228/220408.414227:WARNING:dns_config_service_android.cc(81)] Failed to read DnsConfig.
+12-28 22:04:16.665  3041  3041 D Capacitor: Starting BridgeActivity
+12-28 22:04:16.700  3041  3041 D Capacitor: Registering plugin instance: CapacitorCookies
+12-28 22:04:16.709  3041  3041 D Capacitor: Registering plugin instance: WebView
+12-28 22:04:16.710  3041  3041 D Capacitor: Registering plugin instance: CapacitorHttp
+12-28 22:04:16.712  3041  3041 D Capacitor: Registering plugin instance: SystemBars
+12-28 22:04:16.721  3041  3041 D Capacitor: Registering plugin instance: OnusPlayer
+12-28 22:04:16.856  3041  3041 D Capacitor: Registering plugin instance: OnusBox
+12-28 22:04:16.860  3041  3041 D Capacitor: Registering plugin instance: OnusPush
+12-28 22:04:16.865  3041  3041 D Capacitor: Registering plugin instance: OnusFold
+12-28 22:04:16.868  3041  3041 D Capacitor: Registering plugin instance: OnusWake
+12-28 22:04:16.873  3041  3041 D Capacitor: Registering plugin instance: OnusShare
+12-28 22:04:16.879  3041  3041 D Capacitor: Registering plugin instance: OnusShareIn
+12-28 22:04:16.882  3041  3041 D Capacitor: Registering plugin instance: OnusLinks
+12-28 22:04:16.886  3041  3041 D Capacitor: Registering plugin instance: App
+12-28 22:04:16.921  3041  3041 D Capacitor: Registering plugin instance: SplashScreen
+12-28 22:04:17.034  3041  3041 W Capacitor: Unable to read file at path public/plugins
+12-28 22:04:17.106  3041  3041 D Capacitor: Loading app at http://localhost:4173
+12-28 22:04:17.365  3041  3041 D Capacitor: App started
+12-28 22:04:17.428  3041  3567 I OnusShareIn: a share came in: 69 letters, 0 files, 0 lost
+12-28 22:04:17.543  3041  3041 D Capacitor: App resumed
+12-28 22:04:24.793  3041  3041 W Capacitor/Console: File: http://localhost:4173/assets/index-BnwwcPum.js - Line 37 - Msg: Capacitor plugin "OnusPlayer" already registered. Cannot register plugins twice.
+12-28 22:04:24.793  3041  3041 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:04:24.804  3041  3041 V Capacitor: callback: 123446838, pluginId: OnusPush, methodName: addListener, methodData: {"eventName":"token"}
+12-28 22:04:24.805  3041  3041 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:04:24.810  3041  3041 V Capacitor: callback: 123446839, pluginId: OnusPlayer, methodName: setSession, methodData: {"access_token":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJleHAiOjE3OTg1ODE4NjIsInJvbGUiOiJhdXRoZW50aWNhdGVkIiwiYXVkIjoiYXV0aGVudGljYXRlZCIsImVtYWlsIjoiZGVtb0BleGFtcGxlLmNvbSJ9.demo","refresh_token":"demo-refresh","expires_at":1798581862}
+12-28 22:04:24.813  3041  3041 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:04:24.813  3041  3041 V Capacitor: callback: 123446840, pluginId: OnusPush, methodName: status, methodData: {}
+12-28 22:04:24.814  3041  3041 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:04:24.817  3041  3041 V Capacitor: callback: 123446841, pluginId: OnusPlayer, methodName: setHistory, methodData: {"on":false}
+12-28 22:04:24.852  3041  3041 I Capacitor/Console: File:  - Line 334 - Msg: undefined
+12-28 22:04:24.975  3041  3041 I Capacitor/Console: File:  - Line 334 - Msg: {"available":false,"permission":"granted","on":false}
+12-28 22:04:24.975  3041  3041 I Capacitor/Console: File:  - Line 334 - Msg: undefined
+12-28 22:04:26.560  3041  3041 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:04:26.561  3041  3041 V Capacitor: callback: 123446842, pluginId: OnusFold, methodName: get, methodData: {}
+12-28 22:04:26.561  3041  3041 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:04:26.563  3041  3041 V Capacitor: callback: 123446843, pluginId: OnusFold, methodName: addListener, methodData: {"eventName":"fold"}
+12-28 22:04:27.329  3041  3041 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:04:27.333  3041  3041 V Capacitor: callback: 123446844, pluginId: OnusShareIn, methodName: addListener, methodData: {"eventName":"shared"}
+12-28 22:04:27.334  3041  3041 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:04:27.337  3041  3041 V Capacitor: callback: 123446845, pluginId: OnusLinks, methodName: addListener, methodData: {"eventName":"open"}
+12-28 22:04:27.338  3041  3041 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:04:27.341  3041  3041 V Capacitor: callback: 123446846, pluginId: OnusPlayer, methodName: getState, methodData: {}
+12-28 22:04:27.342  3041  3041 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:04:27.346  3041  3041 V Capacitor: callback: 123446847, pluginId: OnusPlayer, methodName: addListener, methodData: {"eventName":"state"}
+12-28 22:04:27.347  3041  3041 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:04:27.355  3041  3041 V Capacitor: callback: 123446848, pluginId: OnusPlayer, methodName: getState, methodData: {}
+12-28 22:04:27.357  3041  3041 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:04:27.361  3041  3041 V Capacitor: callback: 123446849, pluginId: OnusPlayer, methodName: addListener, methodData: {"eventName":"state"}
+12-28 22:04:27.362  3041  3041 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:04:27.366  3041  3041 V Capacitor: callback: 123446850, pluginId: OnusBox, methodName: close, methodData: {}
+12-28 22:04:27.367  3041  3041 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:04:27.367  3041  3041 V Capacitor: callback: 123446851, pluginId: OnusBox, methodName: addListener, methodData: {"eventName":"stop"}
+12-28 22:04:27.371  3041  3041 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:04:27.372  3041  3041 V Capacitor: callback: 123446852, pluginId: OnusPlayer, methodName: getRadioChannel, methodData: {}
+12-28 22:04:27.372  3041  3041 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:04:27.373  3041  3041 V Capacitor: callback: 123446853, pluginId: OnusPlayer, methodName: getState, methodData: {}
+12-28 22:04:27.373  3041  3041 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:04:27.394  3041  3041 V Capacitor: callback: 123446854, pluginId: OnusPlayer, methodName: addListener, methodData: {"eventName":"state"}
+12-28 22:04:27.397  3041  3041 I Capacitor/Console: File:  - Line 334 - Msg: {"posture":"flat","crease":"vertical","left":420.57,"top":0,"width":0,"height":612.57}
+12-28 22:04:29.331  3041  3041 I Capacitor/Console: File:  - Line 334 - Msg: {"posture":"flat","crease":"vertical","left":420.57,"top":0,"width":0,"height":672.76}
+12-28 22:04:29.332  3041  3041 I Capacitor/Console: File:  - Line 334 - Msg: {"posture":"flat","crease":"vertical","left":420.57,"top":0,"width":0,"height":612.57}
+12-28 22:04:29.337  3041  3041 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:04:29.342  3041  3041 V Capacitor: callback: 123446855, pluginId: OnusShareIn, methodName: take, methodData: {}
+12-28 22:04:29.408  3041  3041 I Capacitor/Console: File:  - Line 334 - Msg: {"id":"1798495457343-0d8edf64","text":"Listen to Demo Porch Light on Suno https://suno.com/s/DemoShort1?sh=x","title":"Demo Porch Light","lost":0,"files":[]}
+12-28 22:04:29.408  3041  3041 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:04:29.419  3041  3041 V Capacitor: callback: 123446856, pluginId: OnusShareIn, methodName: done, methodData: {"id":"1798495457343-0d8edf64"}
+12-28 22:04:29.420  3041  3041 I Capacitor/Console: File:  - Line 334 - Msg: {"playing":false,"position":0,"duration":0,"programTime":null,"index":0,"count":0,"repeat":"off","radio":false,"sleepAt":null,"sleepEndOfSong":false}
+12-28 22:04:29.421  3041  3041 I Capacitor/Console: File:  - Line 334 - Msg: {"playing":false,"position":0,"duration":0,"programTime":null,"index":0,"count":0,"repeat":"off","radio":false,"sleepAt":null,"sleepEndOfSong":false}
+12-28 22:04:29.455  3041  3041 I Capacitor/Console: File:  - Line 334 - Msg: undefined
+12-28 22:04:29.455  3041  3041 I Capacitor/Console: File:  - Line 334 - Msg: {"channel":"onus","name":"ONUS Radio","live":true,"onAir":null,"block":null,"playing":false}
+12-28 22:04:29.755  3041  3041 I Capacitor/Console: File:  - Line 334 - Msg: undefined
+12-28 22:04:29.756  3041  3041 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:04:29.757  3041  3041 V Capacitor: callback: 123446857, pluginId: OnusShareIn, methodName: take, methodData: {}
+12-28 22:04:30.043  3041  3041 I Capacitor/Console: File:  - Line 334 - Msg: {"playing":false,"position":0,"duration":0,"programTime":null,"index":0,"count":0,"repeat":"off","radio":false,"sleepAt":null,"sleepEndOfSong":false}
+12-28 22:04:30.117  3041  3041 I Capacitor/Console: File:  - Line 334 - Msg: {"id":null}
+12-28 22:04:34.597  3041  3041 D Capacitor: App paused
+12-28 22:04:34.603  3041  3567 I OnusShareIn: a share came in: 58 letters, 0 files, 0 lost
+12-28 22:04:34.610  3041  3041 D Capacitor: App resumed
+12-28 22:04:34.612  3041  3041 I Capacitor/Console: File:  - Line 334 - Msg: {}
+12-28 22:04:34.612  3041  3041 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:04:34.613  3041  3041 V Capacitor: callback: 123446858, pluginId: OnusShareIn, methodName: take, methodData: {}
+12-28 22:04:34.617  3041  3041 I Capacitor/Console: File:  - Line 334 - Msg: {"id":"1798495474597-6dc2494d","text":"https://suno.com/song/0f0e0d0c-0b0a-4908-8706-000000000002","title":"Demo Second One","lost":0,"files":[]}
+12-28 22:04:34.617  3041  3041 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:04:34.618  3041  3041 V Capacitor: callback: 123446859, pluginId: OnusShareIn, methodName: done, methodData: {"id":"1798495474597-6dc2494d"}
+12-28 22:04:34.623  3041  3041 I Capacitor/Console: File:  - Line 334 - Msg: undefined
+12-28 22:04:34.624  3041  3041 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:04:34.624  3041  3041 V Capacitor: callback: 123446860, pluginId: OnusShareIn, methodName: take, methodData: {}
+12-28 22:04:34.629  3041  3041 I Capacitor/Console: File:  - Line 334 - Msg: {"id":null}
+12-28 22:04:40.046  4717  4858 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.spottventures.onus/cache/WebView/Default/HTTP Cache/Code Cache/js: No such file or directory (2)
+12-28 22:04:40.046  4717  4858 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+12-28 22:04:40.333  4717  4717 D Capacitor: Starting BridgeActivity
+12-28 22:04:40.390  4717  4717 D Capacitor: Registering plugin instance: CapacitorCookies
+12-28 22:04:40.404  4717  4717 D Capacitor: Registering plugin instance: WebView
+12-28 22:04:40.420  4717  4717 D Capacitor: Registering plugin instance: CapacitorHttp
+12-28 22:04:40.429  4717  4717 D Capacitor: Registering plugin instance: SystemBars
+12-28 22:04:40.441  4717  4717 D Capacitor: Registering plugin instance: OnusPlayer
+12-28 22:04:40.604  4717  4717 D Capacitor: Registering plugin instance: OnusBox
+12-28 22:04:40.611  4717  4717 D Capacitor: Registering plugin instance: OnusPush
+12-28 22:04:40.630  4717  4717 D Capacitor: Registering plugin instance: OnusFold
+12-28 22:04:40.632  4717  4717 D Capacitor: Registering plugin instance: OnusWake
+12-28 22:04:40.655  4717  4717 D Capacitor: Registering plugin instance: OnusShare
+12-28 22:04:40.672  4717  4717 D Capacitor: Registering plugin instance: OnusShareIn
+12-28 22:04:40.684  4717  4717 D Capacitor: Registering plugin instance: OnusLinks
+12-28 22:04:40.687  4717  4717 D Capacitor: Registering plugin instance: App
+12-28 22:04:40.700  4717  4717 D Capacitor: Registering plugin instance: SplashScreen
+12-28 22:04:40.905  4717  4717 W Capacitor: Unable to read file at path public/plugins
+12-28 22:04:41.025  4717  4717 D Capacitor: Loading app at http://localhost:4173
+12-28 22:04:41.136  4717  4717 D Capacitor: App started
+12-28 22:04:41.173  4717  4717 D Capacitor: App resumed
+12-28 22:04:46.180  4717  4717 W Capacitor/Console: File: http://localhost:4173/assets/index-BnwwcPum.js - Line 37 - Msg: Capacitor plugin "OnusPlayer" already registered. Cannot register plugins twice.
+12-28 22:04:46.181  4717  4717 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:04:46.213  4717  4717 V Capacitor: callback: 7171150, pluginId: OnusPush, methodName: addListener, methodData: {"eventName":"token"}
+12-28 22:04:46.214  4717  4717 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:04:46.215  4717  4717 V Capacitor: callback: 7171151, pluginId: OnusPlayer, methodName: setSession, methodData: {"access_token":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJleHAiOjE3OTg1ODE4ODQsInJvbGUiOiJhdXRoZW50aWNhdGVkIiwiYXVkIjoiYXV0aGVudGljYXRlZCIsImVtYWlsIjoiZGVtb0BleGFtcGxlLmNvbSJ9.demo","refresh_token":"demo-refresh","expires_at":1798581884}
+12-28 22:04:46.216  4717  4717 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:04:46.227  4717  4717 V Capacitor: callback: 7171152, pluginId: OnusPush, methodName: status, methodData: {}
+12-28 22:04:46.252  4717  4717 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:04:46.254  4717  4717 V Capacitor: callback: 7171153, pluginId: OnusPlayer, methodName: setHistory, methodData: {"on":false}
+12-28 22:04:47.103  4717  4717 I Capacitor/Console: File:  - Line 334 - Msg: undefined
+12-28 22:04:47.104  4717  4717 I Capacitor/Console: File:  - Line 334 - Msg: {"available":false,"permission":"granted","on":false}
+12-28 22:04:47.105  4717  4717 I Capacitor/Console: File:  - Line 334 - Msg: undefined
+12-28 22:04:48.834  4717  4717 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:04:48.839  4717  4717 V Capacitor: callback: 7171154, pluginId: OnusFold, methodName: get, methodData: {}
+12-28 22:04:48.842  4717  4717 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:04:48.855  4717  4717 V Capacitor: callback: 7171155, pluginId: OnusFold, methodName: addListener, methodData: {"eventName":"fold"}
+12-28 22:04:48.971  4717  4717 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:04:48.972  4717  4717 V Capacitor: callback: 7171156, pluginId: OnusShareIn, methodName: addListener, methodData: {"eventName":"shared"}
+12-28 22:04:48.973  4717  4717 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:04:48.973  4717  4717 V Capacitor: callback: 7171157, pluginId: OnusLinks, methodName: addListener, methodData: {"eventName":"open"}
+12-28 22:04:48.974  4717  4717 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:04:48.975  4717  4717 V Capacitor: callback: 7171158, pluginId: OnusPlayer, methodName: getState, methodData: {}
+12-28 22:04:48.975  4717  4717 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:04:48.976  4717  4717 V Capacitor: callback: 7171159, pluginId: OnusPlayer, methodName: addListener, methodData: {"eventName":"state"}
+12-28 22:04:48.976  4717  4717 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:04:48.991  4717  4717 V Capacitor: callback: 7171160, pluginId: OnusPlayer, methodName: getState, methodData: {}
+12-28 22:04:48.991  4717  4717 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:04:48.992  4717  4717 V Capacitor: callback: 7171161, pluginId: OnusPlayer, methodName: addListener, methodData: {"eventName":"state"}
+12-28 22:04:48.992  4717  4717 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:04:48.993  4717  4717 V Capacitor: callback: 7171162, pluginId: OnusBox, methodName: close, methodData: {}
+12-28 22:04:48.993  4717  4717 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:04:48.994  4717  4717 V Capacitor: callback: 7171163, pluginId: OnusBox, methodName: addListener, methodData: {"eventName":"stop"}
+12-28 22:04:48.996  4717  4717 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:04:49.007  4717  4717 V Capacitor: callback: 7171164, pluginId: OnusPlayer, methodName: getRadioChannel, methodData: {}
+12-28 22:04:49.007  4717  4717 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:04:49.011  4717  4717 V Capacitor: callback: 7171165, pluginId: OnusPlayer, methodName: getState, methodData: {}
+12-28 22:04:49.011  4717  4717 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:04:49.012  4717  4717 V Capacitor: callback: 7171166, pluginId: OnusPlayer, methodName: addListener, methodData: {"eventName":"state"}
+12-28 22:04:49.890  4717  4717 I Capacitor/Console: File:  - Line 334 - Msg: {"posture":"flat","crease":"vertical","left":420.57,"top":0,"width":0,"height":612.57}
+12-28 22:04:49.894  4717  4717 I Capacitor/Console: File:  - Line 334 - Msg: {"posture":"flat","crease":"vertical","left":420.57,"top":0,"width":0,"height":612.57}
+12-28 22:04:49.917  4717  4717 I Capacitor/Console: File:  - Line 334 - Msg: {"playing":false,"position":0,"duration":0,"programTime":null,"index":0,"count":0,"repeat":"off","radio":false,"sleepAt":null,"sleepEndOfSong":false}
+12-28 22:04:49.925  4717  4717 I Capacitor/Console: File:  - Line 334 - Msg: {"playing":false,"position":0,"duration":0,"programTime":null,"index":0,"count":0,"repeat":"off","radio":false,"sleepAt":null,"sleepEndOfSong":false}
+12-28 22:04:49.926  4717  4717 I Capacitor/Console: File:  - Line 334 - Msg: undefined
+12-28 22:04:49.927  4717  4717 I Capacitor/Console: File:  - Line 334 - Msg: {"channel":"onus","name":"ONUS Radio","live":true,"onAir":null,"block":null,"playing":false}
+12-28 22:04:49.928  4717  4717 I Capacitor/Console: File:  - Line 334 - Msg: {"playing":false,"position":0,"duration":0,"programTime":null,"index":0,"count":0,"repeat":"off","radio":false,"sleepAt":null,"sleepEndOfSong":false}
+12-28 22:04:54.267  4717  4717 E Capacitor/Console: File: http://localhost:4173/ - Line 0 - Msg: Access to fetch at 'https://radio.onus.social/now' from origin 'http://localhost:4173' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource. If an opaque response serves your needs, set the request's mode to 'no-cors' to fetch the resource with CORS disabled.
+12-28 22:04:57.433  4717  4717 D Capacitor: App paused
+12-28 22:04:57.524  4717  4717 D Capacitor: App resumed
+12-28 22:04:57.525  4717  4717 I Capacitor/Console: File:  - Line 334 - Msg: {}
+12-28 22:04:57.531  4717  4919 I OnusShareIn: a share came in: 58 letters, 0 files, 0 lost
+12-28 22:04:58.609  4717  4717 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:04:58.610  4717  4717 V Capacitor: callback: 7171167, pluginId: OnusShareIn, methodName: take, methodData: {}
+12-28 22:05:00.253  4717  4717 I Capacitor/Console: File:  - Line 334 - Msg: {"id":"1798495497479-ba4bd16e","text":"https://suno.com/song/0f0e0d0c-0b0a-4908-8706-000000000003","title":"Demo From Elsewhere","lost":0,"files":[]}
+12-28 22:05:00.254  4717  4717 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:05:00.255  4717  4717 V Capacitor: callback: 7171168, pluginId: OnusShareIn, methodName: done, methodData: {"id":"1798495497479-ba4bd16e"}
+12-28 22:05:00.483  4717  4717 I Capacitor/Console: File:  - Line 334 - Msg: undefined
+12-28 22:05:00.483  4717  4717 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:05:00.484  4717  4717 V Capacitor: callback: 7171169, pluginId: OnusShareIn, methodName: take, methodData: {}
+12-28 22:05:00.487  4717  4717 I Capacitor/Console: File:  - Line 334 - Msg: {"id":null}
+12-28 22:05:01.889  4717  4717 E Capacitor/Console: File: http://localhost:4173/ - Line 0 - Msg: Access to fetch at 'https://radio.onus.social/now' from origin 'http://localhost:4173' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource. If an opaque response serves your needs, set the request's mode to 'no-cors' to fetch the resource with CORS disabled.
+12-28 22:05:05.969  5336  5403 E chromium: [ERROR:simple_version_upgrade.cc(152)] Failed to write a new fake index.
+12-28 22:05:05.969  5336  5391 E chromium: [ERROR:simple_version_upgrade.cc(152)] Failed to write a new fake index.
+12-28 22:05:06.185  5336  5336 D Capacitor: Starting BridgeActivity
+12-28 22:05:06.243  5336  5336 D Capacitor: Registering plugin instance: CapacitorCookies
+12-28 22:05:06.253  5336  5336 D Capacitor: Registering plugin instance: WebView
+12-28 22:05:06.259  5336  5336 D Capacitor: Registering plugin instance: CapacitorHttp
+12-28 22:05:06.268  5336  5336 D Capacitor: Registering plugin instance: SystemBars
+12-28 22:05:06.280  5336  5336 D Capacitor: Registering plugin instance: OnusPlayer
+12-28 22:05:06.389  5336  5336 D Capacitor: Registering plugin instance: OnusBox
+12-28 22:05:06.394  5336  5336 D Capacitor: Registering plugin instance: OnusPush
+12-28 22:05:06.401  5336  5336 D Capacitor: Registering plugin instance: OnusFold
+12-28 22:05:06.407  5336  5336 D Capacitor: Registering plugin instance: OnusWake
+12-28 22:05:06.423  5336  5336 D Capacitor: Registering plugin instance: OnusShare
+12-28 22:05:06.430  5336  5336 D Capacitor: Registering plugin instance: OnusShareIn
+12-28 22:05:06.438  5336  5336 D Capacitor: Registering plugin instance: OnusLinks
+12-28 22:05:06.442  5336  5336 D Capacitor: Registering plugin instance: App
+12-28 22:05:06.450  5336  5336 D Capacitor: Registering plugin instance: SplashScreen
+12-28 22:05:06.599  5336  5336 W Capacitor: Unable to read file at path public/plugins
+12-28 22:05:06.632  5336  5336 D Capacitor: Loading app at http://localhost:4173
+12-28 22:05:06.705  5336  5424 I OnusShareIn: a share came in: 58 letters, 0 files, 0 lost
+12-28 22:05:06.837  5336  5336 D Capacitor: App started
+12-28 22:05:06.880  5336  5336 D Capacitor: App resumed
+12-28 22:05:10.742  5336  5336 W Capacitor/Console: File: http://localhost:4173/assets/index-BnwwcPum.js - Line 37 - Msg: Capacitor plugin "OnusPlayer" already registered. Cannot register plugins twice.
+12-28 22:05:10.745  5336  5336 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:05:10.758  5336  5336 V Capacitor: callback: 13014841, pluginId: OnusPush, methodName: addListener, methodData: {"eventName":"token"}
+12-28 22:05:10.759  5336  5336 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:05:10.760  5336  5336 V Capacitor: callback: 13014842, pluginId: OnusPlayer, methodName: setSession, methodData: {"access_token":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJleHAiOjE3OTg1ODE5MDksInJvbGUiOiJhdXRoZW50aWNhdGVkIiwiYXVkIjoiYXV0aGVudGljYXRlZCIsImVtYWlsIjoiZGVtb0BleGFtcGxlLmNvbSJ9.demo","refresh_token":"demo-refresh","expires_at":1798581909}
+12-28 22:05:10.772  5336  5336 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:05:10.778  5336  5336 V Capacitor: callback: 13014843, pluginId: OnusPush, methodName: status, methodData: {}
+12-28 22:05:10.782  5336  5336 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:05:10.785  5336  5336 V Capacitor: callback: 13014844, pluginId: OnusPlayer, methodName: setHistory, methodData: {"on":false}
+12-28 22:05:11.131  5336  5336 I Capacitor/Console: File:  - Line 334 - Msg: undefined
+12-28 22:05:11.159  5336  5336 I Capacitor/Console: File:  - Line 334 - Msg: {"available":false,"permission":"granted","on":false}
+12-28 22:05:11.165  5336  5336 I Capacitor/Console: File:  - Line 334 - Msg: undefined
+12-28 22:05:11.925  5336  5336 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:05:11.935  5336  5336 V Capacitor: callback: 13014845, pluginId: OnusFold, methodName: get, methodData: {}
+12-28 22:05:11.939  5336  5336 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:05:11.941  5336  5336 V Capacitor: callback: 13014846, pluginId: OnusFold, methodName: addListener, methodData: {"eventName":"fold"}
+12-28 22:05:11.947  5336  5336 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:05:11.948  5336  5336 V Capacitor: callback: 13014847, pluginId: OnusShareIn, methodName: addListener, methodData: {"eventName":"shared"}
+12-28 22:05:11.948  5336  5336 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:05:11.950  5336  5336 V Capacitor: callback: 13014848, pluginId: OnusLinks, methodName: addListener, methodData: {"eventName":"open"}
+12-28 22:05:11.951  5336  5336 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:05:11.967  5336  5336 V Capacitor: callback: 13014849, pluginId: OnusPlayer, methodName: getState, methodData: {}
+12-28 22:05:11.967  5336  5336 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:05:11.969  5336  5336 V Capacitor: callback: 13014850, pluginId: OnusPlayer, methodName: addListener, methodData: {"eventName":"state"}
+12-28 22:05:11.970  5336  5336 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:05:11.974  5336  5336 V Capacitor: callback: 13014851, pluginId: OnusPlayer, methodName: getState, methodData: {}
+12-28 22:05:11.974  5336  5336 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:05:11.975  5336  5336 V Capacitor: callback: 13014852, pluginId: OnusPlayer, methodName: addListener, methodData: {"eventName":"state"}
+12-28 22:05:11.975  5336  5336 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:05:11.977  5336  5336 V Capacitor: callback: 13014853, pluginId: OnusBox, methodName: close, methodData: {}
+12-28 22:05:11.977  5336  5336 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:05:11.980  5336  5336 V Capacitor: callback: 13014854, pluginId: OnusBox, methodName: addListener, methodData: {"eventName":"stop"}
+12-28 22:05:11.980  5336  5336 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:05:11.982  5336  5336 V Capacitor: callback: 13014855, pluginId: OnusPlayer, methodName: getRadioChannel, methodData: {}
+12-28 22:05:11.982  5336  5336 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:05:11.985  5336  5336 V Capacitor: callback: 13014856, pluginId: OnusPlayer, methodName: getState, methodData: {}
+12-28 22:05:11.986  5336  5336 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:05:11.991  5336  5336 V Capacitor: callback: 13014857, pluginId: OnusPlayer, methodName: addListener, methodData: {"eventName":"state"}
+12-28 22:05:11.997  5336  5336 I Capacitor/Console: File:  - Line 334 - Msg: {"posture":"flat","crease":"vertical","left":420.57,"top":0,"width":0,"height":612.57}
+12-28 22:05:12.101  5336  5336 I Capacitor/Console: File:  - Line 334 - Msg: {"posture":"flat","crease":"vertical","left":420.57,"top":0,"width":0,"height":612.57}
+12-28 22:05:12.847  5336  5336 I Capacitor/Console: File:  - Line 334 - Msg: {"playing":false,"position":0,"duration":0,"programTime":null,"index":0,"count":0,"repeat":"off","radio":false,"sleepAt":null,"sleepEndOfSong":false}
+12-28 22:05:12.848  5336  5336 I Capacitor/Console: File:  - Line 334 - Msg: {"playing":false,"position":0,"duration":0,"programTime":null,"index":0,"count":0,"repeat":"off","radio":false,"sleepAt":null,"sleepEndOfSong":false}
+12-28 22:05:12.849  5336  5336 I Capacitor/Console: File:  - Line 334 - Msg: undefined
+12-28 22:05:12.853  5336  5336 I Capacitor/Console: File:  - Line 334 - Msg: {"channel":"onus","name":"ONUS Radio","live":true,"onAir":null,"block":null,"playing":false}
+12-28 22:05:12.854  5336  5336 I Capacitor/Console: File:  - Line 334 - Msg: {"playing":false,"position":0,"duration":0,"programTime":null,"index":0,"count":0,"repeat":"off","radio":false,"sleepAt":null,"sleepEndOfSong":false}
+12-28 22:05:12.878  5336  5336 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:05:12.880  5336  5336 V Capacitor: callback: 13014858, pluginId: OnusShareIn, methodName: take, methodData: {}
+12-28 22:05:13.294  5336  5336 I Capacitor/Console: File:  - Line 334 - Msg: {"id":"1798495506696-99c7d4ee","text":"https://suno.com/song/0f0e0d0c-0b0a-4908-8706-000000000005","title":"Demo Straight Back","lost":0,"files":[]}
+12-28 22:05:13.296  5336  5336 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:05:13.297  5336  5336 V Capacitor: callback: 13014859, pluginId: OnusShareIn, methodName: done, methodData: {"id":"1798495506696-99c7d4ee"}
+12-28 22:05:13.710  5336  5336 I Capacitor/Console: File:  - Line 334 - Msg: undefined
+12-28 22:05:13.710  5336  5336 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:05:13.720  5336  5336 V Capacitor: callback: 13014860, pluginId: OnusShareIn, methodName: take, methodData: {}
+12-28 22:05:13.722  5336  5336 I Capacitor/Console: File:  - Line 334 - Msg: {"id":null}
+12-28 22:05:19.454  5624  5680 E chromium: [ERROR:simple_version_upgrade.cc(152)] Failed to write a new fake index.
+12-28 22:05:19.460  5624  5660 E chromium: [ERROR:simple_version_upgrade.cc(152)] Failed to write a new fake index.
+12-28 22:05:19.629  5624  5624 D Capacitor: Starting BridgeActivity
+12-28 22:05:19.665  5624  5624 D Capacitor: Registering plugin instance: CapacitorCookies
+12-28 22:05:19.682  5624  5624 D Capacitor: Registering plugin instance: WebView
+12-28 22:05:19.685  5624  5624 D Capacitor: Registering plugin instance: CapacitorHttp
+12-28 22:05:19.691  5624  5624 D Capacitor: Registering plugin instance: SystemBars
+12-28 22:05:19.695  5624  5624 D Capacitor: Registering plugin instance: OnusPlayer
+12-28 22:05:19.774  5624  5624 D Capacitor: Registering plugin instance: OnusBox
+12-28 22:05:19.784  5624  5624 D Capacitor: Registering plugin instance: OnusPush
+12-28 22:05:19.790  5624  5624 D Capacitor: Registering plugin instance: OnusFold
+12-28 22:05:19.798  5624  5624 D Capacitor: Registering plugin instance: OnusWake
+12-28 22:05:19.805  5624  5624 D Capacitor: Registering plugin instance: OnusShare
+12-28 22:05:19.808  5624  5624 D Capacitor: Registering plugin instance: OnusShareIn
+12-28 22:05:19.815  5624  5624 D Capacitor: Registering plugin instance: OnusLinks
+12-28 22:05:19.819  5624  5624 D Capacitor: Registering plugin instance: App
+12-28 22:05:19.825  5624  5624 D Capacitor: Registering plugin instance: SplashScreen
+12-28 22:05:19.937  5624  5624 W Capacitor: Unable to read file at path public/plugins
+12-28 22:05:19.980  5624  5624 D Capacitor: Loading app at http://localhost:4173
+12-28 22:05:20.142  5624  5624 D Capacitor: App started
+12-28 22:05:20.208  5624  5624 D Capacitor: App resumed
+12-28 22:05:22.523  5624  5624 W Capacitor/Console: File: http://localhost:4173/assets/index-BnwwcPum.js - Line 37 - Msg: Capacitor plugin "OnusPlayer" already registered. Cannot register plugins twice.
+12-28 22:05:22.528  5624  5624 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:05:22.533  5624  5624 V Capacitor: callback: 131901927, pluginId: OnusPush, methodName: addListener, methodData: {"eventName":"token"}
+12-28 22:05:22.534  5624  5624 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:05:22.535  5624  5624 V Capacitor: callback: 131901928, pluginId: OnusPlayer, methodName: setSession, methodData: {"access_token":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJleHAiOjE3OTg1ODE5MjEsInJvbGUiOiJhdXRoZW50aWNhdGVkIiwiYXVkIjoiYXV0aGVudGljYXRlZCIsImVtYWlsIjoiZGVtb0BleGFtcGxlLmNvbSJ9.demo","refresh_token":"demo-refresh","expires_at":1798581921}
+12-28 22:05:22.535  5624  5624 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:05:22.539  5624  5624 V Capacitor: callback: 131901929, pluginId: OnusPush, methodName: status, methodData: {}
+12-28 22:05:22.540  5624  5624 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:05:22.540  5624  5624 V Capacitor: callback: 131901930, pluginId: OnusPlayer, methodName: setHistory, methodData: {"on":false}
+12-28 22:05:22.910  5624  5624 I Capacitor/Console: File:  - Line 334 - Msg: undefined
+12-28 22:05:22.911  5624  5624 I Capacitor/Console: File:  - Line 334 - Msg: {"available":false,"permission":"granted","on":false}
+12-28 22:05:22.911  5624  5624 I Capacitor/Console: File:  - Line 334 - Msg: undefined
+12-28 22:05:24.066  5624  5624 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:05:24.067  5624  5624 V Capacitor: callback: 131901931, pluginId: OnusFold, methodName: get, methodData: {}
+12-28 22:05:24.067  5624  5624 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:05:24.071  5624  5624 V Capacitor: callback: 131901932, pluginId: OnusFold, methodName: addListener, methodData: {"eventName":"fold"}
+12-28 22:05:24.074  5624  5624 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:05:24.075  5624  5624 V Capacitor: callback: 131901933, pluginId: OnusShareIn, methodName: addListener, methodData: {"eventName":"shared"}
+12-28 22:05:24.075  5624  5624 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:05:24.076  5624  5624 V Capacitor: callback: 131901934, pluginId: OnusLinks, methodName: addListener, methodData: {"eventName":"open"}
+12-28 22:05:24.076  5624  5624 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:05:24.078  5624  5624 V Capacitor: callback: 131901935, pluginId: OnusPlayer, methodName: getState, methodData: {}
+12-28 22:05:24.079  5624  5624 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:05:24.080  5624  5624 V Capacitor: callback: 131901936, pluginId: OnusPlayer, methodName: addListener, methodData: {"eventName":"state"}
+12-28 22:05:24.080  5624  5624 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:05:24.081  5624  5624 V Capacitor: callback: 131901937, pluginId: OnusPlayer, methodName: getState, methodData: {}
+12-28 22:05:24.081  5624  5624 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:05:24.084  5624  5624 V Capacitor: callback: 131901938, pluginId: OnusPlayer, methodName: addListener, methodData: {"eventName":"state"}
+12-28 22:05:24.085  5624  5624 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:05:24.086  5624  5624 V Capacitor: callback: 131901939, pluginId: OnusBox, methodName: close, methodData: {}
+12-28 22:05:24.086  5624  5624 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:05:24.104  5624  5624 V Capacitor: callback: 131901940, pluginId: OnusBox, methodName: addListener, methodData: {"eventName":"stop"}
+12-28 22:05:24.104  5624  5624 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:05:24.106  5624  5624 V Capacitor: callback: 131901941, pluginId: OnusPlayer, methodName: getRadioChannel, methodData: {}
+12-28 22:05:24.108  5624  5624 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:05:24.108  5624  5624 V Capacitor: callback: 131901942, pluginId: OnusPlayer, methodName: getState, methodData: {}
+12-28 22:05:24.109  5624  5624 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:05:24.109  5624  5624 V Capacitor: callback: 131901943, pluginId: OnusPlayer, methodName: addListener, methodData: {"eventName":"state"}
+12-28 22:05:25.183  5624  5624 I Capacitor/Console: File:  - Line 334 - Msg: {"posture":"flat","crease":"vertical","left":420.57,"top":0,"width":0,"height":612.57}
+12-28 22:05:25.236  5624  5624 I Capacitor/Console: File:  - Line 334 - Msg: {"posture":"flat","crease":"vertical","left":420.57,"top":0,"width":0,"height":612.57}
+12-28 22:05:26.657  5624  5624 I Capacitor/Console: File:  - Line 334 - Msg: {"playing":false,"position":0,"duration":0,"programTime":null,"index":0,"count":0,"repeat":"off","radio":false,"sleepAt":null,"sleepEndOfSong":false}
+12-28 22:05:26.658  5624  5624 I Capacitor/Console: File:  - Line 334 - Msg: {"playing":false,"position":0,"duration":0,"programTime":null,"index":0,"count":0,"repeat":"off","radio":false,"sleepAt":null,"sleepEndOfSong":false}
+12-28 22:05:26.660  5624  5624 I Capacitor/Console: File:  - Line 334 - Msg: undefined
+12-28 22:05:26.663  5624  5624 I Capacitor/Console: File:  - Line 334 - Msg: {"channel":"onus","name":"ONUS Radio","live":true,"onAir":null,"block":null,"playing":false}
+12-28 22:05:26.665  5624  5624 I Capacitor/Console: File:  - Line 334 - Msg: {"playing":false,"position":0,"duration":0,"programTime":null,"index":0,"count":0,"repeat":"off","radio":false,"sleepAt":null,"sleepEndOfSong":false}
+12-28 22:05:26.669  5624  5624 E Capacitor/Console: File: http://localhost:4173/ - Line 0 - Msg: Access to fetch at 'https://radio.onus.social/now' from origin 'http://localhost:4173' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource. If an opaque response serves your needs, set the request's mode to 'no-cors' to fetch the resource with CORS disabled.
+12-28 22:05:35.141  5958  5958 D Capacitor: Starting BridgeActivity
+12-28 22:05:35.190  5958  5958 D Capacitor: Registering plugin instance: CapacitorCookies
+12-28 22:05:35.195  5958  5958 D Capacitor: Registering plugin instance: WebView
+12-28 22:05:35.197  5958  5958 D Capacitor: Registering plugin instance: CapacitorHttp
+12-28 22:05:35.207  5958  5958 D Capacitor: Registering plugin instance: SystemBars
+12-28 22:05:35.212  5958  5958 D Capacitor: Registering plugin instance: OnusPlayer
+12-28 22:05:35.369  5958  5958 D Capacitor: Registering plugin instance: OnusBox
+12-28 22:05:35.377  5958  5958 D Capacitor: Registering plugin instance: OnusPush
+12-28 22:05:35.382  5958  5958 D Capacitor: Registering plugin instance: OnusFold
+12-28 22:05:35.384  5958  5958 D Capacitor: Registering plugin instance: OnusWake
+12-28 22:05:35.389  5958  5958 D Capacitor: Registering plugin instance: OnusShare
+12-28 22:05:35.393  5958  5958 D Capacitor: Registering plugin instance: OnusShareIn
+12-28 22:05:35.396  5958  5958 D Capacitor: Registering plugin instance: OnusLinks
+12-28 22:05:35.399  5958  5958 D Capacitor: Registering plugin instance: App
+12-28 22:05:35.401  5958  5958 D Capacitor: Registering plugin instance: SplashScreen
+12-28 22:05:35.564  5958  5958 W Capacitor: Unable to read file at path public/plugins
+12-28 22:05:35.604  5958  5958 D Capacitor: Loading app at http://localhost:4173
+12-28 22:05:35.733  5958  5958 D Capacitor: App started
+12-28 22:05:35.784  5958  5958 D Capacitor: App resumed
+12-28 22:05:40.697  5958  5958 W Capacitor/Console: File: http://localhost:4173/assets/index-BnwwcPum.js - Line 37 - Msg: Capacitor plugin "OnusPlayer" already registered. Cannot register plugins twice.
+12-28 22:05:40.697  5958  5958 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:05:40.750  5958  5958 V Capacitor: callback: 35210389, pluginId: OnusPush, methodName: addListener, methodData: {"eventName":"token"}
+12-28 22:05:40.761  5958  5958 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:05:40.772  5958  5958 V Capacitor: callback: 35210390, pluginId: OnusPlayer, methodName: setSession, methodData: {"access_token":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJleHAiOjE3OTg1ODE5MzcsInJvbGUiOiJhdXRoZW50aWNhdGVkIiwiYXVkIjoiYXV0aGVudGljYXRlZCIsImVtYWlsIjoiZGVtb0BleGFtcGxlLmNvbSJ9.demo","refresh_token":"demo-refresh","expires_at":1798581937}
+12-28 22:05:40.781  5958  5958 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:05:40.782  5958  5958 V Capacitor: callback: 35210391, pluginId: OnusPush, methodName: status, methodData: {}
+12-28 22:05:40.783  5958  5958 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:05:40.813  5958  5958 V Capacitor: callback: 35210392, pluginId: OnusPlayer, methodName: setHistory, methodData: {"on":false}
+12-28 22:05:41.360  5958  5958 I Capacitor/Console: File:  - Line 334 - Msg: undefined
+12-28 22:05:41.419  5958  5958 I Capacitor/Console: File:  - Line 334 - Msg: {"available":false,"permission":"granted","on":false}
+12-28 22:05:41.423  5958  5958 I Capacitor/Console: File:  - Line 334 - Msg: undefined
+12-28 22:05:42.354  5958  5958 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:05:42.360  5958  5958 V Capacitor: callback: 35210393, pluginId: OnusFold, methodName: get, methodData: {}
+12-28 22:05:42.360  5958  5958 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:05:42.361  5958  5958 V Capacitor: callback: 35210394, pluginId: OnusFold, methodName: addListener, methodData: {"eventName":"fold"}
+12-28 22:05:42.684  5958  5958 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:05:42.686  5958  5958 V Capacitor: callback: 35210395, pluginId: OnusShareIn, methodName: addListener, methodData: {"eventName":"shared"}
+12-28 22:05:42.687  5958  5958 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:05:42.692  5958  5958 V Capacitor: callback: 35210396, pluginId: OnusLinks, methodName: addListener, methodData: {"eventName":"open"}
+12-28 22:05:42.692  5958  5958 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:05:42.693  5958  5958 V Capacitor: callback: 35210397, pluginId: OnusPlayer, methodName: getState, methodData: {}
+12-28 22:05:42.693  5958  5958 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:05:42.698  5958  5958 V Capacitor: callback: 35210398, pluginId: OnusPlayer, methodName: addListener, methodData: {"eventName":"state"}
+12-28 22:05:42.698  5958  5958 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:05:42.699  5958  5958 V Capacitor: callback: 35210399, pluginId: OnusPlayer, methodName: getState, methodData: {}
+12-28 22:05:42.699  5958  5958 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:05:42.704  5958  5958 V Capacitor: callback: 35210400, pluginId: OnusPlayer, methodName: addListener, methodData: {"eventName":"state"}
+12-28 22:05:42.704  5958  5958 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:05:42.705  5958  5958 V Capacitor: callback: 35210401, pluginId: OnusBox, methodName: close, methodData: {}
+12-28 22:05:42.705  5958  5958 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:05:42.709  5958  5958 V Capacitor: callback: 35210402, pluginId: OnusBox, methodName: addListener, methodData: {"eventName":"stop"}
+12-28 22:05:42.710  5958  5958 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:05:42.723  5958  5958 V Capacitor: callback: 35210403, pluginId: OnusPlayer, methodName: getRadioChannel, methodData: {}
+12-28 22:05:42.724  5958  5958 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:05:42.728  5958  5958 V Capacitor: callback: 35210404, pluginId: OnusPlayer, methodName: getState, methodData: {}
+12-28 22:05:42.728  5958  5958 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:05:42.733  5958  5958 V Capacitor: callback: 35210405, pluginId: OnusPlayer, methodName: addListener, methodData: {"eventName":"state"}
+12-28 22:05:43.352  5958  5958 I Capacitor/Console: File:  - Line 334 - Msg: {"posture":"flat","crease":"vertical","left":420.57,"top":0,"width":0,"height":612.57}
+12-28 22:05:43.352  5958  5958 I Capacitor/Console: File:  - Line 334 - Msg: {"posture":"flat","crease":"vertical","left":420.57,"top":0,"width":0,"height":612.57}
+12-28 22:05:44.509  5958  5958 I Capacitor/Console: File:  - Line 334 - Msg: {"playing":false,"position":0,"duration":0,"programTime":null,"index":0,"count":0,"repeat":"off","radio":false,"sleepAt":null,"sleepEndOfSong":false}
+12-28 22:05:44.512  5958  5958 I Capacitor/Console: File:  - Line 334 - Msg: {"playing":false,"position":0,"duration":0,"programTime":null,"index":0,"count":0,"repeat":"off","radio":false,"sleepAt":null,"sleepEndOfSong":false}
+12-28 22:05:44.513  5958  5958 I Capacitor/Console: File:  - Line 334 - Msg: undefined
+12-28 22:05:44.515  5958  5958 I Capacitor/Console: File:  - Line 334 - Msg: {"channel":"onus","name":"ONUS Radio","live":true,"onAir":null,"block":null,"playing":false}
+12-28 22:05:44.516  5958  5958 I Capacitor/Console: File:  - Line 334 - Msg: {"playing":false,"position":0,"duration":0,"programTime":null,"index":0,"count":0,"repeat":"off","radio":false,"sleepAt":null,"sleepEndOfSong":false}
+12-28 22:05:46.991  5958  5958 E Capacitor/Console: File: http://localhost:4173/ - Line 0 - Msg: Access to fetch at 'https://radio.onus.social/now' from origin 'http://localhost:4173' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource. If an opaque response serves your needs, set the request's mode to 'no-cors' to fetch the resource with CORS disabled.
+12-28 22:05:56.416  5958  5958 E Capacitor/Console: File: http://localhost:4173/ - Line 0 - Msg: Access to fetch at 'https://radio.onus.social/now' from origin 'http://localhost:4173' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource. If an opaque response serves your needs, set the request's mode to 'no-cors' to fetch the resource with CORS disabled.
+12-28 22:06:04.691  6477  6544 E chromium: [ERROR:simple_version_upgrade.cc(152)] Failed to write a new fake index.
+12-28 22:06:04.736  6477  6562 E chromium: [ERROR:simple_version_upgrade.cc(152)] Failed to write a new fake index.
+12-28 22:06:04.945  6477  6477 D Capacitor: Starting BridgeActivity
+12-28 22:06:04.991  6477  6477 D Capacitor: Registering plugin instance: CapacitorCookies
+12-28 22:06:04.999  6477  6477 D Capacitor: Registering plugin instance: WebView
+12-28 22:06:05.002  6477  6477 D Capacitor: Registering plugin instance: CapacitorHttp
+12-28 22:06:05.008  6477  6477 D Capacitor: Registering plugin instance: SystemBars
+12-28 22:06:05.018  6477  6477 D Capacitor: Registering plugin instance: OnusPlayer
+12-28 22:06:05.099  6477  6477 D Capacitor: Registering plugin instance: OnusBox
+12-28 22:06:05.112  6477  6477 D Capacitor: Registering plugin instance: OnusPush
+12-28 22:06:05.123  6477  6477 D Capacitor: Registering plugin instance: OnusFold
+12-28 22:06:05.128  6477  6477 D Capacitor: Registering plugin instance: OnusWake
+12-28 22:06:05.139  6477  6477 D Capacitor: Registering plugin instance: OnusShare
+12-28 22:06:05.145  6477  6477 D Capacitor: Registering plugin instance: OnusShareIn
+12-28 22:06:05.151  6477  6477 D Capacitor: Registering plugin instance: OnusLinks
+12-28 22:06:05.155  6477  6477 D Capacitor: Registering plugin instance: App
+12-28 22:06:05.160  6477  6477 D Capacitor: Registering plugin instance: SplashScreen
+12-28 22:06:05.338  6477  6477 W Capacitor: Unable to read file at path public/plugins
+12-28 22:06:05.380  6477  6477 D Capacitor: Loading app at http://localhost:4173
+12-28 22:06:05.629  6477  6477 D Capacitor: App started
+12-28 22:06:05.653  6477  6477 D Capacitor: App resumed
+12-28 22:06:05.730  6477  6585 I OnusShareIn: a share came in: 0 letters, 1 files, 0 lost
+12-28 22:06:08.353  6477  6477 W Capacitor/Console: File: http://localhost:4173/assets/index-BnwwcPum.js - Line 37 - Msg: Capacitor plugin "OnusPlayer" already registered. Cannot register plugins twice.
+12-28 22:06:08.356  6477  6477 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:06:08.359  6477  6477 V Capacitor: callback: 60415328, pluginId: OnusPush, methodName: addListener, methodData: {"eventName":"token"}
+12-28 22:06:08.360  6477  6477 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:06:08.361  6477  6477 V Capacitor: callback: 60415329, pluginId: OnusPlayer, methodName: setSession, methodData: {"access_token":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJleHAiOjE3OTg1ODE5NjcsInJvbGUiOiJhdXRoZW50aWNhdGVkIiwiYXVkIjoiYXV0aGVudGljYXRlZCIsImVtYWlsIjoiZGVtb0BleGFtcGxlLmNvbSJ9.demo","refresh_token":"demo-refresh","expires_at":1798581967}
+12-28 22:06:08.393  6477  6477 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:06:08.394  6477  6477 V Capacitor: callback: 60415330, pluginId: OnusPush, methodName: status, methodData: {}
+12-28 22:06:08.410  6477  6477 I Capacitor/Console: File:  - Line 334 - Msg: undefined
+12-28 22:06:08.423  6477  6477 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:06:08.424  6477  6477 V Capacitor: callback: 60415331, pluginId: OnusPlayer, methodName: setHistory, methodData: {"on":false}
+12-28 22:06:08.435  6477  6477 I Capacitor/Console: File:  - Line 334 - Msg: {"available":false,"permission":"granted","on":false}
+12-28 22:06:08.436  6477  6477 I Capacitor/Console: File:  - Line 334 - Msg: undefined
+12-28 22:06:09.365  6477  6477 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:06:09.366  6477  6477 V Capacitor: callback: 60415332, pluginId: OnusFold, methodName: get, methodData: {}
+12-28 22:06:09.367  6477  6477 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:06:09.368  6477  6477 V Capacitor: callback: 60415333, pluginId: OnusFold, methodName: addListener, methodData: {"eventName":"fold"}
+12-28 22:06:09.373  6477  6477 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:06:09.374  6477  6477 V Capacitor: callback: 60415334, pluginId: OnusShareIn, methodName: addListener, methodData: {"eventName":"shared"}
+12-28 22:06:09.375  6477  6477 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:06:09.375  6477  6477 V Capacitor: callback: 60415335, pluginId: OnusLinks, methodName: addListener, methodData: {"eventName":"open"}
+12-28 22:06:09.376  6477  6477 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:06:09.377  6477  6477 V Capacitor: callback: 60415336, pluginId: OnusPlayer, methodName: getState, methodData: {}
+12-28 22:06:09.377  6477  6477 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:06:09.379  6477  6477 V Capacitor: callback: 60415337, pluginId: OnusPlayer, methodName: addListener, methodData: {"eventName":"state"}
+12-28 22:06:09.379  6477  6477 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:06:09.380  6477  6477 V Capacitor: callback: 60415338, pluginId: OnusPlayer, methodName: getState, methodData: {}
+12-28 22:06:09.380  6477  6477 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:06:09.381  6477  6477 V Capacitor: callback: 60415339, pluginId: OnusPlayer, methodName: addListener, methodData: {"eventName":"state"}
+12-28 22:06:09.382  6477  6477 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:06:09.383  6477  6477 V Capacitor: callback: 60415340, pluginId: OnusBox, methodName: close, methodData: {}
+12-28 22:06:09.383  6477  6477 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:06:09.384  6477  6477 V Capacitor: callback: 60415341, pluginId: OnusBox, methodName: addListener, methodData: {"eventName":"stop"}
+12-28 22:06:09.385  6477  6477 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:06:09.386  6477  6477 V Capacitor: callback: 60415342, pluginId: OnusPlayer, methodName: getRadioChannel, methodData: {}
+12-28 22:06:09.387  6477  6477 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:06:09.388  6477  6477 V Capacitor: callback: 60415343, pluginId: OnusPlayer, methodName: getState, methodData: {}
+12-28 22:06:09.388  6477  6477 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:06:09.389  6477  6477 V Capacitor: callback: 60415344, pluginId: OnusPlayer, methodName: addListener, methodData: {"eventName":"state"}
+12-28 22:06:09.451  6477  6477 I Capacitor/Console: File:  - Line 334 - Msg: {"posture":"flat","crease":"vertical","left":420.57,"top":0,"width":0,"height":612.57}
+12-28 22:06:10.470  6477  6477 I Capacitor/Console: File:  - Line 334 - Msg: {"posture":"flat","crease":"vertical","left":420.57,"top":0,"width":0,"height":612.57}
+12-28 22:06:10.473  6477  6477 I Capacitor/Console: File:  - Line 334 - Msg: {"playing":false,"position":0,"duration":0,"programTime":null,"index":0,"count":0,"repeat":"off","radio":false,"sleepAt":null,"sleepEndOfSong":false}
+12-28 22:06:10.475  6477  6477 I Capacitor/Console: File:  - Line 334 - Msg: {"playing":false,"position":0,"duration":0,"programTime":null,"index":0,"count":0,"repeat":"off","radio":false,"sleepAt":null,"sleepEndOfSong":false}
+12-28 22:06:10.475  6477  6477 I Capacitor/Console: File:  - Line 334 - Msg: undefined
+12-28 22:06:10.476  6477  6477 I Capacitor/Console: File:  - Line 334 - Msg: {"channel":"onus","name":"ONUS Radio","live":true,"onAir":null,"block":null,"playing":false}
+12-28 22:06:10.488  6477  6477 I Capacitor/Console: File:  - Line 334 - Msg: {"playing":false,"position":0,"duration":0,"programTime":null,"index":0,"count":0,"repeat":"off","radio":false,"sleepAt":null,"sleepEndOfSong":false}
+12-28 22:06:10.493  6477  6477 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:06:10.505  6477  6477 V Capacitor: callback: 60415345, pluginId: OnusShareIn, methodName: take, methodData: {}
+12-28 22:15:46.490  7301  7339 E chromium: [ERROR:simple_version_upgrade.cc(152)] Failed to write a new fake index.
+12-28 22:15:46.493  7301  7335 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.spottventures.onus/cache/WebView/Default/HTTP Cache/Code Cache/wasm: No such file or directory (2)
+12-28 22:15:46.493  7301  7335 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+12-28 22:15:46.548  7301  7301 D Capacitor: Starting BridgeActivity
+12-28 22:15:46.589  7301  7301 D Capacitor: Registering plugin instance: CapacitorCookies
+12-28 22:15:46.596  7301  7301 D Capacitor: Registering plugin instance: WebView
+12-28 22:15:46.602  7301  7301 D Capacitor: Registering plugin instance: CapacitorHttp
+12-28 22:15:46.607  7301  7301 D Capacitor: Registering plugin instance: SystemBars
+12-28 22:15:46.613  7301  7301 D Capacitor: Registering plugin instance: OnusPlayer
+12-28 22:15:46.643  7301  7301 D Capacitor: Registering plugin instance: OnusBox
+12-28 22:15:46.645  7301  7301 D Capacitor: Registering plugin instance: OnusPush
+12-28 22:15:46.647  7301  7301 D Capacitor: Registering plugin instance: OnusFold
+12-28 22:15:46.649  7301  7301 D Capacitor: Registering plugin instance: OnusWake
+12-28 22:15:46.651  7301  7301 D Capacitor: Registering plugin instance: OnusShare
+12-28 22:15:46.653  7301  7301 D Capacitor: Registering plugin instance: OnusShareIn
+12-28 22:15:46.655  7301  7301 D Capacitor: Registering plugin instance: OnusLinks
+12-28 22:15:46.656  7301  7301 D Capacitor: Registering plugin instance: App
+12-28 22:15:46.657  7301  7301 D Capacitor: Registering plugin instance: SplashScreen
+12-28 22:15:46.693  7301  7301 W Capacitor: Unable to read file at path public/plugins
+12-28 22:15:46.707  7301  7301 D Capacitor: Loading app at http://localhost:4173
+12-28 22:15:46.764  7301  7301 D Capacitor: App started
+12-28 22:15:46.775  7301  7301 D Capacitor: App resumed
+12-28 22:15:46.818  7301  7392 I OnusShareIn: a share came in: 0 letters, 1 files, 0 lost
+12-28 22:15:48.820  7301  7301 W Capacitor/Console: File: http://localhost:4173/assets/index-BnwwcPum.js - Line 37 - Msg: Capacitor plugin "OnusPlayer" already registered. Cannot register plugins twice.
+12-28 22:15:48.823  7301  7301 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:15:48.829  7301  7301 V Capacitor: callback: 10257697, pluginId: OnusPush, methodName: addListener, methodData: {"eventName":"token"}
+12-28 22:15:48.830  7301  7301 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:15:48.847  7301  7301 V Capacitor: callback: 10257698, pluginId: OnusPlayer, methodName: setSession, methodData: {"access_token":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJleHAiOjE3OTg1ODI1NDcsInJvbGUiOiJhdXRoZW50aWNhdGVkIiwiYXVkIjoiYXV0aGVudGljYXRlZCIsImVtYWlsIjoiZGVtb0BleGFtcGxlLmNvbSJ9.demo","refresh_token":"demo-refresh","expires_at":1798582547}
+12-28 22:15:48.847  7301  7301 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:15:48.851  7301  7301 V Capacitor: callback: 10257699, pluginId: OnusPush, methodName: status, methodData: {}
+12-28 22:15:48.851  7301  7301 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:15:48.857  7301  7301 V Capacitor: callback: 10257700, pluginId: OnusPlayer, methodName: setHistory, methodData: {"on":false}
+12-28 22:15:49.909  7301  7301 I Capacitor/Console: File:  - Line 334 - Msg: undefined
+12-28 22:15:49.909  7301  7301 I Capacitor/Console: File:  - Line 334 - Msg: {"available":false,"permission":"granted","on":false}
+12-28 22:15:49.909  7301  7301 I Capacitor/Console: File:  - Line 334 - Msg: undefined
+12-28 22:15:50.047  7301  7301 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:15:50.049  7301  7301 V Capacitor: callback: 10257701, pluginId: OnusFold, methodName: get, methodData: {}
+12-28 22:15:50.053  7301  7301 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:15:50.055  7301  7301 V Capacitor: callback: 10257702, pluginId: OnusFold, methodName: addListener, methodData: {"eventName":"fold"}
+12-28 22:15:50.066  7301  7301 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:15:50.070  7301  7301 V Capacitor: callback: 10257703, pluginId: OnusShareIn, methodName: addListener, methodData: {"eventName":"shared"}
+12-28 22:15:50.071  7301  7301 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:15:50.072  7301  7301 V Capacitor: callback: 10257704, pluginId: OnusLinks, methodName: addListener, methodData: {"eventName":"open"}
+12-28 22:15:50.072  7301  7301 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:15:50.075  7301  7301 V Capacitor: callback: 10257705, pluginId: OnusPlayer, methodName: getState, methodData: {}
+12-28 22:15:50.100  7301  7301 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:15:50.101  7301  7301 V Capacitor: callback: 10257706, pluginId: OnusPlayer, methodName: addListener, methodData: {"eventName":"state"}
+12-28 22:15:50.101  7301  7301 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:15:50.106  7301  7301 V Capacitor: callback: 10257707, pluginId: OnusPlayer, methodName: getState, methodData: {}
+12-28 22:15:50.107  7301  7301 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:15:50.111  7301  7301 V Capacitor: callback: 10257708, pluginId: OnusPlayer, methodName: addListener, methodData: {"eventName":"state"}
+12-28 22:15:50.114  7301  7301 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:15:50.115  7301  7301 V Capacitor: callback: 10257709, pluginId: OnusBox, methodName: close, methodData: {}
+12-28 22:15:50.115  7301  7301 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:15:50.116  7301  7301 V Capacitor: callback: 10257710, pluginId: OnusBox, methodName: addListener, methodData: {"eventName":"stop"}
+12-28 22:15:50.117  7301  7301 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:15:50.121  7301  7301 V Capacitor: callback: 10257711, pluginId: OnusPlayer, methodName: getRadioChannel, methodData: {}
+12-28 22:15:50.121  7301  7301 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:15:50.122  7301  7301 V Capacitor: callback: 10257712, pluginId: OnusPlayer, methodName: getState, methodData: {}
+12-28 22:15:50.123  7301  7301 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:15:50.124  7301  7301 V Capacitor: callback: 10257713, pluginId: OnusPlayer, methodName: addListener, methodData: {"eventName":"state"}
+12-28 22:15:50.200  7301  7301 I Capacitor/Console: File:  - Line 334 - Msg: {"posture":"flat","crease":"vertical","left":420.57,"top":0,"width":0,"height":612.57}
+12-28 22:15:50.230  7301  7301 I Capacitor/Console: File:  - Line 334 - Msg: {"posture":"flat","crease":"vertical","left":420.57,"top":0,"width":0,"height":612.57}
+12-28 22:15:50.796  7301  7301 I Capacitor/Console: File:  - Line 334 - Msg: {"playing":false,"position":0,"duration":0,"programTime":null,"index":0,"count":0,"repeat":"off","radio":false,"sleepAt":null,"sleepEndOfSong":false}
+12-28 22:15:50.797  7301  7301 I Capacitor/Console: File:  - Line 334 - Msg: {"playing":false,"position":0,"duration":0,"programTime":null,"index":0,"count":0,"repeat":"off","radio":false,"sleepAt":null,"sleepEndOfSong":false}
+12-28 22:15:50.797  7301  7301 I Capacitor/Console: File:  - Line 334 - Msg: undefined
+12-28 22:15:50.798  7301  7301 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:15:50.798  7301  7301 V Capacitor: callback: 10257714, pluginId: OnusShareIn, methodName: take, methodData: {}
+12-28 22:15:50.802  7301  7301 I Capacitor/Console: File:  - Line 334 - Msg: {"channel":"onus","name":"ONUS Radio","live":true,"onAir":null,"block":null,"playing":false}
+12-28 22:15:50.803  7301  7301 I Capacitor/Console: File:  - Line 334 - Msg: {"playing":false,"position":0,"duration":0,"programTime":null,"index":0,"count":0,"repeat":"off","radio":false,"sleepAt":null,"sleepEndOfSong":false}
+12-28 22:15:50.836  7301  7334 D Capacitor: Handling local request: http://localhost:4173/_capacitor_file_/data/user/0/com.spottventures.onus/cache/incoming/1798495565560-9cb9fa34/0
+12-28 22:15:51.158  7301  7301 I Capacitor/Console: File:  - Line 334 - Msg: {"id":"1798495565560-9cb9fa34","text":"","title":"","lost":0,"files":[{"path":"/data/user/0/com.spottventures.onus/cache/incoming/1798495565560-9cb9fa34/0","name":"Demo Lantern.mp3","mime":"audio/mpeg","size":625629}]}
+12-28 22:15:51.440  7301  7301 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:15:51.441  7301  7301 V Capacitor: callback: 10257715, pluginId: OnusShareIn, methodName: done, methodData: {"id":"1798495565560-9cb9fa34"}
+12-28 22:15:51.544  7301  7301 I Capacitor/Console: File:  - Line 334 - Msg: undefined
+12-28 22:15:51.544  7301  7301 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:15:51.545  7301  7301 V Capacitor: callback: 10257716, pluginId: OnusShareIn, methodName: take, methodData: {}
+12-28 22:15:51.819  7301  7334 D Capacitor: Handling local request: http://localhost:4173/_capacitor_file_/data/user/0/com.spottventures.onus/cache/incoming/1798496146732-ad527f74/0
+12-28 22:15:51.820  7301  7301 I Capacitor/Console: File:  - Line 334 - Msg: {"id":"1798496146732-ad527f74","text":"","title":"","lost":0,"files":[{"path":"/data/user/0/com.spottventures.onus/cache/incoming/1798496146732-ad527f74/0","name":"Demo Big.wav","mime":"audio/wav","size":30000178}]}
+12-28 22:15:52.180  7301  7301 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:15:52.181  7301  7301 V Capacitor: callback: 10257717, pluginId: OnusShareIn, methodName: done, methodData: {"id":"1798496146732-ad527f74"}
+12-28 22:15:52.183  7301  7301 I Capacitor/Console: File:  - Line 334 - Msg: undefined
+12-28 22:15:52.184  7301  7301 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:15:52.184  7301  7301 V Capacitor: callback: 10257718, pluginId: OnusShareIn, methodName: take, methodData: {}
+12-28 22:15:52.186  7301  7301 I Capacitor/Console: File:  - Line 334 - Msg: {"id":null}
+12-28 22:15:56.442  7472  7505 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.spottventures.onus/cache/WebView/Default/HTTP Cache/Code Cache/wasm: No such file or directory (2)
+12-28 22:15:56.442  7472  7505 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+12-28 22:15:56.442  7472  7527 E chromium: [ERROR:simple_backend_impl.cc(749)] Simple Cache Backend: cache directory inaccessible right after creation; path: /data/user/0/com.spottventures.onus/cache/WebView/Default/HTTP Cache/Code Cache/js
+12-28 22:15:56.443  7472  7532 E chromium: [ERROR:disk_cache.cc(205)] Unable to create cache
+12-28 22:15:56.485  7472  7472 D Capacitor: Starting BridgeActivity
+12-28 22:15:56.524  7472  7472 D Capacitor: Registering plugin instance: CapacitorCookies
+12-28 22:15:56.532  7472  7472 D Capacitor: Registering plugin instance: WebView
+12-28 22:15:56.537  7472  7472 D Capacitor: Registering plugin instance: CapacitorHttp
+12-28 22:15:56.543  7472  7472 D Capacitor: Registering plugin instance: SystemBars
+12-28 22:15:56.550  7472  7472 D Capacitor: Registering plugin instance: OnusPlayer
+12-28 22:15:56.617  7472  7472 D Capacitor: Registering plugin instance: OnusBox
+12-28 22:15:56.624  7472  7472 D Capacitor: Registering plugin instance: OnusPush
+12-28 22:15:56.630  7472  7472 D Capacitor: Registering plugin instance: OnusFold
+12-28 22:15:56.633  7472  7472 D Capacitor: Registering plugin instance: OnusWake
+12-28 22:15:56.642  7472  7472 D Capacitor: Registering plugin instance: OnusShare
+12-28 22:15:56.649  7472  7472 D Capacitor: Registering plugin instance: OnusShareIn
+12-28 22:15:56.654  7472  7472 D Capacitor: Registering plugin instance: OnusLinks
+12-28 22:15:56.659  7472  7472 D Capacitor: Registering plugin instance: App
+12-28 22:15:56.665  7472  7472 D Capacitor: Registering plugin instance: SplashScreen
+12-28 22:15:56.777  7472  7472 W Capacitor: Unable to read file at path public/plugins
+12-28 22:15:56.817  7472  7472 D Capacitor: Loading app at http://localhost:4173
+12-28 22:15:57.038  7472  7543 I OnusShareIn: a share came in: 0 letters, 1 files, 0 lost
+12-28 22:15:57.053  7472  7472 D Capacitor: App started
+12-28 22:15:57.082  7472  7472 D Capacitor: App resumed
+12-28 22:15:59.006  7472  7472 W Capacitor/Console: File: http://localhost:4173/assets/index-BnwwcPum.js - Line 37 - Msg: Capacitor plugin "OnusPlayer" already registered. Cannot register plugins twice.
+12-28 22:15:59.016  7472  7472 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:15:59.024  7472  7472 V Capacitor: callback: 5184696, pluginId: OnusPush, methodName: addListener, methodData: {"eventName":"token"}
+12-28 22:15:59.025  7472  7472 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:15:59.031  7472  7472 V Capacitor: callback: 5184697, pluginId: OnusPlayer, methodName: setSession, methodData: {"access_token":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJleHAiOjE3OTg1ODI1NTgsInJvbGUiOiJhdXRoZW50aWNhdGVkIiwiYXVkIjoiYXV0aGVudGljYXRlZCIsImVtYWlsIjoiZGVtb0BleGFtcGxlLmNvbSJ9.demo","refresh_token":"demo-refresh","expires_at":1798582558}
+12-28 22:15:59.031  7472  7472 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:15:59.032  7472  7472 V Capacitor: callback: 5184698, pluginId: OnusPush, methodName: status, methodData: {}
+12-28 22:15:59.032  7472  7472 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:15:59.036  7472  7472 V Capacitor: callback: 5184699, pluginId: OnusPlayer, methodName: setHistory, methodData: {"on":false}
+12-28 22:15:59.070  7472  7472 I Capacitor/Console: File:  - Line 334 - Msg: undefined
+12-28 22:15:59.665  7472  7472 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:15:59.669  7472  7472 V Capacitor: callback: 5184700, pluginId: OnusFold, methodName: get, methodData: {}
+12-28 22:15:59.669  7472  7472 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:15:59.670  7472  7472 V Capacitor: callback: 5184701, pluginId: OnusFold, methodName: addListener, methodData: {"eventName":"fold"}
+12-28 22:15:59.673  7472  7472 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:15:59.674  7472  7472 V Capacitor: callback: 5184702, pluginId: OnusShareIn, methodName: addListener, methodData: {"eventName":"shared"}
+12-28 22:15:59.675  7472  7472 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:15:59.675  7472  7472 V Capacitor: callback: 5184703, pluginId: OnusLinks, methodName: addListener, methodData: {"eventName":"open"}
+12-28 22:15:59.676  7472  7472 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:15:59.682  7472  7472 V Capacitor: callback: 5184704, pluginId: OnusPlayer, methodName: getState, methodData: {}
+12-28 22:15:59.699  7472  7472 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:15:59.700  7472  7472 V Capacitor: callback: 5184705, pluginId: OnusPlayer, methodName: addListener, methodData: {"eventName":"state"}
+12-28 22:15:59.700  7472  7472 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:15:59.701  7472  7472 V Capacitor: callback: 5184706, pluginId: OnusPlayer, methodName: getState, methodData: {}
+12-28 22:15:59.701  7472  7472 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:15:59.704  7472  7472 V Capacitor: callback: 5184707, pluginId: OnusPlayer, methodName: addListener, methodData: {"eventName":"state"}
+12-28 22:15:59.704  7472  7472 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:15:59.705  7472  7472 V Capacitor: callback: 5184708, pluginId: OnusBox, methodName: close, methodData: {}
+12-28 22:15:59.705  7472  7472 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:15:59.707  7472  7472 V Capacitor: callback: 5184709, pluginId: OnusBox, methodName: addListener, methodData: {"eventName":"stop"}
+12-28 22:15:59.708  7472  7472 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:15:59.708  7472  7472 V Capacitor: callback: 5184710, pluginId: OnusPlayer, methodName: getRadioChannel, methodData: {}
+12-28 22:15:59.709  7472  7472 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:15:59.709  7472  7472 V Capacitor: callback: 5184711, pluginId: OnusPlayer, methodName: getState, methodData: {}
+12-28 22:15:59.709  7472  7472 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:15:59.713  7472  7472 V Capacitor: callback: 5184712, pluginId: OnusPlayer, methodName: addListener, methodData: {"eventName":"state"}
+12-28 22:15:59.810  7472  7472 I Capacitor/Console: File:  - Line 334 - Msg: {"available":false,"permission":"granted","on":false}
+12-28 22:15:59.810  7472  7472 I Capacitor/Console: File:  - Line 334 - Msg: undefined
+12-28 22:15:59.811  7472  7472 I Capacitor/Console: File:  - Line 334 - Msg: {"posture":"flat","crease":"vertical","left":420.57,"top":0,"width":0,"height":612.57}
+12-28 22:15:59.932  7472  7472 I Capacitor/Console: File:  - Line 334 - Msg: {"posture":"flat","crease":"vertical","left":420.57,"top":0,"width":0,"height":612.57}
+12-28 22:15:59.933  7472  7472 I Capacitor/Console: File:  - Line 334 - Msg: {"playing":false,"position":0,"duration":0,"programTime":null,"index":0,"count":0,"repeat":"off","radio":false,"sleepAt":null,"sleepEndOfSong":false}
+12-28 22:15:59.933  7472  7472 I Capacitor/Console: File:  - Line 334 - Msg: {"playing":false,"position":0,"duration":0,"programTime":null,"index":0,"count":0,"repeat":"off","radio":false,"sleepAt":null,"sleepEndOfSong":false}
+12-28 22:15:59.937  7472  7472 I Capacitor/Console: File:  - Line 334 - Msg: undefined
+12-28 22:16:00.139  7472  7472 I Capacitor/Console: File:  - Line 334 - Msg: {"channel":"onus","name":"ONUS Radio","live":true,"onAir":null,"block":null,"playing":false}
+12-28 22:16:00.144  7472  7472 I Capacitor/Console: File:  - Line 334 - Msg: {"playing":false,"position":0,"duration":0,"programTime":null,"index":0,"count":0,"repeat":"off","radio":false,"sleepAt":null,"sleepEndOfSong":false}
+12-28 22:16:00.528  7472  7472 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:00.531  7472  7472 V Capacitor: callback: 5184713, pluginId: OnusShareIn, methodName: take, methodData: {}
+12-28 22:16:00.857  7472  7505 D Capacitor: Handling local request: http://localhost:4173/_capacitor_file_/data/user/0/com.spottventures.onus/cache/incoming/1798496156952-25bedafe/0
+12-28 22:16:01.015  7472  7472 I Capacitor/Console: File:  - Line 334 - Msg: {"id":"1798496156952-25bedafe","text":"","title":"","lost":0,"files":[{"path":"/data/user/0/com.spottventures.onus/cache/incoming/1798496156952-25bedafe/0","name":"Demo songs.zip","mime":"application/zip","size":898106}]}
+12-28 22:16:01.031  7472  7472 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:01.032  7472  7472 V Capacitor: callback: 5184714, pluginId: OnusShareIn, methodName: done, methodData: {"id":"1798496156952-25bedafe"}
+12-28 22:16:01.037  7472  7472 I Capacitor/Console: File:  - Line 334 - Msg: undefined
+12-28 22:16:01.046  7472  7472 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:01.047  7472  7472 V Capacitor: callback: 5184715, pluginId: OnusShareIn, methodName: take, methodData: {}
+12-28 22:16:01.054  7472  7472 I Capacitor/Console: File:  - Line 334 - Msg: {"id":null}
+12-28 22:16:06.353  7619  7670 E chromium: [ERROR:simple_version_upgrade.cc(152)] Failed to write a new fake index.
+12-28 22:16:06.354  7619  7654 E chromium: [ERROR:simple_version_upgrade.cc(152)] Failed to write a new fake index.
+12-28 22:16:06.500  7619  7619 D Capacitor: Starting BridgeActivity
+12-28 22:16:06.564  7619  7619 D Capacitor: Registering plugin instance: CapacitorCookies
+12-28 22:16:06.576  7619  7619 D Capacitor: Registering plugin instance: WebView
+12-28 22:16:06.581  7619  7619 D Capacitor: Registering plugin instance: CapacitorHttp
+12-28 22:16:06.585  7619  7619 D Capacitor: Registering plugin instance: SystemBars
+12-28 22:16:06.588  7619  7619 D Capacitor: Registering plugin instance: OnusPlayer
+12-28 22:16:06.664  7619  7619 D Capacitor: Registering plugin instance: OnusBox
+12-28 22:16:06.672  7619  7619 D Capacitor: Registering plugin instance: OnusPush
+12-28 22:16:06.680  7619  7619 D Capacitor: Registering plugin instance: OnusFold
+12-28 22:16:06.685  7619  7619 D Capacitor: Registering plugin instance: OnusWake
+12-28 22:16:06.692  7619  7619 D Capacitor: Registering plugin instance: OnusShare
+12-28 22:16:06.695  7619  7619 D Capacitor: Registering plugin instance: OnusShareIn
+12-28 22:16:06.698  7619  7619 D Capacitor: Registering plugin instance: OnusLinks
+12-28 22:16:06.700  7619  7619 D Capacitor: Registering plugin instance: App
+12-28 22:16:06.704  7619  7619 D Capacitor: Registering plugin instance: SplashScreen
+12-28 22:16:06.782  7619  7619 W Capacitor: Unable to read file at path public/plugins
+12-28 22:16:06.817  7619  7619 D Capacitor: Loading app at http://localhost:4173
+12-28 22:16:06.935  7619  7691 I OnusShareIn: a share came in: 0 letters, 0 files, 1 lost
+12-28 22:16:06.979  7619  7619 D Capacitor: App started
+12-28 22:16:06.995  7619  7619 D Capacitor: App resumed
+12-28 22:16:08.936  7619  7619 W Capacitor/Console: File: http://localhost:4173/assets/index-BnwwcPum.js - Line 37 - Msg: Capacitor plugin "OnusPlayer" already registered. Cannot register plugins twice.
+12-28 22:16:08.937  7619  7619 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:08.945  7619  7619 V Capacitor: callback: 125722732, pluginId: OnusPush, methodName: addListener, methodData: {"eventName":"token"}
+12-28 22:16:08.946  7619  7619 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:08.950  7619  7619 V Capacitor: callback: 125722733, pluginId: OnusPlayer, methodName: setSession, methodData: {"access_token":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJleHAiOjE3OTg1ODI1NjgsInJvbGUiOiJhdXRoZW50aWNhdGVkIiwiYXVkIjoiYXV0aGVudGljYXRlZCIsImVtYWlsIjoiZGVtb0BleGFtcGxlLmNvbSJ9.demo","refresh_token":"demo-refresh","expires_at":1798582568}
+12-28 22:16:08.950  7619  7619 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:08.954  7619  7619 V Capacitor: callback: 125722734, pluginId: OnusPush, methodName: status, methodData: {}
+12-28 22:16:08.954  7619  7619 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:08.955  7619  7619 V Capacitor: callback: 125722735, pluginId: OnusPlayer, methodName: setHistory, methodData: {"on":false}
+12-28 22:16:09.872  7619  7619 I Capacitor/Console: File:  - Line 334 - Msg: undefined
+12-28 22:16:09.873  7619  7619 I Capacitor/Console: File:  - Line 334 - Msg: {"available":false,"permission":"granted","on":false}
+12-28 22:16:09.874  7619  7619 I Capacitor/Console: File:  - Line 334 - Msg: undefined
+12-28 22:16:09.942  7619  7619 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:09.943  7619  7619 V Capacitor: callback: 125722736, pluginId: OnusFold, methodName: get, methodData: {}
+12-28 22:16:09.943  7619  7619 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:09.945  7619  7619 V Capacitor: callback: 125722737, pluginId: OnusFold, methodName: addListener, methodData: {"eventName":"fold"}
+12-28 22:16:09.963  7619  7619 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:09.969  7619  7619 V Capacitor: callback: 125722738, pluginId: OnusShareIn, methodName: addListener, methodData: {"eventName":"shared"}
+12-28 22:16:09.970  7619  7619 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:09.971  7619  7619 V Capacitor: callback: 125722739, pluginId: OnusLinks, methodName: addListener, methodData: {"eventName":"open"}
+12-28 22:16:09.974  7619  7619 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:09.975  7619  7619 V Capacitor: callback: 125722740, pluginId: OnusPlayer, methodName: getState, methodData: {}
+12-28 22:16:09.979  7619  7619 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:09.980  7619  7619 V Capacitor: callback: 125722741, pluginId: OnusPlayer, methodName: addListener, methodData: {"eventName":"state"}
+12-28 22:16:09.980  7619  7619 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:09.981  7619  7619 V Capacitor: callback: 125722742, pluginId: OnusPlayer, methodName: getState, methodData: {}
+12-28 22:16:09.981  7619  7619 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:09.982  7619  7619 V Capacitor: callback: 125722743, pluginId: OnusPlayer, methodName: addListener, methodData: {"eventName":"state"}
+12-28 22:16:09.983  7619  7619 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:09.984  7619  7619 V Capacitor: callback: 125722744, pluginId: OnusBox, methodName: close, methodData: {}
+12-28 22:16:09.984  7619  7619 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:09.991  7619  7619 V Capacitor: callback: 125722745, pluginId: OnusBox, methodName: addListener, methodData: {"eventName":"stop"}
+12-28 22:16:09.991  7619  7619 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:09.992  7619  7619 V Capacitor: callback: 125722746, pluginId: OnusPlayer, methodName: getRadioChannel, methodData: {}
+12-28 22:16:09.992  7619  7619 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:09.997  7619  7619 V Capacitor: callback: 125722747, pluginId: OnusPlayer, methodName: getState, methodData: {}
+12-28 22:16:09.998  7619  7619 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:09.998  7619  7619 V Capacitor: callback: 125722748, pluginId: OnusPlayer, methodName: addListener, methodData: {"eventName":"state"}
+12-28 22:16:10.042  7619  7619 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:10.043  7619  7619 V Capacitor: callback: 125722749, pluginId: OnusShareIn, methodName: take, methodData: {}
+12-28 22:16:10.222  7619  7619 I Capacitor/Console: File:  - Line 334 - Msg: {"posture":"flat","crease":"vertical","left":420.57,"top":0,"width":0,"height":612.57}
+12-28 22:16:10.223  7619  7619 I Capacitor/Console: File:  - Line 334 - Msg: {"posture":"flat","crease":"vertical","left":420.57,"top":0,"width":0,"height":612.57}
+12-28 22:16:10.223  7619  7619 I Capacitor/Console: File:  - Line 334 - Msg: {"playing":false,"position":0,"duration":0,"programTime":null,"index":0,"count":0,"repeat":"off","radio":false,"sleepAt":null,"sleepEndOfSong":false}
+12-28 22:16:10.224  7619  7619 I Capacitor/Console: File:  - Line 334 - Msg: {"playing":false,"position":0,"duration":0,"programTime":null,"index":0,"count":0,"repeat":"off","radio":false,"sleepAt":null,"sleepEndOfSong":false}
+12-28 22:16:10.226  7619  7619 I Capacitor/Console: File:  - Line 334 - Msg: {"id":"1798496166897-142f3bd0","text":"","title":"","lost":1,"files":[]}
+12-28 22:16:10.232  7619  7619 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:10.233  7619  7619 V Capacitor: callback: 125722750, pluginId: OnusShareIn, methodName: done, methodData: {"id":"1798496166897-142f3bd0"}
+12-28 22:16:10.234  7619  7619 I Capacitor/Console: File:  - Line 334 - Msg: undefined
+12-28 22:16:10.239  7619  7619 I Capacitor/Console: File:  - Line 334 - Msg: {"channel":"onus","name":"ONUS Radio","live":true,"onAir":null,"block":null,"playing":false}
+12-28 22:16:10.252  7619  7619 I Capacitor/Console: File:  - Line 334 - Msg: {"playing":false,"position":0,"duration":0,"programTime":null,"index":0,"count":0,"repeat":"off","radio":false,"sleepAt":null,"sleepEndOfSong":false}
+12-28 22:16:10.431  7619  7619 I Capacitor/Console: File:  - Line 334 - Msg: undefined
+12-28 22:16:10.437  7619  7619 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:10.439  7619  7619 V Capacitor: callback: 125722751, pluginId: OnusShareIn, methodName: take, methodData: {}
+12-28 22:16:10.746  7619  7619 I Capacitor/Console: File:  - Line 334 - Msg: {"id":null}
+12-28 22:16:17.867  7747  7780 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.spottventures.onus/cache/WebView/Default/HTTP Cache/Code Cache/wasm: No such file or directory (2)
+12-28 22:16:17.867  7747  7780 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+12-28 22:16:17.867  7747  7780 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.spottventures.onus/cache/WebView/Default/HTTP Cache/Code Cache/js: No such file or directory (2)
+12-28 22:16:17.867  7747  7780 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+12-28 22:16:18.019  7747  7747 D Capacitor: Starting BridgeActivity
+12-28 22:16:18.060  7747  7747 D Capacitor: Registering plugin instance: CapacitorCookies
+12-28 22:16:18.064  7747  7747 D Capacitor: Registering plugin instance: WebView
+12-28 22:16:18.066  7747  7747 D Capacitor: Registering plugin instance: CapacitorHttp
+12-28 22:16:18.069  7747  7747 D Capacitor: Registering plugin instance: SystemBars
+12-28 22:16:18.073  7747  7747 D Capacitor: Registering plugin instance: OnusPlayer
+12-28 22:16:18.138  7747  7747 D Capacitor: Registering plugin instance: OnusBox
+12-28 22:16:18.148  7747  7747 D Capacitor: Registering plugin instance: OnusPush
+12-28 22:16:18.155  7747  7747 D Capacitor: Registering plugin instance: OnusFold
+12-28 22:16:18.160  7747  7747 D Capacitor: Registering plugin instance: OnusWake
+12-28 22:16:18.169  7747  7747 D Capacitor: Registering plugin instance: OnusShare
+12-28 22:16:18.176  7747  7747 D Capacitor: Registering plugin instance: OnusShareIn
+12-28 22:16:18.182  7747  7747 D Capacitor: Registering plugin instance: OnusLinks
+12-28 22:16:18.184  7747  7747 D Capacitor: Registering plugin instance: App
+12-28 22:16:18.190  7747  7747 D Capacitor: Registering plugin instance: SplashScreen
+12-28 22:16:18.318  7747  7747 W Capacitor: Unable to read file at path public/plugins
+12-28 22:16:18.354  7747  7747 D Capacitor: Loading app at http://localhost:4173
+12-28 22:16:18.575  7747  7819 I OnusShareIn: a share came in: 0 letters, 0 files, 1 lost
+12-28 22:16:18.631  7747  7747 D Capacitor: App started
+12-28 22:16:18.670  7747  7747 D Capacitor: App resumed
+12-28 22:16:20.809  7747  7747 W Capacitor/Console: File: http://localhost:4173/assets/index-BnwwcPum.js - Line 37 - Msg: Capacitor plugin "OnusPlayer" already registered. Cannot register plugins twice.
+12-28 22:16:20.809  7747  7747 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:20.812  7747  7747 V Capacitor: callback: 95125735, pluginId: OnusPush, methodName: addListener, methodData: {"eventName":"token"}
+12-28 22:16:20.813  7747  7747 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:20.821  7747  7747 V Capacitor: callback: 95125736, pluginId: OnusPlayer, methodName: setSession, methodData: {"access_token":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJleHAiOjE3OTg1ODI1ODAsInJvbGUiOiJhdXRoZW50aWNhdGVkIiwiYXVkIjoiYXV0aGVudGljYXRlZCIsImVtYWlsIjoiZGVtb0BleGFtcGxlLmNvbSJ9.demo","refresh_token":"demo-refresh","expires_at":1798582580}
+12-28 22:16:20.823  7747  7747 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:20.833  7747  7747 V Capacitor: callback: 95125737, pluginId: OnusPush, methodName: status, methodData: {}
+12-28 22:16:20.833  7747  7747 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:20.834  7747  7747 V Capacitor: callback: 95125738, pluginId: OnusPlayer, methodName: setHistory, methodData: {"on":false}
+12-28 22:16:21.140  7747  7747 I Capacitor/Console: File:  - Line 334 - Msg: undefined
+12-28 22:16:21.839  7747  7747 I Capacitor/Console: File:  - Line 334 - Msg: {"available":false,"permission":"granted","on":false}
+12-28 22:16:21.840  7747  7747 I Capacitor/Console: File:  - Line 334 - Msg: undefined
+12-28 22:16:21.863  7747  7747 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:21.867  7747  7747 V Capacitor: callback: 95125739, pluginId: OnusFold, methodName: get, methodData: {}
+12-28 22:16:21.868  7747  7747 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:21.872  7747  7747 V Capacitor: callback: 95125740, pluginId: OnusFold, methodName: addListener, methodData: {"eventName":"fold"}
+12-28 22:16:21.875  7747  7747 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:21.881  7747  7747 V Capacitor: callback: 95125741, pluginId: OnusShareIn, methodName: addListener, methodData: {"eventName":"shared"}
+12-28 22:16:21.881  7747  7747 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:21.883  7747  7747 V Capacitor: callback: 95125742, pluginId: OnusLinks, methodName: addListener, methodData: {"eventName":"open"}
+12-28 22:16:21.883  7747  7747 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:21.884  7747  7747 V Capacitor: callback: 95125743, pluginId: OnusPlayer, methodName: getState, methodData: {}
+12-28 22:16:21.884  7747  7747 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:21.889  7747  7747 V Capacitor: callback: 95125744, pluginId: OnusPlayer, methodName: addListener, methodData: {"eventName":"state"}
+12-28 22:16:21.890  7747  7747 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:21.891  7747  7747 V Capacitor: callback: 95125745, pluginId: OnusPlayer, methodName: getState, methodData: {}
+12-28 22:16:21.891  7747  7747 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:21.892  7747  7747 V Capacitor: callback: 95125746, pluginId: OnusPlayer, methodName: addListener, methodData: {"eventName":"state"}
+12-28 22:16:21.893  7747  7747 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:21.893  7747  7747 V Capacitor: callback: 95125747, pluginId: OnusBox, methodName: close, methodData: {}
+12-28 22:16:21.894  7747  7747 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:21.895  7747  7747 V Capacitor: callback: 95125748, pluginId: OnusBox, methodName: addListener, methodData: {"eventName":"stop"}
+12-28 22:16:21.896  7747  7747 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:21.897  7747  7747 V Capacitor: callback: 95125749, pluginId: OnusPlayer, methodName: getRadioChannel, methodData: {}
+12-28 22:16:21.898  7747  7747 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:21.899  7747  7747 V Capacitor: callback: 95125750, pluginId: OnusPlayer, methodName: getState, methodData: {}
+12-28 22:16:21.899  7747  7747 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:21.900  7747  7747 V Capacitor: callback: 95125751, pluginId: OnusPlayer, methodName: addListener, methodData: {"eventName":"state"}
+12-28 22:16:21.997  7747  7747 I Capacitor/Console: File:  - Line 334 - Msg: {"posture":"flat","crease":"vertical","left":420.57,"top":0,"width":0,"height":612.57}
+12-28 22:16:22.195  7747  7747 I Capacitor/Console: File:  - Line 334 - Msg: {"posture":"flat","crease":"vertical","left":420.57,"top":0,"width":0,"height":612.57}
+12-28 22:16:22.199  7747  7747 I Capacitor/Console: File:  - Line 334 - Msg: {"playing":false,"position":0,"duration":0,"programTime":null,"index":0,"count":0,"repeat":"off","radio":false,"sleepAt":null,"sleepEndOfSong":false}
+12-28 22:16:22.200  7747  7747 I Capacitor/Console: File:  - Line 334 - Msg: {"playing":false,"position":0,"duration":0,"programTime":null,"index":0,"count":0,"repeat":"off","radio":false,"sleepAt":null,"sleepEndOfSong":false}
+12-28 22:16:22.200  7747  7747 I Capacitor/Console: File:  - Line 334 - Msg: undefined
+12-28 22:16:22.201  7747  7747 I Capacitor/Console: File:  - Line 334 - Msg: {"channel":"onus","name":"ONUS Radio","live":true,"onAir":null,"block":null,"playing":false}
+12-28 22:16:22.202  7747  7747 I Capacitor/Console: File:  - Line 334 - Msg: {"playing":false,"position":0,"duration":0,"programTime":null,"index":0,"count":0,"repeat":"off","radio":false,"sleepAt":null,"sleepEndOfSong":false}
+12-28 22:16:22.211  7747  7747 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:22.212  7747  7747 V Capacitor: callback: 95125752, pluginId: OnusShareIn, methodName: take, methodData: {}
+12-28 22:16:22.581  7747  7747 I Capacitor/Console: File:  - Line 334 - Msg: {"id":"1798496178457-7dad4bc9","text":"","title":"","lost":1,"files":[]}
+12-28 22:16:22.585  7747  7747 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:22.586  7747  7747 V Capacitor: callback: 95125753, pluginId: OnusShareIn, methodName: done, methodData: {"id":"1798496178457-7dad4bc9"}
+12-28 22:16:23.054  7747  7747 I Capacitor/Console: File:  - Line 334 - Msg: undefined
+12-28 22:16:23.055  7747  7747 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:23.056  7747  7747 V Capacitor: callback: 95125754, pluginId: OnusShareIn, methodName: take, methodData: {}
+12-28 22:16:23.063  7747  7747 I Capacitor/Console: File:  - Line 334 - Msg: {"id":null}
+12-28 22:16:30.312  7882  7882 D Capacitor: Starting BridgeActivity
+12-28 22:16:30.349  7882  7882 D Capacitor: Registering plugin instance: CapacitorCookies
+12-28 22:16:30.355  7882  7882 D Capacitor: Registering plugin instance: WebView
+12-28 22:16:30.357  7882  7882 D Capacitor: Registering plugin instance: CapacitorHttp
+12-28 22:16:30.360  7882  7882 D Capacitor: Registering plugin instance: SystemBars
+12-28 22:16:30.364  7882  7882 D Capacitor: Registering plugin instance: OnusPlayer
+12-28 22:16:30.424  7882  7882 D Capacitor: Registering plugin instance: OnusBox
+12-28 22:16:30.430  7882  7882 D Capacitor: Registering plugin instance: OnusPush
+12-28 22:16:30.435  7882  7882 D Capacitor: Registering plugin instance: OnusFold
+12-28 22:16:30.442  7882  7882 D Capacitor: Registering plugin instance: OnusWake
+12-28 22:16:30.451  7882  7882 D Capacitor: Registering plugin instance: OnusShare
+12-28 22:16:30.457  7882  7882 D Capacitor: Registering plugin instance: OnusShareIn
+12-28 22:16:30.463  7882  7882 D Capacitor: Registering plugin instance: OnusLinks
+12-28 22:16:30.465  7882  7882 D Capacitor: Registering plugin instance: App
+12-28 22:16:30.471  7882  7882 D Capacitor: Registering plugin instance: SplashScreen
+12-28 22:16:30.590  7882  7882 W Capacitor: Unable to read file at path public/plugins
+12-28 22:16:30.623  7882  7882 D Capacitor: Loading app at http://localhost:4173
+12-28 22:16:30.833  7882  7953 I OnusShareIn: a share came in: 58 letters, 0 files, 0 lost
+12-28 22:16:30.878  7882  7882 D Capacitor: App started
+12-28 22:16:30.913  7882  7882 D Capacitor: App resumed
+12-28 22:16:32.713  7882  7882 W Capacitor/Console: File: http://localhost:4173/assets/index-BnwwcPum.js - Line 37 - Msg: Capacitor plugin "OnusPlayer" already registered. Cannot register plugins twice.
+12-28 22:16:32.715  7882  7882 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:32.721  7882  7882 V Capacitor: callback: 57114688, pluginId: OnusPush, methodName: addListener, methodData: {"eventName":"token"}
+12-28 22:16:32.722  7882  7882 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:32.726  7882  7882 V Capacitor: callback: 57114689, pluginId: OnusPlayer, methodName: setSession, methodData: {"access_token":null,"refresh_token":null,"expires_at":null}
+12-28 22:16:33.037  7882  7882 I Capacitor/Console: File:  - Line 334 - Msg: undefined
+12-28 22:16:33.721  7882  7882 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:33.722  7882  7882 V Capacitor: callback: 57114690, pluginId: OnusFold, methodName: get, methodData: {}
+12-28 22:16:33.731  7882  7882 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:33.732  7882  7882 V Capacitor: callback: 57114691, pluginId: OnusFold, methodName: addListener, methodData: {"eventName":"fold"}
+12-28 22:16:33.740  7882  7882 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:33.743  7882  7882 V Capacitor: callback: 57114692, pluginId: OnusShareIn, methodName: addListener, methodData: {"eventName":"shared"}
+12-28 22:16:33.744  7882  7882 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:33.744  7882  7882 V Capacitor: callback: 57114693, pluginId: OnusLinks, methodName: addListener, methodData: {"eventName":"open"}
+12-28 22:16:33.745  7882  7882 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:33.756  7882  7882 V Capacitor: callback: 57114694, pluginId: OnusPlayer, methodName: getState, methodData: {}
+12-28 22:16:33.757  7882  7882 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:33.758  7882  7882 V Capacitor: callback: 57114695, pluginId: OnusPlayer, methodName: addListener, methodData: {"eventName":"state"}
+12-28 22:16:33.758  7882  7882 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:33.765  7882  7882 V Capacitor: callback: 57114696, pluginId: OnusPlayer, methodName: getState, methodData: {}
+12-28 22:16:33.766  7882  7882 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:33.769  7882  7882 V Capacitor: callback: 57114697, pluginId: OnusPlayer, methodName: addListener, methodData: {"eventName":"state"}
+12-28 22:16:33.769  7882  7882 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:33.770  7882  7882 V Capacitor: callback: 57114698, pluginId: OnusBox, methodName: close, methodData: {}
+12-28 22:16:33.770  7882  7882 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:33.772  7882  7882 V Capacitor: callback: 57114699, pluginId: OnusBox, methodName: addListener, methodData: {"eventName":"stop"}
+12-28 22:16:33.772  7882  7882 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:33.773  7882  7882 V Capacitor: callback: 57114700, pluginId: OnusPlayer, methodName: getRadioChannel, methodData: {}
+12-28 22:16:33.773  7882  7882 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:33.774  7882  7882 V Capacitor: callback: 57114701, pluginId: OnusPlayer, methodName: getState, methodData: {}
+12-28 22:16:33.774  7882  7882 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:33.776  7882  7882 V Capacitor: callback: 57114702, pluginId: OnusPlayer, methodName: addListener, methodData: {"eventName":"state"}
+12-28 22:16:33.789  7882  7882 I Capacitor/Console: File:  - Line 334 - Msg: {"posture":"flat","crease":"vertical","left":420.57,"top":0,"width":0,"height":612.57}
+12-28 22:16:33.853  7882  7882 I Capacitor/Console: File:  - Line 334 - Msg: {"posture":"flat","crease":"vertical","left":420.57,"top":0,"width":0,"height":612.57}
+12-28 22:16:34.112  7882  7882 I Capacitor/Console: File:  - Line 334 - Msg: {"playing":false,"position":0,"duration":0,"programTime":null,"index":0,"count":0,"repeat":"off","radio":false,"sleepAt":null,"sleepEndOfSong":false}
+12-28 22:16:34.116  7882  7882 I Capacitor/Console: File:  - Line 334 - Msg: {"playing":false,"position":0,"duration":0,"programTime":null,"index":0,"count":0,"repeat":"off","radio":false,"sleepAt":null,"sleepEndOfSong":false}
+12-28 22:16:34.116  7882  7882 I Capacitor/Console: File:  - Line 334 - Msg: undefined
+12-28 22:16:34.117  7882  7882 I Capacitor/Console: File:  - Line 334 - Msg: {"channel":"onus","name":"ONUS Radio","live":true,"onAir":null,"block":null,"playing":false}
+12-28 22:16:34.117  7882  7882 I Capacitor/Console: File:  - Line 334 - Msg: {"playing":false,"position":0,"duration":0,"programTime":null,"index":0,"count":0,"repeat":"off","radio":false,"sleepAt":null,"sleepEndOfSong":false}
+12-28 22:16:35.877  7882  7882 W Capacitor/Console: File: http://localhost:4173/assets/index-BnwwcPum.js - Line 37 - Msg: Capacitor plugin "OnusPlayer" already registered. Cannot register plugins twice.
+12-28 22:16:35.884  7882  7882 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:35.885  7882  7882 V Capacitor: callback: 125765305, pluginId: OnusPush, methodName: addListener, methodData: {"eventName":"token"}
+12-28 22:16:35.886  7882  7882 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:35.891  7882  7882 V Capacitor: callback: 125765306, pluginId: OnusPlayer, methodName: setSession, methodData: {"access_token":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJleHAiOjE3OTg1ODI1OTUsInJvbGUiOiJhdXRoZW50aWNhdGVkIiwiYXVkIjoiYXV0aGVudGljYXRlZCIsImVtYWlsIjoiZGVtb0BleGFtcGxlLmNvbSJ9.demo","refresh_token":"demo-refresh","expires_at":1798582595}
+12-28 22:16:35.895  7882  7882 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:35.906  7882  7882 V Capacitor: callback: 125765307, pluginId: OnusPush, methodName: status, methodData: {}
+12-28 22:16:35.907  7882  7882 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:35.908  7882  7882 V Capacitor: callback: 125765308, pluginId: OnusPlayer, methodName: setHistory, methodData: {"on":false}
+12-28 22:16:35.947  7882  7882 I Capacitor/Console: File:  - Line 334 - Msg: undefined
+12-28 22:16:35.955  7882  7882 I Capacitor/Console: File:  - Line 334 - Msg: {"available":false,"permission":"granted","on":false}
+12-28 22:16:35.957  7882  7882 I Capacitor/Console: File:  - Line 334 - Msg: undefined
+12-28 22:16:36.512  7882  7882 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:36.513  7882  7882 V Capacitor: callback: 125765309, pluginId: OnusFold, methodName: get, methodData: {}
+12-28 22:16:36.519  7882  7882 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:36.520  7882  7882 V Capacitor: callback: 125765310, pluginId: OnusFold, methodName: addListener, methodData: {"eventName":"fold"}
+12-28 22:16:36.520  7882  7882 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:36.523  7882  7882 V Capacitor: callback: 125765311, pluginId: OnusShareIn, methodName: addListener, methodData: {"eventName":"shared"}
+12-28 22:16:36.524  7882  7882 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:36.524  7882  7882 V Capacitor: callback: 125765312, pluginId: OnusLinks, methodName: addListener, methodData: {"eventName":"open"}
+12-28 22:16:36.525  7882  7882 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:36.525  7882  7882 V Capacitor: callback: 125765313, pluginId: OnusPlayer, methodName: getState, methodData: {}
+12-28 22:16:36.528  7882  7882 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:36.529  7882  7882 V Capacitor: callback: 125765314, pluginId: OnusPlayer, methodName: addListener, methodData: {"eventName":"state"}
+12-28 22:16:36.529  7882  7882 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:36.530  7882  7882 V Capacitor: callback: 125765315, pluginId: OnusPlayer, methodName: getState, methodData: {}
+12-28 22:16:36.530  7882  7882 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:36.533  7882  7882 V Capacitor: callback: 125765316, pluginId: OnusPlayer, methodName: addListener, methodData: {"eventName":"state"}
+12-28 22:16:36.534  7882  7882 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:36.534  7882  7882 V Capacitor: callback: 125765317, pluginId: OnusBox, methodName: close, methodData: {}
+12-28 22:16:36.535  7882  7882 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:36.537  7882  7882 V Capacitor: callback: 125765318, pluginId: OnusBox, methodName: addListener, methodData: {"eventName":"stop"}
+12-28 22:16:36.537  7882  7882 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:36.540  7882  7882 V Capacitor: callback: 125765319, pluginId: OnusPlayer, methodName: getRadioChannel, methodData: {}
+12-28 22:16:36.541  7882  7882 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:36.542  7882  7882 V Capacitor: callback: 125765320, pluginId: OnusPlayer, methodName: getState, methodData: {}
+12-28 22:16:36.543  7882  7882 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:36.544  7882  7882 V Capacitor: callback: 125765321, pluginId: OnusPlayer, methodName: addListener, methodData: {"eventName":"state"}
+12-28 22:16:36.624  7882  7882 I Capacitor/Console: File:  - Line 334 - Msg: {"posture":"flat","crease":"vertical","left":420.57,"top":0,"width":0,"height":612.57}
+12-28 22:16:37.161  7882  7882 I Capacitor/Console: File:  - Line 334 - Msg: {"playing":false,"position":0,"duration":0,"programTime":null,"index":0,"count":0,"repeat":"off","radio":false,"sleepAt":null,"sleepEndOfSong":false}
+12-28 22:16:37.165  7882  7882 I Capacitor/Console: File:  - Line 334 - Msg: {"playing":false,"position":0,"duration":0,"programTime":null,"index":0,"count":0,"repeat":"off","radio":false,"sleepAt":null,"sleepEndOfSong":false}
+12-28 22:16:37.166  7882  7882 I Capacitor/Console: File:  - Line 334 - Msg: undefined
+12-28 22:16:37.167  7882  7882 I Capacitor/Console: File:  - Line 334 - Msg: {"channel":"onus","name":"ONUS Radio","live":true,"onAir":null,"block":null,"playing":false}
+12-28 22:16:37.167  7882  7882 I Capacitor/Console: File:  - Line 334 - Msg: {"playing":false,"position":0,"duration":0,"programTime":null,"index":0,"count":0,"repeat":"off","radio":false,"sleepAt":null,"sleepEndOfSong":false}
+12-28 22:16:37.425  7882  7882 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:37.430  7882  7882 V Capacitor: callback: 125765322, pluginId: OnusShareIn, methodName: take, methodData: {}
+12-28 22:16:37.937  7882  7882 I Capacitor/Console: File:  - Line 334 - Msg: {"id":"1798496190816-befaa6bc","text":"https://suno.com/song/0f0e0d0c-0b0a-4908-8706-000000000020","title":"Demo Waits For Me","lost":0,"files":[]}
+12-28 22:16:37.937  7882  7882 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:37.944  7882  7882 V Capacitor: callback: 125765323, pluginId: OnusShareIn, methodName: done, methodData: {"id":"1798496190816-befaa6bc"}
+12-28 22:16:38.183  7882  7882 I Capacitor/Console: File:  - Line 334 - Msg: undefined
+12-28 22:16:38.184  7882  7882 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:38.185  7882  7882 V Capacitor: callback: 125765324, pluginId: OnusShareIn, methodName: take, methodData: {}
+12-28 22:16:38.492  7882  7882 I Capacitor/Console: File:  - Line 334 - Msg: {"id":null}
+12-28 22:16:41.432  8031  8074 E chromium: [ERROR:simple_version_upgrade.cc(152)] Failed to write a new fake index.
+12-28 22:16:41.459  8031  8074 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.spottventures.onus/cache/WebView/Default/HTTP Cache/Code Cache/js: No such file or directory (2)
+12-28 22:16:41.459  8031  8074 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+12-28 22:16:41.711  8031  8031 D Capacitor: Starting BridgeActivity
+12-28 22:16:41.748  8031  8031 D Capacitor: Registering plugin instance: CapacitorCookies
+12-28 22:16:41.754  8031  8031 D Capacitor: Registering plugin instance: WebView
+12-28 22:16:41.760  8031  8031 D Capacitor: Registering plugin instance: CapacitorHttp
+12-28 22:16:41.763  8031  8031 D Capacitor: Registering plugin instance: SystemBars
+12-28 22:16:41.773  8031  8031 D Capacitor: Registering plugin instance: OnusPlayer
+12-28 22:16:41.859  8031  8031 D Capacitor: Registering plugin instance: OnusBox
+12-28 22:16:41.864  8031  8031 D Capacitor: Registering plugin instance: OnusPush
+12-28 22:16:41.872  8031  8031 D Capacitor: Registering plugin instance: OnusFold
+12-28 22:16:41.878  8031  8031 D Capacitor: Registering plugin instance: OnusWake
+12-28 22:16:41.887  8031  8031 D Capacitor: Registering plugin instance: OnusShare
+12-28 22:16:41.891  8031  8031 D Capacitor: Registering plugin instance: OnusShareIn
+12-28 22:16:41.897  8031  8031 D Capacitor: Registering plugin instance: OnusLinks
+12-28 22:16:41.899  8031  8031 D Capacitor: Registering plugin instance: App
+12-28 22:16:41.902  8031  8031 D Capacitor: Registering plugin instance: SplashScreen
+12-28 22:16:41.992  8031  8031 W Capacitor: Unable to read file at path public/plugins
+12-28 22:16:42.032  8031  8031 D Capacitor: Loading app at http://localhost:4173
+12-28 22:16:42.104  8031  8102 I OnusShareIn: a share came in: 58 letters, 0 files, 0 lost
+12-28 22:16:42.127  8031  8031 D Capacitor: App started
+12-28 22:16:42.147  8031  8031 D Capacitor: App resumed
+12-28 22:16:47.027  8031  8031 D Capacitor: App paused
+12-28 22:16:47.031  8031  8102 I OnusShareIn: a share came in: 58 letters, 0 files, 0 lost
+12-28 22:16:47.031  8031  8031 D Capacitor: App resumed
+12-28 22:16:51.833  8159  8159 D Capacitor: Starting BridgeActivity
+12-28 22:16:51.862  8159  8159 D Capacitor: Registering plugin instance: CapacitorCookies
+12-28 22:16:51.870  8159  8159 D Capacitor: Registering plugin instance: WebView
+12-28 22:16:51.878  8159  8159 D Capacitor: Registering plugin instance: CapacitorHttp
+12-28 22:16:51.884  8159  8159 D Capacitor: Registering plugin instance: SystemBars
+12-28 22:16:51.891  8159  8159 D Capacitor: Registering plugin instance: OnusPlayer
+12-28 22:16:51.967  8159  8159 D Capacitor: Registering plugin instance: OnusBox
+12-28 22:16:51.976  8159  8159 D Capacitor: Registering plugin instance: OnusPush
+12-28 22:16:51.986  8159  8159 D Capacitor: Registering plugin instance: OnusFold
+12-28 22:16:51.989  8159  8159 D Capacitor: Registering plugin instance: OnusWake
+12-28 22:16:51.993  8159  8159 D Capacitor: Registering plugin instance: OnusShare
+12-28 22:16:52.003  8159  8159 D Capacitor: Registering plugin instance: OnusShareIn
+12-28 22:16:52.011  8159  8159 D Capacitor: Registering plugin instance: OnusLinks
+12-28 22:16:52.015  8159  8159 D Capacitor: Registering plugin instance: App
+12-28 22:16:52.019  8159  8159 D Capacitor: Registering plugin instance: SplashScreen
+12-28 22:16:52.133  8159  8159 W Capacitor: Unable to read file at path public/plugins
+12-28 22:16:52.168  8159  8159 D Capacitor: Loading app at http://localhost:4173
+12-28 22:16:52.366  8159  8159 D Capacitor: App started
+12-28 22:16:52.384  8159  8159 D Capacitor: App resumed
+12-28 22:16:54.188  8159  8159 W Capacitor/Console: File: http://localhost:4173/assets/index-BnwwcPum.js - Line 37 - Msg: Capacitor plugin "OnusPlayer" already registered. Cannot register plugins twice.
+12-28 22:16:54.196  8159  8159 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:54.202  8159  8159 V Capacitor: callback: 123575714, pluginId: OnusPush, methodName: addListener, methodData: {"eventName":"token"}
+12-28 22:16:54.204  8159  8159 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:54.208  8159  8159 V Capacitor: callback: 123575715, pluginId: OnusPlayer, methodName: setSession, methodData: {"access_token":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJleHAiOjE3OTg1ODI2MTMsInJvbGUiOiJhdXRoZW50aWNhdGVkIiwiYXVkIjoiYXV0aGVudGljYXRlZCIsImVtYWlsIjoiZGVtb0BleGFtcGxlLmNvbSJ9.demo","refresh_token":"demo-refresh","expires_at":1798582613}
+12-28 22:16:54.208  8159  8159 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:54.230  8159  8159 V Capacitor: callback: 123575716, pluginId: OnusPush, methodName: status, methodData: {}
+12-28 22:16:54.230  8159  8159 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:54.231  8159  8159 V Capacitor: callback: 123575717, pluginId: OnusPlayer, methodName: setHistory, methodData: {"on":false}
+12-28 22:16:55.107  8159  8159 I Capacitor/Console: File:  - Line 334 - Msg: undefined
+12-28 22:16:55.111  8159  8159 I Capacitor/Console: File:  - Line 334 - Msg: {"available":false,"permission":"granted","on":false}
+12-28 22:16:55.111  8159  8159 I Capacitor/Console: File:  - Line 334 - Msg: undefined
+12-28 22:16:55.141  8159  8159 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:55.148  8159  8159 V Capacitor: callback: 123575718, pluginId: OnusFold, methodName: get, methodData: {}
+12-28 22:16:55.148  8159  8159 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:55.152  8159  8159 V Capacitor: callback: 123575719, pluginId: OnusFold, methodName: addListener, methodData: {"eventName":"fold"}
+12-28 22:16:55.159  8159  8159 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:55.163  8159  8159 V Capacitor: callback: 123575720, pluginId: OnusShareIn, methodName: addListener, methodData: {"eventName":"shared"}
+12-28 22:16:55.164  8159  8159 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:55.164  8159  8159 V Capacitor: callback: 123575721, pluginId: OnusLinks, methodName: addListener, methodData: {"eventName":"open"}
+12-28 22:16:55.165  8159  8159 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:55.166  8159  8159 V Capacitor: callback: 123575722, pluginId: OnusPlayer, methodName: getState, methodData: {}
+12-28 22:16:55.167  8159  8159 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:55.168  8159  8159 V Capacitor: callback: 123575723, pluginId: OnusPlayer, methodName: addListener, methodData: {"eventName":"state"}
+12-28 22:16:55.168  8159  8159 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:55.171  8159  8159 V Capacitor: callback: 123575724, pluginId: OnusPlayer, methodName: getState, methodData: {}
+12-28 22:16:55.172  8159  8159 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:55.172  8159  8159 V Capacitor: callback: 123575725, pluginId: OnusPlayer, methodName: addListener, methodData: {"eventName":"state"}
+12-28 22:16:55.173  8159  8159 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:55.173  8159  8159 V Capacitor: callback: 123575726, pluginId: OnusBox, methodName: close, methodData: {}
+12-28 22:16:55.174  8159  8159 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:55.176  8159  8159 V Capacitor: callback: 123575727, pluginId: OnusBox, methodName: addListener, methodData: {"eventName":"stop"}
+12-28 22:16:55.177  8159  8159 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:55.177  8159  8159 V Capacitor: callback: 123575728, pluginId: OnusPlayer, methodName: getRadioChannel, methodData: {}
+12-28 22:16:55.178  8159  8159 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:55.179  8159  8159 V Capacitor: callback: 123575729, pluginId: OnusPlayer, methodName: getState, methodData: {}
+12-28 22:16:55.179  8159  8159 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:55.180  8159  8159 V Capacitor: callback: 123575730, pluginId: OnusPlayer, methodName: addListener, methodData: {"eventName":"state"}
+12-28 22:16:55.772  8159  8159 I Capacitor/Console: File:  - Line 334 - Msg: {"posture":"flat","crease":"vertical","left":420.57,"top":0,"width":0,"height":612.57}
+12-28 22:16:55.786  8159  8159 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:55.787  8159  8159 V Capacitor: callback: 123575731, pluginId: OnusShareIn, methodName: take, methodData: {}
+12-28 22:16:55.894  8159  8159 I Capacitor/Console: File:  - Line 334 - Msg: {"id":"1798496202098-83f28495","text":"https://suno.com/song/0f0e0d0c-0b0a-4908-8706-000000000021","title":"Demo Newer App","lost":0,"files":[]}
+12-28 22:16:55.895  8159  8159 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:55.897  8159  8159 V Capacitor: callback: 123575732, pluginId: OnusShareIn, methodName: done, methodData: {"id":"1798496202098-83f28495"}
+12-28 22:16:55.916  8159  8159 I Capacitor/Console: File:  - Line 334 - Msg: {"posture":"flat","crease":"vertical","left":420.57,"top":0,"width":0,"height":612.57}
+12-28 22:16:55.973  8159  8159 I Capacitor/Console: File:  - Line 334 - Msg: {"playing":false,"position":0,"duration":0,"programTime":null,"index":0,"count":0,"repeat":"off","radio":false,"sleepAt":null,"sleepEndOfSong":false}
+12-28 22:16:55.974  8159  8159 I Capacitor/Console: File:  - Line 334 - Msg: {"playing":false,"position":0,"duration":0,"programTime":null,"index":0,"count":0,"repeat":"off","radio":false,"sleepAt":null,"sleepEndOfSong":false}
+12-28 22:16:55.974  8159  8159 I Capacitor/Console: File:  - Line 334 - Msg: undefined
+12-28 22:16:55.975  8159  8159 I Capacitor/Console: File:  - Line 334 - Msg: {"channel":"onus","name":"ONUS Radio","live":true,"onAir":null,"block":null,"playing":false}
+12-28 22:16:55.975  8159  8159 I Capacitor/Console: File:  - Line 334 - Msg: {"playing":false,"position":0,"duration":0,"programTime":null,"index":0,"count":0,"repeat":"off","radio":false,"sleepAt":null,"sleepEndOfSong":false}
+12-28 22:16:55.976  8159  8159 I Capacitor/Console: File:  - Line 334 - Msg: undefined
+12-28 22:16:55.978  8159  8159 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:55.979  8159  8159 V Capacitor: callback: 123575733, pluginId: OnusShareIn, methodName: take, methodData: {}
+12-28 22:16:56.508  8159  8159 I Capacitor/Console: File:  - Line 334 - Msg: {"id":"1798496207028-516e8433","text":"https://suno.com/song/0f0e0d0c-0b0a-4908-8706-000000000022","title":"Demo Newer App Two","lost":0,"files":[]}
+12-28 22:16:56.509  8159  8159 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:56.512  8159  8159 V Capacitor: callback: 123575734, pluginId: OnusShareIn, methodName: done, methodData: {"id":"1798496207028-516e8433"}
+12-28 22:16:56.525  8159  8159 I Capacitor/Console: File:  - Line 334 - Msg: undefined
+12-28 22:16:56.525  8159  8159 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:16:56.526  8159  8159 V Capacitor: callback: 123575735, pluginId: OnusShareIn, methodName: take, methodData: {}
+12-28 22:16:56.534  8159  8159 I Capacitor/Console: File:  - Line 334 - Msg: {"id":null}
+12-28 22:16:59.088  8294  8294 D Capacitor: Starting BridgeActivity
+12-28 22:16:59.123  8294  8294 D Capacitor: Registering plugin instance: CapacitorCookies
+12-28 22:16:59.127  8294  8294 D Capacitor: Registering plugin instance: WebView
+12-28 22:16:59.131  8294  8294 D Capacitor: Registering plugin instance: CapacitorHttp
+12-28 22:16:59.137  8294  8294 D Capacitor: Registering plugin instance: SystemBars
+12-28 22:16:59.146  8294  8294 D Capacitor: Registering plugin instance: OnusPlayer
+12-28 22:16:59.211  8294  8294 D Capacitor: Registering plugin instance: OnusBox
+12-28 22:16:59.216  8294  8294 D Capacitor: Registering plugin instance: OnusPush
+12-28 22:16:59.221  8294  8294 D Capacitor: Registering plugin instance: OnusFold
+12-28 22:16:59.227  8294  8294 D Capacitor: Registering plugin instance: OnusWake
+12-28 22:16:59.232  8294  8294 D Capacitor: Registering plugin instance: OnusShare
+12-28 22:16:59.239  8294  8294 D Capacitor: Registering plugin instance: OnusShareIn
+12-28 22:16:59.245  8294  8294 D Capacitor: Registering plugin instance: OnusLinks
+12-28 22:16:59.250  8294  8294 D Capacitor: Registering plugin instance: App
+12-28 22:16:59.257  8294  8294 D Capacitor: Registering plugin instance: SplashScreen
+12-28 22:16:59.337  8294  8294 W Capacitor: Unable to read file at path public/plugins
+12-28 22:16:59.370  8294  8294 D Capacitor: Loading app at http://localhost:4173
+12-28 22:16:59.548  8294  8294 D Capacitor: App started
+12-28 22:16:59.563  8294  8294 D Capacitor: App resumed
+12-28 22:17:01.135  8294  8294 W Capacitor/Console: File: http://localhost:4173/assets/index-BnwwcPum.js - Line 37 - Msg: Capacitor plugin "OnusPlayer" already registered. Cannot register plugins twice.
+12-28 22:17:01.139  8294  8294 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:17:01.142  8294  8294 V Capacitor: callback: 46103819, pluginId: OnusPush, methodName: addListener, methodData: {"eventName":"token"}
+12-28 22:17:01.143  8294  8294 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:17:01.145  8294  8294 V Capacitor: callback: 46103820, pluginId: OnusPlayer, methodName: setSession, methodData: {"access_token":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJleHAiOjE3OTg1ODI2MjAsInJvbGUiOiJhdXRoZW50aWNhdGVkIiwiYXVkIjoiYXV0aGVudGljYXRlZCIsImVtYWlsIjoiZGVtb0BleGFtcGxlLmNvbSJ9.demo","refresh_token":"demo-refresh","expires_at":1798582620}
+12-28 22:17:01.150  8294  8294 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:17:01.159  8294  8294 V Capacitor: callback: 46103821, pluginId: OnusPush, methodName: status, methodData: {}
+12-28 22:17:01.177  8294  8294 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:17:01.179  8294  8294 V Capacitor: callback: 46103822, pluginId: OnusPlayer, methodName: setHistory, methodData: {"on":false}
+12-28 22:17:01.180  8294  8294 I Capacitor/Console: File:  - Line 334 - Msg: undefined
+12-28 22:17:01.185  8294  8294 I Capacitor/Console: File:  - Line 334 - Msg: {"available":false,"permission":"granted","on":false}
+12-28 22:17:01.188  8294  8294 I Capacitor/Console: File:  - Line 334 - Msg: undefined
+12-28 22:17:01.924  8294  8294 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:17:01.928  8294  8294 V Capacitor: callback: 46103823, pluginId: OnusFold, methodName: get, methodData: {}
+12-28 22:17:01.928  8294  8294 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:17:01.929  8294  8294 V Capacitor: callback: 46103824, pluginId: OnusFold, methodName: addListener, methodData: {"eventName":"fold"}
+12-28 22:17:01.930  8294  8294 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:17:01.931  8294  8294 V Capacitor: callback: 46103825, pluginId: OnusShareIn, methodName: addListener, methodData: {"eventName":"shared"}
+12-28 22:17:01.931  8294  8294 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:17:01.933  8294  8294 V Capacitor: callback: 46103826, pluginId: OnusLinks, methodName: addListener, methodData: {"eventName":"open"}
+12-28 22:17:01.933  8294  8294 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:17:01.934  8294  8294 V Capacitor: callback: 46103827, pluginId: OnusPlayer, methodName: getState, methodData: {}
+12-28 22:17:01.934  8294  8294 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:17:01.935  8294  8294 V Capacitor: callback: 46103828, pluginId: OnusPlayer, methodName: addListener, methodData: {"eventName":"state"}
+12-28 22:17:01.936  8294  8294 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:17:01.937  8294  8294 V Capacitor: callback: 46103829, pluginId: OnusPlayer, methodName: getState, methodData: {}
+12-28 22:17:01.937  8294  8294 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:17:01.938  8294  8294 V Capacitor: callback: 46103830, pluginId: OnusPlayer, methodName: addListener, methodData: {"eventName":"state"}
+12-28 22:17:01.939  8294  8294 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:17:01.940  8294  8294 V Capacitor: callback: 46103831, pluginId: OnusBox, methodName: close, methodData: {}
+12-28 22:17:01.940  8294  8294 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:17:01.945  8294  8294 V Capacitor: callback: 46103832, pluginId: OnusBox, methodName: addListener, methodData: {"eventName":"stop"}
+12-28 22:17:01.947  8294  8294 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:17:01.947  8294  8294 V Capacitor: callback: 46103833, pluginId: OnusPlayer, methodName: getRadioChannel, methodData: {}
+12-28 22:17:01.948  8294  8294 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:17:01.949  8294  8294 V Capacitor: callback: 46103834, pluginId: OnusPlayer, methodName: getState, methodData: {}
+12-28 22:17:01.950  8294  8294 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:17:01.954  8294  8294 V Capacitor: callback: 46103835, pluginId: OnusPlayer, methodName: addListener, methodData: {"eventName":"state"}
+12-28 22:17:02.030  8294  8294 I Capacitor/Console: File:  - Line 334 - Msg: {"posture":"flat","crease":"vertical","left":420.57,"top":0,"width":0,"height":612.57}
+12-28 22:17:02.347  8294  8294 I Capacitor/Console: File:  - Line 334 - Msg: {"posture":"flat","crease":"vertical","left":420.57,"top":0,"width":0,"height":612.57}
+12-28 22:17:02.350  8294  8294 I Capacitor/Console: File:  - Line 334 - Msg: {"playing":false,"position":0,"duration":0,"programTime":null,"index":0,"count":0,"repeat":"off","radio":false,"sleepAt":null,"sleepEndOfSong":false}
+12-28 22:17:02.352  8294  8294 I Capacitor/Console: File:  - Line 334 - Msg: {"playing":false,"position":0,"duration":0,"programTime":null,"index":0,"count":0,"repeat":"off","radio":false,"sleepAt":null,"sleepEndOfSong":false}
+12-28 22:17:02.354  8294  8294 I Capacitor/Console: File:  - Line 334 - Msg: undefined
+12-28 22:17:02.355  8294  8294 I Capacitor/Console: File:  - Line 334 - Msg: {"channel":"onus","name":"ONUS Radio","live":true,"onAir":null,"block":null,"playing":false}
+12-28 22:17:02.355  8294  8294 I Capacitor/Console: File:  - Line 334 - Msg: {"playing":false,"position":0,"duration":0,"programTime":null,"index":0,"count":0,"repeat":"off","radio":false,"sleepAt":null,"sleepEndOfSong":false}
+12-28 22:17:18.083  8294  8294 D Capacitor: App paused
+12-28 22:17:20.602  8294  8294 D Capacitor: App stopped
+12-28 22:17:20.605  8294  8294 D Capacitor: Saving instance state!
+12-28 22:18:07.013  8294  8294 D Capacitor: App restarted
+12-28 22:18:07.015  8294  8294 D Capacitor: App started
+12-28 22:18:07.018  8294  8294 D Capacitor: Unable to find a Capacitor plugin to handle requestCode, trying Cordova plugins 1530900110
+12-28 22:18:07.027  8294  8294 D Capacitor: App resumed
+12-28 22:18:07.773  8294  8294 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:18:07.775  8294  8294 V Capacitor: callback: 46103836, pluginId: OnusPlayer, methodName: setHistory, methodData: {"on":false}
+12-28 22:18:07.778  8294  8294 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:18:07.780  8294  8294 V Capacitor: callback: 46103837, pluginId: OnusPlayer, methodName: setSession, methodData: {"access_token":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJleHAiOjE3OTg1ODI2MjAsInJvbGUiOiJhdXRoZW50aWNhdGVkIiwiYXVkIjoiYXV0aGVudGljYXRlZCIsImVtYWlsIjoiZGVtb0BleGFtcGxlLmNvbSJ9.demo","refresh_token":"demo-refresh","expires_at":1798582620}
+12-28 22:18:08.113  8294  8294 I Capacitor/Console: File:  - Line 334 - Msg: undefined
+12-28 22:18:08.113  8294  8294 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:18:08.116  8294  8294 V Capacitor: callback: 46103838, pluginId: OnusPush, methodName: status, methodData: {}
+12-28 22:18:08.116  8294  8294 I Capacitor/Console: File:  - Line 334 - Msg: undefined
+12-28 22:18:08.513  8294  8294 I Capacitor/Console: File:  - Line 334 - Msg: {"available":false,"permission":"granted","on":false}
+12-28 22:18:55.401  9568  9601 E chromium: [ERROR:simple_version_upgrade.cc(152)] Failed to write a new fake index.
+12-28 22:18:55.401  9568  9606 E chromium: [ERROR:simple_version_upgrade.cc(152)] Failed to write a new fake index.
+12-28 22:18:55.517  9568  9568 D Capacitor: Starting BridgeActivity
+12-28 22:18:55.547  9568  9568 D Capacitor: Registering plugin instance: CapacitorCookies
+12-28 22:18:55.551  9568  9568 D Capacitor: Registering plugin instance: WebView
+12-28 22:18:55.554  9568  9568 D Capacitor: Registering plugin instance: CapacitorHttp
+12-28 22:18:55.557  9568  9568 D Capacitor: Registering plugin instance: SystemBars
+12-28 22:18:55.561  9568  9568 D Capacitor: Registering plugin instance: OnusPlayer
+12-28 22:18:55.638  9568  9568 D Capacitor: Registering plugin instance: OnusBox
+12-28 22:18:55.643  9568  9568 D Capacitor: Registering plugin instance: OnusPush
+12-28 22:18:55.651  9568  9568 D Capacitor: Registering plugin instance: OnusFold
+12-28 22:18:55.654  9568  9568 D Capacitor: Registering plugin instance: OnusWake
+12-28 22:18:55.656  9568  9568 D Capacitor: Registering plugin instance: OnusShare
+12-28 22:18:55.659  9568  9568 D Capacitor: Registering plugin instance: OnusShareIn
+12-28 22:18:55.660  9568  9568 D Capacitor: Registering plugin instance: OnusLinks
+12-28 22:18:55.661  9568  9568 D Capacitor: Registering plugin instance: App
+12-28 22:18:55.663  9568  9568 D Capacitor: Registering plugin instance: SplashScreen
+12-28 22:18:55.707  9568  9568 W Capacitor: Unable to read file at path public/plugins
+12-28 22:18:55.721  9568  9568 D Capacitor: Loading app at http://localhost:4173
+12-28 22:18:55.777  9568  9568 D Capacitor: App started
+12-28 22:18:55.788  9568  9568 D Capacitor: App resumed
+12-28 22:18:55.898  9568  9640 I OnusShareIn: a share came in: 0 letters, 2 files, 0 lost
+12-28 22:18:56.499  9599  9650 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-28 22:18:56.499  9599  9650 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-28 22:18:56.539  9599  9650 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-28 22:18:56.539  9599  9650 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-28 22:18:56.590  9568  9568 W Capacitor/Console: File: http://localhost:4173/assets/index-BnwwcPum.js - Line 37 - Msg: Capacitor plugin "OnusPlayer" already registered. Cannot register plugins twice.
+12-28 22:18:56.590  9568  9568 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:18:56.593  9568  9568 V Capacitor: callback: 17499174, pluginId: OnusPush, methodName: addListener, methodData: {"eventName":"token"}
+12-28 22:18:56.594  9568  9568 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:18:56.595  9568  9568 V Capacitor: callback: 17499175, pluginId: OnusPlayer, methodName: setSession, methodData: {"access_token":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJleHAiOjE3OTg1ODI3MzYsInJvbGUiOiJhdXRoZW50aWNhdGVkIiwiYXVkIjoiYXV0aGVudGljYXRlZCIsImVtYWlsIjoiZGVtb0BleGFtcGxlLmNvbSJ9.demo","refresh_token":"demo-refresh","expires_at":1798582736}
+12-28 22:18:56.596  9568  9568 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:18:56.596  9568  9568 V Capacitor: callback: 17499176, pluginId: OnusPush, methodName: status, methodData: {}
+12-28 22:18:56.597  9568  9568 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:18:56.597  9568  9568 V Capacitor: callback: 17499177, pluginId: OnusPlayer, methodName: setHistory, methodData: {"on":false}
+12-28 22:18:56.702  9568  9568 I Capacitor/Console: File:  - Line 334 - Msg: undefined
+12-28 22:18:56.787  9568  9568 I Capacitor/Console: File:  - Line 334 - Msg: {"available":false,"permission":"granted","on":false}
+12-28 22:18:56.828  9568  9568 I Capacitor/Console: File:  - Line 334 - Msg: undefined
+12-28 22:18:58.114  9568  9568 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:18:58.116  9568  9568 V Capacitor: callback: 17499178, pluginId: OnusFold, methodName: get, methodData: {}
+12-28 22:18:58.116  9568  9568 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:18:58.118  9568  9568 V Capacitor: callback: 17499179, pluginId: OnusFold, methodName: addListener, methodData: {"eventName":"fold"}
+12-28 22:18:58.127  9568  9568 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:18:58.128  9568  9568 V Capacitor: callback: 17499180, pluginId: OnusShareIn, methodName: addListener, methodData: {"eventName":"shared"}
+12-28 22:18:58.129  9568  9568 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:18:58.130  9568  9568 V Capacitor: callback: 17499181, pluginId: OnusLinks, methodName: addListener, methodData: {"eventName":"open"}
+12-28 22:18:58.131  9568  9568 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:18:58.132  9568  9568 V Capacitor: callback: 17499182, pluginId: OnusPlayer, methodName: getState, methodData: {}
+12-28 22:18:58.133  9568  9568 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:18:58.134  9568  9568 V Capacitor: callback: 17499183, pluginId: OnusPlayer, methodName: addListener, methodData: {"eventName":"state"}
+12-28 22:18:58.134  9568  9568 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:18:58.137  9568  9568 V Capacitor: callback: 17499184, pluginId: OnusPlayer, methodName: getState, methodData: {}
+12-28 22:18:58.138  9568  9568 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:18:58.139  9568  9568 V Capacitor: callback: 17499185, pluginId: OnusPlayer, methodName: addListener, methodData: {"eventName":"state"}
+12-28 22:18:58.140  9568  9568 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:18:58.141  9568  9568 V Capacitor: callback: 17499186, pluginId: OnusBox, methodName: close, methodData: {}
+12-28 22:18:58.145  9568  9568 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:18:58.146  9568  9568 V Capacitor: callback: 17499187, pluginId: OnusBox, methodName: addListener, methodData: {"eventName":"stop"}
+12-28 22:18:58.147  9568  9568 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:18:58.149  9568  9568 V Capacitor: callback: 17499188, pluginId: OnusPlayer, methodName: getRadioChannel, methodData: {}
+12-28 22:18:58.152  9568  9568 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:18:58.153  9568  9568 V Capacitor: callback: 17499189, pluginId: OnusPlayer, methodName: getState, methodData: {}
+12-28 22:18:58.153  9568  9568 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:18:58.157  9568  9568 V Capacitor: callback: 17499190, pluginId: OnusPlayer, methodName: addListener, methodData: {"eventName":"state"}
+12-28 22:18:58.259  9568  9568 I Capacitor/Console: File:  - Line 334 - Msg: {"posture":"flat","crease":"vertical","left":420.57,"top":0,"width":0,"height":612.57}
+12-28 22:18:58.898  9568  9568 I Capacitor/Console: File:  - Line 334 - Msg: {"posture":"flat","crease":"vertical","left":420.57,"top":0,"width":0,"height":612.57}
+12-28 22:18:58.905  9568  9568 I Capacitor/Console: File:  - Line 334 - Msg: {"playing":false,"position":0,"duration":0,"programTime":null,"index":0,"count":0,"repeat":"off","radio":false,"sleepAt":null,"sleepEndOfSong":false}
+12-28 22:18:58.905  9568  9568 I Capacitor/Console: File:  - Line 334 - Msg: {"playing":false,"position":0,"duration":0,"programTime":null,"index":0,"count":0,"repeat":"off","radio":false,"sleepAt":null,"sleepEndOfSong":false}
+12-28 22:18:58.905  9568  9568 I Capacitor/Console: File:  - Line 334 - Msg: undefined
+12-28 22:18:58.912  9568  9568 I Capacitor/Console: File:  - Line 334 - Msg: {"channel":"onus","name":"ONUS Radio","live":true,"onAir":null,"block":null,"playing":false}
+12-28 22:18:58.912  9568  9568 I Capacitor/Console: File:  - Line 334 - Msg: {"playing":false,"position":0,"duration":0,"programTime":null,"index":0,"count":0,"repeat":"off","radio":false,"sleepAt":null,"sleepEndOfSong":false}
+12-28 22:18:58.916  9568  9568 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:18:58.917  9568  9568 V Capacitor: callback: 17499191, pluginId: OnusShareIn, methodName: take, methodData: {}
+12-28 22:18:58.983  9568  9601 D Capacitor: Handling local request: http://localhost:4173/_capacitor_file_/data/user/0/com.spottventures.onus/cache/incoming/1798496335745-460219ed/0
+12-28 22:18:59.044  9568  9568 I Capacitor/Console: File:  - Line 334 - Msg: {"id":"1798496335745-460219ed","text":"","title":"","lost":0,"files":[{"path":"/data/user/0/com.spottventures.onus/cache/incoming/1798496335745-460219ed/0","name":"Demo Kettle.wav","mime":"audio/wav","size":320180},{"path":"/data/user/0/com.spottventures.onus/cache/incoming/1798496335745-460219ed/1","name":"Demo Big.wav","mime":"audio/wav","size":30000178}]}
+12-28 22:18:59.241  9568  9601 D Capacitor: Handling local request: http://localhost:4173/_capacitor_file_/data/user/0/com.spottventures.onus/cache/incoming/1798496335745-460219ed/1
+12-28 22:18:59.992  9568  9568 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:18:59.993  9568  9568 V Capacitor: callback: 17499192, pluginId: OnusShareIn, methodName: done, methodData: {"id":"1798496335745-460219ed"}
+12-28 22:18:59.999  9568  9568 I Capacitor/Console: File:  - Line 334 - Msg: undefined
+12-28 22:18:59.999  9568  9568 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-28 22:18:59.999  9568  9568 V Capacitor: callback: 17499193, pluginId: OnusShareIn, methodName: take, methodData: {}
+12-28 22:19:00.003  9568  9568 I Capacitor/Console: File:  - Line 334 - Msg: {"id":null}
