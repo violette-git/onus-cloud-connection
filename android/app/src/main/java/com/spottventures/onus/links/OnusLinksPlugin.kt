@@ -3,6 +3,7 @@ package com.spottventures.onus.links
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
+import android.util.Log
 import com.getcapacitor.JSObject
 import com.getcapacitor.Plugin
 import com.getcapacitor.annotation.CapacitorPlugin
@@ -28,6 +29,8 @@ class OnusLinksPlugin : Plugin() {
         open.selector = Intent(Intent.ACTION_VIEW, Uri.fromParts("https", "", null)).addCategory(Intent.CATEGORY_BROWSABLE)
         return try {
             context.startActivity(open)
+            // Never the address itself: it can hold a sign-in.
+            Log.i("OnusLinks", "a link went to the browser")
             true
         } catch (e: ActivityNotFoundException) {
             false

@@ -34,6 +34,8 @@ public class MainActivity extends BridgeActivity {
     /** Where a share opens (SHARED_PATH in src/lib/features/new/shareIn.ts). */
     private static final String SHARED_PATH = "/songs/new?shared=1";
 
+    private static final long BROWSER_STEPS_BACK_MS = 900;
+
     private boolean made = false;
     private float fontScale = 1f;
     private final HiddenScreenFix hiddenScreen = new HiddenScreenFix(this);
@@ -93,7 +95,7 @@ public class MainActivity extends BridgeActivity {
     private void follow(Intent intent) {
         if (openShare(intent)) return;
         Uri link = intent == null ? null : intent.getData();
-        if (link != null && Intent.ACTION_VIEW.equals(intent.getAction()) && openWebLink(link)) return;
+        if (link != null && Intent.ACTION_VIEW.equals(intent.getAction()) && openWebLink(link, BROWSER_STEPS_BACK_MS)) return;
         openDeepLink(intent);
     }
 
@@ -101,7 +103,7 @@ public class MainActivity extends BridgeActivity {
      * A link to onus.social, from another app or from a page in here. Pages open in the app. The rest, signing in most
      * of all, goes to the phone's browser. False when the link is not one of ours.
      */
-    private boolean openWebLink(Uri link) {
+    private boolean openWebLink(Uri link, long wait) {
         OnusLink.To to = OnusLink.INSTANCE.read(link.getScheme(), link.getHost(), link.getEncodedPath(), link.getEncodedQuery(), link.getEncodedFragment());
         if (to == null || bridge == null) return false;
         PluginHandle handle = bridge.getPlugin("OnusLinks");
@@ -109,8 +111,14 @@ public class MainActivity extends BridgeActivity {
         if (to instanceof OnusLink.Page) {
             String path = ((OnusLink.Page) to).getPath();
             if (links == null || !links.tellPage(path)) openPath(path);
-        } else if (links == null || !links.toBrowser(link)) {
+        } else if (links == null) {
             openPath("/");
+        } else {
+            // A browser that just sent the person here closes its tab and steps back a moment later. Handed the link at
+            // once, it sometimes steps back with the new page still behind it.
+            bridge.getWebView().postDelayed(() -> {
+                if (!links.toBrowser(link)) openPath("/");
+            }, wait);
         }
         return true;
     }
@@ -233,7 +241,7 @@ public class MainActivity extends BridgeActivity {
                 if ("https".equals(scheme)) return false;
             }
             // Links to the website in posts, chats and buttons: a page of ONUS opens right here.
-            if (request.isForMainFrame() && owner.getActivity() instanceof MainActivity && ((MainActivity) owner.getActivity()).openWebLink(request.getUrl())) return true;
+            if (request.isForMainFrame() && owner.getActivity() instanceof MainActivity && ((MainActivity) owner.getActivity()).openWebLink(request.getUrl(), 0)) return true;
             return super.shouldOverrideUrlLoading(view, request);
         }
     }

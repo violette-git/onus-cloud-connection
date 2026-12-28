@@ -44,5 +44,8 @@ test("nothing that signs people in is handed to the app", () => {
 test("the open page moves only to a page of ONUS", () => {
   assert.deepEqual(linkMove("/songs/9?via=share", "/"), { path: "/songs/9?via=share", replace: false });
   assert.deepEqual(linkMove("/radio", "/radio"), { path: "/radio", replace: true });
+  assert.equal(linkMove("/songs/9?via=share", "/songs/9").replace, true);
+  assert.equal(linkMove("/songs/9?via=share&tab=2#c", "/songs/9?tab=2#c").replace, true);
+  assert.equal(linkMove("/songs/9?tab=2&via=share", "/songs/9?tab=3").replace, false);
   for (const bad of [undefined, null, 4, "", "songs/9", "//evil.example", "/\\evil.example", "https://evil.example"]) assert.equal(linkMove(bad, "/"), null, String(bad));
 });
