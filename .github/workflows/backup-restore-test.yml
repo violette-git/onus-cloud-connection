@@ -3,6 +3,9 @@
 name: Backup restore test
 on:
   workflow_dispatch:
+  push: # Only while the test is being run. Taken out again afterwards.
+    branches: [nightly-backups]
+    paths: [".github/workflows/backup-restore-test.yml"]
 permissions:
   contents: write
 jobs:
