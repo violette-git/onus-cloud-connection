@@ -40,7 +40,7 @@ export function Bars({
   hrefFor?: (index: number) => string | null;
   /** Index of the bar to highlight (the day or hour being looked at). */
   selected?: number | null;
-  /** Short words under the chart saying what a click opens, like "Click a day for its members". */
+  /** Short words under the chart saying what a click opens, like "Press a day for its members". */
   linkHint?: string;
 }) {
   const navigate = useNavigate();

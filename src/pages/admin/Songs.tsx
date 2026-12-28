@@ -40,7 +40,7 @@ function SongsBody() {
     : { ...listQ, data: listQ.data ? { ...listQ.data, complete: true } : undefined };
   return (
     <>
-      <AdminHeader kicker="Admin" title="Songs" line="Every song on ONUS, with how it was made, whether it has a file and whether it may play on the radio. Click a song for everything about it." />
+      <AdminHeader kicker="Admin" title="Songs" line="Every song on ONUS, with how it was made, whether it has a file and whether it may play on the radio. Press a song for everything about it." />
       <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <SearchBox label="Search songs" placeholder="Title or @handle" />
         <PillTabs param="filter" label="Filter songs" value={filter} options={FILTERS.map((f) => ({ value: f, label: FILTER_LABEL[f] }))} />

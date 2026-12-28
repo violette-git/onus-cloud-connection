@@ -26,7 +26,7 @@ function UsersBody() {
   const showEmail = Boolean(q.data?.rows.some((r) => r.email));
   return (
     <>
-      <AdminHeader kicker="Admin" title="Users" line="ONUS members, newest first, with counts of what they made and how often they were reported. Click a member for more, or to ban." />
+      <AdminHeader kicker="Admin" title="Users" line="ONUS members, newest first, with counts of what they made and how often they were reported. Press a member for more, or to ban." />
       <div className="mb-4">
         <SearchBox label="Search members" placeholder="Handle or name" />
       </div>

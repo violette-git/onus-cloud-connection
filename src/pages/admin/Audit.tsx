@@ -107,7 +107,7 @@ function AuditBody() {
   const targetHref = targetRow ? auditTargetLink(targetRow) : null;
   return (
     <>
-      <AdminHeader kicker="Admin" title="Audit log" line="Every change an admin made in this console, newest first. Nobody can edit or delete these rows. Click a target to open it." />
+      <AdminHeader kicker="Admin" title="Audit log" line="Every change an admin made in this console, newest first. Nobody can edit or delete these rows. Press a target to open it." />
       {filtered && (
         <ActiveFilter
           label={label}

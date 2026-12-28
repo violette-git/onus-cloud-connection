@@ -78,7 +78,7 @@ function ListenersBody() {
                         data={d.hourly.map((h) => ({ label: shortHour(h.hour), value: h.listeners }))}
                         hrefFor={(i) => `/admin/listeners?hour=${encodeURIComponent(d.hourly[i]!.hour)}${ch ? `&ch=${encodeURIComponent(ch)}` : ""}#ls-hourly`}
                         selected={hourIdx >= 0 ? hourIdx : null}
-                        linkHint={hourIdx >= 0 ? undefined : "Click an hour to look at it."}
+                        linkHint={hourIdx >= 0 ? undefined : "Press an hour to look at it."}
                       />
                       {hourIdx >= 0 && (
                         <p className="mt-3 text-sm text-fg-soft">

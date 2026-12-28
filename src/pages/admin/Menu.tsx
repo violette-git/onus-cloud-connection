@@ -8,6 +8,14 @@ import { ROLE_LABEL } from "../../lib/features/admin";
 import { useAdminNav } from "./adminNav";
 import { fmt, useCan, useWhoami } from "./kit";
 
+/** What a queue holds, for names that do not say it. */
+const WORDS: Record<string, string> = {
+  "/admin/moderation": "Reports from members",
+  "/admin/provenance": "Songs to clear for radio",
+  "/admin/song-checks": "Files that may not be theirs",
+  "/admin/errors": "Crashes and failures",
+};
+
 export default function AdminMenu() {
   const me = useWhoami();
   const { groups, kpis: k } = useAdminNav();
@@ -41,7 +49,10 @@ export default function AdminMenu() {
                 <Link to={i.to} state={{ fromMenu: true }} className="ad-ticket" data-n={i.n ? "" : undefined}>
                   <b>{i.n === undefined ? "..." : i.n > 999 ? "999+" : i.n}</b>
                   <i.icon aria-hidden />
-                  <span>{i.label}</span>
+                  <span>
+                    {i.label}
+                    {WORDS[i.to] && <small>{WORDS[i.to]}</small>}
+                  </span>
                 </Link>
               </li>
             ))}
