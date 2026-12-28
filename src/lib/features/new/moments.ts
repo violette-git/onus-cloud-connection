@@ -38,6 +38,16 @@ export function stepMoment(seconds: number, by: number, length: number | null): 
   return Math.max(0, Math.min(last, Math.floor(seconds) + by));
 }
 
+/**
+ * The second a new comment gets by itself from a song someone picked: where it plays, or where it was paused.
+ * None for a song that was never started or has run out: then the comment is about all of it.
+ */
+export function ownMoment(at: number | null, length: number | null, playing: boolean): number | null {
+  if (at === null || !Number.isFinite(at) || at < 0 || at > MOMENT_MAX_S) return null;
+  if (playing) return at;
+  return at >= 1 && !(length && at >= length - 1) ? at : null;
+}
+
 /** What is wrong with a typed time, in words, or null. */
 export function momentTrouble(text: string, length: number | null): string | null {
   const s = parseMoment(text);
@@ -107,14 +117,24 @@ export function tickPlaces(marks: readonly Mark[], length: number): number[] {
   return [...seen].sort((a, b) => a - b);
 }
 
-/** The marks whose words show, never two at once: of marks close together the best liked one is kept. */
-export function peekPlan(marks: readonly Mark[], hold = PEEK_S): Mark[] {
-  const kept: Mark[] = [];
-  for (const m of [...marks].sort((a, b) => b.score - a.score || a.at - b.at)) if (kept.every((k) => Math.abs(k.at - m.at) >= hold)) kept.push(m);
-  return kept.sort((a, b) => a.at - b.at);
+/** A mark and the second its words start to show. */
+export interface Peek extends Mark {
+  from: number;
+}
+/** How much later than its second a comment may show when others stand in its place. */
+export const PEEK_LATE_S = 6;
+
+/** The marks whose words show, never two at once. Of marks close together the best liked one is on time, the others follow right after it while that is still near. */
+export function peekPlan(marks: readonly Mark[], hold = PEEK_S, late = PEEK_LATE_S): Peek[] {
+  const kept: Peek[] = [];
+  for (const m of [...marks].sort((a, b) => b.score - a.score || a.at - b.at)) {
+    const from = [m.at, ...kept.map((k) => k.from + hold)].filter((s) => s >= m.at && s <= m.at + late && kept.every((k) => Math.abs(k.from - s) >= hold)).sort((a, b) => a - b)[0];
+    if (from !== undefined) kept.push({ ...m, from });
+  }
+  return kept.sort((a, b) => a.from - b.from);
 }
 
 /** The one whose words show at this second. */
-export function peekAt(plan: readonly Mark[], t: number, hold = PEEK_S): Mark | null {
-  return plan.find((m) => t >= m.at && t < m.at + hold) ?? null;
+export function peekAt(plan: readonly Peek[], t: number, hold = PEEK_S): Peek | null {
+  return plan.find((m) => t >= m.from && t < m.from + hold) ?? null;
 }
