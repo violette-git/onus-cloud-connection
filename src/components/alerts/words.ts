@@ -1,8 +1,8 @@
 /** The words for each notification: who, what and where it goes. The list and the slip say the same thing. */
 import { displayName } from "../../lib/format";
 import { supabase } from "../../lib/supabase";
-import { alertKind, namesOf, type Arrival, type Fold } from "../../lib/features/new/waiting";
-import type { AppNotification, ProfileMini } from "../../lib/types";
+import { alertKind, shortNames, type Arrival, type Fold } from "../../lib/features/new/waiting";
+import type { AppNotification } from "../../lib/types";
 import { describeGift, loadGiftTitles, type GiftTitles } from "../giftNotifications";
 import { describeIdeasC, loadIdeasCTitles, type IdeasCTitles } from "../ideasC/notifications";
 
@@ -159,7 +159,6 @@ export function actorName(n: Pick<AppNotification, "actor" | "kind">): string {
   if (n.kind === "radio_soon" || n.kind === "shout_on") return "ONUS Radio";
   return n.kind === "file_cleared" || n.kind === "file_kept_off" ? "ONUS" : "Someone";
 }
-export const peopleNames = (people: ProfileMini[], n: Pick<AppNotification, "actor" | "kind">): string => (people.length ? namesOf(people.map((p) => displayName(p))) : actorName(n));
 
 /** The slip for one thing that arrived, or for several that fold into one. */
 export function slipWords(f: Fold<Arrival>, me: string | undefined, showWords: boolean): { title: string; text: string; to: string } {
@@ -176,5 +175,5 @@ export function slipWords(f: Fold<Arrival>, me: string | undefined, showWords: b
   const said = describe(n as unknown as AppNotification, titles);
   const text = `${said.text}${said.target ? ` ${said.target}` : ""}`.replace(/:$/, "");
   const to = n.kind === "follow" && f.people.length > 1 && me ? `/u/${me}/followers` : said.to;
-  return { title: peopleNames(f.people, n as unknown as AppNotification), text: text.charAt(0).toUpperCase() + text.slice(1), to };
+  return { title: f.people.length ? shortNames(f.people.map((p) => displayName(p))) : actorName(n as unknown as AppNotification), text: text.charAt(0).toUpperCase() + text.slice(1), to };
 }

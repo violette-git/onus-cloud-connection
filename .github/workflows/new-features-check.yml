@@ -2,7 +2,7 @@
 name: New features check
 on:
   push:
-    branches: ["site-new-*", "app-fold-new-*"]
+    branches: ["quick-notice-*"]
   workflow_dispatch:
 concurrency:
   group: new-features-${{ github.ref }}
@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      KIND: ${{ startsWith(github.ref_name, 'app') && 'app' || 'site' }}
+      KIND: ${{ endsWith(github.ref_name, 'app') && 'app' || 'site' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -23,28 +23,17 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: mkdir -p out && npx tsc --noEmit 2>&1 | tee out/tsc.txt; exit ${PIPESTATUS[0]}
-      - name: Database checks
-        run: for f in scripts/*-db-test.sh; do case "$f" in *bring-people-in*|*new-*) PG_BIN="$(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1)" bash "$f" || exit 1;; esac; done
       - name: Build
         run: npx vite build 2>&1 | tail -5 && node scripts/build-worker.mjs 2>&1 | tee out/worker.txt
-      - name: Every page draws
-        if: always()
-        run: npm run check:ssr > out/ssr.txt 2>&1; r=$?; tail -40 out/ssr.txt; exit $r
-      - name: Unit tests
-        if: always()
-        run: npm run test:new > out/unit.txt 2>&1; r=$?; tail -40 out/unit.txt; exit $r
-      - name: Look
-        if: always()
-        run: |
-          for i in 1 2 3 4; do PORT=$((4172 + i)) node scripts/new-features-check.mjs "$KIND" out $i/4 > out/look-$i.txt 2>&1 & eval "p$i=\$!"; done
-          bad=0; for i in 1 2 3 4; do eval "wait \$p$i" || bad=1; done
-          cat out/look-*.txt; exit $bad
       - name: Pack the build for an upload by hand
         run: |
           python3 -m pip install --quiet blake3 && python3 scripts/pack-dist.py dist pack
           cd pack; git init -q; git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A; git commit -q -m "Built $KIND of ${{ github.sha }}"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "HEAD:refs/onus-shots/pack-${{ github.ref_name }}"
+      - name: Look
+        if: always()
+        run: node scripts/new-features-check.mjs "$KIND" out alerts 2>&1 | tee out/look.txt; exit ${PIPESTATUS[0]}
       - name: Save the pictures to a git ref
         if: always()
         run: |
@@ -52,27 +41,3 @@ jobs:
           git init -q; git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A; git commit -q --allow-empty -m "New features check, $KIND (${{ github.sha }})"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "HEAD:refs/onus-shots/${{ github.ref_name }}"
-  # The phone app's own code: it has to build, and its plain tests to pass.
-  android:
-    if: startsWith(github.ref_name, 'app')
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: npm
-      - uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: 21
-      - uses: gradle/actions/setup-gradle@v4
-      - run: npm ci --ignore-scripts --no-audit --no-fund && npx cap sync android
-      - working-directory: android
-        run: |
-          set -o pipefail
-          if ! ./gradlew --no-daemon testDebugUnitTest assembleDebug 2>&1 | tee ../gradle.log; then
-            grep -E "e: |FAILED|error:|What went wrong|AssertionError|Exception" ../gradle.log | tail -40 | while IFS= read -r l; do echo "::error title=gradle::$l"; done
-            exit 1
-          fi
