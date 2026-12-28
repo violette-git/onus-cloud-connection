@@ -375,6 +375,15 @@ function userDetail(args) {
 
 /** Admin RPCs by name. Writes change the demo state so the page shows what happened. */
 export const ADMIN_RPCS = {
+  admin_backups: () => {
+    const at = (h) => new Date(Date.now() - h * 3600e3).toISOString();
+    return {
+      on: true, last_copy_at: at(6), keep_days: 30,
+      last_run: { at: at(2), ok: true, detail: {} },
+      last_copy: { at: at(6), detail: { bytes: 1335668, copies: 30, not_covered: [] } },
+      files: { at: at(2), detail: { total: 937, saved: 937, waiting: 0, full: false } },
+    };
+  },
   admin_whoami: () => ({ role: "owner", caps: ADMIN_ALL_CAPS, handle: "demo_you" }),
   admin_role: () => "owner",
   admin_can: () => true,
