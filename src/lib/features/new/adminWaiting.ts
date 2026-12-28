@@ -4,12 +4,14 @@ export interface AdminWaitingCounts {
   open_errors?: number;
   provenance_waiting?: number;
   song_checks?: number;
+  android_test?: number;
 }
 
 const WORDS: Array<[keyof AdminWaitingCounts, string, string]> = [
   ["open_reports", "report", "reports"],
   ["song_checks", "song to check", "songs to check"],
   ["provenance_waiting", "song to clear", "songs to clear"],
+  ["android_test", "tester to add", "testers to add"],
   ["open_errors", "error", "errors"],
 ];
 

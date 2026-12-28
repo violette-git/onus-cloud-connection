@@ -2,8 +2,11 @@ import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Bell, ChevronRight, CircleHelp, Inbox, LogOut, Menu, Plus, Radio as RadioIcon, Settings, User, X } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
-import { useUnreadCount } from "../hooks/useUnread";
-import { useNotificationCount } from "../hooks/useSocial";
+import { useWaiting } from "../hooks/useWaiting";
+import { waitingTo, waitingWords } from "../lib/features/new/waiting";
+import { AlertSlips } from "./alerts/AlertSlips";
+import { TestInvite } from "./testInvite/TestInvite";
+import { Count } from "./alerts/Count";
 import { displayName } from "../lib/format";
 import { Avatar } from "./Avatar";
 import { InstallMenuItem } from "./InstallApp";
@@ -50,18 +53,6 @@ const NAV_SIGNED_OUT: NavItem[] = [
   /* end ideas-c nav */
 ];
 const NAV_SIGNED_IN: NavItem[] = [{ to: "/", label: "Home", end: true }, ...NAV_SIGNED_OUT];
-
-function CountPill({ n, className }: { n: number; className?: string }) {
-  return (
-    <span className={cx("min-w-[20px] rounded-full bg-flare px-1.5 text-center font-mono text-xs font-semibold leading-5 text-accent-fg ring-2 ring-ink-950", className)} aria-hidden>
-      {n > 9 ? "9+" : n}
-    </span>
-  );
-}
-
-function UnreadDot({ className }: { className?: string }) {
-  return <span className={cx("block h-2.5 w-2.5 rounded-full bg-flare ring-2 ring-ink-950", className)} aria-hidden />;
-}
 
 function UserMenu() {
   const { profile, user, signOut } = useAuth();
@@ -213,11 +204,13 @@ function MobileDrawer({ open, onClose, unread, notifications }: { open: boolean;
               <div className="my-2 border-t border-ink-600" />
               <NavLink to="/notifications" className={({ isActive }) => cx(item, isActive ? itemActive : itemIdle)}>
                 <span>Notifications</span>
-                {notifications > 0 && <span className="rounded-full bg-flare px-2 font-mono text-xs font-semibold leading-5 text-accent-fg">{notifications}</span>}
+                <Count n={notifications} />
+                {notifications > 0 && <span className="sr-only">{notifications} new</span>}
               </NavLink>
               <NavLink to="/inbox" className={({ isActive }) => cx(item, isActive ? itemActive : itemIdle)}>
                 <span>Inbox</span>
-                {unread > 0 && <span className="rounded-full bg-flare px-2 font-mono text-xs font-semibold leading-5 text-accent-fg">{unread}</span>}
+                <Count n={unread} />
+                {unread > 0 && <span className="sr-only">{unread} unread</span>}
               </NavLink>
               {profile && (
                 <NavLink to={`/u/${profile.handle}`} className={({ isActive }) => cx(item, isActive ? itemActive : itemIdle)}>
@@ -270,10 +263,9 @@ function MobileDrawer({ open, onClose, unread, notifications }: { open: boolean;
 
 function Navbar() {
   const { user, loading } = useAuth();
-  const unread = useUnreadCount();
-  const unreadCount = unread.data ?? 0;
-  const notif = useNotificationCount();
-  const notifCount = notif.data ?? 0;
+  const waiting = useWaiting();
+  const unreadCount = waiting.messages;
+  const notifCount = waiting.notes;
   const [drawer, setDrawer] = useState(false);
   const menuRef = useRef<HTMLButtonElement>(null);
   // Stable, so the drawer's effect (which moves focus in) runs only when it opens.
@@ -334,7 +326,7 @@ function Navbar() {
               >
                 <span className="relative">
                   <Bell className="h-5 w-5" aria-hidden />
-                  {notifCount > 0 && <CountPill n={notifCount} className="absolute -right-2.5 -top-2" />}
+                  <Count on n={notifCount} style={{ top: -11, left: 11 }} />
                 </span>
               </NavLink>
               <NavLink
@@ -344,9 +336,9 @@ function Navbar() {
                 data-tip-align="end"
                 aria-label={unreadCount > 0 ? `Inbox, ${unreadCount} unread` : "Inbox"}
               >
-                <span className="relative">
+                <span className={cx("relative", unreadCount > 0 && "mr-2.5")}>
                   <Inbox className="h-5 w-5" aria-hidden />
-                  {unreadCount > 0 && <UnreadDot className="absolute -right-1 -top-1" />}
+                  <Count on n={unreadCount} style={{ top: -11, left: 11 }} />
                 </span>
                 <span className="nav-word" aria-hidden>
                   Inbox
@@ -375,8 +367,15 @@ function Navbar() {
             className={({ isActive }) => cx("inline-flex h-11 items-center gap-1.5 rounded-sm px-2.5 hover:bg-ink-800 hover:text-fg", navText, isActive ? "text-fg" : "text-fg-soft")}
           >
             <RadioIcon className="h-5 w-5" aria-hidden />
-            Radio
+            {/* Signed in, the bell takes the word's place on the narrowest phones. */}
+            <span className={user ? "nav-radio-word" : undefined}>Radio</span>
           </NavLink>
+          {user && (
+            <Link to={waitingTo(waiting)} className="nav-bell relative inline-flex h-11 w-11 items-center justify-center rounded-sm text-fg-soft hover:bg-ink-800 hover:text-fg" aria-label={`Messages and notifications, ${waitingWords(waiting)}`}>
+              <Bell className="h-5 w-5" aria-hidden />
+              <Count on n={unreadCount + notifCount} />
+            </Link>
+          )}
           <button
             type="button"
             ref={menuRef}
@@ -386,12 +385,6 @@ function Navbar() {
           >
             <Menu className="h-6 w-6" aria-hidden />
             Menu
-            {user && unreadCount + notifCount > 0 && (
-              <>
-                <UnreadDot className="absolute left-7 top-1.5" />
-                <span className="sr-only">, you have unread items</span>
-              </>
-            )}
           </button>
         </div>
       </div>
@@ -541,6 +534,8 @@ export function Layout() {
         {/* Signing in is one short screen: the pass has its own Terms and Privacy links. */}
         {!/^\/auth(\/|$)/.test(location.pathname) && <Footer />}
         <MiniPlayer />
+        <TestInvite />
+        <AlertSlips />
       </div>
     </RadioPlayerProvider>
   );

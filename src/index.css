@@ -884,6 +884,13 @@ html[data-simple] .footer-mark-crop {
  * link's accessible name (visually hidden, or aria-label), and a tip shows it on hover and focus.
  * Each link stays 48px tall and at least 44px wide.
  */
+/* On the narrowest phones the header keeps the bell and the Menu, and the radio keeps its sign. The word stays for screen readers. */
+@media (max-width: 374px) {
+  .nav-radio-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+@media (max-width: 429px) {
+  html[data-text="large"] .nav-radio-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
 html[data-text="large"] header nav a,
 html[data-text="large"] .nav-menu {
   font-stretch: 100%;

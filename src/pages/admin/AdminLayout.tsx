@@ -22,6 +22,7 @@ import {
   Radio,
   ScrollText,
   ShieldAlert,
+  Smartphone,
   ToggleRight,
   UserCog,
   Users,
@@ -37,10 +38,11 @@ import { ErrorState } from "../../components/States";
 import { ButtonLink, cx } from "../../components/ui";
 import { AdminNavContext, homeOf, inApp, useSideMenu, type AdminNav } from "./adminNav";
 import { SkeletonRows } from "./kit";
+import { fetchAndroidTest } from "../../lib/features/testInviteAdmin";
 import "./phone.css";
 import { ADMIN_DEMO, ROLE_LABEL, adminKeys, fetchOverview, fetchSongChecks, fetchWhoami, type AdminCap, type AdminWhoami } from "../../lib/features/admin";
 
-type BadgeKey = "open_reports" | "open_errors" | "provenance_waiting" | "song_checks";
+type BadgeKey = "open_reports" | "open_errors" | "provenance_waiting" | "song_checks" | "android_test";
 interface NavItem {
   to: string;
   label: string;
@@ -75,6 +77,7 @@ const NAV: Array<{ group: string; items: NavItem[] }> = [
       { to: "/admin/songs", label: "Songs", cap: "songs", icon: Music },
       { to: "/admin/labels", label: "Labels", cap: "songs", icon: Tags },
       { to: "/admin/users", label: "Users", cap: "users", icon: Users },
+      { to: "/admin/android-test", label: "Android test", cap: "emails", icon: Smartphone, badge: "android_test" },
       { to: "/admin/radio", label: "Radio", cap: "radio", icon: Radio },
       { to: "/admin/discord", label: "Discord", cap: "radio", icon: MessagesSquare },
       { to: "/admin/posts", label: "Posts", cap: "radio", icon: Megaphone },
@@ -135,7 +138,8 @@ function Shell({ me }: { me: AdminWhoami }) {
   const can = (c: AdminCap) => me.caps.includes(c);
   const counts = useQuery({ queryKey: adminKeys.overview, queryFn: fetchOverview, enabled: can("overview"), staleTime: 60_000 });
   const checks = useQuery({ queryKey: adminKeys.songChecks, queryFn: fetchSongChecks, enabled: can("roles"), staleTime: 60_000 });
-  const k = counts.data ? { ...counts.data.kpis, song_checks: checks.data?.waiting.length ?? 0 } : undefined;
+  const testers = useQuery({ queryKey: adminKeys.androidTest, queryFn: fetchAndroidTest, enabled: can("emails"), staleTime: 60_000 });
+  const k = counts.data ? { ...counts.data.kpis, song_checks: checks.data?.waiting.length ?? 0, android_test: testers.data?.people.filter((p) => p.state === "waiting").length ?? 0 } : undefined;
 
   const side = useSideMenu();
   const { pathname } = useLocation();

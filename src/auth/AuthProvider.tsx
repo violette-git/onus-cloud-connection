@@ -57,8 +57,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setRecovering(false);
         queryClient.removeQueries({ queryKey: ["me"] });
         queryClient.removeQueries({ queryKey: ["inbox"] });
-        queryClient.removeQueries({ queryKey: ["unread"] });
-        queryClient.removeQueries({ queryKey: ["notif-count"] });
+        queryClient.removeQueries({ queryKey: ["waiting"] });
         queryClient.removeQueries({ queryKey: ["notifications"] });
         queryClient.removeQueries({ queryKey: ["home-feed"] });
         queryClient.removeQueries({ queryKey: ["liked"] });

@@ -38,6 +38,9 @@
 .ad-tickets li:nth-child(5n + 3) { --ink: #7cc8ff; }
 .ad-tickets li:nth-child(5n + 4) { --ink: #ff8a3d; }
 .ad-tickets li:nth-child(5n + 5) { --ink: #d7ff3f; }
+@media (max-width: 459.98px) {
+  .ad-tickets li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
 .ad-ticket:focus-visible { outline: 3px solid #f3eee2; outline-offset: 2px; }
 /* Three numbers from right now, on a strip of paper torn off the roll. */
 .ad-now { display: grid; grid-template-columns: repeat(3, 1fr); background: #f3eee2; color: #0e0d0b; border-radius: 4px 20px 4px 20px; }

@@ -10,8 +10,12 @@ import { SongCoverPlate } from "../components/CoverPlate";
 import { MadeTags } from "../components/MadeTags";
 import { RadioPlayerProvider, useRadioPlayer } from "../components/radio-player/RadioPlayerProvider";
 import { PageLoading } from "../components/States";
-import { useUnreadCount } from "../hooks/useUnread";
+import { AlertSlips } from "../components/alerts/AlertSlips";
+import { TestInvite } from "../components/testInvite/TestInvite";
+import { Count } from "../components/alerts/Count";
+import { useWaiting } from "../hooks/useWaiting";
 import { touchLastActive } from "../lib/features/collabFinding";
+import { waitingWords } from "../lib/features/new/waiting";
 import { watchLinks } from "../native/onusLinks";
 import { watchShareIn } from "../native/shareIn";
 import { AppSheets } from "./AppSheets";
@@ -49,8 +53,8 @@ const isRoot = (path: string, search: string) => TABS.some((t) => t.to === path)
 
 function TabBar({ tab }: { tab: TabPath }) {
   const location = useLocation();
-  const { user } = useAuth();
-  const mail = useUnreadCount().data ?? 0;
+  const waiting = useWaiting();
+  const n = waiting.messages + waiting.notes;
   return (
     <nav className="oa-tabs" aria-label="Main">
       {TABS.map((t) => {
@@ -63,13 +67,13 @@ function TabBar({ tab }: { tab: TabPath }) {
             replace={here}
             onClick={() => here && window.scrollTo({ top: 0 })}
             aria-current={tab === t.to ? "page" : undefined}
-            data-dot={(t.to === "/you" && user && mail > 0) || undefined}
           >
             <t.icon aria-hidden />
             <span>
               {t.label}
-              {t.to === "/you" && user && mail > 0 && <span className="sr-only">, {mail} unread messages</span>}
+              {t.to === "/you" && n > 0 && <span className="sr-only">, {waitingWords(waiting)}</span>}
             </span>
+            {t.to === "/you" && <Count on n={n} />}
           </Link>
         );
       })}
@@ -239,6 +243,8 @@ function Frame({ children }: { children: ReactNode }) {
         {path !== "/player" && <TabBar tab={tab} />}
       </div>
       <AppSheets />
+      <TestInvite />
+      <AlertSlips />
     </div>
   );
 }

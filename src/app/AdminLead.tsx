@@ -43,8 +43,9 @@ export function AdminLead() {
   const caps = who.data?.caps ?? [];
   const counts = useQuery({ queryKey: ["admin", "overview"], enabled: caps.includes("overview"), staleTime: 60_000, queryFn: async () => (await loadAdmin()).fetchOverview() });
   const checks = useQuery({ queryKey: ["admin", "song-checks"], enabled: caps.includes("roles"), staleTime: 60_000, queryFn: async () => (await loadAdmin()).fetchSongChecks() });
+  const testers = useQuery({ queryKey: ["admin", "android-test"], enabled: caps.includes("emails"), staleTime: 60_000, queryFn: async () => (await import("../lib/features/testInviteAdmin")).fetchAndroidTest() });
   if (!admin) return null;
-  const k = { ...counts.data?.kpis, song_checks: checks.data?.waiting.length ?? 0 };
+  const k = { ...counts.data?.kpis, song_checks: checks.data?.waiting.length ?? 0, android_test: testers.data?.people.filter((p) => p.state === "waiting").length ?? 0 };
   const n = counts.data ? adminWaitingTotal(k) : 0;
   return (
     <div className="oa-admin" data-waiting={n > 0 || undefined}>

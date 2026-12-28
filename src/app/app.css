@@ -18,7 +18,6 @@ html[data-onus-app] body { overflow-x: hidden; overscroll-behavior-y: none; }
 .oa-tabs a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 55px; color: var(--mute); font-size: 0.78rem; font-weight: 600; font-stretch: 90%; }
 .oa-tabs svg { width: 54px; height: 28px; padding: 3px 0; border-radius: var(--cut-s); }
 .oa-tabs a { position: relative; }
-.oa-tabs a[data-dot]::after { content: ""; position: absolute; left: calc(50% + 12px); top: 9px; width: 9px; height: 9px; border-radius: 50%; background: var(--flare); box-shadow: 0 0 0 2px var(--night); }
 .oa-tabs [aria-current] { color: var(--paper); }
 .oa-tabs [aria-current] svg { background: var(--acid); color: var(--night); }
 
@@ -44,7 +43,7 @@ html[data-onus-app] body { overflow-x: hidden; overscroll-behavior-y: none; }
 
 /* Shared bits */
 .oa-tap { width: 48px; height: 48px; display: grid; place-items: center; flex: none; position: relative; }
-.oa-tap[data-dot]::after { content: ""; position: absolute; right: 11px; top: 10px; width: 10px; height: 10px; border-radius: 50%; background: var(--flare); box-shadow: 0 0 0 2px var(--night); }
+.oa-head .al-n { --al-back: var(--ink); }
 .oa-thin { width: 38px; color: var(--mute); }
 .oa-tap:disabled, .oa-key:disabled { opacity: 0.4; }
 .oa-note { color: var(--mute); font-size: 0.92rem; line-height: 1.4; }

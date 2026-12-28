@@ -13,6 +13,7 @@ const WORDS: Record<string, string> = {
   "/admin/moderation": "Reports from members",
   "/admin/provenance": "Songs to clear for radio",
   "/admin/song-checks": "Files that may not be theirs",
+  "/admin/android-test": "Emails to add on Google",
   "/admin/errors": "Crashes and failures",
 };
 
