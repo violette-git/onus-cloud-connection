@@ -46,8 +46,11 @@ jobs:
       # Google wants a higher number for every upload. Starts at 1001, far above the test builds' 1.
       - id: version
         run: |
-          echo "code=$((1000 + GITHUB_RUN_NUMBER))" >> "$GITHUB_OUTPUT"
-          echo "name=1.0.$GITHUB_RUN_NUMBER" >> "$GITHUB_OUTPUT"
+          n=$GITHUB_RUN_NUMBER
+          # Version 1010 was built twice before anyone got it, and keeps its number.
+          [ "$GITHUB_REF_NAME" = play-1010 ] && n=10
+          echo "code=$((1000 + n))" >> "$GITHUB_OUTPUT"
+          echo "name=1.0.$n" >> "$GITHUB_OUTPUT"
 
       # The release code first, with a throwaway test key and no secret around, for the car test.
       - name: Build the check version
