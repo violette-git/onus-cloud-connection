@@ -157,7 +157,7 @@ export function actorName(n: Pick<AppNotification, "actor" | "kind">): string {
   if (n.actor) return displayName(n.actor);
   if (n.kind === "seal_reaction") return "The person";
   if (n.kind === "radio_soon" || n.kind === "shout_on") return "ONUS Radio";
-  return n.kind === "file_cleared" || n.kind === "file_kept_off" ? "ONUS" : "Someone";
+  return ["file_cleared", "file_kept_off", "test_invite", "test_link"].includes(n.kind) ? "ONUS" : "Someone";
 }
 
 /** The slip for one thing that arrived, or for several that fold into one. */

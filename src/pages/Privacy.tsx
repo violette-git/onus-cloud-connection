@@ -3,7 +3,7 @@ import { Prose } from "../components/Prose";
 
 export default function PrivacyPage() {
   return (
-    <Prose title="Privacy" updated="December 27, 2026">
+    <Prose title="Privacy" updated="December 28, 2026">
       <section>
         <h2>Who we are</h2>
         <p>
@@ -29,6 +29,10 @@ export default function PrivacyPage() {
           </li>
           <li>What you post: requests, pitches, deliveries, collab posts, replies and messages.</li>
           <li>Reports you send, so we can review them.</li>
+          <li>
+            If you join the Android app test, the Google email you give us for it. Only you and ONUS admins can see it, and we add it to the tester list at Google Play so
+            Google can let you in. Take it off in Settings or delete your account, and we take it off Google's list and delete it.
+          </li>
           <li>Who you block. ONUS never shows that list to other members, and the person gets no notice.</li>
         </ul>
       </section>

@@ -11,6 +11,7 @@ import { MadeTags } from "../components/MadeTags";
 import { RadioPlayerProvider, useRadioPlayer } from "../components/radio-player/RadioPlayerProvider";
 import { PageLoading } from "../components/States";
 import { AlertSlips } from "../components/alerts/AlertSlips";
+import { TestInvite } from "../components/testInvite/TestInvite";
 import { Count } from "../components/alerts/Count";
 import { useWaiting } from "../hooks/useWaiting";
 import { touchLastActive } from "../lib/features/collabFinding";
@@ -240,6 +241,7 @@ function Frame({ children }: { children: ReactNode }) {
         {path !== "/player" && <TabBar tab={tab} />}
       </div>
       <AppSheets />
+      <TestInvite />
       <AlertSlips />
     </div>
   );
