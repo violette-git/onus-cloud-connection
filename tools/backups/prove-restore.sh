@@ -37,13 +37,16 @@ gpg --batch --quiet --decrypt "$W/copy.pgp" > "$W/copy.sql" 2>/dev/null
 echo "Opened: $(stat -c %s "$W/copy.sql") bytes, ends properly: $(tail -1 "$W/copy.sql" | grep -c 'ends here')"
 rm -rf "$GNUPGHOME"
 
+# An empty table set of Supabase's own that only its local version has. Not ours, so it would only blur the comparison.
+psql "${DB/postgres:postgres@/supabase_admin:postgres@}" -Xq -c 'drop schema if exists _realtime cascade' > /dev/null 2>&1 || echo "(kept the local _realtime tables)"
+
 if ! psql "$DB" -Xq -f "$W/copy.sql" > /dev/null 2> "$W/err"; then
   echo "FAIL: restore stopped"; grep -m1 'ERROR' "$W/err" | grep -oE 'copy.sql:[0-9]+: ERROR: +([A-Za-z_]+ ){1,6}' || true
   exit 1
 fi
 echo "Restored without errors."
 psql "$DB" -XAt -v ON_ERROR_STOP=1 -c 'select backup_private.dump()' > "$W/again.sql"
-python3 tools/backups/compare.py "$W/copy.sql" "$W/again.sql"
+same=0; python3 tools/backups/compare.py "$W/copy.sql" "$W/again.sql" || same=1
 
 # The restored database behind Supabase's own sign-in and data services, as a visitor and as the owner.
 eval "$(supabase status --workdir "$SUPA" -o env 2>/dev/null | grep -E '^(API_URL|ANON_KEY|SERVICE_ROLE_KEY)=')"
@@ -54,3 +57,4 @@ echo "Songs in the database: $(q 'select count(*) from public.songs')"
 echo "Sign-in accounts the sign-in service sees: $(curl -s "$API_URL/auth/v1/admin/users" -H "apikey: $SERVICE_ROLE_KEY" -H "Authorization: Bearer $SERVICE_ROLE_KEY" | jq '.users | if type=="array" then length else "refused" end')"
 echo "Accounts with a profile: $(q 'select count(*) from auth.users u join public.profiles p on p.id = u.id')"
 echo "Live sign-in tokens in the copy: $(q 'select (select count(*) from auth.sessions) + (select count(*) from auth.refresh_tokens)')"
+exit $same
