@@ -5,6 +5,7 @@ import { useAuth } from "../auth/AuthProvider";
 import { useWaiting } from "../hooks/useWaiting";
 import { waitingTo, waitingWords } from "../lib/features/new/waiting";
 import { AlertSlips } from "./alerts/AlertSlips";
+import { TestInvite } from "./testInvite/TestInvite";
 import { Count } from "./alerts/Count";
 import { displayName } from "../lib/format";
 import { Avatar } from "./Avatar";
@@ -537,6 +538,7 @@ export function Layout() {
           {!/^\/auth(\/|$)/.test(location.pathname) && <Footer />}
           <EmbedBar />
           <MiniPlayer />
+          <TestInvite />
           <AlertSlips />
         </div>
       </EmbedPlayerProvider>

@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, ExternalLink, Music } from "lucide-react";
 import { Avatar } from "../../components/Avatar";
+import { InviteButton } from "../../components/testInvite/InviteButton";
 import { Button } from "../../components/ui";
 import { ROLE_LABEL, adminKeys, fetchUserDetail, fetchUserIdByHandle, isBanned, utcDay, useUserBan, useUserUnban } from "../../lib/features/admin";
 import { ActionDialog } from "./ActionDialog";
@@ -45,6 +46,7 @@ function UserDetailBody() {
   const canMod = useCan("moderate");
   const canAudit = useCan("audit");
   const canRoles = useCan("roles");
+  const canInvite = useCan("emails");
   const ban = useUserBan();
   const unban = useUserUnban();
   const [dialog, setDialog] = useState<"ban" | "unban" | null>(null);
@@ -95,6 +97,7 @@ function UserDetailBody() {
                       <Music className="h-3.5 w-3.5" aria-hidden /> Their songs
                     </Link>
                   )}
+                  {canInvite && <InviteButton userId={p.id} />}
                   {canBan && !p.role && (banned ? (
                     <Button size="sm" variant="secondary" onClick={() => setDialog("unban")}>
                       Lift ban

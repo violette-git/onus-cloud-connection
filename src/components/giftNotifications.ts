@@ -1,4 +1,4 @@
-/** Notification sentences for Sealed Song and request backing (ideas 6 and 7). */
+/** Notification sentences for Sealed Song, request backing (ideas 6 and 7) and the Android test. */
 import { supabase } from "../lib/supabase";
 import type { AppNotification } from "../lib/types";
 
@@ -15,7 +15,7 @@ export async function loadGiftTitles(list: AppNotification[]): Promise<GiftTitle
   return { seal: new Map(((data ?? []) as Array<{ id: string; title: string }>).map((r) => [r.id, r.title])) };
 }
 
-/** Sentence and link for the two kinds these features own, or null for any other kind. */
+/** Sentence and link for the kinds these features own, or null for any other kind. */
 export function describeGift(
   n: AppNotification,
   titles: GiftTitles | undefined,
@@ -35,6 +35,12 @@ export function describeGift(
         target: requestTitle,
         to: n.request_id ? `/requests/${n.request_id}` : "/requests",
       };
+    case "test_invite":
+      return { text: "invited you to try the Android app.", target: "See the invite", to: "/settings#android-test" };
+    case "test_link":
+      return { text: "added you to the Android test.", target: "Get your link", to: "/settings#android-test" };
+    case "test_yes":
+      return { text: "wants in on the Android test.", target: "Add their email", to: "/admin/android-test" };
     default:
       return null;
   }
