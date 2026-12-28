@@ -110,12 +110,8 @@ export function foldArrivals(news: Arrival[]): Fold<Arrival>[] {
   return [...mail.values(), ...foldNotes(notes, () => true)].sort((a, b) => a.n.created_at.localeCompare(b.n.created_at));
 }
 
-/** "Ada", "Ada and Bo", "Ada, Bo and 3 others". */
-export function namesOf(names: string[]): string {
-  if (names.length < 3) return names.join(" and ");
-  const more = names.length - 2;
-  return `${names[0]}, ${names[1]} and ${more} ${more === 1 ? "other" : "others"}`;
-}
+/** On a slip there is room for one name: "Ada and 3 others". */
+export const shortNames = (names: string[]): string => (names.length < 3 ? names.join(" and ") : `${names[0]} and ${names.length - 1} others`);
 
 /** The page someone is on already shows this one, so nothing has to drop in. */
 export function onScreen(path: string, kind: AlertKind, to: string): boolean {
