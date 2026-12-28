@@ -103,22 +103,6 @@ export function useMySongs() {
   });
 }
 
-/** Count of unread notifications. Polls every 30s like the inbox dot. */
-export function useNotificationCount() {
-  const { user } = useAuth();
-  return useQuery({
-    queryKey: ["notif-count", user?.id],
-    enabled: Boolean(user),
-    refetchInterval: 30000,
-    retry: 0,
-    queryFn: async () => {
-      const { count, error } = await supabase.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", user!.id).is("read_at", null);
-      if (error) throw error;
-      return count ?? 0;
-    },
-  });
-}
-
 /** Returns a function that sends a signed-out person to sign in, then back here. */
 export function useSignInRedirect() {
   const navigate = useNavigate();
