@@ -1,10 +1,10 @@
 /**
  * The ONUS admin console shell: a sticky left sidebar (220px) with the ONUS mark, links that hide
- * when the role cannot use them, count badges for the queues, and footer links. Under 860px the
- * sidebar becomes a top strip that scrolls sideways. Pages render in the Outlet with the admin's
- * whoami as outlet context (see kit.tsx useWhoami).
+ * when the role cannot use them, count badges for the queues, and footer links. On a phone a top bar
+ * takes its place: the way to the menu page (Menu.tsx) with what waits, and the way back to ONUS
+ * (phone.css). Pages render in the Outlet with the admin's whoami as outlet context (see kit.tsx useWhoami).
  */
-import { Suspense, useEffect, type ComponentType } from "react";
+import { Suspense, useEffect, useLayoutEffect, type ComponentType } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -28,12 +28,17 @@ import {
   Ear,
   FileQuestion,
   Tags,
+  ChevronLeft,
+  X,
 } from "lucide-react";
 import { useAuth } from "../../auth/AuthProvider";
 import { LogoMark } from "../../components/Logo";
 import { ErrorState } from "../../components/States";
 import { ButtonLink, cx } from "../../components/ui";
+import { isAppShell } from "../../app/shell";
+import { AdminNavContext, homeOf, useSideMenu, type AdminNav } from "./adminNav";
 import { SkeletonRows } from "./kit";
+import "./phone.css";
 import { ADMIN_DEMO, ROLE_LABEL, adminKeys, fetchOverview, fetchSongChecks, fetchWhoami, type AdminCap, type AdminWhoami } from "../../lib/features/admin";
 
 type BadgeKey = "open_reports" | "open_errors" | "provenance_waiting" | "song_checks";
@@ -133,102 +138,161 @@ function Shell({ me }: { me: AdminWhoami }) {
   const checks = useQuery({ queryKey: adminKeys.songChecks, queryFn: fetchSongChecks, enabled: can("roles"), staleTime: 60_000 });
   const k = counts.data ? { ...counts.data.kpis, song_checks: checks.data?.waiting.length ?? 0 } : undefined;
 
+  const side = useSideMenu();
+  const { pathname } = useLocation();
+  const inMenu = pathname.replace(/\/+$/, "") === "/admin/menu";
+  const home = homeOf();
+  const nav: AdminNav = {
+    groups: NAV.map((g) => ({
+      group: g.group,
+      items: g.items.filter((i) => can(i.cap)).map((i) => ({ to: i.to, label: i.label, icon: i.icon, queue: Boolean(i.badge), n: i.badge && k ? k[i.badge] : undefined })),
+    })).filter((g) => g.items.length),
+    kpis: counts.data?.kpis,
+  };
+  const waiting = nav.groups.flatMap((g) => g.items).reduce((a, i) => a + (i.n ?? 0), 0);
+  // The app remembers where each page was left. The website does not, and a long list would open the next page at its end.
+  useLayoutEffect(() => {
+    if (!side && !isAppShell() && !window.location.hash) window.scrollTo(0, 0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname]);
+  // In the app this stands inside the app's own <main>.
+  const Main = isAppShell() ? "div" : "main";
+
   return (
-    <div className="min-h-screen text-fg min-[860px]:flex">
-      <a href="#admin-main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:bg-accent focus:px-3 focus:py-2 focus:text-accent-fg">
-        Skip to content
-      </a>
-      <aside
-        className={cx(
-          "sticky top-0 z-30 border-ink-600 bg-ink-900",
-          "flex flex-row items-center gap-1 overflow-x-auto border-b px-3 py-2 no-scrollbar",
-          "min-[860px]:h-screen min-[860px]:w-[220px] min-[860px]:shrink-0 min-[860px]:flex-col min-[860px]:items-stretch min-[860px]:gap-0 min-[860px]:overflow-y-auto min-[860px]:overflow-x-hidden min-[860px]:border-b-0 min-[860px]:border-r min-[860px]:px-0 min-[860px]:py-0",
-        )}
-      >
-        <Link to="/admin" className="flex shrink-0 items-center gap-2.5 pr-3 min-[860px]:border-b min-[860px]:border-ink-600 min-[860px]:px-5 min-[860px]:py-5" aria-label="ONUS admin overview">
-          <LogoMark size={26} />
-          <span className="flex flex-col leading-none">
-            <span className="wordmark wordmark-plain text-[12px]" data-text="ONUS" aria-hidden>
-              ONUS
+    <AdminNavContext.Provider value={nav}>
+      <div className={cx("ad min-h-screen text-fg", side && "flex")} data-phone={!side || undefined}>
+        <a href="#admin-main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:bg-accent focus:px-3 focus:py-2 focus:text-accent-fg">
+          Skip to content
+        </a>
+        <aside
+          hidden={!side}
+          className={cx("no-scrollbar sticky top-0 z-30 h-screen w-[220px] shrink-0 flex-col items-stretch overflow-y-auto overflow-x-hidden border-r border-ink-600 bg-ink-900", side && "flex")}
+        >
+          <Link to="/admin" className="flex shrink-0 items-center gap-2.5 border-b border-ink-600 px-5 py-5" aria-label="ONUS admin overview">
+            <LogoMark size={26} />
+            <span className="flex flex-col leading-none">
+              <span className="wordmark wordmark-plain text-[12px]" data-text="ONUS" aria-hidden>
+                ONUS
+              </span>
+              <span className="mt-1 font-mono text-[0.625rem] font-bold uppercase tracking-[0.24em] text-accent-text">Admin</span>
             </span>
-            <span className="mt-1 font-mono text-[0.625rem] font-bold uppercase tracking-[0.24em] text-accent-text">Admin</span>
-          </span>
+          </Link>
+
+          <nav aria-label="Admin" className="flex flex-1 shrink-0 flex-col gap-5 px-3 py-5">
+            {NAV.map((g) => {
+              const items = g.items.filter((i) => can(i.cap));
+              if (!items.length) return null;
+              return (
+                <div key={g.group} className="flex flex-col gap-0.5">
+                  <p className="px-2 pb-1.5 font-mono text-[0.625rem] font-semibold uppercase tracking-[0.14em] text-fg-subtle">{g.group}</p>
+                  {items.map((i) => {
+                    const n = i.badge && k ? k[i.badge] : 0;
+                    const Icon = i.icon;
+                    return (
+                      <NavLink
+                        key={i.to}
+                        to={i.to}
+                        end={i.end}
+                        className={({ isActive }) =>
+                          cx(
+                            "group relative flex min-h-9 shrink-0 items-center gap-2.5 whitespace-nowrap rounded-sm px-2.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring",
+                            isActive ? "bg-ink-800 font-semibold text-fg" : "text-fg-muted hover:bg-ink-850 hover:text-fg",
+                          )
+                        }
+                      >
+                        {({ isActive }) => (
+                          <>
+                            <span className={cx("absolute bottom-1 left-0 top-1 w-[3px] bg-accent", !isActive && "opacity-0")} aria-hidden />
+                            <Icon className={cx("h-4 w-4 shrink-0", isActive ? "text-accent-text" : "text-fg-subtle group-hover:text-fg-soft")} />
+                            <span className="flex-1">{i.label}</span>
+                            {n > 0 && (
+                              <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-flare px-1.5 font-mono text-[0.6875rem] font-bold tabular-nums text-accent-fg" aria-label={`${n} waiting`}>
+                                {n > 99 ? "99+" : n}
+                              </span>
+                            )}
+                          </>
+                        )}
+                      </NavLink>
+                    );
+                  })}
+                </div>
+              );
+            })}
+          </nav>
+
+          <div className="flex shrink-0 flex-col items-stretch gap-0.5 border-t border-ink-600 px-3 py-4">
+            <p className="px-2.5 pb-2 text-xs text-fg-subtle">
+              {me.handle ? `@${me.handle}` : "Signed in"} · {me.role ? ROLE_LABEL[me.role] : ""}
+            </p>
+            <FooterLink to={home} icon={ArrowLeft} label="Back to ONUS" />
+            <FooterLink to="/radio" icon={Radio} label="Radio" />
+            <button
+              type="button"
+              onClick={() => {
+                void signOut().then(() => navigate("/"));
+              }}
+              className="flex min-h-9 shrink-0 items-center gap-2.5 whitespace-nowrap rounded-sm px-2.5 text-sm text-fg-muted transition-colors hover:bg-ink-850 hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring"
+            >
+              <LogOut className="h-4 w-4 shrink-0 text-fg-subtle" aria-hidden />
+              Sign out
+            </button>
+          </div>
+        </aside>
+        {!side && <TopBar inMenu={inMenu} waiting={waiting} home={home} />}
+
+        <Main id="admin-main" className={cx("min-w-0 flex-1", side ? "px-10 pb-16 pt-9" : "ad-main")}>
+          {ADMIN_DEMO && (
+            <p className="mb-5 inline-flex items-center gap-2 bg-flare px-2.5 py-1 font-mono text-[0.6875rem] font-bold uppercase tracking-[0.12em] text-accent-fg" role="note">
+              Demo data · not the real ONUS numbers
+            </p>
+          )}
+          <div className="mx-auto max-w-[1240px]">
+            <Suspense fallback={<SkeletonRows rows={6} />}>
+              <Outlet context={me} />
+            </Suspense>
+          </div>
+        </Main>
+      </div>
+    </AdminNavContext.Provider>
+  );
+}
+
+/** The phone's bar: back to the menu with how much waits there, and out to ONUS. On the menu itself, only the way out. */
+function TopBar({ inMenu, waiting, home }: { inMenu: boolean; waiting: number; home: string }) {
+  const navigate = useNavigate();
+  const { state } = useLocation();
+  return (
+    <header className="ad-bar">
+      {inMenu ? (
+        <span className="ad-mark">
+          <LogoMark size={24} />
+          ONUS
+        </span>
+      ) : (
+        <Link
+          to="/admin/menu"
+          className="ad-tomenu"
+          onClick={(e) => {
+            // Came from the menu: step back to it, so the phone's own back button does not walk through it twice.
+            if (e.metaKey || e.ctrlKey || !(state as { fromMenu?: boolean } | null)?.fromMenu) return;
+            e.preventDefault();
+            navigate(-1);
+          }}
+        >
+          <ChevronLeft aria-hidden />
+          Admin menu
+          {waiting > 0 && (
+            <span className="ad-n" aria-label={`, ${waiting} waiting`}>
+              {waiting > 99 ? "99+" : waiting}
+            </span>
+          )}
         </Link>
-
-        <nav aria-label="Admin" className="flex shrink-0 flex-row gap-1 min-[860px]:flex-1 min-[860px]:flex-col min-[860px]:gap-5 min-[860px]:px-3 min-[860px]:py-5">
-          {NAV.map((g) => {
-            const items = g.items.filter((i) => can(i.cap));
-            if (!items.length) return null;
-            return (
-              <div key={g.group} className="flex flex-row gap-1 min-[860px]:flex-col min-[860px]:gap-0.5">
-                <p className="hidden px-2 pb-1.5 font-mono text-[0.625rem] font-semibold uppercase tracking-[0.14em] text-fg-subtle min-[860px]:block">{g.group}</p>
-                {items.map((i) => {
-                  const n = i.badge && k ? k[i.badge] : 0;
-                  const Icon = i.icon;
-                  return (
-                    <NavLink
-                      key={i.to}
-                      to={i.to}
-                      end={i.end}
-                      className={({ isActive }) =>
-                        cx(
-                          "group relative flex min-h-9 shrink-0 items-center gap-2.5 whitespace-nowrap rounded-sm px-2.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring",
-                          isActive ? "bg-ink-800 font-semibold text-fg" : "text-fg-muted hover:bg-ink-850 hover:text-fg",
-                        )
-                      }
-                    >
-                      {({ isActive }) => (
-                        <>
-                          <span className={cx("absolute bottom-1 left-0 top-1 hidden w-[3px] bg-accent min-[860px]:block", !isActive && "opacity-0")} aria-hidden />
-                          <Icon className={cx("h-4 w-4 shrink-0", isActive ? "text-accent-text" : "text-fg-subtle group-hover:text-fg-soft")} />
-                          <span className="min-[860px]:flex-1">{i.label}</span>
-                          {n > 0 && (
-                            <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-flare px-1.5 font-mono text-[0.6875rem] font-bold tabular-nums text-accent-fg" aria-label={`${n} waiting`}>
-                              {n > 99 ? "99+" : n}
-                            </span>
-                          )}
-                        </>
-                      )}
-                    </NavLink>
-                  );
-                })}
-              </div>
-            );
-          })}
-        </nav>
-
-        <div className="flex shrink-0 flex-row items-center gap-1 border-ink-600 pl-2 min-[860px]:flex-col min-[860px]:items-stretch min-[860px]:gap-0.5 min-[860px]:border-t min-[860px]:px-3 min-[860px]:py-4">
-          <p className="hidden px-2.5 pb-2 text-xs text-fg-subtle min-[860px]:block">
-            {me.handle ? `@${me.handle}` : "Signed in"} · {me.role ? ROLE_LABEL[me.role] : ""}
-          </p>
-          <FooterLink to="/" icon={ArrowLeft} label="Back to ONUS" />
-          <FooterLink to="/radio" icon={Radio} label="Radio" />
-          <button
-            type="button"
-            onClick={() => {
-              void signOut().then(() => navigate("/"));
-            }}
-            className="flex min-h-9 shrink-0 items-center gap-2.5 whitespace-nowrap rounded-sm px-2.5 text-sm text-fg-muted transition-colors hover:bg-ink-850 hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring"
-          >
-            <LogOut className="h-4 w-4 shrink-0 text-fg-subtle" aria-hidden />
-            Sign out
-          </button>
-        </div>
-      </aside>
-
-      <main id="admin-main" className="min-w-0 flex-1 px-5 pb-16 pt-6 sm:px-8 min-[860px]:px-10 min-[860px]:pt-9">
-        {ADMIN_DEMO && (
-          <p className="mb-5 inline-flex items-center gap-2 bg-flare px-2.5 py-1 font-mono text-[0.6875rem] font-bold uppercase tracking-[0.12em] text-accent-fg" role="note">
-            Demo data · not the real ONUS numbers
-          </p>
-        )}
-        <div className="mx-auto max-w-[1240px]">
-          <Suspense fallback={<SkeletonRows rows={6} />}>
-            <Outlet context={me} />
-          </Suspense>
-        </div>
-      </main>
-    </div>
+      )}
+      <Link to={home} className="ad-out">
+        Back to ONUS
+        <X aria-hidden />
+      </Link>
+    </header>
   );
 }
 
@@ -243,7 +307,7 @@ function FooterLink({ to, icon: Icon, label }: { to: string; icon: ComponentType
 
 function AdminLoading() {
   return (
-    <div className="min-h-screen bg-ink-950 px-6 py-16 min-[860px]:pl-[260px]" aria-busy="true">
+    <div className="min-h-screen bg-ink-950 px-6 py-16" aria-busy="true">
       <p role="status" className="label text-accent-text">
         Opening the admin console
       </p>

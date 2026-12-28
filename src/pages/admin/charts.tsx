@@ -191,7 +191,7 @@ export function RetentionGrid({
   })();
   const summary = `${title}: ${cohorts.length} weekly cohorts${avgW1 != null ? `, on average ${avgW1}% came back in week 1` : ""}.`;
   return (
-    <div className="overflow-x-auto" role="figure" aria-label={summary}>
+    <div className="relative overflow-x-auto" role="figure" aria-label={summary}>
       <table className="w-full min-w-[560px] border-separate border-spacing-[3px] text-center font-mono text-xs tabular-nums">
         <thead>
           <tr className="text-fg-subtle">

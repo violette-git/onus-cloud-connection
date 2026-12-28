@@ -142,7 +142,7 @@ function UserDetailBody() {
                       {d.bans.map((b, i) => (
                         <tr key={b.id ?? i}>
                           <Td className="text-fg-soft">{b.reason || "No reason given"}</Td>
-                          <Td className="whitespace-nowrap text-fg-muted">
+                          <Td l="Banned" className="whitespace-nowrap text-fg-muted">
                             {dateTime(b.banned_at)}
                             {b.banned_by_handle ? (
                               <>
@@ -151,8 +151,8 @@ function UserDetailBody() {
                               </>
                             ) : null}
                           </Td>
-                          <Td className="whitespace-nowrap text-fg-muted">{b.until ? shortDate(b.until) : "No end"}</Td>
-                          <Td>{b.lifted_at ? <Pill tone="muted">Lifted {shortDate(b.lifted_at)}</Pill> : isBanned(b.until ?? "infinity") ? <Pill tone="danger">In force</Pill> : <Pill tone="muted">Ended</Pill>}</Td>
+                          <Td l="Until" className="whitespace-nowrap text-fg-muted">{b.until ? shortDate(b.until) : "No end"}</Td>
+                          <Td l="Status">{b.lifted_at ? <Pill tone="muted">Lifted {shortDate(b.lifted_at)}</Pill> : isBanned(b.until ?? "infinity") ? <Pill tone="danger">In force</Pill> : <Pill tone="muted">Ended</Pill>}</Td>
                         </tr>
                       ))}
                     </tbody>

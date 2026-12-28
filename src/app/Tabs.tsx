@@ -64,6 +64,7 @@ import { PlayAll } from "./Listen";
 import { Lead, Note, RowsLoading, Section, SongRows, TabHead } from "./parts";
 import { fetchSongsByIds, readPlayed, useLikedSongs } from "./songs";
 import { useSongs } from "./SongPlayer";
+import { AdminLead } from "./AdminLead";
 import { WakeLead } from "./WakeSheet";
 import "./pages.css";
 
@@ -556,6 +557,7 @@ export function YouPage() {
             </Link>
           )}
           <DaysCard className="mx-4 my-3" />
+          <AdminLead />
           <Lead icon={<Bell aria-hidden />} title="Notifications" note={notes ? `${notes} new` : "All caught up"} to="/notifications" />
           <Lead icon={<Inbox aria-hidden />} title="Messages" note={mail ? `${mail} unread` : undefined} to="/inbox" />
           <Lead icon={<Music2 aria-hidden />} title="Your songs" to="/my-songs" />
