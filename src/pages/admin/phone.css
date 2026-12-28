@@ -63,7 +63,6 @@
 .ad[data-phone] .ad-body { padding: 14px; }
 .ad[data-phone] .ad-body[data-flush] { padding: 0; }
 .ad[data-phone] .ad-more:not([class*="border"]) { min-height: 44px; margin-block: -12px; font-size: 0.75rem; }
-.ad[data-phone] p > .ad-more { display: inline; }
 
 .ad[data-phone] .ad-kpis { background: #1b1a15; }
 .ad[data-phone] .ad-kpi { box-shadow: 0 0 0 1px #3b382e; }
@@ -92,13 +91,16 @@
 .ad[data-phone] .ad-t .truncate { white-space: normal; overflow-wrap: anywhere; }
 .ad[data-phone] .ad-t[data-cards], .ad[data-phone] .ad-t[data-cards] tbody { display: block; min-width: 0 !important; }
 .ad[data-phone] .ad-t[data-cards] thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.ad[data-phone] .ad-t[data-cards] tr { display: grid; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 11px 12px; padding: 14px; border-bottom: 1px solid #3b382e; }
+.ad[data-phone] .ad-t[data-cards] tr { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--ad-col, 98px), 1fr)); gap: 11px 12px; padding: 14px; border-bottom: 1px solid #3b382e; }
 .ad[data-phone] .ad-t[data-cards] tr:last-child { border-bottom: 0; }
 .ad[data-phone] .ad-t[data-cards] td { display: block; min-width: 0; max-width: none; padding: 0; border: 0; text-align: left; white-space: normal; overflow-wrap: anywhere; font-size: 0.95rem; }
 .ad[data-phone] .ad-t[data-cards] :is(td:first-child, td[data-wide]) { grid-column: 1 / -1; }
 .ad[data-phone] .ad-t[data-cards] td:first-child { font-size: 1.04rem; }
 .ad[data-phone] .ad-t[data-cards] td:empty { display: none; }
 .ad[data-phone] .ad-t[data-cards] td[data-l]::before { content: attr(data-l); display: block; margin-bottom: 3px; font: 500 0.78rem/1.2 "Archivo Variable", Archivo, sans-serif; color: #9a927f; }
+/* The tiny "history" and "all" links stand on their own line. Where the whole card is one link they are left out. */
+.ad[data-phone] .ad-t[data-cards] td a[class*="0.625rem"] { display: block; width: max-content; margin-left: 0; padding-block: 5px; font-size: 0.72rem; }
+.ad[data-phone] .ad-t[data-cards] tr.cursor-pointer td a[class*="0.625rem"] { display: none; }
 /* A card opens its page wherever it is pressed: the small links in it would only be pressed by accident. */
 .ad[data-phone] .ad-t[data-cards] tr.cursor-pointer td[data-l] a { pointer-events: none; }
 .ad[data-phone] .ad-t[data-cards] tr:not(.cursor-pointer) a { display: inline-block; padding-block: 7px; margin-block: -7px; }

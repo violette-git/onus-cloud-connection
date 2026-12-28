@@ -3,7 +3,7 @@
  * pill tabs and the one-line empty state. Structure follows the Spott ops console; the look is ONUS
  * "Pirate Signal" (ink, cream, acid).
  */
-import type { MouseEvent, ReactNode } from "react";
+import type { CSSProperties, MouseEvent, ReactNode } from "react";
 import { Link, useLocation, useNavigate, useOutletContext, useSearchParams } from "react-router-dom";
 import { ArrowUpRight, ExternalLink, X } from "lucide-react";
 import { cx } from "../../components/ui";
@@ -223,11 +223,11 @@ export function Panel({ title, meta, children, className, bodyClass, id }: { tit
 
 /* ---------------- tables ---------------- */
 
-/** On a phone a wide table turns into a card per row (phone.css): the first cell on top, the others under it with their `l`. */
-export function Table({ children, label, minWidth = 640 }: { children: ReactNode; label: string; minWidth?: number }) {
+/** On a phone a wide table turns into a card per row (phone.css): the first cell on top, the others under it with their `l`, each at least `cell` wide. */
+export function Table({ children, label, minWidth = 640, cell }: { children: ReactNode; label: string; minWidth?: number; cell?: number }) {
   return (
     <div className="ad-tw relative -mx-px overflow-x-auto">
-      <table aria-label={label} data-cards={minWidth >= 560 || undefined} className="ad-t w-full border-collapse text-sm" style={{ minWidth }}>
+      <table aria-label={label} data-cards={minWidth >= 560 || undefined} className="ad-t w-full border-collapse text-sm" style={{ minWidth, ...(cell && { "--ad-col": `${cell}px` }) } as CSSProperties}>
         {children}
       </table>
     </div>

@@ -13,7 +13,7 @@ const shortId = (id: string) => (id.length > 12 ? `${id.slice(0, 8)}...` : id);
 
 export function AuditTable({ rows }: { rows: AuditRow[] }) {
   return (
-    <Table label="Audit log" minWidth={760}>
+    <Table label="Audit log" minWidth={760} cell={138}>
       <thead>
         <tr>
           <Th>When</Th>
