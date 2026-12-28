@@ -73,13 +73,16 @@ test("ticks: none past the end, one for marks on the same spot", () => {
   assert.deepEqual(m.tickPlaces(marks, 0), []);
 });
 
-test("one comment shows at a time, for three seconds, the best liked of a crowd", () => {
+test("one comment shows at a time, for three seconds: the best liked of a crowd on time, the others after it", () => {
   const scores = new Map([["b", { ups: 5, downs: 0 }]]);
   const plan = m.peekPlan(m.marksOf([c("a", 10000), c("b", 11000), c("d", 12000), c("e", 20000)], scores));
-  assert.deepEqual(plan.map((k) => k.id), ["b", "e"]);
+  assert.deepEqual(plan.map((k) => [k.id, k.from]), [["b", 11], ["a", 14], ["d", 17], ["e", 20]]);
   assert.equal(m.peekAt(plan, 10.9), null);
   assert.equal(m.peekAt(plan, 11)?.id, "b");
   assert.equal(m.peekAt(plan, 13.9)?.id, "b");
-  assert.equal(m.peekAt(plan, 14), null);
-  for (let t = 0; t < 30; t += 0.25) assert.ok(plan.filter((k) => t >= k.at && t < k.at + m.PEEK_S).length <= 1);
+  assert.equal(m.peekAt(plan, 14)?.id, "a");
+  assert.equal(m.peekAt(plan, 23), null);
+  for (let t = 0; t < 30; t += 0.25) assert.ok(plan.filter((k) => t >= k.from && t < k.from + m.PEEK_S).length <= 1);
+  const crowd = m.peekPlan(m.marksOf(Array.from({ length: 9 }, (_, i) => c(`x${i}`, 10000))));
+  assert.deepEqual(crowd.map((k) => k.from), [10, 13, 16], "none shows long after its second");
 });

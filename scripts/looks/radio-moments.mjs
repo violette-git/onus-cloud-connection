@@ -109,8 +109,15 @@ export default async ({ open, say, picture, seen, sideways, APP, SUPABASE }) => 
   await p.waitForTimeout(500);
   say("it is sent with its second", sent.length === 1 && sent[0].at_ms === seconds(kept) * 1000 && sent[0].song_id === BUS, JSON.stringify(sent));
 
+  // A stream that is down is asked every 10 seconds; the song may not stutter for it.
+  await p.evaluate(() => {
+    window.stops = 0;
+    for (const a of document.querySelectorAll("audio[data-onus-radio]")) a.addEventListener("pause", () => window.stops++);
+  });
   // The host talks: nobody knows a second.
   await p.waitForFunction(() => ![...document.querySelectorAll("audio[data-onus-radio]")].some((a) => !a.paused), undefined, { timeout: 45000 });
+  const place = await p.evaluate(() => [Math.max(...[...document.querySelectorAll("audio[data-onus-radio]")].map((a) => a.currentTime)), window.stops]);
+  say("the song plays to its end without a stop", place[0] > 43 && place[1] === 1, `${place[0].toFixed(1)} of 45 s, ${place[1]} stops`);
   await words(p).pressSequentially("Demo: hello Dez");
   say("while the host talks there is no time", (await time(p).count()) === 0 && (await p.getByRole("button", { name: /add this moment|^Add a time/ }).count()) === 0);
   await post(p);
@@ -119,7 +126,7 @@ export default async ({ open, say, picture, seen, sideways, APP, SUPABASE }) => 
   if (APP) await p.getByRole("button", { name: "Close", exact: true }).click();
   await peek(p, "this breath").waitFor({ timeout: 45000 });
   const again = await heard(p);
-  say("the next time round the new comment shows at its second", again >= seconds(kept) - 0.2 && again < seconds(kept) + 3.5, `${again.toFixed(1)} s, wanted ${kept}`);
+  say("the next time round the new comment shows at its second", again >= seconds(kept) - 0.2 && again < seconds(kept) + 6.5, `${again.toFixed(1)} s, wanted ${kept}`);
   await picture(p, "next-round");
 
   // The song changes under someone's typing.
