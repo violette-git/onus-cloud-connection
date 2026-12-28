@@ -47,6 +47,15 @@ class OnusLinkTest {
             browser("https://onus.social/$p")
     }
 
+    /** Cloudflare sends short links on before the website sees them, so the app must never show its own page for one. */
+    @Test
+    fun shortLinksStayInTheBrowserAndTheirPagesOpen() {
+        browser("https://onus.social/222")
+        browser("https://onus.social/222/")
+        browser("https://onus.social/some-new-short-link?utm_source=ig")
+        page("https://onus.social/versions/af4c793d-c1fd-4c02-aad0-3d93aa764d29", "/versions/af4c793d-c1fd-4c02-aad0-3d93aa764d29")
+    }
+
     @Test
     fun otherAddressesAreNotOurs() {
         for (l in listOf("https://app.onus.social/auth/app?code=1", "https://onus.social.evil.example/songs/9", "https://evil.example/onus.social", "onus://open/radio", "ftp://onus.social/")) assertNull(l, read(l))
@@ -67,6 +76,7 @@ class OnusLinkTest {
         assertEquals(setOf("https", "http"), all("scheme").toSet())
         val paths = all("path") + all("pathPrefix").map { it + "x" }
         assertTrue("too few: $paths", paths.size > 40)
+        assertEquals(OnusLink.PAGES, all("pathPrefix").map { it.trim('/') }.toSet())
         for (p in paths) assertTrue(p, OnusLink.read("https", "onus.social", p, null, null) is OnusLink.Page)
         // A prefix has to end in a slash, or /u would also take /unknown.
         for (p in all("pathPrefix")) assertTrue(p, p.endsWith("/"))
