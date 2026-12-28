@@ -11,3 +11,8 @@
 # The description of the public API, for tools on other websites.
 /developers/openapi.json
   Access-Control-Allow-Origin: *
+# Android asks here whether links to onus.social may open in the ONUS app. The keys, in order: the two Google signs the
+# app with now, the one it signed with first (the only one Play Console's own snippet names), and our test builds'.
+# It has to answer as JSON, without a redirect, on every address in the app's manifest.
+/.well-known/assetlinks.json
+  Cache-Control: public, max-age=600
