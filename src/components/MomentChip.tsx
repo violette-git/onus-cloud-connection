@@ -3,12 +3,12 @@ import { momentText } from "../lib/features/new/moments";
 import { useMomentPlayer } from "../lib/momentPlayer";
 import { cx } from "./ui";
 
-/** A time in a song. A press plays the song from there; for a song ONUS can't play itself it is only the time. */
-export function MomentChip({ songId, seconds, className }: { songId: string; seconds: number; className?: string }) {
+/** A time in a song. A press plays the song from there; for a song ONUS can't play itself, and with `still`, it is only the time. */
+export function MomentChip({ songId, seconds, still = false, className }: { songId: string; seconds: number; still?: boolean; className?: string }) {
   const player = useMomentPlayer(songId);
   const text = momentText(seconds);
   const face = "inline-flex min-h-[26px] items-center gap-1 rounded-sm px-2 font-mono text-xs font-semibold tabular-nums";
-  if (!player.canPlay)
+  if (still || !player.canPlay)
     return (
       <span className={cx("inline-flex min-h-[44px] shrink-0 items-center", className)}>
         <span className={cx(face, "bg-ink-700 text-fg-soft")}>

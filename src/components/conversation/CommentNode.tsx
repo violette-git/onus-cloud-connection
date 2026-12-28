@@ -21,8 +21,8 @@ export interface TreeCtx {
   userId: string | null;
   maxDepth: number;
   compact: boolean;
-  /** Comments may point at a moment of the song here. */
-  moments: boolean;
+  /** Comments may point at a moment of the song here. On the radio a time is only shown: a press on it would end the radio. */
+  moments: boolean | "radio";
   votesOn: boolean;
   reactionsOn: boolean;
   collapsed: ReadonlySet<string>;
@@ -143,7 +143,7 @@ export function CommentNode({ node }: { node: TreeNode<Comment> }) {
           <div style={{ paddingLeft: g.w + 8 }}>
             <div className="flex items-start gap-1">
               {/* As tall as a thumb, and pulled up and down so the words keep their place. */}
-              {moment !== null && <MomentChip songId={t.songId} seconds={moment} className="-my-2 mr-1" />}
+              {moment !== null && <MomentChip songId={t.songId} seconds={moment} still={t.moments === "radio"} className="-my-2 mr-1" />}
               <p className="mt-0.5 min-w-0 flex-1 whitespace-pre-line break-words text-[0.9375rem] leading-relaxed text-fg-soft">
                 <TagText comment={c} />
               </p>

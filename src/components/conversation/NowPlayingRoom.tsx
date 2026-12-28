@@ -169,7 +169,7 @@ export function NowPlayingRoom({ songId, voteBar = true }: { songId: string | nu
           </div>
           {voteBar && <SongVoteBar songId={s.id} ownerId={s.owner_id} compact className="mt-3" />}
           <SendSongButton song={s} className="mt-3" />
-          <CommentTree songId={s.id} ownerId={s.owner_id} compact headingLevel={3} className={cx("mt-5 border-t border-ink-700 pt-4")} />
+          <CommentTree songId={s.id} ownerId={s.owner_id} compact moments="radio" headingLevel={3} className={cx("mt-5 border-t border-ink-700 pt-4")} />
         </div>
       )}
     </section>

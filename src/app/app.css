@@ -94,14 +94,16 @@ html[data-onus-app] body { overflow-x: hidden; overscroll-behavior-y: none; }
 .oa-by { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 9px; min-height: 32px; font-weight: 600; }
 .oa-by a { min-height: 32px; display: inline-flex; align-items: center; }
 .oa-run { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; min-height: 28px; margin-top: 6px; font: 500 0.82rem/1 "JetBrains Mono Variable", monospace; color: var(--mute); font-variant-numeric: tabular-nums; }
-.oa-rail { height: 5px; background: var(--edge); }
-.oa-rail span { display: block; height: 100%; background: var(--ink); }
+.oa-rail { position: relative; height: 5px; background: var(--edge); }
+.oa-rail > span:first-child { display: block; height: 100%; background: var(--ink); }
 /* The visualizer stands on the time bar (components/Signal.tsx). The cover above gives it the room. */
 .oa-mid { position: relative; display: grid; min-width: 0; }
 /* Comments that point at a second: under the bar, between the middles of the handle at both ends. */
 .oa-ticks { left: 5px; right: 5px; bottom: 2px; height: 7px; }
+.oa-airticks { left: 0; right: 0; top: 0; height: 9px; }
 /* The comment the song is passing, on the cover and clear of every button. */
 .oa-moment { position: absolute; left: calc(10px + var(--oa-l, 0px)); right: 10px; bottom: 10px; }
+.oa-awaynote ~ .oa-moment { bottom: 66px; }
 .oa-mid .signal { height: 30px; pointer-events: none; }
 .oa-run:has(.signal) { align-items: end; }
 .oa-run:has(.signal) .oa-rail { margin-block: 0 4px; }

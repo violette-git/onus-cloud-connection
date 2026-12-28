@@ -23,6 +23,15 @@ test("steps stay inside the song", () => {
   assert.equal(m.stepMoment(7200, 1, null), 7200);
 });
 
+test("the second a comment gets by itself", () => {
+  assert.equal(m.ownMoment(83.4, 151, true), 83.4);
+  assert.equal(m.ownMoment(0, 151, true), 0, "from the first second on");
+  assert.equal(m.ownMoment(83, 151, false), 83, "paused to write");
+  assert.equal(m.ownMoment(0, 151, false), null, "never started");
+  assert.equal(m.ownMoment(151, 151, false), null, "run out");
+  assert.equal(m.ownMoment(null, 151, true), null);
+});
+
 test("a time that can't be is refused in words", () => {
   assert.equal(m.momentTrouble("1:23", 151), null);
   assert.equal(m.momentTrouble("1:23", null), null);
