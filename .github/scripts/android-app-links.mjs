@@ -6,6 +6,7 @@ import { execFileSync } from "node:child_process";
 import { createServer } from "node:http";
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { extname, join } from "node:path";
+import { quietOldWebView } from "./android-old-webview.mjs";
 
 const [apk, tapper, dist, out] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
@@ -84,6 +85,10 @@ async function tap(link, how = "plain", settle = 5) {
   await sleep(settle);
   return front();
 }
+/** A song page takes ?via=share off its address by itself. */
+const there = (at, path) => at === path || at === path.replace("?via=share", "");
+/** The simulated Android 11 has a web view from 2020 that cannot draw ONUS at all. Phones update theirs. There only the address counts. */
+const tooOld = () => sdk < 31;
 const L = (path) => `https://${HOST}${path}`;
 const id = (n) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const demo = (/** @type {string} */ (readFileSync(join(process.cwd(), "scripts/mock-data.mjs"), "utf8")).match(/const uuid = .*/) ?? [""])[0];
@@ -97,6 +102,8 @@ const PAGES = [
 ];
 
 adbRaw("reverse", "tcp:4173", "tcp:4173");
+const sdk = Number(sh("getprop ro.build.version.sdk"));
+quietOldWebView(sh);
 adbRaw("install", "-r", tapper);
 sh("svc power stayon true; settings put global hide_error_dialogs 1");
 // Without Chrome's welcome screens. A phone without root ignores this, and tapOn presses them away.
@@ -112,13 +119,12 @@ say(seen === CHROME, "without the app, a link opens the website", seen);
 /* ---------- the phone checks the address ---------- */
 adbRaw("install", "-r", apk);
 sh(`pm grant ${PKG} android.permission.POST_NOTIFICATIONS`);
-const api = Number(sh("getprop ro.build.version.sdk"));
 let state = "";
 for (let i = 0; i < 24; i++) {
   await sleep(5);
-  state = api >= 31 ? (new RegExp(`${HOST}: (.*)`).exec(sh(`pm get-app-links ${PKG}`))?.[1] ?? "").trim() : sh(`dumpsys package domain-preferred-apps | grep -A3 'Package: ${PKG}'`).replace(/\s+/g, " ");
+  state = sdk >= 31 ? (new RegExp(`${HOST}: (.*)`).exec(sh(`pm get-app-links ${PKG}`))?.[1] ?? "").trim() : sh(`dumpsys package domain-preferred-apps | grep -A3 'Package: ${PKG}'`).replace(/\s+/g, " ");
   if (/^verified|: always/.test(state)) break;
-  if (i === 8 && api >= 31) sh(`pm verify-app-links --re-verify ${PKG}`);
+  if (i === 8 && sdk >= 31) sh(`pm verify-app-links --re-verify ${PKG}`);
 }
 say(/^verified|: always/.test(state), "Android checked the address by itself and trusts the app with its links", state || "no answer");
 
@@ -130,7 +136,7 @@ for (const [what, path, words] of PAGES) {
   await sleep(4);
   const at = up ? await place() : "no page", said = up ? await text() : "";
   shot(`1-closed-${what.replace(" ", "-")}`);
-  say(seen === PKG && at === path && words.test(said), `ONUS closed: a ${what} link opens it on that page`, `${seen} ${at} ${words.test(said) ? "" : said.slice(0, 150)}`);
+  say(seen === PKG && there(at, path) && (tooOld() || words.test(said)), `ONUS closed: a ${what} link opens it on that page`, `${seen} ${at} ${words.test(said) ? "" : said.slice(0, 150)}`);
 }
 for (const link of [`http://${HOST}/radio`, `https://${HOST}`]) {
   kill();
@@ -149,7 +155,7 @@ await val("window.__mark=1");
 for (const [what, path, words] of PAGES) {
   seen = await tap(L(path));
   const at = await place(), said = await text(), same = (await val("window.__mark")) === 1;
-  say(seen === PKG && at === path && words.test(said) && same, `ONUS open: a ${what} link goes to that page without loading ONUS again`, `${seen} ${at} ${same ? "" : "loaded again"}`);
+  say(seen === PKG && there(at, path) && (tooOld() || (words.test(said) && same)), `ONUS open: a ${what} link goes to that page without loading ONUS again`, `${seen} ${at} ${same ? "" : "loaded again"}`);
 }
 seen = await tap(L(PAGES[0][1]));
 const deep = await val("history.length");
@@ -158,7 +164,7 @@ say((await val("history.length")) === deep, "the same link twice does not pile u
 // A link to the website on a page of the app.
 await val(`(()=>{const a=document.createElement("a");a.href=${JSON.stringify(L("/u/demo_creator"))};document.body.append(a);a.click()})()`);
 await sleep(4);
-say(front() === PKG && (await place()) === "/u/demo_creator" && (await val("window.__mark")) === 1, "a website link on a page in the app stays in the app", `${front()} ${await place()}`);
+say(front() === PKG && (await place()) === "/u/demo_creator" && (tooOld() || (await val("window.__mark")) === 1), "a website link on a page in the app stays in the app", `${front()} ${await place()}`);
 
 /* ---------- what has to stay in the browser ---------- */
 for (const [what, link] of [
@@ -179,9 +185,15 @@ kill(CHROME);
 seen = await tap(L("/songs/9#access_token=demo&refresh_token=demo&type=signup"), "plain", 7);
 shot("2-confirmed-in-the-browser");
 say(seen === CHROME && (await tapOn(/and a hash/, 5)), "a mail's confirm link that ends on a song page is handed to the browser whole", seen);
-kill(CHROME);
-seen = await tap(`http://localhost:4173/go?to=${encodeURIComponent(L("/#access_token=demo&type=signup"))}`, "plain", 9);
-say(seen === CHROME, "the same through the mail's own address, which sends the browser on", seen);
+for (const [when, before] of [["ONUS open behind", () => kill(CHROME)], ["ONUS closed", () => (kill(CHROME), kill())], ["both open", () => sh("input keyevent 3")], ["again", () => kill(CHROME)], ["once more", () => sh("input keyevent 3")]]) {
+  before();
+  sh("logcat -c");
+  seen = await tap(`http://localhost:4173/go?to=${encodeURIComponent(L("/songs/8#access_token=demo&type=signup"))}`, "plain", 9);
+  if (!say(seen === CHROME && (await tapOn(/and a hash/, 4)), `the same through the mail's own address, which sends the browser on (${when})`, seen)) {
+    shot(`4-mail-${when.replace(/ /g, "-")}`);
+    console.log(sh("logcat -d -v time | grep -E 'START u0|OnusLinks|ONUS|Displayed|BAL|Background activity|topResumed' | tail -40").replace(/access_token=\w+/g, "access_token=.."));
+  }
+}
 
 /* ---------- the ways apps open links ---------- */
 kill(CHROME);
