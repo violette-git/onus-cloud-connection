@@ -38,6 +38,16 @@ export function stepMoment(seconds: number, by: number, length: number | null): 
   return Math.max(0, Math.min(last, Math.floor(seconds) + by));
 }
 
+/**
+ * The second a new comment gets by itself from a song someone picked: where it plays, or where it was paused.
+ * None for a song that was never started or has run out: then the comment is about all of it.
+ */
+export function ownMoment(at: number | null, length: number | null, playing: boolean): number | null {
+  if (at === null || !Number.isFinite(at) || at < 0 || at > MOMENT_MAX_S) return null;
+  if (playing) return at;
+  return at >= 1 && !(length && at >= length - 1) ? at : null;
+}
+
 /** What is wrong with a typed time, in words, or null. */
 export function momentTrouble(text: string, length: number | null): string | null {
   const s = parseMoment(text);

@@ -63,6 +63,7 @@ import { useResolvedShowing } from "./resolveStreamSong";
 import { canTurnDown, fetchHost, hostBreakUrl, HostSpeaker, lineFits, lineToFetch, readHostsPref, saveHostsPref, tagFits } from "./hostBreak";
 import { useFlag } from "../../lib/flags";
 import { heardFrom } from "../../lib/history";
+import { RadioPlaceContext, type AskRadioPlace } from "../../lib/radioPlace";
 import { useRadioVisit } from "../../lib/radioVisits";
 import { track } from "../../lib/track";
 import { Levels, useLevels, type Sound } from "../../lib/levels/levels";
@@ -602,6 +603,13 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
   const onAirId = coverSong?.id ?? null;
   const levels = useLevels(active ? onAirId : null);
   const lineLevels = useRef<{ of: AudioBuffer; levels: Levels } | null>(null);
+  /** The second of a song this device plays, or the station's clock while it plays nothing. */
+  const heardAt = (it: RadioItem, now: number): { at: number; on: boolean } => {
+    const clock = offsetSeconds(it, now);
+    const audio = audioRef.current;
+    const on = tunedIn && audio !== null && !audio.paused && audio.readyState > 2 && loadedFor.current === it.id;
+    return { at: on ? audio.currentTime : clock, on };
+  };
   const soundRef = useRef<() => Sound | null>(() => null);
   soundRef.current = () => {
     const now = Date.now() + skewRef.current;
@@ -620,12 +628,23 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
       return { levels: lineLevels.current.levels, t: said.t, p: Math.min(1, said.t / said.buffer.duration), on: true, station };
     }
     if (!levels) return null;
-    const audio = audioRef.current;
-    const heard = tunedIn && audio !== null && !audio.paused && audio.readyState > 2 && loadedFor.current === cur.id;
-    const t = heard ? audio.currentTime : Math.min(levels.seconds, offsetSeconds(cur, now));
-    return { levels, t, p: t / (cur.track.duration_ms / 1000), on: heard, station };
+    const { at: heard, on } = heardAt(cur, now);
+    const t = Math.min(levels.seconds, heard);
+    return { levels, t, p: t / (cur.track.duration_ms / 1000), on, station };
   };
   const sound = useCallback(() => soundRef.current(), []);
+  // Where the song on the shared clock is, for comments that point at a second of it (lib/radioPlace.ts).
+  const placeRef = useRef<AskRadioPlace>(() => null);
+  placeRef.current = (songId) => {
+    if (!songId || useStream || !clockOnAir || cur?.kind !== "song" || cur.track.song_id !== songId) return null;
+    const now = Date.now() + skewRef.current;
+    const length = cur.track.duration_ms / 1000;
+    // Between two ticks the song may just have run out.
+    if (now < cur.starts_ms || now >= cur.ends_ms) return null;
+    const h = heardAt(cur, now);
+    return { at: Math.max(0, Math.min(length, h.at)), length, heard: h.on && failedId !== cur.id };
+  };
+  const place = useCallback<AskRadioPlace>((songId) => placeRef.current(songId), []);
 
   /* ---------------- listening time for the owner console (src/lib/track.ts) ---------------- */
   // One radio_listen ping a minute while radio audio is actually sounding (a clock host break counts:
@@ -798,28 +817,30 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
 
   return (
     <PlayerContext.Provider value={value}>
-      <NowContext.Provider value={info}>
-        <audio
-          ref={audioRef}
-          preload="none"
-          data-onus-radio=""
-          onError={() => {
-            if (tunedIn && cur?.kind === "song") setFailedId(cur.id);
-          }}
-          className="hidden"
-        />
-        <StreamPlayer
-          playing={useStream && tunedIn}
-          volume={volume}
-          onFail={() => setStreamFailedAt(Date.now())}
-          onProgramTime={heardPdt}
-          onBlocked={() => {
-            setTunedIn(false);
-            setBlocked(true);
-          }}
-        />
-        {children}
-      </NowContext.Provider>
+      <RadioPlaceContext.Provider value={place}>
+        <NowContext.Provider value={info}>
+          <audio
+            ref={audioRef}
+            preload="none"
+            data-onus-radio=""
+            onError={() => {
+              if (tunedIn && cur?.kind === "song") setFailedId(cur.id);
+            }}
+            className="hidden"
+          />
+          <StreamPlayer
+            playing={useStream && tunedIn}
+            volume={volume}
+            onFail={() => setStreamFailedAt(Date.now())}
+            onProgramTime={heardPdt}
+            onBlocked={() => {
+              setTunedIn(false);
+              setBlocked(true);
+            }}
+          />
+          {children}
+        </NowContext.Provider>
+      </RadioPlaceContext.Provider>
     </PlayerContext.Provider>
   );
 }
