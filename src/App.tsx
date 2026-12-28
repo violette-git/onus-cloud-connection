@@ -107,6 +107,7 @@ const ChatRoomPage = lazy(() => import("./pages/ChatRoom"));
 /* Owner admin console: its own shell outside the site Layout (src/pages/admin). The demo build skips sign-in. */
 const ADMIN_DEMO = import.meta.env.VITE_ADMIN_DEMO === "1";
 const AdminLayout = lazy(() => import("./pages/admin/AdminLayout"));
+const AdminMenu = lazy(() => import("./pages/admin/Menu"));
 const AdminOverview = lazy(() => import("./pages/admin/Overview"));
 const AdminAnalytics = lazy(() => import("./pages/admin/Analytics"));
 const AdminListeners = lazy(() => import("./pages/admin/Listeners"));
@@ -199,6 +200,7 @@ export function App() {
           }
         >
           <Route index element={<AdminOverview />} />
+          <Route path="menu" element={<AdminMenu />} />
           <Route path="analytics" element={<AdminAnalytics />} />
           <Route path="listeners" element={<AdminListeners />} />
           <Route path="moderation" element={<AdminModeration />} />

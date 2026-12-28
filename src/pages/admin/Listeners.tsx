@@ -122,13 +122,13 @@ function ListenersBody() {
                             </AnyLink>
                             <span className="ml-2 font-mono text-xs text-fg-subtle">{c.channel_id}</span>
                           </Td>
-                          <Td right>
+                          <Td l="Now" right>
                             <span className={c.listeners_now > 0 ? "font-semibold text-flare-text" : "text-fg-subtle"}>{fmt(c.listeners_now)}</span>
                           </Td>
-                          <Td right>{fmt(c.minutes_today)}</Td>
-                          <Td right>{fmt(c.sessions_7d)}</Td>
-                          <Td right>{fmt1(c.avg_session_min_7d)} min</Td>
-                          <Td right>{fmt(c.peak_7d)}</Td>
+                          <Td l="Minutes today" right>{fmt(c.minutes_today)}</Td>
+                          <Td l="Sessions, 7 d" right>{fmt(c.sessions_7d)}</Td>
+                          <Td l="Avg session" right>{fmt1(c.avg_session_min_7d)} min</Td>
+                          <Td l="Peak, 7 d" right>{fmt(c.peak_7d)}</Td>
                         </LinkRow>
                       ))}
                     </tbody>

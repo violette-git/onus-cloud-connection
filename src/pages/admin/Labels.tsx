@@ -212,8 +212,8 @@ function LabelsBody() {
         </div>
       </div>
 
-      {/* Under the admin menu strip on phones (53px tall), at the very top next to the sidebar. */}
-      <section aria-label="Set labels" className="sticky top-[52px] z-20 mb-4 rounded-card border border-line bg-ink-900 min-[860px]:top-0">
+      {/* Under the top bar on phones (phone.css sets its height), at the very top next to the sidebar. */}
+      <section aria-label="Set labels" className="sticky top-[var(--ad-top,0px)] z-20 mb-4 rounded-card border border-line bg-ink-900">
         <div className="flex items-center gap-2 px-3 py-2 sm:px-4">
           <p className="mr-auto text-sm tabular-nums text-fg-soft" aria-live="polite">
             {fmt(picked.size)} picked
