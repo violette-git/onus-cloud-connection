@@ -372,7 +372,7 @@ async function demoCall<T>(name: string, args: Record<string, unknown>): Promise
   return demo.demoRpc(name, args) as T;
 }
 
-async function rpc<T>(name: string, args: Record<string, unknown> = {}): Promise<T> {
+export async function rpc<T>(name: string, args: Record<string, unknown> = {}): Promise<T> {
   if (ADMIN_DEMO) return demoCall<T>(name, args);
   const res = await supabase.rpc(name, args);
   if (res.error) throw res.error;
@@ -773,6 +773,8 @@ export const adminKeys = {
   health: ["admin", "health"] as const,
   team: ["admin", "team"] as const,
   audit: ["admin", "audit"] as const,
+  androidTest: ["admin", "android-test"] as const,
+  androidTestOf: (user: string) => ["admin", "android-test", user] as const,
   flags: ["feature_flags"] as const,
   deckNow: ["admin", "deck-now"] as const,
   streamSettings: ["admin", "stream-settings"] as const,
@@ -785,7 +787,7 @@ export const DECK_POLL_MS = 15_000;
 /* ---------------- mutations ---------------- */
 
 /** Every write refreshes the admin reads that may show it (queues, badges, the audit log). */
-function useAdminWrite<A, R>(fn: (a: A) => Promise<R>, extra: ReadonlyArray<readonly unknown[]> = []) {
+export function useAdminWrite<A, R>(fn: (a: A) => Promise<R>, extra: ReadonlyArray<readonly unknown[]> = []) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: fn,
