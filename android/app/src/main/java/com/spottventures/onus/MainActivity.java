@@ -20,6 +20,8 @@ import com.getcapacitor.PluginHandle;
 import com.spottventures.onus.box.OnusBoxPlugin;
 import com.spottventures.onus.fold.HiddenScreenFix;
 import com.spottventures.onus.fold.OnusFoldPlugin;
+import com.spottventures.onus.links.OnusLink;
+import com.spottventures.onus.links.OnusLinksPlugin;
 import com.spottventures.onus.player.OnusPlayerPlugin;
 import com.spottventures.onus.push.OnusPushPlugin;
 import com.spottventures.onus.wake.OnusWakePlugin;
@@ -45,6 +47,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(OnusWakePlugin.class);
         registerPlugin(OnusSharePlugin.class);
         registerPlugin(OnusShareInPlugin.class);
+        registerPlugin(OnusLinksPlugin.class);
         super.onCreate(savedInstanceState);
         // ONUS is always dark. Without saying so, a phone in light mode with buttons at the bottom draws a pale strip there.
         SystemBarStyle clear = SystemBarStyle.dark(Color.TRANSPARENT);
@@ -88,7 +91,28 @@ public class MainActivity extends BridgeActivity {
     }
 
     private void follow(Intent intent) {
-        if (!openShare(intent)) openDeepLink(intent);
+        if (openShare(intent)) return;
+        Uri link = intent == null ? null : intent.getData();
+        if (link != null && Intent.ACTION_VIEW.equals(intent.getAction()) && openWebLink(link)) return;
+        openDeepLink(intent);
+    }
+
+    /**
+     * A link to onus.social, from another app or from a page in here. Pages open in the app. The rest, signing in most
+     * of all, goes to the phone's browser. False when the link is not one of ours.
+     */
+    private boolean openWebLink(Uri link) {
+        OnusLink.To to = OnusLink.INSTANCE.read(link.getScheme(), link.getHost(), link.getEncodedPath(), link.getEncodedQuery(), link.getEncodedFragment());
+        if (to == null || bridge == null) return false;
+        PluginHandle handle = bridge.getPlugin("OnusLinks");
+        OnusLinksPlugin links = handle != null && handle.getInstance() instanceof OnusLinksPlugin ? (OnusLinksPlugin) handle.getInstance() : null;
+        if (to instanceof OnusLink.Page) {
+            String path = ((OnusLink.Page) to).getPath();
+            if (links == null || !links.tellPage(path)) openPath(path);
+        } else if (links == null || !links.toBrowser(link)) {
+            openPath("/");
+        }
+        return true;
     }
 
     /**
@@ -208,6 +232,8 @@ public class MainActivity extends BridgeActivity {
                 String scheme = request.getUrl().getScheme();
                 if ("https".equals(scheme)) return false;
             }
+            // Links to the website in posts, chats and buttons: a page of ONUS opens right here.
+            if (request.isForMainFrame() && owner.getActivity() instanceof MainActivity && ((MainActivity) owner.getActivity()).openWebLink(request.getUrl())) return true;
             return super.shouldOverrideUrlLoading(view, request);
         }
     }

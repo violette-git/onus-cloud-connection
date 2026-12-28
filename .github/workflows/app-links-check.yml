@@ -1,0 +1,149 @@
+name: Links open the app
+
+# Taps onus.social links on simulated phones, with and without ONUS installed. The phones check a test address
+# (link-check.onus-2rv.pages.dev, the same /.well-known/assetlinks.json as onus.social), so nothing live is touched.
+on:
+  push:
+    branches: [app-links, "app-links-*"]
+    paths-ignore: ["docs/**", "ios/**"]
+  workflow_dispatch:
+
+concurrency:
+  group: app-links-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build this branch's screens and an app that loads them
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@v4
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run test:app-links
+      - run: npx tsc --noEmit && npx vite build && node scripts/build-mock-dist.mjs
+
+      - name: Unit tests, on the real addresses
+        run: |
+          npx cap sync android
+          cd android && ./gradlew --no-daemon testDebugUnitTest --tests '*OnusLinkTest' 2>&1 | tail -40; exit ${PIPESTATUS[0]}
+
+      # Only in this runner's copy: pages from the emulator's port 4173, and links of the test address.
+      - name: Point the app at the runner and the test address
+        run: |
+          jq '.server.url = "http://localhost:4173" | .server.cleartext = true | .server.allowNavigation = ["localhost"]' capacitor.config.json > c.tmp && mv c.tmp capacitor.config.json
+          sed -i 's|<application>|<application android:usesCleartextTraffic="true">|' android/app/src/debug/AndroidManifest.xml
+          m=android/app/src/main/AndroidManifest.xml k=android/app/src/main/java/com/spottventures/onus/links/OnusLink.kt
+          sed -i '/android:host="www.onus.social"/d; s/android:host="onus.social"/android:host="link-check.onus-2rv.pages.dev"/' $m
+          sed -i 's/setOf("onus.social", "www.onus.social")/setOf("link-check.onus-2rv.pages.dev")/' $k
+          grep -q 'host="link-check' $m && grep -q '"link-check' $k
+          npx cap sync android
+
+      # The key of the test builds, which the address names. As in android-test-apk.yml.
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Get the tool that makes the signing key
+        run: |
+          python -m venv "$RUNNER_TEMP/signing"
+          "$RUNNER_TEMP/signing/bin/pip" install --quiet --only-binary :all: --require-hashes -r .github/scripts/test-signing-key.txt
+      - name: Make the signing key
+        env:
+          ANDROID_TEST_KEY_PASSWORD: ${{ secrets.ANDROID_TEST_KEY_PASSWORD }}
+        run: |
+          mkdir -p ~/.android
+          "$RUNNER_TEMP/signing/bin/python" .github/scripts/test-signing-key.py ~/.android/debug.keystore
+      - name: Build the app
+        working-directory: android
+        run: |
+          set -o pipefail
+          if ! ./gradlew --no-daemon assembleDebug 2>&1 | tee ../gradle-build.log; then
+            grep -E "error|Error|e: |FAILURE|FAILED|What went wrong|>" ../gradle-build.log | tail -40 | while IFS= read -r line; do echo "::error title=gradle::$line"; done
+            exit 1
+          fi
+      - name: Remove the signing key
+        if: always()
+        run: rm -f ~/.android/debug.keystore
+      - name: Pack
+        run: |
+          mkdir -p check
+          bash .github/scripts/link-tapper/build.sh check/tapper.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk check/onus.apk
+          cp -r dist-mock check/dist-mock
+      - uses: actions/upload-artifact@v4
+        with: { name: links-app, path: check, retention-days: 3, if-no-files-found: error }
+
+  phone:
+    name: Android ${{ matrix.api }} ${{ matrix.profile }}
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { api: "30", profile: pixel_6 }
+          - { api: "34", profile: pixel_fold }
+          - { api: "36", profile: pixel_6 }
+          - { api: "37.2", profile: pixel_6 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: actions/download-artifact@v4
+        with: { name: links-app, path: check }
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        timeout-minutes: 40
+        env: { QEMU_AUDIO_DRV: none }
+        with:
+          ram-size: 4096M
+          cores: 4
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: ${{ matrix.profile }}
+          force-avd-creation: true
+          emulator-options: -no-snapshot -no-window -gpu swangle_indirect -no-boot-anim -camera-back none
+          disable-animations: true
+          script: node .github/scripts/android-app-links.mjs check/onus.apk check/tapper.apk check/dist-mock results/android-${{ matrix.api }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'links-${{ matrix.api }}', path: results, if-no-files-found: warn }
+
+  # In its own job, so the jobs that run the app cannot write to the repository.
+  save:
+    needs: phone
+    if: ${{ !cancelled() && needs.phone.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'links-[0-9]*', path: all }
+      # Get it with: git fetch origin refs/onus-shots/links-<run number>
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.sha }}
+          RUN: ${{ github.run_number }}
+          REPO: ${{ github.repository }}
+        run: |
+          mkdir out
+          for d in all/*/; do cp -r "$d". out/; done
+          { echo "# Links open the app, run $RUN ($SHA)"; for f in out/*/results.md; do echo; cat "$f"; done; } > results.md
+          mv results.md out/ && cat out/results.md >> "$GITHUB_STEP_SUMMARY"
+          cd out && git init -q
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -q -m "ONUS links check, run $RUN ($SHA)"
+          git push -q "https://x-access-token:$GH_TOKEN@github.com/$REPO.git" "HEAD:refs/onus-shots/links-$RUN"
