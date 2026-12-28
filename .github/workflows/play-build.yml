@@ -166,4 +166,4 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           git commit -q -m "ONUS Google Play build $CODE"
-          git push -q "https://x-access-token:$GH_TOKEN@github.com/$REPO.git" "HEAD:refs/onus-play/$CODE"
+          git push -q "https://x-access-token:$GH_TOKEN@github.com/$REPO.git" "+HEAD:refs/onus-play/$CODE"
