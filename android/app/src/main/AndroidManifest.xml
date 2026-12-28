@@ -33,6 +33,107 @@
                 <data android:scheme="onus" android:host="open" />
             </intent-filter>
 
+            <!-- Links to onus.social open here instead of in the browser. Android checks once, when the app is installed or
+                 updated, that https://onus.social/.well-known/assetlinks.json names this app and its signing key.
+                 Only pages are listed. Signing in, files and the tools for other websites stay in the browser
+                 (links/OnusLink.kt). A new page on the site needs a line here: scripts/app-links-test.mjs says so. -->
+            <intent-filter android:autoVerify="true" tools:ignore="AppLinkUrlError">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:scheme="http" />
+                <data android:host="onus.social" />
+                <data android:host="www.onus.social" />
+                <data android:path="" />
+                <data android:path="/" />
+                <data android:path="/radio" />
+                <data android:path="/songs" />
+                <data android:pathPrefix="/songs/" />
+                <data android:path="/u" />
+                <data android:pathPrefix="/u/" />
+                <data android:path="/playlists" />
+                <data android:pathPrefix="/playlists/" />
+                <data android:path="/explore" />
+                <data android:pathPrefix="/explore/" />
+                <data android:path="/posts" />
+                <data android:pathPrefix="/posts/" />
+                <data android:path="/feed" />
+                <data android:pathPrefix="/feed/" />
+                <data android:path="/forum" />
+                <data android:pathPrefix="/forum/" />
+                <data android:path="/chat" />
+                <data android:pathPrefix="/chat/" />
+                <data android:path="/find" />
+                <data android:pathPrefix="/find/" />
+                <data android:path="/guess" />
+                <data android:pathPrefix="/guess/" />
+                <data android:path="/play" />
+                <data android:pathPrefix="/play/" />
+                <data android:path="/battles" />
+                <data android:pathPrefix="/battles/" />
+                <data android:path="/challenges" />
+                <data android:pathPrefix="/challenges/" />
+                <data android:path="/curators" />
+                <data android:pathPrefix="/curators/" />
+                <data android:path="/swap" />
+                <data android:pathPrefix="/swap/" />
+                <data android:path="/mood" />
+                <data android:pathPrefix="/mood/" />
+                <data android:path="/parties" />
+                <data android:pathPrefix="/parties/" />
+                <data android:path="/crews" />
+                <data android:pathPrefix="/crews/" />
+                <data android:path="/scenes" />
+                <data android:pathPrefix="/scenes/" />
+                <data android:path="/mentors" />
+                <data android:pathPrefix="/mentors/" />
+                <data android:path="/rooms" />
+                <data android:pathPrefix="/rooms/" />
+                <data android:path="/lineups" />
+                <data android:pathPrefix="/lineups/" />
+                <data android:path="/vault" />
+                <data android:pathPrefix="/vault/" />
+                <data android:path="/detective" />
+                <data android:pathPrefix="/detective/" />
+                <data android:path="/versions" />
+                <data android:pathPrefix="/versions/" />
+                <data android:path="/requests" />
+                <data android:pathPrefix="/requests/" />
+                <data android:path="/collabs" />
+                <data android:pathPrefix="/collabs/" />
+                <data android:path="/recipes" />
+                <data android:pathPrefix="/recipes/" />
+                <data android:path="/relays" />
+                <data android:pathPrefix="/relays/" />
+                <data android:path="/make" />
+                <data android:pathPrefix="/make/" />
+                <data android:path="/invite" />
+                <data android:pathPrefix="/invite/" />
+                <data android:path="/join" />
+                <data android:pathPrefix="/join/" />
+                <data android:path="/sealed" />
+                <data android:pathPrefix="/sealed/" />
+                <data android:path="/seals" />
+                <data android:pathPrefix="/seals/" />
+                <data android:path="/inbox" />
+                <data android:pathPrefix="/inbox/" />
+                <data android:path="/notifications" />
+                <data android:pathPrefix="/notifications/" />
+                <data android:path="/shoutouts" />
+                <data android:pathPrefix="/shoutouts/" />
+                <data android:path="/radio-hours" />
+                <data android:pathPrefix="/radio-hours/" />
+                <data android:path="/releases" />
+                <data android:pathPrefix="/releases/" />
+                <data android:path="/stats" />
+                <data android:pathPrefix="/stats/" />
+                <data android:path="/year" />
+                <data android:pathPrefix="/year/" />
+                <data android:path="/help" />
+                <data android:pathPrefix="/help/" />
+            </intent-filter>
+
             <!-- ONUS in other apps' Share menu: a song link (from the Suno app) or song files open in the box for
                  adding songs (share/OnusShareInPlugin.kt). -->
             <intent-filter>
