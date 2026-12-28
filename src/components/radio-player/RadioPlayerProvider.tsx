@@ -457,20 +457,21 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
     lineRef.current = null;
   }, [channelId]);
 
+  // On the live channel, wait for the stream's first answer so the clock backup does not blip in first. Only the first:
+  // a stream that is down is asked again and again, and the song plays on meanwhile.
+  const streamDeciding = liveChannel && streamNow.isPending && streamNow.errorUpdateCount === 0;
   // What the speaker does: play the song on air, or stay quiet through a host break.
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
-    // On the live channel, wait for the stream's first answer so the clock backup does not blip in first.
     // In the Android app (webOn false) the native player plays, so the page's speaker stays quiet.
-    const streamDeciding = liveChannel && streamNow.isPending;
     if (useStream || streamDeciding || !webOn || !cur || !at?.started || cur.kind !== "song" || failedId === cur.id) {
       if (!audio.paused) audio.pause();
       if (useStream) loadedFor.current = null;
       return;
     }
     startSong(cur);
-  }, [useStream, liveChannel, streamNow.isPending, webOn, cur, at?.started, failedId, startSong]);
+  }, [useStream, streamDeciding, webOn, cur, at?.started, failedId, startSong]);
   // Drift check while a song plays.
   useEffect(() => {
     const audio = audioRef.current;
