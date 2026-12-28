@@ -13,8 +13,12 @@ export function Faces({ people, icon }: { people: ProfileMini[]; icon?: ReactNod
   if (people.length < 2) return people[0] || !icon ? <Avatar profile={people[0] ?? null} size="md" /> : <span className="al-noface">{icon}</span>;
   return (
     <span className="al-faces" aria-hidden>
-      <Avatar profile={people[0]!} size="sm" className="absolute left-0 top-0" />
-      <Avatar profile={people[1]!} size="sm" className="absolute bottom-0 right-0" />
+      <span>
+        <Avatar profile={people[0]!} size="sm" />
+      </span>
+      <span>
+        <Avatar profile={people[1]!} size="sm" />
+      </span>
     </span>
   );
 }
