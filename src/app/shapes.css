@@ -119,6 +119,10 @@ html[data-shape="mini"] .oa-dial { grid-row: 2; height: 44px; }
 html[data-shape="mini"] .oa-dial button { height: 44px; padding-bottom: 12px; font-size: 1.2rem; }
 html[data-shape="mini"] .oa-from { grid-row: 2; padding-bottom: 6px; }
 html[data-shape="mini"] .oa-wall { grid-area: 3 / 1 / 6 / 2; }
+/* The cover is small here: a comment that passes on it gets smaller words and one line more, so more than the name fits. */
+html[data-shape="mini"] .oa-moment { left: 6px; right: 6px; bottom: 6px; }
+html[data-shape="mini"] .oa-moment p { flex-direction: column; gap: 0; padding: 4px 7px; font-size: 0.78rem; line-height: 1.25; }
+html[data-shape="mini"] .oa-moment p > :last-child { -webkit-line-clamp: 3; }
 /* The words sit beside the cover, and the bar gets the whole width under both. */
 html[data-shape="mini"] .oa-info { display: contents; }
 html[data-shape="mini"] .oa-status { grid-area: 3 / 2; min-width: 0; padding: 4px 12px 0; }
