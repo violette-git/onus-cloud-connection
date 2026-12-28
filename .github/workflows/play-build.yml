@@ -4,7 +4,7 @@ name: Google Play build
 # code on simulated phones. It uploads nothing to Google and makes no GitHub release.
 on:
   push:
-    branches: [play-store, play-1009]
+    branches: [play-store, play-1009, play-1010]
   workflow_dispatch:
 
 concurrency:
