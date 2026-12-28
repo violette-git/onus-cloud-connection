@@ -197,6 +197,29 @@ for (const [when, before] of [["ONUS open behind", () => kill(CHROME)], ["ONUS c
   }
 }
 
+/* ---------- a short link, which the website's address sends on (onus.social/222) ---------- */
+const VOTE = `/versions/${uuid(1)}`;
+for (const [when, before] of [["both closed", () => (kill(CHROME), kill())], ["ONUS open behind", () => kill(CHROME)], ["both open", () => sh("input keyevent 3")]]) {
+  before();
+  seen = await tap(L("/222"), "plain", 9);
+  let at = "";
+  if (seen === PKG) { ws?.close(); at = (await reach()) ? await place() : "no page"; }
+  else if (await tapOn(new RegExp(`${VOTE}$`), 4)) at = VOTE;
+  shot(`5-short-link-${when.replace(/ /g, "-")}`);
+  say((seen === PKG || seen === CHROME) && at === VOTE, `a short link ends on the page it stands for (${when})`, `${seen === PKG ? "in the app" : "in the browser"} ${at}`);
+}
+kill();
+seen = await tap(L(VOTE));
+await reach();
+say(seen === PKG && (await place()) === VOTE, "that page's own address opens in the app", `${seen} ${await place()}`);
+await sleep(2);
+await val(`(()=>{const a=document.createElement("a");a.href=${JSON.stringify(L("/222"))};document.body.append(a);a.click()})()`);
+await sleep(9);
+seen = front();
+ws?.close();
+const ended = seen === PKG ? ((await reach()) ? await place() : "no page") : (await tapOn(new RegExp(`${VOTE}$`), 4)) ? VOTE : "somewhere else";
+say(ended === VOTE, "the short link tapped inside the app ends there too, never on a missing page", `${seen} ${ended}`);
+
 /* ---------- the ways apps open links ---------- */
 kill(CHROME);
 kill();

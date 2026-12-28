@@ -8,7 +8,18 @@ object OnusLink {
     /** Shared links use the first. The app's own address (app.onus.social) is not here: signing in ends there, in the browser. */
     val HOSTS = setOf("onus.social", "www.onus.social")
 
-    /** First parts of addresses that belong in the phone's browser: signing in, files, tools for other sites, papers. */
+    /**
+     * First parts of the addresses that are pages of the app, the same ones as in AndroidManifest.xml. Anything else goes
+     * to the browser, because the website may answer it with a redirect: short links like /222 in posts do.
+     */
+    val PAGES = setOf(
+        "songs", "u", "playlists", "explore", "posts", "feed", "forum", "chat", "find", "guess", "play", "battles", "challenges",
+        "curators", "swap", "mood", "parties", "crews", "scenes", "mentors", "rooms", "lineups", "vault", "detective", "versions",
+        "requests", "collabs", "recipes", "relays", "make", "invite", "join", "sealed", "seals", "inbox", "notifications", "shoutouts",
+        "radio-hours", "releases", "stats", "year", "help"
+    )
+
+    /** Pages of the website that stay in the browser on purpose: signing in, files, tools for other sites, papers. */
     val BROWSER = setOf(
         "auth", "reset", "settings", "admin", "api", "developers", "embed", "og", "discord", "collab", "assets", "brand",
         "icons", "launch", "terms", "privacy", "copyright", "child-safety", "me"
@@ -32,10 +43,9 @@ object OnusLink {
         if (!at.startsWith("/") || at.startsWith("//") || at.contains('\\') || at.contains("/../") || at.endsWith("/..")) return Page("/")
         val parts = at.split('/').filter { it.isNotEmpty() }
         val first = parts.firstOrNull()?.lowercase() ?: ""
-        if (first in BROWSER || first.startsWith(".")) return Browser
-        // A file (/sitemap.xml, a song's sound), not a page.
-        if (parts.size == 1 && first.contains('.')) return Browser
-        if (first == "radio" && parts.size > 1 && parts[1] != "station") return Browser
+        // Below /radio are sound files, not pages.
+        val page = parts.isEmpty() || first in PAGES || (first == "radio" && (parts.size == 1 || parts[1] == "station"))
+        if (!page) return Browser
         if (signIn(query) || signIn(fragment)) return Browser
         // Making a clip on a phone that can't do it inside the app (clipPage in src/lib/features/new/clip.ts).
         if (fragment == "clip") return Browser

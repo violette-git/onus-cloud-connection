@@ -32,6 +32,11 @@ test("every page of the site is decided", () => {
   assert.deepEqual(missing, [], "add these to AndroidManifest.xml, or to BROWSER in OnusLink.kt");
 });
 
+test("the phone's list and the app's own are the same", () => {
+  const pages = [...kotlin.match(/val PAGES = setOf\(([\s\S]*?)\n    \)/)[1].matchAll(/"([^"]+)"/g)].map((m) => `/${m[1]}/`);
+  assert.deepEqual(new Set(pages), under);
+});
+
 test("nothing that signs people in is handed to the app", () => {
   for (const p of ["auth", "reset", "settings", "api", "developers", "embed", "admin"]) {
     assert.ok(browser.has(p), p);
