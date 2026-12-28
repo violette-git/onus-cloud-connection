@@ -65,7 +65,7 @@ export default function ThreadPage() {
       .rpc("mark_read", { p_other: other.id })
       .then(({ error }) => {
         if (!error) {
-          void qc.invalidateQueries({ queryKey: ["unread"] });
+          void qc.invalidateQueries({ queryKey: ["waiting"] });
           void qc.invalidateQueries({ queryKey: ["inbox"] });
         }
       });

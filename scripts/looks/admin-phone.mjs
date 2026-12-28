@@ -2,7 +2,7 @@
 import { fakeSession, mockRest, uuid } from "../mock-data.mjs";
 import { song } from "./add-songs.mjs";
 
-const PAGES = ["menu", "", "analytics", "listeners", "health", "moderation", "provenance", "song-checks", "game", "errors", "songs", `songs/${uuid(9000)}`, "labels", "users", `users/${uuid(10)}`, "radio", "discord", "posts", "flags", "team", "audit"];
+const PAGES = ["menu", "", "analytics", "listeners", "health", "moderation", "provenance", "song-checks", "game", "errors", "songs", `songs/${uuid(9000)}`, "labels", "users", `users/${uuid(10)}`, "radio", "discord", "posts", "flags", "team", "audit", "android-test"];
 const nameOf = (p) => (p === "" ? "overview" : p.replace(/\/.*/, "-one"));
 
 export default async ({ open, say, picture, seen, sideways, APP, SUPABASE }) => {

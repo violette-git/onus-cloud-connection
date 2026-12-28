@@ -1,0 +1,10 @@
+/* The owner's button on a member's page: a ticket in lilac, apart from what everyone sees. */
+.tib { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; background: #c9a7ff; color: #0e0d0b; border: 1.5px solid #c9a7ff; border-radius: 14px 3px 14px 3px; font-weight: 700; font-size: 0.94rem; text-align: left; }
+.tib svg { width: 18px; height: 18px; flex: none; }
+.tib:hover { background: #d8c0ff; color: #0e0d0b; }
+.tib:disabled { opacity: 0.6; }
+.tib[data-said] { background: transparent; color: #f3eee2; }
+.tib[data-said]:hover { background: #2d2a22; }
+.tib[data-said="waiting"] { background: #c9a7ff; color: #0e0d0b; }
+.tib-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 16px; padding-top: 16px; border-top: 1.5px dashed #4e4a3e; }
+.tib-row small { font-size: 0.82rem; color: #b3ab99; }
