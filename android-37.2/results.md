@@ -1,0 +1,42 @@
+## Links: sdk_gphone64_x86_64, Android 17
+
+- browser: versionName=149.0.7827.5
+- PASS without the app, a link opens the website: com.android.chrome
+- PASS Android checked the address by itself and trusts the app with its links: verified
+- PASS ONUS closed: a song link opens it on that page: com.spottventures.onus /songs/00000000-0000-4000-8000-000000000702 
+- PASS ONUS closed: a radio link opens it on that page: com.spottventures.onus /radio 
+- PASS ONUS closed: a profile link opens it on that page: com.spottventures.onus /u/demo_creator 
+- PASS ONUS closed: a playlist link opens it on that page: com.spottventures.onus /playlists/00000000-0000-4000-8000-000000001101 
+- PASS ONUS closed: a front page link opens it on that page: com.spottventures.onus / 
+- PASS written as http://onus.social/radio: com.spottventures.onus /radio
+- PASS written as https://onus.social: com.spottventures.onus /
+- PASS ONUS open: a song link goes to that page without loading ONUS again: com.spottventures.onus /songs/00000000-0000-4000-8000-000000000702 
+- PASS ONUS open: a radio link goes to that page without loading ONUS again: com.spottventures.onus /radio 
+- PASS ONUS open: a profile link goes to that page without loading ONUS again: com.spottventures.onus /u/demo_creator 
+- PASS ONUS open: a playlist link goes to that page without loading ONUS again: com.spottventures.onus /playlists/00000000-0000-4000-8000-000000001101 
+- PASS ONUS open: a front page link goes to that page without loading ONUS again: com.spottventures.onus / 
+- PASS the same link twice does not pile up behind Back
+- PASS a website link on a page in the app stays in the app: com.spottventures.onus /u/demo_creator
+- PASS a sign-in return (Google, Discord) stays in the browser: com.android.chrome
+- PASS the app's own sign-in return page stays in the browser: com.android.chrome
+- PASS a new password link stays in the browser: com.android.chrome
+- PASS Settings, where Discord comes back stays in the browser: com.android.chrome
+- PASS the API page stays in the browser: com.android.chrome
+- PASS the API stays in the browser: com.android.chrome
+- PASS the player for other websites stays in the browser: com.android.chrome
+- PASS a mail's confirm link that ends on a song page is handed to the browser whole: com.android.chrome
+- PASS the same through the mail's own address, which sends the browser on (ONUS open behind): com.android.chrome
+- PASS the same through the mail's own address, which sends the browser on (ONUS closed): com.android.chrome
+- PASS the same through the mail's own address, which sends the browser on (both open): com.android.chrome
+- PASS the same through the mail's own address, which sends the browser on (again): com.android.chrome
+- PASS the same through the mail's own address, which sends the browser on (once more): com.android.chrome
+- PASS the same through the mail's own address, which sends the browser on (ONUS closed, again): com.android.chrome
+- PASS the same through the mail's own address, which sends the browser on (Chrome closed, again): com.android.chrome
+- PASS the same through the mail's own address, which sends the browser on (both open, again): com.android.chrome
+- PASS a link on another website, in Chrome, opens the app: com.spottventures.onus
+- SEEN Custom Tab (a browser tab inside an app): stays in the browser tab
+- SEEN Custom Tab with a short link that sends on, as X does: stays in the browser tab
+- SEEN short link handed to the phone: opens the app
+- SEEN an app's own small browser, as Instagram and Facebook have: stays inside that app
+- PASS opened again from the recent apps, an old link doesn't come back: /
+- PASS after ONUS is removed, links open the website again: com.android.chrome
