@@ -1,0 +1,88 @@
+/*
+ * Alerts inside ONUS: the slip that drops in when something arrives, the counts, and the two lists.
+ * Website and app share this file. Paper, night and the two inks, like the rest of the print.
+ */
+.al-slips { position: fixed; z-index: 45; top: calc(var(--al-top, 8px) + env(safe-area-inset-top, 0px)); left: max(10px, env(safe-area-inset-left, 0px)); right: max(10px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; align-items: center; pointer-events: none; }
+.al-slip { pointer-events: auto; position: relative; display: flex; align-items: stretch; width: 100%; max-width: 440px; background: #f3eee2; color: #0e0d0b; border: 2px solid #0e0d0b; border-radius: 20px 4px 20px 4px; box-shadow: 5px 5px 0 var(--al-ink, #ff5aa8); touch-action: pan-x; }
+.al-slip[data-kind="messages"] { --al-ink: #d7ff3f; }
+.al-slip[data-kind="talk"] { --al-ink: #7cc8ff; }
+.al-slip[data-kind="rest"] { --al-ink: #c9a7ff; }
+.al-open { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; min-height: 68px; padding: 10px 0 10px 12px; text-align: left; }
+.al-face { position: relative; flex: none; }
+.al-sign { position: absolute; right: -7px; bottom: -6px; width: 25px; height: 25px; display: grid; place-items: center; background: var(--al-ink, #ff5aa8); color: #0e0d0b; border: 2px solid #0e0d0b; border-radius: 9px 2px 9px 2px; }
+.al-sign svg { width: 13px; height: 13px; stroke-width: 2.6; }
+.al-words { min-width: 0; flex: 1; }
+.al-words b { display: block; font-weight: 750; font-size: 1rem; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.al-words span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 2px; font-size: 0.95rem; line-height: 1.3; overflow-wrap: anywhere; color: #3b382e; }
+/* Buttons or a form under the words (Slip's children) */
+.al-more { padding: 0 14px 14px 12px; }
+.al-slip:has(.al-more) { flex-wrap: wrap; }
+.al-more { flex: 1 0 100%; }
+.al-shut { flex: none; width: 48px; display: grid; place-items: center; color: #0e0d0b; }
+.al-shut svg { width: 20px; height: 20px; }
+.al-slip :focus-visible { outline-color: #0e0d0b; outline-offset: -5px; }
+
+html[data-simple] .al-slip { box-shadow: none; }
+@media (min-width: 640px) {
+  html:not([data-onus-app]) .al-slips { left: auto; right: 24px; width: 400px; }
+}
+/* In the app it drops in under the top bar, beside the tabs when they stand at the side, and never across the crease of a fold. */
+html[data-onus-app] .al-slips { --al-top: 60px; left: calc(max(10px, env(safe-area-inset-left, 0px)) + var(--oa-col, 0px)); }
+html[data-onus-app]:is([data-shape="side"], [data-shape="mini"]) .al-slips { --al-top: 6px; }
+html[data-onus-app][data-shape="mini"] .al-open { min-height: 58px; padding-block: 6px; }
+html[data-onus-app][data-crease="vertical"] .al-slips { right: auto; width: calc(var(--oa-a, 50vw) - 20px); }
+
+/* One count, the same everywhere */
+.al-n { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 8px 2px 8px 2px; background: #ff5aa8; color: #0e0d0b; flex: none; font: 700 0.8rem/1 "JetBrains Mono Variable", ui-monospace, monospace; letter-spacing: -0.02em; }
+.al-n[data-on] { position: absolute; left: calc(50% + 8px); top: 2px; min-width: 19px; height: 19px; padding: 0 5px; font-size: 0.74rem; box-shadow: 0 0 0 2px var(--al-back, #0e0d0b); }
+
+/* Messages and Notifications side by side */
+.al-switch { display: grid; grid-template-columns: 1fr 1fr; border: 2px solid #f3eee2; border-radius: 14px 3px 14px 3px; overflow: hidden; }
+.al-switch a { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; min-height: 48px; padding: 4px 8px; font-weight: 700; font-stretch: 85%; color: #f3eee2; }
+.al-switch a[aria-current] { background: #f3eee2; color: #0e0d0b; }
+.al-switch a:focus-visible { outline-offset: -5px; }
+.al-switch a[aria-current]:focus-visible { outline-color: #0e0d0b; }
+
+/* What waits for you, at the top of You */
+.al-doors { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px 16px; }
+.al-door { position: relative; display: grid; align-content: space-between; gap: 10px; min-width: 0; min-height: 64px; padding: 12px 14px; border-radius: 20px 4px 20px 4px; box-shadow: inset 0 0 0 1.5px #7d7563; color: #f3eee2; font-weight: 700; }
+.al-door svg { width: 24px; height: 24px; }
+.al-door .al-count { font-weight: 800; font-stretch: 62%; font-size: 3.4rem; line-height: 0.8; }
+.al-door small { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; font-size: 0.9rem; font-weight: 550; color: #b3ab99; }
+.al-door[data-new] { min-height: 112px; background: #ff5aa8; color: #0e0d0b; box-shadow: none; }
+.al-door[data-new="messages"] { background: #d7ff3f; }
+.al-door[data-new] small { color: inherit; }
+html[data-shape="mini"] .al-door, html[data-shape="side"] .al-door { min-height: 60px; }
+.al-door[data-new]:focus-visible { outline-color: #0e0d0b; outline-offset: -5px; }
+.al-top { display: flex; align-items: start; justify-content: space-between; }
+
+/* New rows: an ink bar, a lit row and a word, never color alone */
+.al-rows { overflow: hidden; border: 1px solid #3b382e; border-radius: 6px; }
+.al-rows > li + li { border-top: 1px solid #3b382e; }
+.al-row { position: relative; display: flex; align-items: center; gap: 14px; min-height: 72px; padding: 12px 14px 12px 18px; color: #b3ab99; }
+.al-row:not([data-new]):hover { background: #1b1a15; }
+.al-row:focus-visible { outline-offset: -4px; }
+.al-row[data-new] { background: #2d2a22; color: #f3eee2; }
+.al-row[data-new]::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--al-ink, #ff5aa8); }
+.al-row[data-kind="messages"] { --al-ink: #d7ff3f; }
+.al-row[data-kind="talk"] { --al-ink: #7cc8ff; }
+.al-row[data-kind="rest"] { --al-ink: #c9a7ff; }
+.al-row p { line-height: 1.35; overflow-wrap: anywhere; }
+.al-row p b { font-weight: 650; color: #d9d2c2; }
+.al-row[data-new] p b { font-weight: 750; color: #f3eee2; }
+.al-row .al-when { margin-top: 3px; font: 500 0.78rem/1.3 "JetBrains Mono Variable", ui-monospace, monospace; color: #b3ab99; }
+.al-newword { display: inline-block; margin-right: 8px; padding: 1px 6px; background: var(--al-ink, #ff5aa8); color: #0e0d0b; font-weight: 700; border-radius: 6px 2px 6px 2px; }
+.al-faces { display: block; position: relative; flex: none; width: 44px; height: 44px; }
+.al-chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin-inline: -16px; padding: 4px 16px; }
+.al-chips::-webkit-scrollbar { display: none; }
+.al-chip { flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 14px; border-radius: 10px 3px 10px 3px; box-shadow: inset 0 0 0 1.5px #7d7563; font-weight: 650; }
+.al-chip[aria-pressed="true"] { background: #f3eee2; color: #0e0d0b; box-shadow: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="reduce"]) .al-slip { animation: al-drop 0.42s cubic-bezier(0.2, 1.3, 0.4, 1); }
+  html:not([data-motion="reduce"]) .al-n[data-on] { animation: al-stamp 0.3s cubic-bezier(0.2, 1.6, 0.4, 1); }
+}
+@keyframes al-drop { from { transform: translateY(-130%) rotate(-2deg); } }
+@keyframes al-stamp { from { transform: scale(1.9) rotate(-14deg); opacity: 0; } }
+.al-noface { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 12px 3px 12px 3px; background: var(--al-ink, #ff5aa8); color: #0e0d0b; }
+.al-noface svg { width: 20px; height: 20px; }
