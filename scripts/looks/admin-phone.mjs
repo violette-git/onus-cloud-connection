@@ -71,7 +71,9 @@ export default async ({ open, say, picture, seen, sideways, APP, SUPABASE }) => 
   say("a curator sees only a curator's pages", (await few.locator(".ad-menu").getByText("Users").count()) === 0 && (await few.locator(".ad-ticket").count()) === 1);
 
   // 3. Every page at every shape: nothing slides sideways, no table is cut, keys are big enough for a thumb.
-  const sizes = (process.env.SIZES ?? "390x844,320x640,360x374,840x380,768x830,951x669").split(",").map((s) => s.split("x").map(Number));
+  const sizes = (process.env.SIZES ?? "390x844,320x640,360x374,840x380,768x830,951x669").split(",").map((s) => s.split("x").map(Number))
+    // The website has room for the side menu there: that is the computer layout.
+    .filter(([w, h]) => APP || w < 860 || h < 500);
   await Promise.all(sizes.map(async (size) => {
     const s = await open("/admin/menu", { size, routes: [role("owner")] });
     await seen(s.locator(".ad-ticket"));
