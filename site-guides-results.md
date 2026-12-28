@@ -1,0 +1,23 @@
+## guides
+
+| Check | Result | Seen |
+|---|---|---|
+| Help opens on the search | pass |  |
+| the / key goes to the search | pass |  |
+| a question with a typo finds the guide | pass | YOUR SONGS My song won't play Most often the song has no audio file yet, its file is not confirmed, or the Suno link is private. Your song's page says which. |
+| Enter opens the first guide | pass | http://localhost:4174/help/song-wont-play |
+| going back keeps the words | pass |  |
+| words we use are searched too | pass |  |
+| nothing found says what to do | pass |  |
+| a link to one problem lands on it | pass | 184 |
+| an older link to a part of Help leads to its guide | pass | http://localhost:4174/help/ask-for-a-song |
+| a link to a word lands on it | pass | 184 |
+| an unknown guide says so | pass |  |
+| sign in leads to its guide | pass |  |
+| help fits 320x640 | pass |  |
+| found fits 320x640 | pass |  |
+| guide fits 320x640 | pass |  |
+| help fits 390x844 | pass |  |
+| found fits 390x844 | pass |  |
+| guide fits 390x844 | pass |  |
+| no errors on the pages | pass |  |
