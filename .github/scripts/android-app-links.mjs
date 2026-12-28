@@ -83,6 +83,8 @@ async function tap(link, how = "plain", settle = 5) {
   await sleep(1);
   await tapOn(/^OPEN THE LINK$/i);
   await sleep(settle);
+  // A slow simulated phone sometimes loses the tap itself.
+  if (how !== "inside" && front() === "test.linktapper" && (await tapOn(/^OPEN THE LINK$/i, 1))) await sleep(settle);
   return front();
 }
 /** A song page takes ?via=share off its address by itself. */
@@ -185,11 +187,11 @@ kill(CHROME);
 seen = await tap(L("/songs/9#access_token=demo&refresh_token=demo&type=signup"), "plain", 7);
 shot("2-confirmed-in-the-browser");
 say(seen === CHROME && (await tapOn(/and a hash/, 5)), "a mail's confirm link that ends on a song page is handed to the browser whole", seen);
-for (const [when, before] of [["ONUS open behind", () => kill(CHROME)], ["ONUS closed", () => (kill(CHROME), kill())], ["both open", () => sh("input keyevent 3")], ["again", () => kill(CHROME)], ["once more", () => sh("input keyevent 3")]]) {
+for (const [when, before] of [["ONUS open behind", () => kill(CHROME)], ["ONUS closed", () => (kill(CHROME), kill())], ["both open", () => sh("input keyevent 3")], ["again", () => kill(CHROME)], ["once more", () => sh("input keyevent 3")], ["ONUS closed, again", () => (kill(CHROME), kill())], ["Chrome closed, again", () => kill(CHROME)], ["both open, again", () => sh("input keyevent 3")]]) {
   before();
   sh("logcat -c");
-  seen = await tap(`http://localhost:4173/go?to=${encodeURIComponent(L("/songs/8#access_token=demo&type=signup"))}`, "plain", 9);
-  if (!say(seen === CHROME && (await tapOn(/and a hash/, 4)), `the same through the mail's own address, which sends the browser on (${when})`, seen)) {
+  seen = await tap(`http://localhost:4173/go?to=${encodeURIComponent(L("/songs/8#access_token=demo&type=signup"))}`, "plain", 8);
+  if (!say(seen === CHROME && (await tapOn(/songs\/8 and a hash/, 4)), `the same through the mail's own address, which sends the browser on (${when})`, seen)) {
     shot(`4-mail-${when.replace(/ /g, "-")}`);
     console.log(sh("logcat -d -v time | grep -E 'START u0|OnusLinks|ONUS|Displayed|BAL|Background activity|topResumed' | tail -40").replace(/access_token=\w+/g, "access_token=.."));
   }

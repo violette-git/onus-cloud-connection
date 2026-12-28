@@ -34,6 +34,8 @@ public class MainActivity extends BridgeActivity {
     /** Where a share opens (SHARED_PATH in src/lib/features/new/shareIn.ts). */
     private static final String SHARED_PATH = "/songs/new?shared=1";
 
+    private static final long BROWSER_STEPS_BACK_MS = 900;
+
     private boolean made = false;
     private float fontScale = 1f;
     private final HiddenScreenFix hiddenScreen = new HiddenScreenFix(this);
@@ -109,8 +111,14 @@ public class MainActivity extends BridgeActivity {
         if (to instanceof OnusLink.Page) {
             String path = ((OnusLink.Page) to).getPath();
             if (links == null || !links.tellPage(path)) openPath(path);
-        } else if (links == null || !links.toBrowser(link)) {
+        } else if (links == null) {
             openPath("/");
+        } else {
+            // A browser that just sent the person here closes its tab and steps back a moment later. Handed the link at
+            // once, it sometimes steps back with the new page still behind it.
+            bridge.getWebView().postDelayed(() -> {
+                if (!links.toBrowser(link)) openPath("/");
+            }, BROWSER_STEPS_BACK_MS);
         }
         return true;
     }
