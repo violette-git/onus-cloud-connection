@@ -104,6 +104,12 @@ function describe(n: Row, handle: string | null): { body: string; path: string }
       return { body: "Replied to your comment.", path: item };
     case "tag":
       return { body: "Tagged you in a comment.", path: n.comment_id ? `${item}#comment-${n.comment_id}` : item };
+    case "test_invite":
+      return { body: "Invited you to try the Android app.", path: "/settings#android-test" };
+    case "test_link":
+      return { body: "Your link to the Android test is ready.", path: "/settings#android-test" };
+    case "test_yes":
+      return { body: "Wants in on the Android test.", path: "/admin/android-test" };
     case "forum_reply":
       return { body: "Replied to your topic.", path: at("/forum", n.topic_id) };
     case "pitch":
