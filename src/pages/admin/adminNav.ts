@@ -16,17 +16,20 @@ export interface AdminNav {
   groups: Array<{ group: string; items: MenuItem[] }>;
   kpis?: AdminOverview["kpis"];
 }
+/** The console stands inside the app's frame there. The website's copy of this file answers false. */
+export const inApp = isAppShell;
+
 export const AdminNavContext = createContext<AdminNav>({ groups: [] });
 export const useAdminNav = () => useContext(AdminNavContext);
 
 /** Where "back to ONUS" goes: the You tab holds the Admin row in the app. */
-export const homeOf = () => (isAppShell() ? "/you" : "/");
+export const homeOf = () => (inApp() ? "/you" : "/");
 
 /**
  * Room for the side menu? The app's own tabs can stand on the left of an open fold, so it needs more width there, and
  * a phone on its side is wide but far too low.
  */
-const query = () => `(min-width: ${isAppShell() ? 1100 : 860}px) and (min-height: 500px)`;
+const query = () => `(min-width: ${inApp() ? 1100 : 860}px) and (min-height: 500px)`;
 const watch = (cb: () => void) => {
   const m = window.matchMedia(query());
   m.addEventListener("change", cb);

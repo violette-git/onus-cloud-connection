@@ -35,8 +35,7 @@ import { useAuth } from "../../auth/AuthProvider";
 import { LogoMark } from "../../components/Logo";
 import { ErrorState } from "../../components/States";
 import { ButtonLink, cx } from "../../components/ui";
-import { isAppShell } from "../../app/shell";
-import { AdminNavContext, homeOf, useSideMenu, type AdminNav } from "./adminNav";
+import { AdminNavContext, homeOf, inApp, useSideMenu, type AdminNav } from "./adminNav";
 import { SkeletonRows } from "./kit";
 import "./phone.css";
 import { ADMIN_DEMO, ROLE_LABEL, adminKeys, fetchOverview, fetchSongChecks, fetchWhoami, type AdminCap, type AdminWhoami } from "../../lib/features/admin";
@@ -152,11 +151,11 @@ function Shell({ me }: { me: AdminWhoami }) {
   const waiting = nav.groups.flatMap((g) => g.items).reduce((a, i) => a + (i.n ?? 0), 0);
   // The app remembers where each page was left. The website does not, and a long list would open the next page at its end.
   useLayoutEffect(() => {
-    if (!side && !isAppShell() && !window.location.hash) window.scrollTo(0, 0);
+    if (!side && !inApp() && !window.location.hash) window.scrollTo(0, 0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
   // In the app this stands inside the app's own <main>.
-  const Main = isAppShell() ? "div" : "main";
+  const Main = inApp() ? "div" : "main";
 
   return (
     <AdminNavContext.Provider value={nav}>
