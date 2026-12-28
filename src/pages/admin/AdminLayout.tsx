@@ -288,7 +288,9 @@ function TopBar({ inMenu, waiting, home }: { inMenu: boolean; waiting: number; h
         </Link>
       )}
       <Link to={home} className="ad-out">
-        Back to ONUS
+        <span>
+          <span className="ad-long">Back to </span>ONUS
+        </span>
         <X aria-hidden />
       </Link>
     </header>

@@ -773,7 +773,8 @@ export const adminKeys = {
   health: ["admin", "health"] as const,
   team: ["admin", "team"] as const,
   audit: ["admin", "audit"] as const,
-  flags: ["feature_flags"] as const,
+  /** Not the key of the site's own switches (lib/flags.ts): those are another shape, and sharing it stopped the Flags page. */
+  flags: ["feature_flags", "admin"] as const,
   deckNow: ["admin", "deck-now"] as const,
   streamSettings: ["admin", "stream-settings"] as const,
 };
@@ -820,7 +821,7 @@ export const useUserUnban = () => useAdminWrite(userUnban);
 export const useErrorSet = () => useAdminWrite(errorSet);
 export const useRoleSet = () => useAdminWrite(roleSet);
 /** Also refreshes the site-wide flag reads (src/lib/flags.ts may use its own key). */
-export const useFlagSet = () => useAdminWrite(flagSet, [adminKeys.flags, ["flags"]]);
+export const useFlagSet = () => useAdminWrite(flagSet, [["feature_flags"], ["flags"]]);
 export const useStreamSwitch = () => useAdminWrite(setStreamSwitch, [adminKeys.streamSettings, ["radio", "stream"]]);
 
 /* ---------------- bulk labels (genres, style, model version and AI label) ---------------- */

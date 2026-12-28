@@ -1,5 +1,6 @@
 // The admin console on a phone: the row on the You tab, the menu, the way back, the music, and every page at every size. Demo data only.
-import { uuid } from "../mock-data.mjs";
+import { fakeSession, mockRest, uuid } from "../mock-data.mjs";
+import { song } from "./add-songs.mjs";
 
 const PAGES = ["menu", "", "analytics", "listeners", "health", "moderation", "provenance", "song-checks", "game", "errors", "songs", `songs/${uuid(9000)}`, "labels", "users", `users/${uuid(10)}`, "radio", "discord", "posts", "flags", "team", "audit"];
 const nameOf = (p) => (p === "" ? "overview" : p.replace(/\/.*/, "-one"));
@@ -13,7 +14,22 @@ export default async ({ open, say, picture, seen, sideways, APP, SUPABASE }) => 
   }];
   if (APP) {
     // 1. A song plays, You, the row, the menu, a page and back: the music never stops.
-    const p = await open("/explore", { routes: [role("owner")] });
+    const sound = song({ title: "Demo quiet", tagged: false, seconds: 60 }).buffer;
+    const audio = ["**/radio/audio/**", (route) => {
+      const from = Number(/bytes=(\d+)/.exec(route.request().headers().range ?? "")?.[1] ?? 0);
+      return route.fulfill({ status: 206, contentType: "audio/wav", headers: { "accept-ranges": "bytes", "content-range": `bytes ${from}-${sound.length - 1}/${sound.length}` }, body: sound.subarray(from) });
+    }];
+    // The demo files have no address of their own.
+    const files = ["**/rest/v1/radio_tracks*", (route) => {
+      const q = route.request();
+      if (q.method() !== "GET" || !new URL(q.url()).searchParams.get("select")?.includes("car_r2_key")) return route.fallback();
+      const r = mockRest("GET", q.url(), q.headers().accept ?? "", fakeSession().user, null);
+      const fill = (x) => x && { ...x, r2_key: x.r2_key ?? `radio/${"1".repeat(32)}.mp3` };
+      const body = JSON.parse(r.body);
+      return route.fulfill({ status: r.status, headers: r.headers, body: JSON.stringify(Array.isArray(body) ? body.map(fill) : fill(body)) });
+    }];
+    const p = await open("/explore?tab=trending", { routes: [role("owner"), files, audio] });
+    const at = () => p.locator(".oa-mini .oa-prog").evaluate((e) => parseFloat(e.style.width));
     await p.locator('.oa-row button[aria-label^="Play "]').first().click();
     const mini = p.locator(".oa-mini");
     await seen(mini);
@@ -26,7 +42,9 @@ export default async ({ open, say, picture, seen, sideways, APP, SUPABASE }) => 
     await picture(p, "you");
     await row.getByRole("link").click();
     say("it opens the menu", await seen(p.locator(".ad-ticket")));
-    say("the same player goes on under it", (await p.locator('.oa-mini[data-same="yes"]').count()) === 1);
+    const t = await at();
+    await p.waitForTimeout(2500);
+    say("the same song goes on under it", (await p.locator('.oa-mini[data-same="yes"]').count()) === 1 && (await at()) > t && t > 0, `${t} to ${await at()}`);
     await picture(p, "menu-playing");
     await p.locator(".ad-ticket", { hasText: "Moderation" }).click();
     say("a ticket opens its page", await seen(p.getByRole("heading", { name: "Moderation" })));
