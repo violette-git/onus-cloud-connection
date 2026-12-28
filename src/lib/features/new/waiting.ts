@@ -117,6 +117,9 @@ export function namesOf(names: string[]): string {
   return `${names[0]}, ${names[1]} and ${more} ${more === 1 ? "other" : "others"}`;
 }
 
+/** On a slip there is room for one name: "Ada and 3 others". */
+export const shortNames = (names: string[]): string => (names.length < 3 ? names.join(" and ") : `${names[0]} and ${names.length - 1} others`);
+
 /** The page someone is on already shows this one, so nothing has to drop in. */
 export function onScreen(path: string, kind: AlertKind, to: string): boolean {
   const here = path.replace(/\/+$/, "").toLowerCase();

@@ -45,7 +45,7 @@ export default async ({ open, say, picture, seen, sideways, APP, SUPABASE }) => 
   const l = await open(APP ? "/player" : "/radio", { routes: [many.route] });
   await l.waitForTimeout(1200);
   await again(l);
-  say("three likes of a song are one slip", (await seen(slip(l).getByText(/and 1 other$/))) && (await slip(l).count()) === 1, await slip(l).textContent().catch(() => ""));
+  say("three likes of a song are one slip", (await seen(slip(l).getByText(/and 2 others$/))) && (await slip(l).count()) === 1, await slip(l).textContent().catch(() => ""));
   await l.waitForTimeout(600);
   await picture(l, "phone-slip-likes");
   if (APP) say("the full player has the bell and its number", await seen(l.locator(".oa-head .al-n")));

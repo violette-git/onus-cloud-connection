@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { alertKind, countText, foldArrivals, foldNotes, kindWords, namesOf, onScreen, waitingTo, waitingWords } from "./waiting.ts";
+import { alertKind, countText, foldArrivals, foldNotes, kindWords, namesOf, onScreen, shortNames, waitingTo, waitingWords } from "./waiting.ts";
 
 const who = (h) => ({ handle: h, display_name: h.toUpperCase(), avatar_url: null });
 const note = (id, kind, handle, mins, more = {}) => ({ id, kind, actor: who(handle), created_at: new Date(Date.UTC(2026, 11, 28, 20) - mins * 60000).toISOString(), ...more });
@@ -28,6 +28,7 @@ test("kinds, counts and words", () => {
   assert.equal(namesOf(["A", "B"]), "A and B");
   assert.equal(namesOf(["A", "B", "C"]), "A, B and 1 other");
   assert.equal(namesOf(["A", "B", "C", "D"]), "A, B and 2 others");
+  assert.deepEqual([["A", "B"], ["A", "B", "C"]].map(shortNames), ["A and B", "A and 2 others"]);
   assert.equal(kindWords(["follow", "tag", "song_like", "crew_ask"]), "Comments, likes, follows, updates");
   assert.equal(waitingWords({ messages: 1, notes: 2 }), "1 unread message and 2 new notifications");
   assert.equal(waitingTo({ messages: 0, notes: 2 }), "/notifications");
