@@ -246,5 +246,6 @@ html[data-onus-app] [aria-live="polite"].fixed { bottom: 150px; }
 @keyframes oa-blink { 50% { opacity: 0.25; } }
 
 /* The Admin row on the You tab (AdminLead.tsx) */
+.oa-admin { margin-top: 12px; }
 .oa-admin .oa-lead > svg { color: var(--acid); }
 .oa-adminn { flex: none; display: inline-grid; place-items: center; min-width: 32px; height: 30px; padding: 0 9px; border-radius: var(--cut-s); background: var(--flare); color: var(--night); font-weight: 800; font-stretch: 80%; font-variant-numeric: tabular-nums; }

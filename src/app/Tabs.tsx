@@ -582,8 +582,8 @@ export function YouPage() {
             </Link>
           )}
           <Doors />
-          <DaysCard className="mx-4 my-3" />
           <AdminLead />
+          <DaysCard className="mx-4 my-3" />
           <Lead icon={<Music2 aria-hidden />} title="Your songs" to="/my-songs" />
           <Lead icon={<Plus aria-hidden />} title="Add songs" note="Files, a ZIP or Suno links, one or many at once" to="/songs/new" />
           <Lead icon={<Radio aria-hidden />} title="Send a song to the radio" note="It joins the shuffle for everyone" to="/radio/station#send-h" />
