@@ -1,7 +1,9 @@
 import { Link } from "react-router-dom";
+import { useAdsOn } from "../lib/features/paidSpot";
 import { Prose } from "../components/Prose";
 
 export default function PrivacyPage() {
+  const ads = useAdsOn();
   return (
     <Prose title="Privacy" updated="December 28, 2026">
       <section>
@@ -249,8 +251,21 @@ export default function PrivacyPage() {
         </p>
       </section>
       <section>
-        <h2>No selling, no ads</h2>
-        <p>We do not sell your data and we do not run ads.</p>
+        {ads.on ? (
+          <>
+            <h2>No selling, one paid spot</h2>
+            <p>
+              We do not sell your data. ONUS can show one small card from a sponsor, always marked Paid ad or Paid link. Everyone sees the same card: it is not picked
+              by who you are or what you listen to, ONUS does not count who sees or presses it, and the sponsor gets nothing about you. If you press its link you go to
+              the sponsor's own website, where their privacy rules apply. If you hide the card, your device keeps the date it may come back.
+            </p>
+          </>
+        ) : (
+          <>
+            <h2>No selling{ads.known ? ", no ads" : ""}</h2>
+            <p>{ads.known ? "We do not sell your data and we do not run ads." : "We do not sell your data."}</p>
+          </>
+        )}
       </section>
     </Prose>
   );

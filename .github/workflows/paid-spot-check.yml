@@ -1,0 +1,34 @@
+# Checks the paid spot in Chrome with demo data. No secrets, nothing live is read or changed.
+name: Paid spot check
+on:
+  push:
+    branches: ["paid-spot*", "app-paid-spot*"]
+  workflow_dispatch:
+concurrency:
+  group: paid-spot-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: write
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      KIND: ${{ startsWith(github.ref_name, 'app') && 'app' || 'site' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npx tsc --noEmit && npx vite build
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/paid-spot-check.mjs out
+      - name: Save the pictures to a git ref
+        if: always()
+        run: |
+          mkdir -p out; cd out; cat report.md >> "$GITHUB_STEP_SUMMARY" || true
+          git init -q; git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A; git commit -q --allow-empty -m "Paid spot check (${{ github.sha }})"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "HEAD:refs/onus-shots/paid-spot-$KIND"
