@@ -2,6 +2,7 @@
 import { supabase } from "../supabase";
 import type { Song } from "../types";
 import type { DayCount } from "./new/tools";
+import type { MyChartSong } from "../trending";
 
 export * from "./new/tools";
 
@@ -28,6 +29,11 @@ export interface Stats {
   songs_total: number;
 }
 export const fetchStats = (days: number) => call<Stats>("my_stats", { p_days: days });
+/** Your songs on trending and what moved them (migration 20261230150000). */
+export const fetchMyChart = async () => {
+  const d = await call<{ need?: number; songs?: MyChartSong[] } | null>("my_chart");
+  return { need: d?.need ?? 3, songs: Array.isArray(d?.songs) ? d.songs : [] };
+};
 
 export interface PressKit {
   mine: boolean;

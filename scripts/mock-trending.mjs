@@ -19,11 +19,21 @@ export function mock_trending({ uuid, songs }) {
   const long = typeof process !== "undefined" && process.env?.LONG_CHART === "1";
   const rest = songs.map((s) => s.id).filter((id) => !demoHot.some((h) => h.song_id === id));
   const ranked = long ? [...demoHot, ...rest.map((song_id, i) => ({ song_id, score: String((0.7 / (i + 2)).toFixed(3)), like_count: 1, dislike_count: 0, comment_count: 0, heat_count: 0 }))] : demoHot;
-  const chart = ranked.map((r, i) => ({ ...r, play_count: Math.max(0, 14 - 3 * i), finish_count: Math.max(0, 6 - 2 * i), was: [2, 1, 0, 4, 9][i] ?? (i % 4 === 3 ? 0 : Math.max(1, i + 1 + ((i * 7) % 5) - 2)), ...WHY[i % WHY.length] }));
+  const chart = ranked.map((r, i) => ({ ...r, play_count: Math.max(0, 14 - 3 * i), finish_count: Math.max(0, 6 - 2 * i), was: [2, 1, 0, 4, 9][i] ?? (i % 4 === 3 ? 0 : Math.max(1, i + 1 + ((i * 7) % 5) - 2)), ...WHY[i % WHY.length], tags: [[], ["split"], [], [], ["back"]][i] ?? [], host: i === 2 ? "Hush" : null, crew: i === 1 ? ["demo_listener"] : [] }));
 
   const hot_songs = (args = {}) => chart.slice(0, Math.max(1, Math.min(Number(args.p_limit ?? 20) || 20, 100)));
-  const chart_next = (args = {}) => rest.filter(() => !long).slice(0, Number(args.p_limit ?? 20)).map((song_id) => ({ song_id }));
+  const chart_next = (args = {}) => rest.filter(() => !long).slice(0, Number(args.p_limit ?? 20)).map((song_id, i) => ({ song_id, host: ["Dez", "Pepper", "Pops"][i] ?? null }));
   const note_signal = () => null;
+  const song_marks = (args = {}) => { const s = chart.find((r) => r.song_id === args.p_song); return { tags: s?.tags ?? [], host: s?.host ?? null }; };
+  const day = (n) => new Date(Date.now() - n * 86400000).toISOString().slice(0, 10);
+  const own = (id, more) => ({ id, title: songs.find((s) => s.id === id)?.title ?? "Demo song", cover_url: null, score: 4, was: 0, waits: false, best: null, days_on: 0, by_day: [], parts: [], lifts: [], tags: [], host: null, crew: [], ...more });
+  const my_chart = () => ({
+    need: 3,
+    songs: [
+      own(uuid(701), { rank: 3, was: 6, best: 2, days_on: 12, by_day: [9, 8, 8, 6, 5, 5, 2, 3, 4, 7, 6, 6].map((rank, i) => ({ d: day(12 - i), rank })), parts: [{ k: "comment", share: 45 }, { k: "play", share: 25 }, { k: "like", share: 20 }, { k: "deep", share: 5 }, { k: "host", share: 5 }, { k: "dislike", share: -5 }], lifts: ["growing", "small"], host: "Hush", crew: ["demo_creator"] }),
+      own(songs.find((s) => s.owner_id === songs.find((x) => x.id === uuid(701))?.owner_id && s.id !== uuid(701))?.id ?? uuid(704), { rank: null, waits: true, parts: [{ k: "like", share: 100 }] }),
+    ],
+  });
   // Demo charts: a few ranked songs each, songs to fill the ones that have them, and one chart with nothing in it.
   const row = (song_id, i, ranked, score) => ({ song_id, ranked, score, like_count: Math.max(0, 6 - i), dislike_count: 0, comment_count: Math.max(0, 3 - i), heat_count: 0, play_count: Math.max(0, 9 - i) });
   const charts = (args = {}) => {
@@ -44,7 +54,7 @@ export function mock_trending({ uuid, songs }) {
 
   return {
     tables: {},
-    rpcs: { hot_songs, chart_next, note_signal, charts, charts_menu },
+    rpcs: { hot_songs, chart_next, note_signal, charts, charts_menu, song_marks, my_chart },
     mockRoutes: [
       ["explore-trending-hot", "/explore", "How trending works"],
       ["home-trending-now", "/", "Trending now"],

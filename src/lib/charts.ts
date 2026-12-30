@@ -2,7 +2,7 @@
 // (supabase/migrations/20261230060000_onus_trending_charts.sql). No React and no Supabase here.
 
 import type { Song } from "./types";
-import { mergeRanked, readHotRows, type TrendingSong } from "./trending";
+import { mergeRanked, readHotRows, readHosts, withHosts, type TrendingSong } from "./trending";
 
 export type ChartKind = "rising" | "following" | "new_artists" | "gems" | "genre" | "month" | "all_time" | "week";
 
@@ -82,5 +82,5 @@ export interface ChartResult {
 export function splitChart(data: unknown, songs: Song[]): ChartResult {
   const fills = new Set(Array.isArray(data) ? data.filter((r) => r?.ranked === false).map((r) => r.song_id as string) : []);
   const all = mergeRanked(readHotRows(data), songs);
-  return { items: all.filter((i) => !fills.has(i.song.id)), next: all.filter((i) => fills.has(i.song.id)).map((i) => i.song) };
+  return { items: all.filter((i) => !fills.has(i.song.id)), next: withHosts(all.filter((i) => fills.has(i.song.id)).map((i) => i.song), readHosts(data)) };
 }
