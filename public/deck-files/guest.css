@@ -26,3 +26,4 @@
 .guest-steps button { flex: none; }
 @media (max-width: 639px) { .guest-hero { padding-inline: 6px; } .guest-time, .guest-hero.soon .guest-time { font-size: min(19vw, 27vh); } }
 @media (max-width: 639px) { .guest-songs li { flex-wrap: wrap; } .guest-song { flex: 1 1 100%; } .guest-now .row { flex-wrap: wrap; } .guest-songs li .row { margin-left: 0; } }
+.guest-key { margin: 0; } .guest-key label { display: block; font-size: 15px; color: var(--soft); margin-bottom: 5px; } .guest-key.field > .row { display: flex; flex-wrap: nowrap; gap: 8px; margin: 0; } .guest-key input { flex: 1; min-width: 0; }

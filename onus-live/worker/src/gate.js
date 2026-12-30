@@ -42,6 +42,10 @@ export async function handle(req, env, station) {
       const shows = pass.role === 'owner' ? pass.shows : [pass.show];
       return json(200, await station.pass({ role: pass.role, user: pass.user, show: pass.role === 'guest' ? pass.show.id : null, shows: shows.map((s) => forStation(s, s.guest_id)) }));
     }
+    if (p === '/feed' && req.method === 'POST') { // the guest's own streaming app: an address and a key for this show only
+      const b = await req.json().catch(() => ({})), pass = await rpc(env, auth, 'live_pass', { p_role: 'guest', p_show: String(b.show || '') });
+      return json(200, await station.feed({ show: pass.show.id, on: b.on !== false, shows: [forStation(pass.show, pass.show.guest_id)] }));
+    }
     if (p === '/withdraw' && req.method === 'POST') { const b = await req.json().catch(() => ({})); await rpc(env, auth, 'live_pass', { p_role: 'owner' }); return json(200, await station.withdraw(String(b.show || ''))); }
     if (p === '/machine' && req.method === 'GET') { await rpc(env, auth, 'live_pass', { p_role: 'owner' }); return json(200, await station.machine()); }
     if (p === '/recordings' && req.method === 'GET') { await rpc(env, auth, 'live_pass', { p_role: 'owner' }); return json(200, { recordings: await recordings(env, url.origin) }); }

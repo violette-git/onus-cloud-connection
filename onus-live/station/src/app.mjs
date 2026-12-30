@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
 import { FRAME_MS } from './dsp.mjs';
 import { AudioIn } from './audioin.mjs';
+import { Feed } from './feed.mjs';
 import { SongPlayer, fileSchedule } from './songs.mjs';
 import { Mixer } from './mixer.mjs';
 import { Monitor } from './monitor.mjs';
@@ -28,7 +29,7 @@ export const DEFAULTS = {
   schedule: null, scheduleFile: null, fallbackFile: null, dumpClip: null, channel: null,
   delaySec: 10, jitterMs: 1500, ownerJitterMs: 300, leadMs: 12000, mic: {},
   segSeconds: 4, bitrate: '192k', monitorBitrate: '96k', windowSegments: 8, preRollSec: 30, tailSec: 30, always: false,
-  adminToken: null, origins: [], allowNoOrigin: false, trustProxy: false, keyTtlMs: 60000, maxFails: 10, serveFiles: true, showDefaults: {},
+  adminToken: null, origins: [], allowNoOrigin: false, trustProxy: false, feedProtocols: undefined, keyTtlMs: 60000, maxFails: 10, serveFiles: true, showDefaults: {},
   sink: { kind: 'folder' },
 };
 const OPEN = 1;
@@ -72,7 +73,7 @@ export async function createStation(config = {}) {
     const end = o.startAt + minutes * 60000;
     for (const r of runs.values()) if (r.s.id !== id && r.s.phase !== 'over' && o.startAt < Clock.endsAt(r.s) && end > r.s.startAt) throw new Error('Another show is booked at that time.');
     const s = Clock.make({ ...cfg.showDefaults, ...o, id, minutes, delaySec: cfg.delaySec, bookedAt: o.startAt });
-    runs.set(id, { s, guest: null, ins: [], cap: false, drainTill: 0 }); step(runs.get(id), { type: 'tick' }); save(); return runs.get(id).s; // a show added late opens its door at once
+    runs.set(id, { s, guest: null, ins: [], cap: false, drainTill: 0, feed: old?.feed || null }); step(runs.get(id), { type: 'tick' }); save(); return runs.get(id).s; // a show added late opens its door at once
   }
   /** One event into the rules, and what they say to do about it. */
   function step(r, ev) {
@@ -97,7 +98,7 @@ export async function createStation(config = {}) {
         if (r.s.startedAt) later(r.s.why === 'stopped' ? t + 1000 : t + J + D, r.s.id, 'end', end);
       } else if (f.do === 'dump') dump();
       else if (f.do === 'withdraw_key') {
-        keys.withdraw({ show: r.s.id }); r.drainTill = t + J; const g = r.guest; r.guest = null;
+        keys.withdraw({ show: r.s.id }); r.drainTill = t + J; const fd = r.feed; r.feed = null; if (fd) { fd.in?.close(); fd.in = null; fd.stop(); } const g = r.guest; r.guest = null;
         if (g) { send(g, { t: 'bye', why: r.s.why }); drop(g, 4001, 'show over'); }
       }
     }
@@ -105,6 +106,22 @@ export async function createStation(config = {}) {
     return refused;
   }
   Object.defineProperty(mixer, 'nearGuest', { get: () => !!liveRun() });
+  /** The guest's sound comes from their own streaming app and not from their page. url null: back to the page. The page stays open for the clock, the talkback and the messages. */
+  function setFeed(id, url) {
+    const no = (m) => { throw Object.assign(new Error(m), { code: 409 }); }, r = runs.get(id); if (!r) no('There is no such show.'); if (r.s.phase === 'over') no('This show is over.');
+    if (url && !/^[a-z]+:\/\/\S+$/.test(url)) throw new Error('That is not an address.'); if ((r.feed?.url || null) === (url || null)) return;
+    const old = r.feed; r.feed = null; if (old) { old.in?.close(); old.in = null; old.stop(); } const g = r.guest; if (g?.in) { g.in.close(); g.in = null; } if (r.s.connected) step(r, { type: 'leave' });
+    if (!url) { if (g) { g.joined = false; send(g, { t: 'source', source: 'page' }); } return; }
+    let next = 0; const f = r.feed = new Feed({ url, ffmpeg: cfg.ffmpeg, log, ...(cfg.feedProtocols ? { protocols: cfg.feedProtocols } : {}),
+      onFrame: (seq, pcm) => {
+        if (r.feed !== f || r.s.phase === 'over') return;
+        if (!f.in) { if (Date.now() < next) return; next = Date.now() + 1000; if (step(r, { type: 'join' })) return; f.in = new AudioIn({ codec: 'pcm', jitterMs: J, log }); if (r.cap) f.in.from = 0; r.ins.push(f.in); }
+        f.in.push(seq, pcm);
+      },
+      onDown: () => { if (r.feed !== f) return; f.in?.close(); f.in = null; if (r.s.phase !== 'over' && r.s.connected) step(r, { type: 'leave' }); } });
+    if (g) send(g, { t: 'source', source: 'app' });
+  }
+  const inOf = (r) => (r.feed ? r.feed.in : r.guest?.in);
   function cutGuest(r, fadeMs) { r.cap = false; for (const i of r.ins) i.kill(); r.ins = []; mixer.cutToSongs(fadeMs, r.s.id); }
   function dump() {
     mixer.dump(loopT || Date.now());
@@ -170,7 +187,7 @@ export async function createStation(config = {}) {
   function control() { // four times a second
     const t = Date.now();
     for (const [id, r] of runs) { if (r.s.phase !== 'over') step(r, { type: 'tick', db: r.s.connected && r.ins.length ? r.ins[r.ins.length - 1].db : undefined }); else if (t - r.s.endedAt > 3600000) { runs.delete(id); save(); } }
-    const want = wantStream(), need = want || hls.on || [...conns].some((c) => c.in || c.mon || c.ear);
+    const want = wantStream(), need = want || hls.on || [...conns].some((c) => c.in || c.mon || c.ear) || [...runs.values()].some((r) => r.feed?.in);
     if (need && !loopOn && !stopping) startLoop();
     if (need) idleSince = null; else if (loopOn) { idleSince ??= t; if (t - idleSince > 3000) stopLoop(); }
     if (want) { tail = null; if (!hls.on && !stopJob && loopOn && (songs.good || t - loopAt > 3000)) { hls.start(loopT); airKey = ''; } else if (hls.on && !now.onStream && hls.segs.length) { now.onStream = true; now.beat(); } }
@@ -186,7 +203,7 @@ export async function createStation(config = {}) {
   function gone(c) {
     if (c.gone) return; c.gone = true; conns.delete(c); desks.delete(c); clearTimeout(c.helloTimer); c.ear?.stop(); c.ear = null;
     if (c.mon) { mixer.monitors.delete(c.mon); c.mon.stop(); c.mon = null; }
-    if (c.role === 'guest') { c.in?.close(); const r = c.run; if (r && r.guest === c) { r.guest = null; if (c.joined && r.s.phase !== 'over' && r.s.connected) step(r, { type: 'leave' }); } }
+    if (c.role === 'guest') { c.in?.close(); const r = c.run; if (r && r.guest === c) { r.guest = null; if (c.joined && !r.feed && r.s.phase !== 'over' && r.s.connected) step(r, { type: 'leave' }); } }
     if (c.role === 'owner') { c.in?.kill(); if (mic === c) { mic = null; if (mixer.mic.open) toDesk({ t: 'notice', level: 'warn', text: 'The mic\'s connection dropped, so the mic is closed.' }); mixer.micClose(); mixer.setTalkback(false); } }
   }
   function refuse(c, why, text, code = 4003) { send(c, { t: 'refused', why, text }); drop(c, code, why); }
@@ -203,22 +220,22 @@ export async function createStation(config = {}) {
     clearTimeout(c.helloTimer); c.role = who.role; c.user = who.user; c.codec = codec; c.bucket = new Bucket(codec === 'pcm' ? 250000 : 64000, codec === 'pcm' ? 2500000 : 640000);
     send(c, { t: 'welcome', role: c.role, user: c.user, codec, now_ms: Date.now(), delay_ms: D, jitter_ms: c.role === 'guest' ? J : cfg.ownerJitterMs, lead_ms: LEAD, to_air_ms: SHIFT, ...(c.run ? { show: guestView(c.run) } : { shows: [...runs.values()].map((r) => r.s), log: logs.slice(-50) }) });
   }
-  function guestView(r) { const t = Date.now() + SHIFT, s = r.s; return { id: s.id, title: s.title || '', guest: s.guest, phase: s.phase, checked: s.checked, on_air: s.phase === 'live' && !s.holding, holding: s.holding, starts_in_ms: Math.max(0, s.startAt - t), left_ms: Clock.left(s, t), minutes: s.minutes, talkback: mixer.talkback }; }
+  function guestView(r) { const t = Date.now() + SHIFT, s = r.s; return { id: s.id, title: s.title || '', guest: s.guest, phase: s.phase, checked: s.checked, on_air: s.phase === 'live' && !s.holding, holding: s.holding, starts_in_ms: Math.max(0, s.startAt - t), left_ms: Clock.left(s, t), minutes: s.minutes, talkback: mixer.talkback, source: r.feed ? 'app' : 'page', connected: s.connected, ...(r.feed ? { app: r.feed.why } : {}) }; }
 
   const guestDoes = {
     join(c) {
-      if (c.joined) return; const r = c.run, no = step(r, { type: 'join' }); if (no) return refuse(c, 'door_shut', no);
-      c.joined = true; c.in = new AudioIn({ codec: c.codec, jitterMs: J, ffmpeg: cfg.ffmpeg, opusDecoder: cfg.opusDecoder, log }); if (r.cap) c.in.from = 0; r.ins.push(c.in);
-      if (c.monCodec !== 'none') { c.mon = new Monitor({ codec: c.monCodec, bitrate: cfg.monitorBitrate, ffmpeg: cfg.ffmpeg, log, live: () => r.cap && !r.s.holding && r.s.phase === 'live', send: (b) => { if (c.ws.readyState === OPEN && c.ws.bufferedAmount < 300000) c.ws.send(b); } }); mixer.monitors.add(c.mon); }
+      if (c.joined) return; const r = c.run, no = r.feed ? (r.s.phase === 'booked' ? `The door opens ${r.s.openMin} minutes before the show.` : null) : step(r, { type: 'join' }); if (no) return refuse(c, 'door_shut', no);
+      c.joined = true; if (!r.feed) { c.in = new AudioIn({ codec: c.codec, jitterMs: J, ffmpeg: cfg.ffmpeg, opusDecoder: cfg.opusDecoder, log }); if (r.cap) c.in.from = 0; r.ins.push(c.in); }
+      if (c.monCodec !== 'none' && !c.mon) { c.mon = new Monitor({ codec: c.monCodec, bitrate: cfg.monitorBitrate, ffmpeg: cfg.ffmpeg, log, live: () => r.cap && !r.s.holding && r.s.phase === 'live', send: (b) => { if (c.ws.readyState === OPEN && c.ws.bufferedAmount < 300000) c.ws.send(b); } }); mixer.monitors.add(c.mon); }
       send(c, { t: 'joined', show: guestView(r) });
     },
     check(c) { // the station listens for itself, whatever the page says
-      const i = c.in; if (!i) return; const st = i.stats, loss = st.got ? (st.lost + st.late) / (st.got + st.lost) : 1;
+      const i = inOf(c.run); if (!i) { if (c.run.feed) send(c, { t: 'check', ok: false, db: -120, loss: 0, text: c.run.feed.why === 'no_sound' ? 'Your app is connected but sends no sound. Turn on a sound source in it.' : 'Nothing from your app yet. Press Start streaming in it.' }); return; } const st = i.stats, loss = st.got ? (st.lost + st.late) / (st.got + st.lost) : 1;
       const ok = st.got >= 100 && i.db > -45 && i.db < -3 && loss < 0.03;
       const text = ok ? 'You sound good.' : st.got < 100 ? 'Not enough sound yet. Play or talk for a few seconds.' : i.db <= -45 ? 'Too quiet. Turn it up.' : i.db >= -3 ? 'Too loud. Turn it down.' : 'Your internet is dropping pieces of sound.';
       if (c.run.s.phase === 'green' || ok) step(c.run, { type: 'check', ok }); send(c, { t: 'check', ok, db: Math.round(i.db), loss: Number(loss.toFixed(3)), text });
     },
-    leave(c, m) { step(c.run, { type: 'leave', done: m.done === true }); if (m.done !== true || c.run.s.phase !== 'ending') { send(c, { t: 'bye', why: 'left' }); drop(c, 1000, 'left'); } },
+    leave(c, m) { if (!c.run.feed || m.done === true) step(c.run, { type: 'leave', done: m.done === true }); if (m.done !== true || c.run.s.phase !== 'ending') { send(c, { t: 'bye', why: 'left' }); drop(c, 1000, 'left'); } },
     chat(c, m) { const text = String(m.text || '').slice(0, 500); if (text && c.chat.take(1)) toDesk({ t: 'chat', show: c.run.s.id, from: c.run.s.guest, text, at: Date.now() }); },
   };
   const pick = (m) => { if (m.show) return runs.get(m.show); const o = [...runs.values()].filter((r) => r.s.phase !== 'over').sort((a, b) => a.s.startAt - b.s.startAt); return o.find((r) => r.s.phase === 'live' || r.s.phase === 'ending') || o[0]; };
@@ -265,7 +282,7 @@ export async function createStation(config = {}) {
     if (!loopOn && (songs.readAt == null || Date.now() + LEAD - songs.readAt > 5000)) songs.refresh(Date.now() + LEAD);
     const t = Date.now(), r1 = (x) => Math.round(x * 10) / 10, r = pick({}), g = r?.ins[r.ins.length - 1], at = t + LEAD, cur = songs.itemAt(at), nxt = songs.nextAfter(at), brief = (x) => x && { id: x.id, title: x.title, artist: x.artist, starts_ms: x.starts_ms, ends_ms: x.ends_ms };
     return { t: 'state', now_ms: t, air: mixer.forced ? 'songs' : mixer.air, on_air: nowItem, covering: mixer.cover, forced: mixer.forced, streaming: hls.on, on_stream: now.onStream,
-      show: r ? { ...r.s, key: undefined, ends_at: Clock.endsAt(r.s), left_ms: Clock.left(r.s, t + SHIFT), air_left_ms: Clock.left(r.s, t + LEAD) } : null,
+      show: r ? { ...r.s, key: undefined, source: r.feed ? 'app' : 'page', ends_at: Clock.endsAt(r.s), left_ms: Clock.left(r.s, t + SHIFT), air_left_ms: Clock.left(r.s, t + LEAD) } : null,
       levels: { program: r1(mixer.levels.program), songs: r1(mixer.levels.songs), guest: r1(g ? g.db : -120), guest_peak: r1(g ? g.peak : -120), mic: r1(mixer.levels.mic) },
       delay: { sec: cfg.delaySec, fill: r1(mixer.fill()), rebuilding_ms: Math.max(0, Math.round(mixer.rebuildUntil - t)) }, guest_line: g ? { ...g.stats, buffered_ms: g.bufferedMs() } : null,
       mic: { open: mixer.mic.open, mode: mixer.micMode, hold: mixer.hold, talkback: mixer.talkback, duckDb: mixer.mic.s.duckDb, gainDb: mixer.mic.s.gainDb }, recording: !!rec.cur, listeners, last: [...runs.values()].filter((x) => x.s.phase === 'over').map((x) => ({ ...x.s, key: undefined })).sort((a, b) => b.endedAt - a.endedAt)[0] || null, now: brief(cur), next: brief(nxt) };
@@ -274,7 +291,7 @@ export async function createStation(config = {}) {
   // ---------------------------------------------------------------- http
   const json = (res, code, o) => { const b = JSON.stringify(o); res.writeHead(code, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(b); };
   const readBody = (req) => new Promise((ok, no) => { let b = ''; req.on('data', (d) => { b += d; if (b.length > 20000) { no(new Error('too big')); req.destroy(); } }); req.on('end', () => { try { ok(b ? JSON.parse(b) : {}); } catch { no(new Error('That is not JSON.')); } }); });
-  function health() { const up = !hls.on || (hls.lastSegAt ? Date.now() - hls.lastSegAt < 20000 : Date.now() - loopAt < 30000) || tail != null, ok = !stopping && lagMs < 2000 && up; return { ok, uptime_s: Math.round((Date.now() - born) / 1000), running: loopOn, streaming: hls.on, lag_ms: Math.max(0, lagMs), encoder_restarts: hls.restarts, last_piece_ms: hls.lastSegAt, sink: sink.status(), sockets: conns.size, memory_mb: Math.round(process.memoryUsage().rss / 1048576) }; }
+  function health() { const up = !hls.on || (hls.lastSegAt ? Date.now() - hls.lastSegAt < 20000 : Date.now() - loopAt < 30000) || tail != null, ok = !stopping && lagMs < 2000 && up; return { ok, uptime_s: Math.round((Date.now() - born) / 1000), running: loopOn, streaming: hls.on, lag_ms: Math.max(0, lagMs), encoder_restarts: hls.restarts, last_piece_ms: hls.lastSegAt, sink: sink.status(), sockets: conns.size, feeds: [...runs.values()].filter((r) => r.feed).length, memory_mb: Math.round(process.memoryUsage().rss / 1048576) }; }
   const born = Date.now();
   async function onHttp(req, res) {
     const p = new URL(req.url, 'http://x').pathname;
@@ -286,6 +303,7 @@ export async function createStation(config = {}) {
         if (req.method === 'POST' && p === '/api/shows') return json(res, 200, { show: addShow({ id: b.id, guest: b.guest, user: b.user, title: b.title, startAt: Number(b.start_at), minutes: b.minutes, ...pickOpts(b) }) });
         if (req.method === 'GET' && p === '/api/shows') return json(res, 200, { shows: [...runs.values()].map((r) => r.s) });
         if (req.method === 'POST' && p === '/api/keys') return json(res, 200, issueKey(b));
+        if (req.method === 'POST' && p === '/api/feed') { setFeed(String(b.show || ''), b.url ? String(b.url) : null); return json(res, 200, { ok: true }); }
         if (req.method === 'POST' && p === '/api/withdraw') { const r = runs.get(b.show); if (r) ownerDoes.stop(null, { show: b.show }); return json(res, 200, { ok: !!r }); }
         if (req.method === 'POST' && p === '/api/admin-switch') { now.admin = b.on === null ? null : b.on === true; if (hls.on) now.beat(); return json(res, 200, { ok: true }); }
         if (req.method === 'POST' && p === '/api/listeners') { listeners = Number.isFinite(b.count) ? b.count : null; return json(res, 200, { ok: true }); }
@@ -337,16 +355,16 @@ export async function createStation(config = {}) {
       if (r.cap) later(Date.now() + 500, s.id, 'rec', (t) => { mixer.target = 'guest'; mixer.targetId = r.s.id; mixer.cover = true; rec.start(r.s, t); });
     }
     await new Promise((ok, no) => { server.once('error', no); server.listen(cfg.port, cfg.host, ok); });
-    timers = [setInterval(control, 250), setInterval(() => { if (desks.size) toDesk(deskState()); }, 100), setInterval(() => { for (const r of runs.values()) if (r.guest?.joined) send(r.guest, { t: 'state', ...guestView(r), db: Math.round(r.guest.in.db), buffered_ms: r.guest.in.bufferedMs() }); }, 500),
+    timers = [setInterval(control, 250), setInterval(() => { if (desks.size) toDesk(deskState()); }, 100), setInterval(() => { for (const r of runs.values()) if (r.guest?.joined) send(r.guest, { t: 'state', ...guestView(r), db: Math.round(inOf(r)?.db ?? -120), buffered_ms: inOf(r)?.bufferedMs() ?? 0 }); }, 500),
       setInterval(() => { if (hls.on) now.beat(); }, 5000), setInterval(() => { for (const c of conns) { if (!c.role) continue; if (Date.now() - c.seen > 5000) { c.ws.terminate(); gone(c); } else try { c.ws.ping(); } catch { /* gone */ } } }, 1000)];
     log('info', `station on port ${server.address().port}`); return api;
   }
   async function stop() {
     if (stopping) return; stopping = true; timers.forEach(clearInterval); for (const c of [...conns]) { send(c, { t: 'bye', why: 'station_restart' }); drop(c, 1012, 'station restart'); }
     save(); if (stopJob) await stopJob; const was = hls.on; await hls.stop(); stopLoop(); await rec.finish(); if (was || now.onStream) { now.onStream = false; now.beat(); }
-    for (const r of runs.values()) r.ins.forEach((i) => i.kill());
+    for (const r of runs.values()) { const f = r.feed; r.feed = null; f?.stop(); r.ins.forEach((i) => i.kill()); }
     await Promise.race([sink.idle(), new Promise((r) => setTimeout(r, 5000))]); wss.close(); server.closeAllConnections(); await new Promise((r) => server.close(r));
   }
-  const api = { cfg, start, stop, addShow, issueKey, health, deskState, mixer, hls, rec, now, runs, keys, logs, sink, songs, get port() { return server.address()?.port; }, SHIFT, J, D };
+  const api = { cfg, start, stop, addShow, issueKey, setFeed, health, deskState, mixer, hls, rec, now, runs, keys, logs, sink, songs, get port() { return server.address()?.port; }, SHIFT, J, D };
   return api;
 }

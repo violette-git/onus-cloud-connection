@@ -60,7 +60,7 @@ export class LiveLine {
   }
   closeCodec() { for (const k of ['enc', 'dec']) { try { this[k]?.close(); } catch { /* already */ } this[k] = null; } }
   frame(f) {
-    let p = 0, d = 0; for (let i = 0; i < 1920; i += 2) { const a = Math.abs(f[i]), b = Math.abs(f[i + 1]), x = f[i] - f[i + 1]; if (a > p) p = a; if (b > p) p = b; d += x * x; } this.peak = 20 * Math.log10(p + 1e-6); this.side = 10 * Math.log10(d / 960 + 1e-10); this.level = rms(f); this.onLevel(this.level); if (this.muted) f.fill(0); if (!this.live || !this.ws) return;
+    let p = 0, d = 0; for (let i = 0; i < 1920; i += 2) { const a = Math.abs(f[i]), b = Math.abs(f[i + 1]), x = f[i] - f[i + 1]; if (a > p) p = a; if (b > p) p = b; d += x * x; } this.peak = 20 * Math.log10(p + 1e-6); this.side = 10 * Math.log10(d / 960 + 1e-10); this.level = rms(f); this.onLevel(this.level); if (this.muted) f.fill(0); if (!this.live || !this.ws || this.deaf) return; // deaf: the sound goes another way (the guest's streaming app)
     if (this.ws.bufferedAmount > 400000) { this.skipped++; this.seq++; return; } // the line is choked: leave a hole rather than fall behind for good
     if (this.codec === 'pcm') { const o = new Int16Array(1920); for (let i = 0; i < 1920; i++) { const v = Math.max(-1, Math.min(1, f[i])); o[i] = v * 32767; } return this.post(this.ws, 2, new Uint8Array(o.buffer)); }
     if (!this.enc) return; this.ts = (this.ts ?? 0) + 20000; const a = new AudioData({ format: 'f32', sampleRate: 48000, numberOfFrames: 960, numberOfChannels: 2, timestamp: this.ts, data: f }); this.enc.encode(a); a.close();

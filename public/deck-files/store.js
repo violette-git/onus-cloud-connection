@@ -46,7 +46,7 @@ const S = {
   took(m) {
     this.st = m; this.skew = m.now_ms - Date.now(); this.onNow = m.air === 'guest' ? 'guest' : m.on_air?.title === 'Live on the mic' || m.mic.open && m.air !== 'songs' ? 'mic' : 'songs';
     if (m.mic.open !== this.mic.open) { this.mic.open = m.mic.open; this.mic.openedAt = Date.now(); } this.mic.talkback = m.mic.talkback; const was = this.show.phase; this.pick(); const s = this.show;
-    const sig = [s.id, s.phase, s.holding, s.connected, s.checked, s.minutes, s.dumps, m.mic.open, m.mic.mode, m.mic.hold, m.mic.talkback, this.onNow, m.streaming, m.forced, m.covering, this.mic.device].join('|'); if (sig !== this.sig) { this.sig = sig; if (was !== 'over' && s.phase === 'over') setTimeout(() => this.loadRecs(), 15000); this.later(); }
+    const sig = [s.id, s.source, s.phase, s.holding, s.connected, s.checked, s.minutes, s.dumps, m.mic.open, m.mic.mode, m.mic.hold, m.mic.talkback, this.onNow, m.streaming, m.forced, m.covering, this.mic.device].join('|'); if (sig !== this.sig) { this.sig = sig; if (was !== 'over' && s.phase === 'over') setTimeout(() => this.loadRecs(), 15000); this.later(); }
   },
   later() { if (this.due) return; this.due = setTimeout(() => { this.due = null; if ($('dialog').hidden && !(document.activeElement && document.activeElement.type === 'range')) UI.draw(); else this.later(); }, 60); },
   async openLine() {
@@ -69,7 +69,7 @@ const S = {
     return w.map((t) => `<p class="mic-warn">${t} ${this.page === 'deck' ? '' : btn('Change it on Deck', 'go', 'deck', 's')}</p>`).join('');
   },
 };
-const Sound = { levels() { const l = S.st?.levels, on = l && S.st.streaming, p = on ? l.program : -90; if (S.view === 'guest') return { guest: S.line?.live || S.captured ? (S.line.level ?? -90) + 6 : -90 }; return { l: p, r: p, music: on ? l.songs : -90, mic: l ? Math.max(l.mic, -90) : -90, guest: l ? l.guest + 6 : -90 }; } };
+const Sound = { levels() { const l = S.st?.levels, on = l && S.st.streaming, p = on ? l.program : -90; if (S.view === 'guest' && guestWay() === 'app') return { guest: (guestSt().appDb ?? -96) + 6 }; if (S.view === 'guest') return { guest: S.line?.live || S.captured ? (S.line.level ?? -90) + 6 : -90 }; return { l: p, r: p, music: on ? l.songs : -90, mic: l ? Math.max(l.mic, -90) : -90, guest: l ? l.guest + 6 : -90 }; } };
 
 /* Listening. With the line open you hear the station itself (or just the guest). Without it, the song list from the same second as everyone. */
 const songEar = { on: false, a: null, id: null, go(on) { this.on = on; if (!on) { this.a?.pause(); this.a = null; this.id = null; return; } this.follow(); }, follow() { if (!this.on) return; const c = S.cur(); if (c.none || c.id === this.id) return; this.id = c.id; this.a?.pause(); const a = this.a = new Audio(c.url); a.onloadedmetadata = () => { a.currentTime = Math.max(0, (S.now() - c.at) / 1000); }; a.play().catch(() => {}); } };
