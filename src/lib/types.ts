@@ -173,6 +173,12 @@ export interface Message {
   body: string;
   created_at: string;
   read_at: string | null;
+  /** The message it answers. */
+  reply_to?: string | null;
+  edited_at?: string | null;
+  /** Taken away by its writer. Its words are gone, a note that it was there stays. */
+  deleted_at?: string | null;
+  reactions?: Array<{ emoji: string; user_id: string; created_at: string }>;
   /** A song sent along. has_song stays true when that song is gone, and then song is null. */
   song_id?: string | null;
   has_song?: boolean;
