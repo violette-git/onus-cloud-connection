@@ -44,6 +44,20 @@ async function open(width, height) {
 }
 const wide = (page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
+// The artist's own page, and a song's page with its tags.
+async function numbers(page, name, file) {
+  await page.goto(`${BASE}/stats`);
+  const h = page.getByRole("heading", { name: "On trending, and why" });
+  await h.waitFor({ timeout: 20000 });
+  await h.evaluate((e) => e.scrollIntoView({ block: "start" }));
+  await page.waitForTimeout(200);
+  want(`${name}: Your numbers fits the width`, (await wide(page)) <= 0, String(await wide(page)));
+  await page.screenshot({ path: `${OUT}/${file}-${name}.png` });
+  await page.goto(`${BASE}/songs/${uuid(703)}`);
+  await page.getByText("Split the room").first().waitFor({ timeout: 20000 });
+  want(`${name}: the song page fits the width`, (await wide(page)) <= 0, String(await wide(page)));
+}
+
 async function site([name, w, h]) {
     const { ctx, page } = await open(w, h);
     await page.goto(`${BASE}/`);
@@ -85,6 +99,7 @@ async function site([name, w, h]) {
     const look = page.locator("section", { has: page.getByRole("heading", { name: "Second look", exact: true }) }).last();
     await look.scrollIntoViewIfNeeded();
     want(`${name}: Second look has 12 songs`, (await look.locator("li").count()) === 12);
+    await numbers(page, name, "stats");
     await page.screenshot({ path: `${OUT}/second-look-${name}.png` });
     await ctx.close();
 }
@@ -127,6 +142,7 @@ async function app([name, w, h]) {
   const look = page.getByRole("heading", { name: "Second look", exact: true });
   await look.scrollIntoViewIfNeeded();
   await page.screenshot({ path: `${OUT}/app-second-look-${name}.png` });
+  await numbers(page, name, "app-stats");
   await ctx.close();
 }
 const APP = process.env.KIND === "app";

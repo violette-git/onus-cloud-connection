@@ -28,3 +28,16 @@ create table public.push_prefs (user_id uuid primary key default auth.uid(), mes
 create table public.push_log (kind text);
 create function public.push_call() returns trigger language plpgsql as $$ begin insert into public.push_log values (new.kind); return null; end $$;
 create trigger zz_push_call after insert on public.notifications for each row execute function public.push_call();
+alter table public.comments add column parent_id uuid;
+alter table public.songs add column cover_url text;
+create table public.song_credits (song_id uuid references public.songs(id) on delete cascade, person_id uuid references public.profiles(id) on delete cascade, role text not null, unique (song_id, person_id, role));
+create table public.radio_hosts (id text primary key, name text not null, sort int not null default 0);
+insert into public.radio_hosts values ('main', 'Dez', 1), ('loud', 'Pepper', 3), ('second', 'Pops', 4);
+create table public.radio_host_cast (channel_id text primary key, host text, second text, swap_genres text[] not null default '{}', swap_host text);
+insert into public.radio_host_cast values ('beats', 'main', 'second', '{Soul}', 'loud'), ('heavy', 'loud', null, '{}', null);
+create table public.radio_host_settings (id int primary key default 1, enabled boolean not null default false);
+insert into public.radio_host_settings default values;
+create function public.radio_ready_track(p uuid) returns uuid language sql stable as $$ select t.id from public.radio_tracks t where t.song_id = p and t.status = 'active' limit 1 $$;
+create function public.radio_held(p uuid) returns boolean language sql stable as $$ select false $$;
+create table public.curators (user_id uuid, created_at timestamptz);
+create view public.profile_badges with (security_invoker = true) as select u.user_id as profile_id, 'curator'::text as kind, 'Curator'::text as label, null::uuid as challenge_id, null::text as challenge_title, null::int as rank, null::uuid as song_id, u.created_at as awarded_at from public.curators u;

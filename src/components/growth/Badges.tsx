@@ -1,10 +1,10 @@
 /**
- * Exposure for getting heard: the badges on a profile (challenge wins, Founding artist and Curator) and the
+ * Exposure for getting heard: the badges on a profile (challenge wins, Founding artist, First to find it and Curator) and the
  * "Challenge winners" strip on Home. Both hide themselves when there is nothing to show.
  */
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { Headphones, Trophy } from "lucide-react";
+import { Headphones, Telescope, Trophy } from "lucide-react";
 import { challengeKeys, fetchHomeFeatures, fetchProfileBadges, placeLabel } from "../../lib/features/challenges";
 import { badgesToShow, foundingNo } from "../../lib/features/new/badges";
 import { displayName } from "../../lib/format";
@@ -24,6 +24,14 @@ function BadgeChip({ badge }: { badge: ProfileBadge }) {
     return (
       <Link to="/curators" className={cx(chip, "border-line bg-ink-800 text-fg-soft hover:border-fg hover:text-fg")} title="Listens to songs people send and picks some for Curator Picks radio">
         <Headphones className="h-3.5 w-3.5" aria-hidden /> Curator
+      </Link>
+    );
+  }
+  if (badge.kind === "first_finder") {
+    const n = badge.rank ?? 1;
+    return (
+      <Link to="/help/how-trending-works" className={cx(chip, "border-line bg-ink-800 text-fg-soft hover:border-fg hover:text-fg")} title={`Loved ${n === 1 ? "a song" : `${n} songs`} before ${n === 1 ? "it" : "they"} reached the top 20`}>
+        <Telescope className="h-3.5 w-3.5" aria-hidden /> First to find {n === 1 ? "a hit" : `${n} hits`}
       </Link>
     );
   }

@@ -18,6 +18,7 @@ import { formatCount } from "./Social";
 import { GuideLink } from "./GuideLink";
 import { cx } from "./ui";
 import { MadeTags } from "./MadeTags";
+import { TrendTags } from "./TrendTags";
 
 /** Counts for a row: the rpc's own when it gave them, otherwise the song_stats view. */
 function withStats(item: TrendingSong, stats: SongStats | undefined): TrendingSong {
@@ -190,11 +191,17 @@ function TrendingRow({ item, rank, top, now }: { item: TrendingSong; rank: numbe
                 <span className="truncate">{displayName(song.owner)}</span>
               </Link>
             )}
+            {item.crew?.map((h) => (
+              <Link key={h} to={`/u/${h}`} className="hidden min-w-0 truncate hover:text-fg-soft sm:inline">
+                with @{h}
+              </Link>
+            ))}
             {onAir && <MarkTape mark={onAir} className="hidden shrink-0 sm:inline-flex" />}
             <span className="hidden shrink-0 sm:inline">{timeAgo(song.created_at)}</span>
             <MadeTags id={song.id} song={song} />
           </div>
           {why && <p className="mt-1 truncate text-sm text-fg-soft">{why}</p>}
+          <TrendTags tags={item.tags} host={item.host} className="mt-1.5" />
           <TrendingSignals item={item} className="mt-2 flex-wrap sm:hidden" />
         </div>
         <TrendingSignals item={item} className="hidden sm:flex" />
@@ -257,6 +264,7 @@ export function TrendingMiniRow({ item, rank }: { item: TrendingSong; rank?: num
           <span className="truncate">{displayName(song.owner)}</span>
           <MadeTags id={song.id} song={song} />
         </span>
+        <TrendTags tags={item.tags} host={item.host} className="mt-1" />
         {spoken && <span className="sr-only">{spoken}</span>}
       </span>
       <TrendingSignals item={item} compact />
@@ -284,6 +292,7 @@ function NextMiniRow({ song }: { song: Song }) {
           <span className="truncate">{displayName(song.owner)}</span>
           <MadeTags id={song.id} song={song} />
         </span>
+        <TrendTags host={song.host_pick} className="mt-1" />
       </span>
     </Link>
   );
@@ -339,6 +348,7 @@ function StripCard({ song, rank, item }: { song: Song; rank?: number; item?: Tre
           <span className="truncate">{displayName(song.owner)}</span>
         </span>
         <MadeTags id={song.id} song={song} className="sr-only" />
+        <TrendTags host={item?.host ?? song.host_pick} className="mt-1.5" />
         {item && <TrendingSignals item={item} compact className="mt-2" />}
         {spoken && <span className="sr-only">{spoken}</span>}
       </Link>
