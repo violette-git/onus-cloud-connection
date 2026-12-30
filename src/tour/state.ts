@@ -8,7 +8,7 @@ import type { User } from "@supabase/supabase-js";
 import { supabase } from "../lib/supabase";
 
 /** Accounts made before this know their way around: the tour never opens by itself for them. */
-export const TOUR_FROM = Date.parse("2026-12-30T07:00:00Z");
+export const TOUR_FROM = Date.parse("2026-12-30T07:40:00Z");
 /** Someone who signed up and stayed away longer than this is not stopped at the door either. */
 const NEW_FOR = 14 * 86_400_000;
 const FIELD = "onus_tour";
