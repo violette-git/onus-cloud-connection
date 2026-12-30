@@ -29,6 +29,7 @@ import { TextField, Toggle } from "../components/Field";
 import { EmptyState, ErrorState, SkeletonCards } from "../components/States";
 import { Button, ButtonLink, Chip } from "../components/ui";
 import { track } from "../lib/track";
+import { IfUsed } from "../components/MyOnus";
 
 /** /find: search artists by role, genre, tool, city, availability and songs; save a search with alerts. */
 export default function FindPage() {
@@ -70,9 +71,11 @@ export default function FindPage() {
         description="Search musicians by what they do, the tools they use and where they are. People who turned on Available now are up for a project right now."
         actions={
           <>
-            <ButtonLink to="/collabs" variant="secondary">
-              <Users className="h-4 w-4" aria-hidden /> Looking-for posts
-            </ButtonLink>
+            <IfUsed to="/collabs">
+              <ButtonLink to="/collabs" variant="secondary">
+                <Users className="h-4 w-4" aria-hidden /> Looking-for posts
+              </ButtonLink>
+            </IfUsed>
             <ButtonLink to="/settings" variant="secondary">
               Your collab profile
             </ButtonLink>

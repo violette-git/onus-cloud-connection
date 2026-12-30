@@ -74,7 +74,7 @@ export function mock_more({ uuid, iso, songs, profiles, ME, P2, P3, P4, posts, p
   return {
     peopleOf,
     adder: (x) => (x.added_by ? face(byId(x.added_by)) : null),
-    tables: { push_prefs: [] },
+    tables: { push_prefs: [], my_onus: [] },
     rpcs: {
       home_feed_items: feed,
       repost_look: ({ p_song }) => ({ count: p_song === uuid(703) ? 3 : 0, mine: null }),

@@ -44,6 +44,7 @@ export default function PrivacyPage() {
           <li>Messages, and the songs you send in them, are visible only to the two people in the conversation. What is said in a group is visible only to the people in it. If someone in the group reports a message, the ONUS team sees that message.</li>
           <li>A comment that tags you links to your page for everyone who can read it. You can take the tag off, and Settings has who may tag you or send you songs.</li>
           <li>People who follow you see your new songs, posts, reposts, playlists and likes in their feed. Settings has a switch that keeps your likes out of it.</li>
+          <li>The parts of ONUS you switched off under What I use ONUS for. Only you see that list, and it only changes your own menus.</li>
           <li>A playlist you build with others shows your name on it and next to the songs you added.</li>
         </ul>
       </section>

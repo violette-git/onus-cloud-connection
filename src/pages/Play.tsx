@@ -1,5 +1,6 @@
 import { Ear, ListMusic, MapPin, PartyPopper, Radio, Search, Smile, Sparkles } from "lucide-react";
 import { HubCard, PageHeader } from "../components/Cards";
+import { SomeHidden } from "../components/MyOnus";
 
 /** Entry point for the listening games, so the main menu stays short. */
 export default function Play() {
@@ -64,6 +65,7 @@ export default function Play() {
           cta="Browse the vault"
         />
       </ul>
+      <SomeHidden />
     </div>
   );
 }

@@ -37,6 +37,7 @@ import { deleteMyAccount, handleMatches } from "../lib/features/account";
 import { InstallCard } from "../components/InstallApp";
 import { HistoryCard } from "../components/HistoryCard";
 import { shareOrigin } from "../lib/siteAddress";
+import { MyOnusCard } from "../components/MyOnus";
 
 const TestInviteSettings = lazy(() => import("../components/testInvite/Ticket").then((m) => ({ default: m.TestInviteSettings })));
 
@@ -605,6 +606,7 @@ export default function SettingsPage() {
             <TestInviteSettings uid={user.id} />
           </Suspense>
         )}
+        {user && <MyOnusCard />}
         {user && <AlertSettings />}
         <PushSettingsPanel />
         <CarSettingsPanel />

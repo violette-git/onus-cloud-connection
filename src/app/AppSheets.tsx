@@ -35,6 +35,7 @@ import { useSongs } from "./SongPlayer";
 import { songOn } from "./context";
 import { useVote } from "./useVote";
 import { WakeLead, WakeSheet } from "./WakeSheet";
+import { useShows } from "../lib/myOnus";
 
 export function AppSheets() {
   const { open, close } = useSheet();
@@ -467,10 +468,11 @@ export const MAKE: Array<{ to: string; title: string; note?: string; icon: typeo
 ];
 
 function MakeSheet({ onClose }: { onClose: () => void }) {
+  const shows = useShows();
   const sheet = useSheet();
   return (
     <Sheet title="Add or make" onClose={onClose}>
-      {MAKE.map((m) => (
+      {MAKE.filter((m) => shows(m.to)).map((m) => (
         <Lead key={m.to} icon={<m.icon aria-hidden />} title={m.title} note={m.note} onClick={() => sheet.leave(m.to)} />
       ))}
       <p className="px-4 pt-3 text-sm text-fg-muted">

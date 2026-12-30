@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { ArrowLeftRight, BookOpen, CalendarDays, Gift, Handshake, LifeBuoy, Music2, Radio, Repeat2, SplitSquareHorizontal, Users } from "lucide-react";
 import { HubCard, PageHeader } from "../components/Cards";
+import { SomeHidden } from "../components/MyOnus";
 
 /** One place for the ways to make songs with other people. */
 export default function MakePage() {
@@ -90,6 +91,7 @@ export default function MakePage() {
           cta="Find a mentor"
         />
       </ul>
+      <SomeHidden />
       <p className="mt-8 text-sm text-fg-muted">
         Made a song from someone else's song? Open your song page and press Name a parent song. It joins that song's{" "}
         <Link to="/help/family-tree-and-recipes" className="link">
