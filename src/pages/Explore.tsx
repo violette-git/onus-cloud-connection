@@ -19,6 +19,7 @@ import { PageHeader } from "../components/Cards";
 import { ChipRow, SearchInput } from "../components/Filters";
 import { PeopleGrid, type PersonCardData } from "../components/People";
 import { SongList } from "../components/Songs";
+import { PaidSpot } from "../components/PaidSpot";
 import { HowTrendingWorks, NextHeading, TrendingList } from "../components/Trending";
 import { CHART_CHIPS, chartChoices, chartWords, type ChartKind } from "../lib/charts";
 import { EXPLORE_TOP } from "../lib/trending";
@@ -76,6 +77,7 @@ function TopChart() {
           <Sparkles className="h-4 w-4 shrink-0 text-accent-text" aria-hidden /> Nothing is trending yet. Play, like or comment on a song, or give it your heat, to get it moving.
         </p>
       )}
+      <PaidSpot className="max-w-xl" />
       {next.length > 0 && (
         <section className="pt-4">
           <NextHeading className="mb-2" />

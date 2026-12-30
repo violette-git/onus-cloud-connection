@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Link, useSearchParams } from "react-router-dom";
 import { MessagesSquare, Plus } from "lucide-react";
@@ -10,6 +10,7 @@ import { displayName, timeAgo } from "../lib/format";
 import { Avatar } from "../components/Avatar";
 import { PageHeader } from "../components/Cards";
 import { EmptyState, ErrorState } from "../components/States";
+import { PaidSpot } from "../components/PaidSpot";
 import { Tabs } from "../components/Tabs";
 import { Badge, Button, ButtonLink } from "../components/ui";
 
@@ -112,10 +113,13 @@ export default function Forum() {
           ) : (
             <>
               <ul className="space-y-3">
-                {topics.map((t) => (
-                  <li key={t.id}>
-                    <TopicRow topic={t} showCategory={category === "all"} />
-                  </li>
+                {topics.map((t, n) => (
+                  <Fragment key={t.id}>
+                    <li>
+                      <TopicRow topic={t} showCategory={category === "all"} />
+                    </li>
+                    {n === Math.min(4, topics.length - 1) && <PaidSpot wrap={(card) => <li>{card}</li>} />}
+                  </Fragment>
                 ))}
               </ul>
               {(q.data?.length ?? 0) > limit && (

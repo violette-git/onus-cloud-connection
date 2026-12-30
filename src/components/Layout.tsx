@@ -20,6 +20,7 @@ import { EmbedBar, EmbedPlayerProvider } from "./EmbedPlayer";
 import { MiniPlayer } from "./radio-player/MiniPlayer";
 import { touchLastActive } from "../lib/features/collabFinding";
 import { useFlag } from "../lib/flags";
+import { useAdsOn } from "../lib/features/paidSpot";
 import { useShows } from "../lib/myOnus";
 import { HiddenNote } from "./MyOnus";
 
@@ -425,12 +426,13 @@ function FootLink({ to, children }: { to: string; children: ReactNode }) {
 
 function Footer() {
   const discordOn = useFlag("discord_link");
+  const ads = useAdsOn();
   return (
     <footer className="mt-24 overflow-hidden">
       {/* Broadcast strip */}
       <div className="border-y border-ink-600 bg-ink-900">
         <div className="container-onus flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between">
-          <p className="label text-fg-soft">Free for everyone. No money changes hands, ever.</p>
+          <p className="label text-fg-soft">Free for everyone.{ads.known && (ads.on ? " Chart spots are never for sale." : " No money changes hands, ever.")}</p>
           <p className="label">Made by AI musicians, for AI musicians</p>
         </div>
       </div>
