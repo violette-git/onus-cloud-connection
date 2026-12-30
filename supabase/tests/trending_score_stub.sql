@@ -19,3 +19,6 @@ create table public.radio_tracks (id uuid primary key default gen_random_uuid(),
 create table public.radio_plays (id bigserial primary key, kind text, track_id uuid, starts_at timestamptz, ends_at timestamptz);
 create table public.analytics_events (id bigserial primary key, at timestamptz not null default now(), kind text, anon_id text, user_id uuid);
 create function public.admin_need(p text) returns void language plpgsql as $$ begin if auth.uid() is distinct from '00000000-0000-4000-8000-000000000999' then raise exception 'Only ONUS admins can see this' using errcode = '42501'; end if; end $$;
+alter table public.songs add column ai_level text;
+create table public.radio_channels (id text primary key, name text not null, genres text[] not null default '{}', enabled boolean not null default true, sort int not null default 100, pool text not null default 'genres');
+insert into public.radio_channels (id, name, genres, sort, pool) values ('onus', 'ONUS Radio', '{}', 0, 'genres'), ('heavy', 'ONUS Heavy', '{Metal,Rock}', 10, 'genres'), ('beats', 'ONUS Beats', '{Hip hop}', 20, 'genres'), ('human', 'ONUS Human', '{}', 30, 'human_label');
