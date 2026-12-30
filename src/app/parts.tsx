@@ -1,4 +1,5 @@
 /** Rows, headings and lists the app's own screens are made of. */
+import { TrendTags } from "../components/TrendTags";
 import type { CSSProperties, ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowUpRight, Bell, ChevronRight, Ellipsis, Plus, Search } from "lucide-react";
@@ -9,7 +10,7 @@ import { MoveMark } from "../components/Trending";
 import { Count } from "../components/alerts/Count";
 import { useWaiting } from "../hooks/useWaiting";
 import { waitingTo, waitingWords } from "../lib/features/new/waiting";
-import { moveOf, whyWords, type TrendingSong } from "../lib/trending";
+import { moveOf, tagWords, whyWords, type TrendingSong } from "../lib/trending";
 import type { Song } from "../lib/types";
 import { useSheet } from "./sheets";
 import { usePlayables } from "./songs";
@@ -112,7 +113,7 @@ export function SongRows({ songs, from, numbered = false, chart }: { songs: Song
         const cur = on === s.id;
         const item = chart?.[i]?.song.id === s.id ? chart[i] : undefined;
         const why = item ? whyWords(item) : "";
-        const said = item ? [`Number ${i + 1}`, moveOf(i + 1, item.was)?.label, why].filter(Boolean).join(". ") : "";
+        const said = item ? [`Number ${i + 1}`, moveOf(i + 1, item.was)?.label, why, ...tagWords(item.tags, item.host).map((t) => t.label)].filter(Boolean).join(". ") : "";
         return (
           // A long list draws the rows far down only when they come near the screen.
           <li key={s.id} className={i >= 16 ? "oa-row [contain-intrinsic-size:auto_68px] [content-visibility:auto]" : "oa-row"} data-on={cur || undefined} data-embed={(files.data && !files.data.has(s.id) && !pageOnly) || undefined}>
@@ -128,9 +129,10 @@ export function SongRows({ songs, from, numbered = false, chart }: { songs: Song
                 <b>{s.title}</b>
                 <small>
                   <MadeTagsView song={s} />
-                  {s.owner && <span className="truncate">@{s.owner.handle}</span>}
+                  {s.owner && <span className="truncate">@{[s.owner.handle, ...(item?.crew ?? [])].join(", @")}</span>}
                 </small>
                 {why && <span className="oa-why">{why}</span>}
+                <TrendTags tags={item?.tags} host={item?.host ?? s.host_pick} className="mt-1" />
               </span>
               {cur && <StateIcon state={state} className="h-5 w-5 shrink-0 text-accent-text" />}
               {pageOnly && <ArrowUpRight className="h-5 w-5 shrink-0 text-fg-muted" aria-hidden />}

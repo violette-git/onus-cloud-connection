@@ -197,6 +197,8 @@ export interface Song {
   made_plan?: string | null;
   /** Model version, like v6. */
   model_version?: string | null;
+  /** Only on lists beside a chart: the radio host whose pick of the week it is. */
+  host_pick?: string;
   /** 4-level AI label; null means the artist hasn't said yet. */
   ai_level?: import("./tools").AiLevel | null;
   /** The artist's own credits line, in their words (up to 200 characters). */
@@ -1048,7 +1050,7 @@ export interface CuratorPick {
   curator?: ProfileMini | null;
 }
 
-export type ProfileBadgeKind = "challenge_winner" | "curator" | "founding_artist";
+export type ProfileBadgeKind = "challenge_winner" | "curator" | "founding_artist" | "first_finder";
 
 export interface ProfileBadge {
   profile_id: string;
@@ -1056,7 +1058,7 @@ export interface ProfileBadge {
   label: string;
   challenge_id: string | null;
   challenge_title: string | null;
-  /** The place in a challenge, or the founding artist's number (1 to 100). */
+  /** The place in a challenge, the founding artist's number (1 to 100), or how many songs a finder found. */
   rank: number | null;
   song_id: string | null;
   awarded_at: string | null;

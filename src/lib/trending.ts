@@ -9,7 +9,7 @@ export type TrendingSource = "hot" | "likes" | "new";
 /** How many songs each chart shows. Home's are the first of Explore's: it is one chart. */
 export const HOME_TOP = 20;
 export const EXPLORE_TOP = 100;
-/** What each signal is worth in hot_songs (same numbers as migration 20261226220000). */
+/** What each signal is worth in hot_songs (migrations 20261226220000 and 20261230150000). A comment is 1 to 3, by its length and answers. */
 export const TRENDING_WEIGHTS = { like: 1, dislike: -1, comment: 2, reaction: 0.5, heat: 10, playlist: 3, share: 1, follow: 2, play: 0.25, finish: 0.5, playsMax: 1.5 } as const;
 /** Every signal loses half its weight after this many days. */
 export const TRENDING_HALF_LIFE_DAYS = 3;
@@ -36,6 +36,10 @@ export interface TrendingSong {
   /** What brings it the most right now, and with how many people (hot_songs why and why_n). */
   why?: string | null;
   whyN?: number | null;
+  /** 'split' and 'back' (see tagWords), the radio host whose pick it is this week, and the other artists on a collab. */
+  tags?: string[];
+  host?: string | null;
+  crew?: string[];
 }
 
 export interface RankedRow {
@@ -50,6 +54,10 @@ export interface RankedRow {
   was?: number | null;
   why?: string | null;
   whyN?: number | null;
+  /** 'split' and 'back' (see tagWords), the radio host whose pick it is this week, and the other artists on a collab. */
+  tags?: string[];
+  host?: string | null;
+  crew?: string[];
 }
 
 const num = (v: unknown): number | null => {
@@ -57,6 +65,8 @@ const num = (v: unknown): number | null => {
   const n = Number(v);
   return Number.isFinite(n) ? n : null;
 };
+
+const words = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string" && x !== "") : []);
 
 /** Rows from rpc hot_songs (numeric comes back as a string from PostgREST, so everything is coerced). */
 export function readHotRows(data: unknown): RankedRow[] {
@@ -77,6 +87,9 @@ export function readHotRows(data: unknown): RankedRow[] {
         was: num(row.was),
         why: typeof row.why === "string" ? row.why : null,
         whyN: num(row.why_n),
+        tags: words(row.tags),
+        host: typeof row.host === "string" && row.host ? row.host : null,
+        crew: words(row.crew),
       },
     ];
   });
@@ -101,10 +114,17 @@ export function mergeRanked(rows: RankedRow[], songs: Song[]): TrendingSong[] {
     const song = byId.get(r.song_id);
     if (!song || seen.has(song.id)) continue;
     seen.add(song.id);
-    out.push({ song, score: r.score, likes: r.likes, dislikes: r.dislikes, comments: r.comments, heat: r.heat, listeners: r.listeners, recentLikes: r.recentLikes, was: r.was ?? null, why: r.why ?? null, whyN: r.whyN ?? null });
+    out.push({ song, score: r.score, likes: r.likes, dislikes: r.dislikes, comments: r.comments, heat: r.heat, listeners: r.listeners, recentLikes: r.recentLikes, was: r.was ?? null, why: r.why ?? null, whyN: r.whyN ?? null, tags: r.tags ?? [], host: r.host ?? null, crew: r.crew ?? [] });
   }
   return out;
 }
+
+/** Which of these songs is a radio host's pick this week: song id to the host's name. */
+export function readHosts(data: unknown): Map<string, string> {
+  return new Map((Array.isArray(data) ? data : []).flatMap((r: { song_id?: unknown; host?: unknown } | null) => (typeof r?.song_id === "string" && typeof r.host === "string" && r.host ? [[r.song_id, r.host] as [string, string]] : [])));
+}
+/** Puts the host's name on the songs that are a pick, for lists that only hold songs. */
+export const withHosts = (songs: Song[], hosts: Map<string, string>): Song[] => songs.map((s) => (hosts.has(s.id) ? { ...s, host_pick: hosts.get(s.id) } : s));
 
 /** The songs with these ids, in this order, without the ones already in `taken` or gone. */
 export function pickSongs(ids: string[], songs: Song[], taken: TrendingSong[]): Song[] {
@@ -203,6 +223,65 @@ export function whyWords(item: Pick<TrendingSong, "why" | "whyN">): string {
   }
 }
 
+export interface TrendTag {
+  key: string;
+  label: string;
+  title: string;
+}
+/** The tags on a song, in words. A tag this version does not know is left out. */
+export function tagWords(tags: string[] | null | undefined, host?: string | null): TrendTag[] {
+  const out: TrendTag[] = [];
+  if (host) out.push({ key: "host", label: `${host}${/s$/i.test(host) ? "'" : "'s"} pick`, title: `${host} hosts on ONUS Radio and lifts one song a week` });
+  if (tags?.includes("back")) out.push({ key: "back", label: "Back on the rise", title: "An older song people are finding again" });
+  if (tags?.includes("split")) out.push({ key: "split", label: "Split the room", title: "Many likes and many dislikes" });
+  return out;
+}
+
+/** What brings a song its points, for the artist's own page. */
+const PART: Record<string, string> = {
+  like: "Likes",
+  comment: "Comments",
+  reaction: "Emoji reactions",
+  heat: "Heat",
+  playlist: "Added to playlists",
+  play: "Listening",
+  share: "Shared links",
+  follow: "New followers from it",
+  deep: "People who went on to another song of yours",
+  host: "A host's pick",
+  new: "A fresh start",
+  dislike: "Dislikes",
+};
+const LIFT: Record<string, string> = { small: "a lift for smaller artists", growing: "a lift for growing faster than usual", tired: "a little less after weeks at number 1" };
+export interface MyChartSong {
+  id: string;
+  title: string;
+  cover_url: string | null;
+  rank: number | null;
+  was: number;
+  best: number | null;
+  days_on: number;
+  /** Has points, and needs more different people before it can chart. */
+  waits: boolean;
+  by_day: Array<{ d: string; rank: number }>;
+  parts: Array<{ k: string; share: number }>;
+  lifts: string[];
+  tags: string[];
+  host: string | null;
+  crew: string[];
+}
+export const partWord = (k: string): string => PART[k] ?? "";
+export function liftLine(lifts: string[]): string {
+  const known = lifts.flatMap((l) => (LIFT[l] ? [LIFT[l]!] : []));
+  return known.length ? `Also counted: ${known.join(", ")}.` : "";
+}
+/** One plain line on where a song stands. */
+export function standLine(s: Pick<MyChartSong, "rank" | "was" | "waits" | "best" | "days_on">, need: number): string {
+  if (s.rank === null) return s.waits ? `Not on the chart yet. It takes ${need} different people.` : "Not on the chart right now.";
+  const move = s.was <= 0 ? "New since yesterday" : s.was === s.rank ? "Same place as yesterday" : `${s.rank < s.was ? "Up" : "Down"} from ${s.was} yesterday`;
+  return `${move}. Best place ${s.best ?? s.rank}${s.days_on > 1 ? `, on the chart ${s.days_on} days` : ""}.`;
+}
+
 /** Score shown to people: whole numbers once it is 10 or more, one decimal below that. */
 export function formatScore(score: number | null): string {
   if (score === null) return "";
@@ -223,10 +302,13 @@ export const HOW_TRENDING_WORKS: string[] = [
   "Likes, comments, emoji reactions and playlists push a song up, and so does listening, most of all to the end. Dislikes pull it down.",
   "It also helps when a shared link brings someone in, when a song wins its artist a follower, and when people like it while it's on the radio.",
   `Everyone gets one heat to give. It is worth ${TRENDING_WEIGHTS.heat} likes, and you can move it to another song once a day.`,
+  "A thoughtful comment beats a single word. Hearing a second song by the same artist lifts the first one.",
   "Many listeners count for more than one person playing a song over and over, and nobody can push up their own song.",
+  "A like counts a bit more from someone who loves that kind of music or finds songs early, and less from someone who likes everything.",
   `Only what happens now counts. Everything fades to half its weight after about ${TRENDING_HALF_LIFE_DAYS} days, so a song that sat quiet for a year has the same chance as one from today.`,
-  "Smaller artists get a lift, and so does a song that is growing faster than usual.",
-  "An artist can have 2 songs in the top 20 and 10 in the top 100: their most popular ones. More only fit while there aren't enough artists to fill the chart.",
+  "Smaller artists get a lift, and so does a song that is growing faster than usual. A song people love for weeks fades slower, and weeks at number 1 slowly make room for others.",
+  "Each radio host lifts one song a week that few people have heard. It says whose pick it is.",
+  "An artist can have 2 songs in the top 20 and 10 in the top 100: their most popular ones. More only fit while there aren't enough artists to fill the chart. A collab counts for everyone on it.",
   "The arrows compare with yesterday's last chart, and the line under a song says what brings it the most right now.",
   "The other charts use the same votes. Rising looks at the last 24 hours, and the monthly and all time charts never fade.",
   "Listening counts when you are signed in. Nobody can see who played what.",

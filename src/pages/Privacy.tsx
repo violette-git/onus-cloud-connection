@@ -186,6 +186,11 @@ export default function PrivacyPage() {
           when several accounts use one browser, and counts them as one person. Nothing about that is shown on the site.
         </p>
         <p>
+          When you hear two songs by the same artist, the first one gets one more note of that kind. Your likes, comments and playlists also tell trending which music
+          you like, so a like can count a little more or less. If you loved a song before it reached the top 20, your profile shows how many times that happened, never
+          which songs.
+        </p>
+        <p>
           To switch it off, turn off Share anonymous usage counts in Settings, or turn on Do Not Track in your browser. Then this browser sends nothing.
         </p>
         <p>

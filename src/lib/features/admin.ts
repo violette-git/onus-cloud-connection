@@ -448,10 +448,12 @@ export interface TrendingGuard {
   left_out: Array<{ song_id: string; title: string; artist: string; handle: string; kind: string; at: string; reason: "artist" | "twice" }>;
   /** Songs where many accounts made the same day voted: past a point each further vote counts a quarter. */
   bursts: Array<{ song_id: string; title: string; artist: string; accounts: number }>;
+  /** People whose votes count for less: they like nearly everything, or they and that artist mostly love each other's songs. */
+  less: Array<{ handle: string; artist: string | null; reason: "many" | "circle"; worth: number }>;
 }
 export async function fetchTrendingGuard(): Promise<TrendingGuard> {
   const d = await rpc<Partial<TrendingGuard> | null>("admin_trending_guard");
-  return { linked: arr(d?.linked), left_out: arr(d?.left_out), bursts: arr(d?.bursts) };
+  return { linked: arr(d?.linked), left_out: arr(d?.left_out), bursts: arr(d?.bursts), less: arr(d?.less) };
 }
 
 export async function fetchModQueue(status: ModStatus | "all"): Promise<ModItem[]> {
