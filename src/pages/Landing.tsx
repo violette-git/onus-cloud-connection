@@ -5,6 +5,7 @@ import { supabase } from "../lib/supabase";
 import { COLLAB_SELECT, REQUEST_LIST_SELECT } from "../lib/selects";
 import type { CollabPost, SongRequest } from "../lib/types";
 import { useAuth } from "../auth/AuthProvider";
+import { useAdsOn } from "../lib/features/paidSpot";
 import { CollabCard, RequestCard } from "../components/Cards";
 import { EmptyState, ErrorState, SkeletonCards } from "../components/States";
 import { Ticker } from "../components/Broadcast";
@@ -72,6 +73,7 @@ function SectionHead({ label, title, className }: { label: string; title: string
 }
 
 export default function Landing() {
+  const ads = useAdsOn();
   const { user } = useAuth();
 
   const requests = useQuery({
@@ -137,7 +139,7 @@ export default function Landing() {
                   <RadioIcon className="h-4 w-4" aria-hidden /> Listen now
                 </ButtonLink>
               </div>
-              <p className="mt-4 text-sm text-fg-muted">Works with Suno, Treblo, Google Flow Music, Eleven Music and more. No money changes hands.</p>
+              <p className="mt-4 text-sm text-fg-muted">Works with Suno, Treblo, Google Flow Music, Eleven Music and more. {ads.known && !ads.on ? "No money changes hands." : "Free to join."}</p>
               {/* The room is kept while the number loads, so nothing below moves. */}
               <div className="mt-3 min-h-10">
                 <FoundingLeft />

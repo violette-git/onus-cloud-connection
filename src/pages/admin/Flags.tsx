@@ -47,6 +47,7 @@ function FlagsBody() {
 const FLAG_SEE: Record<string, { to: string; label: string }> = {
   hosts: { to: "/admin/radio", label: "Hosts on the Radio page" },
   discord_link: { to: "/chat", label: "Chat rooms" },
+  paid_spot: { to: "/admin/paid-spot", label: "Who has the paid spot" },
   signups: { to: "/admin/users?since=7d", label: "Newest members" },
   song_files: { to: "/admin/songs?filter=has_file", label: "Songs with a file" },
 };

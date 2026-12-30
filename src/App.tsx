@@ -120,6 +120,7 @@ const AdminSongDetail = lazy(() => import("./pages/admin/SongDetail"));
 const AdminLabels = lazy(() => import("./pages/admin/Labels"));
 const AdminUsers = lazy(() => import("./pages/admin/Users"));
 const AdminUserDetail = lazy(() => import("./pages/admin/UserDetail"));
+const AdminPaidSpot = lazy(() => import("./pages/admin/PaidSpot"));
 const AdminAndroidTest = lazy(() => import("./pages/admin/AndroidTest"));
 const AdminErrors = lazy(() => import("./pages/admin/Errors"));
 const AdminHealth = lazy(() => import("./pages/admin/Health"));
@@ -258,6 +259,7 @@ const ADMIN_ROUTES = (
     <Route path="users" element={<AdminUsers />} />
     <Route path="users/:id" element={<AdminUserDetail />} />
     <Route path="android-test" element={<AdminAndroidTest />} />
+    <Route path="paid-spot" element={<AdminPaidSpot />} />
     <Route path="errors" element={<AdminErrors />} />
     <Route path="health" element={<AdminHealth />} />
     <Route path="radio" element={<AdminRadio />} />

@@ -72,6 +72,7 @@ import { AdminLead } from "./AdminLead";
 import { WakeLead } from "./WakeSheet";
 import "./pages.css";
 import { IfUsed } from "../components/MyOnus";
+import { PaidSpot } from "../components/PaidSpot";
 import { useShows } from "../lib/myOnus";
 
 const inkFor = (word: string) => PLATE_INKS[cyrb53(word) % PLATE_INKS.length]!;
@@ -571,6 +572,7 @@ export function CommunityPage() {
           <Rooms />
         </Section>
       </IfUsed>
+      <PaidSpot className="mx-4 my-4" />
       <section className="oa-flyer" aria-label="Also on the wall">
         <h2>Also on the wall</h2>
         <ul>

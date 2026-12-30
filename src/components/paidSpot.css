@@ -1,0 +1,16 @@
+/* The one paid spot: cream paper on the dark page, so nobody takes it for a post or a song. No movement. */
+.spot { position: relative; padding: 10px 14px 14px; background: #f3eee2; color: #0e0d0b; border-radius: 6px; font-size: 0.94rem; line-height: 1.4; }
+.spot-label { padding-right: 44px; font-size: 0.86rem; font-weight: 700; }
+.spot-x { position: absolute; top: 0; right: 0; display: grid; place-items: center; width: 44px; height: 44px; color: #0e0d0b; }
+.spot-row { display: flex; gap: 12px; margin-top: 8px; }
+.spot-row img { flex: none; width: 56px; height: 56px; border-radius: 4px; object-fit: cover; }
+.spot-row > div { min-width: 0; overflow-wrap: anywhere; }
+.spot-name { font-weight: 750; font-stretch: 90%; }
+.spot a { display: inline-block; padding: 8px 0 4px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+.spot :focus-visible { outline: 3px solid #0e0d0b; outline-offset: 2px; }
+.spot-list > li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 14px 16px; }
+.spot-list > li + li { border-top: 1px solid #2d2a22; }
+.spot-list > li > div:first-child { flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; }
+.spot-list small { display: block; color: #b3ab99; font-size: 0.86rem; }
+.spot-form { display: grid; gap: 18px; }
+@media (min-width: 900px) { .spot-form { grid-template-columns: minmax(0, 1fr) 320px; gap: 32px; align-items: start; } }
