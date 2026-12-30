@@ -38,7 +38,7 @@ import {
   type TrendingRow,
 } from "./panels";
 import { ASK_CHANNEL, LOUNGE_CHANNEL, REQUEST_CHANNEL, TESTER_ROLE, buildAskPanel, buildLoungePanel, parseTester, testerInteraction, type TesterInteraction } from "./testers";
-import { TESTER_CALL_CHANNEL, TESTER_CALL_FLAG, TESTER_CALL_TIMES, buildTesterCall, chicagoSlot, isTesterCall, nextSlot, readCallKey, slotAt } from "./testerCall";
+import { TESTER_CALL_CHANNEL, TESTER_CALL_FLAG, TESTER_CALL_TIMES, buildTesterCall, callTime, chicagoSlot, isTesterCall, nextSlot, readCallKey, slotAt } from "./testerCall";
 
 export const DISCORD_API = "https://discord.com/api/v10";
 export const INTERACTIONS_URL = `${SITE}/api/discord/interactions`;
@@ -86,6 +86,11 @@ export function isDiscordApi(pathname: string): boolean {
 const JSON_HEADERS = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" };
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: JSON_HEADERS });
 const NO_PINGS = { parse: [] as never[] };
+/**
+ * Discord's SUPPRESS_NOTIFICATIONS message flag: the post shows up but sends no push or desktop alert. For the bot's
+ * own standing posts (panels, the tester call). Only valid when a message is made, never on an edit.
+ */
+export const SILENT = 1 << 12;
 
 /* ------------------------------------------------------------------ module state (one isolate) */
 
@@ -275,7 +280,7 @@ export async function upsertPanel(api: Api, channelId: string, botId: string, ki
     const ed = await api("PATCH", `/channels/${channelId}/messages/${found.id}`, msg);
     return ed.ok ? { ...base, action: "edited", message_id: found.id } : { ...base, action: "failed", message_id: found.id, detail: `Discord refused the edit (${ed.status}).` };
   }
-  const made = await api("POST", `/channels/${channelId}/messages`, msg);
+  const made = await api("POST", `/channels/${channelId}/messages`, { ...msg, flags: SILENT });
   const id = (made.data as { id?: string } | null)?.id;
   if (!made.ok || !id || !SNOWFLAKE.test(id)) return { ...base, action: "failed", detail: `Discord refused the post (${made.status}).` };
   const pin = await api("PUT", `/channels/${channelId}/pins/${id}`);
@@ -370,7 +375,7 @@ async function tick(api: Api, guild: string, env: DiscordEnv, ctx: DiscordCtx, c
 /* ------------------------------------------------------------------ tester call in #general */
 
 export interface TesterCallResult {
-  action: "not-due" | "off" | "already-posted" | "posted" | "failed";
+  action: "not-due" | "off" | "already-posted" | "posted" | "edited" | "failed";
   slot?: string;
   message_id?: string;
   deleted?: number;
@@ -393,6 +398,8 @@ interface CallMsg {
   author?: { id?: string; bot?: boolean };
   content?: string;
   timestamp?: string;
+  edited_timestamp?: string | null;
+  type?: number;
 }
 /** The bot's own tester calls among a channel's messages (never a person's or another bot's message). */
 function ownCalls(list: unknown, botId: string): Array<CallMsg & { key: string }> {
@@ -406,9 +413,17 @@ function ownCalls(list: unknown, botId: string): Array<CallMsg & { key: string }
   return out;
 }
 
+/** The newest message somebody wrote (0 a message, 19 a reply), skipping joins, pins and other system lines. */
+function newestTalk(list: unknown): string | null {
+  const m = (Array.isArray(list) ? (list as CallMsg[]) : []).find((x) => x && [0, 19].includes(x.type ?? 0));
+  return m?.id ?? null;
+}
+
 /**
- * When a slot is due and the switch is on: post the call in #general once for that slot (Discord's nonce refuses a
- * second copy from two ticks running together), then take down the bot's own older calls so only the newest shows.
+ * When a slot is due and the switch is on, show that slot's call in #general without bothering anyone:
+ * - nobody has written since the last call: change that post's words in place (no alert, nothing unread);
+ * - otherwise post a new one as a silent message, once for that slot (Discord's nonce refuses a second copy from two
+ *   ticks running together), then take down the bot's own older calls so only the newest shows.
  */
 export async function runTesterCall(api: Api, chs: Channel[], botId: string, cfg: DiscordConfig, fetcher: typeof fetch, nowMs: number, now = false): Promise<TesterCallResult> {
   // now: the owner's "post it now" button, for the newest slot that has started, even after its window
@@ -431,12 +446,21 @@ export async function runTesterCall(api: Api, chs: Channel[], botId: string, cfg
     } else {
       const ask = findText(chs, ASK_CHANNEL);
       const msg = buildTesterCall(slot.key, ask?.id ?? null);
-      const made = await api("POST", `/channels/${general.id}/messages`, { ...msg, nonce: slot.key, enforce_nonce: true });
-      const id = (made.data as { id?: string } | null)?.id;
-      if (!made.ok || !id || !SNOWFLAKE.test(id)) return { action: "failed", slot: slot.key, detail: `Discord refused the post (${made.status}).` };
-      state.lastCallAt = new Date(nowMs).toISOString();
-      state.lastCallKey = slot.key;
-      result = { action: "posted", slot: slot.key, message_id: id };
+      const last = older.find((m) => m.id === newestTalk(recent.data));
+      const ed = last ? await api("PATCH", `/channels/${general.id}/messages/${last.id}`, msg) : null;
+      if (last && ed?.ok) {
+        older.splice(older.indexOf(last), 1);
+        state.lastCallAt = new Date(nowMs).toISOString();
+        state.lastCallKey = slot.key;
+        result = { action: "edited", slot: slot.key, message_id: last.id, detail: "Updated the post in #general, with no alert." };
+      } else {
+        const made = await api("POST", `/channels/${general.id}/messages`, { ...msg, flags: SILENT, nonce: slot.key, enforce_nonce: true });
+        const id = (made.data as { id?: string } | null)?.id;
+        if (!made.ok || !id || !SNOWFLAKE.test(id)) return { action: "failed", slot: slot.key, detail: `Discord refused the post (${made.status}).` };
+        state.lastCallAt = new Date(nowMs).toISOString();
+        state.lastCallKey = slot.key;
+        result = { action: "posted", slot: slot.key, message_id: id };
+      }
     }
     let deleted = 0;
     for (const m of older) {
@@ -465,7 +489,8 @@ async function testerCallStatus(api: Api, guild: string, cfg: DiscordConfig, fet
     if (general) {
       const r = await api("GET", `/channels/${general.id}/messages?limit=50`);
       const newest = r.ok ? ownCalls(r.data, botId).sort((a, b) => (a.key < b.key ? 1 : -1))[0] : undefined;
-      if (newest?.timestamp && !Number.isNaN(Date.parse(newest.timestamp))) out.last_at = new Date(newest.timestamp).toISOString();
+      const at = callTime(newest);
+      if (at !== null) out.last_at = new Date(at).toISOString();
     }
   } catch (e) {
     if (e instanceof RateLimited) throw e;
