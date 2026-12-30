@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { CornerUpLeft, EyeOff, Hash, Send, Trash2, X } from "lucide-react";
+import { Check, EyeOff, Hash, Send } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { useDraft } from "../hooks/useDraft";
 import { useTitle } from "../hooks/useDocumentTitle";
@@ -10,25 +10,25 @@ import { formatDate, formatDateTime, timeAgo } from "../lib/format";
 import { friendlyError } from "../lib/errors";
 import {
   chatKeys,
-  deleteChatMessage,
   getChatRoom,
   hideChatMessage,
   listChatMessages,
   pokeChatBridge,
   reportChatMessage,
   sendChatMessage,
-  type ChatMessage,
 } from "../lib/features/chat";
-import { CHAT_MAX, CHAT_SYNC_MS, composerError, enterSends, messageAuthor, snippet, visibleMessages } from "../lib/features/chatLogic";
+import { CHAT_MAX, CHAT_SYNC_MS, composerError, enterSends, messageAuthor, visibleMessages } from "../lib/features/chatLogic";
 import { fetchIsRadioAdmin } from "../lib/features/radioStream";
 import { useFlag } from "../lib/flags";
 import { CHAT_THEMES, bubbleColor, nameColor, useChatTheme } from "../lib/features/chatThemes";
 import { listBlocks } from "../lib/features/collabFinding";
 import { Avatar } from "../components/Avatar";
 import { Breadcrumbs } from "../components/Breadcrumbs";
-import { ConfirmDialog } from "../components/Dialog";
-import { ReportButton } from "../components/ReportButton";
 import { EmptyState, ErrorState, PageLoading } from "../components/States";
+import { MessageMenus } from "../components/talk/MessageMenu";
+import { Marks, MessageRow, MoreButton, Quote, TalkBar, TalkHint } from "../components/talk/MessageRow";
+import { TalkProvider, useTalk, type TalkItem } from "../components/talk/useTalk";
+import { foldMarks } from "../lib/features/messageActions";
 import { Button, ButtonLink } from "../components/ui";
 
 /** Keep the room fresh: realtime for new and edited messages, and a sync with Discord every 10 s while visible. */
@@ -108,19 +108,41 @@ export default function ChatRoomPage() {
 
   const blocked = useMemo(() => new Set((blocksQ.data ?? []).map((b) => b.blocked_id)), [blocksQ.data]);
   const messages = useMemo(() => visibleMessages(msgsQ.data ?? [], blocked), [msgsQ.data, blocked]);
-  const byId = useMemo(() => new Map(messages.map((m) => [m.id, m])), [messages]);
+  const items = useMemo(
+    () =>
+      new Map(
+        messages.map((m): [string, TalkItem] => [m.id, { id: m.id, body: m.body, mine: Boolean(user && m.source === "onus" && m.author_id === user.id), name: messageAuthor(m).name, marks: foldMarks(m.reactions, user?.id, blocked) }]),
+      ),
+    [messages, user, blocked],
+  );
 
   const [body, setBody, draft] = useDraft(`chat:${slug}`, "");
   const [theme, setTheme] = useChatTheme();
-  const [replyTo, setReplyTo] = useState<ChatMessage | null>(null);
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
-  const [removing, setRemoving] = useState<ChatMessage | null>(null);
-  const [removeBusy, setRemoveBusy] = useState(false);
-  const [removeError, setRemoveError] = useState<string | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLTextAreaElement>(null);
   const lastCount = useRef(0);
+
+  const hide = async (id: string) => {
+    try {
+      await hideChatMessage(id, true);
+      if (room?.discord_channel_id) void pokeChatBridge(room.slug, true);
+      refresh();
+    } catch {
+      /* the message stays; an admin can try again */
+    }
+  };
+  const talk = useTalk(
+    "room",
+    Boolean(user),
+    (what) => {
+      // The copy on Discord changes too. Emoji stay on ONUS.
+      if (what !== "react" && room?.discord_channel_id) void pokeChatBridge(room.slug, true);
+      return qc.invalidateQueries({ queryKey: chatKeys.messages(room?.id) });
+    },
+    (item) => (isAdmin && !item.mine ? [{ label: "Hide for everyone", icon: <EyeOff className="h-[1.15rem] w-[1.15rem]" aria-hidden />, run: () => void hide(item.id), danger: true }] : []),
+  );
+  const editing = talk.editing;
 
   // Keep the newest message in view.
   useEffect(() => {
@@ -133,6 +155,12 @@ export default function ChatRoomPage() {
   const send = async (e?: FormEvent) => {
     e?.preventDefault();
     if (!room || !user) return;
+    if (editing) {
+      if (sending) return;
+      setSending(true);
+      setSendError(await talk.save());
+      return setSending(false);
+    }
     const problem = composerError(body);
     if (problem) {
       setSendError(problem);
@@ -141,10 +169,10 @@ export default function ChatRoomPage() {
     setSending(true);
     setSendError(null);
     try {
-      await sendChatMessage(room.id, user.id, body, replyTo?.id ?? null);
+      await sendChatMessage(room.id, user.id, body, talk.replyTo?.id ?? null);
       if (room.discord_channel_id) void pokeChatBridge(room.slug, true);
       draft.clear();
-      setReplyTo(null);
+      talk.clear();
       await qc.invalidateQueries({ queryKey: chatKeys.messages(room.id) });
       void qc.invalidateQueries({ queryKey: ["chat", "last"] });
     } catch (err) {
@@ -158,32 +186,9 @@ export default function ChatRoomPage() {
     if (enterSends({ key: e.key, shiftKey: e.shiftKey, isComposing: e.nativeEvent.isComposing })) {
       e.preventDefault();
       void send();
-    }
-  };
-
-  const confirmRemove = async () => {
-    if (!removing) return;
-    setRemoveBusy(true);
-    setRemoveError(null);
-    try {
-      await deleteChatMessage(removing.id);
-      if (room?.discord_channel_id) void pokeChatBridge(room.slug, true);
-      setRemoving(null);
-      refresh();
-    } catch (err) {
-      setRemoveError(friendlyError(err));
-    } finally {
-      setRemoveBusy(false);
-    }
-  };
-
-  const hide = async (m: ChatMessage) => {
-    try {
-      await hideChatMessage(m.id, true);
-      if (room?.discord_channel_id) void pokeChatBridge(room.slug, true);
-      refresh();
-    } catch {
-      /* the message stays; an admin can try again */
+    } else if (e.key === "Escape" && (editing || talk.replyTo)) {
+      e.stopPropagation();
+      talk.clear();
     }
   };
 
@@ -208,6 +213,7 @@ export default function ChatRoomPage() {
   let lastDay = "";
 
   return (
+    <TalkProvider value={talk}>
     <div className="container-onus py-6 sm:py-10">
       <div className="mx-auto flex max-w-3xl flex-col">
         {back}
@@ -242,7 +248,7 @@ export default function ChatRoomPage() {
             </div>
           </header>
 
-          <div className="flex-1 overflow-y-auto overscroll-contain px-3 py-4 sm:px-5" aria-live="polite" style={{ background: theme.bg, color: theme.text }}>
+          <div className="flex-1 overflow-y-auto overflow-x-hidden overscroll-contain px-3 py-4 sm:px-5" aria-live="polite" style={{ background: theme.bg, color: theme.text }}>
             {msgsQ.isLoading ? (
               <div className="space-y-3" aria-busy="true">
                 <div className="skeleton h-10 w-2/3" />
@@ -262,7 +268,7 @@ export default function ChatRoomPage() {
                   const mine = Boolean(user && m.source === "onus" && m.author_id === user.id);
                   const color = nameColor(theme, who.profileHandle ?? `discord:${who.name}`);
                   const edge = mine ? theme.mineEdge : who.fromDiscord ? theme.discord : color;
-                  const parent = m.reply_to ? byId.get(m.reply_to) : undefined;
+                  const item = items.get(m.id)!;
                   const day = formatDate(m.created_at);
                   const divider = day !== lastDay;
                   lastDay = day;
@@ -275,7 +281,8 @@ export default function ChatRoomPage() {
                           <span className="h-px flex-1" style={{ background: theme.border }} />
                         </div>
                       )}
-                      <div className="group flex gap-3">
+                      <MessageRow item={item}>
+                      <div className="flex w-full gap-3">
                         {who.profileHandle ? (
                           <Link to={`/u/${who.profileHandle}`} className="shrink-0 rounded-full" tabIndex={-1} aria-hidden>
                             <Avatar profile={who.avatar} size="sm" />
@@ -287,12 +294,7 @@ export default function ChatRoomPage() {
                           className="min-w-0 flex-1 rounded-lg border border-l-4 px-3 py-2"
                           style={{ background: bubbleColor(theme, mine, color), borderColor: theme.border, borderLeftColor: edge }}
                         >
-                          {parent && (
-                            <p className="mb-0.5 truncate text-xs" style={{ color: theme.muted }}>
-                              <CornerUpLeft className="mr-1 inline h-3 w-3" aria-hidden />
-                              Replying to {messageAuthor(parent).name}: {snippet(parent.body, 60)}
-                            </p>
-                          )}
+                          {m.reply_to && <Quote parent={items.get(m.reply_to)} />}
                           <div className="flex flex-wrap items-baseline gap-x-2">
                             {who.profileHandle ? (
                               <Link to={`/u/${who.profileHandle}`} className="font-semibold hover:underline" style={{ color }}>
@@ -315,32 +317,13 @@ export default function ChatRoomPage() {
                               {timeAgo(m.created_at)}
                             </time>
                             {m.edited_at && <span className="text-xs" style={{ color: theme.muted }}>(edited)</span>}
+                            <MoreButton item={item} className="-my-2 ml-auto self-center" />
                           </div>
                           <p className="whitespace-pre-line break-words text-base leading-relaxed" style={{ color: theme.text }}>{m.body}</p>
-                          {user && (
-                            <div className="chat-actions -mx-2 mt-1 flex flex-wrap gap-1 text-xs" style={{ color: theme.muted }}>
-                              <button type="button" className="btn-quiet" onClick={() => {
-                                setReplyTo(m);
-                                inputRef.current?.focus();
-                              }}>
-                                <CornerUpLeft className="h-3.5 w-3.5" aria-hidden /> Reply
-                              </button>
-                              {mine ? (
-                                <button type="button" className="btn-quiet" onClick={() => setRemoving(m)}>
-                                  <Trash2 className="h-3.5 w-3.5" aria-hidden /> Delete
-                                </button>
-                              ) : (
-                                <ReportButton onSend={(reason) => reportChatMessage(m.id, reason)} />
-                              )}
-                              {isAdmin && !mine && (
-                                <button type="button" className="btn-quiet" onClick={() => void hide(m)}>
-                                  <EyeOff className="h-3.5 w-3.5" aria-hidden /> Hide
-                                </button>
-                              )}
-                            </div>
-                          )}
+                          <Marks item={item} className="mt-1.5" />
                         </div>
                       </div>
+                      </MessageRow>
                     </li>
                   );
                 })}
@@ -349,18 +332,10 @@ export default function ChatRoomPage() {
             <div ref={bottomRef} />
           </div>
 
+          <TalkHint show={messages.length > 0} />
           {user ? (
             <form onSubmit={send} className="border-t border-ink-600 p-3 sm:p-4">
-              {replyTo && (
-                <div className="mb-2 flex items-center justify-between gap-2 rounded-md bg-ink-800 px-3 py-1.5 text-xs text-fg-muted">
-                  <span className="truncate">
-                    Replying to {messageAuthor(replyTo).name}: {snippet(replyTo.body, 60)}
-                  </span>
-                  <button type="button" className="btn-quiet" onClick={() => setReplyTo(null)} aria-label="Cancel reply">
-                    <X className="h-3.5 w-3.5" aria-hidden />
-                  </button>
-                </div>
-              )}
+              <TalkBar />
               {sendError && (
                 <p role="alert" className="mb-2 text-xs text-danger">
                   {sendError}
@@ -372,19 +347,19 @@ export default function ChatRoomPage() {
                 </label>
                 <textarea
                   id="chat-body"
-                  ref={inputRef}
+                  ref={talk.box}
                   rows={1}
-                  value={body}
-                  onChange={(e) => setBody(e.target.value)}
+                  value={editing ? editing.text : body}
+                  onChange={(e) => (editing ? talk.setText(e.target.value) : setBody(e.target.value))}
                   onKeyDown={onKey}
-                  onFocus={() => window.setTimeout(() => inputRef.current?.scrollIntoView({ block: "nearest" }), 300)}
+                  onFocus={() => window.setTimeout(() => talk.box.current?.scrollIntoView({ block: "nearest" }), 300)}
                   maxLength={CHAT_MAX}
                   enterKeyHint="send"
                   placeholder={`Message ${room.name}`}
-                  className="input max-h-40 min-h-[44px] flex-1 resize-none py-2.5"
+                  className="input max-h-40 min-h-[44px] flex-1 resize-none py-2.5 [field-sizing:content]"
                 />
-                <Button type="submit" className="h-11 shrink-0" disabled={!body.trim()} loading={sending}>
-                  {!sending && <Send className="h-4 w-4" aria-hidden />} Send
+                <Button type="submit" className="h-11 shrink-0" disabled={!(editing ? editing.text : body).trim()} loading={sending}>
+                  {!sending && (editing ? <Check className="h-4 w-4" aria-hidden /> : <Send className="h-4 w-4" aria-hidden />)} {editing ? "Save" : "Send"}
                 </Button>
               </div>
               <p className="mt-1.5 hidden text-xs text-fg-subtle sm:block">Enter to send, Shift and Enter for a new line.</p>
@@ -399,20 +374,8 @@ export default function ChatRoomPage() {
           )}
         </div>
       </div>
-      <ConfirmDialog
-        open={Boolean(removing)}
-        onClose={() => {
-          setRemoving(null);
-          setRemoveError(null);
-        }}
-        onConfirm={() => void confirmRemove()}
-        title="Delete this message?"
-        description={discordOn && room.discord_channel_id ? "It goes away here and on Discord." : "It goes away for everyone."}
-        confirmLabel="Delete"
-        danger
-        loading={removeBusy}
-        error={removeError}
-      />
+      <MessageMenus goneWords={discordOn && room.discord_channel_id ? "It goes away here and on Discord." : undefined} onReport={(id, why) => reportChatMessage(id, why)} />
     </div>
+    </TalkProvider>
   );
 }

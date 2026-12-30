@@ -22,6 +22,7 @@ export function ReportButton({
   onSend,
   quick,
   iconOnly = false,
+  opened,
 }: {
   targetType?: ReportTarget;
   targetId?: string;
@@ -32,11 +33,13 @@ export function ReportButton({
   quick?: string[];
   /** Only the flag, with the label for screen readers. */
   iconOnly?: boolean;
+  /** Opened from a menu: there is no button here, and this is called when the window closes. */
+  opened?: () => void;
 }) {
   const { user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(Boolean(opened));
   const [reason, setReason] = useState("");
   const [about, setAbout] = useState("");
   const [busy, setBusy] = useState(false);
@@ -54,6 +57,7 @@ export function ReportButton({
   const close = () => {
     setOpen(false);
     setError(null);
+    opened?.();
     if (sent) {
       setReason("");
       setAbout("");
@@ -86,14 +90,14 @@ export function ReportButton({
 
   return (
     <>
-      <button
+      {!opened && <button
         type="button"
         onClick={start}
         aria-label={iconOnly ? label : undefined}
         className={cx(iconOnly ? "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-fg-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring" : "btn-quiet", className)}
       >
         <Flag className="h-3.5 w-3.5" aria-hidden /> {iconOnly ? null : label}
-      </button>
+      </button>}
       <Modal
         open={open}
         onClose={close}
