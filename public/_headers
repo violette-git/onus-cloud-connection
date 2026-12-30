@@ -16,3 +16,6 @@
 # It has to answer as JSON, without a redirect, on every address in the app's manifest.
 /.well-known/assetlinks.json
   Cache-Control: public, max-age=600
+# An invitation to one show, not a page for search engines.
+/aidiy
+  X-Robots-Tag: noindex
