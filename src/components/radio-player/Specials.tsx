@@ -8,6 +8,7 @@ import { KIND_LABEL, fetchSpecials, hoursKeys, remind, whenText, type Booking } 
 import { displayName } from "../../lib/format";
 import { useToast } from "../Toast";
 import { ButtonLink, cx } from "../ui";
+import { IfUsed } from "../MyOnus";
 
 export const useSpecials = () => useQuery({ queryKey: hoursKeys.specials, queryFn: fetchSpecials, staleTime: 60_000, refetchInterval: 120_000, retry: false });
 
@@ -89,18 +90,26 @@ export function Specials({ className }: { className?: string }) {
         </ul>
       )}
       <div className="mt-4 flex flex-wrap gap-3">
-        <ButtonLink to="/radio-hours" variant="secondary" size="sm">
-          Book an hour
-        </ButtonLink>
-        <ButtonLink to="/mood" variant="secondary" size="sm">
-          Mood radio
-        </ButtonLink>
-        <ButtonLink to="/shoutouts" variant="secondary" size="sm">
-          Dedicate a song
-        </ButtonLink>
-        <ButtonLink to="/battles" variant="ghost" size="sm">
-          Song battles
-        </ButtonLink>
+        <IfUsed to="/radio-hours">
+          <ButtonLink to="/radio-hours" variant="secondary" size="sm">
+            Book an hour
+          </ButtonLink>
+        </IfUsed>
+        <IfUsed to="/mood">
+          <ButtonLink to="/mood" variant="secondary" size="sm">
+            Mood radio
+          </ButtonLink>
+        </IfUsed>
+        <IfUsed to="/shoutouts">
+          <ButtonLink to="/shoutouts" variant="secondary" size="sm">
+            Dedicate a song
+          </ButtonLink>
+        </IfUsed>
+        <IfUsed to="/battles">
+          <ButtonLink to="/battles" variant="ghost" size="sm">
+            Song battles
+          </ButtonLink>
+        </IfUsed>
       </div>
     </section>
   );
