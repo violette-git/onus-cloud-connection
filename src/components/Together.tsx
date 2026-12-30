@@ -9,6 +9,7 @@ import { SongCoverPlate } from "./CoverPlate";
 import { MadeTags } from "./MadeTags";
 import { PlayKey } from "./radio-player/PlayKey";
 import { ButtonLink, cx } from "./ui";
+import { useShows } from "../lib/myOnus";
 
 const PAGES = [
   ["/parties", "Parties"],
@@ -18,9 +19,10 @@ const PAGES = [
   ["/invite", "Invite"],
 ] as const;
 export function TogetherNav() {
+  const shows = useShows();
   return (
     <nav aria-label="Together" className="mt-8 flex gap-2 overflow-x-auto pb-1">
-      {PAGES.map(([to, label]) => (
+      {PAGES.filter(([to]) => shows(to)).map(([to, label]) => (
         <NavLink key={to} to={to} end className={({ isActive }) => cx("inline-flex h-10 shrink-0 items-center rounded-full border-[1.5px] px-4 text-sm font-semibold", isActive ? "border-fg bg-fg text-ink-950" : "border-line text-fg-soft hover:text-fg")}>
           {label}
         </NavLink>

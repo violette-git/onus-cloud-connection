@@ -40,6 +40,7 @@ export const GUIDE_SLUGS: string[] = [
   "numbers-and-release-plan",
   "your-profile",
   "notifications",
+  "choose-what-shows",
   "what-others-see",
   "report-or-block",
   "drafts",

@@ -17,6 +17,7 @@ import { usePlayables } from "./songs";
 import { pressSongOn, songOn, stateWord } from "./context";
 import { embedOf } from "./embed";
 import { useSongs } from "./SongPlayer";
+import { useShows } from "../lib/myOnus";
 
 export function Section({ title, to, link = "See all", children }: { title: string; to?: string; link?: string; children?: ReactNode }) {
   return (
@@ -37,6 +38,8 @@ export function Section({ title, to, link = "See all", children }: { title: stri
 
 /** One line that opens something: an icon, a name and a few words. */
 export function Lead({ icon, title, note, to, onClick, end, pressed }: { icon?: ReactNode; title: ReactNode; note?: ReactNode; to?: string; onClick?: () => void; end?: ReactNode; pressed?: boolean }) {
+  const shows = useShows();
+  if (to && !shows(to)) return null; // switched off in Settings
   const inside = (
     <>
       {icon}

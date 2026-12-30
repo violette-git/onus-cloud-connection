@@ -29,6 +29,7 @@ import { useVote } from "./useVote";
 import "./app.css";
 import "./shapes.css";
 import "./pages.css";
+import { HiddenNote } from "../components/MyOnus";
 
 const TABS = [
   { to: "/", label: "Listen", icon: Headphones },
@@ -235,6 +236,7 @@ function Frame({ children }: { children: ReactNode }) {
       </a>
       {!root && !player && !admin && <SubBar tab={tab} />}
       <main id="main" className={root || player || admin || OWN.has(path) ? "oa-own" : "oa-page"}>
+        <HiddenNote />
         {children}
       </main>
       <div className="oa-foot">

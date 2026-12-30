@@ -28,6 +28,7 @@ import {
   ShieldCheck,
   Shuffle,
   Smile,
+  SlidersHorizontal,
   Sparkles,
   Swords,
   Trophy,
@@ -70,6 +71,8 @@ import { useSongs } from "./SongPlayer";
 import { AdminLead } from "./AdminLead";
 import { WakeLead } from "./WakeSheet";
 import "./pages.css";
+import { IfUsed } from "../components/MyOnus";
+import { useShows } from "../lib/myOnus";
 
 const inkFor = (word: string) => PLATE_INKS[cyrb53(word) % PLATE_INKS.length]!;
 
@@ -116,7 +119,10 @@ function People() {
   );
 }
 
+const EARS = ["/mood", "/challenges", "/curators", "/shoutouts", "/battles", "/lineups", "/detective", "/vault"];
+
 export function AppExplore() {
+  const shows = useShows();
   const hot = useTrendingSongs(HOME_TOP);
   const fresh = useNewSongs(4);
   const hotSongs = (hot.data?.items ?? []).map((x) => x.song);
@@ -138,15 +144,17 @@ export function AppExplore() {
         </Section>
       )}
       <SecondLookSection />
-      <Link to="/guess" className="oa-guess">
-        <span>
-          <span className="oa-big">Guess who made it</span>
-          <small>Five clips a day. Call the label. Every day you play adds up.</small>
-        </span>
-        <span className="oa-blob" aria-hidden>
-          <Play className="fill-current" />
-        </span>
-      </Link>
+      <IfUsed to="/guess">
+        <Link to="/guess" className="oa-guess">
+          <span>
+            <span className="oa-big">Guess who made it</span>
+            <small>Five clips a day. Call the label. Every day you play adds up.</small>
+          </span>
+          <span className="oa-blob" aria-hidden>
+            <Play className="fill-current" />
+          </span>
+        </Link>
+      </IfUsed>
       <Section title="Flip the crate" to="/explore?tab=genres" link="All genres">
         <ul className="oa-crate">
           {GENRE_PRESETS.map((g) => (
@@ -162,16 +170,18 @@ export function AppExplore() {
         {fresh.isLoading ? <RowsLoading /> : fresh.isError ? <ErrorState compact className="mx-4" error={fresh.error} onRetry={() => void fresh.refetch()} /> : <SongRows songs={fresh.data ?? []} from="New songs" />}
       </Section>
       <People />
-      <Section title="More to do with your ears">
-        <Lead icon={<Smile aria-hidden />} title="Mood radio" note="Pick a feeling, hear songs that sound like it" to="/mood" />
-        <Lead icon={<Trophy aria-hidden />} title="Weekly challenge" note="One theme, one week, everyone hears the entries" to="/challenges" />
-        <Lead icon={<Mic aria-hidden />} title="Curators" note="Listeners who pick songs for everyone" to="/curators" />
-        <Lead icon={<PhoneCall aria-hidden />} title="Call the station" note="Dedicate a song to someone, or say it yourself" to="/shoutouts" />
-        <Lead icon={<Swords aria-hidden />} title="Song battles" note="Two songs meet on the radio, you pick the winner" to="/battles" />
-        <Lead icon={<Vote aria-hidden />} title="Take Lineups" note="Hear the takes blind, vote for the keeper" to="/lineups" />
-        <Lead icon={<Search aria-hidden />} title="Prompt Detective" note="Guess the style tags behind a song" to="/detective" />
-        <Lead icon={<Sparkles aria-hidden />} title="Happy Accident Vault" note="Moments nobody asked the AI for" to="/vault" />
-      </Section>
+      {EARS.some(shows) && (
+        <Section title="More to do with your ears">
+          <Lead icon={<Smile aria-hidden />} title="Mood radio" note="Pick a feeling, hear songs that sound like it" to="/mood" />
+          <Lead icon={<Trophy aria-hidden />} title="Weekly challenge" note="One theme, one week, everyone hears the entries" to="/challenges" />
+          <Lead icon={<Mic aria-hidden />} title="Curators" note="Listeners who pick songs for everyone" to="/curators" />
+          <Lead icon={<PhoneCall aria-hidden />} title="Call the station" note="Dedicate a song to someone, or say it yourself" to="/shoutouts" />
+          <Lead icon={<Swords aria-hidden />} title="Song battles" note="Two songs meet on the radio, you pick the winner" to="/battles" />
+          <Lead icon={<Vote aria-hidden />} title="Take Lineups" note="Hear the takes blind, vote for the keeper" to="/lineups" />
+          <Lead icon={<Search aria-hidden />} title="Prompt Detective" note="Guess the style tags behind a song" to="/detective" />
+          <Lead icon={<Sparkles aria-hidden />} title="Happy Accident Vault" note="Moments nobody asked the AI for" to="/vault" />
+        </Section>
+      )}
     </div>
   );
 }
@@ -551,17 +561,20 @@ const WALL: Array<[string, string, string]> = [
 ];
 
 export function CommunityPage() {
+  const shows = useShows();
   const discordOn = useFlag("discord_link");
   return (
     <div className="oa-two pb-6">
       <TabHead title="Community" />
-      <Section title="Chat rooms">
-        <Rooms />
-      </Section>
+      <IfUsed to="/chat">
+        <Section title="Chat rooms">
+          <Rooms />
+        </Section>
+      </IfUsed>
       <section className="oa-flyer" aria-label="Also on the wall">
         <h2>Also on the wall</h2>
         <ul>
-          {WALL.map(([name, note, to]) => (
+          {WALL.filter(([, , to]) => shows(to)).map(([name, note, to]) => (
             <li key={to}>
               <Link to={to}>
                 <span className="oa-big">{name}</span>
@@ -644,6 +657,7 @@ export function YouPage() {
       )}
       <WakeLead />
       <Lead icon={<Settings aria-hidden />} title="Settings" note={user ? "Profile, availability, text size, motion, car" : "Text size, motion, simpler look"} to={user ? "/settings" : "/help#display"} />
+      {user && <Lead icon={<SlidersHorizontal aria-hidden />} title="What I use ONUS for" note="Hide what you don't use" to="/settings/my-onus" />}
       <Lead icon={<Flame aria-hidden />} title="Every way to make something" to="/make" />
       <Lead icon={<Users aria-hidden />} title="Every game and listening room" to="/play" />
       <Lead icon={<CircleHelp aria-hidden />} title="Help and glossary" to="/help" />

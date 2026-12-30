@@ -62,6 +62,22 @@ export const ACCOUNT_GUIDES: Guide[] = [
     related: ["report-or-block", "what-others-see", "onus-on-your-phone"],
   },
   {
+    slug: "choose-what-shows",
+    topic: "account",
+    title: "Hide what you don't use",
+    summary: "In Settings, What I use ONUS for has a switch for collabs, chat, the games and more. What you switch off leaves your menus on the website and in the app.",
+    words: ["hide", "turn off", "customize", "simplify", "too much", "menu", "disable collabs", "disable chat", "remove tab", "clean up", "declutter", "hide games", "hide requests", "something is missing", "missing from menu", "cant find collabs"],
+    blocks: [
+      { k: "go", to: "/settings/my-onus", label: "Choose what shows" },
+      { k: "p", t: "Each switch is one part of ONUS. Turn it off and it leaves your menus, Home, Explore and the Make and Play pages. It saves by itself and follows your account, so the website and the app match." },
+      { k: "p", t: "Nothing is deleted. What you posted stays, other people still see it, and links still open the page." },
+      { k: "p", t: "The radio and its channels, the Top 100 and the other charts, search, song pages, profiles, messages, notifications and Settings are always there." },
+      { k: "fix", q: "Something is missing from my menu", a: "Open [What I use ONUS for](/settings/my-onus) and turn it back on, or press **Show everything**." },
+      { k: "fix", q: "I still get notifications about something I switched off", a: "You still hear about things you're part of, like an answer to your collab. New invites and tips from that part stop." },
+    ],
+    related: ["notifications", "what-others-see", "your-profile"],
+  },
+  {
     slug: "what-others-see",
     topic: "account",
     title: "What other people can see about you",
