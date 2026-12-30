@@ -1,0 +1,69 @@
+/*
+ * The invite to the Android test: the paper slip of the alerts (alerts.css) with a colored stub that tears off along a dashed
+ * line. The same ticket stands in Settings (.ti-page). Website first: whoever is asked has no app yet.
+ */
+.ti { --al-ink: #d7ff3f; }
+.ti[data-ink="lilac"] { --al-ink: #c9a7ff; }
+.ti[data-ink="flare"] { --al-ink: #ff5aa8; }
+/* An alert that arrives meanwhile lies on top for its few seconds. */
+.al-slips.ti { z-index: 44; }
+.ti .al-slip[data-kind] { --al-ink: inherit; max-width: 430px; }
+.ti .al-open, .ti .al-shut { min-height: 50px; background: var(--al-ink); border-bottom: 2px dashed #0e0d0b; }
+.ti .al-open { padding: 0 0 0 8px; gap: 4px; border-radius: 17px 0 0 0; }
+.ti .al-shut { border-radius: 0 2px 0 0; }
+.ti .al-noface { background: none; width: 36px; height: 36px; }
+.ti .al-more { padding: 0; }
+.ti-body { padding: 16px 18px 12px; text-align: left; }
+.ti .al-more .ti-body { overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; max-height: calc(100vh - var(--al-top, 72px) - 84px); max-height: calc(100dvh - var(--al-top, 72px) - 84px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
+/* Low screens (a flip's outside, a phone on its side): over the header, for the room. */
+@media (max-height: 560px) {
+  html:not([data-onus-app]) .al-slips.ti { --al-top: 8px; }
+}
+
+.ti h3 { color: #0e0d0b; font-size: 1.85rem; font-weight: 800; font-stretch: 68%; line-height: 1; text-wrap: balance; }
+.ti-say { margin-top: 8px; color: #37332a; line-height: 1.4; }
+.ti-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; }
+.ti-go, .ti-no { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 18px; border: 2px solid #0e0d0b; border-radius: 14px 3px 14px 3px; font-weight: 700; text-align: center; }
+.ti-go { flex: 1 1 auto; background: #0e0d0b; color: #f3eee2; }
+.ti-go:hover { background: #2d2a22; color: #f3eee2; }
+.ti-no { color: #0e0d0b; }
+.ti-no:hover { background: #e2dac7; }
+.ti-row :disabled { opacity: 0.5; }
+.ti-less { display: flex; flex-wrap: wrap; gap: 0 20px; margin-top: 4px; }
+.ti-less button { min-height: 44px; font-size: 0.94rem; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.ti label { display: block; margin-top: 14px; font-weight: 700; font-size: 0.94rem; }
+.ti input { width: 100%; height: 50px; margin-top: 6px; padding: 0 12px; background: #fff; color: #0e0d0b; border: 2px solid #0e0d0b; border-radius: 3px; font-size: 1.06rem; }
+.ti input::placeholder { color: #6d6656; opacity: 1; }
+.ti input[aria-invalid] { border-color: #a3123f; }
+.ti-hint { margin-top: 8px; font-size: 0.88rem; line-height: 1.4; color: #37332a; }
+.ti-bad { margin-top: 10px; font-size: 0.92rem; font-weight: 650; color: #a3123f; }
+.ti-use { display: inline-flex; align-items: center; max-width: 100%; min-height: 44px; margin-top: 8px; padding: 0 14px; border: 1.5px solid #0e0d0b; border-radius: 10px 3px 10px 3px; font-size: 0.9rem; font-weight: 600; }
+.ti-steps { margin-top: 12px; display: grid; gap: 8px; counter-reset: ti; line-height: 1.4; }
+.ti-steps li { display: grid; grid-template-columns: 26px 1fr; gap: 9px; align-items: start; counter-increment: ti; }
+.ti-steps li::before { content: counter(ti); display: grid; place-items: center; width: 24px; height: 24px; background: #0e0d0b; color: #f3eee2; border-radius: 8px 2px 8px 2px; font-weight: 700; font-size: 0.82rem; }
+.ti-mail { overflow-wrap: anywhere; font-weight: 700; color: #0e0d0b; }
+.ti-link { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.ti-help { margin-top: 4px; padding-top: 12px; border-top: 2px dashed #b7ae98; font-size: 0.92rem; line-height: 1.45; }
+.ti-top { display: flex; align-items: flex-start; gap: 12px; }
+.ti-top h3 { flex: 1; min-width: 0; }
+.ti-stamp { flex: none; margin-top: 2px; padding: 5px 9px 4px; border: 3px solid #b3125f; border-radius: 4px; color: #b3125f; font-weight: 800; font-stretch: 75%; line-height: 1; text-transform: uppercase; transform: rotate(-7deg); }
+.ti :focus-visible { outline-color: #0e0d0b; }
+.ti-body :focus-visible { outline-offset: 2px; }
+
+/* In Settings: the same paper, on the page. */
+.ti-page { background: #f3eee2; color: #0e0d0b; border: 2px solid #0e0d0b; border-radius: 22px 4px 22px 4px; box-shadow: 5px 5px 0 var(--al-ink); margin-right: 5px; }
+.ti-page .ti-stub { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 18px; background: var(--al-ink); color: #0e0d0b; border-bottom: 2px dashed #0e0d0b; border-radius: 19px 2px 0 0; font-size: 1rem; font-weight: 750; font-stretch: 100%; text-transform: none; }
+.ti-page .ti-stub svg { width: 20px; height: 20px; }
+.ti-page .ti-body { padding: 18px 20px 14px; max-width: 520px; }
+html[data-simple] .ti-page { box-shadow: none; }
+
+@media (max-width: 350px), (max-height: 430px) {
+  .ti h3 { font-size: 1.5rem; }
+  .ti-body { padding: 12px 14px 10px; }
+  .ti-row { margin-top: 12px; }
+  .ti-go, .ti-no { min-height: 44px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="reduce"]) .ti-stamp { animation: ti-stamp 0.35s 0.35s cubic-bezier(0.2, 1.6, 0.4, 1) backwards; }
+}
+@keyframes ti-stamp { from { transform: scale(2) rotate(-22deg); opacity: 0; } }

@@ -359,10 +359,41 @@ function userDetail(args) {
   };
 }
 
+/* ---------------- the Android test ---------------- */
+const testPerson = (i, state, more = {}) => ({ id: users[i].id, handle: users[i].handle, display_name: users[i].display_name, avatar_url: null, state, email: null, way: null, laters: 0, invited_at: iso(60 * 30), answered_at: state === "asked" ? null : iso(60 * 5), sent_at: null, opened_at: null, ...more });
+const androidTest = {
+  settings: { way: "list", list_link: "https://play.google.com/apps/internaltest/0000000000", group_page: null, group_link: null },
+  off: ["demo.old@example.com"],
+  people: [
+    testPerson(2, "waiting", { email: "demo.listener@example.com" }),
+    testPerson(3, "waiting", { email: "demo.newcomer.with.a.long.address@example.com" }),
+    testPerson(1, "sent", { email: "demo.creator@example.com", way: "list", sent_at: iso(90), opened_at: iso(60) }),
+    testPerson(8, "asked", { laters: 1 }),
+    testPerson(9, "asked", { invited_at: iso(60 * 24 * 9) }),
+    testPerson(10, "iphone"),
+    testPerson(11, "no"),
+  ],
+};
+
 /** Admin RPCs by name. Writes change the demo state so the page shows what happened. */
 export const ADMIN_RPCS = {
   admin_whoami: () => ({ role: "owner", caps: ADMIN_ALL_CAPS, handle: "demo_you" }),
   admin_role: () => "owner",
+  admin_test_list: () => androidTest,
+  admin_test_state: ({ p_user }) => androidTest.people.find((p) => p.id === p_user)?.state ?? null,
+  admin_test_invite: ({ p_user }) => {
+    const i = users.findIndex((u) => u.id === p_user);
+    if (i >= 0 && !androidTest.people.some((p) => p.id === p_user)) androidTest.people.push(testPerson(i, "asked", { invited_at: new Date().toISOString() }));
+    audit("test.invite", "user", p_user);
+    return "asked";
+  },
+  admin_test_send: ({ p_users = [] }) => {
+    const who = androidTest.people.filter((p) => p_users.includes(p.id) && p.state === "waiting");
+    for (const p of who) Object.assign(p, { state: "sent", way: androidTest.settings.way, sent_at: new Date().toISOString() });
+    return who.length;
+  },
+  admin_test_taken_off: ({ p_emails = [] }) => void (androidTest.off = androidTest.off.filter((e) => !p_emails.includes(e))),
+  admin_test_set: (a) => void (androidTest.settings = { way: a.p_way, list_link: a.p_list_link, group_page: a.p_group_page, group_link: a.p_group_link }),
   admin_can: () => true,
   admin_overview: overview,
   admin_analytics: analytics,
@@ -564,6 +595,7 @@ export const ADMIN_MOCK_ROUTES = [
   ["admin-radio", "/admin/radio", "Stream switch"],
   ["admin-flags", "/admin/flags", "Song file uploads"],
   ["admin-team", "/admin/team", "demo_tidewater"],
+  ["admin-android-test", "/admin/android-test", "demo.listener@example.com"],
   ["admin-audit", "/admin/audit", "provenance.approve"],
   ["admin-audit-target", `/admin/audit?target=${uuid(9003)}`, "Target 00000000..."],
   ["admin-song-detail", `/admin/songs/${uuid(9001)}`, "Demo song: Night Bus Home"],

@@ -11,6 +11,7 @@ import { MadeTags } from "../components/MadeTags";
 import { RadioPlayerProvider, useRadioPlayer } from "../components/radio-player/RadioPlayerProvider";
 import { PageLoading } from "../components/States";
 import { AlertSlips } from "../components/alerts/AlertSlips";
+import { TestInvite } from "../components/testInvite/TestInvite";
 import { Count } from "../components/alerts/Count";
 import { useWaiting } from "../hooks/useWaiting";
 import { touchLastActive } from "../lib/features/collabFinding";
@@ -44,7 +45,7 @@ const HOME_OF: Array<[RegExp, TabPath]> = [
   [/^\/(explore|search|guess|play|lineups|detective|vault|challenges|curators|songs|radio)(\/|$)/, "/explore"],
   [/^\/(library|liked|played|my-songs|playlists|seals|sealed)(\/|$)/, "/library"],
   [/^\/(community|feed|forum|chat|find|collabs|rooms|requests|recipes|relays|swap|versions|releases|parties|crews|scenes|mentors|invite|join|posts|make|u)(\/|$)/, "/community"],
-  [/^\/(you|stats|year|settings|notifications|inbox|me|help|terms|privacy|copyright|auth|reset)(\/|$)/, "/you"],
+  [/^\/(you|stats|year|settings|notifications|inbox|me|help|terms|privacy|copyright|auth|reset|admin)(\/|$)/, "/you"],
 ];
 export const tabOf = (path: string): TabPath => HOME_OF.find(([re]) => re.test(path))?.[1] ?? "/";
 /** Screens that are a tab or the player itself: they have their own top and need no way back. */
@@ -225,13 +226,15 @@ function Frame({ children }: { children: ReactNode }) {
   const tab = path === "/player" ? (through.current ?? "/") : (through.current ?? tabOf(path));
 
   const player = isPlayer(path);
+  // The admin console brings its own top bar. It stands in this frame so the music plays on.
+  const admin = /^\/admin(\/|$)/.test(path);
   return (
     <div className="oa-app" data-player={player || undefined} data-full={path === "/player" || undefined} style={embed ? ({ "--oa-dock": `${embed.height}px` } as CSSProperties) : undefined}>
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-accent focus:px-3 focus:py-2 focus:font-semibold focus:text-accent-fg">
         Skip to content
       </a>
-      {!root && !player && <SubBar tab={tab} />}
-      <main id="main" className={root || player || OWN.has(path) ? "oa-own" : "oa-page"}>
+      {!root && !player && !admin && <SubBar tab={tab} />}
+      <main id="main" className={root || player || admin || OWN.has(path) ? "oa-own" : "oa-page"}>
         {children}
       </main>
       <div className="oa-foot">
@@ -240,6 +243,7 @@ function Frame({ children }: { children: ReactNode }) {
         {path !== "/player" && <TabBar tab={tab} />}
       </div>
       <AppSheets />
+      <TestInvite />
       <AlertSlips />
     </div>
   );

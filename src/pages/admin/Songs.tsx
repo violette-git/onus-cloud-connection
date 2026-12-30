@@ -40,7 +40,7 @@ function SongsBody() {
     : { ...listQ, data: listQ.data ? { ...listQ.data, complete: true } : undefined };
   return (
     <>
-      <AdminHeader kicker="Admin" title="Songs" line="Every song on ONUS, with how it was made, whether it has a file and whether it may play on the radio. Click a song for everything about it." />
+      <AdminHeader kicker="Admin" title="Songs" line="Every song on ONUS, with how it was made, whether it has a file and whether it may play on the radio. Press a song for everything about it." />
       <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <SearchBox label="Search songs" placeholder="Title or @handle" />
         <PillTabs param="filter" label="Filter songs" value={filter} options={FILTERS.map((f) => ({ value: f, label: FILTER_LABEL[f] }))} />
@@ -104,27 +104,27 @@ function SongRow({ s }: { s: AdminSongRow }) {
           )}
         </span>
       </Td>
-      <Td>
+      <Td l="Made with">
         <span className="text-fg-soft">{s.made_with ? toolInfo(s.made_with).label : "Unknown"}</span>
         {s.made_plan && <span className="ml-1.5 font-mono text-xs text-fg-subtle">{s.made_plan}</span>}
       </Td>
-      <Td>
+      <Td l="File">
         <AnyLink to={s.has_file ? "/admin/songs?filter=has_file" : "/admin/songs?filter=no_file"} title={s.has_file ? "All songs with a file" : "All songs without a file"}>
           {s.has_file ? <Pill tone={s.file_status === "active" ? "success" : "warn"}>{s.file_status ?? "file"}</Pill> : <Pill tone="muted">None</Pill>}
         </AnyLink>
       </Td>
-      <Td>
+      <Td l="Radio">
         <AnyLink to={s.radio_ok ? "/admin/songs?filter=on_radio" : s.has_file ? (canProv ? "/admin/provenance" : "/admin/songs?filter=has_file") : "/admin/songs?filter=no_file"} title={s.radio_ok ? "All songs on the radio" : s.has_file ? "Radio review queue" : "Songs without a file"}>
           {s.radio_ok ? <Pill tone="success">Cleared</Pill> : <Pill tone={s.has_file ? "warn" : "muted"}>{s.has_file ? "Not cleared" : "No"}</Pill>}
         </AnyLink>
       </Td>
-      <Td right>{canAn ? <AnyLink to="/admin/analytics#an-top-songs" className="hover:text-accent-text">{fmt(s.plays_30d)}</AnyLink> : fmt(s.plays_30d)}</Td>
-      <Td right>
+      <Td l="Plays, 30 d" right>{canAn ? <AnyLink to="/admin/analytics#an-top-songs" className="hover:text-accent-text">{fmt(s.plays_30d)}</AnyLink> : fmt(s.plays_30d)}</Td>
+      <Td l="Likes" right>
         <AnyLink to={`/songs/${s.id}`} className="hover:text-accent-text" title="Open the song page">
           {fmt(s.likes)}
         </AnyLink>
       </Td>
-      <Td right className="whitespace-nowrap text-fg-muted">
+      <Td l="Added" right className="whitespace-nowrap text-fg-muted">
         <AnyLink to={`/admin/songs?day=${utcDay(s.created_at) ?? ""}`} className="hover:text-fg" title="Songs added that day">
           {shortDate(s.created_at)}
         </AnyLink>

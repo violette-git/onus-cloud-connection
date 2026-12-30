@@ -65,6 +65,7 @@ import { PlayAll } from "./Listen";
 import { Lead, Note, RowsLoading, Section, SongRows, TabHead } from "./parts";
 import { fetchSongsByIds, readPlayed, useLikedSongs } from "./songs";
 import { useSongs } from "./SongPlayer";
+import { AdminLead } from "./AdminLead";
 import { WakeLead } from "./WakeSheet";
 import "./pages.css";
 
@@ -581,6 +582,7 @@ export function YouPage() {
             </Link>
           )}
           <Doors />
+          <AdminLead />
           <DaysCard className="mx-4 my-3" />
           <Lead icon={<Music2 aria-hidden />} title="Your songs" to="/my-songs" />
           <Lead icon={<Plus aria-hidden />} title="Add songs" note="Files, a ZIP or Suno links, one or many at once" to="/songs/new" />

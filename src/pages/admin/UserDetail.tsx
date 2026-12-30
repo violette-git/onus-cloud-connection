@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, ExternalLink, Music } from "lucide-react";
 import { Avatar } from "../../components/Avatar";
+import { InviteButton } from "../../components/testInvite/InviteButton";
 import { Button } from "../../components/ui";
 import { ROLE_LABEL, adminKeys, fetchUserDetail, fetchUserIdByHandle, isBanned, utcDay, useUserBan, useUserUnban } from "../../lib/features/admin";
 import { ActionDialog } from "./ActionDialog";
@@ -45,6 +46,7 @@ function UserDetailBody() {
   const canMod = useCan("moderate");
   const canAudit = useCan("audit");
   const canRoles = useCan("roles");
+  const canInvite = useCan("emails");
   const ban = useUserBan();
   const unban = useUserUnban();
   const [dialog, setDialog] = useState<"ban" | "unban" | null>(null);
@@ -95,6 +97,7 @@ function UserDetailBody() {
                       <Music className="h-3.5 w-3.5" aria-hidden /> Their songs
                     </Link>
                   )}
+                  {canInvite && <InviteButton userId={p.id} />}
                   {canBan && !p.role && (banned ? (
                     <Button size="sm" variant="secondary" onClick={() => setDialog("unban")}>
                       Lift ban
@@ -142,7 +145,7 @@ function UserDetailBody() {
                       {d.bans.map((b, i) => (
                         <tr key={b.id ?? i}>
                           <Td className="text-fg-soft">{b.reason || "No reason given"}</Td>
-                          <Td className="whitespace-nowrap text-fg-muted">
+                          <Td l="Banned" className="whitespace-nowrap text-fg-muted">
                             {dateTime(b.banned_at)}
                             {b.banned_by_handle ? (
                               <>
@@ -151,8 +154,8 @@ function UserDetailBody() {
                               </>
                             ) : null}
                           </Td>
-                          <Td className="whitespace-nowrap text-fg-muted">{b.until ? shortDate(b.until) : "No end"}</Td>
-                          <Td>{b.lifted_at ? <Pill tone="muted">Lifted {shortDate(b.lifted_at)}</Pill> : isBanned(b.until ?? "infinity") ? <Pill tone="danger">In force</Pill> : <Pill tone="muted">Ended</Pill>}</Td>
+                          <Td l="Until" className="whitespace-nowrap text-fg-muted">{b.until ? shortDate(b.until) : "No end"}</Td>
+                          <Td l="Status">{b.lifted_at ? <Pill tone="muted">Lifted {shortDate(b.lifted_at)}</Pill> : isBanned(b.until ?? "infinity") ? <Pill tone="danger">In force</Pill> : <Pill tone="muted">Ended</Pill>}</Td>
                         </tr>
                       ))}
                     </tbody>
