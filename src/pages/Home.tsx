@@ -7,6 +7,7 @@ import { supabase } from "../lib/supabase";
 import { REQUEST_LIST_SELECT } from "../lib/selects";
 import type { SongRequest } from "../lib/types";
 import { displayName, formatDate } from "../lib/format";
+import { isFreshAccount } from "../lib/socialAuthCore";
 import { fetchFeed } from "../lib/features/feed";
 import { useChart, useTrendingSongs, useWhoToFollow } from "../hooks/useDiscovery";
 import { HOME_TOP, NEXT_TITLE } from "../lib/trending";
@@ -206,7 +207,9 @@ function SecondLookRow({ className }: { className?: string }) {
 }
 
 export default function Home() {
-  const { profile } = useAuth();
+  const { user, profile } = useAuth();
+  // "Back" only for someone who has been here before.
+  const hello = isFreshAccount(user?.created_at, Date.now()) ? "Welcome" : "Welcome back";
   return (
     <div className="container-onus py-10 sm:py-14">
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
@@ -214,11 +217,13 @@ export default function Home() {
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="eyebrow mb-2">Home</p>
-              <h1 className="normal-case text-2xl font-extrabold sm:text-3xl">{profile ? `Welcome back, ${displayName(profile)}` : "Welcome back"}</h1>
+              <h1 className="normal-case text-2xl font-extrabold sm:text-3xl">{profile ? `${hello}, ${displayName(profile)}` : hello}</h1>
             </div>
-            <ButtonLink to="/songs/new" variant="secondary" size="sm">
-              <Plus className="h-4 w-4" aria-hidden /> Add songs
-            </ButtonLink>
+            <span data-tour="add">
+              <ButtonLink to="/songs/new" variant="secondary" size="sm">
+                <Plus className="h-4 w-4" aria-hidden /> Add songs
+              </ButtonLink>
+            </span>
           </div>
           <TrendingNowStrip className="mt-6 lg:hidden" />
           <SecondLookRow className="mt-6" />

@@ -6,6 +6,7 @@ import { useWaiting } from "../hooks/useWaiting";
 import { waitingTo, waitingWords } from "../lib/features/new/waiting";
 import { AlertSlips } from "./alerts/AlertSlips";
 import { TestInvite } from "./testInvite/TestInvite";
+import { TourGate } from "../tour/TourGate";
 import { Count } from "./alerts/Count";
 import { displayName } from "../lib/format";
 import { Avatar } from "./Avatar";
@@ -309,7 +310,7 @@ function Navbar() {
 
         <div className="nav-wide hidden items-center gap-1 xl:flex">
           {/* Help sits in the same spot on every page, signed in or out (WCAG 3.2.6). */}
-          <NavLink to="/help" className={(a) => cx(iconLinkClass(a), "nav-tip")} data-tip="Help" data-tip-align="end">
+          <NavLink to="/help" className={(a) => cx(iconLinkClass(a), "nav-tip")} data-tour="help" data-tip="Help" data-tip-align="end">
             <CircleHelp className="h-5 w-5" aria-hidden />
             {/* With Larger text between 1280 and 1535px this word is visually hidden (still the link's name) so the row fits. */}
             <span className="nav-word">Help</span>
@@ -386,6 +387,7 @@ function Navbar() {
           <button
             type="button"
             ref={menuRef}
+            data-tour="menu"
             onClick={() => setDrawer(true)}
             className={cx("nav-menu relative -mr-2 inline-flex h-11 items-center gap-2 rounded-sm px-2.5 text-fg-soft hover:bg-ink-800 hover:text-fg xl:hidden", navText)}
             aria-expanded={drawer}
@@ -556,6 +558,7 @@ export function Layout() {
           <EmbedBar />
           <MiniPlayer />
           <TestInvite />
+          <TourGate />
           <AlertSlips />
         </div>
       </EmbedPlayerProvider>

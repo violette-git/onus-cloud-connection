@@ -214,11 +214,11 @@ export default function RadioPage() {
           {measured && <Signal get={sound} line={6} className="mt-5 h-[54px] max-w-xl" />}
           <div className="mt-6 flex flex-wrap items-center gap-3">
             {tunedIn ? (
-              <Button size="lg" variant="secondary" onClick={pause}>
+              <Button size="lg" variant="secondary" onClick={pause} data-tour="play">
                 <Pause className="h-5 w-5" aria-hidden /> Pause
               </Button>
             ) : (
-              <Button size="lg" onClick={tuneInStream}>
+              <Button size="lg" onClick={tuneInStream} data-tour="play">
                 <Play className="h-5 w-5" aria-hidden /> Tune in
               </Button>
             )}
@@ -317,11 +317,11 @@ export default function RadioPage() {
 
               <div className="mt-6 flex flex-wrap items-center gap-3">
                 {tunedIn ? (
-                  <Button size="lg" variant="secondary" onClick={pause}>
+                  <Button size="lg" variant="secondary" onClick={pause} data-tour="play">
                     <Pause className="h-5 w-5" aria-hidden /> Pause
                   </Button>
                 ) : (
-                  <Button size="lg" onClick={tuneIn}>
+                  <Button size="lg" onClick={tuneIn} data-tour="play">
                     <Play className="h-5 w-5" aria-hidden /> Tune in
                   </Button>
                 )}
