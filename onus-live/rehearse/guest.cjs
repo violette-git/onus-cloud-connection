@@ -1,0 +1,5 @@
+// A real browser as the guest. electron guest.js url wavfile
+const { app, BrowserWindow, powerSaveBlocker } = require('electron'); const a = process.argv.slice(process.argv.findIndex((x) => x.endsWith('guest.cjs')) + 1);
+for (const [k, v] of [['autoplay-policy', 'no-user-gesture-required'], ['use-fake-device-for-media-stream'], ['use-fake-ui-for-media-stream'], ['use-file-for-fake-audio-capture', a[1]], ['disable-renderer-backgrounding'], ['disable-background-timer-throttling']]) app.commandLine.appendSwitch(k, v ?? '');
+app.whenReady().then(async () => { powerSaveBlocker.start('prevent-app-suspension'); const w = new BrowserWindow({ width: 600, height: 400, webPreferences: { backgroundThrottling: false } }); w.webContents.on('console-message', (e) => { if (e.level === 'error') console.log(JSON.stringify({ error: e.message })); }); await w.loadURL(a[0]);
+  process.stdin.on('data', async (d) => { for (const l of String(d).split('\n').filter(Boolean)) { try { console.log(JSON.stringify({ r: await w.webContents.executeJavaScript(l, true) })); } catch (e) { console.log(JSON.stringify({ error: e.message })); } } }); process.stdin.on('end', () => app.quit()); });

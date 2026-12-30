@@ -1,0 +1,24 @@
+# The online Tape Deck's own tests. Touches nothing live and uses no secrets.
+name: Online deck tests
+on:
+  pull_request:
+    paths: ["onus-live/**", "public/deck-files/showclock.js", "supabase/migrations/*live_shows*", ".github/workflows/onus-live-tests.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: npm ci
+        working-directory: onus-live/station
+      - run: FFMPEG=$(which ffmpeg) npm test
+        working-directory: onus-live/station
+      - run: node --test onus-live/worker/test/*.test.mjs
+      - run: docker build -f onus-live/Dockerfile -t onus-station . && docker run --rm onus-station ffmpeg -hide_banner -encoders | grep -E "libopus|libmp3lame"

@@ -1,0 +1,39 @@
+# A full 90 minute guest show with a real browser, on GitHub's own computer. Touches nothing live, uses no secrets.
+# Starts when the branch online-deck-long-test is pushed. The answer is written to 90-minute-result.txt on the branch online-deck-test-result.
+name: Online deck 90 minute test
+on:
+  push:
+    branches: [online-deck-long-test]
+permissions:
+  contents: write
+jobs:
+  show:
+    runs-on: ubuntu-latest
+    timeout-minutes: 130
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg xvfb python3-numpy libgtk-3-0t64 libnss3 libasound2t64 libgbm1 libxss1 libnotify4 libsecret-1-0
+          (cd onus-live/station && npm ci)
+          mkdir -p /tmp/e && cd /tmp/e && npm init -y >/dev/null && npm install --no-audit --no-fund electron@45.8.2 && npx install-electron   # this version no longer fetches its program by itself
+          for l in $(ldd node_modules/electron/dist/electron | awk '/not found/{print $1}'); do echo "MISSING $l"; done
+      - name: The show
+        run: |
+          set +e
+          export FFMPEG=$(which ffmpeg) ELECTRON=/tmp/e/node_modules/electron/dist/electron
+          say() { rm -rf /tmp/out && mkdir /tmp/out && cp /tmp/result.txt /tmp/out/90-minute-result.txt && cd /tmp/out && git init -q -b online-deck-test-result && git add . && git -c user.name="ONUS tests" -c user.email="noreply@github.com" commit -qm "Test result" && git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" online-deck-test-result; cd "$GITHUB_WORKSPACE"; }
+          { echo "RUNNING, started $(date -u +%FT%TZ), ends about $(date -u -d '+100 minutes' +%FT%TZ)"; } > /tmp/result.txt; say
+          # One minute first, so a set up fault shows at once and not after 90 minutes.
+          VERBOSE=1 node onus-live/rehearse/run.mjs 1 > /tmp/short.log 2>&1; short=$?; tail -60 /tmp/short.log
+          if [ $short != 0 ]; then { echo "FAILED in the one minute check with code $short at $(date -u +%FT%TZ)"; tail -80 /tmp/short.log; } > /tmp/result.txt; say; exit 1; fi
+          node onus-live/rehearse/run.mjs 90 > /tmp/run.log 2>&1; code=$?
+          { [ $code = 0 ] && echo "FINISHED $(date -u +%FT%TZ)" || echo "FAILED with code $code at $(date -u +%FT%TZ)"
+            echo; echo "== what listeners heard"; [ $code = 0 ] && python3 onus-live/rehearse/look.py "$(cat /tmp/last-rehearsal)" 2>&1
+            echo; echo "== station log"; cat "$(sed -n 's/^folder //p' /tmp/run.log)/station.log" 2>/dev/null | tail -40
+            echo; echo "== minute by minute"; tail -100 /tmp/run.log; } > /tmp/result.txt
+          say; exit $code
+        env:
+          GH_TOKEN: ${{ github.token }}

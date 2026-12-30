@@ -10,5 +10,7 @@ export default defineConfig(({ mode }) => {
     define: { "import.meta.env.VITE_ADMIN_DEMO": JSON.stringify(demo ? "1" : "") },
     server: { port: 5173 },
     preview: { port: 4173 },
+    // Two pages: the app, and the online Tape Deck with its guest booth (/deck/ and /live/<show>).
+    build: { rollupOptions: { input: { main: "index.html", deck: "deck/index.html" } } },
   };
 });

@@ -1,0 +1,21 @@
+{
+  // The online Tape Deck's front door and its machine. The machine is off unless a show is near or the owner goes live.
+  "name": "onus-live",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-17",
+  "observability": { "enabled": true },
+  "containers": [{ "class_name": "Station", "scheduling_policy": "durable_object", "images": { "station": { "dockerfile": "../Dockerfile", "build_context": "../.." } } }],
+  "durable_objects": { "bindings": [{ "name": "STATION", "class_name": "Station" }] },
+  "exports": { "Station": { "type": "durable-object", "storage": "sqlite" } },
+  "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "onus-radio-stream" }],
+  "vars": {
+    "PUBLIC_URL": "https://live.onus.social",
+    "SITE": "https://onus.social",
+    "ORIGINS": "https://onus.social,https://www.onus.social,https://app.onus.social",
+    "SUPABASE_URL": "https://lskrhgtxospgnjucjtdp.supabase.co",
+    "SUPABASE_KEY": "sb_publishable_lmoWel7GD5zgg_wYZwP_1Q_S_cPRvOJ",
+    "INSTANCE": "basic",
+    "STREAM_ACCOUNT": "46dc8e0b61a6e20a01f9752662fa9b1f"
+  }
+  // Secrets, never in a file: STATION_TOKEN (at least 32 letters), STREAM_TOKEN (a Cloudflare token with only "Stream Edit"; without it guests send from the page only)
+}

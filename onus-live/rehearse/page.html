@@ -1,0 +1,7 @@
+<!DOCTYPE html><meta charset="utf-8"><title>rehearsal guest</title><script type="module">
+import { LiveLine } from '/live.js';
+const q = new URLSearchParams(location.search); window.log = []; const say = (x) => log.push([Date.now(), x]);
+const line = window.line = new LiveLine({ url: `ws://127.0.0.1:${q.get('port')}/live`, role: 'guest', show: q.get('show'), force: q.get('codec'), getKey: async () => { const r = await fetch('/key'); if (!r.ok) throw new Error('no key'); return (await r.json()).key; },
+  onMessage: (m) => { if (m.t === 'state') window.st = m; else say(m); if (m.t === 'joined') setTimeout(() => line.tell({ t: 'check' }), 3500); }, onState: (s, w) => say('line ' + s + (w ? ' ' + w : '')), onLevel: (d) => { window.db = d; } });
+window.settings = await line.capture({ music: true }).catch((e) => { say('capture ' + e.message); return {}; }); await line.open(); document.title = 'ready';
+</script>

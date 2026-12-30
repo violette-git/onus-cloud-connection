@@ -182,6 +182,12 @@ function Fallback() {
   return <PageLoading />;
 }
 
+/** The Tape Deck and the guest booth are pages of their own (deck/index.html), so ask the server for them. */
+function LeaveApp() {
+  useEffect(() => window.location.reload(), []);
+  return <PageLoading />;
+}
+
 export function App() {
   useDocumentTitle();
   usePageViews();
@@ -492,6 +498,8 @@ export function App() {
           />
           <Route path="u/:handle/press" element={<PressKitPage />} />
           <Route path="guess" element={<GuessPage />} />
+          <Route path="deck/*" element={<LeaveApp />} />
+          <Route path="live/*" element={<LeaveApp />} />
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>
