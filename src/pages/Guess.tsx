@@ -4,6 +4,7 @@
  * or Human, the site's four labels by name only) and how sure you are. Nothing about the song (title, artist, cover, tags) shows until the
  * guess is in; the answer comes from the server (migration 20261222140000_onus_guess_game.sql).
  * Five clips a day for everyone, the same five all day; after that, more clips one at a time.
+ * Without an account there is one open round a day, kept in the browser (migration 20261230210000_onus_first_visit.sql).
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
@@ -25,8 +26,10 @@ import {
   fetchLeaders,
   fetchMe,
   fetchNext,
+  fetchOpenRound,
   guessKeys,
   sendGuess,
+  sendOpenGuess,
   type GuessDaily,
   type GuessItem,
 } from "../lib/features/guessGame";
@@ -144,7 +147,7 @@ function ClipPlayer({ item }: { item: GuessItem }) {
 
 /* ------------------------------------------------------------------ one round */
 
-function GuessCard({ item, label, onDone }: { item: GuessItem; label: string; onDone: (answered: GuessItem) => void }) {
+function GuessCard({ item, label, onDone, check = sendGuess }: { item: GuessItem; label: string; onDone: (answered: GuessItem) => void; check?: typeof sendGuess }) {
   const toast = useToast();
   const [guess, setGuess] = useState<GuessClass | null>(null);
   const [conf, setConf] = useState<Confidence>(2);
@@ -153,7 +156,7 @@ function GuessCard({ item, label, onDone }: { item: GuessItem; label: string; on
     setConf(2);
   }, [item.id]);
   const send = useMutation({
-    mutationFn: () => sendGuess(item.id, guess!, conf),
+    mutationFn: () => check(item.id, guess!, conf),
     onSuccess: (answered) => onDone(answered),
     onError: (err) => toast.error(friendlyError(err, "ONUS could not check your guess just now. Try again.")),
   });
@@ -416,9 +419,9 @@ function Endless({ uid }: { uid: string }) {
 
 /* ------------------------------------------------------------------ page */
 
-function HowItWorks({ stacked = false }: { stacked?: boolean }) {
+function HowItWorks() {
   return (
-    <ul className={cx("grid gap-3 text-sm text-fg-soft", !stacked && "sm:grid-cols-3")}>
+    <ul className="grid gap-3 text-sm text-fg-soft">
       <li className="card p-4">
         <span className="stamp mb-2">1</span>
         <p>Hear a clip of 30 seconds or less. The artist picked it.</p>
@@ -432,6 +435,124 @@ function HowItWorks({ stacked = false }: { stacked?: boolean }) {
         <p>See the answer and the song. Five a day, the same five all day.</p>
       </li>
     </ul>
+  );
+}
+
+function Progress({ items, current }: { items: GuessItem[]; current: string | undefined }) {
+  const done = items.filter((i) => i.guess).length;
+  return (
+    <ol className="flex gap-2" aria-label={`Clip ${Math.min(done + 1, items.length)} of ${items.length}`}>
+      {items.map((i) => {
+        const o = i.guess && i.truth ? outcomeOf(i.guess, i.truth) : null;
+        return (
+          <li
+            key={i.id}
+            className={cx(
+              "h-2.5 flex-1 rounded-sm",
+              o === "right" ? "bg-accent" : o === "close" ? "bg-warn" : o === "wrong" ? "bg-flare" : i.id === current ? "bg-fg-soft" : "bg-ink-600",
+            )}
+          />
+        );
+      })}
+    </ol>
+  );
+}
+
+/* ------------------------------------------------------------------ a round without an account */
+
+const OPEN_KEY = "onus:guess-open";
+
+/** Today's answers from this browser, or none (another day, private window, or never played). */
+function keptAnswers(day: string): GuessItem[] {
+  try {
+    const kept = JSON.parse(window.localStorage.getItem(OPEN_KEY) ?? "null") as { day?: string; items?: GuessItem[] } | null;
+    return kept?.day === day && Array.isArray(kept.items) ? kept.items : [];
+  } catch {
+    return [];
+  }
+}
+
+function OpenRound() {
+  const q = useQuery({ queryKey: guessKeys.open, queryFn: fetchOpenRound, staleTime: 300_000 });
+  const [answers, setAnswers] = useState<GuessItem[] | null>(null);
+  const [reveal, setReveal] = useState<GuessItem | null>(null);
+  const toast = useToast();
+  const day = q.data?.day;
+  useEffect(() => {
+    if (day) setAnswers(keptAnswers(day));
+  }, [day]);
+
+  if (q.isError) return <ErrorState error={q.error} onRetry={() => void q.refetch()} />;
+  if (!q.data || !answers) return <SkeletonCards count={1} />;
+  const join = (
+    <ButtonLink to="/auth?mode=signup&next=%2Fguess" size="lg">
+      Join free and keep playing
+    </ButtonLink>
+  );
+  const items = q.data.items.map((i) => answers.find((a) => a.id === i.id) ?? i);
+  if (items.length === 0) {
+    return <EmptyState title="The game needs a few more songs" body="Songs join ONUS Guess when the artist adds a song file and an AI label." action={<ButtonLink to="/explore">Explore songs</ButtonLink>} />;
+  }
+  const current = items.find((i) => !i.guess);
+  const answered = (a: GuessItem) => {
+    const next = [...answers.filter((x) => x.id !== a.id), a];
+    setAnswers(next);
+    setReveal(a);
+    try {
+      window.localStorage.setItem(OPEN_KEY, JSON.stringify({ day: q.data.day, items: next }));
+    } catch {
+      /* Private window: the round still plays, it just starts over after a reload. */
+    }
+  };
+
+  let body;
+  if (reveal) body = <Reveal item={reveal} onNext={() => setReveal(null)} nextLabel={current ? "Next clip" : "See my score"} />;
+  else if (current) body = <GuessCard item={current} label={`Clip ${items.indexOf(current) + 1} of ${items.length}`} onDone={answered} check={sendOpenGuess} />;
+  else {
+    const right = items.filter((i) => i.guess === i.truth).length;
+    const text = shareText({ day: q.data.day, items, days: 0, origin: window.location.origin });
+    const share = async () => {
+      try {
+        if (navigator.share) {
+          await navigator.share({ text });
+          return;
+        }
+        await navigator.clipboard.writeText(text);
+        toast.success("Your result is copied. Paste it anywhere.");
+      } catch {
+        /* closed the share sheet */
+      }
+    };
+    body = (
+      <section className="card space-y-5 p-5 sm:p-8" aria-labelledby="open-h">
+        <p className="label">Your score</p>
+        <h2 id="open-h" className="font-display text-display-l font-[900] uppercase stretch-87">
+          {right}/{items.length}
+        </h2>
+        <p className="text-3xl tracking-[0.2em]" aria-label={`${right} right out of ${items.length}`}>
+          {shareSquares(items)}
+        </p>
+        <p className="text-fg-soft">A free account gets you five more clips today and a place on the weekly list. You can add your own songs too, with just a link.</p>
+        <div className="flex flex-wrap gap-3">
+          {join}
+          <Button size="lg" variant="secondary" onClick={() => void share()}>
+            <Share2 className="h-4 w-4" aria-hidden /> Share my score
+          </Button>
+        </div>
+      </section>
+    );
+  }
+  return (
+    <div className="space-y-6">
+      <Progress items={items} current={current?.id} />
+      {body}
+      <p className="text-sm text-fg-muted">
+        No account needed for this round. Have one?{" "}
+        <Link to="/auth?next=%2Fguess" className="link">
+          Sign in
+        </Link>
+      </p>
+    </div>
   );
 }
 
@@ -465,20 +586,7 @@ function Daily({ uid }: { uid: string }) {
 
   return (
     <div className="space-y-6">
-      <ol className="flex gap-2" aria-label={`Clip ${Math.min(done + 1, total)} of ${total}`}>
-        {daily.items.map((i) => {
-          const o = i.guess && i.truth ? outcomeOf(i.guess, i.truth) : null;
-          return (
-            <li
-              key={i.id}
-              className={cx(
-                "h-2.5 flex-1 rounded-sm",
-                o === "right" ? "bg-accent" : o === "close" ? "bg-warn" : o === "wrong" ? "bg-flare" : i.id === firstOpen?.id ? "bg-fg-soft" : "bg-ink-600",
-              )}
-            />
-          );
-        })}
-      </ol>
+      <Progress items={daily.items} current={firstOpen?.id} />
       {answered ? (
         <Reveal item={answered} onNext={afterReveal} nextLabel={done >= total ? "See today's result" : "Next clip"} />
       ) : firstOpen ? (
@@ -510,17 +618,11 @@ export default function Guess() {
           ) : user ? (
             <Daily uid={user.id} />
           ) : (
-            <section className="card space-y-5 p-5 sm:p-8">
-              <HowItWorks />
-              <p className="text-fg-soft">Sign in to play, so ONUS can count your days and never play you the same clip twice.</p>
-              <ButtonLink to="/auth?next=%2Fguess" size="lg">
-                Sign in to play
-              </ButtonLink>
-            </section>
+            <OpenRound />
           )}
         </div>
         <aside className="min-w-0 space-y-4">
-          {user ? <HowItWorks stacked /> : null}
+          <HowItWorks />
           <Leaders />
           <section className="card p-5 text-sm text-fg-muted">
             <p>
