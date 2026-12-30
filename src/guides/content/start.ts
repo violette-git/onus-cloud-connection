@@ -31,7 +31,7 @@ export const START_GUIDES: Guide[] = [
     topic: "start",
     title: "Take your first steps on ONUS",
     summary: "Make an account with your email or another login, pick a handle, fill in your profile, add a song and follow a few people.",
-    words: ["sign up", "register", "create account", "new here", "how do i start", "getting started", "make a username", "join", "beginner", "first time", "singup", "what is a handle"],
+    words: ["sign up", "register", "create account", "new here", "how do i start", "getting started", "make a username", "join", "beginner", "first time", "singup", "what is a handle", "tour", "walkthrough", "show me around", "tutorial"],
     blocks: [
       {
         k: "steps",
@@ -46,6 +46,7 @@ export const START_GUIDES: Guide[] = [
         ],
       },
       { k: "go", to: "/auth?mode=signup", label: "Create an account" },
+      { k: "p", t: "The first time you open ONUS with a new account, a short tour shows you around. You can skip it, and take it again with **Show me around** on the [Help](/help) page." },
       { k: "p", on: "site", t: "Your feed is the **Home** page once you are signed in." },
       { k: "p", on: "app", t: "In the app, your feed is on the **Community** tab, under **Feed**. Your profile, songs and settings are on the **You** tab." },
       { k: "fix", q: "It says my handle is taken", a: "Try another one. You can change your handle later in [Settings](/settings), but old links to your page stop working when you do." },

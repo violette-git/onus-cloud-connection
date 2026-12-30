@@ -669,6 +669,7 @@ export default function Explore() {
         }
       />
       <div className="mt-10">
+        <div data-tour="explore">
         <Tabs<TabKey>
           label="Explore sections"
           panelId="explore-panel"
@@ -676,6 +677,7 @@ export default function Explore() {
           onChange={(k) => setParams(k === "trending" ? new URLSearchParams() : new URLSearchParams({ tab: k }), { replace: true })}
           tabs={TABS}
         />
+        </div>
         <div className="mt-6" role="tabpanel" id="explore-panel" aria-labelledby={`explore-panel-tab-${tab}`}>
           {tab === "trending" && <TrendingTab />}
           {tab === "new" && <NewSongsTab />}
