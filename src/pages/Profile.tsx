@@ -22,6 +22,7 @@ import { ConfirmDialog } from "../components/Dialog";
 import { NewPlaylistButton, sortPlaylists, togetherLine, useMyPlaylists } from "../components/Playlists";
 import { PostCard } from "../components/Posts";
 import { ReportButton } from "../components/ReportButton";
+import { AdminInvite } from "../components/testInvite/InviteButton";
 import { FlyerButton } from "../components/ShareButton";
 import { FollowButton, formatCount } from "../components/Social";
 import { SongList } from "../components/Songs";
@@ -629,6 +630,8 @@ export default function ProfilePage() {
               )}
             </div>
           </div>
+
+          {!isMe && user && <AdminInvite me={user.id} userId={profile.id} />}
 
           <div className="mt-4">
             <h1 className="normal-case break-words text-2xl font-extrabold sm:text-3xl">{displayName(profile)}</h1>

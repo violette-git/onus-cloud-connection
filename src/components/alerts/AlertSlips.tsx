@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../../auth/AuthProvider";
 import { onArrivals, useInSight, useWaiting } from "../../hooks/useWaiting";
 import { readAlertPrefs } from "../../lib/alertPrefs";
+import { isInviteKind } from "../../lib/features/new/testInvite";
 import { alertKind, foldArrivals, onScreen, waitingTo, type AlertKind } from "../../lib/features/new/waiting";
 import { setTabCount } from "../../lib/tabTitle";
 import type { ProfileMini } from "../../lib/types";
@@ -48,7 +49,8 @@ export function AlertSlips() {
         }
         if (news.some((n) => alertKind(n.kind) !== "messages")) void qc.invalidateQueries({ queryKey: ["notifications"] });
         const slips = foldArrivals(news)
-          .filter((f) => prefs[alertKind(f.n.kind)])
+          // The invite to the Android test opens its own pop-up (testInvite/TestInvite.tsx).
+          .filter((f) => prefs[alertKind(f.n.kind)] && !isInviteKind(f.n.kind))
           .map((f): Showing => ({ key: `${f.key}:${f.n.id}`, kind: alertKind(f.n.kind), people: f.people, ...slipWords(f, now.current.handle, prefs.words) }))
           .filter((s) => !onScreen(now.current.pathname, s.kind, s.to));
         if (!slips.length) return;

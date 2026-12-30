@@ -83,10 +83,10 @@ function TeamBody() {
                               {t.handle === me.handle ? " (you)" : ""}
                             </span>
                           </Td>
-                          <Td>
+                          <Td l="Role">
                             <Pill tone={t.role === "owner" ? "accent" : t.role === "moderator" ? "flare" : "success"}>{ROLE_LABEL[t.role]}</Pill>
                           </Td>
-                          <Td className="whitespace-nowrap text-xs text-fg-muted">
+                          <Td l="Added" className="whitespace-nowrap text-xs text-fg-muted">
                             {shortDate(t.added_at)}
                             {t.added_by_handle ? (
                               <>
@@ -100,7 +100,7 @@ function TeamBody() {
                               </AnyLink>
                             )}
                           </Td>
-                          <Td right>
+                          <Td l="Change" wide right>
                             <span className="inline-flex items-center gap-2">
                               <label className="sr-only" htmlFor={`role-${t.user_id}`}>
                                 Role for @{t.handle}
