@@ -66,10 +66,10 @@ function zipOf(files) {
 const ten = () => TITLES.map((title, i) => song({ title, n: i + 1 }));
 
 /** A made-up ONUS behind the page: remembers what was sent and answers as the real one would. */
-export function onus({ standing = true, left = 20, names = ["demo.maker"], songs = [], held = {}, flag = true, noConfirm = false, past = true, confirmName = "ok", lyricsFail = false } = {}) {
+export function onus({ standing = true, left = 20, names = ["demo.maker"], songs = [], held = {}, flag = true, noConfirm = false, past = true, fresh = false, confirmName = "ok", lyricsFail = false } = {}) {
   const log = { songs: [], files: [], covers: [], lyrics: [], genres: [], standing: [], names: [], confirms: 0, rights: [] };
   const mine = [
-    { id: uuid(701), title: "Demo song: Porch Light", suno_song_id: sid(501), genres: ["Soul"], made_with: "suno", ai_level: "ai_core" },
+    ...(fresh ? [] : [{ id: uuid(701), title: "Demo song: Porch Light", suno_song_id: sid(501), genres: ["Soul"], made_with: "suno", ai_level: "ai_core" }]),
     ...(past ? [{ id: uuid(706), title: "Demo song: Treblo Tidewater", suno_song_id: null, genres: ["Ambient"], made_with: "treblo", ai_level: "ai_core" }] : []),
     ...songs,
   ].map((s, i) => ({ cover_url: null, cover_checked_at: null, owner_id: ME.id, created_at: new Date(Date.now() - (i + 1) * 3600_000).toISOString(), ...s }));
@@ -450,7 +450,7 @@ export default async ({ open, say, picture, seen: soon, sideways, workerFetch, o
   const bare = (title) => song({ title, tagged: false });
   const thumbs = (p) => p.evaluate(() => [...document.querySelectorAll("[data-made-with] label:has(input[type=radio]), [data-made-with] button, [data-add-list] button, [data-add-list] select, main form label:has(input), main form button")].filter((x) => x.offsetHeight && x.getAttribute("role") !== "switch" && x.offsetHeight < 44 && innerWidth < 860).map((x) => x.textContent));
   for (const [size, opts] of [...SIZES, ["small-fold", { size: [653, 720] }]]) {
-    const house = onus({ past: false });
+    const house = onus({ past: false, fresh: true });
     const p = await open("/songs/new", { ...opts, routes: house.routes });
     await seen(p.getByRole("button", { name: "Choose files" }));
     await files(p).setInputFiles(["Demo first kettle", "Demo tall ladder", "Demo by hand"].map(bare));
