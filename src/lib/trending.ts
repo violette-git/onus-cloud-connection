@@ -154,6 +154,9 @@ export function formatScore(score: number | null): string {
 
 /** The chart's name on a list. A play from a list with this name counts as the chart's. */
 export const CHART = "Trending";
+/** The name of a list that shows another chart, like "Trending: Rising now". */
+export const chartFrom = (title: string): string => `${CHART}: ${title}`;
+export const isChartFrom = (from: string | null | undefined): boolean => from === CHART || Boolean(from?.startsWith(`${CHART}: `));
 /** The words over the songs that follow the ranked ones. */
 export const NEXT_TITLE = "Give these a listen";
 export const NEXT_LINE = "New songs and ones hardly anyone has heard yet, however old they are. The list changes every day.";
@@ -167,5 +170,6 @@ export const HOW_TRENDING_WORKS: string[] = [
   `Only what happens now counts. Everything fades to half its weight after about ${TRENDING_HALF_LIFE_DAYS} days, so a song that sat quiet for a year has the same chance as one from today.`,
   "Smaller artists get a lift, and so does a song that is growing faster than usual.",
   "An artist can have 2 songs in the top 20 and 10 in the top 100: their most popular ones. More only fit while there aren't enough artists to fill the chart.",
+  "The other charts use the same votes. Rising looks at the last 24 hours, and the monthly and all time charts never fade.",
   "Listening counts when you are signed in. Nobody can see who played what.",
 ];
