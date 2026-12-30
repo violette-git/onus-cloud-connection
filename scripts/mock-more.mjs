@@ -98,6 +98,8 @@ export function mock_more({ uuid, iso, songs, profiles, ME, P2, P3, P4, posts, p
       group_add: ({ p_who = [] }) => ({ id: uuid(9101), added: p_who, refused: [] }),
       group_say: () => uuid(9299),
       messages_waiting: () => 2,
+      // The counts, and what a look sets to arrive next (scripts/looks/alerts.mjs answers this itself).
+      whats_waiting: () => ({ at: new Date().toISOString(), messages: 2, notes: notifications.filter((n) => !n.read_at).length, from: ["Demo Listener", "Demo crew"], kinds: [...new Set(notifications.filter((n) => !n.read_at).map((n) => n.kind))], news: [] }),
     },
     mockRoutes: [
       ["home-feed-repost", "/", "Demo words: the second verse is why."],

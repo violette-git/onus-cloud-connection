@@ -38,10 +38,9 @@ export default function GroupChatPage() {
       const now = mergeTalk(was, await groupLook(id, was?.messages.at(-1)?.created_at ?? null));
       const newest = now.messages.at(-1)?.id;
       if (newest !== was?.messages.at(-1)?.id) {
-        // Looking marked it as seen: the dot and the inbox follow.
-        void qc.invalidateQueries({ queryKey: ["unread"] });
+        // Looking marked it as seen: the number and the inbox follow.
+        void qc.invalidateQueries({ queryKey: ["waiting"] });
         void qc.invalidateQueries({ queryKey: ["groups"] });
-        void qc.invalidateQueries({ queryKey: ["notif-count"] });
       }
       return now;
     },
@@ -65,7 +64,7 @@ export default function GroupChatPage() {
     navigate("/inbox", { replace: true });
     qc.removeQueries({ queryKey: ["group"] });
     void qc.invalidateQueries({ queryKey: ["groups"] });
-    void qc.invalidateQueries({ queryKey: ["unread"] });
+    void qc.invalidateQueries({ queryKey: ["waiting"] });
   }, [navigate, qc]);
 
   const back = <Breadcrumbs trail={[{ to: "/inbox", label: "Inbox" }]} current={title ?? undefined} />;
