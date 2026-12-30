@@ -27,12 +27,13 @@ export function mock_trending({ uuid, songs }) {
   const row = (song_id, i, ranked, score) => ({ song_id, ranked, score, like_count: Math.max(0, 6 - i), dislike_count: 0, comment_count: Math.max(0, 3 - i), heat_count: 0, play_count: Math.max(0, 9 - i) });
   const charts = (args = {}) => {
     const kind = String(args.p_kind ?? "");
-    const ids = songs.map((s) => s.id);
+    const all = songs.map((s) => s.id);
     const n = { rising: 6, genre: 5, new_artists: 3, gems: 4, all_time: 40, month: 12, week: 20, following: 3 }[kind] ?? 0;
-    const shift = kind.length * 3;
-    const top = ids.slice(shift, shift + (args.p_key === "human" ? 0 : n)).map((id, i) => row(id, i, true, kind === "gems" || kind === "week" ? null : String((12 / (i + 1)).toFixed(3))));
+    const from = all.length > 80 ? kind.length * 3 : 0;
+    const ids = [...all.slice(from), ...all.slice(0, from)];
+    const top = ids.slice(0, args.p_key === "human" ? 0 : n).map((id, i) => row(id, i, true, kind === "gems" || kind === "week" ? null : String((12 / (i + 1)).toFixed(3))));
     const fill = { genre: 8, new_artists: 4, following: 6, second_look: 12 }[kind] ?? 0;
-    return kind === "all_time" && !long ? [] : [...top, ...ids.slice(shift + n, shift + n + fill).map((id, i) => row(id, i + 6, false, null))].slice(0, Number(args.p_limit ?? 100));
+    return kind === "all_time" && !long ? [] : [...top, ...ids.slice(n, n + fill).map((id, i) => row(id, i + 6, false, null))].slice(0, Number(args.p_limit ?? 100));
   };
   const charts_menu = () => ({
     channels: [["heavy", "Heavy"], ["rush", "Rush"], ["beats", "Beats"], ["drift", "Drift"], ["indie", "Indie"], ["country", "Backroads"], ["human", "Human"]].map(([id, name]) => ({ id, name })),
