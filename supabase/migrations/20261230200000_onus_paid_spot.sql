@@ -7,6 +7,8 @@
 --   paid_spot_now()     the card for today (Central time), for everyone. Nothing is counted and nobody is followed.
 --   admin_paid_spots, admin_paid_spot_save, admin_paid_spot_delete   for the owner (cap "flags"), noted in the audit log.
 --
+-- A second switch, 'paid_spot_app', also goes in OFF: the phone app needs both, because Google Play wants to be told first.
+--
 -- The picture is kept in the row itself (a small JPEG), so seeing the card asks no other website for anything.
 -- Additive only. Safe to run twice. Needs 20261221200000. Undo: supabase/tests/paid_spot_undo.sql
 
@@ -30,7 +32,8 @@ revoke all on public.paid_spots from public, anon, authenticated;
 comment on table public.paid_spots is 'What goes in the one paid spot, and when. Read only through paid_spot_now() and the owner''s admin_paid_spot* functions.';
 
 insert into public.feature_flags (key, enabled, label, description) values
-  ('paid_spot', false, 'Paid spot', 'On, ONUS shows one small card marked Paid ad while a sponsor is booked, and the privacy page says so. Off, there are no ads.')
+  ('paid_spot', false, 'Paid spot', 'On, ONUS shows one small card marked Paid ad while a sponsor is booked, and the privacy page says so. Off, there are no ads.'),
+  ('paid_spot_app', false, 'Paid spot in the app', 'On, the phone app shows the card too. First change "Contains ads" to Yes for ONUS in Google Play.')
 on conflict (key) do nothing;
 
 create or replace function public.paid_spot_now() returns jsonb

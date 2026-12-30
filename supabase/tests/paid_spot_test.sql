@@ -7,7 +7,7 @@ create function pg_temp.spot(p_from int, p_to int, p_more jsonb default '{}') re
     'starts_on', (now() at time zone 'America/Chicago')::date + p_from, 'ends_on', (now() at time zone 'America/Chicago')::date + p_to) || p_more $$;
 create function pg_temp.fails(p_what text, p jsonb) returns void language plpgsql as $$ begin
   begin perform public.admin_paid_spot_save(p); exception when others then raise notice 'ok: % (%)', p_what, sqlerrm; return; end; raise exception 'FAILED: %', p_what; end $$;
-select pg_temp.want('the switch goes in off', (select not enabled from public.feature_flags where key = 'paid_spot'));
+select pg_temp.want('both switches go in off', (select count(*) from public.feature_flags where not enabled) = 2);
 set local role authenticated;
 select pg_temp.fails('a member can''t book the spot', pg_temp.spot(0, 9));
 do $$ begin perform 1 from public.paid_spots; raise exception 'FAILED: a member read the table'; exception when insufficient_privilege then raise notice 'ok: members can''t read the table'; end $$;
