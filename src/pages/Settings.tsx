@@ -34,6 +34,7 @@ import { CollabSettings } from "../components/CollabFinding";
 import { deleteMyAccount, handleMatches } from "../lib/features/account";
 import { InstallCard } from "../components/InstallApp";
 import { HistoryCard } from "../components/HistoryCard";
+import { MyOnusCard } from "../components/MyOnus";
 
 const TestInviteSettings = lazy(() => import("../components/testInvite/Ticket").then((m) => ({ default: m.TestInviteSettings })));
 
@@ -602,6 +603,7 @@ export default function SettingsPage() {
             <TestInviteSettings uid={user.id} />
           </Suspense>
         )}
+        {user && <MyOnusCard />}
         {user && <AlertSettings />}
         <InstallCard />
         {user && <HistoryCard uid={user.id} />}

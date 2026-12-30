@@ -18,6 +18,7 @@ import { EmptyState, ErrorState } from "../components/States";
 import { Button, ButtonLink } from "../components/ui";
 import { HomeWinners } from "../components/growth/Badges";
 import { DaysCard } from "../components/DaysCard";
+import { IfUsed } from "../components/MyOnus";
 
 function useHomeFeed() {
   const { user } = useAuth();
@@ -221,7 +222,9 @@ export default function Home() {
           </div>
           <TrendingNowStrip className="mt-6 lg:hidden" />
           <SecondLookRow className="mt-6" />
-          <HomeWinners className="mt-6" />
+          <IfUsed to="/challenges">
+            <HomeWinners className="mt-6" />
+          </IfUsed>
           <div className="mt-6">
             <PostComposer />
           </div>
@@ -233,7 +236,9 @@ export default function Home() {
           <DaysCard />
           <WhoToFollow />
           <TrendingRail className="hidden lg:block" />
-          <OpenRequestsRail />
+          <IfUsed to="/requests">
+            <OpenRequestsRail />
+          </IfUsed>
         </aside>
       </div>
     </div>

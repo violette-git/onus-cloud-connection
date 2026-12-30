@@ -16,6 +16,7 @@ import {
 } from "../../lib/features/challenges";
 import type { Challenge } from "../../lib/types";
 import { Badge, cx } from "../ui";
+import { useShows } from "../../lib/myOnus";
 
 type Tone = "neutral" | "accent" | "success" | "warn";
 export const PHASE_TONE: Record<ChallengePhase, Tone> = { draft: "warn", upcoming: "neutral", open: "accent", judging: "warn", closed: "success" };
@@ -59,8 +60,9 @@ export function ChallengeCard({ challenge, entries }: { challenge: Challenge; en
 
 /** Top of the request board: this week's challenge, or a quiet link to the challenges page. */
 export function ThisWeeksChallenge({ className }: { className?: string }) {
+  const shows = useShows();
   const q = useQuery({ queryKey: challengeKeys.list("current"), queryFn: () => fetchChallenges("current", 5), retry: false, staleTime: 60_000 });
-  if (q.isLoading || q.isError) return null;
+  if (q.isLoading || q.isError || !shows("/challenges")) return null;
   const c = (q.data ?? []).find((x) => challengePhase(x) === "open") ?? q.data?.[0];
   if (!c) {
     return (

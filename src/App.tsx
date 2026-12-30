@@ -24,6 +24,7 @@ const InboxPage = lazy(() => import("./pages/Inbox"));
 const GroupChatPage = lazy(() => import("./pages/GroupChat"));
 const ThreadPage = lazy(() => import("./pages/Thread"));
 const SettingsPage = lazy(() => import("./pages/Settings"));
+const MyOnusPage = lazy(() => import("./pages/MyOnus"));
 const AuthPage = lazy(() => import("./pages/Auth"));
 const AuthCallbackPage = lazy(() => import("./pages/AuthCallback"));
 const AuthAppReturnPage = lazy(() => import("./pages/AuthAppReturn"));
@@ -406,6 +407,14 @@ export function App() {
             element={
               <RequireAuth>
                 <SettingsPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="settings/my-onus"
+            element={
+              <RequireAuth>
+                <MyOnusPage />
               </RequireAuth>
             }
           />

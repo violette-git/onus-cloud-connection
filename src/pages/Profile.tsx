@@ -43,6 +43,7 @@ import { ProfilePointsLine } from "../components/ChipIn";
 import { BlockButton, CollabStrip, ProfileCredits } from "../components/CollabFinding";
 import type { ProfileCollabExtras } from "../lib/types";
 import { AiLabelPrompt } from "../components/AiLabelPrompt";
+import { useShows } from "../lib/myOnus";
 
 type TabKey = "songs" | "posts" | "playlists" | "videos" | "delivered" | "requests" | "collabs" | "collaborators" | "credits";
 const TAB_LIST: Array<{ key: TabKey; label: string }> = [
@@ -543,6 +544,7 @@ export default function ProfilePage() {
   const { handle = "" } = useParams();
   const { user } = useAuth();
   const [params, setParams] = useSearchParams();
+  const shows = useShows();
   const rawTab = params.get("tab");
   const tab: TabKey = TAB_LIST.some((t) => t.key === rawTab) ? (rawTab as TabKey) : "songs";
   const [bannerFailed, setBannerFailed] = useState<string | null>(null);
@@ -740,7 +742,7 @@ export default function ProfilePage() {
       {isMe && <DaysCard className="mt-8" />}
 
       <div className="mt-10">
-        <Tabs<TabKey> label="Profile sections" panelId="profile-panel" value={tab} onChange={(k) => setParams(k === "songs" ? {} : { tab: k }, { replace: true })} tabs={TAB_LIST} />
+        <Tabs<TabKey> label="Profile sections" panelId="profile-panel" value={tab} onChange={(k) => setParams(k === "songs" ? {} : { tab: k }, { replace: true })} tabs={TAB_LIST.filter((x) => isMe || x.key === tab || !(x.key === "requests" || x.key === "collabs") || shows(`/${x.key}`))} />
         <div className="mt-6" role="tabpanel" id="profile-panel" aria-labelledby={`profile-panel-tab-${tab}`}>
           {tab === "songs" && <ProfileSongs profileId={profile.id} isMe={isMe} />}
           {tab === "posts" && <ProfilePosts profileId={profile.id} isMe={isMe} />}
