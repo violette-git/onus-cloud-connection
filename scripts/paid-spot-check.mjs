@@ -50,8 +50,9 @@ await Promise.all(SIZES.map(async ([name, w, h]) => {
   page.on("pageerror", (e) => want(`${name}: no page errors`, false, String(e).slice(0, 200)));
   const card = page.locator(".spot:visible");
   const go = async (path) => {
+    const root = path.startsWith("/admin") ? "h1" : "#main"; // the console has a frame of its own
     await page.goto(`${BASE}${path}`);
-    await page.locator("#main").waitFor({ timeout: 20000 });
+    await page.locator(root).first().waitFor({ timeout: 20000 });
     await page.waitForLoadState("networkidle", { timeout: 2500 }).catch(() => undefined);
     await page.waitForTimeout(250);
   };
@@ -86,13 +87,13 @@ await Promise.all(SIZES.map(async ([name, w, h]) => {
 
     await go(APP ? "/explore" : "/forum");
     if (!APP) {
-      await go("/explore");
-      const play = page.locator("#main").getByRole("button", { name: /^play/i }).first();
+      await go("/");
+      const play = page.locator("#main").getByRole("button", { name: /^play.*night bus home/i }).locator("visible=true").first();
       want(`${name}: there is a song to play`, (await play.count()) === 1);
       if (await play.count()) {
         await play.click();
         await page.waitForTimeout(500);
-        want(`${name}: music on, the card leaves`, (await page.locator(".spot").count()) === 0);
+        want(`${name}: music on, the card leaves`, (await page.locator('iframe[src*="suno"]').count()) === 1 && (await page.locator(".spot").count()) === 0);
         await shot("playing");
       }
     }
