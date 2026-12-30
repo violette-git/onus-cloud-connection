@@ -24,9 +24,16 @@ language plpgsql security definer set search_path = '' as $$
 declare v_day date := game_private.today();
 begin
   if not exists (select 1 from game_private.open_items o where o.day = v_day) then
+    -- At most three clips by one artist, so a round never sounds like one person's page.
     insert into game_private.open_items (day, slot, song_id, track_id, clip_start_ms, clip_len_ms)
     select v_day, row_number() over (order by p.k)::smallint, p.song_id, p.track_id, w.o_start, w.o_len
-    from (select g.*, md5(v_day::text || g.song_id::text) as k from game_private.pool() g order by k limit 5) p
+    from (
+      select r.* from (
+        select g.*, md5(v_day::text || g.song_id::text) as k,
+          row_number() over (partition by g.owner_id order by md5(v_day::text || g.song_id::text)) as nth
+        from game_private.pool() g
+      ) r where r.nth <= 3 order by r.k limit 5
+    ) p
     cross join lateral game_private.clip_window(p.duration_ms, p.hook_start_ms, p.hook_len_ms) w
     on conflict do nothing;
   end if;
