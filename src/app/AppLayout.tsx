@@ -12,6 +12,7 @@ import { RadioPlayerProvider, useRadioPlayer } from "../components/radio-player/
 import { PageLoading } from "../components/States";
 import { AlertSlips } from "../components/alerts/AlertSlips";
 import { TestInvite } from "../components/testInvite/TestInvite";
+import { TourGate } from "../tour/TourGate";
 import { Count } from "../components/alerts/Count";
 import { useWaiting } from "../hooks/useWaiting";
 import { touchLastActive } from "../lib/features/collabFinding";
@@ -246,6 +247,7 @@ function Frame({ children }: { children: ReactNode }) {
       </div>
       <AppSheets />
       <TestInvite />
+      <TourGate />
       <AlertSlips />
     </div>
   );

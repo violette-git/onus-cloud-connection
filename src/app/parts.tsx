@@ -19,9 +19,9 @@ import { embedOf } from "./embed";
 import { useSongs } from "./SongPlayer";
 import { useShows } from "../lib/myOnus";
 
-export function Section({ title, to, link = "See all", children }: { title: string; to?: string; link?: string; children?: ReactNode }) {
+export function Section({ title, to, link = "See all", tour, children }: { title: string; to?: string; link?: string; /** What the tour calls it (src/tour/stops.ts). */ tour?: string; children?: ReactNode }) {
   return (
-    <section>
+    <section data-tour={tour}>
       <div className="oa-sec">
         <h2>{title}</h2>
         {to && (
@@ -37,7 +37,7 @@ export function Section({ title, to, link = "See all", children }: { title: stri
 }
 
 /** One line that opens something: an icon, a name and a few words. */
-export function Lead({ icon, title, note, to, onClick, end, pressed }: { icon?: ReactNode; title: ReactNode; note?: ReactNode; to?: string; onClick?: () => void; end?: ReactNode; pressed?: boolean }) {
+export function Lead({ icon, title, note, to, onClick, end, pressed, tour }: { /** What the tour calls this row (src/tour/stops.ts). */ tour?: string; icon?: ReactNode; title: ReactNode; note?: ReactNode; to?: string; onClick?: () => void; end?: ReactNode; pressed?: boolean }) {
   const shows = useShows();
   if (to && !shows(to)) return null; // switched off in Settings
   const inside = (
@@ -51,7 +51,7 @@ export function Lead({ icon, title, note, to, onClick, end, pressed }: { icon?: 
     </>
   );
   return to ? (
-    <Link to={to} className="oa-lead">
+    <Link to={to} className="oa-lead" data-tour={tour}>
       {inside}
     </Link>
   ) : (

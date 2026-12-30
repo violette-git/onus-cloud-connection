@@ -152,7 +152,8 @@ export function NowPlayingRoom({ songId, voteBar = true }: { songId: string | nu
         <div key={s.id} className="moving:animate-fade-in">
           <div className="mt-3 flex min-w-0 items-center gap-2">
             <SignalBars className="shrink-0 text-flare-text" />
-            <p className="min-w-0 truncate text-base">
+            {/* relative: the tags' hidden words are cut off with the line, or a long title makes the page wider than a phone. */}
+            <p className="relative min-w-0 truncate text-base">
               <Link to={`/songs/${s.id}`} className="font-semibold text-fg hover:text-accent-text">
                 {s.title}
               </Link>
