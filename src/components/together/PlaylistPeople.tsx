@@ -23,7 +23,7 @@ export function useRefreshPlaylist(id: string) {
         qc.invalidateQueries({ queryKey: ["playlist", id] }),
         qc.invalidateQueries({ queryKey: ["my-playlists"] }),
         qc.invalidateQueries({ queryKey: playlistFriendsKey(id) }),
-        qc.invalidateQueries({ queryKey: ["notif-count"] }),
+        qc.invalidateQueries({ queryKey: ["waiting"] }),
       ]),
     [qc, id],
   );

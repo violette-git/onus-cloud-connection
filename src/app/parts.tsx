@@ -2,11 +2,12 @@
 import type { CSSProperties, ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowUpRight, Bell, ChevronRight, Ellipsis, Plus, Search } from "lucide-react";
-import { useAuth } from "../auth/AuthProvider";
 import { SongCoverPlate } from "../components/CoverPlate";
 import { MadeTagsView } from "../components/MadeTags";
 import { StateIcon } from "../components/PlayCard";
-import { useNotificationCount } from "../hooks/useSocial";
+import { Count } from "../components/alerts/Count";
+import { useWaiting } from "../hooks/useWaiting";
+import { waitingTo, waitingWords } from "../lib/features/new/waiting";
 import type { Song } from "../lib/types";
 import { useSheet } from "./sheets";
 import { usePlayables } from "./songs";
@@ -54,11 +55,19 @@ export function Lead({ icon, title, note, to, onClick, end, pressed }: { icon?: 
   );
 }
 
-/** The top of a tab: its name, search, notifications and the + that makes things. */
+/** The bell, with how many messages and notifications are new. It opens the side that has something. */
+export function BellKey() {
+  const w = useWaiting();
+  return (
+    <Link to={waitingTo(w)} className="oa-tap" aria-label={`Messages and notifications, ${waitingWords(w)}`}>
+      <Bell className="h-6 w-6" aria-hidden />
+      <Count on n={w.messages + w.notes} />
+    </Link>
+  );
+}
+
+/** The top of a tab: its name, search, the bell and the + that makes things. */
 export function TabHead({ title }: { title: string }) {
-  const { user } = useAuth();
-  const notes = useNotificationCount().data ?? 0;
-  const waiting = user ? notes : 0;
   const sheet = useSheet();
   return (
     <header className="oa-bar">
@@ -66,9 +75,7 @@ export function TabHead({ title }: { title: string }) {
       <Link to="/search" className="oa-tap" aria-label="Search songs, people and genres">
         <Search className="h-6 w-6" aria-hidden />
       </Link>
-      <Link to="/notifications" className="oa-tap" data-dot={waiting > 0 || undefined} aria-label={waiting ? `Notifications, ${waiting} new` : "Notifications"}>
-        <Bell className="h-6 w-6" aria-hidden />
-      </Link>
+      <BellKey />
       <button type="button" className="oa-tap" onClick={() => sheet.show("make")} aria-label="Add or make something">
         <Plus className="h-7 w-7" aria-hidden />
       </button>

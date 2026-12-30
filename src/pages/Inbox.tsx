@@ -1,4 +1,4 @@
-import { Suspense, lazy, useState } from "react";
+import { Suspense, lazy, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { BellOff, Inbox as InboxIcon, Music2, UsersRound } from "lucide-react";
@@ -7,8 +7,9 @@ import { supabase } from "../lib/supabase";
 import { MESSAGE_SELECT } from "../lib/selects";
 import type { Message, ProfileMini } from "../lib/types";
 import { displayName, timeAgo } from "../lib/format";
+import { Count } from "../components/alerts/Count";
+import { WaitingSwitch } from "../components/alerts/WaitingSwitch";
 import { Avatar } from "../components/Avatar";
-import { PageHeader } from "../components/Cards";
 import { EmptyState, ErrorState } from "../components/States";
 import { GroupFace } from "../components/together/GroupFace";
 import { Button, ButtonLink, cx } from "../components/ui";
@@ -28,6 +29,7 @@ export function useConversations() {
     queryKey: ["inbox", user?.id],
     enabled: Boolean(user),
     refetchInterval: 5000,
+    refetchOnMount: "always",
     queryFn: async () => {
       const me = user!.id;
       const { data, error } = await supabase
@@ -62,24 +64,30 @@ function lastLine(g: GroupRow, me: string | undefined): string {
   return `${who}: ${l.hidden ? "a message ONUS took away" : [l.has_song ? "a song" : "", l.body].filter(Boolean).join(". ")}`;
 }
 
-function GroupLine({ g, me }: { g: GroupRow; me: string | undefined }) {
-  const loud = g.unread > 0 && !g.quiet;
+/** One conversation: who, what was said last, when, and how many you haven't read. */
+function Line({ to, face, name, text, at, unread, quiet, group }: { to: string; face: ReactNode; name: string; text: ReactNode; at: string; unread: number; quiet?: boolean; group?: boolean }) {
+  const loud = unread > 0 && !quiet;
   return (
-    <Link to={`/inbox/g/${g.id}`} className="flex items-center gap-4 px-4 py-4 transition-colors hover:bg-ink-800 sm:px-5" data-testid="group-line">
-      <div className="relative">
-        <GroupFace people={g.people} />
-        {loud && <span className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full bg-accent ring-2 ring-ink-850" aria-label="Unread" />}
-      </div>
-      <div className="min-w-0 flex-1">
-        <div className="flex items-baseline justify-between gap-3">
-          <p className={cx("truncate", loud ? "font-semibold text-fg" : "font-medium text-fg-soft")}>{groupTitle(g.name, g.people)}</p>
-          <span className="flex shrink-0 items-center gap-1.5 text-xs text-fg-subtle">
-            {g.quiet && <BellOff className="h-3 w-3" aria-label="Quiet" />}
-            {timeAgo(g.at)}
-          </span>
-        </div>
-        <p className={cx("mt-0.5 truncate text-sm", loud ? "text-fg-soft" : "text-fg-subtle")}>{lastLine(g, me)}</p>
-      </div>
+    <Link to={to} className="al-row" data-kind="messages" data-new={loud || undefined} data-testid={group ? "group-line" : "talk-line"}>
+      {face}
+      <span className="min-w-0 flex-1">
+        <p className="truncate">
+          <b>{name}</b>
+        </p>
+        <p className={cx("truncate text-[0.95rem]", loud && "font-semibold")}>{text}</p>
+      </span>
+      <span className="grid shrink-0 justify-items-end gap-1.5">
+        <span className="al-when m-0 flex items-center gap-1.5">
+          {quiet && <BellOff className="h-3 w-3" aria-label="Quiet" />}
+          {timeAgo(at)}
+        </span>
+        {loud && (
+          <>
+            <Count n={unread} />
+            <span className="sr-only">{unread} unread</span>
+          </>
+        )}
+      </span>
     </Link>
   );
 }
@@ -96,24 +104,21 @@ export default function InboxPage() {
   ].sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
 
   return (
-    <div className="container-onus py-12 sm:py-16">
-      <div className="mx-auto max-w-3xl">
-        <PageHeader
-          eyebrow="Inbox"
-          title="Messages"
-          description="Private conversations, groups, and the songs you and your friends send each other."
-          actions={
-            <Button variant="secondary" size="sm" onClick={() => setStarting(true)}>
-              <UsersRound className="h-4 w-4" aria-hidden /> New group
-            </Button>
-          }
-        />
+    <div className="container-onus py-8 sm:py-12">
+      <div className="mx-auto max-w-2xl">
+        <h1 className="sr-only">Messages</h1>
+        <WaitingSwitch on="messages" />
+        <div className="mt-4 flex justify-end">
+          <Button variant="secondary" size="sm" onClick={() => setStarting(true)}>
+            <UsersRound className="h-4 w-4" aria-hidden /> New group
+          </Button>
+        </div>
         {starting && (
           <Suspense fallback={null}>
             <NewGroup onClose={() => setStarting(false)} />
           </Suspense>
         )}
-        <div className="mt-10">
+        <div className="mt-4">
           {q.isLoading || groups.isLoading ? (
             <div className="card divide-y divide-ink-600" aria-busy="true">
               {[0, 1, 2].map((i) => (
@@ -136,40 +141,30 @@ export default function InboxPage() {
               action={<ButtonLink to="/requests" variant="secondary">Browse requests</ButtonLink>}
             />
           ) : (
-            <ul className="card divide-y divide-ink-600 overflow-hidden">
+            <ul className="al-rows">
               {rows.map(({ c, g }) => {
                 if (g)
                   return (
                     <li key={g.id}>
-                      <GroupLine g={g} me={user?.id} />
+                      <Line group to={`/inbox/g/${g.id}`} face={<GroupFace people={g.people} />} name={groupTitle(g.name, g.people)} text={lastLine(g, user?.id)} at={g.at} unread={g.unread} quiet={g.quiet} />
                     </li>
                   );
-                const mine = c.last.sender_id === user?.id;
+                const text = (
+                  <>
+                    {c.last.sender_id === user?.id ? "You: " : ""}
+                    {c.last.has_song && (
+                      <>
+                        <Music2 className="mr-1 inline h-3.5 w-3.5 align-[-2px]" aria-hidden />
+                        {c.last.song ? c.last.song.title : "A song"}
+                        {c.last.body ? ". " : ""}
+                      </>
+                    )}
+                    {c.last.body}
+                  </>
+                );
                 return (
                   <li key={c.other.handle}>
-                    <Link to={`/inbox/${c.other.handle}`} className="flex items-center gap-4 px-4 py-4 transition-colors hover:bg-ink-800 sm:px-5">
-                      <div className="relative">
-                        <Avatar profile={c.other} size="md" />
-                        {c.unread > 0 && <span className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full bg-accent ring-2 ring-ink-850" aria-label="Unread" />}
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-baseline justify-between gap-3">
-                          <p className={cx("truncate", c.unread > 0 ? "font-semibold text-fg" : "font-medium text-fg-soft")}>{displayName(c.other)}</p>
-                          <span className="shrink-0 text-xs text-fg-subtle">{timeAgo(c.last.created_at)}</span>
-                        </div>
-                        <p className={cx("mt-0.5 truncate text-sm", c.unread > 0 ? "text-fg-soft" : "text-fg-subtle")}>
-                          {mine ? "You: " : ""}
-                          {c.last.has_song && (
-                            <>
-                              <Music2 className="mr-1 inline h-3.5 w-3.5 align-[-2px]" aria-hidden />
-                              {c.last.song ? c.last.song.title : "A song"}
-                              {c.last.body ? ". " : ""}
-                            </>
-                          )}
-                          {c.last.body}
-                        </p>
-                      </div>
-                    </Link>
+                    <Line to={`/inbox/${c.other.handle}`} face={<Avatar profile={c.other} size="md" />} name={displayName(c.other)} text={text} at={c.last.created_at} unread={c.unread} />
                   </li>
                 );
               })}

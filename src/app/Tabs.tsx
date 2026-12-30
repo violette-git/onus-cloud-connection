@@ -14,7 +14,7 @@ import {
   Gift,
   Heart,
   History,
-  Inbox,
+  MessageCircle,
   ListMusic,
   Mic,
   PhoneCall,
@@ -46,11 +46,12 @@ import { useToast } from "../components/Toast";
 import { ButtonLink } from "../components/ui";
 import { useDebounced } from "../hooks/useDebounced";
 import { useTrendingSongs, useWhoToFollow } from "../hooks/useDiscovery";
-import { useMySongs, useNotificationCount } from "../hooks/useSocial";
-import { useUnreadCount } from "../hooks/useUnread";
+import { useMySongs } from "../hooks/useSocial";
+import { useWaiting } from "../hooks/useWaiting";
 import { GENRE_PRESETS } from "../lib/constants";
 import { chatKeys, lastMessages, listChatRooms } from "../lib/features/chat";
 import { messageAuthor, snippet } from "../lib/features/chatLogic";
+import { countText, kindWords } from "../lib/features/new/waiting";
 import { DISCORD_INVITE } from "../lib/features/discordWidget";
 import { useFlag } from "../lib/flags";
 import { displayName, timeAgo } from "../lib/format";
@@ -535,10 +536,34 @@ export function CommunityPage() {
 
 /* ------------------------------------------------------------------ You */
 
+/** Messages and notifications, lit up while something waits in them. */
+function Doors() {
+  const w = useWaiting();
+  const door = (key: "messages" | "notes", to: string, title: string, Icon: typeof Bell, words: string, none: string) => {
+    const n = w[key];
+    return (
+      <Link to={to} className="al-door" data-new={n > 0 ? key : undefined}>
+        <span className="al-top">
+          {n > 0 ? <span className="al-count">{countText(n)}</span> : title}
+          <Icon aria-hidden />
+        </span>
+        <span>
+          {n > 0 && title}
+          <small>{n > 0 ? words : none}</small>
+        </span>
+      </Link>
+    );
+  };
+  return (
+    <div className="al-doors">
+      {door("messages", "/inbox", "Messages", MessageCircle, w.from.join(" and "), "Nothing unread")}
+      {door("notes", "/notifications", "Notifications", Bell, kindWords(w.kinds), "All caught up")}
+    </div>
+  );
+}
+
 export function YouPage() {
   const { user, profile } = useAuth();
-  const notes = useNotificationCount().data ?? 0;
-  const mail = useUnreadCount().data ?? 0;
   return (
     <div className="oa-pairs pb-6">
       <TabHead title="You" />
@@ -555,9 +580,8 @@ export function YouPage() {
               </span>
             </Link>
           )}
+          <Doors />
           <DaysCard className="mx-4 my-3" />
-          <Lead icon={<Bell aria-hidden />} title="Notifications" note={notes ? `${notes} new` : "All caught up"} to="/notifications" />
-          <Lead icon={<Inbox aria-hidden />} title="Messages" note={mail ? `${mail} unread` : undefined} to="/inbox" />
           <Lead icon={<Music2 aria-hidden />} title="Your songs" to="/my-songs" />
           <Lead icon={<Plus aria-hidden />} title="Add songs" note="Files, a ZIP or Suno links, one or many at once" to="/songs/new" />
           <Lead icon={<Radio aria-hidden />} title="Send a song to the radio" note="It joins the shuffle for everyone" to="/radio/station#send-h" />

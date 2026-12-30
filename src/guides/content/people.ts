@@ -319,7 +319,7 @@ export const PEOPLE_GUIDES: Guide[] = [
       { k: "p", t: "Press **People**. Whoever started the group can add friends, take someone out and change the name. If that person leaves, the group goes to whoever has been in it longest." },
       { k: "p", t: "Someone new sees what is written after they join, not what was said before." },
       { k: "h", id: "leave", t: "Quiet, or out" },
-      { k: "p", t: "Under **People**, turn on **Quiet** to get no dot and no phone alerts for a group. **Leave the group** takes you out for good: nobody can add you to it again." },
+      { k: "p", t: "Under **People**, turn on **Quiet** to get no number, no slip and no phone alerts for a group. **Leave the group** takes you out for good: nobody can add you to it again." },
       { k: "p", t: "To stay out of new groups, open [Settings](/settings), go to **You and other people** and set **Who can add you to groups and playlists** to **No one**." },
       { k: "h", id: "safe", t: "Block and report" },
       { k: "p", t: "Two people with a block between them can't be put in one group. If you block someone who is in a group with you already, you stop seeing each other's messages there. The flag next to a message reports it to the ONUS team." },

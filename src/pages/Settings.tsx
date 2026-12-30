@@ -17,6 +17,7 @@ import { ChipInput } from "../components/ChipInput";
 import { PictureSettings } from "../components/PictureEditor";
 import { FormError, TextArea, TextField, Toggle, focusFirstInvalid } from "../components/Field";
 import { DisplaySettings } from "../components/DisplaySettings";
+import { AlertSettings } from "../components/alerts/AlertSettings";
 import { CarSettingsPanel } from "../components/CarSettingsPanel";
 import { PushSettingsPanel } from "../components/PushSettingsPanel";
 import { FeaturedEditor } from "../components/Featured";
@@ -597,6 +598,7 @@ export default function SettingsPage() {
           <p className="mb-6 mt-1 text-sm text-fg-muted">Make ONUS calmer or easier to read. Changes apply right away.</p>
           <DisplaySettings />
         </section>
+        {user && <AlertSettings />}
         <PushSettingsPanel />
         <CarSettingsPanel />
         <InstallCard />
