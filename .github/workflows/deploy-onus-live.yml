@@ -1,9 +1,11 @@
-# Puts the online Tape Deck's Worker and machine on Cloudflare. Only when started by hand.
-# Needs the repo secret CLOUDFLARE_API_TOKEN (Workers Scripts Edit, Containers Edit, Workers R2 Storage Edit) and the Workers Paid plan.
+# Puts the online Tape Deck's Worker and machine on Cloudflare. Only when started by hand, or by pushing to the branch deploy-onus-live.
+# Needs the repo secret CLOUDFLARE_LIVE_TOKEN (its own name, so the website's own deploy job is not switched on by it; Workers Scripts Edit, Containers Edit, Workers R2 Storage Edit) and the Workers Paid plan.
 # Optional: CLOUDFLARE_STREAM_TOKEN (Stream Edit, nothing else) and the Stream plan, so guests can send from their own streaming app.
 name: Deploy the online deck
 on:
   workflow_dispatch:
+  push:
+    branches: [deploy-onus-live]
 concurrency:
   group: deploy-onus-live
 permissions:
@@ -14,11 +16,14 @@ jobs:
     timeout-minutes: 20
     env:
       CLOUDFLARE_ACCOUNT_ID: 46dc8e0b61a6e20a01f9752662fa9b1f
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_LIVE_TOKEN }}
     defaults:
       run:
         working-directory: onus-live/worker
     steps:
+      - name: Is the token there
+        working-directory: .
+        run: test -n "$CLOUDFLARE_API_TOKEN" || { echo "The repo secret CLOUDFLARE_LIVE_TOKEN is missing"; exit 1; }
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
