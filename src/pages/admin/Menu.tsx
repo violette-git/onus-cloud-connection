@@ -33,7 +33,7 @@ export default function AdminMenu() {
       ]
     : [];
   return (
-    <div className="ad-menu">
+    <div className="desk-menu">
       <header>
         <h1 className="display">Admin</h1>
         <p>
@@ -42,12 +42,12 @@ export default function AdminMenu() {
       </header>
 
       {queues.length > 0 && (
-        <section aria-labelledby="ad-wait">
-          <h2 id="ad-wait">{k ? (all ? "Waiting for you" : "Nothing is waiting") : "Waiting for you"}</h2>
-          <ul className="ad-tickets">
+        <section aria-labelledby="desk-wait">
+          <h2 id="desk-wait">{k ? (all ? "Waiting for you" : "Nothing is waiting") : "Waiting for you"}</h2>
+          <ul className="desk-tickets">
             {queues.map((i) => (
               <li key={i.to}>
-                <Link to={i.to} state={{ fromMenu: true }} className="ad-ticket" data-n={i.n ? "" : undefined}>
+                <Link to={i.to} state={{ fromMenu: true }} className="desk-ticket" data-n={i.n ? "" : undefined}>
                   <b>{i.n === undefined ? "..." : i.n > 999 ? "999+" : i.n}</b>
                   <i.icon aria-hidden />
                   <span>
@@ -62,11 +62,11 @@ export default function AdminMenu() {
       )}
 
       {now.length > 0 && (
-        <ul className="ad-now" aria-label="Right now">
+        <ul className="desk-now" aria-label="Right now">
           {now.map(([n, words, to], i) => {
             const inside = (
               <>
-                <b className={cx(i === 0 && n > 0 && "ad-live")}>{fmt(n)}</b>
+                <b className={cx(i === 0 && n > 0 && "desk-live")}>{fmt(n)}</b>
                 <span>{words}</span>
               </>
             );
@@ -85,7 +85,7 @@ export default function AdminMenu() {
         </ul>
       )}
 
-      <nav aria-label="Admin pages" className="ad-pages">
+      <nav aria-label="Admin pages" className="desk-pages">
         {groups.map((g) => {
           const items = g.items.filter((i) => !i.queue);
           if (!items.length) return null;

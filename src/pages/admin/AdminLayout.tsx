@@ -165,7 +165,7 @@ function Shell({ me }: { me: AdminWhoami }) {
 
   return (
     <AdminNavContext.Provider value={nav}>
-      <div className={cx("ad min-h-screen text-fg", side && "flex")} data-phone={!side || undefined}>
+      <div className={cx("desk min-h-screen text-fg", side && "flex")} data-phone={!side || undefined}>
         <a href="#admin-main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:bg-accent focus:px-3 focus:py-2 focus:text-accent-fg">
           Skip to content
         </a>
@@ -245,7 +245,7 @@ function Shell({ me }: { me: AdminWhoami }) {
         </aside>
         {!side && <TopBar inMenu={inMenu} waiting={waiting} home={home} />}
 
-        <Main id="admin-main" className={cx("min-w-0 flex-1", side ? "px-10 pb-16 pt-9" : "ad-main")}>
+        <Main id="admin-main" className={cx("min-w-0 flex-1", side ? "px-10 pb-16 pt-9" : "desk-main")}>
           {ADMIN_DEMO && (
             <p className="mb-5 inline-flex items-center gap-2 bg-flare px-2.5 py-1 font-mono text-[0.6875rem] font-bold uppercase tracking-[0.12em] text-accent-fg" role="note">
               Demo data · not the real ONUS numbers
@@ -267,16 +267,16 @@ function TopBar({ inMenu, waiting, home }: { inMenu: boolean; waiting: number; h
   const navigate = useNavigate();
   const { state } = useLocation();
   return (
-    <header className="ad-bar">
+    <header className="desk-bar">
       {inMenu ? (
-        <span className="ad-mark">
+        <span className="desk-mark">
           <LogoMark size={24} />
           ONUS
         </span>
       ) : (
         <Link
           to="/admin/menu"
-          className="ad-tomenu"
+          className="desk-tomenu"
           onClick={(e) => {
             // Came from the menu: step back to it, so the phone's own back button does not walk through it twice.
             if (e.metaKey || e.ctrlKey || !(state as { fromMenu?: boolean } | null)?.fromMenu) return;
@@ -287,15 +287,15 @@ function TopBar({ inMenu, waiting, home }: { inMenu: boolean; waiting: number; h
           <ChevronLeft aria-hidden />
           Admin menu
           {waiting > 0 && (
-            <span className="ad-n" aria-label={`, ${waiting} waiting`}>
+            <span className="desk-n" aria-label={`, ${waiting} waiting`}>
               {waiting > 99 ? "99+" : waiting}
             </span>
           )}
         </Link>
       )}
-      <Link to={home} className="ad-out">
+      <Link to={home} className="desk-out">
         <span>
-          <span className="ad-long">Back to </span>ONUS
+          <span className="desk-long">Back to </span>ONUS
         </span>
         <X aria-hidden />
       </Link>
