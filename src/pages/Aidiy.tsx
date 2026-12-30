@@ -38,7 +38,7 @@ export default function Aidiy() {
             <span className="text-flare-text">An invitation</span>
             <span>/ For The AiDIY Podcast</span>
           </p>
-          <h1 className="display misreg text-display-xl">
+          <h1 className="display misreg text-display-xl !leading-[1.02]">
             Put AiDIY
             <br />
             on <span className="highlighter">the radio</span>.
