@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { ArrowRight, Compass, Flame, Music2, Plus, Rss, UserPlus } from "lucide-react";
@@ -19,6 +19,7 @@ import { Button, ButtonLink } from "../components/ui";
 import { HomeWinners } from "../components/growth/Badges";
 import { DaysCard } from "../components/DaysCard";
 import { IfUsed } from "../components/MyOnus";
+import { PaidSpot } from "../components/PaidSpot";
 
 function useHomeFeed() {
   const { user } = useAuth();
@@ -181,10 +182,14 @@ function Feed() {
   return (
     <div>
       <ul className="space-y-4">
-        {items.map((i) => (
-          <li key={i.key}>
-            <FeedCard item={i} />
-          </li>
+        {items.map((i, n) => (
+          <Fragment key={i.key}>
+            <li>
+              <FeedCard item={i} />
+            </li>
+            {/* On a computer it stands at the side instead. */}
+            {n === Math.min(2, items.length - 1) && <PaidSpot wrap={(card) => <li className="lg:hidden">{card}</li>} />}
+          </Fragment>
         ))}
       </ul>
       <div className="mt-8 flex justify-center">
@@ -236,6 +241,7 @@ export default function Home() {
           <DaysCard />
           <WhoToFollow />
           <TrendingRail className="hidden lg:block" />
+          <PaidSpot className="hidden lg:block" />
           <IfUsed to="/requests">
             <OpenRequestsRail />
           </IfUsed>
