@@ -8,6 +8,7 @@ import type { Song } from "../../lib/types";
 import { displayName } from "../../lib/format";
 import { SignalBars } from "../OnAir";
 import { Button, cx } from "../ui";
+import { SendSongButton } from "../send/SendSongButton";
 import { CommentTree } from "./CommentTree";
 import { SongVoteBar } from "./SongVoteBar";
 import { MadeTags } from "../MadeTags";
@@ -151,7 +152,8 @@ export function NowPlayingRoom({ songId, voteBar = true }: { songId: string | nu
         <div key={s.id} className="moving:animate-fade-in">
           <div className="mt-3 flex min-w-0 items-center gap-2">
             <SignalBars className="shrink-0 text-flare-text" />
-            <p className="min-w-0 truncate text-base">
+            {/* relative: the tags' hidden words are cut off with the line, or a long title makes the page wider than a phone. */}
+            <p className="relative min-w-0 truncate text-base">
               <Link to={`/songs/${s.id}`} className="font-semibold text-fg hover:text-accent-text">
                 {s.title}
               </Link>
@@ -167,7 +169,8 @@ export function NowPlayingRoom({ songId, voteBar = true }: { songId: string | nu
             </p>
           </div>
           {voteBar && <SongVoteBar songId={s.id} ownerId={s.owner_id} compact className="mt-3" />}
-          <CommentTree songId={s.id} ownerId={s.owner_id} compact headingLevel={3} className={cx("mt-5 border-t border-ink-700 pt-4")} />
+          <SendSongButton song={s} className="mt-3" />
+          <CommentTree songId={s.id} ownerId={s.owner_id} compact moments="radio" headingLevel={3} className={cx("mt-5 border-t border-ink-700 pt-4")} />
         </div>
       )}
     </section>

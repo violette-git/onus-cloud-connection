@@ -24,6 +24,7 @@
  * before it stays on.
  */
 import { pickHosts, readCast, type HostCast } from "./cast";
+import { CALL_KEY } from "./calls";
 import { clipHash, secondLine, secondSpeaks, SAMPLE_LINE, sentences, type SongFacts } from "./hostLines";
 import type { R2BucketLike, RadioConfig } from "./routes";
 import { isLive, voiceById, type HostVoice } from "./voices";
@@ -280,6 +281,8 @@ interface ClockItem {
   /** Who talks in this break, or introduced this song. */
   host?: { id: string; name: string } | null;
   track: { id: string; song_id: string; title: string; handle: string | null };
+  /** A dedication or a voice message that comes with this song. audio: the message itself, in storage. */
+  shout?: { audio?: string | null } | null;
 }
 interface ClockNow {
   server_now_ms: number;
@@ -332,6 +335,15 @@ export async function handleHostBreak(request: Request, env: HostsEnv, _ctx: Ctx
     if (!now || !Array.isArray(now.items)) return quiet(0);
     const item = currentAndNext(now).find((i) => i.track.id.toLowerCase() === track && i.starts_ms === at);
     if (!item) return refuse();
+
+    // A voice message is the break: the listener speaks, not a host.
+    const call = item.shout?.audio;
+    if (call) {
+      if (part === "tag" || !CALL_KEY.test(call)) return quiet(0);
+      const file = await env.RADIO.get(call);
+      if (!file) return quiet(0);
+      return new Response(file.body as BodyInit, { status: 200, headers: { "content-type": "audio/wav", "content-length": String(file.size), "cache-control": "public, max-age=300", "x-content-type-options": "nosniff" } });
+    }
 
     const main = cast.hosts.find((h) => h.id === item.host?.id) ?? cast.hosts.find((h) => h.id === cast.host);
     const who = part === "line" ? main : cast.hosts.find((h) => h.id === second);

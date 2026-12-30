@@ -14,7 +14,8 @@ export type ReportTarget =
   | "comment"
   | "forum_topic"
   | "forum_reply"
-  | "swap_review";
+  | "swap_review"
+  | "playlist";
 export type Accent = "violet" | "blue" | "teal" | "green" | "amber" | "rose" | "mono";
 export type ForumCategory = "general" | "feedback" | "prompts" | "showcase" | "collabs" | "help";
 export type NotificationKind =
@@ -43,7 +44,29 @@ export type NotificationKind =
   | "take_added"
   | "take_accepted"
   | "swap_review"
-  | "swap_thanks";
+  | "swap_thanks"
+  | "radio_soon"
+  | "battle_on"
+  | "charted"
+  | "shout_new"
+  | "shout_on"
+  | "file_cleared"
+  | "file_kept_off"
+  | "party_soon"
+  | "crew_ask"
+  | "crew_in"
+  | "mentor_ask"
+  | "mentor_yes"
+  | "invite_in"
+  | "tag"
+  | "test_invite"
+  | "test_link"
+  | "test_yes"
+  | "repost"
+  | "playlist_ask"
+  | "playlist_in"
+  | "playlist_song"
+  | "group_in";
 
 export interface Profile {
   id: string;
@@ -150,6 +173,10 @@ export interface Message {
   body: string;
   created_at: string;
   read_at: string | null;
+  /** A song sent along. has_song stays true when that song is gone, and then song is null. */
+  song_id?: string | null;
+  has_song?: boolean;
+  song?: Song | null;
   sender?: ProfileMini | null;
   recipient?: ProfileMini | null;
 }
@@ -170,6 +197,8 @@ export interface Song {
   made_plan?: string | null;
   /** Model version, like v6. */
   model_version?: string | null;
+  /** Only on lists beside a chart: the radio host whose pick of the week it is. */
+  host_pick?: string;
   /** 4-level AI label; null means the artist hasn't said yet. */
   ai_level?: import("./tools").AiLevel | null;
   /** The artist's own credits line, in their words (up to 200 characters). */
@@ -206,6 +235,8 @@ export interface Post {
   song_id: string | null;
   created_at: string;
   edited_at: string | null;
+  /** Someone else's song passed on to the followers. The words may be empty. */
+  is_repost?: boolean;
   author?: ProfileMini | null;
   song?: Song | null;
 }
@@ -218,7 +249,11 @@ export interface Comment {
   parent_id: string | null;
   body: string;
   created_at: string;
+  /** The moment of the song it is about. Only on a song's own comments, never on a reply. */
+  at_ms?: number | null;
   author?: ProfileMini | null;
+  /** The people it names with an @. */
+  tags?: import("./features/new/tags").CommentTag[] | null;
 }
 
 export interface Playlist {
@@ -228,12 +263,31 @@ export interface Playlist {
   description: string | null;
   created_at?: string;
   owner?: ProfileMini | null;
+  /** An album holds only its owner's own songs. */
+  kind?: "playlist" | "album";
+  /** YYYY-MM-DD, albums only. */
+  released_on?: string | null;
+  /** The song whose cover the album carries, albums only. */
+  cover_song_id?: string | null;
+  /** The people who build it with its owner, as far as the viewer may see (playlist_people). */
+  people?: Array<{ state: "asked" | "in" | "no"; user: ProfileMini | null }>;
+}
+
+/** One of your playlists, or one you build with its owner (my_playlists). */
+export interface MyPlaylist extends Omit<Playlist, "people"> {
+  state: "mine" | "in" | "asked";
+  /** How many build it with the owner. */
+  people: number;
+  owner_handle: string;
+  owner_name: string | null;
 }
 
 export interface PlaylistSong {
   playlist_id: string;
   song_id: string;
   position: number;
+  added_by?: string | null;
+  adder?: ProfileMini | null;
   song?: Song | null;
 }
 
@@ -284,6 +338,10 @@ export interface AppNotification {
   seal_id?: string | null;
   relay_id?: string | null;
   room_id?: string | null;
+  /** The comment it is about (kind "tag"). */
+  comment_id?: string | null;
+  playlist_id?: string | null;
+  group_id?: string | null;
   read_at: string | null;
   created_at: string;
   actor?: ProfileMini | null;
@@ -992,7 +1050,7 @@ export interface CuratorPick {
   curator?: ProfileMini | null;
 }
 
-export type ProfileBadgeKind = "challenge_winner" | "curator" | "founding_artist";
+export type ProfileBadgeKind = "challenge_winner" | "curator" | "founding_artist" | "first_finder";
 
 export interface ProfileBadge {
   profile_id: string;
@@ -1000,7 +1058,7 @@ export interface ProfileBadge {
   label: string;
   challenge_id: string | null;
   challenge_title: string | null;
-  /** The place in a challenge, or the founding artist's number (1 to 100). */
+  /** The place in a challenge, the founding artist's number (1 to 100), or how many songs a finder found. */
   rank: number | null;
   song_id: string | null;
   awarded_at: string | null;

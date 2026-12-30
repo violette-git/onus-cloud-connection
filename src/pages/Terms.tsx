@@ -3,7 +3,7 @@ import { Prose } from "../components/Prose";
 
 export default function TermsPage() {
   return (
-    <Prose title="Terms" updated="December 26, 2026">
+    <Prose title="Terms" updated="December 27, 2026">
       <section>
         <h2>What ONUS is</h2>
         <p>
@@ -73,8 +73,19 @@ export default function TermsPage() {
             </Link>
             . It is off until you turn it on. Turning it on gives ONUS a free, non-exclusive permission for that. Turn it off any time and it stops within a minute.
           </li>
-          <li>By sending a song, you let ONUS store the file and play it to anyone listening to the radio until you take it off. You can take it off at any time, and the file is then deleted.</li>
+          <li>By sending a song, you let ONUS store the file and play it to anyone listening to the radio until you take it off, which you can do at any time. The file stays on the song's page until you press Remove the file there, and is then deleted.</li>
           <li>Songs that listeners report three times go off the air until they are reviewed. We may remove songs that break these terms.</li>
+        </ul>
+      </section>
+      <section>
+        <h2 id="api" className="scroll-mt-24">The ONUS API</h2>
+        <p>The API lets other apps look things up on ONUS. It is free, with your own key.</p>
+        <ul>
+          <li>Keep the key private, and don't make extra accounts or keys to get around the limits.</li>
+          <li>Link to the ONUS page of anything you show, and look it up again within 24 hours, so what is gone from ONUS leaves your app too.</li>
+          <li>Don't use it to get song files, to contact people in bulk, to copy ONUS as a whole, or to train AI.</li>
+          <li>What you look up still belongs to the artists. The API gives you no rights in their songs.</li>
+          <li>We may change the limits, switch off a key or switch off the API at any time.</li>
         </ul>
       </section>
       <section>

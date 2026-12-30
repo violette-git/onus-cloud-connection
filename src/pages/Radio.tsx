@@ -12,6 +12,7 @@
  * (src/components/radio-player/RadioPlayerProvider.tsx), so the radio keeps playing on other pages.
  */
 import { HOSTS_CREDIT } from "../components/radio-player/hostBreak";
+import { GuideLink } from "../components/GuideLink";
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -21,6 +22,7 @@ import { SongCoverPlate } from "../components/CoverPlate";
 import { Modal } from "../components/Dialog";
 import { TextArea, Toggle } from "../components/Field";
 import { ListeningTape } from "../components/OnAir";
+import { MomentPeek, MomentTicks, useMomentMarks } from "../components/MomentMarks";
 import { MyRadioTracks, RadioSendForm } from "../components/RadioSend";
 import { ExplicitBadge } from "../components/SongFile";
 import { EmptyState, ErrorState, PageLoading } from "../components/States";
@@ -29,6 +31,9 @@ import { useRadioNow, useRadioPlayer } from "../components/radio-player/RadioPla
 import { VolumeControl } from "../components/radio-player/VolumeControl";
 import { BlockNow, BlockSchedule, ChannelPicker, OpeningNotice } from "../components/radio-player/ChannelPicker";
 import { FeaturedPanel } from "../components/radio-player/Featured";
+import { ShoutNote } from "../components/radio-player/Shoutout";
+import { Specials } from "../components/radio-player/Specials";
+import { WhileAway } from "../components/radio-player/WhileAway";
 import { NowPlayingRoom } from "../components/conversation/NowPlayingRoom";
 import { SongVoteBar } from "../components/conversation/SongVoteBar";
 import { friendlyError } from "../lib/errors";
@@ -50,8 +55,10 @@ import { isFeatureMissing } from "../lib/features/weatherTakes";
 import { InstallBanner } from "../components/InstallApp";
 import { MadeTags } from "../components/MadeTags";
 import { PrintCover, Signal } from "../components/Signal";
+import { SleepButton } from "../components/SleepTimer";
 import { StationEmbedButton } from "../components/embed/EmbedCode";
 import type { Sound } from "../lib/levels/levels";
+import { useRadioPlace } from "../lib/radioPlace";
 
 export default function RadioPage() {
   const { user, profile } = useAuth();
@@ -207,15 +214,16 @@ export default function RadioPage() {
           {measured && <Signal get={sound} line={6} className="mt-5 h-[54px] max-w-xl" />}
           <div className="mt-6 flex flex-wrap items-center gap-3">
             {tunedIn ? (
-              <Button size="lg" variant="secondary" onClick={pause}>
+              <Button size="lg" variant="secondary" onClick={pause} data-tour="play">
                 <Pause className="h-5 w-5" aria-hidden /> Pause
               </Button>
             ) : (
-              <Button size="lg" onClick={tuneInStream}>
+              <Button size="lg" onClick={tuneInStream} data-tour="play">
                 <Play className="h-5 w-5" aria-hidden /> Tune in
               </Button>
             )}
             <VolumeControl value={volume} onChange={changeVolume} />
+            <SleepButton wordy />
           </div>
           {showing.song_id && <SongVoteBar key={showing.song_id} songId={showing.song_id} compact className="mt-4" />}
           {blocked && (
@@ -258,7 +266,7 @@ export default function RadioPage() {
           }
           tabs={
             !transmitterOn || featureMissing
-              ? [{ label: "How the radio works", to: "/help#words" }]
+              ? [{ label: "How the radio works", to: "/help/listen-to-the-radio" }]
               : user
                 ? [{ label: "Send the first song", icon: <Send className="h-3.5 w-3.5" aria-hidden />, onClick: scrollToSend }]
                 : [{ label: "Send the first song", icon: <Send className="h-3.5 w-3.5" aria-hidden />, to: `/auth?next=${encodeURIComponent(location.pathname)}` }]
@@ -267,11 +275,14 @@ export default function RadioPage() {
       ) : cur && song ? (
         <>
           <section aria-labelledby="now-h" className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)] lg:items-start">
-            <PrintCover get={sound} className="w-56 sm:w-72 lg:w-full">
-              <SongCoverPlate song={{ id: song.track.song_id, cover_url: song.track.cover_url ?? null }} title={song.track.title} cut="lg" className="w-full">
-                {playing && <ListeningTape className="absolute -left-2 -top-3 z-10" />}
-              </SongCoverPlate>
-            </PrintCover>
+            <div className="relative w-56 sm:w-72 lg:w-full">
+              <PrintCover get={sound} className="w-full">
+                <SongCoverPlate song={{ id: song.track.song_id, cover_url: song.track.cover_url ?? null }} title={song.track.title} cut="lg" className="w-full">
+                  {playing && <ListeningTape className="absolute -left-2 -top-3 z-10" />}
+                </SongCoverPlate>
+              </PrintCover>
+              <OnAirPeek song={song} />
+            </div>
             <div className="min-w-0">
               <p className="label flex items-center gap-2 text-flare-text">
                 {cur.kind === "song" ? (
@@ -300,19 +311,22 @@ export default function RadioPage() {
                 </p>
               )}
 
+              <ShoutNote shout={song.shout} className="mt-4 max-w-xl" />
+
               <TimeLine item={cur} song={song} t={t} sound={measured === false ? null : sound} />
 
               <div className="mt-6 flex flex-wrap items-center gap-3">
                 {tunedIn ? (
-                  <Button size="lg" variant="secondary" onClick={pause}>
+                  <Button size="lg" variant="secondary" onClick={pause} data-tour="play">
                     <Pause className="h-5 w-5" aria-hidden /> Pause
                   </Button>
                 ) : (
-                  <Button size="lg" onClick={tuneIn}>
+                  <Button size="lg" onClick={tuneIn} data-tour="play">
                     <Play className="h-5 w-5" aria-hidden /> Tune in
                   </Button>
                 )}
                 <VolumeControl value={volume} onChange={changeVolume} />
+                <SleepButton wordy />
               </div>
               {song.track.song_id && <SongVoteBar key={song.track.song_id} songId={song.track.song_id} compact className="mt-4" />}
               {blocked && (
@@ -390,6 +404,10 @@ export default function RadioPage() {
         </>
       )}
 
+      {channelId === FLAGSHIP_CHANNEL && <Specials className="mt-12" />}
+
+      <WhileAway className="mt-12" />
+
       <BlockSchedule />
 
       <section aria-labelledby="send-h" className="mt-14 border-t border-ink-600 pt-10">
@@ -400,11 +418,16 @@ export default function RadioPage() {
         <span className="tape-rule" aria-hidden />
         <p className="mt-4 max-w-2xl text-fg-soft">
           Add one of your ONUS songs to the station with the audio file you downloaded from the tool you made it with. It joins the shuffle for everyone, and the host will
-          introduce it. The file also goes on the song's page, so it can play in the ONUS app. You can take it off the radio at any time.
+          introduce it. The file also goes on the song's page, so it can play in the ONUS app. You can take it off the radio at any time. A song that has never been on can have its{" "}
+          <Link to="/radio-hours" className="link">
+            first play at an hour you pick
+          </Link>
+          .
         </p>
+        <GuideLink to="song-on-the-radio" className="mt-3">How a song gets on the radio</GuideLink>
         <div className="mt-6 max-w-xl">
           {!user ? (
-            <ButtonLink to={`/auth?next=${encodeURIComponent(location.pathname)}`}>Sign in to send a song</ButtonLink>
+            <ButtonLink to={`/auth?next=${encodeURIComponent(`${location.pathname}#send-h`)}`}>Sign in to send a song</ButtonLink>
           ) : status.data?.uploads ? (
             <RadioSendForm uid={user.id} />
           ) : (
@@ -417,8 +440,18 @@ export default function RadioPage() {
   );
 }
 
+/** The comments that point at a second of the song on air: the same read as the ones under the player. */
+const useAirMarks = (song: RadioItem) => useMomentMarks(song.track.song_id, true, String(song.id));
+
+/** The words of the comment the song is passing, on its cover, for whoever hears it. */
+function OnAirPeek({ song }: { song: RadioItem }) {
+  const here = useRadioPlace()(song.track.song_id);
+  return <MomentPeek marks={useAirMarks(song)} at={here?.at ?? 0} playing={here?.heard === true} className="absolute inset-x-2 bottom-2 z-10" />;
+}
+
 /** sound: what the strip over the bar follows, or null for a song with no levels, which keeps the plain bar. */
 function TimeLine({ item, song, t, sound }: { item: RadioItem; song: RadioItem; t: number; sound: (() => Sound | null) | null }) {
+  const marks = useAirMarks(song);
   if (item.kind === "host") {
     const left = Math.max(0, (item.ends_ms - t) / 1000);
     return (
@@ -434,8 +467,9 @@ function TimeLine({ item, song, t, sound }: { item: RadioItem; song: RadioItem; 
   return (
     <div className="mt-5 max-w-xl">
       {sound && <Signal get={sound} className="h-12" />}
-      <div className="h-1.5 w-full bg-ink-700" aria-hidden>
+      <div className="relative h-1.5 w-full bg-ink-700" aria-hidden>
         <div className="h-full bg-flare" style={{ width: `${pct}%` }} />
+        <MomentTicks marks={marks} length={total} className="inset-x-0 top-0 h-3" />
       </div>
       <p className="mt-2 flex justify-between font-mono text-sm tabular-nums text-fg-muted">
         <span>

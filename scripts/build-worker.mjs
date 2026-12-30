@@ -72,6 +72,9 @@ await bundleWorker(join(dist, "_worker.js"));
 mkdirSync(join(dist, "embed-assets"), { recursive: true });
 for (const [name, from] of [["archivo", "archivo/files/archivo-latin-wdth-normal"], ["jetbrains-mono", "jetbrains-mono/files/jetbrains-mono-latin-wght-normal"]])
   copyFileSync(join(root, "node_modules/@fontsource-variable", `${from}.woff2`), join(dist, "embed-assets", `${name}.woff2`));
+// The public API described for other programs, at /developers/openapi.json: a plain file, so reading it costs no call.
+mkdirSync(join(dist, "developers"), { recursive: true });
+copyFileSync(join(root, "src/publicApi/openapi.json"), join(dist, "developers", "openapi.json"));
 writeFileSync(join(dist, "_routes.json"), `${JSON.stringify(ROUTES, null, 2)}\n`);
 
 const js = readFileSync(join(dist, "_worker.js"));

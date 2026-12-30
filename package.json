@@ -55,6 +55,8 @@
     "test:social-db": "bash scripts/social-db-test.sh",
     "test:trending": "node --experimental-strip-types --no-warnings --test src/lib/trending.test.mjs",
     "test:trending-db": "bash scripts/trending-score-db-test.sh",
+    "test:radio-countdown-db": "bash scripts/new-radio-countdown-db-test.sh",
+    "test:my-onus-db": "bash scripts/new-my-onus-db-test.sh",
     "test:track": "node --experimental-strip-types --no-warnings --test src/lib/trackCore.test.mjs",
     "test:errors": "node --experimental-strip-types --no-warnings --test src/lib/errors.test.mjs",
     "test:admin": "node --experimental-strip-types --no-warnings src/lib/features/adminLogic.test.mjs",
@@ -66,7 +68,9 @@
     "test:blocking-db": "bash scripts/blocking-db-test.sh",
     "test:update-heal": "node scripts/update-heal-test.mjs",
     "test:bring-people-in-db": "bash scripts/bring-people-in-db-test.sh",
-    "test:new": "node --experimental-strip-types --no-warnings --test src/lib/features/new/*.test.mjs",
+    "test:profile-pictures-db": "bash scripts/new-profile-pictures-db-test.sh",
+    "test:suno-link": "node --experimental-strip-types --no-warnings --test src/lib/features/new/sunoLink.test.mjs",
+    "test:new": "node --experimental-strip-types --no-warnings --test src/lib/features/new/*.test.mjs && npm run test:file-match && node scripts/song-tools-test.mjs && npm run test:pwa && npm run test:safe-next",
     "test:chunk-reload": "node --test src/lib/chunkReload.test.mjs"
   },
   "dependencies": {

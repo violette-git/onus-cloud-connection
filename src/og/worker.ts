@@ -6,17 +6,21 @@
  *
  * - Page routes: serve index.html with the item's og: and twitter: tags in the head.
  * - /og/<kind>/<key>.png: a 1200 x 630 card drawn from the item's public row, cached at the edge.
+ * - /songs/shared: where a share to the installed website lands when its service worker is asleep; on to the box.
  * - Anything unknown, private, missing or failing falls back to the default card, never an error page.
  * - /radio/status, /radio/upload, /radio/audio/<key>, /radio/remove: ONUS Radio (src/radio/routes.ts).
  *   They need the R2 binding RADIO; without it they answer 503 and nothing else changes.
  * - /collab/take, /collab/take-remove, /collab/audio/<key>: collab room take files (src/radio/collab.ts), same R2 binding.
  * - POST /api/song-cover/<song id>: finds the song's cover on its public Suno page (src/cover/route.ts).
+ * - GET /api/suno-link/<code>: the song a short Suno link leads to, read from Suno's redirect alone (src/suno/route.ts).
  * - POST /api/chat/sync?room=<slug>, GET /api/chat/status: the ONUS chat <-> Discord bridge (src/chat/routes.ts).
  * - POST /api/discord/tick, POST /api/discord/interactions, POST /api/admin/discord/setup and
  *   GET /api/admin/discord/status: the live Discord panels, slash commands and role buttons (src/discord/routes.ts).
  * - GET /api/game/clip/<item>.mp3: one ONUS Guess clip, cut from the song file (src/game/routes.ts).
  * - POST /api/account/delete: deletes the signed-in person's account and their files in R2 (src/account/routes.ts).
+ * - /api/picture, /api/picture/remove, /api/picture/<key>.jpg: uploaded profile pictures and banners (src/pictures/routes.ts).
  * - GET /embed/song/<id>, /embed/radio[/<station>] and /api/oembed: the ONUS player for other websites (src/embed/routes.ts).
+ * - GET /api/v1/...: the public API for other apps, read only (src/publicApi/routes.ts).
  * - GET /sitemap.xml: public pages, songs and profiles for search engines (src/og/sitemap.ts), cached an hour.
  * - GET /api/social/status, POST /api/social/post, POST /api/social/tick: Bluesky auto-posting for the
  *   launch posts on /admin/posts (src/social/routes.ts). 404 until BSKY_HANDLE and BSKY_APP_PASSWORD are set.
@@ -28,13 +32,16 @@ import { deflateWithStream } from "./raster";
 import { handleRadio, isRadioApi, type RadioEnv } from "../radio/routes";
 import { handleCollab, isCollabApi } from "../radio/collab";
 import { handleCover, isCoverApi } from "../cover/route";
+import { handleSunoLink, isSunoLinkApi } from "../suno/route";
 import { handleChat, isChatApi, type ChatEnv } from "../chat/routes";
 import { handleDiscord, isDiscordApi, type DiscordEnv } from "../discord/routes";
 import { handleSocial, isSocialApi, type SocialEnv } from "../social/routes";
 import { reportWorkerError } from "./reportError";
 import { handleAccount, isAccountApi } from "../account/routes";
+import { handlePicture, isPictureApi } from "../pictures/routes";
 import { handleGame, isGameApi } from "../game/routes";
 import { handleEmbed, isEmbedPath } from "../embed/routes";
+import { handlePublicApi, isPublicApi, publicApiFailed } from "../publicApi/routes";
 import { SITEMAP_PATH, SITEMAP_TTL, sitemapXml } from "./sitemap";
 
 declare const __SUPABASE_URL__: string;
@@ -219,12 +226,31 @@ export default {
         return env.ASSETS.fetch(request);
       }
     }
+    if (isPublicApi(pathname)) {
+      try {
+        return await handlePublicApi(request, SB);
+      } catch (err) {
+        reportWorkerError(ctx, SB, "public-api", err, "/api/v1");
+        return publicApiFailed(request);
+      }
+    }
     if (isAccountApi(pathname)) {
       try {
         return await handleAccount(request, env, { supabaseUrl: __SUPABASE_URL__, supabaseKey: __SUPABASE_KEY__ });
       } catch (err) {
         reportWorkerError(ctx, SB, "account", err, pathname);
         return new Response(JSON.stringify({ error: "ONUS could not finish deleting your account just now. Try again in a minute." }), {
+          status: 500,
+          headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+        });
+      }
+    }
+    if (isPictureApi(pathname)) {
+      try {
+        return await handlePicture(request, env, SB);
+      } catch (err) {
+        reportWorkerError(ctx, SB, "picture", err, pathname);
+        return new Response(JSON.stringify({ error: "ONUS could not change your picture just now. Try again in a minute." }), {
           status: 500,
           headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
         });
@@ -237,6 +263,17 @@ export default {
         reportWorkerError(ctx, SB, "cover", err, pathname);
         return new Response(JSON.stringify({ cover_url: null, checked: false }), {
           status: 200,
+          headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+        });
+      }
+    }
+    if (isSunoLinkApi(pathname)) {
+      try {
+        return await handleSunoLink(request, ctx, SB);
+      } catch (err) {
+        reportWorkerError(ctx, SB, "suno-link", err, pathname);
+        return new Response(JSON.stringify({ error: "unreachable" }), {
+          status: 502,
           headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
         });
       }
@@ -318,6 +355,9 @@ export default {
         });
       }
     }
+    // Something shared to the installed website (manifest share_target) that its service worker did not catch, or this
+    // address opened by hand: the box for adding songs, never an error. What was shared stays unread.
+    if (pathname === "/songs/shared") return new Response(null, { status: 303, headers: { location: "/songs/new?shared=1&missed=1", "cache-control": "no-store" } });
     if (request.method !== "GET" && request.method !== "HEAD") return env.ASSETS.fetch(request);
     try {
       const img = matchImage(pathname);

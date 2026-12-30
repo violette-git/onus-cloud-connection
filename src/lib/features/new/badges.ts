@@ -6,7 +6,7 @@ interface Row {
   awarded_at: string | null;
 }
 
-const ORDER = ["challenge_winner", "founding_artist", "curator"];
+const ORDER = ["challenge_winner", "founding_artist", "first_finder", "curator"];
 const place = (kind: string) => (ORDER.includes(kind) ? ORDER.indexOf(kind) : ORDER.length);
 
 /** Winners first (best place, then newest), then the founding badge, then Curator. When there are too many, wins make room. */

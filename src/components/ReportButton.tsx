@@ -20,18 +20,25 @@ export function ReportButton({
   label = "Report",
   className,
   onSend,
+  quick,
+  iconOnly = false,
 }: {
   targetType?: ReportTarget;
   targetId?: string;
   label?: string;
   className?: string;
   onSend?: (reason: string) => Promise<void>;
+  /** What people report here most: a press is reason enough, words are extra. */
+  quick?: string[];
+  /** Only the flag, with the label for screen readers. */
+  iconOnly?: boolean;
 }) {
   const { user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("");
+  const [about, setAbout] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
@@ -49,12 +56,13 @@ export function ReportButton({
     setError(null);
     if (sent) {
       setReason("");
+      setAbout("");
       setSent(false);
     }
   };
 
   const submit = async () => {
-    const r = reason.trim();
+    const r = [about, reason.trim()].filter(Boolean).join(": ").slice(0, LIMITS.reportReason.max);
     if (r.length < LIMITS.reportReason.min) {
       setError("Tell us a little more, at least 3 characters.");
       return;
@@ -81,9 +89,10 @@ export function ReportButton({
       <button
         type="button"
         onClick={start}
-        className={cx("btn-quiet", className)}
+        aria-label={iconOnly ? label : undefined}
+        className={cx(iconOnly ? "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-fg-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring" : "btn-quiet", className)}
       >
-        <Flag className="h-3.5 w-3.5" aria-hidden /> {label}
+        <Flag className="h-3.5 w-3.5" aria-hidden /> {iconOnly ? null : label}
       </button>
       <Modal
         open={open}
@@ -105,6 +114,24 @@ export function ReportButton({
           )
         }
       >
+        {!sent && quick && (
+          <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="What is it about?">
+            {quick.map((q) => (
+              <button
+                key={q}
+                type="button"
+                aria-pressed={about === q}
+                onClick={() => setAbout(about === q ? "" : q)}
+                className={cx(
+                  "inline-flex min-h-[44px] items-center rounded-full border px-4 text-sm",
+                  about === q ? "border-accent bg-accent-soft text-accent-text" : "border-line text-fg-soft hover:border-fg hover:text-fg",
+                )}
+              >
+                {q}
+              </button>
+            ))}
+          </div>
+        )}
         {!sent && (
           <TextArea
             label="What is the problem?"

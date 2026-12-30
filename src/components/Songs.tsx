@@ -10,9 +10,12 @@ import { SongCoverPlate } from "./CoverPlate";
 import { MarkTape, SignalBars, useSongMark } from "./OnAir";
 import { stateWord, useSongButton } from "../lib/embedPlayer";
 import { StateIcon } from "./PlayCard";
+import { RepostButton } from "./repost/RepostButton";
+import { SendSongButton } from "./send/SendSongButton";
 import { CommentCount, LikeButton } from "./Social";
 import { Tag, cx } from "./ui";
 import { MadeTags, MadeTagsView } from "./MadeTags";
+import { TrendTags } from "./TrendTags";
 
 /**
  * A song as a compact row. The Suno player stays collapsed until opened, so long
@@ -27,6 +30,7 @@ export function SongRow({
   defaultOpen = false,
   showOwner = true,
   meta,
+  tight = false,
 }: {
   song: Song;
   stats?: SongStats;
@@ -36,6 +40,8 @@ export function SongRow({
   defaultOpen?: boolean;
   showOwner?: boolean;
   meta?: ReactNode;
+  /** In a narrow column, like the feed beside its side rail: the genres give their room to the title. */
+  tight?: boolean;
 }) {
   const [open, setOpen] = useState(defaultOpen);
   const panelId = useId();
@@ -100,8 +106,10 @@ export function SongRow({
             {meta ?? <span className={cx("shrink-0", showOwner && song.owner && "hidden sm:inline")}>{timeAgo(song.created_at)}</span>}
             <MadeTagsView song={song} className="sm:sr-only" />
           </div>
+          <TrendTags host={song.host_pick} className="mt-1.5" />
         </div>
-        <div className="hidden shrink-0 flex-wrap gap-1.5 md:flex">
+        {/* In a list with its own buttons the room goes to the song's name. */}
+        <div className={cx("hidden shrink-0 flex-wrap gap-1.5", !actions && !tight && "md:flex")}>
           {(song.genres ?? []).slice(0, 2).map((g) => (
             <Tag key={g}>{g}</Tag>
           ))}
@@ -111,6 +119,8 @@ export function SongRow({
           <Link to={`/songs/${song.id}#comments`} className="hidden min-h-[32px] items-center rounded-sm px-1.5 hover:bg-ink-800 hover:text-fg sm:inline-flex" aria-label={`Comments on ${song.title}`}>
             <CommentCount count={stats?.comment_count} />
           </Link>
+          <RepostButton song={song} ownerId={song.owner_id} iconOnly className="hidden lg:inline-flex" />
+          <SendSongButton song={song} iconOnly className="hidden sm:inline-flex" />
           {actions && <div className="hidden sm:flex">{actions}</div>}
         </div>
       </div>

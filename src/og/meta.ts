@@ -33,7 +33,8 @@ export interface Target {
 }
 
 export function matchPage(pathname: string): Target | null {
-  const m = pathname.match(/^\/(songs|u|requests|collabs)\/([^/]+)\/?$/);
+  // An artist's press kit is shared with the same picture and words as their profile.
+  const m = pathname.replace(/^(\/u\/[^/]+)\/press\/?$/, "$1").match(/^\/(songs|u|requests|collabs)\/([^/]+)\/?$/);
   if (!m) return null;
   return checkTarget(m[1] === "songs" ? "song" : m[1] === "u" ? "profile" : m[1] === "requests" ? "request" : "collab", decodeSafe(m[2]!));
 }

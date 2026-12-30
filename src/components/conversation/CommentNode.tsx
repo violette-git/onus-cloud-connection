@@ -4,12 +4,15 @@ import { CornerDownRight, SquareMinus, SquarePlus, Trash2 } from "lucide-react";
 import type { Comment } from "../../lib/types";
 import type { ReactionEmoji, TreeNode } from "../../lib/conversation";
 import { pluralize, shortCount, splitChildren } from "../../lib/conversation";
+import { momentOf } from "../../lib/features/new/moments";
 import { displayName, formatDateTime, timeAgo } from "../../lib/format";
 import { Avatar } from "../Avatar";
+import { MomentChip } from "../MomentChip";
 import { ReportButton } from "../ReportButton";
 import { cx } from "../ui";
 import { ConversationComposer } from "./Composer";
 import { ReactionBar } from "./ReactionBar";
+import { TagText, UntagButton } from "./TagText";
 import { VoteArrows } from "./VoteArrows";
 
 export interface TreeCtx {
@@ -18,6 +21,8 @@ export interface TreeCtx {
   userId: string | null;
   maxDepth: number;
   compact: boolean;
+  /** Comments may point at a moment of the song here. On the radio a time is only shown: a press on it would end the radio. */
+  moments: boolean | "radio";
   votesOn: boolean;
   reactionsOn: boolean;
   collapsed: ReadonlySet<string>;
@@ -72,6 +77,7 @@ export function CommentNode({ node }: { node: TreeNode<Comment> }) {
   const headingId = `cm-${c.id}`;
   const lineLeft = g.w / 2;
   const childPad = g.w / 2 + 9;
+  const moment = t.moments ? momentOf(c) : null;
 
   return (
     <li className={cx("relative", node.depth === 1 ? "mt-5 first:mt-0" : "mt-3")}>
@@ -90,7 +96,7 @@ export function CommentNode({ node }: { node: TreeNode<Comment> }) {
         </button>
       )}
 
-      <article aria-labelledby={headingId}>
+      <article id={t.compact ? undefined : `comment-${c.id}`} aria-labelledby={headingId} className="scroll-mt-24 rounded-md">
         <header className="flex min-h-[24px] items-center gap-2">
           <Link to={c.author ? `/u/${c.author.handle}` : "#"} className="shrink-0 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring" tabIndex={-1} aria-hidden>
             <Avatar profile={c.author} size={g.avatar} className={cx(isCollapsed && "opacity-60")} />
@@ -135,7 +141,13 @@ export function CommentNode({ node }: { node: TreeNode<Comment> }) {
 
         {!isCollapsed && (
           <div style={{ paddingLeft: g.w + 8 }}>
-            <p className="mt-0.5 whitespace-pre-line break-words text-[0.9375rem] leading-relaxed text-fg-soft">{c.body}</p>
+            <div className="flex items-start gap-1">
+              {/* As tall as a thumb, and pulled up and down so the words keep their place. */}
+              {moment !== null && <MomentChip songId={t.songId} seconds={moment} still={t.moments === "radio"} className="-my-2 mr-1" />}
+              <p className="mt-0.5 min-w-0 flex-1 whitespace-pre-line break-words text-[0.9375rem] leading-relaxed text-fg-soft">
+                <TagText comment={c} />
+              </p>
+            </div>
 
             <div className="-ml-1 mt-2 flex flex-wrap items-center gap-1.5">
               {t.votesOn && <VoteArrows ups={v.ups} downs={v.downs} mine={v.mine} about={about} onVote={(p) => (t.userId ? t.vote(c.id, p) : t.requireSignIn())} />}
@@ -157,6 +169,7 @@ export function CommentNode({ node }: { node: TreeNode<Comment> }) {
                   <Trash2 className="h-3.5 w-3.5" aria-hidden /> Delete
                 </button>
               )}
+              <UntagButton comment={c} />
               {!mine && <ReportButton targetType="comment" targetId={c.id} />}
             </div>
 

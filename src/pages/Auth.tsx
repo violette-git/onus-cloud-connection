@@ -124,7 +124,8 @@ export default function AuthPage() {
           if (finalHandle && finalHandle.toLowerCase() !== handle.trim().toLowerCase()) {
             setSent({ title: "Welcome to ONUS", body: `@${handle.trim()} was taken, so your handle is @${finalHandle}. You can change it in Settings.` });
           } else {
-            navigate(next === "/" ? "/settings" : next, { replace: true });
+            // The front page opens the tour for a new account (src/tour).
+            navigate(next, { replace: true });
           }
         } else {
           setSent({ title: "Check your email", body: `We sent a confirmation link to ${em}. Open it on this device to finish creating your account.` });
@@ -306,6 +307,13 @@ export default function AuthPage() {
                 <button type="button" onClick={() => switchMode("link")} className="pass-quiet">
                   Email me a link
                 </button>
+              </div>
+            )}
+            {mode === "signin" && (
+              <div className="-mb-2 -mt-2 text-center">
+                <Link to="/help/sign-in-problems" className="pass-quiet">
+                  Can't get in?
+                </Link>
               </div>
             )}
             {(picking || mode === "link" || mode === "forgot") && (

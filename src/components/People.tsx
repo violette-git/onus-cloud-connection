@@ -50,9 +50,9 @@ export function PersonCard({ person, following, note }: { person: PersonCardData
 export function PeopleGrid({ people }: { people: PersonCardData[] }) {
   const following = useFollowingSet(people.map((p) => p.id));
   return (
-    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {people.map((p) => (
-        <li key={p.id}>
+        <li key={p.id} data-tour="person">
           <PersonCard person={p} following={following.data?.has(p.id)} />
         </li>
       ))}

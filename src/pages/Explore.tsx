@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Link, useSearchParams } from "react-router-dom";
 import { Check, Hash, Music2, Plus, Sparkles, Users } from "lucide-react";
@@ -12,14 +12,16 @@ import { GENRE_FILTERS } from "../lib/constants";
 import { modelRank, modelTag, normalizeModel } from "../lib/models";
 import { friendlyError } from "../lib/errors";
 import { useDebounced } from "../hooks/useDebounced";
-import { useTrendingSongs } from "../hooks/useDiscovery";
+import { useChart, useChartsMenu, useTrendingSongs } from "../hooks/useDiscovery";
 import { useGenreFollows, useToggleGenre } from "../hooks/useGenreFollows";
 import { useSignInRedirect } from "../hooks/useSocial";
 import { PageHeader } from "../components/Cards";
 import { ChipRow, SearchInput } from "../components/Filters";
 import { PeopleGrid, type PersonCardData } from "../components/People";
 import { SongList } from "../components/Songs";
+import { PaidSpot } from "../components/PaidSpot";
 import { HowTrendingWorks, NextHeading, TrendingList } from "../components/Trending";
+import { CHART_CHIPS, chartChoices, chartWords, type ChartKind } from "../lib/charts";
 import { EXPLORE_TOP } from "../lib/trending";
 import { EmptyState, ErrorState } from "../components/States";
 import { Tabs } from "../components/Tabs";
@@ -58,7 +60,7 @@ function NoSongs() {
   );
 }
 
-function TrendingTab() {
+function TopChart() {
   const q = useTrendingSongs(EXPLORE_TOP);
   if (q.isLoading) return <ListSkeleton />;
   if (q.isError) return <ErrorState error={q.error} onRetry={() => q.refetch()} />;
@@ -75,12 +77,109 @@ function TrendingTab() {
           <Sparkles className="h-4 w-4 shrink-0 text-accent-text" aria-hidden /> Nothing is trending yet. Play, like or comment on a song, or give it your heat, to get it moving.
         </p>
       )}
+      <PaidSpot className="max-w-xl" />
       {next.length > 0 && (
         <section className="pt-4">
           <NextHeading className="mb-2" />
           <SongList songs={next} long />
         </section>
       )}
+    </div>
+  );
+}
+
+/** Any chart but the Top 100. */
+function OtherChart({ kind, of, label }: { kind: ChartKind; of: string; label: string }) {
+  const { user } = useAuth();
+  const mine = kind === "following";
+  const q = useChart(kind, of, { enabled: !mine || Boolean(user) });
+  const w = chartWords(kind, label);
+  if (mine && !user)
+    return (
+      <EmptyState
+        icon={<Users className="h-5 w-5" aria-hidden />}
+        title="Sign in to see this one"
+        body="It shows what the people you follow like, talk about and keep."
+        action={<ButtonLink to={`/auth?next=${encodeURIComponent("/explore?chart=following")}`}>Sign in</ButtonLink>}
+      />
+    );
+  return (
+    <section className="space-y-4" aria-labelledby="chart-h">
+      <div>
+        <h2 id="chart-h" className="font-display text-xl font-extrabold stretch-87 text-fg sm:text-2xl">{w.title}</h2>
+        <p className="mt-1 max-w-prose text-sm text-fg-muted">{w.line}</p>
+      </div>
+      {q.isLoading ? (
+        <ListSkeleton />
+      ) : q.isError ? (
+        <ErrorState error={q.error} onRetry={() => q.refetch()} />
+      ) : (
+        <>
+          {q.data!.items.length > 0 && <TrendingList items={q.data!.items} label={w.title} now={false} />}
+          {!q.data!.items.length && !q.data!.next.length && (
+            <div className="space-y-3">
+              <p className="text-sm text-fg-muted">{w.empty}</p>
+              {mine && (
+                <ButtonLink to="/explore?tab=musicians" variant="secondary" size="sm">
+                  Find people to follow
+                </ButtonLink>
+              )}
+            </div>
+          )}
+          {q.data!.next.length > 0 && (
+            <div className={q.data!.items.length ? "pt-4" : ""}>
+              <h3 className="mb-2 font-display text-lg font-extrabold stretch-87 text-fg">{w.more}</h3>
+              <SongList songs={q.data!.next} long />
+            </div>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
+/** The Top 100 and the other charts, one at a time. The address keeps which: ?chart=genre&of=heavy. */
+function TrendingTab() {
+  const [params, setParams] = useSearchParams();
+  const menu = useChartsMenu();
+  const chips = CHART_CHIPS.filter((c) => (c.key === "genre" || c.key === "month" || c.key === "week" ? chartChoices(c.key, menu.data).length > 0 : true));
+  const kind = chips.find((c) => c.key === params.get("chart"))?.key ?? "top";
+  const choices = chartChoices(kind, menu.data);
+  const of = choices.find((c) => c.key === params.get("of")) ?? choices[0];
+  // On a phone the chosen chart is in sight when the page opens from a link.
+  const rows = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    rows.current?.querySelectorAll<HTMLElement>("[role=group]").forEach((row) => {
+      const on = row.querySelector<HTMLElement>("[aria-pressed=true]");
+      if (on) row.scrollLeft = on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2;
+    });
+  }, [menu.data]);
+  const go = (chart: string, next?: string) =>
+    setParams(chart === "top" ? new URLSearchParams() : new URLSearchParams({ chart, ...(next ? { of: next } : {}) }), { replace: true });
+  return (
+    <div className="space-y-5">
+      {/* An older database has no other charts: then this is the Top 100 alone. */}
+      {!menu.isError && (
+        <div ref={rows} className="space-y-3">
+          <ChipRow label="Charts">
+            {chips.map((c) => (
+              <Chip key={c.key} selected={c.key === kind} onClick={() => go(c.key)}>
+                {c.label}
+              </Chip>
+            ))}
+          </ChipRow>
+          {choices.length > 0 && (
+            <ChipRow label={kind === "genre" ? "Channels" : kind === "month" ? "Months" : "Weeks"}>
+              {choices.map((c) => (
+                <Chip key={c.key} selected={c.key === of?.key} onClick={() => go(kind, c.key)}>
+                  {c.label}
+                </Chip>
+              ))}
+            </ChipRow>
+          )}
+        </div>
+      )}
+      {kind === "top" ? menu.isLoading && params.get("chart") ? <ListSkeleton /> : <TopChart /> : <OtherChart key={`${kind} ${of?.key ?? ""}`} kind={kind} of={of?.key ?? ""} label={of?.label ?? ""} />}
     </div>
   );
 }
@@ -570,6 +669,7 @@ export default function Explore() {
         }
       />
       <div className="mt-10">
+        <div data-tour="explore">
         <Tabs<TabKey>
           label="Explore sections"
           panelId="explore-panel"
@@ -577,6 +677,7 @@ export default function Explore() {
           onChange={(k) => setParams(k === "trending" ? new URLSearchParams() : new URLSearchParams({ tab: k }), { replace: true })}
           tabs={TABS}
         />
+        </div>
         <div className="mt-6" role="tabpanel" id="explore-panel" aria-labelledby={`explore-panel-tab-${tab}`}>
           {tab === "trending" && <TrendingTab />}
           {tab === "new" && <NewSongsTab />}

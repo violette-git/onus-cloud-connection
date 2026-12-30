@@ -2,18 +2,24 @@
  * The Lyrics section on a song page: collapsed by default, shown only when the lyrics are shared
  * (the database hides them otherwise). The owner types or pastes the lyrics (ONUS doesn't read them
  * from Suno), flips the Share my lyrics switch, and chooses whether the ONUS Radio hosts may read them.
+ * Anyone who can read them can make a picture of a few lines (LyricCardMaker).
  */
-import { useState } from "react";
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Pencil } from "lucide-react";
+import { Pencil, Quote } from "lucide-react";
 import { getSongLyrics, lyricsKeys, saveSongLyrics, setHostsMayUseLyrics } from "../lib/features/lyrics";
+import { cardLines, lyricRows } from "../lib/features/new/lyricCard";
 import { supabase } from "../lib/supabase";
 import { friendlyError } from "../lib/errors";
 import type { Song } from "../lib/types";
 import { Toggle } from "./Field";
 import { HostsLyricsCheck, LyricsField } from "./LyricsField";
+import { peekDraft, putDraft } from "../hooks/useDraft";
 import { useToast } from "./Toast";
 import { Button } from "./ui";
+
+const LyricCardMaker = lazy(() => import("./LyricCardMaker"));
 
 export function SongLyrics({ song, isOwner }: { song: Song; isOwner: boolean }) {
   const qc = useQueryClient();
@@ -27,6 +33,14 @@ export function SongLyrics({ song, isOwner }: { song: Song; isOwner: boolean }) 
   const [draft, setDraft] = useState("");
   const [saving, setSaving] = useState(false);
   const [savingHosts, setSavingHosts] = useState(false);
+  const [making, setMaking] = useState(false);
+  const cardKey = useRef<HTMLButtonElement>(null);
+  const canMake = useMemo(() => (shared || isOwner) && cardLines(lyricRows(text)).length > 0, [shared, isOwner, text]);
+  // /songs/<id>#lyric-card opens it (the phone app sends people there).
+  const { hash, key: visit } = useLocation();
+  useEffect(() => {
+    if (hash === "#lyric-card") setMaking(true);
+  }, [hash, visit]);
 
   if (!isOwner && !text) return null;
   if (isOwner && q.isLoading) return null;
@@ -58,8 +72,10 @@ export function SongLyrics({ song, isOwner }: { song: Song; isOwner: boolean }) 
     }
   };
 
+  /** Lyrics typed on the add-song form that didn't save then (SongNew.tsx). */
+  const kept = isOwner && !text ? (peekDraft<string>(song.owner_id, `lyrics:${song.id}`) ?? "") : "";
   const open = () => {
-    setDraft(text);
+    setDraft(text || kept);
     setEditing(true);
   };
 
@@ -67,6 +83,7 @@ export function SongLyrics({ song, isOwner }: { song: Song; isOwner: boolean }) 
     setSaving(true);
     try {
       await saveSongLyrics(song.id, draft, shared);
+      putDraft(song.owner_id, `lyrics:${song.id}`, null);
       await refresh();
       toast.success(draft.trim() ? "Lyrics saved." : "Saved as an instrumental.");
       setEditing(false);
@@ -111,16 +128,36 @@ export function SongLyrics({ song, isOwner }: { song: Song; isOwner: boolean }) 
             Lyrics
           </h2>
           <p className="mt-2 text-sm text-fg-muted">
-            {hasRow ? "Saved as an instrumental, no lyrics." : isOwner ? "No lyrics on this song yet. Paste or type them here." : "No lyrics on this song yet."}
+            {hasRow ? "Saved as an instrumental, no lyrics." : isOwner ? kept ? "Your lyrics didn't save when you posted this song. They're still on this device: press Add lyrics." : "No lyrics on this song yet. Paste or type them here." : "No lyrics on this song yet."}
           </p>
         </>
       )}
-      {isOwner && !editing ? (
+      {!editing && (isOwner || canMake) ? (
         <div className="mt-4 flex flex-wrap gap-3">
-          <Button size="sm" variant="secondary" onClick={open}>
-            <Pencil className="h-4 w-4" aria-hidden /> {text ? "Edit lyrics" : "Add lyrics"}
-          </Button>
+          {canMake && (
+            <Button ref={cardKey} size="sm" variant="secondary" className="!min-h-[44px] sm:!min-h-0" onClick={() => setMaking((m) => !m)} aria-expanded={making}>
+              <Quote className="h-4 w-4" aria-hidden /> Make a lyric card
+            </Button>
+          )}
+          {isOwner && (
+            <Button size="sm" variant="secondary" className="!min-h-[44px] sm:!min-h-0" onClick={open}>
+              <Pencil className="h-4 w-4" aria-hidden /> {text ? "Edit lyrics" : "Add lyrics"}
+            </Button>
+          )}
         </div>
+      ) : null}
+      {making && canMake && !editing ? (
+        <Suspense fallback={<div className="skeleton mt-5 h-64 w-full" aria-busy="true" />}>
+          <LyricCardMaker
+            key={text}
+            song={song}
+            lyrics={text}
+            onClose={() => {
+              setMaking(false);
+              cardKey.current?.focus();
+            }}
+          />
+        </Suspense>
       ) : null}
       {isOwner ? (
         <div className="mt-4 border-t border-ink-600 pt-4">

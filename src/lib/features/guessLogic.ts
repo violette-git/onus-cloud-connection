@@ -72,7 +72,8 @@ export function shareSquares(items: Array<{ guess: GuessClass | null; truth: Gue
 export function shareText(opts: {
   day: string;
   items: Array<{ guess: GuessClass | null; truth: GuessClass | null; points: number | null }>;
-  streak: number;
+  /** Days this person has played, which only ever goes up. */
+  days: number;
   origin: string;
 }): string {
   const right = opts.items.filter((i) => i.guess && i.guess === i.truth).length;
@@ -80,7 +81,7 @@ export function shareText(opts: {
   const lines = [
     `ONUS Guess ${opts.day}: ${right}/${opts.items.length}, ${points} points`,
     shareSquares(opts.items),
-    opts.streak > 1 ? `${opts.streak} day streak` : null,
+    opts.days > 1 ? `${opts.days} days played` : null,
     `${CHOICES_TEXT}? Can you tell?`,
     `${opts.origin.replace(/\/$/, "")}/guess`,
   ];

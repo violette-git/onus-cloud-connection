@@ -21,10 +21,12 @@ import {
 } from "../../lib/features/accidents";
 import type { Accident, AccidentKind, AccidentVerdict } from "../../lib/types";
 import { displayName } from "../../lib/format";
+import { useMomentPlayer } from "../../lib/momentPlayer";
 import { friendlyError } from "../../lib/errors";
 import { Avatar } from "../Avatar";
 import { ConfirmDialog } from "../Dialog";
 import { DraftNote, FormError, TextArea, TextField, focusFirstInvalid } from "../Field";
+import { MomentChip } from "../MomentChip";
 import { ErrorState } from "../States";
 import { useToast } from "../Toast";
 import { Badge, Button, ButtonLink, Chip, Spinner } from "../ui";
@@ -161,7 +163,7 @@ function AccidentRow({
   return (
     <li id={`accident-${accident.id}`} className="scroll-mt-24 rounded-card border border-ink-600 bg-ink-900 p-4">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="rounded-md bg-accent-soft px-2 py-0.5 font-mono text-sm font-semibold tabular-nums text-accent-text">at {formatSeconds(accident.at_seconds)}</span>
+        <MomentChip songId={accident.song_id} seconds={accident.at_seconds} className="-my-2" />
         <Badge>{k.label}</Badge>
         {accident.creator_verdict && <Badge tone={accident.creator_verdict === "pure_accident" ? "success" : "neutral"}>Creator says: {VERDICT_LABEL[accident.creator_verdict]}</Badge>}
       </div>
@@ -302,6 +304,7 @@ export function HappyAccidents({ songId, ownerId }: { songId: string; ownerId: s
   const mine = useQuery({ queryKey: accidentKeys.myMeToos(user?.id, ids), enabled: Boolean(user) && ids.length > 0, queryFn: () => fetchMyMeToos(user!.id, ids) });
   const refresh = () => void qc.invalidateQueries({ queryKey: accidentKeys.all });
   const isOwner = user?.id === ownerId;
+  const { canPlay } = useMomentPlayer(songId);
 
   return (
     <section id="happy-accidents" aria-labelledby="accidents-h" className="scroll-mt-24 space-y-4">
@@ -354,7 +357,7 @@ export function HappyAccidents({ songId, ownerId }: { songId: string; ownerId: s
           ))}
         </ul>
       )}
-      {(list.data ?? []).length > 0 && <p className="text-xs text-fg-subtle">The player can't jump to a time yet. Play the song and watch its clock to find each moment.</p>}
+      {(list.data ?? []).length > 0 && !canPlay && <p className="text-xs text-fg-subtle">Play the song and watch its clock to find each moment.</p>}
     </section>
   );
 }

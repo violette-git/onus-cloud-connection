@@ -177,7 +177,8 @@ function world(opts = {}) {
       const list = d.messages.get(m[1]) ?? [];
       const i = list.findIndex((x) => x.id === m[2]);
       if (i < 0) return ok({ code: 10008 }, 404);
-      list[i] = { ...list[i], ...body };
+      assert.equal(body.flags, undefined, "Discord takes the silent flag only on a new message");
+      list[i] = { ...list[i], ...body, edited_timestamp: new Date(d.clock ?? Date.now()).toISOString() };
       return ok(list[i]);
     }
     if ((m = p.match(/^\/channels\/(\d+)\/messages\/(\d+)$/)) && method === "DELETE") {
@@ -926,6 +927,7 @@ await test("tester call: posts once a slot with its nonce, then only the bot's o
   const sent = w.calls.find((c) => c.method === "POST" && c.url.endsWith(`/channels/${GEN}/messages`));
   assert.equal(sent.body.nonce, "tc-20261226-1200");
   assert.equal(sent.body.enforce_nonce, true);
+  assert.equal(sent.body.flags, 4096, "silent: no push or desktop alert");
   assert.deepEqual(sent.body.allowed_mentions, { parse: [] });
   assert.equal(sent.body.content, C.TESTER_CALL_TEXTS["12:00"].replace("#app-testers", `<#${TC_ASK}>`));
   assert.ok(!w.calls.some((c) => c.method === "DELETE" && !c.url.endsWith("/messages/1600000000000000001")), "nothing else was deleted");
@@ -951,9 +953,14 @@ await test("tester call: posts once a slot with its nonce, then only the bot's o
   assert.equal(body.tester_call.action, "posted");
   assert.equal(body.tester_call.message_id, race.id, "the same message, not a second one");
   assert.equal(posts(w).length, n);
-  // the 7 PM slot posts the 7 PM words and takes the noon one down
+  // nobody wrote since noon, so at 7 PM the same post gets the 7 PM words: nothing new, nothing unread
+  const noonId = posts(w).at(-1).id;
+  const count = w.d.messages.get(GEN).length;
   const seven = await tickAt(w, Z("2026-12-27T01:02:00Z"));
-  assert.equal(seven.tester_call.action, "posted");
+  assert.equal(seven.tester_call.action, "edited");
+  assert.equal(seven.tester_call.message_id, noonId);
+  assert.equal(w.d.messages.get(GEN).length, count);
+  assert.equal((await tickAt(w, Z("2026-12-27T01:07:00Z"))).tester_call.action, "already-posted", "the edit counts for the slot");
   const mine = posts(w).filter((m) => m.author.id === BOT);
   assert.equal(mine.length, 1, "one call of the bot's own left");
   assert.equal(mine[0].content, C.TESTER_CALL_TEXTS["19:00"].replace("#app-testers", `<#${TC_ASK}>`));
@@ -985,8 +992,11 @@ await test("tester call: the owner's Post now button posts the missed noon call 
   const off = await (await call(w, "/api/admin/discord/tester-call", { method: "POST", headers: { authorization: `Bearer ${ADMIN_TOKEN}` } }, ENV, at(LATE))).json();
   assert.equal(off.tester_call.action, "off");
   w.d.flag = "on";
+  // somebody wrote after the noon call, so 7 PM is a new, silent post under them
+  w.d.messages.get(GEN).push({ id: "1600000000000000009", type: 0, author: { id: "1400000000000000009" }, timestamp: "2026-12-26T22:00:00.000Z", content: "Demo hello" });
   const seven = await tickAt(w, Z("2026-12-27T01:01:00Z"));
   assert.equal(seven.tester_call.action, "posted");
+  assert.equal(posts(w).at(-1).flags, 4096);
   assert.equal(seven.tester_call.deleted, 1, "the 7 PM call replaced the late noon one");
   assert.equal(posts(w).length, 1);
 });

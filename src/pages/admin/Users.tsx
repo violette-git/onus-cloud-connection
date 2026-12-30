@@ -26,7 +26,7 @@ function UsersBody() {
   const showEmail = Boolean(q.data?.rows.some((r) => r.email));
   return (
     <>
-      <AdminHeader kicker="Admin" title="Users" line="ONUS members, newest first, with counts of what they made and how often they were reported. Click a member for more, or to ban." />
+      <AdminHeader kicker="Admin" title="Users" line="ONUS members, newest first, with counts of what they made and how often they were reported. Press a member for more, or to ban." />
       <div className="mb-4">
         <SearchBox label="Search members" placeholder="Handle or name" />
       </div>
@@ -96,19 +96,19 @@ function UserRow({ u, showEmail }: { u: AdminUserRow; showEmail: boolean }) {
         </AnyLink>
       </Td>
       {showEmail && (
-        <Td mono className="text-fg-soft">
+        <Td l="Email" wide mono className="text-fg-soft">
           {u.email ?? ""}
         </Td>
       )}
-      <Td>
+      <Td l="Status">
         <span className="flex flex-wrap gap-1">
           {u.role && (canRoles ? <AnyLink to="/admin/team"><Pill tone="accent">{ROLE_LABEL[u.role]}</Pill></AnyLink> : <Pill tone="accent">{ROLE_LABEL[u.role]}</Pill>)}
           {isBanned(u.banned_until) ? <Pill tone="danger">Banned</Pill> : !u.role && <Pill tone="success">Member</Pill>}
         </span>
       </Td>
-      <Td right>{canSongs ? <AnyLink to={`/admin/songs?q=${h}`} className="hover:text-accent-text" title={`Songs by @${u.handle}`}>{fmt(u.songs)}</AnyLink> : fmt(u.songs)}</Td>
-      <Td right>{canSongs ? <AnyLink to={`/admin/songs?q=${h}&filter=has_file`} className="hover:text-accent-text" title={`Song files by @${u.handle}`}>{fmt(u.files)}</AnyLink> : fmt(u.files)}</Td>
-      <Td right>
+      <Td l="Songs" right>{canSongs ? <AnyLink to={`/admin/songs?q=${h}`} className="hover:text-accent-text" title={`Songs by @${u.handle}`}>{fmt(u.songs)}</AnyLink> : fmt(u.songs)}</Td>
+      <Td l="Files" right>{canSongs ? <AnyLink to={`/admin/songs?q=${h}&filter=has_file`} className="hover:text-accent-text" title={`Song files by @${u.handle}`}>{fmt(u.files)}</AnyLink> : fmt(u.files)}</Td>
+      <Td l="Reports" right>
         {canMod && u.reports_against ? (
           <AnyLink to={`/admin/moderation?status=all&author=${encodeURIComponent(u.handle)}`} className="font-semibold text-warn hover:underline" title={`Reports on @${u.handle}'s things`}>
             {fmt(u.reports_against)}
@@ -117,12 +117,12 @@ function UserRow({ u, showEmail }: { u: AdminUserRow; showEmail: boolean }) {
           <span className={u.reports_against ? "font-semibold text-warn" : "text-fg-subtle"}>{fmt(u.reports_against)}</span>
         )}
       </Td>
-      <Td right className="whitespace-nowrap text-fg-muted">
+      <Td l="Joined" right className="whitespace-nowrap text-fg-muted">
         <AnyLink to={`/admin/users?day=${utcDay(u.created_at) ?? ""}`} className="hover:text-fg" title="Everyone who joined that day">
           {shortDate(u.created_at)}
         </AnyLink>
       </Td>
-      <Td right className="whitespace-nowrap text-fg-muted">
+      <Td l="Last active" right className="whitespace-nowrap text-fg-muted">
         {u.last_active_at ? ago(u.last_active_at) : "never"}
       </Td>
     </LinkRow>

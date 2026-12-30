@@ -9,7 +9,7 @@ import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { RadioTower, Upload } from "lucide-react";
 import { checkRadioFile, clockText, listMyRadioTracks, radioKeys, trackSong, type MyRadioTrack } from "../lib/features/radio";
-import { songFileKeys, updateSongFile, type ProGroup } from "../lib/features/songFile";
+import { HELD_WORDS, songFileKeys, updateSongFile, type ProGroup } from "../lib/features/songFile";
 import { filePlanMissing } from "../lib/features/songToolRules";
 import { toolInfo } from "../lib/tools";
 import { friendlyError } from "../lib/errors";
@@ -30,6 +30,8 @@ import {
   DailyFilesLine,
 } from "./SongFile";
 import { SongPicker } from "./SongPicker";
+import { StandingLine } from "./add/BatchRights";
+import { useStandingRights } from "./StandingRights";
 import { HostsLyricsCheck, LyricsField } from "./LyricsField";
 import { StyleField } from "./StyleField";
 import { supabase } from "../lib/supabase";
@@ -66,6 +68,9 @@ export function RadioSendForm({ uid }: { uid: string }) {
   // The song's tool decides the rights words, the plans and whether it may play on the radio at all.
   const tool = picked?.made_with ?? "suno";
   const askPlan = needsFilePlan(tool);
+  // The answers given for every Suno file cover this one too, so they aren't asked again.
+  const standingQ = useStandingRights(uid);
+  const standing = tool === "suno" ? (standingQ.data ?? null) : null;
   const offRadio = picked && (toolInfo(tool).linkOnly || picked.radio_ok === false) ? toolInfo(tool).rightsNote : null;
 
   // When a song is picked, start from the lyrics and host choice already saved on ONUS.
@@ -101,13 +106,16 @@ export function RadioSendForm({ uid }: { uid: string }) {
         bad = true;
       }
     }
-    if (!rights) next.rights = RIGHTS_MISSING;
-    if (askPlan && !plan) next.plan = tool === "suno" ? PLAN_MISSING : filePlanMissing(tool);
-    if (!license) next.license = LICENSE_MISSING;
-    if (!pro) next.pro = PRO_MISSING;
+    if (!standing) {
+      if (!rights) next.rights = RIGHTS_MISSING;
+      if (askPlan && !plan) next.plan = tool === "suno" ? PLAN_MISSING : filePlanMissing(tool);
+      if (!license) next.license = LICENSE_MISSING;
+      if (!pro) next.pro = PRO_MISSING;
+    }
+    const usePro = standing?.pro_group ?? pro;
     setErrors(next);
     setServerError(null);
-    if (bad || Object.keys(next).length || (askPlan && !plan) || !pro) {
+    if (bad || Object.keys(next).length || !usePro) {
       requestAnimationFrame(() => focusFirstInvalid(formRef.current));
       return;
     }
@@ -126,8 +134,9 @@ export function RadioSendForm({ uid }: { uid: string }) {
           () => undefined,
         );
       }
-      const { note } = await sender.send(songId, explicit, true, askPlan ? plan : null, pro);
-      toast.success("Sent. Your song is on the station now, and it will come round in the shuffle.");
+      const { note, held, confirmed } = await sender.send(songId, explicit, true, standing ? standing.plan : askPlan ? plan : null, usePro, Boolean(standing));
+      if (held) toast.show(HELD_WORDS[held], "info");
+      else if (confirmed) toast.success("Sent. Your song is on the station now, and it will come round in the shuffle.");
       if (note) toast.show(note, "info");
       const sent = songId;
       setSongId("");
@@ -172,38 +181,44 @@ export function RadioSendForm({ uid }: { uid: string }) {
         </div>
       ) : null}
       <FileField sender={sender} tool={tool} />
-      <RightsCheck
-        tool={tool}
-        checked={rights}
-        onChange={(v) => {
-          setRights(v);
-          if (v) setErrors((x) => ({ ...x, rights: undefined }));
-        }}
-        error={errors.rights}
-      />
-      <PlanPicker
-        tool={tool}
-        value={plan}
-        onChange={(v) => {
-          setPlan(v);
-          setErrors((x) => ({ ...x, plan: undefined }));
-        }}
-        error={errors.plan}
-      />
-      <StreamPermission
-        checked={license}
-        onChecked={(v) => {
-          setLicense(v);
-          if (v) setErrors((x) => ({ ...x, license: undefined }));
-        }}
-        checkError={errors.license}
-        pro={pro}
-        onPro={(v) => {
-          setPro(v);
-          setErrors((x) => ({ ...x, pro: undefined }));
-        }}
-        proError={errors.pro}
-      />
+      {standing ? (
+        <StandingLine standing={standing} />
+      ) : (
+        <>
+          <RightsCheck
+            tool={tool}
+            checked={rights}
+            onChange={(v) => {
+              setRights(v);
+              if (v) setErrors((x) => ({ ...x, rights: undefined }));
+            }}
+            error={errors.rights}
+          />
+          <PlanPicker
+            tool={tool}
+            value={plan}
+            onChange={(v) => {
+              setPlan(v);
+              setErrors((x) => ({ ...x, plan: undefined }));
+            }}
+            error={errors.plan}
+          />
+          <StreamPermission
+            checked={license}
+            onChecked={(v) => {
+              setLicense(v);
+              if (v) setErrors((x) => ({ ...x, license: undefined }));
+            }}
+            checkError={errors.license}
+            pro={pro}
+            onPro={(v) => {
+              setPro(v);
+              setErrors((x) => ({ ...x, pro: undefined }));
+            }}
+            proError={errors.pro}
+          />
+        </>
+      )}
       <label htmlFor={explicitId} className="flex min-h-[28px] cursor-pointer items-start gap-3 text-sm text-fg-soft">
         <input id={explicitId} type="checkbox" checked={explicit} onChange={(e) => setExplicit(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[#D7FF3F]" />
         <span>
@@ -214,7 +229,7 @@ export function RadioSendForm({ uid }: { uid: string }) {
       <FormError message={serverError} />
       <SendProgress phase={sender.phase} id={progressId} />
       <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" loading={sender.busy} disabled={sender.measuring}>
+        <Button type="submit" loading={sender.busy} disabled={sender.measuring || standingQ.isLoading}>
           <Upload className="h-4 w-4" aria-hidden /> Send to the radio
         </Button>
         <DailyFilesLine what="song files" />

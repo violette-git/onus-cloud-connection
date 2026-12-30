@@ -19,3 +19,25 @@ create table public.radio_tracks (id uuid primary key default gen_random_uuid(),
 create table public.radio_plays (id bigserial primary key, kind text, track_id uuid, starts_at timestamptz, ends_at timestamptz);
 create table public.analytics_events (id bigserial primary key, at timestamptz not null default now(), kind text, anon_id text, user_id uuid);
 create function public.admin_need(p text) returns void language plpgsql as $$ begin if auth.uid() is distinct from '00000000-0000-4000-8000-000000000999' then raise exception 'Only ONUS admins can see this' using errcode = '42501'; end if; end $$;
+alter table public.songs add column ai_level text;
+create table public.radio_channels (id text primary key, name text not null, genres text[] not null default '{}', enabled boolean not null default true, sort int not null default 100, pool text not null default 'genres');
+insert into public.radio_channels (id, name, genres, sort, pool) values ('onus', 'ONUS Radio', '{}', 0, 'genres'), ('heavy', 'ONUS Heavy', '{Metal,Rock}', 10, 'genres'), ('beats', 'ONUS Beats', '{Hip hop}', 20, 'genres'), ('human', 'ONUS Human', '{}', 30, 'human_label');
+create table public.notifications (id uuid primary key default gen_random_uuid(), user_id uuid not null, actor_id uuid, kind text not null, song_id uuid, created_at timestamptz not null default now(),
+  constraint notifications_kind_check check (kind = any ('{comment,follow,song_like}'::text[])));
+create table public.push_prefs (user_id uuid primary key default auth.uid(), messages boolean not null default true, rest boolean not null default true);
+create table public.push_log (kind text);
+create function public.push_call() returns trigger language plpgsql as $$ begin insert into public.push_log values (new.kind); return null; end $$;
+create trigger zz_push_call after insert on public.notifications for each row execute function public.push_call();
+alter table public.comments add column parent_id uuid;
+alter table public.songs add column cover_url text;
+create table public.song_credits (song_id uuid references public.songs(id) on delete cascade, person_id uuid references public.profiles(id) on delete cascade, role text not null, unique (song_id, person_id, role));
+create table public.radio_hosts (id text primary key, name text not null, sort int not null default 0);
+insert into public.radio_hosts values ('main', 'Dez', 1), ('loud', 'Pepper', 3), ('second', 'Pops', 4);
+create table public.radio_host_cast (channel_id text primary key, host text, second text, swap_genres text[] not null default '{}', swap_host text);
+insert into public.radio_host_cast values ('beats', 'main', 'second', '{Soul}', 'loud'), ('heavy', 'loud', null, '{}', null);
+create table public.radio_host_settings (id int primary key default 1, enabled boolean not null default false);
+insert into public.radio_host_settings default values;
+create function public.radio_ready_track(p uuid) returns uuid language sql stable as $$ select t.id from public.radio_tracks t where t.song_id = p and t.status = 'active' limit 1 $$;
+create function public.radio_held(p uuid) returns boolean language sql stable as $$ select false $$;
+create table public.curators (user_id uuid, created_at timestamptz);
+create view public.profile_badges with (security_invoker = true) as select u.user_id as profile_id, 'curator'::text as kind, 'Curator'::text as label, null::uuid as challenge_id, null::text as challenge_title, null::int as rank, null::uuid as song_id, u.created_at as awarded_at from public.curators u;

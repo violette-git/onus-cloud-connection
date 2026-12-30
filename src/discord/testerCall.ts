@@ -159,6 +159,7 @@ interface MaybeCall {
   author?: { id?: string; bot?: boolean };
   content?: string | null;
   timestamp?: string | null;
+  edited_timestamp?: string | null;
 }
 
 /** True when the text is one of the approved calls (with #app-testers as a tag or a channel link). */
@@ -184,9 +185,15 @@ export function slotAt(ms: number, times: readonly string[] = TESTER_CALL_TIMES)
   return best;
 }
 
-/** The slot key of a tester call post, from when it was posted, or null. */
+/** When a call last went up or was rewritten: the later of its post and edit times, or null. */
+export function callTime(msg: MaybeCall | null | undefined): number | null {
+  const ts = [msg?.timestamp, msg?.edited_timestamp].map((t) => Date.parse(t ?? "")).filter(Number.isFinite);
+  return ts.length ? Math.max(...ts) : null;
+}
+
+/** The slot key of a tester call post, from when it was posted or last rewritten, or null. */
 export function readCallKey(msg: MaybeCall | null | undefined, times: readonly string[] = TESTER_CALL_TIMES): string | null {
-  const at = Date.parse(msg?.timestamp ?? "");
-  if (!Number.isFinite(at)) return null;
+  const at = callTime(msg);
+  if (at === null) return null;
   return slotAt(at, times)?.key ?? null;
 }

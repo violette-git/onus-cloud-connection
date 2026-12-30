@@ -90,6 +90,16 @@ const provenance = [
   { song_id: uuid(9020), title: "Demo song: Seventh Floor 2", handle: "demo_mira", made_with: "treblo", made_plan: null, model_version: null, ai_level: "ai_generated", radio_ok: false, provenance_status: "error", provenance_source: "c2pa", file_id: uuid(7003), file_status: "active", rights_confirmed_at: null, stream_license_at: null, created_at: iso(60 * 26), blockers: ["Rights not confirmed by the artist", "The check failed, try again later"] },
 ];
 
+/* ---------------- song checks ---------------- */
+const songChecks = [
+  { id: uuid(7101), kind: "file", reason: "other_name", at: iso(35), song_id: uuid(9002), title: "Demo song: Paper Boats", suno_song_id: uuid(7201), handle: "demo_listener", names: ["Demo Listener"], file_name: "Demo Somebody Else", file_suno_id: uuid(7201), has_file: true, other_song: null, other_handle: null },
+  { id: uuid(7102), kind: "file", reason: "name_taken", at: iso(60 * 4), song_id: uuid(9003), title: "Demo song: Kitchen Radio", suno_song_id: uuid(7202), handle: "demo_newcomer", names: [], file_name: "Demo Tidewater", file_suno_id: uuid(7202), has_file: true, other_song: null, other_handle: "demo_tidewater" },
+  { id: uuid(7103), kind: "file", reason: "same_song", at: iso(60 * 7), song_id: uuid(9005), title: "Demo song: Harbor Lights", suno_song_id: uuid(7203), handle: "demo_static_bloom", names: ["Demo Static Bloom"], file_name: null, file_suno_id: uuid(7203), has_file: true, other_song: { id: uuid(9006), title: "Demo song: Slow Motor", at: iso(60 * 90) }, other_handle: "demo_porchlight" },
+  { id: uuid(7104), kind: "note", reason: "other_link", at: iso(60 * 20), song_id: uuid(9008), title: "Demo song: Moon Errand", suno_song_id: uuid(7204), handle: "demo_mira", names: ["Demo Mira"], file_name: "Demo Mira", file_suno_id: uuid(7205), has_file: true, other_song: null, other_handle: null },
+  { id: uuid(7105), kind: "link", reason: "same_song", at: iso(60 * 26), song_id: uuid(9011), title: "Demo song: Dry Season", suno_song_id: uuid(7206), handle: "demo_fieldnotes", names: [], file_name: null, file_suno_id: null, has_file: false, other_song: { id: uuid(9012), title: "Demo song: Second Ferry", at: iso(60 * 200) }, other_handle: "demo_you" },
+];
+const songChecksDone = [{ id: uuid(7100), reason: "other_name", status: "kept_off", at: iso(60 * 30), song_id: uuid(9014), title: "Demo song: Last Bus Out", handle: "demo_kestrel", by: "demo_you" }];
+
 /* ---------------- errors ---------------- */
 const errorGroups = [
   { fingerprint: "demo-fp-1", source: "web", message: "Demo error: Cannot read properties of undefined (reading 'title')", count: 41, first_seen: iso(60 * 24 * 5), last_seen: iso(9), last_path: "/songs/:id", last_release: "onus-v2 6cd6719", status: "open", spark: [2, 4, 3, 8, 6, 9, 9] },
@@ -111,7 +121,7 @@ export const ADMIN_FLAGS = [
   { key: "discord_link", enabled: true, label: "Discord link", description: "Off hides the Discord link and bridge mentions on the site.", updated_at: iso(60 * 24 * 3), updated_by: uuid(1) },
   { key: "hosts", enabled: true, label: "AI radio hosts", description: "Off skips host breaks on the radio even when the keys are set.", updated_at: iso(60 * 5), updated_by: uuid(1) },
   { key: "signups", enabled: true, label: "New sign-ups", description: "Off hides the sign-up form (sign-in still works).", updated_at: null, updated_by: null },
-  { key: "song_files", enabled: true, label: "Song file uploads", description: "Off pauses Add song files for everyone except owners.", updated_at: iso(45), updated_by: uuid(1) },
+  { key: "song_files", enabled: true, label: "Song file uploads", description: "Off pauses song files for everyone except owners. Songs can still be added as links.", updated_at: iso(45), updated_by: uuid(1) },
 ];
 
 const team = [
@@ -138,6 +148,20 @@ let auditRows = Array.from({ length: 236 }, (_, i) => {
 let auditNext = 237;
 const audit = (action, target_type, target_id, detail = {}) => {
   auditRows = [{ id: auditNext++, at: new Date().toISOString(), actor_handle: "demo_you", action, target_type, target_id, detail }, ...auditRows];
+};
+
+/* ---------------- the public API ---------------- */
+const apiSettings = { enabled: true, per_key_daily: 1000, total_daily: 20000, per_key_minute: 60, updated_at: iso(600) };
+const apiDemoKeys = [
+  { id: uuid(9801), owner_id: uuid(2), handle: "demo_creator", name: "Demo app: song finder", hint: "k7mp", created_at: iso(60 * 24 * 12), last_used_on: dayStr(0), daily_cap: null, reason: null, off_at: null, calls_today: 412, calls_7d: 2310, state: "on" },
+  { id: uuid(9802), owner_id: uuid(1), handle: "demo_you", name: "Demo app: radio light", hint: "x2qd", created_at: iso(60 * 24 * 5), last_used_on: dayStr(1), daily_cap: 5000, reason: null, off_at: null, calls_today: 0, calls_7d: 96, state: "on" },
+  { id: uuid(9803), owner_id: uuid(3), handle: "demo_kestrel", name: "Demo app: copier", hint: "9vva", created_at: iso(60 * 24 * 20), last_used_on: dayStr(8), daily_cap: null, reason: "Demo reason: it copied every page.", off_at: iso(60 * 24 * 8), calls_today: 0, calls_7d: 0, state: "off_admin" },
+];
+const apiKeyChange = (id, action, change) => {
+  const k = apiDemoKeys.find((x) => x.id === id);
+  if (k) Object.assign(k, change);
+  audit(action, "api_key", id, {});
+  return null;
 };
 
 /* ---------------- radio ---------------- */
@@ -349,10 +373,41 @@ function userDetail(args) {
   };
 }
 
+/* ---------------- the Android test ---------------- */
+const testPerson = (i, state, more = {}) => ({ id: users[i].id, handle: users[i].handle, display_name: users[i].display_name, avatar_url: null, state, email: null, way: null, laters: 0, invited_at: iso(60 * 30), answered_at: state === "asked" ? null : iso(60 * 5), sent_at: null, opened_at: null, ...more });
+const androidTest = {
+  settings: { way: "list", list_link: "https://play.google.com/apps/internaltest/0000000000", group_page: null, group_link: null },
+  off: ["demo.old@example.com"],
+  people: [
+    testPerson(2, "waiting", { email: "demo.listener@example.com" }),
+    testPerson(3, "waiting", { email: "demo.newcomer.with.a.long.address@example.com" }),
+    testPerson(1, "sent", { email: "demo.creator@example.com", way: "list", sent_at: iso(90), opened_at: iso(60) }),
+    testPerson(8, "asked", { laters: 1 }),
+    testPerson(9, "asked", { invited_at: iso(60 * 24 * 9) }),
+    testPerson(10, "iphone"),
+    testPerson(11, "no"),
+  ],
+};
+
 /** Admin RPCs by name. Writes change the demo state so the page shows what happened. */
 export const ADMIN_RPCS = {
   admin_whoami: () => ({ role: "owner", caps: ADMIN_ALL_CAPS, handle: "demo_you" }),
   admin_role: () => "owner",
+  admin_test_list: () => androidTest,
+  admin_test_state: ({ p_user }) => androidTest.people.find((p) => p.id === p_user)?.state ?? null,
+  admin_test_invite: ({ p_user }) => {
+    const i = users.findIndex((u) => u.id === p_user);
+    if (i >= 0 && !androidTest.people.some((p) => p.id === p_user)) androidTest.people.push(testPerson(i, "asked", { invited_at: new Date().toISOString() }));
+    audit("test.invite", "user", p_user);
+    return "asked";
+  },
+  admin_test_send: ({ p_users = [] }) => {
+    const who = androidTest.people.filter((p) => p_users.includes(p.id) && p.state === "waiting");
+    for (const p of who) Object.assign(p, { state: "sent", way: androidTest.settings.way, sent_at: new Date().toISOString() });
+    return who.length;
+  },
+  admin_test_taken_off: ({ p_emails = [] }) => void (androidTest.off = androidTest.off.filter((e) => !p_emails.includes(e))),
+  admin_test_set: (a) => void (androidTest.settings = { way: a.p_way, list_link: a.p_list_link, group_page: a.p_group_page, group_link: a.p_group_link }),
   admin_can: () => true,
   admin_overview: overview,
   admin_analytics: analytics,
@@ -391,6 +446,16 @@ export const ADMIN_RPCS = {
     if (song && args.p_action === "unhide") song.hidden_at = null;
     audit(`mod.${args.p_action}`, args.p_kind, args.p_target, args.p_note ? { note: args.p_note } : {});
     return null;
+  },
+  admin_song_checks: () => ({ waiting: songChecks, decided: songChecksDone }),
+  admin_song_check_decide: (args) => {
+    const i = songChecks.findIndex((c) => c.id === args.p_id);
+    if (i < 0) return null;
+    const [c] = songChecks.splice(i, 1);
+    const status = args.p_action === "clear" ? "cleared" : "kept_off";
+    songChecksDone.unshift({ id: c.id, reason: c.reason, status, at: new Date().toISOString(), song_id: c.song_id, title: c.title, handle: c.handle, by: "demo_you" });
+    audit(`song_check.${args.p_action}`, "song", c.song_id, { reason: c.reason, ...(args.p_note ? { note: args.p_note } : {}) });
+    return { status, also_cleared: 0 };
   },
   admin_provenance_queue: () => provenance,
   admin_provenance_set: (args) => {
@@ -510,6 +575,19 @@ export const ADMIN_RPCS = {
     audit("flag.set", "flag", f.key, { enabled: f.enabled });
     return f;
   },
+  admin_api_overview: () => {
+    const days = Array.from({ length: 30 }, (_, i) => ({ day: dayStr(29 - i), calls: 120 + ((i * 37) % 90) * 9, keys: 1 + (i % 3) }));
+    return { settings: apiSettings, days, opted_out: 1, keys_total: apiDemoKeys.length, keys: apiDemoKeys };
+  },
+  admin_api_settings_set: (args) => {
+    for (const [from, to] of [["p_enabled", "enabled"], ["p_per_key_daily", "per_key_daily"], ["p_total_daily", "total_daily"], ["p_per_key_minute", "per_key_minute"]]) if (args[from] != null) apiSettings[to] = args[from];
+    apiSettings.updated_at = new Date().toISOString();
+    audit("api.settings", "api", "settings", { on: apiSettings.enabled });
+    return apiSettings;
+  },
+  admin_api_key_off: (args) => apiKeyChange(args.p_id, "api.key_off", { state: "off_admin", reason: args.p_reason, off_at: new Date().toISOString() }),
+  admin_api_key_on: (args) => apiKeyChange(args.p_id, "api.key_on", { state: "on", reason: null, off_at: null }),
+  admin_api_key_cap: (args) => apiKeyChange(args.p_id, "api.key_cap", { daily_cap: args.p_cap }),
   /* demo-build stand-ins for the stream and radio_settings reads (not real RPCs) */
   __feature_flags: () => ADMIN_FLAGS,
   __radio_settings: () => radioSettings,
@@ -533,6 +611,7 @@ export const ADMIN_MOCK_ROUTES = [
   ["admin-listeners", "/admin/listeners", "ONUS Heavy"],
   ["admin-moderation", "/admin/moderation", "Demo song: Orange Room"],
   ["admin-provenance", "/admin/provenance", "Made on Suno's free plan"],
+  ["admin-song-checks", "/admin/song-checks", "Demo Somebody Else"],
   ["admin-songs", "/admin/songs", "Demo song: Night Bus Home"],
   ["admin-labels", "/admin/labels", "Demo song: Night Bus Home"],
   ["admin-labels-genres", "/admin/labels?missing=genres", "slow build, wide choir"],
@@ -542,7 +621,9 @@ export const ADMIN_MOCK_ROUTES = [
   ["admin-health", "/admin/health", "Tape Deck heartbeat"],
   ["admin-radio", "/admin/radio", "Stream switch"],
   ["admin-flags", "/admin/flags", "Song file uploads"],
+  ["admin-api", "/admin/api", "Demo app: song finder"],
   ["admin-team", "/admin/team", "demo_tidewater"],
+  ["admin-android-test", "/admin/android-test", "demo.listener@example.com"],
   ["admin-audit", "/admin/audit", "provenance.approve"],
   ["admin-audit-target", `/admin/audit?target=${uuid(9003)}`, "Target 00000000..."],
   ["admin-song-detail", `/admin/songs/${uuid(9001)}`, "Demo song: Night Bus Home"],

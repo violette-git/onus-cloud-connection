@@ -53,7 +53,7 @@ Type the PREFIX and TARGET columns exactly (no `https://`, no trailing slash):
 | Prefix | Target | What goes through it |
 | --- | --- | --- |
 | `/` | `<the Pages project host, e.g. onus-discord-player.pages.dev>` | The player page itself |
-| `/onus` | `onus.social` | Song audio files (/radio/audio/...) from the ONUS Pages worker (Cloudflare R2 behind it) |
+| `/onus` | `onus.social` | Song audio files (/radio/audio/...) and covers artists uploaded (/api/picture/...) from the ONUS Pages worker (Cloudflare R2 behind it) |
 | `/sb` | `lskrhgtxospgnjucjtdp.supabase.co` | Station list and shared clock (Supabase RPCs radio_lineup, radio_channel_now, radio_now) |
 | `/stream` | `radio.onus.social` | The Tape Deck live stream: /now and the HLS playlist and segments |
 | `/cover0` | `cdn.suno.ai` | Cover art stored on a song (Suno image host) |

@@ -6,9 +6,12 @@ import { useAuth } from "../auth/AuthProvider";
 import { useDraft } from "../hooks/useDraft";
 import { createLineup, lineupKeys } from "../lib/features/lineups";
 import { SUNO_SONG_LINK_ERROR, SUNO_SONG_URL } from "../lib/features/shared";
+import { hasShortLink } from "../lib/features/new/sunoLink";
+import { settleSunoLink } from "../lib/features/sunoLink";
 import { friendlyError } from "../lib/errors";
 import { PageHeader } from "../components/Cards";
 import { DraftNote, FormError, RequiredNote, TextArea, TextField, focusFirstInvalid } from "../components/Field";
+import { SunoLinkField } from "../components/SunoLinkField";
 import { Breadcrumbs } from "../components/Breadcrumbs";
 import { CoverPlate } from "../components/CoverPlate";
 import { sunoSeed } from "../lib/suno";
@@ -68,10 +71,13 @@ export default function LineupNew() {
     if (title.length < L.title.min) next.title = "Write a title of at least 3 characters.";
     if (!v.prompt.trim()) next.prompt = "Paste the prompt you used for these takes.";
     const seen = new Set<string>();
-    const takeErrors = v.takes.map((t) => {
-      const url = t.url.trim();
+    const short = v.takes.some((t) => hasShortLink(t.url));
+    if (short) setBusy(true);
+    const links = await Promise.all(v.takes.map((t) => settleSunoLink(t.url)));
+    if (short) setBusy(false);
+    const takeErrors = links.map(({ url, error }) => {
       if (!url) return "Paste the Suno song link for this take.";
-      if (!SUNO_SONG_URL.test(url)) return SUNO_SONG_LINK_ERROR;
+      if (!SUNO_SONG_URL.test(url)) return error ?? SUNO_SONG_LINK_ERROR;
       const key = url.toLowerCase().replace("://www.", "://");
       if (seen.has(key)) return "This link is already in the lineup. Each take needs its own link.";
       seen.add(key);
@@ -92,7 +98,7 @@ export default function LineupNew() {
         title,
         prompt: v.prompt,
         closesAt: closesIso,
-        takes: v.takes.map((t) => ({ sunoUrl: t.url, label: t.label })),
+        takes: v.takes.map((t, i) => ({ sunoUrl: links[i]!.url, label: t.label })),
       });
       draft.clear();
       await qc.invalidateQueries({ queryKey: lineupKeys.all });
@@ -155,13 +161,13 @@ export default function LineupNew() {
             {v.takes.map((t, i) => (
               <fieldset key={i} className="space-y-4 rounded-card border border-ink-600 p-4">
                 <legend className="px-1 text-sm font-semibold text-fg">Take {i + 1}</legend>
-                <TextField
+                <SunoLinkField
                   label="Suno song link"
-                  type="url"
-                  inputMode="url"
                   value={t.url}
-                  onChange={(e) => setTake(i, { url: e.target.value })}
-                  placeholder="https://suno.com/song/..."
+                  onChange={(url) => {
+                    setTake(i, { url });
+                    setErrors((x) => (x.takes?.[i] ? { ...x, takes: x.takes.map((m, n) => (n === i ? undefined : m)) } : x));
+                  }}
                   error={errors.takes?.[i]}
                 />
                 <TextField

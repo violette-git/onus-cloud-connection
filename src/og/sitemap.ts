@@ -7,6 +7,8 @@
  * If Supabase does not answer, the sitemap still lists the public pages.
  */
 
+import { GUIDE_SLUGS } from "../guides/slugs";
+
 export const SITEMAP_PATH = "/sitemap.xml";
 export const SITEMAP_TTL = 3600;
 export const SITEMAP_ROW_CAP = 5000;
@@ -23,6 +25,7 @@ export const STATIC_PAGES: ReadonlyArray<{ path: string; changefreq: "daily" | "
   { path: "/rooms", changefreq: "weekly", priority: "0.5" },
   { path: "/challenges", changefreq: "weekly", priority: "0.6" },
   { path: "/curators", changefreq: "weekly", priority: "0.5" },
+  { path: "/battles", changefreq: "daily", priority: "0.6" },
   { path: "/swap", changefreq: "weekly", priority: "0.5" },
   { path: "/make", changefreq: "weekly", priority: "0.5" },
   { path: "/play", changefreq: "weekly", priority: "0.5" },
@@ -30,7 +33,8 @@ export const STATIC_PAGES: ReadonlyArray<{ path: string; changefreq: "daily" | "
   { path: "/recipes", changefreq: "weekly", priority: "0.4" },
   { path: "/relays", changefreq: "weekly", priority: "0.4" },
   { path: "/lineups", changefreq: "weekly", priority: "0.4" },
-  { path: "/help", changefreq: "monthly", priority: "0.4" },
+  { path: "/help", changefreq: "weekly", priority: "0.6" },
+  { path: "/developers", changefreq: "monthly", priority: "0.4" },
   { path: "/terms", changefreq: "monthly", priority: "0.2" },
   { path: "/privacy", changefreq: "monthly", priority: "0.2" },
   { path: "/copyright", changefreq: "monthly", priority: "0.2" },
@@ -68,6 +72,7 @@ function url(origin: string, path: string, extra: { lastmod?: string | null; cha
 export function buildSitemap(origin: string, rows: SitemapRows): string {
   const out: string[] = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'];
   for (const p of STATIC_PAGES) out.push(url(origin, p.path, { changefreq: p.changefreq, priority: p.priority }));
+  for (const slug of GUIDE_SLUGS) out.push(url(origin, `/help/${slug}`, { changefreq: "monthly", priority: "0.5" }));
   const seen = new Set<string>();
   const songs = Array.isArray(rows.songs) ? rows.songs.slice(0, SITEMAP_ROW_CAP) : [];
   for (const r of songs) {

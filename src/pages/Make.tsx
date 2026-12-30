@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
-import { ArrowLeftRight, BookOpen, Gift, Handshake, Music2, Repeat2 } from "lucide-react";
+import { ArrowLeftRight, BookOpen, CalendarDays, Gift, Handshake, LifeBuoy, Music2, Radio, Repeat2, SplitSquareHorizontal, Users } from "lucide-react";
 import { HubCard, PageHeader } from "../components/Cards";
+import { SomeHidden } from "../components/MyOnus";
 
 /** One place for the ways to make songs with other people. */
 export default function MakePage() {
@@ -41,6 +42,27 @@ export default function MakePage() {
           cta="Get three reviews"
         />
         <HubCard
+          to="/versions"
+          icon={<SplitSquareHorizontal className="h-5 w-5" aria-hidden />}
+          title="Two versions"
+          body="Can't decide between two versions of a song? Listeners hear both without names and pick one. You see which won, and why."
+          cta="Try two versions"
+        />
+        <HubCard
+          to="/releases"
+          icon={<CalendarDays className="h-5 w-5" aria-hidden />}
+          title="Release planner"
+          body="Pick the day your song comes out and get the steps up to it, each with its own day."
+          cta="Plan a release"
+        />
+        <HubCard
+          to="/radio-hours"
+          icon={<Radio className="h-5 w-5" aria-hidden />}
+          title="Book the radio"
+          body="Pick the hour a new song plays for the first time, or fill an hour of ONUS Radio with songs you choose."
+          cta="Book an hour"
+        />
+        <HubCard
           to="/requests"
           icon={<Music2 className="h-5 w-5" aria-hidden />}
           title="Request board"
@@ -54,10 +76,25 @@ export default function MakePage() {
           body="Give a song as a gift. It opens from a private link, on a day you pick, in three steps, and the person can send you a reaction."
           cta="See sealed songs"
         />
+        <HubCard
+          to="/crews"
+          icon={<Users className="h-5 w-5" aria-hidden />}
+          title="Crews"
+          body="Up to 12 artists under one name, with a chart of only their songs."
+          cta="See the crews"
+        />
+        <HubCard
+          to="/mentors"
+          icon={<LifeBuoy className="h-5 w-5" aria-hidden />}
+          title="Mentors"
+          body="Artists who have done it a while help the ones who just started, one question at a time."
+          cta="Find a mentor"
+        />
       </ul>
+      <SomeHidden />
       <p className="mt-8 text-sm text-fg-muted">
         Made a song from someone else's song? Open your song page and press Name a parent song. It joins that song's{" "}
-        <Link to="/help#words" className="link">
+        <Link to="/help/family-tree-and-recipes" className="link">
           family tree
         </Link>
         , and both creators get credit.

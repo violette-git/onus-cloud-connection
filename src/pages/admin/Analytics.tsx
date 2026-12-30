@@ -58,7 +58,7 @@ function AnalyticsBody() {
       <AdminHeader
         kicker="Admin"
         title="Analytics"
-        line="Counts only, never people: visits, plays, sign-ups, how members move through ONUS and who comes back. Click any number or bar for more."
+        line="Counts only, never people: visits, plays, sign-ups, how members move through ONUS and who comes back. Press any number or bar for more."
         actions={<PillTabs param="days" label="Time range" value={range} options={RANGES.map((r) => ({ value: r, label: `${r} days` }))} />}
       />
       <Loadable q={q} rows={6}>
@@ -97,7 +97,7 @@ function AnalyticsBody() {
                   </Panel>
                 ))}
               </div>
-              <p className="-mt-3 text-xs text-fg-subtle">Click a bar to open that day.</p>
+              <p className="-mt-3 text-xs text-fg-subtle">Press a bar to open that day.</p>
 
               <TrendingGuardPanel />
 
@@ -106,7 +106,7 @@ function AnalyticsBody() {
                   {d.funnel.length ? (
                     <>
                       <FunnelBars title="Sign-up funnel" steps={d.funnel} hrefFor={canUsers ? (i) => (FUNNEL_STEP_KEYS[i] ? `/admin/users?step=${FUNNEL_STEP_KEYS[i]}&days=${d.days}` : null) : undefined} />
-                      {canUsers && <p className="mt-3 text-xs text-fg-subtle">Click a step to see those members.</p>}
+                      {canUsers && <p className="mt-3 text-xs text-fg-subtle">Press a step to see those members.</p>}
                     </>
                   ) : (
                     <EmptyLine>No sign-ups in this range yet.</EmptyLine>
@@ -116,7 +116,7 @@ function AnalyticsBody() {
                   {d.retention.length ? (
                     <>
                       <RetentionGrid title="Weekly retention" cohorts={d.retention} rowHref={canUsers ? (w) => `/admin/users?cohort=${w}` : undefined} />
-                      {canUsers && <p className="mt-2 text-xs text-fg-subtle">Click a week to see who joined that week.</p>}
+                      {canUsers && <p className="mt-2 text-xs text-fg-subtle">Press a week to see who joined that week.</p>}
                     </>
                   ) : (
                     <EmptyLine>Retention shows up after the first full week of sign-ups.</EmptyLine>
@@ -282,7 +282,7 @@ function TrendingGuardPanel() {
     <Panel title="Trending: votes left out" meta="Last 14 days" id="an-trending">
       <Loadable q={q} rows={3}>
         {(d) =>
-          !d.linked.length && !d.left_out.length && !d.bursts.length ? (
+          !d.linked.length && !d.left_out.length && !d.bursts.length && !d.less.length ? (
             <EmptyLine>Every vote counted.</EmptyLine>
           ) : (
             <div className="space-y-4 text-sm text-fg-soft">
@@ -295,6 +295,13 @@ function TrendingGuardPanel() {
                     {b.title}
                   </AnyLink>{" "}
                   got votes from {b.accounts} accounts made the same day. After the first few, each counts a quarter.
+                </p>
+              ))}
+              {d.less.map((l) => (
+                <p key={`${l.handle} ${l.artist ?? ""}`}>
+                  {l.reason === "many"
+                    ? `@${l.handle} likes nearly everything, so each like counts ${Math.round(Number(l.worth) * 100)}%.`
+                    : `@${l.handle} and @${l.artist} mostly love each other's songs, so those votes count half. Friends can do that without meaning anything by it.`}
                 </p>
               ))}
               {d.left_out.length > 0 && (
