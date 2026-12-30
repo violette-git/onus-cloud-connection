@@ -1,17 +1,18 @@
 import { test } from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import path from 'node:path';
 import { station, Client, opusPackets, readHls, level, longestGap, peak, sleep, until, ff, asInt16 } from './help.mjs';
 
-test('a 26 second opus show: songs, guest, songs, on time, on the clock, no holes', { timeout: 90000 }, async () => {
+test('a 26 second opus show: songs, guest, songs, on time, on the clock, no holes', { timeout: 100000 }, async () => {
   const lead = 1000, st = await station({ leadMs: lead }); let cpu0, t0;
   try {
-    const startAt = Date.now() + 9000, endAt = startAt + 26000, fade = 4000;
+    // two seconds into a song, so no look below lands on the moment one song changes to the next
+    const startAt = Math.ceil((Date.now() + 7000) / 8000) * 8000 + 2000, endAt = startAt + 26000, fade = 4000;
     st.addShow({ id: 'sh1', guest: 'Dez', title: 'Dez live', user: 'u1', startAt, minutes: 26 / 60, fadeSec: 4, warn: [] });
     await sleep(300);
     const g = await new Client(st, { show: 'sh1', codec: 'opus', monitor: 'opus' }).join(); const pk = opusPackets(1000, 10, st.dir);
     g.play((i) => pk[50 + i % 400]);
     await sleep(3200); g.send({ t: 'check' }); assert.equal((await g.got('check')).ok, true);
     cpu0 = process.cpuUsage(); t0 = Date.now();
-    await until(() => st.runs.get('sh1').s.phase === 'over', 45000, 'the end'); const over = Date.now();
+    await until(() => st.runs.get('sh1').s.phase === 'over', 55000, 'the end'); const over = Date.now();
     assert.ok(Math.abs(over - (endAt - st.SHIFT)) < 400, 'the rules end one delay before the air does');
     assert.equal(await g.closed, 4001);
     const cu = process.cpuUsage(cpu0); console.log('# station process cpu', ((cu.user + cu.system) / 10 / (Date.now() - t0)).toFixed(1) + '%', 'rss MB', Math.round(process.memoryUsage().rss / 1048576));
