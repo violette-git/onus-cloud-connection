@@ -70,7 +70,7 @@ export function ChannelPicker() {
   };
 
   return (
-    <section aria-labelledby="channels-h" className="mt-8">
+    <section aria-labelledby="channels-h" className="mt-8" data-tour="channels">
       <h2 id="channels-h" className="label">
         Channels
       </h2>

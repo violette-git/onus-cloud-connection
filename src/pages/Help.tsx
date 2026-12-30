@@ -7,6 +7,7 @@ import { FIRST, GUIDES, OLD_SECTIONS, TOPICS, WORDS, blocksFor, findGuide, guide
 import { SMALL, buildIndex, searchGuides, type GuideHit, type WordHit } from "../guides/search";
 import { GuideText } from "../guides/Text";
 import { inApp, sharesIn } from "../guides/where";
+import { TourAgain } from "../tour/TourAgain";
 
 const TRY = ["my song won't play", "get on the radio", "find a singer", "can't sign in", "change my picture"];
 const two = (n: number) => String(n).padStart(2, "0");
@@ -155,7 +156,10 @@ export default function HelpPage() {
           </p>
 
           <section aria-labelledby="new-h" className="mt-12">
-            <h2 id="new-h" className="text-2xl">New here? In this order</h2>
+            <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+              <h2 id="new-h" className="text-2xl">New here? In this order</h2>
+              <TourAgain />
+            </div>
             <ol className="mt-4 grid gap-px overflow-hidden rounded-card border border-ink-600 bg-ink-600 sm:grid-cols-2 lg:grid-cols-4">
               {FIRST.map((slug, i) => {
                 const g = findGuide(slug)!;
