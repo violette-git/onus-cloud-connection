@@ -179,7 +179,8 @@ const APP_ROUTES = (
 function AppExploreRoute() {
   const { search } = useLocation();
   if (search.length < 2) return <AppExplore />;
-  return new URLSearchParams(search).get("tab") === "trending" ? <TrendingPage /> : <Explore />;
+  const q = new URLSearchParams(search);
+  return q.get("tab") === "trending" || (q.has("chart") && !q.has("tab")) ? <TrendingPage /> : <Explore />;
 }
 
 /** Signed out: the landing page. Signed in: the home feed. */

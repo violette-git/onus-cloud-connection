@@ -72,7 +72,7 @@ export const HEARD_GUIDES: Guide[] = [
     topic: "heard",
     title: "How trending works",
     summary: "Songs move up when many different people like, play, comment on, save or give heat to them now. An old song has the same chance as a new one.",
-    words: ["top 100", "chart", "algorithm", "how to trend", "get more plays", "go viral", "what is heat", "heat", "ranking", "why did my song drop", "hot songs", "popular", "boost my song", "top songs"],
+    words: ["top 100", "chart", "algorithm", "how to trend", "get more plays", "go viral", "what is heat", "heat", "ranking", "why did my song drop", "hot songs", "popular", "boost my song", "top songs", "rising", "hidden gems", "all time", "monthly chart", "second look"],
     blocks: [
       { k: "go", to: "/explore?tab=trending", label: "See the top 100" },
       { k: "h", id: "up", t: "What moves a song up" },
@@ -100,6 +100,19 @@ export const HEARD_GUIDES: Guide[] = [
       },
       { k: "p", t: "Listening counts when the listener is signed in. Nobody sees who played what." },
       { k: "p", t: "Under the list, **Give these a listen** shows new songs and ones few people have heard. It changes every day." },
+      { k: "h", id: "charts", t: "The other charts" },
+      {
+        k: "list",
+        items: [
+          "**Rising now:** more love in the last 24 hours than on a usual day.",
+          "**By channel:** the top songs for each radio channel.",
+          "**New artists:** artists whose first song came in the last 60 days, by their first songs.",
+          "**Hidden gems:** heard by few people and loved by them.",
+          "**Following:** what the people you follow like, talk about and keep.",
+          "**By month**, **All time** and **Past weeks:** to look back. Months and all time never fade.",
+        ],
+      },
+      { k: "p", t: "**Second look** on your home page shows songs few people have heard, however old they are. It changes every day." },
       { k: "fix", q: "I pressed play on my own song and nothing changed", a: "What you do on your own songs doesn't count. Share the link so other people hear it." },
     ],
     related: ["share-a-song", "numbers-and-release-plan", "challenges-curators-featured"],
