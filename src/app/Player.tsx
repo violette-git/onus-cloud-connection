@@ -205,7 +205,7 @@ function Dial({ channels, channelId, onPick, art, note, peek }: { note?: ReactNo
 
   return (
     <>
-      <div className="oa-field oa-dial" role="group" aria-label="Stations">
+      <div className="oa-field oa-dial" role="group" aria-label="Stations" data-tour="channels">
         <div className="oa-scale" ref={scale} style={{ transform: `translateX(${-index * STEP}px)` }}>
           {channels.map((c, i) => (
             <button key={c.id} type="button" aria-pressed={i === index} style={{ left: i * STEP }} onClick={() => go(i)}>
@@ -310,7 +310,7 @@ export function RadioFaceView({ head, note }: { head: ReactNode; note?: ReactNod
       <div className="oa-controls oa-keys">
         <Key icon={<Heart aria-hidden />} label={vote.likes ? formatCount(vote.likes) : "Like"} name={`${vote.liked ? "Liked" : "Like"}, ${vote.likes} ${vote.likes === 1 ? "like" : "likes"}`} pressed={vote.liked} onClick={() => void vote.press(1)} disabled={!f.songId} />
         <Key icon={<MessageCircle aria-hidden />} label={vote.comments ? formatCount(vote.comments) : "Talk"} name={`Comments on this song, ${vote.comments}`} onClick={() => beside.show("talk")} disabled={!f.songId} {...beside.key("talk")} />
-        <button type="button" className="oa-go" onClick={p.tunedIn ? p.pause : p.resume} aria-label={p.tunedIn ? "Pause the radio" : "Tune in"} disabled={f.offAir && !p.tunedIn}>
+        <button type="button" className="oa-go" data-tour="play" onClick={p.tunedIn ? p.pause : p.resume} aria-label={p.tunedIn ? "Pause the radio" : "Tune in"} disabled={f.offAir && !p.tunedIn}>
           {p.tunedIn ? <Pause aria-hidden /> : <Play aria-hidden />}
         </button>
         <Key icon={<ListMusic aria-hidden />} label="Up next" onClick={() => beside.show("list")} {...beside.key("list")} />

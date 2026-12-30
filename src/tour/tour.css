@@ -1,0 +1,136 @@
+/*
+ * The tour for new members (Tour.tsx). The site's own print: night, paper, two inks, cut corners and squeezed Archivo.
+ * Three parts: a poster for the welcome and the end, the light on a real screen, and the paper card with the dial.
+ */
+html[data-touring] .al-slips { display: none; }
+/* A button's hidden hover label can be wider than a small phone, and then the card would stand on a page wider than the screen. */
+html[data-touring] [data-tip]::after { display: none; }
+.tr-over, .tr-walk { --night: #0e0d0b; --paper: #f3eee2; --acid: #d7ff3f; --flare: #ff5aa8; --cut: 22px 4px 22px 4px; --cut-s: 12px 3px 12px 3px; font-family: "Archivo Variable", Archivo, ui-sans-serif, system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+.tr-over { position: fixed; inset: 0; z-index: 60; overflow-y: auto; overscroll-behavior: contain; background: var(--night); color: var(--paper); }
+.tr-over h2, .tr-walk h2 { margin: 0; color: inherit; text-transform: none; font-weight: 800; font-stretch: 62%; letter-spacing: 0; }
+.tr-over :focus-visible { outline: 3px solid var(--acid); outline-offset: 3px; }
+.tr-poster:focus, .tr-card:focus, .tr-poster:focus-visible, .tr-card:focus-visible { outline: none; }
+
+/* ---------------------------------------------------------------- the poster: a field of ink and what to press */
+.tr-poster { display: grid; grid-template-rows: minmax(auto, 1fr) auto; min-height: 100dvh; }
+.tr-field { display: flex; flex-direction: column; gap: 14px; padding: calc(18px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) 0 calc(20px + env(safe-area-inset-left)); background: var(--ink); color: var(--night); }
+.tr-poster[data-ink="acid"] { --ink: var(--acid); --print: var(--flare); }
+.tr-poster[data-ink="flare"] { --ink: var(--flare); --print: var(--acid); }
+/* The mark is white artwork: on an ink it is printed in night. */
+.tr-field img { filter: brightness(0); }
+.tr-field .wordmark, .tr-field .text-accent-text { color: var(--night) !important; background: none; -webkit-text-fill-color: currentColor; }
+.tr-field h2 { margin-block: auto; padding-block: 10px; font-size: clamp(3rem, min(19vw, 13dvh), 7.4rem); line-height: 0.86; overflow-wrap: anywhere; text-wrap: balance; }
+.tr-field h2 span { display: block; }
+.tr-field h2 .tr-long { font-size: 0.62em; line-height: 0.95; margin-bottom: 0.08em; }
+html:not([data-simple]) .tr-field h2 { text-shadow: 0.045em 0.045em 0 var(--print); }
+.tr-poster[data-ink="flare"] .tr-field { padding-bottom: 20px; }
+.tr-side { display: flex; flex-direction: column; gap: 10px; padding: 20px calc(20px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left)); }
+.tr-side p { margin: 0; line-height: 1.4; color: #d9d2c2; text-wrap: pretty; }
+.tr-side .tr-ask { font-weight: 800; font-stretch: 68%; font-size: 1.6rem; line-height: 1.1; color: var(--paper); }
+.tr-key { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 76px; padding: 10px 18px; border-radius: var(--cut); background: var(--key); color: var(--night); text-align: left; }
+.tr-key[data-ink="flare"] { --key: var(--flare); }
+.tr-key[data-ink="paper"] { --key: var(--paper); }
+.tr-key b { display: block; font-weight: 800; font-stretch: 62%; font-size: 2rem; line-height: 1; }
+.tr-key small { display: block; margin-top: 3px; font-size: 0.95rem; font-weight: 550; line-height: 1.25; }
+.tr-key svg { width: 30px; height: 30px; flex: none; }
+.tr-key:active { transform: translate(2px, 2px); }
+.tr-quiet { align-self: center; min-height: 46px; padding: 0 18px; font-weight: 700; color: var(--paper); text-decoration: underline; text-decoration-color: #7d7563; text-underline-offset: 5px; }
+.tr-small { margin-top: -8px; padding-bottom: 6px; text-align: center; font-size: 0.88rem; color: #b3ab99; }
+.tr-doors { display: grid; margin: 0; padding: 0; list-style: none; }
+.tr-doors button { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 70px; padding: 8px 0; border-top: 1px solid #3b382e; text-align: left; }
+.tr-doors li:last-child button { border-bottom: 1px solid #3b382e; }
+.tr-doors svg { width: 26px; height: 26px; flex: none; color: var(--acid); }
+.tr-doors svg:last-child { width: 20px; color: #b3ab99; }
+.tr-doors span { flex: 1; min-width: 0; }
+.tr-doors b { display: block; font-weight: 750; font-stretch: 85%; font-size: 1.15rem; line-height: 1.25; }
+.tr-doors small { display: block; font-size: 0.93rem; line-height: 1.35; color: #b3ab99; }
+
+/* Wide enough for two halves: an open fold, a phone on its side, a tablet. The crease of a fold is their seam. */
+@media (min-width: 600px) {
+  .tr-poster { grid-template: minmax(100dvh, auto) / minmax(0, 1fr) minmax(0, 1fr); }
+  .tr-side { justify-content: center; }
+  .tr-field h2 { font-size: clamp(2.8rem, min(9.6vw, 17dvh), 7.4rem); }
+  .tr-poster[data-ink="flare"] .tr-field { padding-bottom: 0; }
+}
+html[data-crease="vertical"] .tr-poster { grid-template-columns: var(--fold-x, 50vw) minmax(0, 1fr); column-gap: var(--fold-w, 0px); }
+/* A phone standing half-folded: the ink above the crease, the keys below it. */
+@media (max-width: 599px) {
+  html[data-fold="half"][data-crease="horizontal"] .tr-poster { grid-template-rows: var(--fold-y, 50dvh) auto; }
+}
+/* A computer: the poster hangs over the page instead of covering it. */
+@media (min-width: 1024px) and (min-height: 620px) {
+  html:not([data-onus-app]) .tr-over { display: grid; place-items: center; padding: 32px; background: rgb(14 13 11 / 0.82); }
+  html:not([data-onus-app]) .tr-poster { width: min(1000px, 100%); min-height: 0; grid-template: minmax(520px, auto) / 1.15fr 1fr; border-radius: 34px 6px 34px 6px; overflow: hidden; background: #1b1a15; }
+  html:not([data-onus-app]) .tr-field { padding: 28px 32px 0; }
+  html:not([data-onus-app]) .tr-side { padding: 28px 32px 18px; }
+  html:not([data-onus-app]) .tr-field h2 { font-size: 6.6rem; }
+  html:not([data-onus-app]) .tr-field h2 .tr-long { font-size: 0.56em; }
+}
+/* A flip phone's outside screen, and a phone on its side. */
+@media (max-height: 480px) {
+  .tr-field { gap: 6px; padding-top: calc(12px + env(safe-area-inset-top)); }
+  .tr-side { gap: 7px; padding-top: 12px; }
+  .tr-key { min-height: 56px; }
+  .tr-key b { font-size: 1.6rem; }
+  .tr-doors button { min-height: 56px; }
+}
+@media (max-height: 480px) and (max-width: 599px) {
+  .tr-field h2 { font-size: 2.5rem; padding-block: 4px 12px; }
+  .tr-field .tr-dial { display: none; }
+}
+
+/* ---------------------------------------------------------------- the dial */
+.tr-dial { position: relative; display: grid; padding-bottom: 17px; background: repeating-linear-gradient(90deg, var(--night) 0 2px, transparent 2px 11px) 50% 100% / 100% 11px no-repeat; color: var(--night); }
+.tr-dial > :is(span, button) { min-width: 0; padding: 0 2px; text-align: center; font-weight: 700; font-stretch: 66%; font-size: 1.02rem; line-height: 1.1; white-space: nowrap; }
+.tr-dial > i { position: absolute; bottom: 0; width: 6px; height: 21px; margin-left: -3px; background: var(--night); }
+.tr-field .tr-dial { margin-inline: calc(-20px - env(safe-area-inset-left)) calc(-20px - env(safe-area-inset-right)); padding-bottom: 20px; }
+.tr-field .tr-dial > span { font-size: 1.12rem; font-weight: 800; }
+@media (min-width: 1024px) and (min-height: 620px) { html:not([data-onus-app]) .tr-field .tr-dial { margin-inline: -32px; } }
+
+/* ---------------------------------------------------------------- the light, and the card */
+.tr-walk { position: fixed; inset: 0; z-index: 60; }
+.tr-shade { position: absolute; inset: 0; background: rgb(14 13 11 / 0.74); touch-action: none; }
+.tr-ring, .tr-plate { position: absolute; border-radius: 16px 4px 16px 4px; }
+.tr-ring[hidden], .tr-plate[hidden] { display: none; }
+.tr-ring { box-shadow: 0 0 0 3px var(--acid), 5px 5px 0 3px var(--flare); pointer-events: none; }
+html[data-simple] .tr-ring { box-shadow: 0 0 0 3px var(--acid); }
+.tr-walk { pointer-events: none; }
+.tr-shade, .tr-plate, .tr-card { pointer-events: auto; }
+.tr-card { --tr-top: env(safe-area-inset-top, 0px); --tr-bottom: env(safe-area-inset-bottom, 0px); position: absolute; left: 0; top: 0; width: min(380px, 100vw - 20px); padding: 16px 18px 12px; border-radius: var(--cut); background: var(--paper); color: var(--night); box-shadow: 0 14px 40px rgb(0 0 0 / 0.45); visibility: hidden; }
+.tr-card[data-ready] { visibility: visible; }
+.tr-card :focus-visible { outline: 3px solid var(--night); outline-offset: 2px; }
+.tr-top { display: flex; align-items: start; justify-content: space-between; gap: 10px; }
+.tr-card h2 { font-size: 2.2rem; line-height: 0.95; padding-top: 2px; }
+.tr-card p { margin: 8px 0 14px; font-size: 1.02rem; line-height: 1.4; color: #2d2a22; text-wrap: pretty; }
+.tr-skip, .tr-back { min-height: 44px; padding: 0 12px; font-weight: 700; color: var(--night); text-decoration: underline; text-decoration-color: rgb(14 13 11 / 0.4); text-underline-offset: 5px; }
+.tr-skip { margin: -10px -10px -8px 0; flex: none; }
+.tr-card .tr-dial { margin-inline: -18px; }
+.tr-card .tr-dial > button { min-height: 38px; color: #57513f; }
+.tr-card .tr-dial > [aria-current] { color: var(--night); font-weight: 850; }
+.tr-card .tr-dial > i { background: #d01468; }
+.tr-foot { display: flex; align-items: center; justify-content: flex-end; gap: 6px; margin-top: 12px; }
+.tr-count { margin-right: auto; font-weight: 700; font-stretch: 80%; color: #57513f; }
+.tr-next { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 20px; border-radius: var(--cut-s); background: var(--night); color: var(--paper); font-weight: 750; font-stretch: 85%; }
+.tr-next svg { width: 20px; height: 20px; }
+@media (min-width: 600px) { .tr-card { width: 340px; } }
+/* One half of an open fold, clear of the crease. */
+html[data-crease="vertical"] .tr-card { width: min(340px, 50vw - 24px); }
+@media (max-width: 350px) { .tr-dial > :is(span, button) { font-size: 0.92rem; font-stretch: 62%; } }
+@media (max-height: 480px) {
+  .tr-card { padding: 10px 14px 8px; }
+  .tr-card h2 { font-size: 1.7rem; }
+  .tr-card p { margin: 4px 0 4px; font-size: 0.95rem; line-height: 1.32; }
+  .tr-card .tr-dial { display: none; }
+  .tr-foot { margin-top: 0; }
+  .tr-next { min-height: 44px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="reduce"]) .tr-card { transition: transform 0.26s cubic-bezier(0.2, 0.9, 0.3, 1); }
+  html:not([data-motion="reduce"]) .tr-dial > i { transition: left 0.42s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  html:not([data-motion="reduce"]) .tr-over { animation: tr-in 0.2s ease-out; }
+  html:not([data-motion="reduce"]) .tr-field .tr-dial > i { animation: tr-sweep 1.5s 0.25s cubic-bezier(0.4, 0, 0.2, 1) both; }
+}
+@keyframes tr-in { from { opacity: 0; } }
+/* On the welcome the needle runs up the dial and comes back to the first station. */
+@keyframes tr-sweep { from { transform: none; } 55% { transform: translateX(min(74vw, 400px)); } to { transform: none; } }
