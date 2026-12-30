@@ -205,6 +205,8 @@
             </intent-filter>
         </service>
         <meta-data android:name="firebase_messaging_auto_init_enabled" android:value="false" />
+        <!-- Crash reports stay off until the Privacy page speaks of them. -->
+        <meta-data android:name="firebase_crashlytics_collection_enabled" android:value="false" />
         <meta-data android:name="firebase_messaging_installation_id_enabled" android:value="true" />
 
         <!-- ONUS on the car screen with Google's templates for music apps (CarScreens.kt). -->
