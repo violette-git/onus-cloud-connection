@@ -15,6 +15,7 @@ import { SendSongButton } from "./send/SendSongButton";
 import { CommentCount, LikeButton } from "./Social";
 import { Tag, cx } from "./ui";
 import { MadeTags, MadeTagsView } from "./MadeTags";
+import { TrendTags } from "./TrendTags";
 
 /**
  * A song as a compact row. The Suno player stays collapsed until opened, so long
@@ -105,6 +106,7 @@ export function SongRow({
             {meta ?? <span className={cx("shrink-0", showOwner && song.owner && "hidden sm:inline")}>{timeAgo(song.created_at)}</span>}
             <MadeTagsView song={song} className="sm:sr-only" />
           </div>
+          <TrendTags host={song.host_pick} className="mt-1.5" />
         </div>
         {/* In a list with its own buttons the room goes to the song's name. */}
         <div className={cx("hidden shrink-0 flex-wrap gap-1.5", !actions && !tight && "md:flex")}>

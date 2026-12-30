@@ -282,7 +282,7 @@ function TrendingGuardPanel() {
     <Panel title="Trending: votes left out" meta="Last 14 days" id="an-trending">
       <Loadable q={q} rows={3}>
         {(d) =>
-          !d.linked.length && !d.left_out.length && !d.bursts.length ? (
+          !d.linked.length && !d.left_out.length && !d.bursts.length && !d.less.length ? (
             <EmptyLine>Every vote counted.</EmptyLine>
           ) : (
             <div className="space-y-4 text-sm text-fg-soft">
@@ -295,6 +295,13 @@ function TrendingGuardPanel() {
                     {b.title}
                   </AnyLink>{" "}
                   got votes from {b.accounts} accounts made the same day. After the first few, each counts a quarter.
+                </p>
+              ))}
+              {d.less.map((l) => (
+                <p key={`${l.handle} ${l.artist ?? ""}`}>
+                  {l.reason === "many"
+                    ? `@${l.handle} likes nearly everything, so each like counts ${Math.round(Number(l.worth) * 100)}%.`
+                    : `@${l.handle} and @${l.artist} mostly love each other's songs, so those votes count half. Friends can do that without meaning anything by it.`}
                 </p>
               ))}
               {d.left_out.length > 0 && (

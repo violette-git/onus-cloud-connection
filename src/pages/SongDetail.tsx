@@ -14,6 +14,7 @@ import { useTitle } from "../hooks/useDocumentTitle";
 import { useSongStats } from "../hooks/useSocial";
 import { useSongFile as useSongAudio } from "../lib/songFiles";
 import { Avatar } from "../components/Avatar";
+import { SongMarks } from "../components/TrendTags";
 import { GuideLink } from "../components/GuideLink";
 import { SongCoverPlate } from "../components/CoverPlate";
 import { SongCoverTool } from "../components/SongCoverTool";
@@ -213,6 +214,7 @@ export default function SongDetail() {
                 )}
               </div>
               <SongToolBadges song={song} className="mt-4" ownerSongId={isOwner ? song.id : undefined} />
+              <SongMarks songId={song.id} className="mt-3" />
               {song.credits ? (
                 <p className="mt-2 max-w-prose text-sm text-fg-soft [overflow-wrap:anywhere]">
                   <span className="font-semibold text-fg">Credits: </span>
