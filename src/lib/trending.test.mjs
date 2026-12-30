@@ -34,7 +34,7 @@ test("arrows and reasons", () => {
   assert.equal(moveOf(3, 5).label, "Up 2 places since yesterday");
   assert.equal(moveOf(3, 2).label, "Down 1 place since yesterday");
   assert.equal(moveOf(3, 3).way, "same");
-  assert.equal(whyWords({ why: "finish", whyN: 12 }), "12 people heard it to the end in the last day");
+  assert.equal(whyWords({ why: "finish", whyN: 12 }), "12 people finished it lately");
   assert.equal(whyWords({ why: "comment", whyN: 1 }), "1 person is talking about it");
   assert.equal(whyWords({ why: "again", whyN: 13 }), "Found again after a year");
   assert.equal(whyWords({ why: "something new", whyN: 3 }), "");
