@@ -1,7 +1,7 @@
 /** Radio hours, song battles and the release planner: the parts without a network. */
 
-export type BookingKind = "first_play" | "takeover" | "battle";
-export const KIND_LABEL: Record<BookingKind, string> = { first_play: "First play", takeover: "Artist hour", battle: "Song battle" };
+export type BookingKind = "first_play" | "takeover" | "battle" | "countdown";
+export const KIND_LABEL: Record<BookingKind, string> = { first_play: "First play", takeover: "Artist hour", battle: "Song battle", countdown: "Countdown" };
 
 /** An hour holds this much music and talk (the database checks the same). */
 export const HOUR = { minSongs: 5, maxSongs: 25, minMs: 30 * 60_000, maxMs: 64 * 60_000, talkMs: 9_000 };

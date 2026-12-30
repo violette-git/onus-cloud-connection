@@ -87,6 +87,7 @@ export const HEARD_GUIDES: Guide[] = [
         ],
       },
       { k: "p", t: "Dislikes move a song down." },
+      { k: "p", t: "The arrow beside a song compares its place with yesterday's last chart, and the line under it says what brings it the most right now. When a song of yours enters the Top 100, you get a note. You can switch that off in [Settings](/settings#alerts)." },
       { k: "h", id: "fair", t: "What keeps it fair" },
       {
         k: "list",

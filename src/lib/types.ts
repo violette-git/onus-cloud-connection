@@ -47,6 +47,7 @@ export type NotificationKind =
   | "swap_thanks"
   | "radio_soon"
   | "battle_on"
+  | "charted"
   | "shout_new"
   | "shout_on"
   | "file_cleared"

@@ -15,10 +15,11 @@ export function mock_trending({ uuid, songs }) {
   ].filter((r) => known.has(r.song_id));
 
   // Past the first five, every other demo song by turns ranks or fills the list (LONG_CHART=1 ranks them all).
+  const WHY = [["finish", 12], ["heat", 1], ["comment", 2], ["playlist", 4], ["again", 13], ["like", 1], [null, null]].map(([why, why_n]) => ({ why, why_n }));
   const long = typeof process !== "undefined" && process.env?.LONG_CHART === "1";
   const rest = songs.map((s) => s.id).filter((id) => !demoHot.some((h) => h.song_id === id));
   const ranked = long ? [...demoHot, ...rest.map((song_id, i) => ({ song_id, score: String((0.7 / (i + 2)).toFixed(3)), like_count: 1, dislike_count: 0, comment_count: 0, heat_count: 0 }))] : demoHot;
-  const chart = ranked.map((r, i) => ({ ...r, play_count: Math.max(0, 14 - 3 * i), finish_count: Math.max(0, 6 - 2 * i) }));
+  const chart = ranked.map((r, i) => ({ ...r, play_count: Math.max(0, 14 - 3 * i), finish_count: Math.max(0, 6 - 2 * i), was: [2, 1, 0, 4, 9][i] ?? (i % 4 === 3 ? 0 : Math.max(1, i + 1 + ((i * 7) % 5) - 2)), ...WHY[i % WHY.length] }));
 
   const hot_songs = (args = {}) => chart.slice(0, Math.max(1, Math.min(Number(args.p_limit ?? 20) || 20, 100)));
   const chart_next = (args = {}) => rest.filter(() => !long).slice(0, Number(args.p_limit ?? 20)).map((song_id) => ({ song_id }));

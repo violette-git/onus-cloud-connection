@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { HOW_TRENDING_WORKS, TRENDING_WEIGHTS as W, finishAt, mergeRanked, pickSongs, readHotRows, readIds, signalsLabel } from "./trending.ts";
+import { HOW_TRENDING_WORKS, TRENDING_WEIGHTS as W, finishAt, mergeRanked, moveOf, pickSongs, readHotRows, readIds, signalsLabel, whyWords } from "./trending.ts";
 
 const sql = readFileSync(new URL("../../supabase/migrations/20261226220000_onus_trending_score.sql", import.meta.url), "utf8");
 test("the page's numbers are the database's", () => {
@@ -26,4 +26,16 @@ test("ranked songs first, the rest without repeats, gone songs dropped", () => {
   assert.deepEqual(items.map((i) => [i.song.id, i.score, i.listeners]), [["b", 2.5, 1]]);
   assert.deepEqual(pickSongs(readIds([{ song_id: "b" }, { song_id: "c" }, { song_id: "gone" }, { song_id: "a" }, { song_id: "c" }]), songs, items).map((s) => s.id), ["c", "a"]);
   assert.equal(signalsLabel(items[0]), "1 person listened, 0 likes, 0 comments");
+});
+
+test("arrows and reasons", () => {
+  assert.equal(moveOf(3, null), null);
+  assert.equal(moveOf(3, 0).way, "new");
+  assert.equal(moveOf(3, 5).label, "Up 2 places since yesterday");
+  assert.equal(moveOf(3, 2).label, "Down 1 place since yesterday");
+  assert.equal(moveOf(3, 3).way, "same");
+  assert.equal(whyWords({ why: "finish", whyN: 12 }), "12 people finished it lately");
+  assert.equal(whyWords({ why: "comment", whyN: 1 }), "1 person is talking about it");
+  assert.equal(whyWords({ why: "again", whyN: 13 }), "Found again after a year");
+  assert.equal(whyWords({ why: "something new", whyN: 3 }), "");
 });

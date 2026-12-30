@@ -60,7 +60,7 @@ import { PLATE_INKS } from "../lib/plate";
 import { PLAYLIST_SONG_SELECT, PROFILE_CARD, SONG_SELECT } from "../lib/selects";
 import { supabase } from "../lib/supabase";
 import { chartWords, type ChartKind } from "../lib/charts";
-import { chartFrom, CHART, EXPLORE_TOP, HOME_TOP, NEXT_LINE, NEXT_TITLE } from "../lib/trending";
+import { chartFrom, CHART, EXPLORE_TOP, HOME_TOP, NEXT_LINE, NEXT_TITLE, type TrendingSong } from "../lib/trending";
 import type { Playlist, PlaylistSong, ProfileMini, Song } from "../lib/types";
 import { SecondLookSection, ChartPicker, useChartPick } from "./charts";
 import { PlayAll } from "./Listen";
@@ -129,7 +129,7 @@ export function AppExplore() {
       </Link>
       {(hotSongs.length > 0 || !hot.data) && (
         <Section title="Trending" to="/explore?tab=trending" link="Top 100">
-          {hot.isLoading ? <RowsLoading rows={3} /> : hot.isError ? <ErrorState compact className="mx-4" error={hot.error} onRetry={() => void hot.refetch()} /> : <div className="oa-peek"><SongRows songs={hotSongs.slice(0, 6)} from={CHART} numbered /></div>}
+          {hot.isLoading ? <RowsLoading rows={3} /> : hot.isError ? <ErrorState compact className="mx-4" error={hot.error} onRetry={() => void hot.refetch()} /> : <div className="oa-peek"><SongRows songs={hotSongs.slice(0, 6)} from={CHART} numbered chart={hot.data?.items} /></div>}
         </Section>
       )}
       {next.length > 0 && hotSongs.length < 6 && (
@@ -202,6 +202,7 @@ function ChartPage({ kind, of, label, head }: { kind: ChartKind; of: string; lab
       }
       songs={ranked}
       numbered
+      chart={q.data?.items}
       loading={!locked && q.isLoading}
       error={q.isError ? q.error : undefined}
       retry={() => void q.refetch()}
@@ -229,6 +230,7 @@ function TopPage({ head }: { head: ReactNode }) {
       head={head}
       songs={chart ? ranked : next}
       numbered={chart}
+      chart={q.data?.items}
       loading={q.isLoading}
       error={q.isError ? q.error : undefined}
       retry={() => void q.refetch()}
@@ -434,7 +436,7 @@ function usePlayList() {
   };
 }
 
-function ListPage({ title, from = title, head, songs, numbered, loading, error, retry, empty, foot }: { title: string; /** What the queue says it came from. */ from?: string; /** Under the title. */ head?: ReactNode; songs: Song[]; numbered?: boolean; loading: boolean; error?: unknown; retry?: () => void; empty: ReactNode; foot?: ReactNode }) {
+function ListPage({ title, from = title, head, songs, numbered, chart, loading, error, retry, empty, foot }: { title: string; /** What the queue says it came from. */ from?: string; /** Under the title. */ head?: ReactNode; songs: Song[]; numbered?: boolean; chart?: TrendingSong[]; loading: boolean; error?: unknown; retry?: () => void; empty: ReactNode; foot?: ReactNode }) {
   const player = useSongs();
   const play = usePlayList();
   return (
@@ -449,7 +451,7 @@ function ListPage({ title, from = title, head, songs, numbered, loading, error, 
           </button>
         </div>
       )}
-      {error ? <ErrorState compact className="mx-4" error={error} onRetry={retry} /> : loading ? <RowsLoading rows={6} /> : songs.length ? <SongRows songs={songs} from={from} numbered={numbered} /> : empty}
+      {error ? <ErrorState compact className="mx-4" error={error} onRetry={retry} /> : loading ? <RowsLoading rows={6} /> : songs.length ? <SongRows songs={songs} from={from} numbered={numbered} chart={chart} /> : empty}
       {foot}
     </div>
   );

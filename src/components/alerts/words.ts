@@ -145,6 +145,8 @@ export function describe(n: AppNotification, titles: Titles | undefined): { text
       return { text: "joined ONUS with your link.", target: "See your chain", to: "/invite" };
     case "battle_on":
       return { text: "is up against you in a song battle with", target: song ?? "your song", to: "/battles" };
+    case "charted":
+      return { text: "put your song on the Top 100:", target: song ?? "your song", to: "/explore?tab=trending" };
     case "swap_thanks":
       return { text: "found your review helpful. You wrote it for", target: song ?? "their song", to: "/swap" };
     default:
@@ -157,7 +159,7 @@ export function actorName(n: Pick<AppNotification, "actor" | "kind">): string {
   if (n.actor) return displayName(n.actor);
   if (n.kind === "seal_reaction") return "The person";
   if (n.kind === "radio_soon" || n.kind === "shout_on") return "ONUS Radio";
-  return ["file_cleared", "file_kept_off", "test_invite", "test_link"].includes(n.kind) ? "ONUS" : "Someone";
+  return ["charted", "file_cleared", "file_kept_off", "test_invite", "test_link"].includes(n.kind) ? "ONUS" : "Someone";
 }
 
 /** The slip for one thing that arrived, or for several that fold into one. */
