@@ -1,11 +1,11 @@
 import { useId, useState, type CSSProperties, type ReactNode } from "react";
 import { SongMedia } from "./SongMedia";
 import { Link } from "react-router-dom";
-import { ArrowRight, ChevronDown, Eye, Flame, Headphones, Heart, Info, MessageCircle, Play, TrendingUp } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUp, ChevronDown, Eye, Flame, Headphones, Heart, Info, MessageCircle, Minus, Play, TrendingUp } from "lucide-react";
 import type { Song, SongStats } from "../lib/types";
 import { chartPressed } from "../lib/trendSignals";
 import { displayName, timeAgo } from "../lib/format";
-import { HOW_TRENDING_WORKS, NEXT_LINE, NEXT_TITLE, meterFill, signalsLabel, topScore, type TrendingSong, type TrendingSource } from "../lib/trending";
+import { HOW_TRENDING_WORKS, NEXT_LINE, NEXT_TITLE, meterFill, moveOf, signalsLabel, topScore, whyWords, type TrendingSong, type TrendingSource } from "../lib/trending";
 import { SECOND_LOOK, SECOND_LOOK_LINE } from "../lib/charts";
 import { useSongStats } from "../hooks/useSocial";
 import { useOverflowFade } from "../hooks/useOverflowFade";
@@ -62,6 +62,20 @@ export function TrendingSignals({ item, compact = false, className }: { item: Tr
   );
 }
 
+/** Up, down, the same or new since yesterday's chart. Nothing when there was no chart yesterday. */
+export function MoveMark({ rank, was, className }: { rank: number; was: number | null | undefined; className?: string }) {
+  const m = moveOf(rank, was);
+  if (!m) return null;
+  const Icon = { up: ArrowUp, down: ArrowDown, same: Minus, new: null }[m.way];
+  return (
+    <span title={m.label} data-move={m.way} className={cx("inline-flex h-4 items-center font-mono text-[0.6875rem] font-bold leading-none tabular-nums", m.way === "up" || m.way === "new" ? "text-accent-text" : "text-fg-muted", className)}>
+      <span className="sr-only">{m.label}. </span>
+      {Icon ? <Icon className="h-3 w-3" strokeWidth={3} aria-hidden /> : <span aria-hidden>NEW</span>}
+      {m.by > 0 && <span aria-hidden>{m.by}</span>}
+    </span>
+  );
+}
+
 /* ------------------------------------------------------------------ */
 /* How trending works                                                  */
 /* ------------------------------------------------------------------ */
@@ -92,18 +106,24 @@ export function HowTrendingWorks({ source, className }: { source?: TrendingSourc
 /* The full list (Explore)                                             */
 /* ------------------------------------------------------------------ */
 
-function RankMark({ rank, top }: { rank: number; top: boolean }) {
+function RankMark({ rank, top, was }: { rank: number; top: boolean; was: number | null | undefined }) {
+  const moved = moveOf(rank, was) !== null;
   if (!top) {
     return (
-      <span className="boxnum" aria-hidden>
-        {String(rank).padStart(2, "0")}
+      <span className="flex w-9 shrink-0 flex-col items-center gap-1 sm:w-11">
+        <span className="boxnum" aria-hidden>
+          {String(rank).padStart(2, "0")}
+        </span>
+        {moved && <MoveMark rank={rank} was={was} />}
       </span>
     );
   }
   return (
-    <span aria-hidden className="relative flex w-9 shrink-0 flex-col items-center sm:w-11">
-      <span className="misreg font-display text-[2rem] font-extrabold leading-none stretch-62 text-fg sm:text-[2.5rem]">{rank}</span>
-      <TrendingUp className="mt-0.5 h-3.5 w-3.5 text-flare-text" />
+    <span className="relative flex w-9 shrink-0 flex-col items-center sm:w-11">
+      <span aria-hidden className="misreg font-display text-[2rem] font-extrabold leading-none stretch-62 text-fg sm:text-[2.5rem]">
+        {rank}
+      </span>
+      {moved ? <MoveMark rank={rank} was={was} className="mt-1" /> : <TrendingUp className="mt-0.5 h-3.5 w-3.5 text-flare-text" aria-hidden />}
     </span>
   );
 }
@@ -116,13 +136,14 @@ function TrendingRow({ item, rank, top, now }: { item: TrendingSong; rank: numbe
   const isTop = rank <= 3;
   const fill = meterFill(item.score, top);
   const spoken = signalsLabel(item);
+  const why = whyWords(item);
   const delay: CSSProperties = { animationDelay: `${Math.min(rank - 1, 8) * 40}ms` };
   return (
     <div className={cx("card card-hover moving:animate-pop-in", isTop && "border-ink-500")} style={delay}>
       {onAir && <MarkTape mark={onAir} className="absolute -top-2.5 right-3 z-10 sm:hidden" />}
       <div className="flex items-center gap-3 p-3 sm:gap-4 sm:p-4">
         <span className="sr-only">Rank {rank}.</span>
-        <RankMark rank={rank} top={isTop} />
+        <RankMark rank={rank} top={isTop} was={item.was} />
         <Link to={`/songs/${song.id}`} tabIndex={-1} aria-hidden className="shrink-0">
           <SongCoverPlate
             song={song}
@@ -167,6 +188,7 @@ function TrendingRow({ item, rank, top, now }: { item: TrendingSong; rank: numbe
             <span className="hidden shrink-0 sm:inline">{timeAgo(song.created_at)}</span>
             <MadeTags id={song.id} song={song} />
           </div>
+          {why && <p className="mt-1 truncate text-sm text-fg-soft">{why}</p>}
           <TrendingSignals item={item} className="mt-2 flex-wrap sm:hidden" />
         </div>
         <TrendingSignals item={item} className="hidden sm:flex" />
@@ -223,6 +245,7 @@ export function TrendingMiniRow({ item, rank }: { item: TrendingSong; rank?: num
         {typeof rank === "number" && <span className="sr-only">Rank {rank}. </span>}
         <span className="block truncate font-display text-sm font-bold stretch-87 text-fg">{song.title}</span>
         <span className="flex min-w-0 items-center gap-1.5 font-mono text-xs text-fg-muted">
+          {typeof rank === "number" && <MoveMark rank={rank} was={item.was} className="shrink-0" />}
           <span className="truncate">{displayName(song.owner)}</span>
           <MadeTags id={song.id} song={song} />
         </span>
@@ -303,7 +326,10 @@ function StripCard({ song, rank, item }: { song: Song; rank?: number; item?: Tre
         </span>
         {rank && <span className="sr-only">Rank {rank}. </span>}
         <span className="mt-2 block truncate font-display text-sm font-bold stretch-87 text-fg">{song.title}</span>
-        <span className="block truncate font-mono text-xs text-fg-muted">{displayName(song.owner)}</span>
+        <span className="flex min-w-0 items-center gap-1.5 font-mono text-xs text-fg-muted">
+          {rank && item && <MoveMark rank={rank} was={item.was} className="shrink-0" />}
+          <span className="truncate">{displayName(song.owner)}</span>
+        </span>
         <MadeTags id={song.id} song={song} className="sr-only" />
         {item && <TrendingSignals item={item} compact className="mt-2" />}
         {spoken && <span className="sr-only">{spoken}</span>}

@@ -12,12 +12,14 @@ import { ButtonLink, cx } from "../ui";
 export const useSpecials = () => useQuery({ queryKey: hoursKeys.specials, queryFn: fetchSpecials, staleTime: 60_000, refetchInterval: 120_000, retry: false });
 
 export function bookingTitle(b: Booking): string {
+  if (b.kind === "countdown") return `The top ${b.count} countdown`;
   if (b.kind === "takeover") return `An hour with ${displayName(b.artist)}`;
   return b.songs.map((s) => s.title).join(" or ") || KIND_LABEL[b.kind];
 }
 const byLine = (b: Booking): string =>
+  b.kind === "countdown" ? "The most loved songs right now, down to number 1" :
   b.kind === "takeover" ? `${b.count} songs, picked by @${b.artist?.handle ?? ""}` : b.kind === "battle" ? b.songs.map((s) => `@${s.handle}`).join(" against ") : `by @${b.songs[0]?.handle ?? ""}`;
-const linkOf = (b: Booking): string => (b.kind === "takeover" ? `/u/${b.artist?.handle ?? ""}` : b.kind === "battle" ? "/battles" : `/songs/${b.songs[0]?.id ?? ""}`);
+const linkOf = (b: Booking): string => (b.kind === "countdown" ? "/explore?tab=trending" : b.kind === "takeover" ? `/u/${b.artist?.handle ?? ""}` : b.kind === "battle" ? "/battles" : `/songs/${b.songs[0]?.id ?? ""}`);
 
 export function RemindButton({ id, on, title }: { id: string; on: boolean; title: string }) {
   const { user } = useAuth();

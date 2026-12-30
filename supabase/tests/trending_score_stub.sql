@@ -22,3 +22,9 @@ create function public.admin_need(p text) returns void language plpgsql as $$ be
 alter table public.songs add column ai_level text;
 create table public.radio_channels (id text primary key, name text not null, genres text[] not null default '{}', enabled boolean not null default true, sort int not null default 100, pool text not null default 'genres');
 insert into public.radio_channels (id, name, genres, sort, pool) values ('onus', 'ONUS Radio', '{}', 0, 'genres'), ('heavy', 'ONUS Heavy', '{Metal,Rock}', 10, 'genres'), ('beats', 'ONUS Beats', '{Hip hop}', 20, 'genres'), ('human', 'ONUS Human', '{}', 30, 'human_label');
+create table public.notifications (id uuid primary key default gen_random_uuid(), user_id uuid not null, actor_id uuid, kind text not null, song_id uuid, created_at timestamptz not null default now(),
+  constraint notifications_kind_check check (kind = any ('{comment,follow,song_like}'::text[])));
+create table public.push_prefs (user_id uuid primary key default auth.uid(), messages boolean not null default true, rest boolean not null default true);
+create table public.push_log (kind text);
+create function public.push_call() returns trigger language plpgsql as $$ begin insert into public.push_log values (new.kind); return null; end $$;
+create trigger zz_push_call after insert on public.notifications for each row execute function public.push_call();

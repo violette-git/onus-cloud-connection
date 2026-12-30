@@ -72,7 +72,7 @@ function PickFirst({ head }: { head: ReactNode }) {
       </div>
       {(songs.length > 0 || t.isLoading) && (
         <Section title={CHART} to="/explore?tab=trending" link="Top 100">
-          {t.isLoading ? <RowsLoading /> : <SongRows songs={songs} from={CHART} numbered />}
+          {t.isLoading ? <RowsLoading /> : <SongRows songs={songs} from={CHART} numbered chart={t.data?.items} />}
         </Section>
       )}
       <SecondLookSection />

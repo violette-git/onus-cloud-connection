@@ -1,6 +1,7 @@
 import { useAlertPrefs } from "../../lib/alertPrefs";
 import { ALERT_KINDS } from "../../lib/features/new/waiting";
 import { Toggle } from "../Field";
+import { ChartNotes } from "./ChartNotes";
 
 /** Settings: which alerts drop in while ONUS is open. Kept on this device. */
 export function AlertSettings() {
@@ -17,6 +18,7 @@ export function AlertSettings() {
         ))}
         <Toggle label="Show what a message says" description="Off, a slip says who wrote and nothing more. Good when others can see your screen." checked={prefs.words} disabled={!prefs.messages} onChange={(words) => change({ words })} />
       </div>
+      <ChartNotes />
     </section>
   );
 }

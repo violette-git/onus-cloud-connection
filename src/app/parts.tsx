@@ -5,9 +5,11 @@ import { ArrowUpRight, Bell, ChevronRight, Ellipsis, Plus, Search } from "lucide
 import { SongCoverPlate } from "../components/CoverPlate";
 import { MadeTagsView } from "../components/MadeTags";
 import { StateIcon } from "../components/PlayCard";
+import { MoveMark } from "../components/Trending";
 import { Count } from "../components/alerts/Count";
 import { useWaiting } from "../hooks/useWaiting";
 import { waitingTo, waitingWords } from "../lib/features/new/waiting";
+import { moveOf, whyWords, type TrendingSong } from "../lib/trending";
 import type { Song } from "../lib/types";
 import { useSheet } from "./sheets";
 import { usePlayables } from "./songs";
@@ -88,7 +90,7 @@ export function TabHead({ title }: { title: string }) {
  * no file on ONUS plays in its own site's player at the bottom of the app. One that has no player at all
  * opens its page instead, and says so with an arrow.
  */
-export function SongRows({ songs, from, numbered = false }: { songs: Song[]; from: string; numbered?: boolean }) {
+export function SongRows({ songs, from, numbered = false, chart }: { songs: Song[]; from: string; numbered?: boolean; /** The same songs as chart rows, for their arrows and reasons. */ chart?: TrendingSong[] }) {
   const player = useSongs();
   const navigate = useNavigate();
   const sheet = useSheet();
@@ -108,13 +110,17 @@ export function SongRows({ songs, from, numbered = false }: { songs: Song[]; fro
       {songs.map((s, i) => {
         const pageOnly = files.data ? !files.data.has(s.id) && !embedOf(s) : false;
         const cur = on === s.id;
+        const item = chart?.[i]?.song.id === s.id ? chart[i] : undefined;
+        const why = item ? whyWords(item) : "";
+        const said = item ? [`Number ${i + 1}`, moveOf(i + 1, item.was)?.label, why].filter(Boolean).join(". ") : "";
         return (
           // A long list draws the rows far down only when they come near the screen.
           <li key={s.id} className={i >= 16 ? "oa-row [contain-intrinsic-size:auto_68px] [content-visibility:auto]" : "oa-row"} data-on={cur || undefined} data-embed={(files.data && !files.data.has(s.id) && !pageOnly) || undefined}>
-            <button type="button" className="oa-main" onClick={() => void tap(s)} aria-label={pageOnly ? `Open ${s.title}` : `${stateWord[cur ? state : "idle"]} ${s.title}${s.owner ? ` by ${s.owner.handle}` : ""}`}>
+            <button type="button" className="oa-main" onClick={() => void tap(s)} aria-label={pageOnly ? `Open ${s.title}` : `${stateWord[cur ? state : "idle"]} ${s.title}${s.owner ? ` by ${s.owner.handle}` : ""}${said ? `. ${said}` : ""}`}>
               {numbered && (
                 <span className="oa-num" data-long={i >= 99 || undefined} aria-hidden>
                   {i + 1}
+                  {item && <MoveMark rank={i + 1} was={item.was} className="oa-move" />}
                 </span>
               )}
               <SongCoverPlate song={s} title={s.title} tags={false} className="oa-th" />
@@ -124,6 +130,7 @@ export function SongRows({ songs, from, numbered = false }: { songs: Song[]; fro
                   <MadeTagsView song={s} />
                   {s.owner && <span className="truncate">@{s.owner.handle}</span>}
                 </small>
+                {why && <span className="oa-why">{why}</span>}
               </span>
               {cur && <StateIcon state={state} className="h-5 w-5 shrink-0 text-accent-text" />}
               {pageOnly && <ArrowUpRight className="h-5 w-5 shrink-0 text-fg-muted" aria-hidden />}
