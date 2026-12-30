@@ -29,7 +29,7 @@ const SIZES = [["phone", 390, 844], ["phone-small", 323, 792], ["fold-open", 690
 const YES = APP ? ["/community"] : ["/", "/explore", "/forum"];
 const NO = APP ? ["/", "/explore", "/library", "/you", "/radio", "/chat"] : ["/radio", "/community", "/library", "/you", "/chat", "/collabs", "/songs/new", "/settings"];
 
-for (const [name, w, h] of SIZES) {
+await Promise.all(SIZES.map(async ([name, w, h]) => {
   let on = false, webOnly = false, asked = 0;
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1.5, isMobile: w < 700, hasTouch: w < 1200, reducedMotion: "reduce" });
   await ctx.addInitScript(([k, v, app]) => { window.localStorage.setItem(k, v); if (app) window.sessionStorage.setItem("onus:app-look", "1"); }, [STORAGE_KEY, JSON.stringify(fakeSession()), APP]);
@@ -52,7 +52,7 @@ for (const [name, w, h] of SIZES) {
   const go = async (path) => {
     await page.goto(`${BASE}${path}`);
     await page.locator("#main").waitFor({ timeout: 20000 });
-    await page.waitForLoadState("networkidle").catch(() => undefined);
+    await page.waitForLoadState("networkidle", { timeout: 2500 }).catch(() => undefined);
     await page.waitForTimeout(250);
   };
   const shot = (what, full = false) => page.screenshot({ path: `${OUT}/${what}-${name}.png`, fullPage: full });
@@ -117,9 +117,10 @@ for (const [name, w, h] of SIZES) {
     await shot("stuck").catch(() => undefined);
   }
   await ctx.close();
-}
+}));
 await browser.close();
 if (server) process.kill(-server.pid);
+lines.sort();
 writeFileSync(`${OUT}/report.md`, `${lines.join("\n")}\n`);
 console.log(lines.join("\n"));
 process.exit(bad ? 1 : 0);
