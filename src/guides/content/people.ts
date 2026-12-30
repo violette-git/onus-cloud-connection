@@ -359,7 +359,7 @@ export const PEOPLE_GUIDES: Guide[] = [
     words: ["dm", "direct message", "private message", "inbox", "message someone", "discord", "discord server", "chatroom", "post a question", "start a thread", "delete my message", "edit my message", "unsend", "react", "emoji", "reply to a message", "long press", "swipe to reply", "comment", "reply", "talk to people", "join discord"],
     blocks: [
       { k: "h", id: "chat", t: "Chat" },
-      { k: "p", t: "Open [Chat](/chat) and pick a room. Anyone can read. Sign in to write. You can [change, delete and answer messages](#actions), and add emoji." },
+      { k: "p", t: "Open [Chat](/chat) and pick a room. Anyone can read. Sign in to write. You can [change, delete and answer messages](/help/chat-forum-messages#actions), and add emoji." },
       { k: "p", t: "Rooms marked **Also on Discord** are linked to the ONUS Discord server. What you write there also shows on Discord with your ONUS name and picture. If you change or delete it here, that happens there too. Emoji stay on ONUS." },
       { k: "p", on: "site", t: "To join the server itself, follow the Discord link on the Chat page." },
       { k: "p", on: "app", t: "To join the server itself, open the **Community** tab and press **Discord**." },
