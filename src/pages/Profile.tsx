@@ -4,6 +4,7 @@ import { Link, useParams, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { BarChart3, ExternalLink, FileText, Link2, ListMusic, Mail, MapPin, MessageSquare, Music2, Pencil, Pin, Plus, Trash2, UserX, Users, Video as VideoIcon } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
+import { JoinStrip } from "../components/JoinStrip";
 import { supabase } from "../lib/supabase";
 import { COLLAB_SELECT, DELIVERY_WITH_REQUEST_SELECT, POST_SELECT, REQUEST_LIST_SELECT, SONG_SELECT } from "../lib/selects";
 import type { CollabPost, Delivery, Playlist, Post, Profile, Song, SongRequest, VideoRow } from "../lib/types";
@@ -542,7 +543,7 @@ function ProfileReactionsBlock({ profileId }: { profileId: string }) {
 
 export default function ProfilePage() {
   const { handle = "" } = useParams();
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const [params, setParams] = useSearchParams();
   const shows = useShows();
   const rawTab = params.get("tab");
@@ -590,6 +591,7 @@ export default function ProfilePage() {
 
   return (
     <div className="container-onus py-8 sm:py-12" style={accentStyle(profile.accent, profile.accent_custom)}>
+      {!user && !authLoading && <JoinStrip name={displayName(profile)} />}
       <section className="card relative overflow-hidden">
         <div className={cx("relative h-32 sm:h-44", banner && "lg:h-60")}>
           {banner ? (
