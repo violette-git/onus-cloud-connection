@@ -130,7 +130,7 @@ export function AppExplore() {
   return (
     <div className="pb-6">
       <TabHead title="Explore" />
-      <Link to="/search" className="oa-find">
+      <Link to="/search" className="oa-find" data-tour="search">
         <Search className="h-5 w-5" aria-hidden /> Songs, people, genres
       </Link>
       {(hotSongs.length > 0 || !hot.data) && (
@@ -386,7 +386,7 @@ export function LibraryPage() {
     <div className="pb-6">
       <TabHead title="Library" />
       {/* Liked songs is always here and always first. It cannot be deleted. */}
-      <Link to="/liked" className="oa-liked">
+      <Link to="/liked" className="oa-liked" data-tour="likes">
         <Heart className="fill-current" aria-hidden />
         <span>
           <span className="oa-big">Liked songs</span>
@@ -567,11 +567,11 @@ export function CommunityPage() {
     <div className="oa-two pb-6">
       <TabHead title="Community" />
       <IfUsed to="/chat">
-        <Section title="Chat rooms">
+        <Section title="Chat rooms" tour="rooms">
           <Rooms />
         </Section>
       </IfUsed>
-      <section className="oa-flyer" aria-label="Also on the wall">
+      <section className="oa-flyer" aria-label="Also on the wall" data-tour="wall">
         <h2>Also on the wall</h2>
         <ul>
           {WALL.filter(([, , to]) => shows(to)).map(([name, note, to]) => (
@@ -646,7 +646,7 @@ export function YouPage() {
           <AdminLead />
           <DaysCard className="mx-4 my-3" />
           <Lead icon={<Music2 aria-hidden />} title="Your songs" to="/my-songs" />
-          <Lead icon={<Plus aria-hidden />} title="Add songs" note="Files, a ZIP or Suno links, one or many at once" to="/songs/new" />
+          <Lead icon={<Plus aria-hidden />} title="Add songs" note="Files, a ZIP or Suno links, one or many at once" to="/songs/new" tour="add" />
           <Lead icon={<Radio aria-hidden />} title="Send a song to the radio" note="It joins the shuffle for everyone" to="/radio/station#send-h" />
           <Lead icon={<CalendarClock aria-hidden />} title="Book the radio" note="A first play for a new song, or an hour of your picks" to="/radio-hours" />
           <Lead icon={<CalendarDays aria-hidden />} title="Release planner" note="The steps up to the day your song comes out" to="/releases" />
@@ -657,7 +657,7 @@ export function YouPage() {
       )}
       <WakeLead />
       <Lead icon={<Settings aria-hidden />} title="Settings" note={user ? "Profile, availability, text size, motion, car" : "Text size, motion, simpler look"} to={user ? "/settings" : "/help#display"} />
-      {user && <Lead icon={<SlidersHorizontal aria-hidden />} title="What I use ONUS for" note="Hide what you don't use" to="/settings/my-onus" />}
+      {user && <Lead icon={<SlidersHorizontal aria-hidden />} title="What I use ONUS for" note="Hide what you don't use" to="/settings/my-onus" tour="mine" />}
       <Lead icon={<Flame aria-hidden />} title="Every way to make something" to="/make" />
       <Lead icon={<Users aria-hidden />} title="Every game and listening room" to="/play" />
       <Lead icon={<CircleHelp aria-hidden />} title="Help and glossary" to="/help" />

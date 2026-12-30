@@ -135,7 +135,7 @@ export function PageHeader({ eyebrow, title, description, actions }: { eyebrow?:
 export function HubCard({ to, icon, title, body, cta }: { to: string; icon: ReactNode; title: string; body: string; cta: string }) {
   if (!useShows()(to)) return null;
   return (
-    <li className="card card-hover flex flex-col p-5 sm:p-6">
+    <li className="card card-hover flex flex-col p-5 sm:p-6" data-tour={to.slice(1)}>
       <span className="stamp mb-4">{icon}</span>
       <h2 className="text-xl font-[750]">{title}</h2>
       <p className="mt-1.5 flex-1 text-sm text-fg-muted">{body}</p>
