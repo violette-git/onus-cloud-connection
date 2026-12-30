@@ -8,6 +8,7 @@
  * header is the check.
  *
  * Secret: FCM_SERVICE_ACCOUNT (the whole service account JSON file). Without it it answers 503 and sends nothing.
+ * { "table": "check", "id": "<any id>" } sends nothing and answers whether that key is in place and works.
  */
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -28,7 +29,7 @@ interface Job {
   phones: string[];
 }
 
-const TABLES = new Set(["notifications", "messages", "group_messages"]);
+const TABLES = new Set(["notifications", "messages", "group_messages", "check"]);
 
 const env = (name: string): string => Deno.env.get(name) ?? "";
 const answer = (status: number, body: unknown): Response => Response.json(body, { status });
@@ -190,6 +191,26 @@ async function isUnregistered(res: Response): Promise<boolean> {
   return Boolean(body?.error?.details?.some((d) => d.errorCode === "UNREGISTERED"));
 }
 
+/** Whether Google takes the key, asked with a message that Firebase only looks at and never sends. Says nothing about the key itself. */
+async function keyState(): Promise<string> {
+  const raw = env("FCM_SERVICE_ACCOUNT");
+  if (!raw) return "missing";
+  try {
+    const account = JSON.parse(raw) as ServiceAccount;
+    if (!account.project_id || !account.client_email || !account.private_key) return "not a service account file";
+    const bearer = await accessToken(account).catch(() => "");
+    if (!bearer) return "refused by Google";
+    const res = await fetch(`https://fcm.googleapis.com/v1/projects/${encodeURIComponent(account.project_id)}/messages:send`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${bearer}`, "content-type": "application/json" },
+      body: JSON.stringify({ validate_only: true, message: { topic: "check", data: { check: "1" } } }),
+    });
+    return res.ok ? "works" : `Firebase answered ${res.status}`;
+  } catch {
+    return "not readable";
+  }
+}
+
 Deno.serve(async (req: Request): Promise<Response> => {
   if (req.method !== "POST") return answer(405, { error: "POST only" });
   const secret = req.headers.get("x-push-secret") ?? "";
@@ -204,6 +225,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     const found = await db.rpc("push_job", { p_secret: secret, p_table: table, p_id: id });
     if (found.error?.code === "42501") return answer(401, { error: "not allowed" });
     if (found.error) throw new Error(`push_job: ${found.error.code}`);
+    if (table === "check") return answer(200, { key: await keyState() });
     const { about: n, from, phones } = found.data as Job;
     if (!n || !phones.length) return answer(200, { sent: 0 });
 
