@@ -1,6 +1,7 @@
 // The one box for adding songs (/songs/new): tagged files, a ZIP, pasted links, what needs the person, the rights
 // questions, the name question, files paused, and the list to finish afterwards, on every size of screen. Also counts
-// the presses for ten tagged files. The files are tiny made-up WAVs with the tags Suno writes.
+// the presses for ten tagged files. Then files from other tools: the one question, what it fills in from last time, a
+// song that differs, and links to other sites. The files are tiny made-up WAVs with the tags Suno writes.
 import { deflateSync } from "node:zlib";
 import { cleanJpeg } from "../../src/pictures/jpeg.ts";
 import { ME, uuid } from "../mock-data.mjs";
@@ -65,11 +66,11 @@ function zipOf(files) {
 const ten = () => TITLES.map((title, i) => song({ title, n: i + 1 }));
 
 /** A made-up ONUS behind the page: remembers what was sent and answers as the real one would. */
-export function onus({ standing = true, left = 20, names = ["demo.maker"], songs = [], held = {}, flag = true, noConfirm = false, confirmName = "ok", lyricsFail = false } = {}) {
-  const log = { songs: [], files: [], covers: [], lyrics: [], genres: [], standing: [], names: [], confirms: 0 };
+export function onus({ standing = true, left = 20, names = ["demo.maker"], songs = [], held = {}, flag = true, noConfirm = false, past = true, confirmName = "ok", lyricsFail = false } = {}) {
+  const log = { songs: [], files: [], covers: [], lyrics: [], genres: [], standing: [], names: [], confirms: 0, rights: [] };
   const mine = [
     { id: uuid(701), title: "Demo song: Porch Light", suno_song_id: sid(501), genres: ["Soul"], made_with: "suno", ai_level: "ai_core" },
-    { id: uuid(706), title: "Demo song: Treblo Tidewater", suno_song_id: null, genres: ["Ambient"], made_with: "treblo", ai_level: "ai_core" },
+    ...(past ? [{ id: uuid(706), title: "Demo song: Treblo Tidewater", suno_song_id: null, genres: ["Ambient"], made_with: "treblo", ai_level: "ai_core" }] : []),
     ...songs,
   ].map((s, i) => ({ cover_url: null, cover_checked_at: null, owner_id: ME.id, created_at: new Date(Date.now() - (i + 1) * 3600_000).toISOString(), ...s }));
   const tracks = [{ song_id: uuid(701), status: "active" }];
@@ -112,7 +113,7 @@ export function onus({ standing = true, left = 20, names = ["demo.maker"], songs
     one("**/rest/v1/rpc/my_suno_names*", (route) => (names ? say(route, names) : say(route, { code: "PGRST202", message: "Could not find the function" }, 404))),
     one("**/rest/v1/rpc/confirm_suno_name*", (route, q) => (log.names.push(JSON.parse(q.postData()).p_name), say(route, confirmName))),
     one("**/rest/v1/rpc/set_standing_rights*", (route, q) => (log.standing.push(JSON.parse(q.postData())), (on = true), say(route, rights))),
-    one("**/rest/v1/rpc/song_file_confirm*", (route) => (noConfirm ? say(route, { message: "demo" }, 500) : (log.confirms++, say(route, {})))),
+    one("**/rest/v1/rpc/song_file_confirm*", (route, q) => (noConfirm ? say(route, { message: "demo" }, 500) : (log.confirms++, log.rights.push(JSON.parse(q.postData())), say(route, {})))),
     one("**/radio/song-file?**", (route, q) => {
       const p = new URL(q.url()).searchParams;
       const s = mine.find((x) => x.id === p.get("song"));
@@ -147,6 +148,7 @@ export default async ({ open, say, picture, seen: soon, sideways, workerFetch, o
   const row = (p, text) => rows(p).filter({ hasText: text });
   const add = (p) => p.locator('form button[type="submit"]');
   const label = (p, name) => p.getByRole("group", { name: /^AI label( for all| \(req)/ }).getByRole("radio", { name, exact: true });
+  const made = (p) => p.locator("[data-made-with]");
   const read = (p, n) => p.waitForFunction((k) => document.querySelectorAll("[data-add-list] > li").length === k && !/being read/.test(document.body.innerText), Math.min(n, 12)).then(() => true, () => false);
   const paste = (p, text, where = "textarea") =>
     p.evaluate(([t, w]) => {
@@ -248,6 +250,8 @@ export default async ({ open, say, picture, seen: soon, sideways, workerFetch, o
     await seen(p.getByRole("button", { name: "Choose files" }));
     await files(p).setInputFiles(pile());
     await read(p, 8);
+    await made(p).getByRole("radio", { name: "Suno", exact: true }).check();
+    await p.waitForTimeout(200);
     const text = await rows(p).allInnerTexts();
     say(`${size}: what needs the person is on top`, text.slice(0, 4).every((t) => /Suno link|another tool|seconds|That isn't the Suno name/i.test(t)) && /Ready/.test(text[4]), text.map((t) => t.split("\n")[1]).join(" / "));
     say(`${size}: the mixed pile fits`, (await sideways(p)) <= 0);
@@ -344,7 +348,7 @@ export default async ({ open, say, picture, seen: soon, sideways, workerFetch, o
     await p.waitForFunction(() => !document.querySelector("textarea")?.disabled);
     await p.locator("textarea").fill("no link in here");
     await p.keyboard.press("Enter");
-    say("text with no link says what to do", await seen(p.getByText("There's no Suno song link in that.")));
+    say("text with no link says what to do", await seen(p.getByText("There's no song link in that.")));
     await paste(p, linkOf(77), null);
     say("a paste anywhere on the page works", (await p.waitForFunction(() => document.querySelectorAll("[data-add-list] > li").length === 1).then(() => true, () => false)));
   }
@@ -439,6 +443,120 @@ export default async ({ open, say, picture, seen: soon, sideways, workerFetch, o
     await add(p).click();
     await seen(p.getByRole("heading", { name: "2 songs are up" }));
     say("the songs still go up, as links", house.log.songs.length === 2 && house.log.files.length === 0 && house.log.covers.length === 2);
+  }
+
+  /* ---------- files from other tools ---------- */
+  const tube = "https://www.youtube.com/watch?v=abcdefghijk";
+  const bare = (title) => song({ title, tagged: false });
+  const thumbs = (p) => p.evaluate(() => [...document.querySelectorAll("[data-made-with] label:has(input[type=radio]), [data-made-with] button, [data-add-list] button, [data-add-list] select, main form label:has(input), main form button")].filter((x) => x.offsetHeight && x.getAttribute("role") !== "switch" && x.offsetHeight < 44 && innerWidth < 860).map((x) => x.textContent));
+  for (const [size, opts] of [...SIZES, ["small-fold", { size: [653, 720] }]]) {
+    const house = onus({ past: false });
+    const p = await open("/songs/new", { ...opts, routes: house.routes });
+    await seen(p.getByRole("button", { name: "Choose files" }));
+    await files(p).setInputFiles(["Demo first kettle", "Demo tall ladder", "Demo by hand"].map(bare));
+    await read(p, 3);
+    say(`${size}: one question for all of them, and nothing is picked`, (await seen(p.getByRole("group", { name: "What did you make these with?" }))) && (await made(p).locator("input:checked").count()) === 0 && (await made(p).getByRole("radio").count()) === 6);
+    say(`${size}: the question fits`, (await sideways(p)) <= 0);
+    await shot(p, `${size}-16-other-question`);
+    if (size === "phone") {
+      await add(p).click();
+      say("adding first goes to the question, and nothing goes up", (await seen(p.getByText("Pick what you made them with."))) && (await p.evaluate(() => Boolean(document.activeElement?.closest("[data-made-with]")))) && house.log.songs.length === 0);
+    }
+    await made(p).getByRole("radio", { name: "Another tool" }).check();
+    say(`${size}: nothing to fill in from yet`, (await seen(p.getByRole("heading", { name: "For all of these" }))) && (await p.getByText("Filled in from your last song").count()) === 0);
+    await made(p).getByRole("button", { name: "Folk", exact: true }).click();
+    await made(p).getByLabel(/^Credits/).fill("Demo words by me");
+    const ladder = row(p, "Demo tall ladder");
+    await ladder.getByRole("button").first().click();
+    await ladder.getByLabel("Made with").selectOption({ label: "Eleven Music" });
+    say(`${size}: one song can differ, and says it stays off the radio`, await seen(ladder.getByText("Won't play on ONUS Radio.")));
+    say(`${size}: its own details fit`, (await sideways(p)) <= 0);
+    await shot(p, `${size}-17-other-one-song`);
+    await ladder.getByRole("button").first().click();
+    const hand = row(p, "Demo by hand");
+    await hand.getByRole("button").first().click();
+    await hand.getByLabel("Made with").selectOption({ label: "Made by people" });
+    await hand.getByLabel(/^Song link/).fill(tube);
+    await hand.getByRole("button").first().click();
+    say(`${size}: no rights box is ticked and no plan is picked`, (await p.locator("form input:checked").count()) === 0 && (await p.getByText("Which Suno plan").count()) === 0 && (await p.getByText("Use these answers for every file").count()) === 0);
+    if (size === "phone") {
+      await add(p).click();
+      say("every missing answer is named", (await p.locator('form [role="alert"]').count()) === 6 && house.log.songs.length === 0, await p.locator('form [role="alert"]').allInnerTexts().then((x) => x.join(" / ")));
+      await p.getByRole("radio", { name: "Free or another plan" }).check();
+      say("a plan that can't be shared leaves that file behind and says so", (await seen(p.getByText("without their files"))) && (await p.getByRole("checkbox", { name: /^I made these songs with Eleven Music/ }).count()) === 0);
+    }
+    await p.getByRole("radio", { name: "Creator", exact: true }).check();
+    await p.getByRole("checkbox", { name: /^I made these songs with Eleven Music/ }).check();
+    await p.getByRole("checkbox", { name: /^I made these songs, and/ }).check();
+    await p.getByRole("checkbox", { name: /^I own these recordings/ }).check();
+    await p.getByRole("radio", { name: "None", exact: true }).check();
+    await label(p, "AI+Human").check();
+    const small = await thumbs(p);
+    say(`${size}: everything to press is thumb sized`, small.length === 0, small.join(" / "));
+    say(`${size}: the answers fit`, (await sideways(p)) <= 0);
+    await shot(p, `${size}-18-other-filled`);
+    await add(p).click();
+    say(`${size}: all three are up, and nothing says Suno`, (await seen(p.getByRole("heading", { name: "3 songs are up" }))) && !/suno/i.test(await main(p).innerText()));
+    await p.waitForTimeout(300);
+    await shot(p, `${size}-19-other-done`);
+    if (size !== "phone") continue;
+    const { log } = house;
+    const by = (t) => log.songs.find((s) => s.title === t) ?? {};
+    const [kettle, tall, own] = ["Demo first kettle", "Demo tall ladder", "Demo by hand"].map(by);
+    say("each has its tool, plan and label", kettle.made_with === "other" && kettle.ai_level === "ai_core" && tall.made_with === "eleven_music" && tall.made_plan === "creator" && tall.ai_level === "ai_core" && own.made_with === "other" && own.ai_level === "no_ai" && own.source_url === tube, JSON.stringify(log.songs));
+    say("the shared details went with all three", log.songs.length === 3 && log.songs.every((s) => s.genres?.[0] === "Folk" && s.credits === "Demo words by me" && !s.suno_url));
+    say("the files went up with their own answers, and Eleven Music stays off the radio", log.files.length === 3 && log.files.every((f) => f.radio === (f.song === "Demo tall ladder" ? "0" : "1")) && log.rights.length === 3 && log.rights.every((r) => r.p_license === true && r.p_pro === "none") && log.rights.filter((r) => r.p_plan === "creator").length === 1 && log.rights.filter((r) => r.p_plan === null).length === 2, JSON.stringify([log.files, log.rights]));
+    say("a song that has its genre isn't asked for one", (await p.getByRole("heading", { name: /^Finish/ }).count()) === 0);
+  }
+  /* Somebody who did this before: the tool and the details are there, one file finds its song, and a link finds its file. */
+  for (const [size, opts] of SIZES) {
+    const house = onus({
+      past: false,
+      songs: [
+        { id: uuid(711), title: "Demo song from before", suno_song_id: null, genres: ["Folk", "Soul"], style: "demo strings, slow", credits: "Demo words by me", made_with: "other", ai_level: "ai_core", source_url: null },
+        { id: uuid(712), title: "Demo tin shed", suno_song_id: null, genres: ["Rock"], made_with: "other", ai_level: "ai_core", source_url: null },
+      ],
+    });
+    const p = await open("/songs/new", { ...opts, routes: house.routes });
+    await seen(p.getByRole("button", { name: "Choose files" }));
+    await files(p).setInputFiles([bare("Demo tin shed"), bare("Demo new lamp")]);
+    await read(p, 2);
+    say(`${size}: the last tool is picked and its details are filled in, and it says so`, (await made(p).getByRole("radio", { name: "Another tool" }).isChecked()) && (await seen(p.getByText("Filled in from your last song."))) && (await made(p).getByRole("button", { name: "Soul", exact: true }).getAttribute("aria-pressed")) === "true" && (await made(p).getByLabel(/^Credits/).inputValue()) === "Demo words by me");
+    say(`${size}: but no label, rights or plan`, (await p.locator("form input:checked").count()) === 0);
+    say(`${size}: a file finds its song by the title`, await seen(p.getByText('Goes with "Demo tin shed" on your page.')));
+    say(`${size}: the filled in list fits`, (await sideways(p)) <= 0);
+    await shot(p, `${size}-20-other-again`);
+    if (size !== "phone") continue;
+    await paste(p, tube);
+    say("one link goes with the one file that has none", (await seen(p.getByText('The link went with "Demo new lamp".'))) && (await rows(p).count()) === 2);
+    await made(p).getByRole("button", { name: "Clear" }).click();
+    say("Clear empties what was filled in", (await made(p).getByRole("button", { pressed: true }).count()) === 0 && (await made(p).getByLabel(/^Credits/).inputValue()) === "" && (await p.getByText("Filled in from your last song").count()) === 0);
+    await made(p).getByRole("button", { name: "Jazz", exact: true }).click();
+    await made(p).getByRole("radio", { name: "Treblo" }).check();
+    say("another tool never changes what was typed", (await made(p).getByRole("button", { name: "Jazz", exact: true }).getAttribute("aria-pressed")) === "true");
+    say("a link that doesn't fit the tool is said on the song", await seen(row(p, "Demo new lamp").getByText("A song made with Treblo takes a link like").first()));
+    await made(p).getByRole("radio", { name: "Another tool" }).check();
+    await label(p, "Human+AI").check();
+    await p.getByRole("checkbox", { name: /^I made these songs, and/ }).check();
+    await p.getByRole("checkbox", { name: /^I own these recordings/ }).check();
+    await p.getByRole("radio", { name: "None", exact: true }).check();
+    await add(p).click();
+    await seen(p.getByRole("heading", { name: "2 songs are up" }));
+    say("one new song and two files went up", house.log.songs.length === 1 && house.log.songs[0].source_url === tube && house.log.songs[0].genres[0] === "Jazz" && house.log.files.length === 2 && house.log.files.some((f) => f.song === "Demo tin shed"), JSON.stringify([house.log.songs, house.log.files]));
+  }
+  {
+    const house = onus({ past: false });
+    const p = await open("/songs/new", { routes: house.routes });
+    await seen(p.getByRole("button", { name: "Choose files" }));
+    await p.waitForFunction(() => !document.querySelector("textarea")?.disabled);
+    await paste(p, `Demo far away - https://www.udio.com/songs/demo\nhttps://treblo.com/song/demo`);
+    say("links to other tools' sites become songs, and the site says the tool", (await p.waitForFunction(() => document.querySelectorAll("[data-add-list] > li").length === 2).then(() => true, () => false)) && (await made(p).getByRole("radio").count()) === 0 && (await p.getByText("Rights:").count()) === 0);
+    await p.locator("[data-ask]").first().fill("Demo near by");
+    await label(p, "AI").check();
+    await shot(p, "phone-21-other-links");
+    await add(p).click();
+    await seen(p.getByRole("heading", { name: "2 songs are up" }));
+    say("they go up as links", house.log.files.length === 0 && ["udio", "treblo"].every((t) => house.log.songs.some((s) => s.made_with === t && s.source_url?.includes(t))) && !/suno/i.test(await main(p).innerText()), JSON.stringify(house.log.songs));
   }
 
   /* ---------- the same answers on the song page and the radio page, and lyrics that don't save ---------- */
