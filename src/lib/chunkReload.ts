@@ -49,14 +49,28 @@ async function isReal(file: string, get: Get): Promise<boolean> {
   }
 }
 
+/** The same screens' files in another version: /assets/Radio-Old1.js is /assets/Radio-New2.js in the text of its first file. */
+export function sameScreens(files: string[], entryText: string): string[] {
+  const all = [...new Set(entryText.match(/assets\/[\w.~-]+\.(?:js|css)/g) ?? [])].map((f) => `/${f}`);
+  // Vite ends a file's name with a dash and 8 characters that change with its content.
+  const screen = (f: string) => f.replace(/-[\w-]{8}(\.(?:js|css))$/, "$1");
+  const wanted = new Set(files.map(screen));
+  return all.filter((f) => wanted.has(screen(f)));
+}
+
 /**
- * True when a reload will work: a newer version is up and its first file is there, or (same version) every file
- * this page uses is. Asking also puts the real files in place of the browser's wrong copies.
+ * True when a reload will work: a newer version is up and its first file is there with the screens this page
+ * could not load, or (same version) every file this page uses is. Asking also puts the real files in place of
+ * the browser's wrong copies.
  */
-export async function filesReady(entry: string | null, files: string[], get: Get): Promise<boolean> {
+export async function filesReady(entry: string | null, files: string[], get: Get, missing: string[] = []): Promise<boolean> {
   try {
     const now = entryOf(await (await get("/", { cache: "no-store" })).text());
-    if (now && now !== entry) return await isReal(now, get);
+    if (now && now !== entry) {
+      if (!(await isReal(now, get))) return false;
+      const next = missing.length ? sameScreens(missing, await (await get(now)).text()) : [];
+      return (await Promise.all(next.map((f) => isReal(f, get)))).every(Boolean);
+    }
   } catch {
     return false;
   }
@@ -72,7 +86,7 @@ async function waitForFiles(ms: number): Promise<void> {
   const files = [...new Set([...used, ...failed])].filter((f) => f.startsWith("/assets/"));
   while (Date.now() < until) {
     const ready = await Promise.race([
-      filesReady(entry, files, (url, init) => fetch(url, init)),
+      filesReady(entry, files, (url, init) => fetch(url, init), [...failed]),
       new Promise<boolean>((r) => setTimeout(() => r(false), Math.max(0, until - Date.now()))),
     ]);
     if (ready) return;
@@ -131,10 +145,14 @@ export function freshReload(ms = 8_000): void {
     .finally(() => window.location.reload());
 }
 
-/** Reloads the page once for a version change. Returns true when a reload was started. */
+let reloading = false;
+
+/** Reloads the page once for a version change. Returns true when a reload was started, now or a moment ago. */
 export function reloadOnce(): boolean {
   if (typeof window === "undefined") return false;
+  if (reloading) return true;
   if (!shouldReload(sessionStore(), Date.now())) return false;
+  reloading = true;
   freshReload(60_000);
   return true;
 }
@@ -146,6 +164,9 @@ export function installChunkReload(): void {
   if (installed || typeof window === "undefined") return;
   installed = true;
   window.addEventListener("vite:preloadError", (e) => {
-    if (reloadOnce()) e.preventDefault();
+    // Never preventDefault() here: Vite then hands the screen an empty file, which crashes it with "Cannot read
+    // properties of undefined (reading 'default')" and the wrong card. Its own error says what really happened.
+    isChunkLoadError((e as Event & { payload?: unknown }).payload); // notes which file it was
+    reloadOnce();
   });
 }

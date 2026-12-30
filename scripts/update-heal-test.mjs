@@ -29,11 +29,16 @@ for (const [name, files] of [["a lazy screen's file", lazy], ["the first file", 
   const page = await (await browser.newContext()).newPage();
   wrong = new Set(files);
   setTimeout(() => (wrong = new Set()), 8000);
+  // While it waits, the page may only say that ONUS updated, never that something broke.
+  let snag = false;
+  await page.exposeFunction("sawSnag", () => (snag = true));
+  await page.addInitScript(() => new MutationObserver(() => { if (document.body?.innerText.includes("hit a snag")) window.sawSnag(); }).observe(document, { childList: true, subtree: true }));
   const t = Date.now();
   await page.goto(`${base}/terms`);
   const ok = await page.getByText("Be decent").first().waitFor({ timeout: 45000 }).then(() => true, () => false);
   console.log(`${ok && files.length ? "ok  " : "FAIL"} ${name} was wrong for 8 s: ${ok ? `the page came back after ${((Date.now() - t) / 1000).toFixed(1)} s` : "still stuck"}`);
-  if (!ok || !files.length) failed++;
+  if (snag) console.log(`FAIL ${name}: the page said it hit a snag`);
+  if (!ok || !files.length || snag) failed++;
 }
 await browser.close();
 server.close();

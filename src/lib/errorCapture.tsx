@@ -10,7 +10,7 @@ import { Component, type ErrorInfo, type ReactNode } from "react";
 import { AlertTriangle, RefreshCw } from "lucide-react";
 import { supabase } from "./supabase";
 import { anonId, trackingOff } from "./track";
-import { normalizePath } from "./trackCore";
+import { isOwnComputer, normalizePath } from "./trackCore";
 import { Button } from "../components/ui";
 import { setHiddenErrorReporter } from "./errors";
 import { freshReload, installChunkReload, isChunkLoadError, reloadOnce } from "./chunkReload";
@@ -43,7 +43,7 @@ function describe(reason: unknown): { message: string; stack?: string } {
 /** Send one error. Never throws. */
 export function reportError(reason: unknown, extra?: { filename?: string; componentStack?: string }): void {
   try {
-    if (typeof window === "undefined" || import.meta.env.SSR || import.meta.env.DEV || trackingOff()) return;
+    if (typeof window === "undefined" || import.meta.env.SSR || import.meta.env.DEV || trackingOff() || isOwnComputer(window.location.hostname)) return;
     const { message, stack } = describe(reason);
     const msg = (message || "Unknown error").trim().slice(0, 300);
     if (ignorableError(msg, stack, extra?.filename)) return;
