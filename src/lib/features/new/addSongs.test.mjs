@@ -219,7 +219,8 @@ test("the question offers what fits, remembers the last tool, and never picks Ma
   assert.equal(lastTool([past("suno"), past(null), past("treblo"), past("other")]), "treblo");
   assert.equal(lastTool([past("udio"), past("flow_music")]), "flow_music");
   assert.equal(lastTool([past("other", "no_ai"), past("treblo")]), null);
-  assert.equal(lastTool([past("suno")]), null);
+  assert.equal(lastTool([past("suno"), past(null)]), "suno");
+  assert.equal(lastTool([]), null);
 });
 
 test("details come from the newest song made the same way, and never over what was typed", () => {

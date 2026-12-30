@@ -171,8 +171,12 @@ const madeBy = (s: PastSong): ToolChoice => {
   return tool === "other" && s.ai_level === "no_ai" ? "human" : tool;
 };
 
-/** The tool of the newest song (`songs` is newest first) that isn't from Suno. Made by people is never picked for anyone. */
+/**
+ * The tool of the newest song (`songs` is newest first) that isn't from Suno, or Suno for someone who has only that.
+ * Made by people is never picked for anyone.
+ */
 export function lastTool(songs: PastSong[]): ToolChoice | null {
+  if (songs.length && songs.every((s) => madeBy(s) === "suno")) return "suno";
   const by = songs.map(madeBy).find((c) => c !== "suno" && !toolInfo(toolIdOf(c)).linkOnly);
   return by && by !== "human" ? by : null;
 }
