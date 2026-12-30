@@ -43,5 +43,5 @@ export const SITE_STOPS: Stop[] = [
   { key: "follow", name: "People", who: "listen", to: "/explore?tab=musicians", at: [mark("person")], press: `${mark("person")} button`, title: "Follow someone", text: "Their new songs and posts show up on your Home page. Press Follow now, or come back later." },
   { key: "songs", name: "Your songs", who: "make", to: "/", at: [mark("add")], title: "Put your songs in", text: "Add files or links, one or many at once. With its file, a song can play on the radio and in the app." },
   { key: "make", name: "Together", who: "make", to: "/make", at: [mark("collabs")], needs: "/collabs", title: "Make one with someone", text: "Ask for vocals, lyrics or cover art, or lend a hand on someone else's song." },
-  { key: "rest", name: "The rest", at: [mark("menu"), mark("help")], title: "Everything else", text: "Menu has the other pages, and Help has a short guide for each thing you can do here." },
+  { key: "rest", name: "The rest", at: [mark("menu"), mark("help")], title: "Everything else", text: "The other pages are up here, and Help has a short guide for each thing you can do." },
 ];
