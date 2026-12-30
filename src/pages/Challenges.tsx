@@ -202,9 +202,9 @@ export default function ChallengesPage() {
   return (
     <div className="container-onus py-12 sm:py-16">
       <PageHeader
-        eyebrow="Weekly challenges"
-        title="Make the song people asked for"
-        description="Each week one request from the request board becomes a challenge. Enter with one of your own songs, and the person who asked picks the winners."
+        eyebrow="Challenges"
+        title="One theme, your song"
+        description="Each challenge has a theme and an end date. Enter with one of your own songs. Some themes come from the request board, and then the person who asked picks the winners."
       />
       <p className="mt-4 flex max-w-2xl items-start gap-2 text-sm text-fg-soft">
         <Trophy className="mt-0.5 h-4 w-4 shrink-0 text-accent-text" aria-hidden />

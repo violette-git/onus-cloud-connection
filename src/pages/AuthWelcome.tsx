@@ -11,6 +11,7 @@ import { useToast } from "../components/Toast";
 import { LIMITS } from "../lib/constants";
 import { friendlyError } from "../lib/errors";
 import { deleteMyAccount } from "../lib/features/account";
+import { FOUND_VIA_OPTIONS, FOUND_VIA_OTHER_MAX, foundViaMetadata } from "../lib/foundVia";
 import { safeNext } from "../lib/safeNext";
 import { hasStarterHandle, isFreshAccount, isSocialProvider, providerLabel } from "../lib/socialAuthCore";
 import { supabase } from "../lib/supabase";
@@ -30,6 +31,8 @@ export default function AuthWelcomePage() {
   const service = isSocialProvider(via) ? providerLabel(via) : null;
 
   const [handle, setHandle] = useState("");
+  const [foundVia, setFoundVia] = useState("");
+  const [foundViaOther, setFoundViaOther] = useState("");
   const [error, setError] = useState<string | undefined>();
   const [serverError, setServerError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -53,6 +56,17 @@ export default function AuthWelcomePage() {
   // Someone who already picked a handle has nothing to do here.
   if (!busy && !undoing && !hasStarterHandle(user.id, profile.handle)) return <Navigate to={next} replace />;
 
+  // Optional, and never in the way: when it can't be saved, the person still gets in.
+  const keepSource = async () => {
+    const answer = foundViaMetadata(foundVia, foundViaOther);
+    if (!answer.found_via) return;
+    try {
+      await supabase.rpc("signup_source_set", { p_found_via: answer.found_via, p_other: answer.found_via_other ?? null });
+    } catch {
+      /* not worth stopping for */
+    }
+  };
+
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
@@ -71,6 +85,7 @@ export default function AuthWelcomePage() {
       } else setServerError(friendlyError(saved.error));
       return;
     }
+    await keepSource();
     await refreshProfile();
     navigate(next, { replace: true });
   };
@@ -124,6 +139,22 @@ export default function AuthWelcomePage() {
             hint="3 to 24 letters, numbers or _. You can change it later."
             error={error}
           />
+          <div>
+            <label htmlFor="found-via" className="field-label">
+              How did you find ONUS? <span className="font-normal">(optional)</span>
+            </label>
+            <select id="found-via" className="input" value={foundVia} onChange={(e) => setFoundVia(e.target.value)}>
+              <option value="">Pick one</option>
+              {FOUND_VIA_OPTIONS.map((o) => (
+                <option key={o.key} value={o.key}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          {foundVia === "other" && (
+            <TextField label="Where?" optional value={foundViaOther} onChange={(e) => setFoundViaOther(e.target.value)} maxLength={FOUND_VIA_OTHER_MAX} placeholder="A podcast, a forum, a playlist" />
+          )}
           <FormError message={serverError} />
           <button type="submit" className="pass-go" disabled={busy} aria-busy={busy || undefined}>
             {busy && <Loader2 className="h-4 w-4 moving:animate-spin" aria-hidden />}
@@ -131,7 +162,7 @@ export default function AuthWelcomePage() {
           </button>
         </form>
         <div className="-mb-2 mt-1 text-center">
-          <button type="button" className="pass-quiet" onClick={() => navigate(next, { replace: true })}>
+          <button type="button" className="pass-quiet" onClick={() => void keepSource().then(() => navigate(next, { replace: true }))}>
             Skip for now
           </button>
         </div>
