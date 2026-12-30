@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Link, useSearchParams } from "react-router-dom";
 import { Check, Hash, Music2, Plus, Sparkles, Users } from "lucide-react";
@@ -144,13 +144,21 @@ function TrendingTab() {
   const kind = chips.find((c) => c.key === params.get("chart"))?.key ?? "top";
   const choices = chartChoices(kind, menu.data);
   const of = choices.find((c) => c.key === params.get("of")) ?? choices[0];
+  // On a phone the chosen chart is in sight when the page opens from a link.
+  const rows = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    rows.current?.querySelectorAll<HTMLElement>("[role=group]").forEach((row) => {
+      const on = row.querySelector<HTMLElement>("[aria-pressed=true]");
+      if (on) row.scrollLeft = on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2;
+    });
+  }, [menu.data]);
   const go = (chart: string, next?: string) =>
     setParams(chart === "top" ? new URLSearchParams() : new URLSearchParams({ chart, ...(next ? { of: next } : {}) }), { replace: true });
   return (
     <div className="space-y-5">
       {/* An older database has no other charts: then this is the Top 100 alone. */}
       {!menu.isError && (
-        <div className="space-y-3">
+        <div ref={rows} className="space-y-3">
           <ChipRow label="Charts">
             {chips.map((c) => (
               <Chip key={c.key} selected={c.key === kind} onClick={() => go(c.key)}>

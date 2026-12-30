@@ -1,5 +1,5 @@
 /** The row of charts on top of Trending, and the Second look songs on Listen and Explore. */
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useChart, useChartsMenu } from "../hooks/useDiscovery";
 import { useOverflowFade } from "../hooks/useOverflowFade";
@@ -38,6 +38,12 @@ export function useChartPick(): ChartPick {
 
 function Chips({ label, children }: { label: string; children: ReactNode }) {
   const { ref, fadeClass } = useOverflowFade<HTMLDivElement>();
+  // The chosen one is in sight when the row opens, also from a link.
+  useEffect(() => {
+    const row = ref.current;
+    const on = row?.querySelector<HTMLElement>("[aria-pressed=true]");
+    if (row && on) row.scrollLeft = on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2;
+  }, [ref]);
   return (
     <div ref={ref} role="group" aria-label={label} className={`oa-chips oa-chips-row no-scrollbar ${fadeClass}`}>
       {children}
