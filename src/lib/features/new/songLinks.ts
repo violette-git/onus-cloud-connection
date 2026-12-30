@@ -2,8 +2,12 @@
  * Many Suno links pasted at once: a list, a chat message or the words Suno's Share button copies. Short links are
  * looked up a few at a time and never faster than the worker allows one person (ASKS_A_MINUTE in src/suno/route.ts),
  * so a list of sixty goes through on its own instead of ending in "try again".
+ *
+ * Links to songs on other sites are found too (readSongPages). ONUS keeps those as they are and never opens them.
  */
+import { parseMusicLink } from "../../musicLinks";
 import { findSunoLinks } from "../../suno";
+import { TOOLS, toolLinkOk, type ToolId } from "../../tools";
 import type { Lookup, SunoLinkAnswer } from "./sunoLink";
 
 export interface PastedLink {
@@ -59,6 +63,45 @@ export function readPaste(text: string): { links: PastedLink[]; more: number } {
   });
   return { links, more: Math.max(0, found.length - links.length) };
 }
+
+/* ------------------------------------------------------------------ songs on other sites */
+
+/** Which tool a link belongs to: the tool's own site says so, a music site such as YouTube is "other", anything else null. */
+export function pageTool(url: string): ToolId | null {
+  if (!url) return null;
+  const own = TOOLS.find((t) => t.id !== "other" && t.linkPattern && toolLinkOk(t.id, url));
+  return own?.id ?? (parseMusicLink(url) ? "other" : null);
+}
+
+export interface SongPage {
+  url: string;
+  tool: ToolId;
+  /** The song's name, when the pasted line plainly gives it. */
+  title: string;
+}
+
+// The start of a web address inside other words. (No lookbehind: older iPhones can't read a script that has one.)
+const PAGE_IN_TEXT = /(^|[^A-Za-z0-9@._~%/&?=#-])(https?:\/\/[^\s<>"'`\\,|\u200b-\u200f\u2028-\u202f\u2060\ufeff]+)/gi;
+const AFTER_PAGE = /[.;:!?)\]}*\u2026\u201d\u2019]+$/;
+
+/** Every link to a song on another tool's site or a music site in pasted text, in order and each one once. */
+export function readSongPages(text: string): { pages: SongPage[]; more: number } {
+  const t = text.slice(0, 200_000);
+  const found = new Map<string, SongPage>();
+  for (const m of t.matchAll(PAGE_IN_TEXT)) {
+    const url = m[2]!.replace(AFTER_PAGE, "").replace(/^http:/i, "https:");
+    const tool = pageTool(url);
+    if (!tool || found.has(url)) continue;
+    const at = m.index + m[1]!.length;
+    const before = t.slice(t.lastIndexOf("\n", at - 1) + 1, at);
+    found.set(url, { url, tool, title: /https?:\/\//i.test(before) ? "" : nameIn(before) });
+  }
+  const pages = [...found.values()];
+  return { pages: pages.slice(0, PASTE_MOST), more: Math.max(0, pages.length - PASTE_MOST) };
+}
+
+/** Is there any song link in this text, on Suno or somewhere else? */
+export const hasSongLink = (text: string): boolean => readPaste(text).links.length > 0 || readSongPages(text).pages.length > 0;
 
 /** A little under the worker's 30 a minute, so the boxes on the page can still ask too. */
 export const LOOKUPS_A_MINUTE = 24;

@@ -1,13 +1,16 @@
 /**
- * /songs/new, the one box for adding songs: song files, a ZIP of them and pasted Suno links all go in the same place.
+ * /songs/new, the one box for adding songs: song files, a ZIP of them and pasted links all go in the same place.
  * Files say their own title, Suno link, name, cover and lyrics (read on this device), so a tagged Suno download needs
  * nothing typed. The person picks one AI label for them all, answers the rights questions once, and presses one button.
  *
  * A song shared from another app (Share in the Suno app, then ONUS) lands here too, as /songs/new?shared=1: see
  * src/lib/features/new/shareIn.ts. It only fills the list. Nothing goes up until the person presses Add.
  *
- * Songs from other tools, and anyone who wants every field at once, use the full form: /songs/new?tool=...
- * (src/pages/SongNew.tsx). The list and the sending are in src/hooks/useAddSongs.ts.
+ * Files that don't say they are from Suno get one question for all of them: what were they made with? The genres,
+ * style and credits they share are filled in from the person's last song made the same way.
+ *
+ * Anyone who wants every field at once uses the full form: /songs/new?tool=... (src/pages/SongNew.tsx). The list and
+ * the sending are in src/hooks/useAddSongs.ts.
  *
  * The "Song file uploads" switch (feature_flags.song_files) and the file storage only stop the files: songs still go
  * up as links, with the details read from the files.
@@ -18,7 +21,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertCircle, ArrowRight, Check, ChevronDown, FolderOpen, Info, Plus } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { peekDraft, useDraft } from "../hooks/useDraft";
-import { useAddSongs, type AddRow } from "../hooks/useAddSongs";
+import { useAddSongs, type AddRow, type FileRights } from "../hooks/useAddSongs";
 import { useFlag } from "../lib/flags";
 import { friendlyError } from "../lib/errors";
 import { fetchIsRadioAdmin } from "../lib/features/radioStream";
@@ -35,17 +38,33 @@ import {
   type MySongForFiles,
 } from "../lib/features/songFile";
 import { confirmSunoName, fetchMySunoNames, sunoNameKeys } from "../lib/features/sunoNames";
-import { goingNow, orderRows, type RowPlan } from "../lib/features/new/addSongs";
-import { readPaste } from "../lib/features/new/songLinks";
+import { askedRows, canChoose, choiceLabel, goingNow, orderRows, toolChoices, toolIdOf, type RowPlan, type ToolChoice } from "../lib/features/new/addSongs";
+import { hasSongLink, readPaste, readSongPages } from "../lib/features/new/songLinks";
 import { looksPasted } from "../lib/features/new/sunoLink";
 import { justAdded, rememberAdded, type JustAdded } from "../lib/features/new/justAdded";
 import { SHARED_EVENT, giveBack, readShared, registerShareSource, takeShared, type SharedIn } from "../lib/features/new/shareIn";
 import { webShareSource } from "../lib/features/new/shareInWeb";
-import { toolInfo, type AiLevel } from "../lib/tools";
+import { filePlanOptions, radioPreview } from "../lib/features/songToolRules";
+import { toolInfo, type AiLevel, type ToolId } from "../lib/tools";
 import { canShareIn } from "../native/shareIn";
 import { AddSongRow, RowCover } from "../components/add/AddRow";
-import { BatchRights, NO_ANSWERS, StandingLine, rightsMissing, type RightsAnswers, type RightsErrors } from "../components/add/BatchRights";
+import {
+  BatchRights,
+  NO_ANSWERS,
+  NO_TOOL_ANSWERS,
+  OTHER_PLAN,
+  RightsHeading,
+  StandingLine,
+  ToolRights,
+  rightsMissing,
+  toolRightsMissing,
+  type RightsAnswers,
+  type RightsErrors,
+  type ToolAnswers,
+  type ToolRightsErrors,
+} from "../components/add/BatchRights";
 import { FinishSongs, lacksGenre, type FinishSong } from "../components/add/FinishSongs";
+import { MadeWith } from "../components/add/MadeWith";
 import { Breadcrumbs } from "../components/Breadcrumbs";
 import { PageHeader } from "../components/Cards";
 import { Toggle, focusFirstInvalid } from "../components/Field";
@@ -60,7 +79,7 @@ const ACCEPT = ".mp3,.m4a,.wav,.zip,audio/mpeg,audio/mp4,audio/x-m4a,audio/wav,a
 /** Rows shown at first, and with each "Show more". */
 const FIRST = 12;
 const MORE = 40;
-const NO_LINKS = "There's no Suno song link in that. On Suno, open the song, choose Share, then Copy link.";
+const NO_LINKS = "There's no song link in that. Paste the link to the song itself. On Suno, open the song, choose Share, then Copy link.";
 const FULL_FORM = "/songs/new?tool=suno";
 const SHARED_NO_LINK = "What you shared has no Suno song link in it. On Suno, open the song, choose Share, then Copy link, and paste it here.";
 const SHARED_LOST = "Your phone didn't hand the file over. Choose it here instead.";
@@ -89,6 +108,9 @@ export default function AddSongsPage() {
 
   const [answers, setAnswers] = useState<RightsAnswers>(NO_ANSWERS);
   const [rightsErrors, setRightsErrors] = useState<RightsErrors>({});
+  const [toolAnswers, setToolAnswers] = useState<ToolAnswers>(NO_TOOL_ANSWERS);
+  const [toolErrors, setToolErrors] = useState<ToolRightsErrors>({});
+  const [madeError, setMadeError] = useState(false);
   const [level, setLevel] = useState<AiLevel | null>(null);
   const [levelError, setLevelError] = useState<string | undefined>();
   const [lyrics, setLyrics] = useState(true);
@@ -98,12 +120,15 @@ export default function AddSongsPage() {
   const [shown, setShown] = useState(FIRST);
   const formRef = useRef<HTMLFormElement>(null);
   const askRef = useRef<HTMLDivElement>(null);
+  const madeRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
 
   const free = !standing && answers.plan === "free";
   const mine = useMemo(() => songsQ.data ?? [], [songsQ.data]);
-  const box = useAddSongs({ uid, songs: mine, sendFiles: !paused && !free, names: namesQ.data ?? null });
-  const { rows, plans, running } = box;
+  /** Tools whose files stay behind, because of the plan they were made on. */
+  const behind = useMemo(() => new Set<ToolId>([...(free ? (["suno"] as const) : []), ...(Object.keys(toolAnswers.plans) as ToolId[]).filter((t) => toolAnswers.plans[t] === OTHER_PLAN)]), [free, toolAnswers.plans]);
+  const box = useAddSongs({ uid, songs: mine, sendFiles: !paused, behind, names: namesQ.data ?? null });
+  const { rows, plans, choices, running } = box;
   const ready = songsQ.isSuccess;
 
   /* What needed the person a moment ago stays at the top, so nothing jumps while they type. */
@@ -113,21 +138,53 @@ export default function AddSongsPage() {
     held.current = new Set([...plans].filter(([, p]) => p.need).map(([k]) => k));
   };
   const ordered = useMemo(() => orderRows(rows, plans, held.current), [rows, plans]);
-  const targets = useMemo(() => mine.filter((s) => !s.file_status && toolInfo(s.made_with ?? "suno").id === "suno").sort((a, b) => a.title.localeCompare(b.title)), [mine]);
+  const targets = useMemo(() => mine.filter((s) => !s.file_status && !toolInfo(s.made_with).linkOnly).sort((a, b) => a.title.localeCompare(b.title)), [mine]);
 
   const going = goingNow(plans);
   const goingFiles = going.filter((k) => plans.get(k)!.withFile).length;
   const makes = going.filter((k) => !plans.get(k)!.songId).length;
   const needs = rows.filter((r) => plans.get(r.key)?.need).length;
+  /** Songs that wait for the one question, which is asked when Add is pressed at the latest. */
+  const unsaid = rows.filter((r) => plans.get(r.key)?.need === "tool").length;
   const reading = rows.filter((r) => plans.get(r.key)?.group === "reading").length;
   const settled = rows.filter((r) => plans.get(r.key)?.group === "settled").length;
   const labelled = (r: AddRow) => {
     const id = plans.get(r.key)?.songId;
     return Boolean(id && box.songById.get(id)?.ai_level);
   };
-  const wantLabel = rows.filter((r) => plans.get(r.key)?.group !== "settled" && plans.get(r.key)?.group !== "done" && !labelled(r));
+  const live = (r: AddRow) => !["settled", "done", "reading"].includes(plans.get(r.key)?.group ?? "reading");
+  const isHuman = (r: AddRow) => choices.get(r.key) === "human";
+  const wantLabel = rows.filter((r) => !isHuman(r) && plans.get(r.key)?.group !== "settled" && plans.get(r.key)?.group !== "done" && !labelled(r));
   const withLyrics = rows.filter((r) => r.lyrics && plans.get(r.key)?.group !== "settled" && plans.get(r.key)?.group !== "done").length;
-  const hasFiles = rows.some((r) => r.kind === "file" && plans.get(r.key)?.group !== "settled" && !r.noFile);
+  /* The songs with files, by what they were made with: Suno's have their own questions, every other tool its own. */
+  const withFiles = rows.filter((r) => r.kind === "file" && live(r) && !r.noFile);
+  const sunoFiles = withFiles.some((r) => choices.get(r.key) === "suno");
+  const fileTools = [...new Set(withFiles.flatMap((r) => choices.get(r.key) ?? []).map(toolIdOf))].filter((t) => t !== "suno");
+  const toolBlocks = fileTools.map((id) => {
+    const by = withFiles.map((r) => choices.get(r.key)).filter((c): c is ToolChoice => Boolean(c && toolIdOf(c) === id));
+    return { id, heading: by.every((c) => c === "human") ? choiceLabel("human") : `Made with ${id === "other" ? "another tool" : toolInfo(id).label}` };
+  });
+  const hasFiles = sunoFiles || fileTools.length > 0;
+  const manyKinds = fileTools.length + (sunoFiles ? 1 : 0) > 1;
+  /** Why a tool's files stay off the radio, or null when they can play there. */
+  const noRadio = (c: ToolChoice | null | undefined): string | null => {
+    if (!c || c === "suno") return null;
+    const r = radioPreview({ tool: toolIdOf(c), madePlan: toolAnswers.plans[toolIdOf(c)] ?? null });
+    return r.ok ? null : r.text;
+  };
+  const goingRadio = going.filter((k) => plans.get(k)!.withFile && !noRadio(choices.get(k))).length;
+
+  /* The question about songs that don't say Suno. Once it is there it stays while they are, so the list doesn't jump. */
+  const asked = askedRows(rows);
+  const madeShown = useRef(false);
+  madeShown.current = asked.length > 0 || (madeShown.current && rows.some(canChoose));
+  const news = rows.filter((r) => live(r) && choices.get(r.key) && choices.get(r.key) !== "suno" && !plans.get(r.key)?.songId);
+  const mainChoice = box.tool && box.tool !== "suno" && news.some((r) => choices.get(r.key) === box.tool) ? box.tool : (news[0] && choices.get(news[0].key)) || "other";
+  const shared = box.detailsOf(mainChoice);
+  const detailsFor = (r: AddRow) => {
+    const c = choices.get(r.key);
+    return c && c !== "suno" ? box.detailsOf(c).details : null;
+  };
   const left = allowQ.data === undefined || isNoDailyLimit(allowQ.data) ? null : allowQ.data;
 
   /* Links people pasted are kept on this device until they are added. (Files can't be.) */
@@ -138,8 +195,10 @@ export default function AddSongsPage() {
     restored.current = true;
     const back = draft.links.flatMap((l) => readPaste(l.url).links.map((x) => ({ ...x, title: l.title })));
     if (back.length) box.addLinks(back);
+    const pages = draft.links.flatMap((l) => readSongPages(l.url).pages.map((x) => ({ ...x, title: l.title })));
+    if (pages.length) box.addPages(pages);
   }, [ready]);
-  const keep = JSON.stringify(rows.filter((r) => r.kind === "link" && r.state !== "done" && plans.get(r.key)?.group !== "settled").map((r) => ({ url: r.link, title: r.title })));
+  const keep = JSON.stringify(rows.filter((r) => r.kind === "link" && r.state !== "done" && plans.get(r.key)?.group !== "settled").map((r) => ({ url: r.page || r.link, title: r.title })));
   useEffect(() => {
     if (restored.current) setDraft({ links: JSON.parse(keep) });
   }, [keep, setDraft]);
@@ -270,26 +329,39 @@ export default function AddSongsPage() {
       askRef.current?.querySelector("button")?.focus();
       return;
     }
+    if (unsaid) {
+      setMadeError(true);
+      madeRef.current?.scrollIntoView({ block: "start" });
+      madeRef.current?.querySelector("input")?.focus({ preventScroll: true });
+      return;
+    }
     const wants = going.some((k) => {
       const r = rows.find((x) => x.key === k)!;
-      return !r.level && !labelled(r);
+      return !r.level && !labelled(r) && !isHuman(r);
     });
     const noLabel = wants && !level;
-    const wrong = goingFiles && !standing ? rightsMissing(answers) : {};
+    /** The tools whose files go up now. */
+    const sending = new Set(going.filter((k) => plans.get(k)!.withFile).map((k) => toolIdOf(choices.get(k) ?? "suno")));
+    const wrong = sending.has("suno") && !standing ? rightsMissing(answers) : {};
+    const others = [...sending].filter((t) => t !== "suno");
+    const otherWrong = toolRightsMissing(others, toolAnswers);
     setLevelError(noLabel ? "Pick the AI label that fits these songs. You decide which one." : undefined);
     setRightsErrors(wrong);
-    if (noLabel || Object.keys(wrong).length) {
+    setToolErrors(otherWrong);
+    if (noLabel || Object.keys(wrong).length || Object.keys(otherWrong).length) {
       requestAnimationFrame(() => focusFirstInvalid(formRef.current));
       return;
     }
-    let rights: Parameters<typeof box.send>[0]["rights"] = null;
-    if (goingFiles && standing) rights = { standing: true, plan: standing.plan, pro: standing.pro_group };
-    else if (goingFiles && answers.plan && answers.plan !== "free" && answers.pro) {
-      rights = { standing: false, plan: answers.plan, pro: answers.pro };
+    const rights: Partial<Record<ToolId, FileRights>> = {};
+    for (const t of others) if (toolAnswers.pro) rights[t] = { standing: false, plan: filePlanOptions(t).length ? (toolAnswers.plans[t] ?? null) : null, pro: toolAnswers.pro };
+    if (sending.has("suno") && standing) rights.suno = { standing: true, plan: standing.plan, pro: standing.pro_group };
+    else if (sending.has("suno") && answers.plan && answers.plan !== "free" && answers.pro) {
+      const suno: FileRights = { standing: false, plan: answers.plan, pro: answers.pro };
+      rights.suno = suno;
       if (answers.always)
         try {
           await setStandingRights(answers.plan, answers.pro, answers.mine, answers.license);
-          rights.standing = true;
+          suno.standing = true;
           void qc.invalidateQueries({ queryKey: standingKeys.mine(uid) });
         } catch {
           toast.show("ONUS could not keep your rights answers for next time. These songs still go up with them.", "info");
@@ -312,6 +384,8 @@ export default function AddSongsPage() {
     setSentKeys(null);
     setSharedNote(null);
     setLevel(null);
+    setToolAnswers(NO_TOOL_ANSWERS);
+    setToolErrors({});
     setShown(FIRST);
     window.scrollTo({ top: 0 });
   };
@@ -324,7 +398,7 @@ export default function AddSongsPage() {
   );
 
   if (sentKeys && !running)
-    return page(<Done uid={uid} rows={rows} plans={plans} sent={sentKeys} songById={box.songById} onAgain={again} handle={profile?.handle ?? null} byShare={byShare} />);
+    return page(<Done uid={uid} rows={rows} plans={plans} choices={choices} sent={sentKeys} songById={box.songById} onAgain={again} handle={profile?.handle ?? null} byShare={byShare} />);
 
   const full = rows.length > 0;
   const total = rows.filter((r) => ["queued", "working", "done", "limit", "failed"].includes(r.state)).length;
@@ -357,6 +431,23 @@ export default function AddSongsPage() {
             <div className="grid gap-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:items-start lg:gap-8">
               <section aria-labelledby="add-list-h" className="min-w-0">
                 {box.asking && !paused ? <NameQuestion name={box.asking} uid={uid} boxRef={askRef} error={askError} onNo={(n) => (setAskError(false), box.setNotMine((x) => [...x, n]))} onYes={() => setAskError(false)} /> : null}
+                {!running && (madeShown.current || news.length) ? (
+                  <MadeWith
+                    boxRef={madeRef}
+                    asked={madeShown.current ? Math.max(1, asked.length) : 0}
+                    options={toolChoices(asked)}
+                    tool={box.tool}
+                    onTool={(t) => {
+                      setMadeError(false);
+                      box.setTool(t);
+                    }}
+                    error={!madeError || !unsaid ? undefined : rows.length === 1 ? "Pick what you made it with." : "Pick what you made them with. One song can differ: open it in the list."}
+                    makes={news.length}
+                    details={shared.details}
+                    filled={shared.filled}
+                    onDetails={(c) => box.setDetails((d) => ({ ...d, ...c }))}
+                  />
+                ) : null}
                 <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                   <h2 id="add-list-h" className="text-xl">
                     {songs(rows.length)}
@@ -376,6 +467,10 @@ export default function AddSongsPage() {
                       onOpen={setOpenKey}
                       songs={box.songById}
                       targets={targets}
+                      choice={choices.get(r.key) ?? null}
+                      rest={box.tool}
+                      details={detailsFor(r)}
+                      noRadio={noRadio(choices.get(r.key))}
                       locked={running}
                       onPatch={box.patch}
                       onRemove={box.remove}
@@ -389,7 +484,7 @@ export default function AddSongsPage() {
                 ) : null}
               </section>
 
-              <form ref={formRef} onSubmit={(e) => void submit(e)} noValidate data-add-next className={cx("card flex min-w-0 flex-col gap-6 p-5", (running || standing || !hasFiles || paused || free) && "lg:sticky lg:top-20")} aria-label="Before they go up">
+              <form ref={formRef} onSubmit={(e) => void submit(e)} noValidate data-add-next className={cx("card flex min-w-0 flex-col gap-6 p-5", (running || !hasFiles || paused || (!fileTools.length && (standing || free))) && "lg:sticky lg:top-20")} aria-label="Before they go up">
                 {running ? (
                   <div role="status" aria-live="polite" className="flex flex-col gap-3">
                     <p className="font-display text-2xl font-extrabold uppercase stretch-75">
@@ -415,7 +510,8 @@ export default function AddSongsPage() {
                     {withLyrics ? (
                       <Toggle checked={lyrics} onChange={setLyrics} label={`Add the lyrics found in ${files(withLyrics)}`} description={lyrics ? "They show on the song's page." : "The lyrics stay out."} />
                     ) : null}
-                    {hasFiles && !paused ? (
+                    {manyKinds && sunoFiles && !paused ? <RightsHeading>Made with Suno</RightsHeading> : null}
+                    {sunoFiles && !paused ? (
                       standing ? (
                         <StandingLine standing={standing} />
                       ) : (
@@ -432,15 +528,34 @@ export default function AddSongsPage() {
                         />
                       )
                     ) : null}
-                    {goingFiles > 0 ? <p className="text-sm text-fg-muted">{goingFiles === 1 ? "It can play on ONUS Radio. Open the song to turn that off." : "They can all play on ONUS Radio. Open a song to turn that off."}</p> : null}
+                    {fileTools.length && !paused ? (
+                      <ToolRights
+                        tools={toolBlocks}
+                        headings={manyKinds}
+                        value={toolAnswers}
+                        onChange={(a) => {
+                          setToolAnswers(a);
+                          setToolErrors((x) => {
+                            const still = toolRightsMissing(fileTools, a);
+                            return Object.fromEntries(Object.entries(x).filter(([k]) => k in still));
+                          });
+                        }}
+                        errors={toolErrors}
+                      />
+                    ) : null}
+                    {goingRadio > 0 ? (
+                      <p className="text-sm text-fg-muted">
+                        {goingRadio < goingFiles ? `${songs(goingRadio)} can play on ONUS Radio. Open a song to turn that off.` : goingRadio === 1 ? "It can play on ONUS Radio. Open the song to turn that off." : "They can all play on ONUS Radio. Open a song to turn that off."}
+                      </p>
+                    ) : null}
                     {left !== null && goingFiles > left ? (
                       <Heads>
                         {left === 0 ? `You've added ${SONG_FILE_DAILY} files in the last day, so these files wait here for tomorrow.` : `${files(left)} can go today. The other ${goingFiles - left} wait here for tomorrow.`} The songs all go on your page now.
                       </Heads>
                     ) : null}
-                    {needs > 0 ? <Heads>{needs === 1 ? "1 song needs you first and stays in the list." : `${needs} songs need you first and stay in the list.`}</Heads> : null}
-                    <Button type="submit" size="lg" className="w-full" disabled={!going.length || reading > 0}>
-                      {reading ? "Reading the files" : going.length ? (makes ? `Add ${songs(going.length)}` : `Add ${files(going.length)}`) : "Add songs"}
+                    {needs > unsaid ? <Heads>{needs - unsaid === 1 ? "1 song needs you first and stays in the list." : `${needs - unsaid} songs need you first and stay in the list.`}</Heads> : null}
+                    <Button type="submit" size="lg" className="w-full" disabled={!(going.length + unsaid) || reading > 0}>
+                      {reading ? "Reading the files" : going.length + unsaid ? (makes + unsaid ? `Add ${songs(going.length + unsaid)}` : `Add ${files(going.length)}`) : "Add songs"}
                     </Button>
                   </>
                 )}
@@ -456,7 +571,7 @@ export default function AddSongsPage() {
           {!running ? <JustAddedList songs={justAdded(uid)} /> : null}
           {!running ? (
             <p className="text-sm text-fg-muted">
-              Made with another tool, or want to fill in everything?{" "}
+              Want to fill in everything yourself?{" "}
               <Link to={FULL_FORM} className="link font-semibold">
                 Use the full form
               </Link>
@@ -543,14 +658,14 @@ function PickBox({
               <FolderOpen className="h-5 w-5" aria-hidden /> {opening ? "Opening the ZIP" : "Choose files"}
             </button>
             <p className="max-w-sm text-sm font-medium">
-              MP3, WAV or M4A, or the ZIP from Suno's Download All. <span className="hidden [@media(pointer:fine)]:inline">You can also drop them anywhere on this page.</span>
+              MP3, WAV or M4A from any tool, or the ZIP from Suno's Download All. <span className="hidden [@media(pointer:fine)]:inline">You can also drop them anywhere on this page.</span>
             </p>
           </div>
         </div>
       )}
       <div className="min-w-0">
         <label htmlFor={`${id}-links`} className={full ? "sr-only" : "mb-2 block font-display text-lg font-bold"}>
-          {full ? "Paste more Suno links" : "Or paste Suno links"}
+          {full ? "Paste more song links" : "Or paste song links"}
         </label>
         <textarea
           id={`${id}-links`}
@@ -561,7 +676,7 @@ function PickBox({
           autoCapitalize="none"
           autoCorrect="off"
           spellCheck={false}
-          placeholder={full ? "Paste more Suno links" : "One link, or a whole list"}
+          placeholder={full ? "Paste more song links" : "One link, or a whole list"}
           className={cx("input resize-none", full && "h-12 py-[0.65rem]")}
           aria-invalid={error || undefined}
           aria-describedby={error ? `${id}-e` : undefined}
@@ -573,14 +688,14 @@ function PickBox({
             const next = e.target.value;
             setError(false);
             // A keyboard's own clipboard button puts a link in without a paste.
-            if (!(looksPasted(text, next) && readPaste(next).links.length && take(next))) setText(next);
+            if (!(looksPasted(text, next) && hasSongLink(next) && take(next))) setText(next);
           }}
           onKeyDown={(e) => {
             if (e.key !== "Enter" || e.shiftKey) return;
             e.preventDefault();
             take(text);
           }}
-          onBlur={() => void (readPaste(text).links.length && take(text))}
+          onBlur={() => void (hasSongLink(text) && take(text))}
         />
         {error ? (
           <p id={`${id}-e`} role="alert" className="field-error flex items-start gap-1.5">
@@ -665,6 +780,7 @@ function Done({
   uid,
   rows,
   plans,
+  choices,
   sent,
   songById,
   onAgain,
@@ -674,6 +790,7 @@ function Done({
   uid: string;
   rows: AddRow[];
   plans: Map<string, RowPlan>;
+  choices: Map<string, ToolChoice | null>;
   sent: string[];
   songById: Map<string, MySongForFiles>;
   onAgain: () => void;
@@ -694,7 +811,7 @@ function Done({
   const radio = played.filter((r) => r.onRadio).length;
   const [finish] = useState<FinishSong[]>(() =>
     up
-      .map((r) => ({ id: idOf(r), title: r.title.trim() || songById.get(idOf(r))?.title || "Untitled song", genres: songById.get(idOf(r))?.genres ?? [] }))
+      .map((r) => ({ id: idOf(r), title: r.title.trim() || songById.get(idOf(r))?.title || "Untitled song", genres: songById.get(idOf(r))?.genres ?? r.own.genres ?? [] }))
       .filter((s) => s.id && lacksGenre(s)),
   );
   /* What went up before these, when songs come one at a time. */
@@ -716,13 +833,20 @@ function Done({
       </span>
     </li>
   );
+  const isSuno = (r: AddRow) => (choices.get(r.key) ?? "suno") === "suno";
+  const links = fine.filter((r) => !r.result?.withFile);
+  const as = links.every(isSuno) ? (links.length === 1 ? "a Suno link" : "Suno links") : links.length === 1 ? "a link" : "links";
   const plays = !played.length
     ? up.some((r) => r.result?.withFile)
       ? null
-      : "They're on your page and play in Suno's own player. Add their files later to get them on the radio."
+      : up.every(isSuno)
+        ? "They're on your page and play in Suno's own player. Add their files later to get them on the radio."
+        : up.every((r) => toolInfo(toolIdOf(choices.get(r.key) ?? "suno")).linkOnly)
+          ? "They're on your page."
+          : "They're on your page. You can add their files there later."
     : radio === up.length
       ? "They're on your page, in the app and in line for the radio."
-      : `${radio ? `${radio} in line for the radio, ` : ""}${played.length} playing in the app${fine.length > played.length ? `, ${fine.length - played.length} as ${fine.length - played.length === 1 ? "a Suno link" : "Suno links"}` : ""}.`;
+      : `${radio ? `${radio} in line for the radio, ` : ""}${played.length} playing in the app${links.length ? `, ${links.length} as ${as}` : ""}.`;
   return (
     <>
       <div className="rounded-cut bg-accent px-6 py-8 text-accent-fg bold:shadow-print-lg sm:px-9 sm:py-10">
@@ -865,7 +989,7 @@ function FormDraft({ uid }: { uid: string }) {
   );
 }
 
-/** The person's songs that have no file: drop the files and ONUS finds them. Other tools' files go on the song page. */
+/** The person's songs that have no file: drop the files and ONUS finds them, or add one on its song page. */
 function NoFileYet({ songs: all }: { songs: MySongForFiles[] }) {
   const without = all.filter((s) => !s.file_status && !toolInfo(s.made_with ?? "suno").linkOnly);
   const suno = without.filter((s) => (s.made_with ?? "suno") === "suno");
@@ -897,7 +1021,7 @@ function NoFileYet({ songs: all }: { songs: MySongForFiles[] }) {
         ) : null}
         {others.length ? (
           <>
-            <p className="mt-3 text-sm text-fg-muted">Made with another tool: add the file on the song's own page.</p>
+            <p className="mt-3 text-sm text-fg-muted">{suno.length ? "Made with another tool: put" : "Put"} the file in the box above and say what you made it with, or add it on the song's own page.</p>
             {list(others, "#song-file")}
           </>
         ) : null}
