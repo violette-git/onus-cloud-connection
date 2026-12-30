@@ -3,7 +3,7 @@
 name: Trending check
 on:
   push:
-    branches: ["trending-top*", "trending-charts*", "app-fold-trending*"]
+    branches: ["trending-top*", "trending-charts*", "app-fold-trending*", "trending-part*", "app-trending-part*"]
   workflow_dispatch:
 concurrency:
   group: trending-${{ github.ref }}
@@ -23,7 +23,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - run: npm run test:trending && npm run test:track && PG_BIN="$(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1)" npm run test:trending-db
+      - run: npm run test:trending && npm run test:track && PG_BIN="$(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1)" npm run test:trending-db && PG_BIN="$(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1)" npm run test:radio-countdown-db
       - run: npx tsc --noEmit && npx vite build
       - run: npx playwright install --with-deps chromium
       - name: Look

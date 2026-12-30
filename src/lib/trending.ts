@@ -31,6 +31,11 @@ export interface TrendingSong {
   listeners: number | null;
   /** Likes in the last few days (the older ranking). Kept for callers that used it. */
   recentLikes: number;
+  /** Its place in yesterday's last chart, 0 when it was not in it, null when there is nothing to compare with. */
+  was?: number | null;
+  /** What brings it the most right now, and with how many people (hot_songs why and why_n). */
+  why?: string | null;
+  whyN?: number | null;
 }
 
 export interface RankedRow {
@@ -42,6 +47,9 @@ export interface RankedRow {
   heat: number | null;
   listeners: number | null;
   recentLikes: number;
+  was?: number | null;
+  why?: string | null;
+  whyN?: number | null;
 }
 
 const num = (v: unknown): number | null => {
@@ -66,6 +74,9 @@ export function readHotRows(data: unknown): RankedRow[] {
         heat: num(row.heat_count) ?? 0,
         listeners: num(row.play_count),
         recentLikes: num(row.like_count) ?? 0,
+        was: num(row.was),
+        why: typeof row.why === "string" ? row.why : null,
+        whyN: num(row.why_n),
       },
     ];
   });
@@ -90,7 +101,7 @@ export function mergeRanked(rows: RankedRow[], songs: Song[]): TrendingSong[] {
     const song = byId.get(r.song_id);
     if (!song || seen.has(song.id)) continue;
     seen.add(song.id);
-    out.push({ song, score: r.score, likes: r.likes, dislikes: r.dislikes, comments: r.comments, heat: r.heat, listeners: r.listeners, recentLikes: r.recentLikes });
+    out.push({ song, score: r.score, likes: r.likes, dislikes: r.dislikes, comments: r.comments, heat: r.heat, listeners: r.listeners, recentLikes: r.recentLikes, was: r.was ?? null, why: r.why ?? null, whyN: r.whyN ?? null });
   }
   return out;
 }
@@ -146,6 +157,52 @@ export function signalsLabel(item: Pick<TrendingSong, "likes" | "comments" | "he
   return parts.join(", ");
 }
 
+export interface Move {
+  way: "up" | "down" | "same" | "new";
+  by: number;
+  /** For screen readers and the tip on the arrow. */
+  label: string;
+}
+/** How far a song moved since yesterday's chart. Null when no chart was kept yesterday. */
+export function moveOf(rank: number, was: number | null | undefined): Move | null {
+  if (was === null || was === undefined) return null;
+  if (was <= 0) return { way: "new", by: 0, label: "New on the chart since yesterday" };
+  const by = Math.abs(was - rank);
+  if (!by) return { way: "same", by, label: "Same place as yesterday" };
+  return { way: rank < was ? "up" : "down", by, label: `${rank < was ? "Up" : "Down"} ${plural(by, "place", "places")} since yesterday` };
+}
+
+/** Why a song is on the chart, in one line, from the thing that brings it the most. Empty when there is nothing to say. */
+export function whyWords(item: Pick<TrendingSong, "why" | "whyN">): string {
+  const n = item.whyN ?? 0;
+  if (!item.why || n < 1) return "";
+  const people = plural(n, "person", "people");
+  switch (item.why) {
+    case "finish":
+      return `${people} heard it to the end in the last day`;
+    case "back":
+      return `${people} came back to it`;
+    case "like":
+      return `${people} liked it`;
+    case "comment":
+      return `${people} ${n === 1 ? "is" : "are"} talking about it`;
+    case "reaction":
+      return `${people} reacted to it`;
+    case "heat":
+      return `${people} gave it heat`;
+    case "playlist":
+      return `${people} put it in a playlist`;
+    case "share":
+      return `${people} came from a shared link`;
+    case "follow":
+      return `${people} followed the artist after it`;
+    case "again":
+      return n >= 12 ? `Found again after ${n >= 24 ? `${Math.floor(n / 12)} years` : "a year"}` : `Found again after ${n} months`;
+    default:
+      return "";
+  }
+}
+
 /** Score shown to people: whole numbers once it is 10 or more, one decimal below that. */
 export function formatScore(score: number | null): string {
   if (score === null) return "";
@@ -170,6 +227,7 @@ export const HOW_TRENDING_WORKS: string[] = [
   `Only what happens now counts. Everything fades to half its weight after about ${TRENDING_HALF_LIFE_DAYS} days, so a song that sat quiet for a year has the same chance as one from today.`,
   "Smaller artists get a lift, and so does a song that is growing faster than usual.",
   "An artist can have 2 songs in the top 20 and 10 in the top 100: their most popular ones. More only fit while there aren't enough artists to fill the chart.",
+  "The arrows compare with yesterday's last chart, and the line under a song says what brings it the most right now.",
   "The other charts use the same votes. Rising looks at the last 24 hours, and the monthly and all time charts never fade.",
   "Listening counts when you are signed in. Nobody can see who played what.",
 ];
