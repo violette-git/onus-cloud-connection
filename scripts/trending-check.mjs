@@ -97,7 +97,7 @@ async function app([name, w, h]) {
   await page.goto(`${BASE}/`);
   await page.getByRole("button", { name: "Songs", exact: true }).first().click({ timeout: 15000 });
   await page.locator(".oa-pick .oa-rows > li").nth(19).waitFor({ state: "attached", timeout: 20000 });
-  want(`${name}: Listen offers 20 songs`, (await total())[0] === 20, String((await total())[0]));
+  want(`${name}: Listen offers 20 songs and 6 for Second look`, (await total())[0] === 26, String((await total())[0]));
   want(`${name}: Listen fits the width`, (await wide(page)) <= 0);
   await page.screenshot({ path: `${OUT}/app-listen-${name}.png` });
   await page.goto(`${BASE}/explore`);
