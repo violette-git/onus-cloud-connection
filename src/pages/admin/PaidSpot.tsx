@@ -66,11 +66,14 @@ function Switch() {
       {(flags) => {
         const f = flags.find((x) => x.key === "paid_spot");
         if (!f) return <EmptyLine>The switch appears once the database update is in.</EmptyLine>;
+        const app = flags.find((x) => x.key === "paid_spot_app");
+        const flip = (key: string) => (enabled: boolean) => set.mutate({ key, enabled }, { onError: (e) => toast.error(friendlyError(e)) });
         return (
+          <div className="space-y-5">
           <Toggle
             checked={f.enabled}
             disabled={set.isPending}
-            onChange={(enabled) => set.mutate({ key: f.key, enabled }, { onError: (e) => toast.error(friendlyError(e)) })}
+            onChange={flip(f.key)}
             label="Show the paid spot"
             description={
               f.enabled
@@ -78,6 +81,20 @@ function Switch() {
                 : "Off. Nobody sees an ad, and ONUS says it runs no ads. Turning it on changes that wording too, so file the copyright contact form first."
             }
           />
+          {app && (
+            <Toggle
+              checked={app.enabled}
+              disabled={set.isPending}
+              onChange={flip(app.key)}
+              label="Show it in the phone app too"
+              description={
+                app.enabled && f.enabled
+                  ? "On. The card also stands on the app's Community tab."
+                  : 'It needs both switches. Before you turn it on, change "Contains ads" to Yes for ONUS in Google Play.'
+              }
+            />
+          )}
+          </div>
         );
       }}
     </Loadable>

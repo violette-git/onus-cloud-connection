@@ -30,7 +30,7 @@ const YES = APP ? ["/community"] : ["/", "/explore", "/forum"];
 const NO = APP ? ["/", "/explore", "/library", "/you", "/radio", "/chat"] : ["/radio", "/community", "/library", "/you", "/chat", "/collabs", "/songs/new", "/settings"];
 
 for (const [name, w, h] of SIZES) {
-  let on = false, asked = 0;
+  let on = false, webOnly = false, asked = 0;
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1.5, isMobile: w < 700, hasTouch: w < 1200, reducedMotion: "reduce" });
   await ctx.addInitScript(([k, v, app]) => { window.localStorage.setItem(k, v); if (app) window.sessionStorage.setItem("onus:app-look", "1"); }, [STORAGE_KEY, JSON.stringify(fakeSession()), APP]);
   await ctx.route(`${SUPABASE}/**`, (route) => {
@@ -38,9 +38,9 @@ for (const [name, w, h] of SIZES) {
     const res = mockRest(req.method(), req.url(), req.headers()["accept"] ?? "", fakeSession().user, req.postData() ?? null);
     const say = (v) => route.fulfill({ status: 200, headers: { ...res.headers, "content-type": "application/json" }, body: JSON.stringify(v) });
     if (req.method() !== "OPTIONS") {
-      if (path.endsWith("/rpc/paid_spot_now")) { asked++; return say(on ? SPOT : null); }
+      if (path.endsWith("/rpc/paid_spot_now")) { asked++; return say(on || webOnly ? SPOT : null); }
       if (path.endsWith("/rpc/admin_paid_spots")) return say({ today: "2027-01-12", spots: [{ ...SPOT, id: "2", name: "Sample coffee bar", starts_on: "2027-02-01", ends_on: "2027-02-28" }, { ...SPOT, starts_on: "2027-01-01", ends_on: "2027-01-31" }] });
-      if (path.endsWith("/feature_flags")) return say([{ key: "discord_link", enabled: true, label: "Discord link", description: "", updated_at: null, updated_by: null }, { key: "paid_spot", enabled: on, label: "Paid spot", description: "", updated_at: null, updated_by: null }]);
+      if (path.endsWith("/feature_flags")) return say([{ key: "discord_link", enabled: true, label: "Discord link", description: "", updated_at: null, updated_by: null }, { key: "paid_spot", enabled: on || webOnly, label: "Paid spot", description: "", updated_at: null, updated_by: null }, { key: "paid_spot_app", enabled: on, label: "Paid spot in the app", description: "", updated_at: null, updated_by: null }]);
     }
     return route.fulfill({ status: res.status, headers: res.headers, body: res.body ?? undefined });
   });
@@ -62,6 +62,12 @@ for (const [name, w, h] of SIZES) {
     await go("/privacy");
     want(`${name}: off, the privacy page says no ads`, (await page.getByText("we do not run ads").count()) === 1 && (await page.getByText("No money changes hands, ever").count()) === (APP ? 0 : 1));
 
+    if (APP) {
+      webOnly = true;
+      await go("/community");
+      want(`${name}: on for the website only, nothing in the app`, (await page.locator(".spot").count()) === 0);
+      webOnly = false;
+    }
     on = true;
     for (const p of YES) {
       await go(p);

@@ -6,6 +6,7 @@
 import type { ReactNode } from "react";
 import { X } from "lucide-react";
 import { SPOT_LABEL, useAdsOn, useMusicOn, usePaidSpot, useSpotHidden, type PaidSpot as Spot } from "../lib/features/paidSpot";
+import { useFlags } from "../lib/flags";
 import { cx } from "./ui";
 import "./paidSpot.css";
 
@@ -35,7 +36,9 @@ export function SpotCard({ spot, onHide, className }: { spot: Omit<Spot, "id">; 
 
 /** Put this where the card may stand. `wrap` holds what goes around it (a list item), and is left out with it. */
 export function PaidSpot({ className, wrap }: { className?: string; wrap?: (card: ReactNode) => ReactNode }) {
-  const { on } = useAdsOn();
+  // The app has a switch of its own on top: Google Play has to be told before the app shows ads.
+  const inApp = useFlags().flags.paid_spot_app === true;
+  const on = useAdsOn().on && inApp;
   const music = useMusicOn();
   const [hidden, hide] = useSpotHidden();
   const q = usePaidSpot(on && !hidden);

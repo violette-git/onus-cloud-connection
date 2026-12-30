@@ -570,9 +570,9 @@ export function CommunityPage() {
       <IfUsed to="/chat">
         <Section title="Chat rooms">
           <Rooms />
+          <PaidSpot className="mx-4 mt-4" />
         </Section>
       </IfUsed>
-      <PaidSpot className="mx-4 my-4" />
       <section className="oa-flyer" aria-label="Also on the wall">
         <h2>Also on the wall</h2>
         <ul>
