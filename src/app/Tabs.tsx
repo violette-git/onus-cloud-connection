@@ -45,7 +45,7 @@ import { HowTrendingWorks } from "../components/Trending";
 import { useToast } from "../components/Toast";
 import { ButtonLink } from "../components/ui";
 import { useDebounced } from "../hooks/useDebounced";
-import { useTrendingSongs, useWhoToFollow } from "../hooks/useDiscovery";
+import { useChart, useTrendingSongs, useWhoToFollow } from "../hooks/useDiscovery";
 import { useMySongs } from "../hooks/useSocial";
 import { useWaiting } from "../hooks/useWaiting";
 import { GENRE_PRESETS } from "../lib/constants";
@@ -59,8 +59,10 @@ import { cyrb53 } from "../lib/hash";
 import { PLATE_INKS } from "../lib/plate";
 import { PLAYLIST_SONG_SELECT, PROFILE_CARD, SONG_SELECT } from "../lib/selects";
 import { supabase } from "../lib/supabase";
-import { CHART, EXPLORE_TOP, HOME_TOP, NEXT_LINE, NEXT_TITLE } from "../lib/trending";
+import { chartWords, type ChartKind } from "../lib/charts";
+import { chartFrom, CHART, EXPLORE_TOP, HOME_TOP, NEXT_LINE, NEXT_TITLE } from "../lib/trending";
 import type { Playlist, PlaylistSong, ProfileMini, Song } from "../lib/types";
+import { SecondLookSection, ChartPicker, useChartPick } from "./charts";
 import { PlayAll } from "./Listen";
 import { Lead, Note, RowsLoading, Section, SongRows, TabHead } from "./parts";
 import { fetchSongsByIds, readPlayed, useLikedSongs } from "./songs";
@@ -135,6 +137,7 @@ export function AppExplore() {
           <div className="oa-peek"><SongRows songs={next.slice(0, 6)} from={NEXT_TITLE} /></div>
         </Section>
       )}
+      <SecondLookSection />
       <Link to="/guess" className="oa-guess">
         <span>
           <span className="oa-big">Guess who made it</span>
@@ -173,8 +176,49 @@ export function AppExplore() {
   );
 }
 
-/** The top 100 as songs to tap, and what fills it while fewer songs rank. */
+/** The charts: the Top 100 first, and the others from the row of chips on top. */
 export function TrendingPage() {
+  const pick = useChartPick();
+  const head = <ChartPicker pick={pick} />;
+  return pick.kind === "top" ? <TopPage head={head} /> : <ChartPage key={`${pick.kind} ${pick.of}`} kind={pick.kind} of={pick.of} label={pick.label} head={head} />;
+}
+
+function ChartPage({ kind, of, label, head }: { kind: ChartKind; of: string; label: string; head: ReactNode }) {
+  const { user } = useAuth();
+  const locked = kind === "following" && !user;
+  const q = useChart(kind, of, { enabled: !locked });
+  const w = chartWords(kind, label);
+  const ranked = (q.data?.items ?? []).map((x) => x.song);
+  const next = q.data?.next ?? [];
+  return (
+    <ListPage
+      title={w.title}
+      from={chartFrom(w.title)}
+      head={
+        <>
+          {head}
+          <Note>{w.line}</Note>
+        </>
+      }
+      songs={ranked}
+      numbered
+      loading={!locked && q.isLoading}
+      error={q.isError ? q.error : undefined}
+      retry={() => void q.refetch()}
+      empty={locked ? <SignInCard>Sign in to see what the people you follow like, talk about and keep.</SignInCard> : next.length ? null : <Note>{w.empty}</Note>}
+      foot={
+        next.length > 0 && (
+          <Section title={w.more}>
+            <SongRows songs={next} from={w.more} />
+          </Section>
+        )
+      }
+    />
+  );
+}
+
+/** The top 100 as songs to tap, and what fills it while fewer songs rank. */
+function TopPage({ head }: { head: ReactNode }) {
   const q = useTrendingSongs(EXPLORE_TOP);
   const ranked = (q.data?.items ?? []).map((x) => x.song);
   const next = q.data?.next ?? [];
@@ -182,6 +226,7 @@ export function TrendingPage() {
   return (
     <ListPage
       title={chart ? CHART : NEXT_TITLE}
+      head={head}
       songs={chart ? ranked : next}
       numbered={chart}
       loading={q.isLoading}
@@ -389,21 +434,22 @@ function usePlayList() {
   };
 }
 
-function ListPage({ title, songs, numbered, loading, error, retry, empty, foot }: { title: string; songs: Song[]; numbered?: boolean; loading: boolean; error?: unknown; retry?: () => void; empty: ReactNode; foot?: ReactNode }) {
+function ListPage({ title, from = title, head, songs, numbered, loading, error, retry, empty, foot }: { title: string; /** What the queue says it came from. */ from?: string; /** Under the title. */ head?: ReactNode; songs: Song[]; numbered?: boolean; loading: boolean; error?: unknown; retry?: () => void; empty: ReactNode; foot?: ReactNode }) {
   const player = useSongs();
   const play = usePlayList();
   return (
     <div className="oa-list pb-6">
       <h1 className="oa-title">{title}</h1>
+      {head}
       {songs.length > 0 && (
         <div className="oa-listkeys flex flex-wrap gap-3 px-4 pb-3">
-          <PlayAll onClick={() => void play(songs, title)} />
+          <PlayAll onClick={() => void play(songs, from)} />
           <button type="button" className="oa-btn" data-line aria-pressed={player.shuffled} onClick={() => player.setShuffled(!player.shuffled)}>
             <Shuffle className="h-5 w-5" aria-hidden /> Shuffle {player.shuffled ? "on" : "off"}
           </button>
         </div>
       )}
-      {error ? <ErrorState compact className="mx-4" error={error} onRetry={retry} /> : loading ? <RowsLoading rows={6} /> : songs.length ? <SongRows songs={songs} from={title} numbered={numbered} /> : empty}
+      {error ? <ErrorState compact className="mx-4" error={error} onRetry={retry} /> : loading ? <RowsLoading rows={6} /> : songs.length ? <SongRows songs={songs} from={from} numbered={numbered} /> : empty}
       {foot}
     </div>
   );

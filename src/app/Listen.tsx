@@ -6,6 +6,7 @@ import { ChevronDown, Play, Plus } from "lucide-react";
 import { LogoSideLockup } from "../components/Logo";
 import { AwayNote, WhileAway } from "../components/radio-player/WhileAway";
 import { useTrendingSongs } from "../hooks/useDiscovery";
+import { SecondLookSection } from "./charts";
 import { CHART, HOME_TOP, NEXT_TITLE } from "../lib/trending";
 import { RadioFaceView, SongFaceView } from "./Player";
 import { BellKey, SongRows, RowsLoading, Section } from "./parts";
@@ -74,6 +75,7 @@ function PickFirst({ head }: { head: ReactNode }) {
           {t.isLoading ? <RowsLoading /> : <SongRows songs={songs} from={CHART} numbered />}
         </Section>
       )}
+      <SecondLookSection />
       {next.length > 0 && (
         <Section title={NEXT_TITLE} to={songs.length ? undefined : "/explore?tab=trending"}>
           <SongRows songs={next} from={NEXT_TITLE} />

@@ -8,12 +8,12 @@ import { REQUEST_LIST_SELECT } from "../lib/selects";
 import type { SongRequest } from "../lib/types";
 import { displayName, formatDate } from "../lib/format";
 import { fetchFeed } from "../lib/features/feed";
-import { useTrendingSongs, useWhoToFollow } from "../hooks/useDiscovery";
+import { useChart, useTrendingSongs, useWhoToFollow } from "../hooks/useDiscovery";
 import { HOME_TOP, NEXT_TITLE } from "../lib/trending";
 import { PersonRow } from "../components/People";
 import { FeedCard } from "../components/feed/FeedCard";
 import { PostComposer } from "../components/Posts";
-import { TrendingMiniList, TrendingStrip } from "../components/Trending";
+import { SecondLook, TrendingMiniList, TrendingStrip } from "../components/Trending";
 import { EmptyState, ErrorState } from "../components/States";
 import { Button, ButtonLink } from "../components/ui";
 import { HomeWinners } from "../components/growth/Badges";
@@ -199,6 +199,11 @@ function Feed() {
   );
 }
 
+function SecondLookRow({ className }: { className?: string }) {
+  const q = useChart("second_look", "", { limit: 12 });
+  return <SecondLook songs={q.data?.next ?? []} className={className} />;
+}
+
 export default function Home() {
   const { profile } = useAuth();
   return (
@@ -215,6 +220,7 @@ export default function Home() {
             </ButtonLink>
           </div>
           <TrendingNowStrip className="mt-6 lg:hidden" />
+          <SecondLookRow className="mt-6" />
           <HomeWinners className="mt-6" />
           <div className="mt-6">
             <PostComposer />

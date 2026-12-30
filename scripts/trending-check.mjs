@@ -74,6 +74,18 @@ async function site([name, w, h]) {
     await page.waitForTimeout(300);
     want(`${name}: the last row is really drawn`, ((await rows.nth(99).boundingBox())?.height ?? 0) > 50);
     want(`${name}: still fits at the end`, (await wide(page)) <= 0, String(await wide(page)));
+    for (const [chart, words] of [["rising", "Rising now"], ["genre&of=beats", "Top on Beats"], ["all_time", "All time"]]) {
+      await page.goto(`${BASE}/explore?chart=${chart}`);
+      await page.getByRole("heading", { name: words, exact: true }).waitFor({ timeout: 20000 });
+      await page.locator("[aria-busy=true]").waitFor({ state: "detached", timeout: 15000 });
+      want(`${name}: ${words} fits the width`, (await wide(page)) <= 0, String(await wide(page)));
+      await page.screenshot({ path: `${OUT}/chart-${chart.split("&")[0]}-${name}.png` });
+    }
+    await page.goto(`${BASE}/`);
+    const look = page.locator("section", { has: page.getByRole("heading", { name: "Second look", exact: true }) }).last();
+    await look.scrollIntoViewIfNeeded();
+    want(`${name}: Second look has 12 songs`, (await look.locator("li").count()) === 12);
+    await page.screenshot({ path: `${OUT}/second-look-${name}.png` });
     await ctx.close();
 }
 
@@ -85,7 +97,7 @@ async function app([name, w, h]) {
   await page.goto(`${BASE}/`);
   await page.getByRole("button", { name: "Songs", exact: true }).first().click({ timeout: 15000 });
   await page.locator(".oa-pick .oa-rows > li").nth(19).waitFor({ state: "attached", timeout: 20000 });
-  want(`${name}: Listen offers 20 songs`, (await total())[0] === 20, String((await total())[0]));
+  want(`${name}: Listen offers 20 songs and 6 for Second look`, (await total())[0] === 26, String((await total())[0]));
   want(`${name}: Listen fits the width`, (await wide(page)) <= 0);
   await page.screenshot({ path: `${OUT}/app-listen-${name}.png` });
   await page.goto(`${BASE}/explore`);
@@ -104,6 +116,17 @@ async function app([name, w, h]) {
   want(`${name}: the last row is really drawn`, ((await page.locator("main .oa-rows > li").nth(99).boundingBox())?.height ?? 0) > 50);
   want(`${name}: still fits at the end`, (await wide(page)) <= 0);
   await page.screenshot({ path: `${OUT}/app-top100-${name}-end.png` });
+  for (const [chart, words] of [["rising", "Rising now"], ["genre&of=beats", "Top on Beats"], ["all_time", "All time"]]) {
+    await page.goto(`${BASE}/explore?tab=trending&chart=${chart}`);
+    await page.getByRole("heading", { name: words, exact: true }).waitFor({ timeout: 20000 });
+    await page.locator("main [aria-busy=true]").first().waitFor({ state: "detached", timeout: 15000 });
+    want(`${name}: ${words} fits the width`, (await wide(page)) <= 0, String(await wide(page)));
+    await page.screenshot({ path: `${OUT}/app-chart-${chart.split("&")[0]}-${name}.png` });
+  }
+  await page.goto(`${BASE}/explore`);
+  const look = page.getByRole("heading", { name: "Second look", exact: true });
+  await look.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: `${OUT}/app-second-look-${name}.png` });
   await ctx.close();
 }
 const APP = process.env.KIND === "app";
