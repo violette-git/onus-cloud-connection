@@ -97,6 +97,11 @@ export function isOptedOut(env: { doNotTrack?: string | null; noTrack?: string |
   return env.doNotTrack === "1" || env.noTrack === "1";
 }
 
+/** True on a developer's or a test's own computer: nothing it does belongs in the live counts or error list. */
+export function isOwnComputer(hostname: string): boolean {
+  return /^(localhost|127\.0\.0\.1|\[::1\])$/i.test(hostname);
+}
+
 const AID_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
 
 /** A random 22 character url-safe id (about 132 bits). */
