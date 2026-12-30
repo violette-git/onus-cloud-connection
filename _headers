@@ -1,0 +1,18 @@
+# Static files only (paths in _routes.json run _worker.js and do not get these).
+# The service worker and the app manifest must never be held in a cache, so updates reach people.
+/sw.js
+  Cache-Control: no-cache
+/manifest.webmanifest
+  Cache-Control: no-cache
+# Fonts of the player for other websites. Some sites frame it without an origin of its own.
+/embed-assets/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=604800
+# The description of the public API, for tools on other websites.
+/developers/openapi.json
+  Access-Control-Allow-Origin: *
+# Android asks here whether links to onus.social may open in the ONUS app. The keys, in order: the two Google signs the
+# app with now, the one it signed with first (the only one Play Console's own snippet names), and our test builds'.
+# It has to answer as JSON, without a redirect, on every address in the app's manifest.
+/.well-known/assetlinks.json
+  Cache-Control: public, max-age=600
