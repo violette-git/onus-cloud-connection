@@ -1,0 +1,36 @@
+name: Firebase keys check
+
+# Says only yes or no about the keys, never what is in them.
+on:
+  push:
+    branches: [firebase-check]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          APP_FILE: ${{ secrets.GOOGLE_SERVICES_JSON }}
+          SENDER: ${{ secrets.FCM_SERVICE_ACCOUNT }}
+          WANT: 7355a3a880a617da
+        run: |
+          python3 - <<'PY'
+          import json, os, hashlib
+          def say(k, v): print(f"::notice title={k}::{v}")
+          yes = lambda b: "yes" if b else "no"
+          same = lambda p: yes(hashlib.sha256((p or "").encode()).hexdigest()[:16] == os.environ["WANT"])
+          raw = os.environ["APP_FILE"]
+          say("app file is there", yes(raw))
+          if raw:
+              try:
+                  d = json.loads(raw)
+                  say("app file reads", "yes")
+                  say("app file is for the ONUS app", yes(any(c["client_info"]["android_client_info"]["package_name"] == "com.spottventures.onus" for c in d["client"])))
+                  say("app file is from the right project", same(d["project_info"]["project_id"]))
+              except Exception as e:
+                  say("app file reads", "no, " + type(e).__name__)
+          raw = os.environ["SENDER"]
+          say("sending key is in GitHub", yes(raw))
+          PY
