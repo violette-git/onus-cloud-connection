@@ -179,7 +179,7 @@ export function whyWords(item: Pick<TrendingSong, "why" | "whyN">): string {
   const people = plural(n, "person", "people");
   switch (item.why) {
     case "finish":
-      return `${people} heard it to the end in the last day`;
+      return `${people} finished it lately`;
     case "back":
       return `${people} came back to it`;
     case "like":

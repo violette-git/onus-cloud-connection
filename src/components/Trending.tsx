@@ -235,8 +235,11 @@ export function TrendingMiniRow({ item, rank }: { item: TrendingSong; rank?: num
   return (
     <Link to={`/songs/${song.id}`} className="flex items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-ink-800">
       {typeof rank === "number" ? (
-        <span className={cx("boxnum", rank <= 3 && "!bg-flare")} aria-hidden>
-          {String(rank).padStart(2, "0")}
+        <span className="flex w-8 shrink-0 flex-col items-center gap-1">
+          <span className={cx("boxnum", rank <= 3 && "!bg-flare")} aria-hidden>
+            {String(rank).padStart(2, "0")}
+          </span>
+          <MoveMark rank={rank} was={item.was} />
         </span>
       ) : (
         <SongCoverPlate song={song} title={song.title} className="h-10 w-10" />
@@ -245,7 +248,6 @@ export function TrendingMiniRow({ item, rank }: { item: TrendingSong; rank?: num
         {typeof rank === "number" && <span className="sr-only">Rank {rank}. </span>}
         <span className="block truncate font-display text-sm font-bold stretch-87 text-fg">{song.title}</span>
         <span className="flex min-w-0 items-center gap-1.5 font-mono text-xs text-fg-muted">
-          {typeof rank === "number" && <MoveMark rank={rank} was={item.was} className="shrink-0" />}
           <span className="truncate">{displayName(song.owner)}</span>
           <MadeTags id={song.id} song={song} />
         </span>
