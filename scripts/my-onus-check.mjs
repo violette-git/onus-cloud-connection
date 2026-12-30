@@ -70,7 +70,7 @@ for (const [name, w, h] of SIZES) {
       await go("/");
       await page.getByRole("button", { name: /menu/i }).first().click();
       await page.waitForTimeout(300);
-      want(`${name}: gone from the menu, the forum stays`, (await links("/collabs")) === 0 && (await page.getByRole("dialog").getByRole("link", { name: "Forum" }).count()) === 1);
+      want(`${name}: gone from the menu, the forum stays`, (await links("/collabs")) === 0 && (await page.getByRole("navigation", { name: "Mobile" }).getByRole("link", { name: "Forum", exact: true }).count()) === 1);
       await page.screenshot({ path: `${OUT}/menu-${name}.png` });
     }
 
