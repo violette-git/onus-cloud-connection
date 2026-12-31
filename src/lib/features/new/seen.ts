@@ -1,7 +1,7 @@
 /** "Seen" under what you wrote: worked out from messages.read_at and, in a group, from when each person last looked. */
 
 /** Nobody was told about this before it went live, so what was read earlier isn't shown. */
-export const SEEN_SINCE = "2026-12-31T00:00:00Z";
+export const SEEN_SINCE = "2026-12-31T05:06:00Z";
 const after = (a: string, b: string) => Date.parse(a) >= Date.parse(b);
 
 interface Said {
