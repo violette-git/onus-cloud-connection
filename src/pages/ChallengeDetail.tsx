@@ -32,6 +32,7 @@ import {
   enterChallenge,
   fetchChallenge,
   fetchEntries,
+  isTheirs,
   pickWinners,
   placeLabel,
   setChallengeStatus,
@@ -378,7 +379,7 @@ export default function ChallengeDetail() {
   const isJudge = judge.data === true;
   const isAdmin = admin.data === true;
   // The requester and the creator judge, so they can't enter.
-  const showEnter = !(user && (c.created_by === user.id || c.request?.requester_id === user.id));
+  const showEnter = !isTheirs(c, user?.id);
   const left = phase === "open" ? timeLeftText(c.ends_at) : phase === "upcoming" ? `Opens ${centralTimeText(c.starts_at)}` : null;
   const winners = list.filter((e) => e.winner_rank);
 
@@ -457,7 +458,20 @@ export default function ChallengeDetail() {
               <Trophy className="h-4 w-4" aria-hidden /> What winners get
             </h2>
             <p className="text-sm text-fg-soft">{CHALLENGE_PRIZE_LINE}</p>
-            <p className="mt-2 text-sm text-fg-muted">The person who asked for the song picks the winners.</p>
+            <p className="mt-2 text-sm text-fg-muted">
+              {c.from_request_id ? (
+                "The person who asked for the song picks the winners."
+              ) : c.creator ? (
+                <>
+                  <Link to={`/u/${c.creator.handle}`} className="link">
+                    {c.creator.display_name || `@${c.creator.handle}`}
+                  </Link>{" "}
+                  started this challenge and picks the winners.
+                </>
+              ) : (
+                "The person who started this challenge picks the winners."
+              )}
+            </p>
           </section>
         </aside>
       </div>

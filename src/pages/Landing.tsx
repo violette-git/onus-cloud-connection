@@ -10,6 +10,7 @@ import { CollabCard, RequestCard } from "../components/Cards";
 import { EmptyState, ErrorState, SkeletonCards } from "../components/States";
 import { Ticker } from "../components/Broadcast";
 import { HeroPlayer } from "../components/radio-player/HeroPlayer";
+import { ChallengeStrip } from "../components/growth/ChallengeHome";
 import { FoundingLeft } from "../components/growth/Founding";
 import { ButtonLink } from "../components/ui";
 import { LOOKING_FOR } from "../lib/constants";
@@ -109,6 +110,7 @@ export default function Landing() {
 
   return (
     <>
+      <ChallengeStrip />
       {/* Hero: the radio first. Headline, one line, the live player, then the two actions (phone order). */}
       <section className="relative overflow-hidden">
         <div className="container-onus pb-14 pt-10 sm:pb-20 sm:pt-16">
