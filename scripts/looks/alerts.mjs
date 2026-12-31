@@ -107,7 +107,8 @@ export default async ({ open, say, picture, seen, sideways, APP, SUPABASE }) => 
     await seen(slip(w));
     await w.waitForTimeout(600);
     say("the number on the tab", /^\(10\) /.test(await w.title()), await w.title());
-    say("the inbox number is clear of its word", await w.evaluate(() => { const a = document.querySelector('.nav-wide a[href="/inbox"]'); return a.querySelector(".al-n").getBoundingClientRect().right <= a.querySelector(".nav-word").getBoundingClientRect().left + 0.5; }));
+    // The inbox is an icon in the wide row, so its number has the account button beside it.
+    say("the inbox number is clear of the account button", await w.evaluate(() => document.querySelector('.nav-wide a[href="/inbox"] .al-n').getBoundingClientRect().right <= document.querySelector('.nav-wide button[aria-haspopup="menu"]').getBoundingClientRect().left + 0.5));
     await picture(w, "wide-slip");
   }
 
