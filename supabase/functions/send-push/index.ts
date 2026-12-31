@@ -177,6 +177,9 @@ function describe(n: Row, handle: string | null): { body: string; path: string }
       return { body: "Joined ONUS with your link.", path: "/invite" };
     case "battle_on":
       return { body: "Is up against you in a song battle.", path: "/battles" };
+    // Not sent to phones today (the database keeps it in ONUS), but it has its words like every other kind.
+    case "charted":
+      return { body: "Your song is on the Top 100.", path: "/explore?tab=trending" };
     default:
       return { body: "Did something new.", path: "/notifications" };
   }
