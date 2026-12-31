@@ -2,6 +2,7 @@
 import { displayName } from "../format";
 import { supabase } from "../supabase";
 import type { ProfileMini, Song } from "../types";
+import type { Mark } from "./messageActions";
 import { nameList } from "./sendSong";
 import type { AskResult, Friend } from "./sharedPlaylists";
 
@@ -23,6 +24,12 @@ export interface GroupMessage {
   has_song: boolean;
   song: Song | null;
   created_at: string;
+  /** Taken away by its writer. */
+  deleted?: boolean;
+  edited?: boolean;
+  /** The message it answers. */
+  reply?: string | null;
+  marks?: Mark[];
 }
 
 export interface GroupTalk {
@@ -39,7 +46,7 @@ export interface GroupRow {
   at: string;
   count: number;
   people: GroupPerson[];
-  last: Pick<GroupMessage, "what" | "body" | "has_song" | "hidden" | "sender" | "about" | "created_at"> | null;
+  last: Pick<GroupMessage, "what" | "body" | "has_song" | "hidden" | "deleted" | "sender" | "about" | "created_at"> | null;
   unread: number;
 }
 
@@ -85,7 +92,7 @@ export function groupLine(m: Pick<GroupMessage, "what" | "sender" | "about" | "b
   return m.body ? `${who(m.sender, true)} named the group ${m.body}` : `${who(m.sender, true)} took the group's name away`;
 }
 
-/** A look brings the whole talk or only what is new, with a little overlap: one list, each message once, oldest first. */
+/** A look brings the whole talk or only what is new or changed, with a little overlap: one list, each message once, oldest first. */
 export function mergeTalk(was: GroupTalk | undefined, now: GroupTalk): GroupTalk {
   if (!was) return now;
   const byId = new Map(was.messages.map((m) => [m.id, m]));

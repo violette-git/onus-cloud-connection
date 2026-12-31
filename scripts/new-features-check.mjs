@@ -56,7 +56,7 @@ const server = createServer(async (req, res) => {
   }
 }).listen(PORT);
 
-const browser = await chromium.launch({ channel: "chrome", args: ["--mute-audio", "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream", "--autoplay-policy=no-user-gesture-required"] });
+const browser = await chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: "chrome" }), args: ["--mute-audio", "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream", "--autoplay-policy=no-user-gesture-required"] });
 let bad = 0;
 const [part, parts] = /^\d+\/\d+$/.test(only ?? "") ? only.split("/").map(Number) : [1, 1];
 for (const f of readdirSync("scripts/looks").filter((x) => x.endsWith(".mjs") && (!only || parts > 1 || x === `${only}.mjs`)).sort().filter((_, i) => i % parts === part - 1)) {

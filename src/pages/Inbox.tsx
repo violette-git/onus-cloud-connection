@@ -61,7 +61,7 @@ function lastLine(g: GroupRow, me: string | undefined): string {
   if (!l) return "";
   if (l.what !== "say") return groupLine(l, me);
   const who = l.sender?.id === me ? "You" : displayName(l.sender);
-  return `${who}: ${l.hidden ? "a message ONUS took away" : [l.has_song ? "a song" : "", l.body].filter(Boolean).join(". ")}`;
+  return `${who}: ${l.hidden ? "a message ONUS took away" : l.deleted ? "a deleted message" : [l.has_song ? "a song" : "", l.body].filter(Boolean).join(". ")}`;
 }
 
 /** One conversation: who, what was said last, when, and how many you haven't read. */
@@ -152,7 +152,8 @@ export default function InboxPage() {
                 const text = (
                   <>
                     {c.last.sender_id === user?.id ? "You: " : ""}
-                    {c.last.has_song && (
+                    {c.last.deleted_at ? "a deleted message" : null}
+                    {c.last.has_song && !c.last.deleted_at && (
                       <>
                         <Music2 className="mr-1 inline h-3.5 w-3.5 align-[-2px]" aria-hidden />
                         {c.last.song ? c.last.song.title : "A song"}

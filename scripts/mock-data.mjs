@@ -22,6 +22,7 @@ import { mock_mood } from "./mock-mood.mjs";
 import { mock_moments } from "./mock-moments.mjs";
 import { mock_listening } from "./mock-listening.mjs";
 import { mock_more } from "./mock-more.mjs";
+import { mock_talk } from "./mock-talk.mjs";
 import { mock_sends } from "./mock-sends.mjs";
 import { ADMIN_LIVE_ROUTES, ADMIN_MOCK_ROUTES, ADMIN_RPCS, ADMIN_TABLES } from "./mock-admin.mjs";
 import { SOCIAL_MOCK_ROUTES, SOCIAL_TABLES } from "./mock-social.mjs";
@@ -588,6 +589,8 @@ export const tables = {
   ...SOCIAL_TABLES,
 };
 
+const TALK = mock_talk({ uuid, iso, ME, P2, P3, tables, groups: MORE.groups, said: TOGETHER.said });
+
 const rpcs = {
   trending_songs: () => [
     { song_id: uuid(702), recent_likes: 1 },
@@ -609,6 +612,7 @@ const rpcs = {
   ...HOURS.rpcs,
   ...SHOUTS.rpcs,
   ...TOGETHER.rpcs,
+  ...TALK.rpcs,
   ...MOOD.rpcs,
   radio_shout_may: () => true,
   radio_call_add: () => uuid(6507),
@@ -727,6 +731,7 @@ export function mockRest(method, urlString, accept = "", user = ME, body = null)
   const rows = applyFilters(tables[table] ?? [], url.searchParams);
   const range = { "content-range": `0-${Math.max(rows.length - 1, 0)}/${rows.length}` };
   if (method === "HEAD") return { status: 200, headers: { ...CORS, ...range }, body: null };
+  if (method === "POST" && body && /^(messages|chat_messages)$/.test(table)) TALK.post(table, JSON.parse(body));
   if (method !== "GET") return json(201, { id: uuid(999) });
   const single = accept.includes("vnd.pgrst.object");
   return json(200, single ? (rows[0] ?? null) : rows, range);
