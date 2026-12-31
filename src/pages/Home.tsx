@@ -17,6 +17,7 @@ import { PostComposer } from "../components/Posts";
 import { SecondLook, TrendingMiniList, TrendingStrip } from "../components/Trending";
 import { EmptyState, ErrorState } from "../components/States";
 import { Button, ButtonLink } from "../components/ui";
+import { ChallengeFlyer } from "../components/growth/ChallengeHome";
 import { HomeWinners } from "../components/growth/Badges";
 import { DaysCard } from "../components/DaysCard";
 import { IfUsed } from "../components/MyOnus";
@@ -230,6 +231,7 @@ export default function Home() {
               </ButtonLink>
             </span>
           </div>
+          <ChallengeFlyer className="mt-6" />
           <TrendingNowStrip className="mt-6 lg:hidden" />
           <SecondLookRow className="mt-6" />
           <IfUsed to="/challenges">

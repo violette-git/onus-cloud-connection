@@ -39,11 +39,14 @@ interface NavItem {
   end?: boolean;
   /** Shown in the Menu drawer only. The wide header row is full (it fills the 1072px signed in), so these stay out of it. */
   drawerOnly?: boolean;
+  /** Steps out of the wide row while Larger text makes it tight (index.css); the footer and Home still have it. */
+  roomy?: boolean;
 }
 const NAV_SIGNED_OUT: NavItem[] = [
   /* ONUS Radio leads the menu. Requests moved to the Menu drawer to make room in the wide row. */
   { to: "/radio", label: "Radio" },
   { to: "/explore", label: "Explore" },
+  { to: "/challenges", label: "Challenges", roomy: true },
   { to: "/requests", label: "Requests", drawerOnly: true },
   { to: "/collabs", label: "Collabs" },
   /* Finding collaborators: the artist search, in the Menu drawer (the wide row is full); linked from Collabs and Explore. */
@@ -294,8 +297,9 @@ function Navbar() {
 
   // NTS-style nav: condensed uppercase, and the page you are on flips to a paper block.
   const navText = "font-display text-sm font-[650] uppercase tracking-[0.04em] stretch-87 simple:normal-case simple:tracking-normal simple:stretch-100";
+  // Signed in, the row holds Home, Add songs and the bells too, so its links stand closer together.
   const linkClass = ({ isActive }: { isActive: boolean }) =>
-    cx("flex h-12 items-center rounded-sm px-3 transition-colors", navText, isActive ? "bg-paper text-accent-fg" : "text-fg-soft hover:bg-ink-800 hover:text-fg");
+    cx("flex h-12 items-center rounded-sm transition-colors", user ? "px-2" : "px-3", navText, isActive ? "bg-paper text-accent-fg" : "text-fg-soft hover:bg-ink-800 hover:text-fg");
   const iconLinkClass = ({ isActive }: { isActive: boolean }) =>
     cx("relative flex h-12 items-center gap-2 rounded-sm px-2.5 transition-colors", navText, isActive ? "bg-paper text-accent-fg" : "text-fg-soft hover:bg-ink-800 hover:text-fg");
 
@@ -309,7 +313,7 @@ function Navbar() {
           {/* The full row needs about 1000px, so it shows from 1280px; narrower screens use the Menu. With Larger text it tightens up to fit (see index.css). */}
           <nav aria-label="Main" className="nav-wide hidden items-center gap-0.5 xl:flex">
             {(user ? NAV_SIGNED_IN : NAV_SIGNED_OUT).filter((n) => !n.drawerOnly && shows(n.to)).map((n) => (
-              <NavLink key={n.to} to={n.to} end={n.end} className={linkClass}>
+              <NavLink key={n.to} to={n.to} end={n.end} className={(a) => cx(linkClass(a), n.roomy && "nav-roomy")}>
                 {n.label}
               </NavLink>
             ))}
@@ -332,7 +336,7 @@ function Navbar() {
                 <Plus className="h-4 w-4" aria-hidden />
                 <span className="nav-word">Add songs</span>
               </Link>
-              {/* The bell gave up its word for the button; its tip and its name still say it. */}
+              {/* The bell and the inbox gave up their words for the button and Challenges; their tips and names still say it. */}
               <NavLink
                 to="/notifications"
                 className={(a) => cx(iconLinkClass(a), "min-w-11 justify-center")}
@@ -347,17 +351,14 @@ function Navbar() {
               </NavLink>
               <NavLink
                 to="/inbox"
-                className={(a) => cx(iconLinkClass(a), "nav-tip")}
+                className={(a) => cx(iconLinkClass(a), "min-w-11 justify-center")}
                 data-tip="Inbox"
                 data-tip-align="end"
                 aria-label={unreadCount > 0 ? `Inbox, ${unreadCount} unread` : "Inbox"}
               >
-                <span className={cx("relative", unreadCount > 0 && "mr-2.5")}>
+                <span className="relative">
                   <Inbox className="h-5 w-5" aria-hidden />
                   <Count on n={unreadCount} style={{ top: -11, left: 11 }} />
-                </span>
-                <span className="nav-word" aria-hidden>
-                  Inbox
                 </span>
               </NavLink>
               <span className="ml-1">
@@ -462,6 +463,7 @@ function Footer() {
               <FootLink to="/scenes">City scenes</FootLink>
               <FootLink to="/mentors">Mentors</FootLink>
               <FootLink to="/invite">Invite people</FootLink>
+              <FootLink to="/challenges">Challenges</FootLink>
               <FootLink to="/play">Play: listen, vote and guess</FootLink>
               <FootLink to="/radio">ONUS Radio</FootLink>
               <FootLink to="/mood">Mood radio</FootLink>

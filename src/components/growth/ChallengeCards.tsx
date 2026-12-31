@@ -81,7 +81,7 @@ export function ThisWeeksChallenge({ className }: { className?: string }) {
     <section aria-labelledby="week-challenge-h" className={cx("card flex flex-col gap-3 border-accent/50 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6", className)}>
       <div className="min-w-0">
         <p className="label flex items-center gap-2 text-accent-text">
-          <Trophy className="h-4 w-4" aria-hidden /> This week's challenge
+          <Trophy className="h-4 w-4" aria-hidden /> {phase === "open" ? "Open challenge" : "Challenge"}
         </p>
         <h2 id="week-challenge-h" className="mt-1.5 normal-case text-xl font-[750] leading-snug">
           {c.title}

@@ -143,7 +143,7 @@ export function mock_growth({ uuid, iso, mini, byId, songs, videos, ME, P2, P3, 
       ["profile-badges-curator", `/u/${P2.handle}`, "Curator"],
       ["profile-videos-providers", `/u/${ME.handle}?tab=videos`, "Demo video: TikTok cut of Porch Light"],
       ["home-winners", "/", "Challenge winners"],
-      ["requests-challenge", "/requests", "This week's challenge"],
+      ["requests-challenge", "/requests", "Open challenge"],
       ["request-challenge-banner", `/requests/${uuid(102)}`, "This request is a weekly challenge"],
     ],
     liveRoutes: [
