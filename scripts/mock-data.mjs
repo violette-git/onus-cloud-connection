@@ -885,7 +885,7 @@ export const MOCK_ROUTES = [
   ["chat-last", "/chat", "Demo You: Demo reply: me, a slow one."],
   ["chat-room", "/chat/general", "Demo message from Discord"],
   ["chat-room-discord-note", "/chat/general", "This room is linked to the ONUS Discord server"],
-  ["chat-room-reply", "/chat/general", "Replying to Demo Discord Friend"],
+  ["chat-room-reply", "/chat/general", "Answers Demo Discord Friend"],
   ["chat-room-unlinked", "/chat/collabs", "Demo: looking for a singer"],
   ["chat-missing", "/chat/nope", "That chat room was not found"],
   /* admin console */

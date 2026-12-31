@@ -1,5 +1,6 @@
 // Listening parties, crews, city scenes, mentors and the invite chain, on the built site or app with demo data.
 import { togetherDemo } from "../mock-together.mjs";
+import { menu, openMenu, row } from "../talk-fingers.mjs";
 
 // Six minutes of a quiet tone: long enough for any demo song. 8 bit, 8 kHz.
 const wav = (() => {
@@ -52,7 +53,8 @@ export default async ({ open, say, picture, seen, sideways, APP }) => {
   const chat = p.getByTestId("party-chat");
   say("a message shows once", (await seen(chat.getByText("hello from me"))) && (await p.waitForTimeout(4500), (await chat.getByText("hello from me").count()) === 1));
   await picture(p, "party");
-  await chat.getByRole("button", { name: "Report this message" }).first().click();
+  await openMenu(p, row(p, "this one is my favorite"));
+  await menu(p).getByRole("button", { name: "Report", exact: true }).click();
   say("a report takes it off", await chat.getByText("this one is my favorite").waitFor({ state: "detached" }).then(() => true, () => false));
   await p.getByRole("button", { name: "Leave the music" }).click();
   say("leaving stops the music", !(await at(p)).on);

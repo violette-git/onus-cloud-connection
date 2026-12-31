@@ -1,20 +1,24 @@
 /** One song in the "Add songs" list: a compact line, what it still needs, and its details when opened. */
-import { memo, useId, useRef, type KeyboardEvent, type ReactNode } from "react";
+import { memo, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { AlertCircle, Check, ChevronDown, ExternalLink } from "lucide-react";
+import { AlertCircle, Check, ChevronDown, ExternalLink, ImagePlus } from "lucide-react";
 import type { AddRow, RowPatch } from "../../hooks/useAddSongs";
 import { useSunoLink } from "../../hooks/useSunoLink";
 import { canonicalSunoUrl } from "../../lib/features/songTools";
-import { hasShortLink } from "../../lib/features/new/sunoLink";
-import type { RowPlan } from "../../lib/features/new/addSongs";
+import { hasShortLink, looksPasted } from "../../lib/features/new/sunoLink";
+import { canChoose, pageWrong, toolChoices, toolIdOf, type RowPlan, type SongDetails, type ToolChoice } from "../../lib/features/new/addSongs";
+import { friendlyError } from "../../lib/errors";
+import { openPhoto } from "../../lib/features/pictures";
+import { findSunoLink } from "../../lib/suno";
 import { clockText } from "../../lib/features/radio";
 import type { SendPhase } from "../SongFile";
 import type { MySongForFiles } from "../../lib/features/songFile";
 import { TITLE_MAX } from "../../lib/fileMatch";
-import { AI_LEVELS, aiLevelInfo, toolInfo, type AiLevel } from "../../lib/tools";
+import { AI_LEVELS, aiLevelInfo, toolInfo, toolLinkOk, type AiLevel } from "../../lib/tools";
 import { CoverPlate } from "../CoverPlate";
 import { SunoLinkLine } from "../SunoLinkField";
 import { Button, cx } from "../ui";
+import { DetailsFields, OwnTool } from "./MadeWith";
 
 const songName = (s: { title: string } | undefined) => s?.title.trim() || "Untitled song";
 
@@ -51,6 +55,48 @@ function OwnLabel({ value, onChange, disabled }: { value: AiLevel | null; onChan
   );
 }
 
+/** The song's own picture, for songs whose file brings none along. */
+function PickCover({ row, disabled, onPick }: { row: AddRow; disabled: boolean; onPick: (cover: Blob, url: string) => void }) {
+  const input = useRef<HTMLInputElement>(null);
+  const [error, setError] = useState<string | null>(null);
+  return (
+    <div>
+      <input
+        ref={input}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        tabIndex={-1}
+        aria-hidden
+        data-testid="row-cover"
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          e.target.value = "";
+          if (!file) return;
+          setError(null);
+          openPhoto(file).then(
+            (p) => onPick(file, p.url),
+            (err) => setError(friendlyError(err)),
+          );
+        }}
+      />
+      <div className="flex items-center gap-3">
+        <RowCover row={row} className="h-16 w-16" />
+        <Button variant="secondary" size="sm" className="h-11" disabled={disabled} onClick={() => input.current?.click()}>
+          <ImagePlus className="h-4 w-4" aria-hidden /> {row.coverUrl ? "Change cover" : "Add a cover"}
+        </Button>
+      </div>
+      {error ? (
+        <p role="alert" className="field-error">
+          {error}
+        </p>
+      ) : (
+        <p className="field-hint">Everyone can see it. ONUS uses the middle square of the picture.</p>
+      )}
+    </div>
+  );
+}
+
 /** Enter goes to the next box in the list, and after the last one to what comes next on the page. */
 function toNext(e: KeyboardEvent<HTMLInputElement>) {
   if (e.key !== "Enter") return;
@@ -69,15 +115,22 @@ interface Props {
   open: boolean;
   onOpen: (key: string | null) => void;
   songs: Map<string, MySongForFiles>;
-  /** The person's own Suno songs that have no file yet. */
+  /** The person's own songs that have no file yet. */
   targets: MySongForFiles[];
+  /** What this one was made with, null while nobody has said, and what the rest were made with. */
+  choice: ToolChoice | null;
+  rest: ToolChoice | null;
+  /** Genres, style and credits this one gets unless it has its own. Null for Suno songs. */
+  details: SongDetails | null;
+  /** Why it can't play on the radio, in words. */
+  noRadio: string | null;
   locked: boolean;
   onPatch: RowPatch;
   onRemove: (key: string) => void;
 }
 
 export const AddSongRow = memo(
-  function AddSongRow({ row, plan, held, open, onOpen, songs, targets, locked, onPatch, onRemove }: Props) {
+  function AddSongRow({ row, plan, held, open, onOpen, songs, targets, choice, rest, details, noRadio, locked, onPatch, onRemove }: Props) {
     const id = useId();
     const busy = locked || row.state === "queued" || row.state === "working" || row.state === "done";
     /** A change by hand also clears what went wrong last time. */
@@ -85,14 +138,17 @@ export const AddSongRow = memo(
     const link = useSunoLink(row.link, (l) => set({ link: l, linkError: null, finding: false }));
     const makes = !plan.songId && !row.madeSongId;
     const song = plan.songId ? songs.get(plan.songId) : undefined;
+    const tool = choice ? toolIdOf(choice) : "suno";
     const title = song && row.pick ? songName(song) : row.title.trim() || (song ? songName(song) : row.name);
 
     // A box that was asked for stays while the row is held, or it would vanish at the first letter typed.
-    const asked = useRef({ title: false, link: false });
-    asked.current = { title: plan.need === "title" || (held && asked.current.title), link: plan.need === "link" || (held && asked.current.link) };
+    const asked = useRef({ title: false, link: false, page: false });
+    asked.current = { title: plan.need === "title" || (held && asked.current.title), link: plan.need === "link" || (held && asked.current.link), page: plan.need === "page" || (held && asked.current.page) };
     const boxes = makes && plan.group !== "settled";
     const askTitle = boxes && asked.current.title;
-    const askLink = boxes && asked.current.link;
+    const askLink = boxes && asked.current.link && choice === "suno";
+    const askPage = boxes && asked.current.page && choice !== "suno";
+    const hear = row.page ? (toolLinkOk("other", row.page.trim()) ? row.page.trim() : null) : row.link;
     const moving = plan.group === "moving";
 
     const titleBox = (label: ReactNode, ask: boolean) => (
@@ -101,9 +157,9 @@ export const AddSongRow = memo(
           <label htmlFor={`${id}-t${ask ? "a" : ""}`} className="field-label">
             {label}
           </label>
-          {ask && row.kind === "link" && !row.linkError ? (
-            <a href={row.link} target="_blank" rel="noopener noreferrer" className="link -my-3 inline-flex min-h-11 items-center gap-1 text-sm">
-              Hear it on Suno <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+          {ask && row.kind === "link" && !row.linkError && hear ? (
+            <a href={hear} target="_blank" rel="noopener noreferrer" className="link -my-3 inline-flex min-h-11 items-center gap-1 text-sm">
+              {row.page ? "Hear it" : "Hear it on Suno"} <ExternalLink className="h-3.5 w-3.5" aria-hidden />
             </a>
           ) : null}
         </div>
@@ -155,6 +211,45 @@ export const AddSongRow = memo(
         </div>
       );
     };
+    /** The song's page anywhere but Suno. Only a song without a file has to have one. */
+    const pageBox = (ask: boolean) => {
+      const page = row.page.trim();
+      const bad = plan.need === "page" || !toolLinkOk(tool, page);
+      const boxId = `${id}-p${ask ? "a" : ""}`;
+      return (
+        <div>
+          <label htmlFor={boxId} className="field-label">
+            Song link {row.kind === "file" ? <span className="ml-1 font-normal text-fg-subtle">(optional)</span> : null}
+          </label>
+          <input
+            id={boxId}
+            className="input"
+            type="url"
+            inputMode="url"
+            autoComplete="off"
+            autoCapitalize="none"
+            spellCheck={false}
+            enterKeyHint={ask ? "next" : "done"}
+            placeholder={toolInfo(tool).linkExample ?? "https://..."}
+            value={row.page}
+            maxLength={400}
+            disabled={busy}
+            onChange={(e) => {
+              const suno = looksPasted(row.page, e.target.value) ? findSunoLink(e.target.value) : null;
+              // A Suno link pasted here makes it a Suno song after all.
+              if (suno && suno.kind !== "other") set({ link: suno.url, linkError: null, page: "", ...(row.kind === "file" ? { tool: "suno" } : { bare: false, tool: null }) });
+              else set({ page: e.target.value });
+            }}
+            aria-invalid={bad || undefined}
+            aria-describedby={`${boxId}h`}
+            {...(ask ? { "data-ask": "", onKeyDown: toNext } : {})}
+          />
+          <p id={`${boxId}h`} className={cx("field-hint", bad && page && "text-danger")}>
+            {bad && page ? pageWrong(choice ?? "other") : row.kind === "link" ? "People press it to hear the song on its own site." : tool === "other" ? "Link to it anywhere, if it has one." : `Its page on ${toolInfo(tool).label}, if it has one.`}
+          </p>
+        </div>
+      );
+    };
     const pickBox = (label: string, among: MySongForFiles[], ask: boolean) => (
       <div>
         <label htmlFor={`${id}-s`} className="field-label">
@@ -172,6 +267,9 @@ export const AddSongRow = memo(
       </div>
     );
 
+    const mine = targets.filter((s) => toolInfo(s.made_with).id === tool);
+    // The song it went with stays in the list, so another take with its name can be made a new song.
+    if (song && tool !== "suno" && !mine.includes(song)) mine.push(song);
     const warn = plan.group === "needs";
     return (
       <li className={cx("min-w-0 border-b border-ink-600 last:border-b-0", warn && "bg-warn/[0.06]")}>
@@ -196,11 +294,12 @@ export const AddSongRow = memo(
           />
         ) : null}
 
-        {!open && !busy && (askTitle || askLink || ["which", "file", "name", "elsewhere"].includes(plan.need ?? "")) ? (
+        {!open && !busy && (askTitle || askLink || askPage || ["which", "file", "name", "elsewhere"].includes(plan.need ?? "")) ? (
           <div className="flex flex-col gap-3 px-3 pb-4 sm:pl-[4.75rem] sm:pr-4">
             {askTitle ? titleBox("Title", true) : null}
             {askLink ? linkBox(true) : null}
-            {plan.need === "which" && row.match.kind === "ambiguous" ? pickBox("Which song is it?", row.match.songIds.map((s) => songs.get(s)).filter((s): s is MySongForFiles => Boolean(s)), true) : null}
+            {askPage ? pageBox(true) : null}
+            {plan.need === "which" ? pickBox("Which song is it?", plan.among.map((s) => songs.get(s)).filter((s): s is MySongForFiles => Boolean(s)), true) : null}
             {plan.need === "file" && !plan.songId ? (
               <div>
                 <Button variant="secondary" size="sm" className="h-11" onClick={() => set({ noFile: true })}>
@@ -234,15 +333,36 @@ export const AddSongRow = memo(
                 {row.artist ? `, made by ${row.artist} on Suno` : ""}
               </p>
             ) : null}
-            {row.kind === "file" && !row.madeSongId ? pickBox("This file is", targets, false) : null}
+            {canChoose(row) ? <OwnTool id={`${id}-m`} value={row.tool ?? (choice !== rest ? choice : null)} rest={rest} options={toolChoices([row])} disabled={busy} onChange={(t) => set({ tool: t })} /> : null}
+            {row.kind === "file" && !row.madeSongId && (tool === "suno" || mine.length || row.pick) ? pickBox("This file is", mine, false) : null}
             {makes ? titleBox("Title", false) : null}
-            {makes ? linkBox(false) : null}
-            {song?.ai_level && !row.madeSongId ? <p className="text-sm text-fg-soft">AI label: {aiLevelInfo(song.ai_level)?.label}</p> : <OwnLabel value={row.level} onChange={(level) => set({ level })} disabled={busy} />}
+            {makes ? (tool === "suno" ? linkBox(false) : pageBox(false)) : null}
+            {makes && details ? (
+              <>
+                <PickCover
+                  row={row}
+                  disabled={busy}
+                  onPick={(cover, coverUrl) => {
+                    if (row.coverUrl) URL.revokeObjectURL(row.coverUrl);
+                    set({ cover, coverUrl });
+                  }}
+                />
+                <fieldset disabled={busy} className="flex min-w-0 flex-col gap-5">
+                  <legend className="sr-only">Details of this song</legend>
+                  <DetailsFields value={{ ...details, ...row.own }} onChange={(c) => set({ own: { ...row.own, ...c } })} />
+                </fieldset>
+              </>
+            ) : null}
+            {song?.ai_level && !row.madeSongId ? <p className="text-sm text-fg-soft">AI label: {aiLevelInfo(song.ai_level)?.label}</p> : choice === "human" ? <p className="text-sm text-fg-soft">AI label: {aiLevelInfo("no_ai")?.label}</p> : <OwnLabel value={row.level} onChange={(level) => set({ level })} disabled={busy} />}
             {row.kind === "file" ? (
               <div className="flex flex-col gap-1">
-                <Tick checked={row.onRadio} disabled={busy} onChange={(onRadio) => set({ onRadio })}>
-                  Play it on ONUS Radio
-                </Tick>
+                {noRadio ? (
+                  <p className="py-2 text-sm text-fg-soft">Won't play on ONUS Radio. {noRadio}</p>
+                ) : (
+                  <Tick checked={row.onRadio} disabled={busy} onChange={(onRadio) => set({ onRadio })}>
+                    Play it on ONUS Radio
+                  </Tick>
+                )}
                 <Tick checked={row.explicit} disabled={busy} onChange={(explicit) => set({ explicit })}>
                   Explicit lyrics
                 </Tick>
@@ -272,9 +392,14 @@ export const AddSongRow = memo(
     a.locked === b.locked &&
     a.songs === b.songs &&
     a.targets === b.targets &&
+    a.choice === b.choice &&
+    a.rest === b.rest &&
+    a.details === b.details &&
+    a.noRadio === b.noRadio &&
     a.plan.group === b.plan.group &&
     a.plan.need === b.plan.need &&
     a.plan.text === b.plan.text &&
+    a.plan.among.join() === b.plan.among.join() &&
     a.plan.songId === b.plan.songId &&
     a.plan.withFile === b.plan.withFile,
 );

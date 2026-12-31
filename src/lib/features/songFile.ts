@@ -298,6 +298,10 @@ export interface MySongForFiles {
   made_with: string | null;
   ai_level: string | null;
   genres: string[] | null;
+  style: string | null;
+  credits: string | null;
+  /** The song's page on another tool's or music site. */
+  source_url: string | null;
   /** "active" or "hidden" when the song already has a file, null when it has none. */
   file_status: "active" | "hidden" | null;
 }
@@ -310,7 +314,7 @@ export const bulkFileKeys = {
 /** All of the person's ONUS songs, each marked with whether it already has a file. */
 export async function listMySongsForFiles(uid: string): Promise<MySongForFiles[]> {
   const [songs, files] = await Promise.all([
-    supabase.from("songs").select("id, title, suno_song_id, cover_url, cover_checked_at, created_at, made_with, ai_level, genres").eq("owner_id", uid).order("created_at", { ascending: false }).limit(500),
+    supabase.from("songs").select("id, title, suno_song_id, cover_url, cover_checked_at, created_at, made_with, ai_level, genres, style, credits, source_url").eq("owner_id", uid).order("created_at", { ascending: false }).limit(500),
     supabase.from("radio_tracks").select("song_id, status").eq("uploader_id", uid).neq("status", "removed").limit(1000),
   ]);
   const songRows = rows<Omit<MySongForFiles, "file_status">>(songs);
