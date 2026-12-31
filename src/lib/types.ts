@@ -990,6 +990,8 @@ export interface Challenge {
   created_at: string;
   closed_at: string | null;
   request?: Pick<SongRequest, "id" | "title" | "requester_id"> | null;
+  /** Who started it. They pick the winners when it came from no request. */
+  creator?: Pick<ProfileMini, "handle" | "display_name"> | null;
 }
 
 export interface ChallengeEntry {

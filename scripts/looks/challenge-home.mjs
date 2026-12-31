@@ -1,11 +1,12 @@
 // The open challenge where people land: the flyer on Home, the line on the front page and on the app's Listen screen,
 // and the way to it from the menus. It has to go away by itself when nothing is open.
+import { ME } from "../mock-data.mjs";
 const DAY = 86_400_000;
 const at = (days) => new Date(Date.now() + days * DAY).toISOString();
 const ONE = {
   id: "00000000-0000-4000-8000-000000009901", title: "The one nobody heard",
   brief: "Everybody has a song that deserved better. Enter the one you love that hardly anyone has played.\n\nOld or new, any style, any tool.",
-  from_request_id: null, starts_at: at(-1.1), ends_at: at(17.4), status: "open", created_by: null, created_at: at(-1.1), closed_at: null, request: null,
+  from_request_id: null, starts_at: at(-1.1), ends_at: at(17.4), status: "open", created_by: null, created_at: at(-1.1), closed_at: null, request: null, creator: { handle: "demo_host", display_name: "Demo Host" },
 };
 const json = (body) => (route) => route.fulfill({ status: 200, headers: { "content-type": "application/json", "access-control-allow-origin": "*" }, body: JSON.stringify(body) });
 const SIZES = [[320, 640], [390, 844], [360, 374], [474, 524], [344, 882], [656, 728], [752, 835], [844, 390], [1280, 900], [1440, 900]];
@@ -26,6 +27,14 @@ export default async ({ open, say, picture, seen, sideways, APP }) => {
 
   p = await go("/", { wide: !APP, entries: [{ id: "e1", challenge_id: ONE.id }] });
   say("someone who entered is told so", await seen(spot(p).getByText(/You're in/)));
+
+  p = await go("/", { wide: !APP, challenges: [{ ...ONE, created_by: ME.id }] });
+  say("whoever picks the winners is not asked to enter", await seen(spot(p).getByRole("link", { name: /See the entries|Judge/ })));
+  const one = (row) => open(`/challenges/${ONE.id}`, { routes: [["**/rest/v1/challenges?**", (r) => json(r.request().headers()["accept"]?.includes("object") ? row : [row])(r)], ["**/rest/v1/challenge_entries?**", json([])]] });
+  p = await one(ONE);
+  say("the page says who picks the winners", await seen(p.getByText("Demo Host started this challenge and picks the winners.")));
+  p = await one({ ...ONE, from_request_id: ONE.id, request: { id: ONE.id, title: "Demo request", requester_id: ONE.id } });
+  say("and it is the one who asked, when it came from a request", await seen(p.getByText("The person who asked for the song picks the winners.")));
 
   p = await go("/", { wide: !APP, challenges: [{ ...ONE, ends_at: at(-0.1) }] });
   await p.waitForTimeout(1500);
