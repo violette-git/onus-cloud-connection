@@ -7,7 +7,7 @@ import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight } from "lucide-react";
 import { useAuth } from "../../auth/AuthProvider";
-import { canEnterNow, challengeKeys, countdown, dayTabs, fetchChallenges, fetchEntryCounts, fetchHasEntered, lastDayText, timeLeftText } from "../../lib/features/challenges";
+import { canEnterNow, challengeKeys, countdown, dayTabs, fetchChallenges, fetchEntryCounts, fetchHasEntered, isTheirs, lastDayText, timeLeftText } from "../../lib/features/challenges";
 import { useShows } from "../../lib/myOnus";
 import type { Challenge } from "../../lib/types";
 import { buttonClass, cx } from "../ui";
@@ -50,13 +50,15 @@ function useEntered(id: string): boolean {
   return q.data === true;
 }
 
-function entriesLine(n: number, entered: boolean): string {
+function entriesLine(n: number, entered: boolean, judge: boolean): string {
+  if (judge) return n === 0 ? "You pick the winners. No entries yet." : `You pick the winners. ${n} ${n === 1 ? "entry" : "entries"} so far.`;
   if (entered) return n > 1 ? `You're in, with ${n - 1} ${n === 2 ? "other" : "others"}.` : "You're in, and you're first.";
   return n === 0 ? "No entries yet. Yours would be the first." : `${n} ${n === 1 ? "entry" : "entries"} so far.`;
 }
 
 function Flyer({ c, className }: { c: Challenge; className?: string }) {
   const entered = useEntered(c.id);
+  const judge = isTheirs(c, useAuth().user?.id);
   const counts = useQuery({ queryKey: challengeKeys.counts(c.id), queryFn: () => fetchEntryCounts([c.id]), staleTime: 60_000, retry: false });
   const left = countdown(c.ends_at);
   const tabs = dayTabs(c);
@@ -79,9 +81,9 @@ function Flyer({ c, className }: { c: Challenge; className?: string }) {
         <p className="chal-brief">{c.brief.split(/\n\s*\n/)[0]}</p>
         <div className="chal-act">
           <Link to={`/challenges/${c.id}`} className={buttonClass("primary", "md", "chal-go")}>
-            {entered ? "Hear the entries" : "Enter a song"} <ArrowRight className="h-4 w-4" aria-hidden />
+            {judge ? "See the entries" : entered ? "Hear the entries" : "Enter a song"} <ArrowRight className="h-4 w-4" aria-hidden />
           </Link>
-          <p>{counts.data ? entriesLine(counts.data.get(c.id) ?? 0, entered) : `Open until ${lastDayText(c.ends_at)}.`}</p>
+          <p>{counts.data ? entriesLine(counts.data.get(c.id) ?? 0, entered, judge) : `Open until ${lastDayText(c.ends_at)}.`}</p>
         </div>
       </div>
       {/* One tab for each day it runs. The days gone by are torn off, and the last one is the day it closes. */}
@@ -105,6 +107,7 @@ export function ChallengeFlyer({ className }: { className?: string }) {
 
 function Strip({ c }: { c: Challenge }) {
   const entered = useEntered(c.id);
+  const judge = isTheirs(c, useAuth().user?.id);
   return (
     <aside aria-label="Open challenge" className="chal-strip" data-testid="challenge-strip" data-tour="challenge">
       <Link to={`/challenges/${c.id}`}>
@@ -115,7 +118,7 @@ function Strip({ c }: { c: Challenge }) {
           <b>{c.title}</b>
         </span>
         <span className="chal-pill">
-          {entered ? "You're in" : "Enter"} <ArrowRight aria-hidden />
+          {judge ? "Judge" : entered ? "You're in" : "Enter"} <ArrowRight aria-hidden />
         </span>
       </Link>
     </aside>
