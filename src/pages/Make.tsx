@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowLeftRight, BookOpen, CalendarDays, Gift, Handshake, LifeBuoy, Music2, Radio, Repeat2, SplitSquareHorizontal, Users } from "lucide-react";
+import { Baby, ArrowLeftRight, BookOpen, CalendarDays, Gift, Handshake, LifeBuoy, Music2, Radio, Repeat2, SplitSquareHorizontal, Users } from "lucide-react";
 import { HubCard, PageHeader } from "../components/Cards";
 import { SomeHidden } from "../components/MyOnus";
 
@@ -68,6 +68,13 @@ export default function MakePage() {
           title="Request board"
           body="Post a song you want to hear, or claim a request and make it. Friends can back a request by promising to stream or share it."
           cta="See the request board"
+        />
+        <HubCard
+          to="/kids-songs"
+          icon={<Baby className="h-5 w-5" aria-hidden />}
+          title="Songs for kids"
+          body="Offer songs of yours, or a kids' version, for ONUS Kids. A person checks each one before a child hears it."
+          cta="Pick songs"
         />
         <HubCard
           to="/seals"

@@ -1,0 +1,16 @@
+create role anon nologin; create role authenticated nologin; grant usage on schema public to anon, authenticated;
+create schema auth; create table auth.users (id uuid primary key, banned_until timestamptz); grant usage on schema auth to anon, authenticated;
+create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.uid', true), '')::uuid $$;
+create type public.radio_track_status as enum ('active', 'hidden', 'removed');
+create table public.profiles (id uuid primary key, handle text, display_name text);
+create table public.songs (id uuid primary key default gen_random_uuid(), owner_id uuid, title text, cover_url text, ai_level text, hidden_at timestamptz, created_at timestamptz default now());
+create table public.song_lyrics (song_id uuid primary key, lyrics text);
+create table public.radio_tracks (id uuid primary key default gen_random_uuid(), song_id uuid, status public.radio_track_status default 'active', explicit boolean default false, r2_key text, car_r2_key text, duration_ms int, created_at timestamptz default clock_timestamp(), ok boolean default true);
+create function public.radio_track_cleared(t public.radio_tracks) returns boolean language sql stable as $$ select t.ok $$;
+create table public.feature_flags (key text primary key, enabled boolean not null default true, label text, description text, updated_at timestamptz default now());
+create table public.notifications (id uuid default gen_random_uuid(), user_id uuid, actor_id uuid, kind text, song_id uuid, read_at timestamptz);
+create function public.notification_kinds_add(p text[]) returns void language sql as $$ select $$;
+create function public.blocked_with(p uuid) returns uuid[] language sql stable as $$ select '{}'::uuid[] $$;
+create table public.logged (action text);
+create function public.admin_need(p_cap text) returns void language plpgsql stable as $$ begin if coalesce(current_setting('test.owner', true), '') <> 'yes' or p_cap <> 'roles' then raise exception 'Only ONUS admins can see this'; end if; end $$;
+create function public.admin_log(p_action text, p_type text, p_id text, p_detail jsonb) returns void language sql security definer as $$ insert into public.logged values (p_action) $$;

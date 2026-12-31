@@ -3,7 +3,7 @@ import { Prose } from "../components/Prose";
 
 export default function TermsPage() {
   return (
-    <Prose title="Terms" updated="December 27, 2026">
+    <Prose title="Terms" updated="December 31, 2026">
       <section>
         <h2>What ONUS is</h2>
         <p>
@@ -74,6 +74,10 @@ export default function TermsPage() {
             . It is off until you turn it on. Turning it on gives ONUS a free, non-exclusive permission for that. Turn it off any time and it stops within a minute.
           </li>
           <li>By sending a song, you let ONUS store the file and play it to anyone listening to the radio until you take it off, which you can do at any time. The file stays on the song's page until you press Remove the file there, and is then deleted.</li>
+          <li>
+            If you offer a song for ONUS Kids, you let ONUS play it and show its words there until you take it off. Say honestly what is in it. A person at ONUS decides whether it plays and for which
+            ages, and can take it off at any time. A kids' version of someone else's song needs that artist's yes on ONUS.
+          </li>
           <li>Songs that listeners report three times go off the air until they are reviewed. We may remove songs that break these terms.</li>
         </ul>
       </section>

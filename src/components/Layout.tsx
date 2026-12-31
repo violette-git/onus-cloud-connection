@@ -21,6 +21,7 @@ import { MiniPlayer } from "./radio-player/MiniPlayer";
 import { touchLastActive } from "../lib/features/collabFinding";
 import { useFlag } from "../lib/flags";
 import { useAdsOn } from "../lib/features/paidSpot";
+import { useKidsDoor } from "../lib/features/kids";
 import { useShows } from "../lib/myOnus";
 import { HiddenNote } from "./MyOnus";
 
@@ -137,6 +138,7 @@ function UserMenu() {
 
 function MobileDrawer({ open, onClose, unread, notifications }: { open: boolean; onClose: () => void; unread: number; notifications: number }) {
   const shows = useShows();
+  const kids = useKidsDoor();
   const { user, profile, signOut } = useAuth();
   const navigate = useNavigate();
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -200,6 +202,11 @@ function MobileDrawer({ open, onClose, unread, notifications }: { open: boolean;
               {n.label}
             </NavLink>
           ))}
+          {kids && (
+            <a href="/kids/" className={cx(item, itemIdle)}>
+              Kids
+            </a>
+          )}
           <NavLink to="/help" className={({ isActive }) => cx(item, isActive ? itemActive : itemIdle)}>
             <span>Help</span>
             <CircleHelp className="h-5 w-5 text-fg-subtle" aria-hidden />
@@ -427,6 +434,7 @@ function FootLink({ to, children }: { to: string; children: ReactNode }) {
 function Footer() {
   const discordOn = useFlag("discord_link");
   const ads = useAdsOn();
+  const kids = useKidsDoor();
   return (
     <footer className="mt-24 overflow-hidden">
       {/* Broadcast strip */}
@@ -457,6 +465,7 @@ function Footer() {
               <FootLink to="/play">Play: listen, vote and guess</FootLink>
               <FootLink to="/radio">ONUS Radio</FootLink>
               <FootLink to="/mood">Mood radio</FootLink>
+              {kids && <a href="/kids/" className={FOOTER_LINK}>ONUS Kids</a>}
               <FootLink to="/songs/new">Add songs</FootLink>
             </div>
             <div className="flex flex-col">
@@ -469,6 +478,7 @@ function Footer() {
               <FootLink to="/relays">Prompt relays</FootLink>
               <FootLink to="/swap">Review swap</FootLink>
               <FootLink to="/seals">Sealed songs</FootLink>
+              <FootLink to="/kids-songs">Your songs, for kids</FootLink>
             </div>
             <div className="flex flex-col">
               <span className="label mb-2">About</span>

@@ -5,7 +5,7 @@ import { Prose } from "../components/Prose";
 export default function PrivacyPage() {
   const ads = useAdsOn();
   return (
-    <Prose title="Privacy" updated="December 30, 2026">
+    <Prose title="Privacy" updated="December 31, 2026">
       <section>
         <h2>Who we are</h2>
         <p>
@@ -13,7 +13,7 @@ export default function PrivacyPage() {
           <a href="mailto:hello@onus.social" className="link">
             hello@onus.social
           </a>
-          . ONUS is for people 13 and older, and people under 18 need a parent's or guardian's OK.
+          . ONUS accounts are for people 13 and older, and people under 18 need a parent's or guardian's OK. ONUS Kids, for younger children, has no accounts and its own part below.
         </p>
       </section>
       <section>
@@ -83,6 +83,26 @@ export default function PrivacyPage() {
         <p>
           Notifications on your phone while ONUS is closed are off until you turn them on in Settings. They then travel through Google's Firebase service, which gets an id for your
           phone and the alert: a name and what happened, never what a message says. Turning them off or signing out removes that id from ONUS.
+        </p>
+      </section>
+      <section>
+        <h2 id="kids" className="scroll-mt-24">ONUS Kids</h2>
+        <p>
+          ONUS Kids, at onus.social/kids, is a player for children that a parent sets up. It has no accounts, no messages, no comments and no ads, and a person at ONUS listens to every song
+          before it plays there.
+        </p>
+        <ul>
+          <li>It never asks for a child's name, birthday, email, voice, photo or location, and ONUS doesn't count or follow what a child plays.</li>
+          <li>The age group, the topics, the hidden songs, the sleep timer and the parent's code stay on your own device. ONUS never gets them. Clearing the page's data deletes them.</li>
+          <li>Like any website, it sends your device's internet address with each request. It goes only to ONUS and the two companies that run it, Cloudflare and Supabase, to deliver the page and the songs.</li>
+          <li>If you report a song there, ONUS gets the song and the reason, and nothing about you or your child.</li>
+        </ul>
+        <p>
+          Questions about a child's privacy? Write to{" "}
+          <a href="mailto:hello@onus.social" className="link">
+            hello@onus.social
+          </a>
+          .
         </p>
       </section>
       <section>

@@ -66,7 +66,11 @@ export type NotificationKind =
   | "playlist_ask"
   | "playlist_in"
   | "playlist_song"
-  | "group_in";
+  | "group_in"
+  | "kids_ask"
+  | "kids_yes"
+  | "kids_on"
+  | "kids_no";
 
 export interface Profile {
   id: string;
