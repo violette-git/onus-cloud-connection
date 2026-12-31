@@ -13,6 +13,13 @@ export interface GroupPerson extends ProfileMini {
   id: string;
 }
 
+/** Someone in the group you have open. */
+export interface GroupMember extends GroupPerson {
+  joined_at?: string;
+  /** When they last looked. Empty when they or you have "Seen" off. */
+  seen_at?: string | null;
+}
+
 export interface GroupMessage {
   id: string;
   /** say = a message, in and out = `about` joined or left, name = the group got the name in body. */
@@ -34,7 +41,7 @@ export interface GroupMessage {
 
 export interface GroupTalk {
   group: { id: string; name: string | null; owner_id: string | null; quiet: boolean; blocked: boolean };
-  people: GroupPerson[];
+  people: GroupMember[];
   messages: GroupMessage[];
 }
 

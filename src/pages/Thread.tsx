@@ -20,8 +20,10 @@ import { MessageBox } from "../components/send/MessageBox";
 import { SongInMessage } from "../components/send/SongInMessage";
 import { MessageMenus } from "../components/talk/MessageMenu";
 import { Marks, MessageRow, MoreButton, Quote, TalkHint } from "../components/talk/MessageRow";
+import { SeenLine, SeenNews, useSeenOn } from "../components/talk/Seen";
 import { TalkProvider, useTalk, type TalkItem } from "../components/talk/useTalk";
 import { answerMessage, foldMarks } from "../lib/features/messageActions";
+import { seenBetween } from "../lib/features/new/seen";
 
 export default function ThreadPage() {
   const { handle = "" } = useParams();
@@ -67,7 +69,10 @@ export default function ThreadPage() {
   const items = new Map(
     messages.map((m): [string, TalkItem] => [m.id, { id: m.id, body: m.body, mine: m.sender_id === me, name: displayName(m.sender_id === me ? null : other), hasSong: m.has_song, gone: Boolean(m.deleted_at), marks: foldMarks(m.reactions, me) }]),
   );
-  const unreadFromOther = messages.some((m) => m.sender_id === other?.id && !m.read_at);
+  const seenOn = useSeenOn();
+  const seen = seenOn ? seenBetween(messages, me) : null;
+  // The newest one, not just whether there is one: with "Seen" off, what you read keeps no time on it.
+  const unreadFromOther = messages.filter((m) => m.sender_id === other?.id && !m.read_at).at(-1)?.id;
 
   // Mark as read on open and whenever new unread messages arrive.
   useEffect(() => {
@@ -210,6 +215,7 @@ export default function ThreadPage() {
                           </div>
                           {m.edited_at && <span className="text-xs text-fg-muted">Edited</span>}
                           <Marks item={item} />
+                          {seen?.has(m.id) && <SeenLine at={seen.get(m.id) ?? null} />}
                         </MessageRow>
                       )}
                     </li>
@@ -220,6 +226,7 @@ export default function ThreadPage() {
             <div ref={bottomRef} />
           </div>
 
+          <SeenNews show={seenOn && messages.length > 0} />
           <TalkHint show={messages.length > 0} />
           <MessageBox key={other.id} draftKey={`message:${handle.toLowerCase()}`} onSend={send} />
         </div>
