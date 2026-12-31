@@ -85,7 +85,7 @@ export const ACCOUNT_GUIDES: Guide[] = [
     words: ["api", "opt out", "privacy", "private account", "who can see my profile", "is my email public", "listening history", "tracking", "data", "delete history", "hide what i listen to", "anonymous", "stalker", "personal information", "location"],
     blocks: [
       { k: "h", id: "public", t: "Everyone can see" },
-      { k: "list", items: ["Your profile, songs, playlists, posts, comments and forum topics.", "Who you follow and who follows you.", "Your total of [ONUS tokens](/help/onus-tokens), but not what you earned them for.", "Your requests, collab posts and what you write in chat rooms.", "Your city, if you added it to your profile or to a city scene."] },
+      { k: "list", items: ["Your profile, songs, playlists, posts, comments and forum topics.", "Who you follow and who follows you.", "Your [ONUS rep](/help/onus-rep) total, but not what you earned it for.", "Your requests, collab posts and what you write in chat rooms.", "Your city, if you added it to your profile or to a city scene."] },
       { k: "h", id: "private", t: "Others can't see" },
       { k: "list", items: ["Your email address and how you sign in.", "Your messages and the songs you send, apart from the people you write with.", "Your numbers, release plans and reviews you received.", "Which songs you played. Artists see totals only.", "Who you blocked."] },
       { k: "p", t: "There is no switch that makes a whole profile private." },

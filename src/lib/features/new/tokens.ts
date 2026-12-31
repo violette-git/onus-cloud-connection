@@ -1,12 +1,12 @@
 /**
- * ONUS tokens, the pure part: the name, the words and how a rule reads. No imports, so the node test loads it directly.
- * The name lives here and nowhere else on the screens; the guides, Terms and Privacy spell it out.
+ * ONUS rep, the pure part: the name, the words and how a rule reads. No imports, so the node test loads it directly.
+ * People see "ONUS rep". The code and the database say "tokens", the working name from before it was picked.
  */
-export const TOKEN = { one: "token", many: "tokens", name: "ONUS tokens" } as const;
-export const TOKENS_AT = "/tokens";
+export const REP = "ONUS rep";
+export const TOKENS_AT = "/rep";
 
 /** What they are, everywhere the same. */
-export const TOKENS_NOTE = "ONUS tokens are a thank-you for taking part. They aren't money or crypto, they have nothing to do with Suno credits, and they can't be bought, sold or sent.";
+export const TOKENS_NOTE = "ONUS rep is a thank-you for taking part. It isn't money or crypto, it has nothing to do with Suno credits, and it can't be bought, sold or sent.";
 
 export type Part = "start" | "songs" | "help" | "together" | "play" | "people";
 export const PARTS: Array<[Part, string]> = [
@@ -45,8 +45,8 @@ export interface MyTokens {
 }
 
 export const count = (n: number) => n.toLocaleString("en-US");
-/** "1 ONUS token", "92 ONUS tokens" */
-export const tokensText = (n: number) => `${count(n)} ONUS ${n === 1 ? TOKEN.one : TOKEN.many}`;
+/** "92 ONUS rep" */
+export const tokensText = (n: number) => `${count(n)} ${REP}`;
 
 /** "10", "5 to 300" */
 export const amountText = (r: Pick<TokenRule, "amount" | "most">) => (r.most && r.most > r.amount ? `${r.amount} to ${r.most}` : String(r.amount));

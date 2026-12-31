@@ -29,7 +29,7 @@ export const STATIC_PAGES: ReadonlyArray<{ path: string; changefreq: "daily" | "
   { path: "/swap", changefreq: "weekly", priority: "0.5" },
   { path: "/make", changefreq: "weekly", priority: "0.5" },
   { path: "/play", changefreq: "weekly", priority: "0.5" },
-  { path: "/tokens", changefreq: "weekly", priority: "0.4" },
+  { path: "/rep", changefreq: "weekly", priority: "0.4" },
   { path: "/find", changefreq: "weekly", priority: "0.4" },
   { path: "/recipes", changefreq: "weekly", priority: "0.4" },
   { path: "/relays", changefreq: "weekly", priority: "0.4" },

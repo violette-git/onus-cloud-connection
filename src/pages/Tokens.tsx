@@ -1,4 +1,4 @@
-/** /tokens: my ONUS tokens, what they came from, and the rate card of what earns what. */
+/** /rep: my ONUS rep, what it came from, and the rate card of what earns what. */
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Check } from "lucide-react";
@@ -25,7 +25,7 @@ export default function TokensPage() {
   if (!rules.data?.length)
     return (
       <div className="container-onus py-16">
-        <EmptyState title="Nothing here right now" body="ONUS tokens are switched off at the moment." action={<ButtonLink to="/">Go to Home</ButtonLink>} />
+        <EmptyState title="Nothing here right now" body="ONUS rep is switched off at the moment." action={<ButtonLink to="/">Go to Home</ButtonLink>} />
       </div>
     );
   return (
@@ -52,8 +52,8 @@ function Mine({ uid, mine, failed }: { uid: string; mine: MyTokens | null; faile
   return (
     <header className="tk-top" data-tour="tokens">
       <div className="tk-sum min-w-0">
-        <h1 className="sr-only">Your ONUS tokens</h1>
-        <p className="eyebrow" aria-hidden="true">Your ONUS tokens</p>
+        <h1 className="sr-only">Your ONUS rep</h1>
+        <p className="eyebrow" aria-hidden="true">Your ONUS rep</p>
         {total !== null && (
           <p className="tk-total display" data-long={big.length > 3 || undefined} data-testid="tokens-total">
             {big}
@@ -76,7 +76,7 @@ function Mine({ uid, mine, failed }: { uid: string; mine: MyTokens | null; faile
               : "Your total shows here."
             : total === 0
               ? "Do one thing below and your first ones land here. New ones can take five minutes."
-              : `${mine!.today > 0 ? `${count(mine!.today)} of them today. ` : ""}Everyone can see your total. Only you can see what it came from.`}
+              : `${mine!.today > 0 ? `${count(mine!.today)} today. ` : ""}Everyone can see your total. Only you can see what it came from.`}
         </p>
       </div>
     </header>
@@ -87,9 +87,9 @@ function Stranger() {
   return (
     <header className="grid items-center gap-8 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-10" data-tour="tokens">
       <div className="min-w-0">
-        <h1 className="display text-display-xl">Take part, get tokens</h1>
+        <h1 className="display text-display-xl">Take part, earn rep</h1>
         <p className="mt-5 max-w-md text-fg-soft">Put up a song, review someone's track, win a guess. Every member's total shows on their page.</p>
-        <ButtonLink to="/auth?mode=signup&next=%2Ftokens" className="mt-6">
+        <ButtonLink to="/auth?mode=signup&next=%2Frep" className="mt-6">
           Make an account
         </ButtonLink>
       </div>
@@ -170,7 +170,7 @@ function Rate({ r, mine }: { r: TokenRule; mine: MyTokens | null }) {
       </div>
       <p className="tk-pay">
         {amountText(r)}
-        <span className="sr-only"> tokens</span>
+        <span className="sr-only"> rep</span>
       </p>
     </li>
   );
@@ -179,11 +179,11 @@ function Rate({ r, mine }: { r: TokenRule; mine: MyTokens | null }) {
 function Small() {
   return (
     <section aria-label="Good to know" className="mt-4 max-w-2xl space-y-3 border-l-4 border-accent pl-5 text-fg-soft">
-      <p>{TOKENS_NOTE} What they'll be good for isn't decided yet.</p>
-      <p>Likes and plays earn nothing, and tokens never move a song up Trending. Take something down and its tokens go with it.</p>
+      <p>{TOKENS_NOTE} What it'll be good for isn't decided yet.</p>
+      <p>Likes and plays earn nothing, and rep never moves a song up Trending. Take something down and its rep goes with it.</p>
       <p>
-        <Link to="/help/onus-tokens" className="link">
-          How ONUS tokens work
+        <Link to="/help/onus-rep" className="link">
+          How ONUS rep works
         </Link>
       </p>
     </section>

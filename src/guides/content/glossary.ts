@@ -54,7 +54,7 @@ export const WORDS: Word[] = [
   { term: "ONUS Featured", t: "A radio channel where every artist can put one song a month. The artist picks the song." },
   { term: "ONUS Guess", t: "A listening game. Hear a short clip and guess which AI label the artist gave the song. There are five clips a day. [Play ONUS Guess](/guess)." },
   { term: "ONUS Radio", t: "The ONUS station, on all day and all night, that everyone hears at the same moment. Artists send in their own songs, and a host talks between them. [Open the radio](/radio)." },
-  { term: "ONUS tokens", t: "A thank-you for taking part, with a total everyone can see on your profile. They are not money, crypto or Suno credits, and they can't be bought, sold or sent. [How they work](/help/onus-tokens)." },
+  { term: "ONUS rep", t: "A thank-you for taking part, with a total everyone can see on your profile. It is not money, crypto or Suno credits, and it can't be bought, sold or sent. [How it works](/help/onus-rep)." },
   { term: "Parent song", t: "An older song that a newer song came from, for example the song it remixes or covers. The newer song's creator names it, and the parent's creator confirms it." },
   { term: "Piece", t: "One player's part of a relay: a style tag, a lyric line, or a section tag like [Chorus]." },
   { term: "Play", t: "The page for the radio and the listening games, like ONUS Guess, Take Lineups, Prompt Detective and the Happy Accident Vault. [Open Play](/play)." },

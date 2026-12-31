@@ -1,4 +1,4 @@
-/** One member's ONUS tokens, line by line, with a way to take one back. */
+/** One member's ONUS rep, line by line, with a way to take one back. */
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "../../components/ui";
@@ -12,17 +12,17 @@ export function UserTokens({ userId, handle }: { userId: string; handle: string 
   const q = useQuery({ queryKey: key, queryFn: () => fetchAdminTokens(userId) });
   const [line, setLine] = useState<AdminTokenLine | null>(null);
   return (
-    <Panel title="ONUS tokens" meta={q.data ? count(q.data.total) : undefined} id="ud-tokens" bodyClass="p-0">
+    <Panel title="ONUS rep" meta={q.data ? count(q.data.total) : undefined} id="ud-tokens" bodyClass="p-0">
       <Loadable q={q} rows={2}>
         {(d) =>
           !d?.lines.length ? (
-            <EmptyLine>{d?.on ? "None yet." : "None. The ONUS tokens switch is off."}</EmptyLine>
+            <EmptyLine>{d?.on ? "None yet." : "None. The ONUS rep switch is off."}</EmptyLine>
           ) : (
-            <Table label="ONUS tokens" minWidth={560}>
+            <Table label="ONUS rep" minWidth={560}>
               <thead>
                 <tr>
                   <Th>For</Th>
-                  <Th>Tokens</Th>
+                  <Th>Rep</Th>
                   <Th>When</Th>
                   <Th>With</Th>
                   <Th>Status</Th>
@@ -32,7 +32,7 @@ export function UserTokens({ userId, handle }: { userId: string; handle: string 
                 {d.lines.map((l) => (
                   <tr key={l.id}>
                     <Td className="text-fg-soft">{l.title}</Td>
-                    <Td l="Tokens" className="tabular-nums">{l.amount}</Td>
+                    <Td l="Rep" className="tabular-nums">{l.amount}</Td>
                     <Td l="When" className="whitespace-nowrap text-fg-muted">{dateTime(l.at)}</Td>
                     <Td l="With">{l.from ? <UserLink handle={l.from} /> : <span className="text-fg-subtle">Nobody</span>}</Td>
                     <Td l="Status">
@@ -54,7 +54,7 @@ export function UserTokens({ userId, handle }: { userId: string; handle: string 
       <ActionDialog
         open={line !== null}
         onClose={() => setLine(null)}
-        title={`Take back ${line?.amount ?? ""} tokens from @${handle}?`}
+        title={`Take back ${line?.amount ?? ""} rep from @${handle}?`}
         description={`"${line?.title ?? ""}" stops counting for good. They aren't told.`}
         confirmLabel="Take back"
         danger
