@@ -19,3 +19,9 @@ export const reactMessage = (kind: TalkKind, id: string, emoji: string, on: bool
 /** `where` is the other person, the group or the party. Chat rooms set reply_to themselves (sendChatMessage). */
 export const answerMessage = (kind: Exclude<TalkKind, "room">, where: string, body: string, song: string | null, reply: string) =>
   call("message_answer", { p_kind: kind, p_where: where, p_body: body, p_song: song, p_reply: reply });
+
+/** Up to when you read each conversation while "Seen" was off (migration 20261231060000_onus_seen.sql). */
+export async function quietReads(): Promise<Map<string, number>> {
+  const { data } = await supabase.from("quiet_reads").select("other_id,at");
+  return new Map((data ?? []).map((r: { other_id: string; at: string }) => [r.other_id, Date.parse(r.at)]));
+}
