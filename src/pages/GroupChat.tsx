@@ -9,6 +9,7 @@ import { MessageBox } from "../components/send/MessageBox";
 import { SongInMessage } from "../components/send/SongInMessage";
 import { MessageMenus } from "../components/talk/MessageMenu";
 import { Marks, MessageRow, MoreButton, Quote, TalkHint } from "../components/talk/MessageRow";
+import { SeenByLine, SeenNews, useSeenOn } from "../components/talk/Seen";
 import { TalkProvider, useTalk, type TalkItem } from "../components/talk/useTalk";
 import { GroupFace } from "../components/together/GroupFace";
 import { GroupSettings } from "../components/together/GroupSettings";
@@ -16,6 +17,7 @@ import { Button, ButtonLink, cx } from "../components/ui";
 import { useTitle } from "../hooks/useDocumentTitle";
 import { groupKeys, groupLine, groupLook, groupReport, groupSay, groupTitle, mergeTalk, type GroupTalk } from "../lib/features/groups";
 import { answerMessage } from "../lib/features/messageActions";
+import { seenInGroup } from "../lib/features/new/seen";
 import { displayName, formatDate, formatDateTime } from "../lib/format";
 
 /** One group: what everyone said, and who is in it. */
@@ -77,6 +79,10 @@ export default function GroupChatPage() {
   const items = new Map(
     messages.filter((m) => m.what === "say" && !m.hidden).map((m): [string, TalkItem] => [m.id, { id: m.id, body: m.body, mine: m.sender?.id === me, name: displayName(m.sender), hasSong: m.has_song, gone: m.deleted, marks: m.marks ?? [] }]),
   );
+
+  const seenOn = useSeenOn();
+  const mineNow = seenOn ? messages.filter((m) => m.what === "say" && m.sender?.id === me && !m.hidden && !m.deleted).at(-1) : undefined;
+  const seen = mineNow && talk ? seenInGroup(talk.people, me, mineNow.created_at) : null;
 
   const back = <Breadcrumbs trail={[{ to: "/inbox", label: "Inbox" }]} current={title ?? undefined} />;
   if (q.isLoading) return <PageLoading />;
@@ -171,6 +177,7 @@ export default function GroupChatPage() {
                         </div>
                         {m.edited && <span className="text-xs text-fg-muted">Edited</span>}
                         {item && !item.gone && <Marks item={item} />}
+                        {seen && m.id === mineNow?.id && <SeenByLine seen={seen} />}
                       </MessageRow>
                     )}
                   </li>
@@ -180,6 +187,7 @@ export default function GroupChatPage() {
             <div ref={bottomRef} />
           </div>
 
+          <SeenNews show={seenOn && items.size > 0} />
           <TalkHint show={items.size > 0} />
           <MessageBox
             key={id}

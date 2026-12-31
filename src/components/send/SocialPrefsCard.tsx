@@ -7,7 +7,7 @@ import { FormError, Toggle } from "../Field";
 import { ErrorState } from "../States";
 import { useToast } from "../Toast";
 
-/** Settings: who can send you songs, tag you or add you, and whether your likes show in the feed. Saves on its own. */
+/** Settings: who can send you songs, tag you or add you, whether your likes show in the feed, and "Seen" on messages. Saves on its own. */
 export function SocialPrefsCard({ uid }: { uid: string }) {
   const qc = useQueryClient();
   const toast = useToast();
@@ -72,6 +72,9 @@ export function SocialPrefsCard({ uid }: { uid: string }) {
             hint="A playlist asks you first. You can leave a group or a playlist whenever you like."
           />
           <Toggle checked={q.data.likes_in_feed} onChange={(likes_in_feed) => void change({ likes_in_feed })} label="Show my likes in my followers' feeds" description="Off, your likes still count and show on the song itself." />
+          <div id="read-receipts" className="scroll-mt-28">
+            <Toggle checked={q.data.read_receipts} onChange={(read_receipts) => void change({ read_receipts })} label={'Show "Seen" on messages'} description="On, people see when you read their messages, and you see when they read yours. Off, neither shows, in private messages and in groups." />
+          </div>
           <FormError message={error} />
         </div>
       )}
