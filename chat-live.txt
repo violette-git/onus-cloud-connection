@@ -1,0 +1,821 @@
+// src/discord/testerCall.ts
+/**
+* The owner's approved words, one per time (Dec 26 2026), posted as they are, as plain text. "#app-testers" becomes
+* a real channel link. No embed, no button, no download link.
+*/
+const TESTER_CALL_TEXTS = {
+	"12:00": "Got an Android phone? Help test the ONUS app before anyone else gets it. Request a spot in #app-testers. iPhone is on the way.",
+	"19:00": "We're looking for people to try the ONUS app on Android and tell us what breaks. Ask to join in #app-testers and we'll get you in."
+};
+const ASK_TAG = "#app-testers";
+/** True when the text is one of the approved calls (with #app-testers as a tag or a channel link). */
+function isCallText(content) {
+	const c = String(content ?? "").replace(/<#[0-9]{15,22}>/g, ASK_TAG).trim();
+	return Object.values(TESTER_CALL_TEXTS).some((t) => t === c);
+}
+/** Is this one of the bot's own tester calls? (author is a bot, not a webhook, and the text is an approved call) */
+function isTesterCall(msg, botId = null) {
+	if (!msg || msg.webhook_id) return false;
+	if (botId ? msg.author?.id !== botId : msg.author?.bot !== true) return false;
+	return isCallText(msg.content);
+}
+const DISCORD_CDN = "https://cdn.discordapp.com";
+/** Longest chat message, the same on both sides (Discord's own limit for a normal message). */
+const CHAT_MAX = 2e3;
+const SNOWFLAKE = /^[0-9]{15,22}$/;
+const ROOM_SLUG = /^[a-z0-9][a-z0-9-]{1,39}$/;
+function hex(buf) {
+	return [...new Uint8Array(buf)].map((x) => x.toString(16).padStart(2, "0")).join("");
+}
+/**
+* '<expires>.<HMAC-SHA256 hex>' over 'cb1|action|room|expires|payload' with the shared upload secret,
+* checked by chat_private.bridge_check in the database (migration 20261221090000_onus_chat_bridge.sql).
+*/
+async function chatTicket(secret, action, room, payload, expires) {
+	const enc = new TextEncoder();
+	const k = await crypto.subtle.importKey("raw", enc.encode(secret), {
+		name: "HMAC",
+		hash: "SHA-256"
+	}, false, ["sign"]);
+	const msg = `cb1|${action}|${room}|${expires}|${payload}`;
+	return `${expires}.${hex(await crypto.subtle.sign("HMAC", k, enc.encode(msg)))}`;
+}
+/** Discord ids are 64-bit numbers written as text: compare by length, then as text. */
+function compareSnowflakes(a, b) {
+	if (a.length !== b.length) return a.length - b.length;
+	return a < b ? -1 : a > b ? 1 : 0;
+}
+function oldestId(ids) {
+	let out = null;
+	for (const id of ids) if (out === null || compareSnowflakes(id, out) < 0) out = id;
+	return out;
+}
+/** The person's Discord avatar on Discord's CDN, or Discord's default avatar for them. */
+function discordAvatarUrl(user) {
+	if (!user || !SNOWFLAKE.test(user.id)) return null;
+	if (user.avatar && /^(a_)?[0-9a-f]{32}$/.test(user.avatar)) return `${DISCORD_CDN}/avatars/${user.id}/${user.avatar}.png?size=64`;
+	const index = Number((BigInt(user.id) >> BigInt(22)) % BigInt(6));
+	return `${DISCORD_CDN}/embed/avatars/${index}.png`;
+}
+function discordName(user) {
+	return ((user?.global_name || user?.username || "").trim() || "Discord user").slice(0, 80);
+}
+/**
+* Discord's raw markup to plain text: <@id> and <@!id> become @name (from the message's mentions),
+* <@&id> becomes @role, <#id> becomes #channel, <:name:id> and <a:name:id> become :name:,
+* <t:123:R> becomes a date.
+*/
+function cleanDiscordContent(content, mentions = []) {
+	const names = new Map(mentions.map((m) => [m.id, discordName(m)]));
+	return content.replace(/<@!?([0-9]{15,22})>/g, (_, id) => `@${names.get(id) ?? "someone"}`).replace(/<@&[0-9]{15,22}>/g, "@role").replace(/<#[0-9]{15,22}>/g, "#channel").replace(/<a?:([A-Za-z0-9_~-]{1,32}):[0-9]{15,22}>/g, ":$1:").replace(/<t:(-?[0-9]{1,13})(?::[tTdDfFR])?>/g, (_, s) => (/* @__PURE__ */ new Date(Number(s) * 1e3)).toUTCString());
+}
+/** Message types that are people talking: 0 default, 19 reply. Joins, pins and the rest are skipped. */
+const TALK_TYPES = /* @__PURE__ */ new Set([0, 19]);
+/**
+* One Discord message to an ONUS row, or null when it should not be copied in: our own webhook's posts
+* (those are ONUS messages already), system messages, the bot's tester call and messages with nothing to show.
+*/
+function discordToIngest(msg, ownWebhookId) {
+	if (!msg || !SNOWFLAKE.test(msg.id ?? "")) return null;
+	if (msg.webhook_id && ownWebhookId && msg.webhook_id === ownWebhookId) return null;
+	if (msg.webhook_id && / \(ONUS\)$/.test(msg.author?.username ?? "")) return null;
+	if (!TALK_TYPES.has(msg.type ?? 0)) return null;
+	if (isTesterCall(msg)) return null;
+	const parts = [];
+	const text = cleanDiscordContent(msg.content ?? "", msg.mentions ?? []).trim();
+	if (text) parts.push(text);
+	for (const a of msg.attachments ?? []) if (a.url && /^https:\/\//.test(a.url)) parts.push(a.url);
+	for (const s of msg.sticker_items ?? []) if (s.name) parts.push(`[sticker: ${s.name}]`);
+	let body = parts.join("\n").trim();
+	if (!body) return null;
+	if (body.length > 2e3) body = `${body.slice(0, 1999)}…`;
+	const ref = msg.message_reference?.message_id;
+	return {
+		id: msg.id,
+		author_name: discordName(msg.author),
+		avatar_url: discordAvatarUrl(msg.author),
+		body,
+		created_at: msg.timestamp ?? null,
+		edited_at: msg.edited_timestamp ?? null,
+		reply_to_id: ref && SNOWFLAKE.test(ref) ? ref : null
+	};
+}
+/**
+* Merge the pages read from Discord into one ingest payload. `latest` is the newest page (limit 50); its
+* oldest id starts the window in which a Discord message missing from the page counts as deleted. When the
+* page was not full the whole channel is in view, so the window starts at 0.
+*/
+function buildIngest(latest, extra, ownWebhookId, readAt = null, pageSize = 50) {
+	const byId = /* @__PURE__ */ new Map();
+	for (const m of [...extra, ...latest]) if (m && SNOWFLAKE.test(m.id ?? "")) byId.set(m.id, m);
+	const seen = latest.filter((m) => m && SNOWFLAKE.test(m.id ?? "")).map((m) => m.id);
+	const windowFrom = latest.length >= pageSize ? oldestId(seen) : "0";
+	const messages = [...byId.values()].sort((a, b) => compareSnowflakes(a.id, b.id)).map((m) => discordToIngest(m, ownWebhookId)).filter((m) => m !== null);
+	return {
+		window_from: windowFrom,
+		...readAt === null ? {} : { window_before: (/* @__PURE__ */ new Date(readAt - 1e4)).toISOString() },
+		seen,
+		messages
+	};
+}
+/** Text safe to show inside Discord markdown on one line: no formatting, mentions or line breaks. */
+function discordPlain(text, max) {
+	let t = text.replace(/\s+/g, " ").trim();
+	if (t.length > max) t = `${t.slice(0, max - 1).trimEnd()}…`;
+	return t.replace(/([\\*_`~|>\[\]()#<@])/g, "\\$1");
+}
+/**
+* The small "Replying to" line shown above an ONUS reply on Discord (webhooks cannot make real Discord
+* replies). Links to the answered message when its Discord id and the server id are known.
+*/
+function replyLine(reply, guildId, channelId) {
+	if (!reply) return "";
+	const name = discordPlain(reply.author_name || "someone", 40);
+	const snip = reply.body ? `: ${discordPlain(reply.body, 80)}` : "";
+	const id = reply.discord_message_id;
+	if (id && SNOWFLAKE.test(id) && guildId && SNOWFLAKE.test(guildId) && SNOWFLAKE.test(channelId)) return `-# ↪ [Replying to ${name}](<https://discord.com/channels/${guildId}/${channelId}/${id}>)${snip}\n`;
+	return `-# ↪ Replying to ${name}${snip}\n`;
+}
+/**
+* The name shown on Discord: "<ONUS name> (ONUS)". Discord refuses webhook names that contain "discord" or
+* "clyde" and some characters, so those are taken out.
+*/
+function webhookUsername(displayName, handle) {
+	let n = (displayName ?? "").trim() || (handle ?? "").trim() || "ONUS member";
+	n = n.replace(/discord/gi, "").replace(/clyde/gi, "").replace(/[@#:`]/g, "").replace(/\s+/g, " ").trim();
+	if (!n || /^(everyone|here)$/i.test(n)) n = (handle ?? "").replace(/[^A-Za-z0-9_]/g, "") || "ONUS member";
+	return `${n.slice(0, 72)} (ONUS)`;
+}
+/** What an ONUS message says on Discord, the first time and after an edit. Never pings anyone. */
+function webhookText(m, where = null) {
+	return {
+		content: ((where ? replyLine(m.reply ?? null, where.guildId, where.channelId) : "") + m.body).slice(0, CHAT_MAX),
+		allowed_mentions: { parse: [] }
+	};
+}
+/** The JSON body for one webhook post. */
+function webhookPost(m, where = null) {
+	const body = {
+		...webhookText(m, where),
+		username: webhookUsername(m.display_name, m.handle)
+	};
+	if (m.avatar_url && /^https:\/\/[^\s]{1,500}$/.test(m.avatar_url)) body.avatar_url = m.avatar_url;
+	return body;
+}
+/** Seconds to wait from a Discord 429 answer (body retry_after, or the Retry-After header). */
+function retryAfterSeconds(body, header) {
+	const v = body?.retry_after;
+	if (typeof v === "number" && Number.isFinite(v) && v >= 0) return v;
+	const h = header === null || header.trim() === "" ? NaN : Number(header);
+	return Number.isFinite(h) && h >= 0 ? h : 5;
+}
+// src/chat/routes.ts
+/**
+* POST /api/chat/sync?room=<slug>: one round of the ONUS chat <-> Discord bridge for one room.
+*
+* The chat screen calls it when a room opens, every ~10 s while the room is on screen, and after a new
+* message. The app's address has no Discord settings of its own, so its chat calls onus.social's. While
+* nobody has a room open, the 5-minute timer runs a round for every room (syncAllRooms). Without DISCORD_BOT_TOKEN, CHAT_BRIDGE=1 and RADIO_UPLOAD_SECRET it answers {relay:"off"} and the
+* chat still works inside ONUS. The database lets one round through per room every 5 seconds.
+*
+* A round:
+*   1. chat_bridge_begin: claim the turn, read the room's Discord channel id and webhook id.
+*   2. Discord to ONUS: read the newest 50 messages (and the ones after the newest known id when there is a
+*      gap), skip our own webhook's posts, copy the rest in with chat_bridge_ingest (new, edited, deleted).
+*   3. ONUS to Discord: chat_bridge_pending; make the room's webhook if it has none; post each waiting
+*      message as "<name> (ONUS)" with allowed_mentions {parse: []}; change the copies of messages people
+*      edited; remove relayed messages people deleted;
+*      record it all with chat_bridge_mark_relayed.
+* A 429 from Discord ends the round (the next round picks up). Nothing here throws to the caller, and the
+* bot token and webhook token are never logged or returned.
+*
+* With the CHAT_LIVE binding, messages do not wait for a round: src/chat/live.ts hears Discord's messages as they
+* happen, and ?sent=1 (the chat screen, right after sending, editing or removing) passes ONUS messages on at once.
+* The rounds stay as the catch-up.
+*/
+var Stop = class extends Error {};
+/** The database (with a signed ticket per call) and Discord, for one room. Shared by the rounds here and by src/chat/live.ts. */
+function roomCalls(room, env, cfg, fetcher) {
+	const pause = {};
+	const db = async (name, action, payload, args) => {
+		const expires = Math.floor(Date.now() / 1e3) + 120;
+		const ticket = await chatTicket(env.RADIO_UPLOAD_SECRET, action, room, payload, expires);
+		const res = await fetcher(`${cfg.supabaseUrl}/rest/v1/rpc/${name}`, {
+			method: "POST",
+			headers: {
+				apikey: cfg.supabaseKey,
+				authorization: `Bearer ${cfg.supabaseKey}`,
+				"content-type": "application/json",
+				accept: "application/json"
+			},
+			body: JSON.stringify({
+				p_room: room,
+				...args,
+				p_ticket: ticket
+			}),
+			signal: AbortSignal.timeout(8e3)
+		});
+		if (!res.ok) throw new Stop();
+		return res.json();
+	};
+	const bot = {
+		authorization: `Bot ${env.DISCORD_BOT_TOKEN}`,
+		accept: "application/json"
+	};
+	const discord = async (path, init = {}) => {
+		const res = await fetcher(`${cfg.discordApi ?? "https://discord.com/api/v10"}${path}`, {
+			...init,
+			signal: AbortSignal.timeout(8e3)
+		});
+		if (res.status === 429) {
+			pause.wait = retryAfterSeconds(await res.json().catch(() => null), res.headers.get("retry-after"));
+			throw new Stop();
+		}
+		return res;
+	};
+	return {
+		db,
+		discord,
+		bot,
+		pause
+	};
+}
+/** Linked rooms people can open, with their Discord channel. Empty when the database does not answer. */
+async function openRooms(cfg, fetcher) {
+	try {
+		const res = await fetcher(`${cfg.supabaseUrl}/rest/v1/chat_rooms?enabled=is.true&select=slug,discord_channel_id&order=sort&limit=10`, {
+			headers: {
+				apikey: cfg.supabaseKey,
+				authorization: `Bearer ${cfg.supabaseKey}`,
+				accept: "application/json"
+			},
+			signal: AbortSignal.timeout(6e3)
+		});
+		const rows = res.ok ? await res.json() : [];
+		return (Array.isArray(rows) ? rows : []).flatMap((r) => typeof r?.slug === "string" && ROOM_SLUG.test(r.slug) ? [{
+			slug: r.slug,
+			channel: typeof r.discord_channel_id === "string" && SNOWFLAKE.test(r.discord_channel_id) ? r.discord_channel_id : null
+		}] : []);
+	} catch {
+		return [];
+	}
+}
+async function syncRoom(room, env, cfg, fetcher) {
+	const calls = roomCalls(room, env, cfg, fetcher);
+	const { db, discord, bot, pause } = calls;
+	const begin = await db("chat_bridge_begin", "begin", "", {});
+	if (!begin?.linked) return { linked: false };
+	if (begin.busy) return {
+		linked: true,
+		busy: true
+	};
+	const channel = begin.channel_id ?? "";
+	if (!SNOWFLAKE.test(channel)) return { linked: false };
+	const webhookId = begin.webhook_id ?? null;
+	const round = {
+		linked: true,
+		busy: false,
+		in: null,
+		out: 0
+	};
+	try {
+		const readAt = Date.now();
+		const page = await discord(`/channels/${channel}/messages?limit=50`, { headers: bot });
+		if (page.ok) {
+			const latest = await page.json().catch(() => []) ?? [];
+			let extra = [];
+			const newest = begin.newest_id && SNOWFLAKE.test(begin.newest_id) ? begin.newest_id : null;
+			const oldestSeen = latest.reduce((o, m) => o === null || compareSnowflakes(m.id, o) < 0 ? m.id : o, null);
+			if (newest && latest.length >= 50 && oldestSeen && compareSnowflakes(oldestSeen, newest) > 0) {
+				const gap = await discord(`/channels/${channel}/messages?limit=50&after=${newest}`, { headers: bot });
+				if (gap.ok) extra = await gap.json().catch(() => []) ?? [];
+			}
+			if (Array.isArray(latest)) {
+				const payload = JSON.stringify(buildIngest(latest, Array.isArray(extra) ? extra : [], webhookId, readAt));
+				round.in = await db("chat_bridge_ingest", "ingest", payload, { p_payload: payload });
+			}
+		}
+		round.out = await sendWaiting(calls);
+	} catch (e) {
+		if (!(e instanceof Stop)) throw e;
+	}
+	if (pause.wait !== void 0) round.wait = pause.wait;
+	return round;
+}
+/**
+* Post every waiting ONUS message of a room to its Discord channel, oldest first, put new words on the ones people
+* edited, and take down the ones people removed. The database hands each message to one caller at a time, so rounds
+* running together never post twice.
+* Returns how many it recorded. Throws Stop when Discord asks for a pause (calls.pause.wait says how long).
+*/
+async function sendWaiting(calls, again = false) {
+	const { db, discord, bot } = calls;
+	const pending = await db("chat_bridge_pending", "pending", "", {});
+	const posts = pending?.messages ?? [];
+	const edits = (pending?.edits ?? []).filter((e) => SNOWFLAKE.test(e.discord_message_id));
+	const deletes = pending?.deletes ?? [];
+	const channel = pending?.channel_id ?? "";
+	if (!pending?.linked || !SNOWFLAKE.test(channel) || posts.length === 0 && edits.length === 0 && deletes.length === 0) return 0;
+	const results = [];
+	const waiting = new Set(posts.map((p) => p.id));
+	let done = 0;
+	let hookGone = false;
+	const record = async () => {
+		for (const id of waiting) results.push({
+			id,
+			kind: "release",
+			ok: true,
+			discord_message_id: null
+		});
+		waiting.clear();
+		if (!results.length) return;
+		const sent = results.filter((r) => r.kind !== "release").length;
+		const payload = JSON.stringify(results);
+		results.length = 0;
+		await db("chat_bridge_mark_relayed", "mark", payload, { p_results: payload });
+		done += sent;
+	};
+	try {
+		let hook = pending.webhook ?? null;
+		if (!hook) {
+			const made = await discord(`/channels/${channel}/webhooks`, {
+				method: "POST",
+				headers: {
+					...bot,
+					"content-type": "application/json"
+				},
+				body: JSON.stringify({ name: "ONUS" })
+			});
+			if (!made.ok) return done;
+			const w = await made.json().catch(() => null);
+			if (!w?.id || !w.token) return done;
+			await db("chat_bridge_set_webhook", "webhook", `${w.id}|${w.token}`, {
+				p_webhook_id: w.id,
+				p_webhook_token: w.token
+			});
+			hook = {
+				id: w.id,
+				token: w.token
+			};
+		}
+		const hookPath = `/webhooks/${hook.id}/${hook.token}`;
+		let guildId = null;
+		if ([...posts, ...edits].some((p) => p.reply?.discord_message_id)) {
+			const info = await discord(`/channels/${channel}`, { headers: bot }).catch(() => null);
+			const c = info && info.ok ? await info.json().catch(() => null) : null;
+			guildId = c?.guild_id && SNOWFLAKE.test(c.guild_id) ? c.guild_id : null;
+		}
+		for (const m of posts) {
+			const res = await discord(`${hookPath}?wait=true`, {
+				method: "POST",
+				headers: {
+					"content-type": "application/json",
+					accept: "application/json"
+				},
+				body: JSON.stringify(webhookPost(m, {
+					guildId,
+					channelId: channel
+				}))
+			});
+			if (res.status === 404) {
+				await db("chat_bridge_set_webhook", "webhook", "|", {
+					p_webhook_id: null,
+					p_webhook_token: null
+				});
+				hookGone = true;
+				break;
+			}
+			if (res.ok) {
+				const sent = await res.json().catch(() => null);
+				results.push({
+					id: m.id,
+					kind: "post",
+					ok: Boolean(sent?.id),
+					discord_message_id: sent?.id ?? null,
+					edited_at: m.edited_at
+				});
+			} else if (res.status >= 400 && res.status < 500) results.push({
+				id: m.id,
+				kind: "post",
+				ok: false,
+				discord_message_id: null
+			});
+			else break;
+			waiting.delete(m.id);
+		}
+		for (const e of edits) if ((await discord(`${hookPath}/messages/${e.discord_message_id}`, {
+			method: "PATCH",
+			headers: {
+				"content-type": "application/json",
+				accept: "application/json"
+			},
+			body: JSON.stringify(webhookText(e, {
+				guildId,
+				channelId: channel
+			}))
+		})).status < 500) results.push({
+			id: e.id,
+			kind: "edit",
+			ok: true,
+			edited_at: e.edited_at
+		});
+		for (const d of deletes) {
+			if (!SNOWFLAKE.test(d.discord_message_id)) continue;
+			const res = await discord(`${hookPath}/messages/${d.discord_message_id}`, { method: "DELETE" });
+			if (res.ok || res.status === 404) results.push({
+				id: d.id,
+				kind: "delete",
+				ok: true,
+				discord_message_id: null
+			});
+		}
+	} finally {
+		await record().catch(() => void 0);
+	}
+	if (hookGone && !again) return done + await sendWaiting(calls, true);
+	return done;
+}
+// src/chat/live.ts
+/**
+* chat-live: the always-on listener behind instant chat. One Durable Object in its own small Worker, because
+* Discord only pushes messages over a connection that stays open (its Gateway).
+*
+*   Discord to ONUS   every new, edited or deleted message in a linked channel goes to the database as it happens
+*   ONUS to Discord   POST /push {room}: send that room's waiting messages now, one sender per room, in order
+*
+* It has no public address: only the ONUS Pages worker reaches it, through the CHAT_LIVE binding. The bot token and
+* the database secret come with those calls and stay in memory, never in storage or logs. When Cloudflare restarts
+* the object it has neither, so its alarm asks onus.social/api/chat/live to hand them over again (that answer
+* carries nothing secret). The connection itself resumes where it stopped, so Discord replays what was missed.
+* The 5-minute rounds stay as the catch-up for anything that still slips through.
+*/
+const GATEWAY = "wss://gateway.discord.gg";
+const QUERY = "/?v=10&encoding=json";
+/** GUILD_MESSAGES and MESSAGE_CONTENT: only messages, nothing about members or presence. */
+const INTENTS = 33280;
+const ALARM_MS = 3e4;
+const ROOMS_MS = 3e5;
+/** The site hands the settings over at least every 5 minutes. Not heard from for this long: ask if it still wants the listener. */
+const STALE_MS = 96e4;
+/** Close codes Discord never recovers from by itself: bad token, bad intents and the like. */
+const FATAL = /* @__PURE__ */ new Set([
+	4004,
+	4010,
+	4011,
+	4012,
+	4013,
+	4014
+]);
+/** After a fatal close, try again this much later (the owner may have fixed it on Discord's side). */
+const FATAL_RETRY_MS = 36e5;
+var ChatLive = class {
+	ctx;
+	env;
+	config = null;
+	ws = null;
+	connecting = false;
+	ready = false;
+	session;
+	beat = null;
+	beatMs = 41250;
+	acked = true;
+	heardAt = 0;
+	tries = 0;
+	retryAt = 0;
+	fatal = null;
+	rooms = /* @__PURE__ */ new Map();
+	roomsAt = 0;
+	askedAt = 0;
+	lines = /* @__PURE__ */ new Map();
+	sending = /* @__PURE__ */ new Map();
+	count = {
+		in: 0,
+		out: 0,
+		connects: 0,
+		resumes: 0
+	};
+	constructor(ctx, env) {
+		this.ctx = ctx;
+		this.env = env;
+	}
+	async fetch(request) {
+		const what = new URL(request.url).pathname;
+		const body = request.method === "POST" ? await request.json().catch(() => ({})) : {};
+		if (body.config) await this.start(body.config);
+		if (what === "/push" && body.room && this.config) return Response.json({ sent: await this.push(body.room) });
+		return Response.json({
+			state: this.ready ? "on" : this.fatal ? "refused" : "starting",
+			code: this.fatal?.code ?? null,
+			...this.count
+		});
+	}
+	/** Runs every 30 seconds: keeps the object in memory, and reconnects a line that went quiet. */
+	async alarm() {
+		await this.ctx.storage.setAlarm(Date.now() + this.alarmMs);
+		if (!this.config || Date.now() - this.askedAt > (this.env.STALE_MS ?? STALE_MS)) {
+			if (await this.unwanted()) return this.stop();
+			if (!this.config) return;
+		}
+		if (this.ws && Date.now() - this.heardAt > this.beatMs * 2) this.drop();
+		if (!this.ws) await this.connect();
+	}
+	get alarmMs() {
+		return this.env.ALARM_MS ?? ALARM_MS;
+	}
+	/**
+	* Ask the site for the settings (it hands them over in a call of its own). True only when the site clearly
+	* answers that instant chat is off, or is a version that doesn't know it. A site that is down changes nothing.
+	*/
+	async unwanted() {
+		const asked = Date.now();
+		try {
+			const res = await fetch(`${this.env.SITE ?? "https://onus.social"}/api/chat/live`, {
+				method: "POST",
+				signal: AbortSignal.timeout(1e4)
+			});
+			if (this.askedAt >= asked) return false;
+			if (res.status === 404 || res.status === 405) return true;
+			if (!res.ok) return false;
+			if (!(res.headers.get("content-type") ?? "").includes("json")) return true;
+			return (await res.json()).live === "off";
+		} catch {
+			return false;
+		}
+	}
+	/** Undoing the site's side is enough: the listener hangs up and sleeps until a site asks for it again. */
+	async stop() {
+		this.config = null;
+		this.session = null;
+		this.drop(1e3);
+		await this.ctx.storage.delete("session");
+		await this.ctx.storage.deleteAlarm();
+	}
+	get chat() {
+		return {
+			supabaseUrl: this.config.supabaseUrl,
+			supabaseKey: this.config.supabaseKey,
+			discordApi: this.env.DISCORD_API
+		};
+	}
+	get keys() {
+		return {
+			DISCORD_BOT_TOKEN: this.config.token,
+			RADIO_UPLOAD_SECRET: this.config.secret
+		};
+	}
+	async start(config) {
+		const changed = this.config !== null && this.config.token !== config.token;
+		this.config = config;
+		this.askedAt = Date.now();
+		if (changed) {
+			this.fatal = null;
+			this.retryAt = 0;
+			this.session = null;
+			await this.ctx.storage.delete("session");
+			this.drop();
+		}
+		if (await this.ctx.storage.getAlarm() === null) await this.ctx.storage.setAlarm(Date.now() + this.alarmMs);
+		if (Date.now() - this.roomsAt > ROOMS_MS) this.ctx.waitUntil(this.loadRooms());
+		if (!this.ws) this.ctx.waitUntil(this.connect());
+	}
+	async loadRooms() {
+		const list = await openRooms(this.chat, fetch);
+		if (!list.length) return;
+		this.rooms = new Map(list.flatMap((r) => r.channel ? [[r.channel, r.slug]] : []));
+		this.roomsAt = Date.now();
+	}
+	async connect() {
+		if (this.connecting || this.ws || !this.config || Date.now() < this.retryAt) return;
+		this.connecting = true;
+		try {
+			if (!this.rooms.size) await this.loadRooms();
+			if (this.session === void 0) this.session = await this.ctx.storage.get("session") ?? null;
+			const base = this.env.GATEWAY_URL ?? this.session?.url ?? GATEWAY;
+			const ws = (await fetch(base.replace(/^ws/, "http").replace(/\/+$/, "") + QUERY, { headers: { upgrade: "websocket" } })).webSocket;
+			if (!ws) throw new Error("no socket");
+			ws.accept();
+			this.ws = ws;
+			this.heardAt = Date.now();
+			this.acked = true;
+			this.count.connects++;
+			ws.addEventListener("message", (e) => this.hear(ws, String(e.data)));
+			ws.addEventListener("close", (e) => this.closed(ws, e.code));
+			ws.addEventListener("error", () => this.closed(ws, 1006));
+		} catch {
+			this.later();
+		} finally {
+			this.connecting = false;
+		}
+	}
+	/** Wait a little longer after each failed try: 1 s, 2 s, 4 s, up to 5 minutes. */
+	later(ms = Math.min(3e5, 1e3 * 2 ** this.tries++)) {
+		this.retryAt = Date.now() + ms;
+		setTimeout(() => void this.connect(), ms + 5);
+	}
+	drop(code = 4e3) {
+		const ws = this.ws;
+		this.gone();
+		try {
+			ws?.close(code, "reconnect");
+		} catch {}
+	}
+	gone() {
+		this.ws = null;
+		this.ready = false;
+		if (this.beat !== null) clearTimeout(this.beat);
+		this.beat = null;
+	}
+	closed(ws, code) {
+		if (this.ws !== ws) return;
+		this.gone();
+		if (FATAL.has(code)) {
+			this.fatal = {
+				code,
+				token: this.config?.token ?? ""
+			};
+			this.later(FATAL_RETRY_MS);
+			return;
+		}
+		if (code === 4007 || code === 4009) this.forget();
+		this.later();
+	}
+	forget() {
+		this.session = null;
+		this.ctx.waitUntil(this.ctx.storage.delete("session"));
+	}
+	send(op, d) {
+		try {
+			this.ws?.send(JSON.stringify({
+				op,
+				d
+			}));
+		} catch {
+			this.drop();
+			this.later();
+		}
+	}
+	heartbeat(ms) {
+		if (this.beat !== null) clearTimeout(this.beat);
+		this.beat = setTimeout(() => {
+			if (!this.acked) {
+				this.drop();
+				this.connect();
+				return;
+			}
+			this.acked = false;
+			this.send(1, this.session?.seq ?? null);
+			this.heartbeat(this.beatMs);
+		}, ms);
+	}
+	hear(ws, text) {
+		if (this.ws !== ws) return;
+		this.heardAt = Date.now();
+		let m;
+		try {
+			m = JSON.parse(text);
+		} catch {
+			return;
+		}
+		if (m.op === 10) {
+			this.beatMs = m.d.heartbeat_interval;
+			this.heartbeat(this.beatMs * Math.random());
+			const token = this.config.token;
+			if (this.session) this.send(6, {
+				token,
+				session_id: this.session.id,
+				seq: this.session.seq
+			});
+			else this.send(2, {
+				token,
+				intents: INTENTS,
+				properties: {
+					os: "linux",
+					browser: "onus",
+					device: "onus"
+				},
+				presence: {
+					since: null,
+					activities: [],
+					status: "invisible",
+					afk: false
+				}
+			});
+		} else if (m.op === 11) this.acked = true;
+		else if (m.op === 1) this.send(1, this.session?.seq ?? null);
+		else if (m.op === 7) {
+			this.drop();
+			this.connect();
+		} else if (m.op === 9) {
+			if (m.d !== true) this.forget();
+			this.drop();
+			this.later(1e3 + Math.random() * 4e3);
+		} else if (m.op === 0) this.dispatch(m.t ?? "", m.d, m.s ?? 0);
+	}
+	dispatch(type, d, seq) {
+		if (type === "READY") {
+			const r = d;
+			this.session = {
+				id: r.session_id,
+				url: r.resume_gateway_url,
+				seq
+			};
+			this.up();
+			this.ctx.waitUntil(this.catchUp());
+		} else if (type === "RESUMED") {
+			this.count.resumes++;
+			this.up();
+		}
+		if (this.session) {
+			this.session.seq = seq;
+			this.ctx.waitUntil(this.ctx.storage.put("session", { ...this.session }));
+		}
+		const channel = d?.channel_id ?? "";
+		const room = this.rooms.get(channel);
+		if (!room) return;
+		if (type === "MESSAGE_CREATE" || type === "MESSAGE_UPDATE") this.inOrder(room, () => this.store(room, channel, d));
+		else if (type === "MESSAGE_DELETE") this.inOrder(room, () => this.remove(room, [d.id]));
+		else if (type === "MESSAGE_DELETE_BULK") this.inOrder(room, () => this.remove(room, d.ids));
+	}
+	up() {
+		this.ready = true;
+		this.tries = 0;
+		this.fatal = null;
+	}
+	async catchUp() {
+		for (const room of this.rooms.values()) await syncRoom(room, this.keys, this.chat, fetch).catch(() => void 0);
+	}
+	/** One at a time per room, so an edit or a delete never overtakes the message it belongs to. */
+	inOrder(room, job) {
+		const next = (this.lines.get(room) ?? Promise.resolve()).then(async () => {
+			for (const wait of [
+				0,
+				300,
+				1500
+			]) {
+				if (wait) await new Promise((r) => setTimeout(r, wait));
+				try {
+					await job();
+					this.count.in++;
+					return;
+				} catch {}
+			}
+		});
+		this.lines.set(room, next);
+		this.ctx.waitUntil(next);
+	}
+	async store(room, channel, d) {
+		const { db, discord, bot } = roomCalls(room, this.keys, this.chat, fetch);
+		let msg = d;
+		if (!msg.author || msg.content === void 0) {
+			const res = await discord(`/channels/${channel}/messages/${d.id}`, { headers: bot });
+			if (res.status === 404) return;
+			msg = await res.json();
+		}
+		const row = discordToIngest(msg, null);
+		if (!row) return;
+		const payload = JSON.stringify({ messages: [row] });
+		await db("chat_bridge_ingest", "ingest", payload, { p_payload: payload });
+	}
+	async remove(room, ids) {
+		const { db } = roomCalls(room, this.keys, this.chat, fetch);
+		const payload = JSON.stringify({ ids: ids.filter((i) => SNOWFLAKE.test(i)) });
+		await db("chat_bridge_remove", "remove", payload, { p_payload: payload });
+	}
+	/** Send a room's waiting messages. Calls that arrive while one is running share the next run. */
+	push(room) {
+		const now = this.sending.get(room);
+		if (now) {
+			now.again = true;
+			return now.run;
+		}
+		const job = {
+			again: false,
+			run: Promise.resolve(0)
+		};
+		job.run = (async () => {
+			let sent = 0;
+			try {
+				do {
+					job.again = false;
+					const calls = roomCalls(room, this.keys, this.chat, fetch);
+					try {
+						sent += await sendWaiting(calls);
+					} catch {
+						const wait = calls.pause.wait;
+						if (wait !== void 0) setTimeout(() => void this.push(room), Math.min(60, wait) * 1e3 + 50);
+						break;
+					}
+				} while (job.again);
+			} finally {
+				this.sending.delete(room);
+			}
+			this.count.out += sent;
+			return sent;
+		})();
+		this.sending.set(room, job);
+		return job.run;
+	}
+};
+/** The Worker itself has no pages: the object is reached through the CHAT_LIVE binding only. */
+var live_default = { fetch: () => new Response("Not found", { status: 404 }) };
+export { ChatLive, live_default as default };
