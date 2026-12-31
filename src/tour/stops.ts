@@ -24,6 +24,10 @@ export interface Stop {
   needs?: Path;
   /** Only while a challenge is open, and only for someone who has challenges on. */
   challenge?: true;
+  /** Only while ONUS tokens are on. */
+  tokens?: true;
+  /** Makes room for the tokens stop, so the tour stays the same length. */
+  gives?: true;
 }
 
 const mark = (name: string) => `[data-tour="${name}"]`;
@@ -33,10 +37,11 @@ export const APP_STOPS: Stop[] = [
   { key: "challenge", name: "Challenge", to: "/", at: [mark("challenge")], challenge: true, title: "Enter the challenge", text: "One idea, one song each, and a judge picks up to three winners. This stays here while a challenge is open." },
   { key: "channels", name: "Channels", who: "listen", to: "/", at: [mark("channels")], title: "Turn the dial", text: "Every channel has its own sound and its own host. Slide the cover sideways or tap a name." },
   { key: "explore", name: "Explore", to: "/explore", at: [mark("search")], title: "Look for anything", text: "Songs, people and genres. Tap a song and it plays, with the rest of the list lined up behind it." },
-  { key: "likes", name: "Likes", who: "listen", to: "/library", at: [mark("likes")], title: "Hearts land here", text: "Press the heart on anything you hear, the radio included. You find it again in your Library." },
+  { key: "likes", name: "Likes", who: "listen", gives: true, to: "/library", at: [mark("likes")], title: "Hearts land here", text: "Press the heart on anything you hear, the radio included. You find it again in your Library." },
   { key: "songs", name: "Your songs", who: "make", to: "/you", at: [mark("add")], title: "Put your songs in", text: "Add files or links, one or many at once. With its file, a song can play on the radio, in the app and in the car." },
   { key: "people", name: "People", to: "/community", at: [mark("rooms"), mark("wall")], title: "Come say hi", text: "This tab is for people: chat rooms, the forum and songs that need a hand." },
-  { key: "yours", name: "You", who: "make", to: "/you", at: [mark("mine")], title: "Hide what you don't use", text: "Switch things off here and they leave your menus. Your page, messages and settings are on this tab too." },
+  { key: "yours", name: "You", who: "make", gives: true, to: "/you", at: [mark("mine")], title: "Hide what you don't use", text: "Switch things off here and they leave your menus. Your page, messages and settings are on this tab too." },
+  { key: "tokens", name: "Tokens", to: "/you", at: [mark("tokens")], tokens: true, title: "It all adds up", text: "Songs, comments, reviews and games earn ONUS tokens. Your total is here and on your page. Tap it for what earns what." },
 ];
 
 export const SITE_STOPS: Stop[] = [
@@ -47,5 +52,6 @@ export const SITE_STOPS: Stop[] = [
   { key: "songs", name: "Your songs", who: "make", to: "/", at: [mark("add")], title: "Put your songs in", text: "Add files or links, one or many at once. With its file, a song can play on the radio and in the app." },
   { key: "challenge", name: "Challenge", to: "/", at: [mark("challenge")], challenge: true, title: "Enter the challenge", text: "One idea, one song each, and a judge picks up to three winners. This stays here while a challenge is open." },
   { key: "make", name: "Together", who: "make", to: "/make", at: [mark("collabs")], needs: "/collabs", title: "Make one with someone", text: "Ask for vocals, lyrics or cover art, or lend a hand on someone else's song." },
-  { key: "rest", name: "The rest", at: [mark("menu"), mark("help")], title: "Everything else", text: "The other pages are up here, and Help has a short guide for each thing you can do." },
+  { key: "rest", name: "The rest", gives: true, at: [mark("menu"), mark("help")], title: "Everything else", text: "The other pages are up here, and Help has a short guide for each thing you can do." },
+  { key: "tokens", name: "Tokens", to: "/tokens", at: [mark("tokens")], tokens: true, title: "It all adds up", text: "Songs, comments, reviews and games earn ONUS tokens, and your total shows on your page. Everything else is in the menu, with Help." },
 ];

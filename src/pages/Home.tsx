@@ -19,6 +19,7 @@ import { EmptyState, ErrorState } from "../components/States";
 import { Button, ButtonLink } from "../components/ui";
 import { HomeWinners } from "../components/growth/Badges";
 import { DaysCard } from "../components/DaysCard";
+import { MyTokensCard } from "../components/tokens/Token";
 import { IfUsed } from "../components/MyOnus";
 
 function useHomeFeed() {
@@ -239,6 +240,7 @@ export default function Home() {
         </div>
         <aside className="min-w-0 space-y-4 lg:sticky lg:top-24 lg:self-start" aria-label="Suggestions">
           <DaysCard />
+          <MyTokensCard />
           <WhoToFollow />
           <TrendingRail className="hidden lg:block" />
           <IfUsed to="/requests">

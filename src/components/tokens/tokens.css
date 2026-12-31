@@ -1,0 +1,40 @@
+/* ONUS tokens: the big struck token and the rate card (/tokens). */
+.tk-big { position: relative; display: block; aspect-ratio: 1; perspective: 900px; }
+.tk-big svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.tk-under { fill: #ff5aa8; }
+.tk-face { fill: #d7ff3f; }
+.tk-face .tk-line { fill: none; stroke: #0e0d0b; stroke-width: 2.5; }
+.tk-rim { fill: #0e0d0b; font: 800 21px/1 var(--font-body); font-stretch: 87%; letter-spacing: 0.04em; }
+html[data-simple] .tk-under { display: none; }
+/* A new one lands: two turns on its edge, then it lies flat. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="reduce"]) .tk-big[data-spin] svg { animation: tk-land 1100ms cubic-bezier(0.2, 0.75, 0.25, 1) both; }
+}
+@keyframes tk-land {
+  0% { transform: translateY(-34px) rotateY(-720deg) rotate(-14deg); opacity: 0; }
+  12% { opacity: 1; }
+  82% { transform: translateY(0) rotateY(0) rotate(3deg); }
+  100% { transform: none; }
+}
+
+/* My total and the token side by side at every width; the words go under the number once there is room. */
+.tk-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(96px, 36vw); align-items: center; gap: 20px 16px; }
+.tk-total { margin-top: 14px; font-size: clamp(5rem, 2.6rem + 14vw, 13rem); line-height: 0.8; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tk-total[data-long] { font-size: clamp(3.4rem, 1.2rem + 11.5vw, 11rem); }
+.tk-say { grid-column: 1 / -1; }
+@media (min-width: 600px) {
+  .tk-top { grid-template-columns: minmax(0, 1fr) clamp(210px, 28vw, 330px); gap: 0 40px; }
+  .tk-sum { align-self: end; }
+  .tk-top-token { grid-area: 1 / 2 / 3 / 3; }
+  .tk-say { grid-column: 1; align-self: start; padding-top: 28px; }
+}
+
+/* The rate card: what it is on the left, what it pays on the right, a dotted lead between them. */
+.tk-rates { container-type: inline-size; }
+.tk-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: 16px; padding: 13px 0; border-top: 1px solid #3b382e; }
+.tk-row:first-child { border-top: 0; }
+.tk-row a { text-underline-offset: 4px; }
+.tk-row a:hover { text-decoration: underline; }
+.tk-pay { font-family: "Archivo Variable", Archivo, sans-serif; font-weight: 800; font-stretch: 75%; font-size: 1.6rem; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; color: #d7ff3f; }
+.tk-row[data-at="done"] .tk-pay, .tk-row[data-at="today"] .tk-pay { color: #9a927f; }
+.tk-did { display: inline-flex; align-items: center; gap: 5px; color: #d7ff3f; }

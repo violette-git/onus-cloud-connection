@@ -8,6 +8,7 @@ import { Button } from "../../components/ui";
 import { ROLE_LABEL, adminKeys, fetchUserDetail, fetchUserIdByHandle, isBanned, utcDay, useUserBan, useUserUnban } from "../../lib/features/admin";
 import { ActionDialog } from "./ActionDialog";
 import { AuditTable } from "./Audit";
+import { UserTokens } from "./UserTokens";
 import { AnyLink, CapGate, EmptyLine, Kpi, KpiGrid, Loadable, MoreLink, Panel, Pill, Table, Td, Th, UserLink, ago, dateTime, fmt, shortDate, useCan } from "./kit";
 
 const BAN_LENGTHS: Array<{ value: string; label: string }> = [
@@ -127,6 +128,8 @@ function UserDetailBody() {
                 />
               </KpiGrid>
               <p className="text-xs text-fg-subtle">Counts only. ONUS keeps no record of what a member listened to.</p>
+
+              <UserTokens userId={p.id} handle={p.handle} />
 
               <Panel title="Bans" meta={`${d.bans.length}`} id="ud-bans" bodyClass="p-0">
                 {d.bans.length === 0 ? (
