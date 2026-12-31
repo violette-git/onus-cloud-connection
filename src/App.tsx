@@ -93,6 +93,7 @@ const ScenesPage = lazy(() => import("./pages/Scenes"));
 const ScenePage = lazy(() => import("./pages/Scenes").then((m) => ({ default: m.ScenePage })));
 const MentorsPage = lazy(() => import("./pages/Mentors"));
 const InvitePage = lazy(() => import("./pages/Invite"));
+const TokensPage = lazy(() => import("./pages/Tokens"));
 const JoinPage = lazy(() => import("./pages/Invite").then((m) => ({ default: m.JoinPage })));
 const ShoutoutsPage = lazy(() => import("./pages/Shoutouts"));
 const RadioHoursPage = lazy(() => import("./pages/RadioHours"));
@@ -340,6 +341,7 @@ export function App() {
           />
           <Route path="rooms/:id" element={<RoomDetail />} />
           {/* ideas-c routes: Take Lineup, Happy Accident Vault, Prompt Detective */}
+          <Route path="tokens" element={<TokensPage />} />
           <Route path="play" element={<Play />} />
           <Route path="radio" element={<RadioPage />} />
           <Route path="me/song-files" element={<Navigate to="/songs/new" replace />} />

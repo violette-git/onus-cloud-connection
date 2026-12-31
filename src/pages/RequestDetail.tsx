@@ -28,7 +28,8 @@ import { SunoMedia } from "../components/SunoEmbed";
 import { Badge, Button, ButtonLink, cx } from "../components/ui";
 import { Breadcrumbs } from "../components/Breadcrumbs";
 import { RequestChallengeBanner } from "../components/growth/ChallengeCards";
-import { ChipInSection, RequestMadeWith, RequestPointsNote } from "../components/ChipIn";
+import { ChipInSection, RequestMadeWith } from "../components/ChipIn";
+import { RequestTokens } from "../components/tokens/Token";
 import { REQUEST_RIGHTS_NOTE } from "../lib/features/chipIn";
 
 /* ---------- small building blocks ---------- */
@@ -639,7 +640,7 @@ export default function RequestDetail() {
             </section>
           ) : null}
 
-          <RequestPointsNote request={request} />
+          <RequestTokens request={request} />
 
           {(request.status === "delivered" || request.status === "completed") && <RequestMadeWith requestId={request.id} />}
 
