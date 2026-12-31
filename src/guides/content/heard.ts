@@ -140,7 +140,7 @@ export const HEARD_GUIDES: Guide[] = [
     words: ["contest", "competition", "win", "playlist curators", "get picked", "submit to curators", "featured channel", "song of the month", "weekly challenge", "prize", "judge", "become a curator", "get noticed"],
     blocks: [
       { k: "h", id: "challenges", t: "Weekly challenges" },
-      { k: "p", t: "A challenge asks for a kind of song, often from a request that many people backed. Open it on [Challenges](/challenges), pick one of your songs and press **Enter my song**. One entry each. The judge picks 1 to 3 winners. Winners get a badge and play on Curator Picks radio." },
+      { k: "p", t: "A challenge asks for a kind of song, sometimes from a request that many people backed. While one is open it is at the top of Home, or above the player in the app. Open it there or on [Challenges](/challenges), pick one of your songs and press **Enter my song**. One entry each. The challenge's page says who picks the 1 to 3 winners. Winners get a badge and play on Curator Picks radio." },
       { k: "h", id: "curators", t: "Curators" },
       { k: "p", t: "Curators are members who listen to songs and pick the ones they love. On your song's page, press **Send to curators** under **Curators**. You can send 3 songs a week. Picked songs play on the Curator Picks channel. You see the answers on [Curators](/curators)." },
       { k: "p", t: "To pick songs yourself, press **Turn on curating** on that page. It is unpaid." },
