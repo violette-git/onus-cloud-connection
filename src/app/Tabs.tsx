@@ -174,7 +174,7 @@ export function AppExplore() {
       {EARS.some(shows) && (
         <Section title="More to do with your ears">
           <Lead icon={<Smile aria-hidden />} title="Mood radio" note="Pick a feeling, hear songs that sound like it" to="/mood" />
-          <Lead icon={<Trophy aria-hidden />} title="Weekly challenge" note="One theme, one week, everyone hears the entries" to="/challenges" />
+          <Lead icon={<Trophy aria-hidden />} title="Challenges" note="Enter a song, and everyone hears the entries" to="/challenges" />
           <Lead icon={<Mic aria-hidden />} title="Curators" note="Listeners who pick songs for everyone" to="/curators" />
           <Lead icon={<PhoneCall aria-hidden />} title="Call the station" note="Dedicate a song to someone, or say it yourself" to="/shoutouts" />
           <Lead icon={<Swords aria-hidden />} title="Song battles" note="Two songs meet on the radio, you pick the winner" to="/battles" />

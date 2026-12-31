@@ -60,7 +60,7 @@ for (const [name, w, h, who, fold] of SIZES) {
     want(`${name}: the welcome fits the width`, await poster.evaluate((el) => el.scrollWidth <= el.clientWidth + 1));
     await page.getByRole("button", { name: who === "make" ? /Share my songs/ : /^Listen/ }).click();
     const total = await page.locator(".tr-card .tr-dial button").count();
-    want(`${name}: five stops at most`, total > 2 && total <= 5, String(total));
+    want(`${name}: a handful of stops, the challenge one of them`, total > 2 && total <= 7 && (await page.locator(".tr-card .tr-dial").textContent()).includes("Challenge"), String(total));
     for (let i = 1; i <= total; i++) {
       await page.waitForFunction(() => { const r = document.querySelector(".tr-ring"); return r && !r.hidden; }, null, { timeout: 9000 }).catch(() => undefined);
       await page.waitForTimeout(700);

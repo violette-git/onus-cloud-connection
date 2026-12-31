@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { ChevronDown, Play, Plus } from "lucide-react";
 import { LogoSideLockup } from "../components/Logo";
+import { ChallengeStrip } from "../components/growth/ChallengeHome";
 import { AwayNote, WhileAway } from "../components/radio-player/WhileAway";
 import { useTrendingSongs } from "../hooks/useDiscovery";
 import { SecondLookSection } from "./charts";
@@ -52,6 +53,7 @@ export function ListenPage({ only }: { only?: "radio" }) {
   return (
     <>
       <h1 className="sr-only">Listen</h1>
+      <ChallengeStrip />
       {face === "radio" ? <RadioFaceView head={head} note={<AwayNote />} /> : s.song ? <SongFaceView head={head} song={s.song} /> : <PickFirst head={head} />}
       {face === "radio" && <WhileAway className="oa-away" />}
     </>
