@@ -13,11 +13,11 @@
 import { supabase } from "../supabase";
 import type { Challenge, ChallengeEntry, HomeFeature, ProfileBadge } from "../types";
 import { check, one, rows } from "./shared";
-export { CHALLENGE_MAX_WINNERS, CHALLENGE_TZ, PHASE_LABEL, canEnterNow, canPickWinners, centralParts, centralRangeText, centralTimeText, centralToIso, challengePhase, nextCentralWeek, placeLabel, timeLeftText, winnersError, winnersFromSlots } from "./challengePhase";
+export { CHALLENGE_MAX_WINNERS, CHALLENGE_TZ, PHASE_LABEL, canEnterNow, canPickWinners, centralParts, centralRangeText, centralTimeText, centralToIso, challengePhase, countdown, dayTabs, lastDayText, nextCentralWeek, placeLabel, timeLeftText, winnersError, winnersFromSlots } from "./challengePhase";
 export type { ChallengePhase } from "./challengePhase";
 
 const P = "id,handle,display_name,avatar_url";
-export const CHALLENGE_SELECT = `*, request:song_requests!challenges_from_request_id_fkey(id,title,requester_id)`;
+export const CHALLENGE_SELECT = `*, request:song_requests!challenges_from_request_id_fkey(id,title,requester_id), creator:profiles!challenges_created_by_fkey(handle,display_name)`;
 export const ENTRY_SELECT = `*, entrant:profiles!challenge_entries_entrant_id_fkey(${P}), song:songs!challenge_entries_song_id_fkey(*, owner:profiles!songs_owner_id_fkey(${P}))`;
 
 export const challengeKeys = {
@@ -27,6 +27,8 @@ export const challengeKeys = {
   entries: (id: string) => ["challenges", "entries", id] as const,
   judge: (id: string) => ["challenges", "judge", id] as const,
   forRequest: (requestId: string) => ["challenges", "request", requestId] as const,
+  mine: (id: string, userId: string) => ["challenges", "mine", id, userId] as const,
+  counts: (id: string) => ["challenges", "counts", id] as const,
   badges: (profileId: string) => ["challenges", "badges", profileId] as const,
   home: ["challenges", "home"] as const,
 };
@@ -42,6 +44,16 @@ export async function fetchChallenges(scope: "current" | "past" | "all" = "curre
 
 export async function fetchChallenge(id: string): Promise<Challenge | null> {
   return check<Challenge>(await supabase.from("challenges").select(CHALLENGE_SELECT).eq("id", id).maybeSingle());
+}
+
+/** The person who picks the winners can't enter: whoever asked for the song, or started the challenge (challenge_can_judge). */
+export function isTheirs(c: Challenge, userId: string | undefined): boolean {
+  return userId !== undefined && (c.created_by === userId || c.request?.requester_id === userId);
+}
+
+/** Whether this person is already in it (one entry each). */
+export async function fetchHasEntered(challengeId: string, userId: string): Promise<boolean> {
+  return rows<{ id: string }>(await supabase.from("challenge_entries").select("id").eq("challenge_id", challengeId).eq("entrant_id", userId).limit(1)).length > 0;
 }
 
 /** The challenge built from a request, if there is one (for the request page and the board). */

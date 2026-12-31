@@ -1,5 +1,5 @@
 /**
- * The tour for new members: a welcome, up to five stops on the real screens, and one thing to do first.
+ * The tour for new members: a welcome, a handful of stops on the real screens, and one thing to do first.
  * The first stop is the radio's own play button, so the music is on while the rest goes by.
  */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
@@ -8,6 +8,7 @@ import { useLocation, useNavigate, useNavigationType } from "react-router-dom";
 import { ArrowRight, Handshake, Headphones, ImagePlus, MessageCircle, Music2, Plus, Search, UserPlus } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { LogoSideLockup } from "../components/Logo";
+import { useOpenChallenge } from "../components/growth/ChallengeHome";
 import { useRadioPlayer } from "../components/radio-player/RadioPlayerProvider";
 import { inApp } from "../guides/where";
 import { useShows } from "../lib/myOnus";
@@ -23,9 +24,10 @@ export default function Tour() {
   const shows = useShows();
   const navigate = useNavigate();
   const app = inApp();
+  const challenge = useOpenChallenge() !== null;
   const [stage, setStage] = useState<"welcome" | "walk" | "end">("welcome");
   const [who, setWho] = useState<Who>("listen");
-  const stops = useMemo(() => (app ? APP_STOPS : SITE_STOPS).filter((s) => (!s.who || s.who === who) && (!s.needs || shows(s.needs))), [app, who, shows]);
+  const stops = useMemo(() => (app ? APP_STOPS : SITE_STOPS).filter((s) => (!s.who || s.who === who) && (!s.needs || shows(s.needs)) && (!s.challenge || challenge)), [app, who, shows, challenge]);
 
   // Nothing else drops in while it is open (tour.css hides the slips; what they said stays in the list).
   useLayoutEffect(() => {
@@ -99,7 +101,7 @@ function useHold(box: RefObject<HTMLElement>, onEscape: () => void, more?: () =>
 /** How far along: the stops as stations on a dial, and the needle on the one that is lit. */
 function Dial({ stops, at, onPick }: { stops: Stop[]; at: number; onPick?: (i: number) => void }) {
   return (
-    <div className="tr-dial" style={{ gridTemplateColumns: `repeat(${stops.length}, minmax(0, 1fr))` }} aria-hidden={onPick ? undefined : true}>
+    <div className="tr-dial" data-many={stops.length > 5 || undefined} style={{ gridTemplateColumns: `repeat(${stops.length}, minmax(0, 1fr))` }} aria-hidden={onPick ? undefined : true}>
       {stops.map((s, i) =>
         onPick ? (
           <button key={s.key} type="button" aria-current={i === at ? "step" : undefined} onClick={() => onPick(i)}>

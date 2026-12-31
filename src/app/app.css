@@ -5,8 +5,8 @@
  */
 html[data-onus-app] { --oa-tabs: 66px; --night: #0e0d0b; --paper: #f3eee2; --panel: #1b1a15; --raise: #23211b; --edge: #3b382e; --line: #7d7563; --mute: #b3ab99; --soft: #d9d2c2; --acid: #d7ff3f; --flare: #ff5aa8; --cut: 20px 4px 20px 4px; --cut-s: 11px 3px 11px 3px; -webkit-tap-highlight-color: transparent; scroll-padding-top: 64px; scroll-padding-bottom: 160px; }
 html[data-onus-app] body { overflow-x: hidden; overscroll-behavior-y: none; }
-/* Fills the window at every width. --oa-h is the height the player gets: all but the status bar, the tabs and the small player. */
-.oa-app { --oa-under: calc(var(--oa-tabs) + env(safe-area-inset-bottom)); --oa-minih: 0px; --oa-h: calc(100dvh - env(safe-area-inset-top) - var(--oa-under) - var(--oa-minih)); min-height: 100dvh; display: flex; flex-direction: column; background: var(--night); }
+/* Fills the window at every width. --oa-h is the height the player gets: all but the status bar, the tabs, the small player and the open challenge's line. */
+.oa-app { --oa-under: calc(var(--oa-tabs) + env(safe-area-inset-bottom)); --oa-minih: 0px; --oa-chal: 0px; --oa-h: calc(100dvh - env(safe-area-inset-top) - var(--oa-under) - var(--oa-minih) - var(--oa-chal)); min-height: 100dvh; display: flex; flex-direction: column; background: var(--night); }
 .oa-app[data-full] { --oa-under: env(safe-area-inset-bottom); }
 .oa-app[data-player]:has(.oa-mini) { --oa-minih: 70px; }
 .oa-app main { flex: 1; min-width: 0; padding-top: env(safe-area-inset-top); }
@@ -52,6 +52,15 @@ html[data-onus-app] body { overflow-x: hidden; overscroll-behavior-y: none; }
 .oa-live::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--night); }
 .oa-live[data-off] { background: var(--edge); color: var(--paper); }
 .oa-live[data-off]::before { background: var(--mute); }
+
+/* The open challenge: one line over the player on Listen, night so it goes with every ink. The player gives it the room. */
+.oa-app:has(.chal-strip) { --oa-chal: 54px; }
+.oa-app .chal-strip { --back: var(--night); --words: var(--paper); height: var(--oa-chal); }
+.oa-app .chal-strip a { max-width: none; min-height: 0; height: 100%; padding: 4px calc(10px + var(--oa-r, 0px)) 4px calc(16px + var(--oa-l, 0px)); }
+.oa-app .chal-words { display: block; }
+.oa-app .chal-words small { font-size: 0.8rem; color: var(--soft); }
+.oa-app .chal-words b { font-size: 1.28rem; }
+.oa-app .chal-pill { min-height: 40px; border: 0; }
 
 /* The player */
 .oa-app[data-player] main { flex: none; }
