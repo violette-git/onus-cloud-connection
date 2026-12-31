@@ -57,6 +57,15 @@ export function timeLeftText(endsAt: string, now: number = Date.now()): string |
   return "Less than an hour left";
 }
 
+/** The same time left as a big number and its word: { n: "17", of: "days left" }. Null once it has ended. */
+export function countdown(endsAt: string, now: number = Date.now()): { n: string; of: string } | null {
+  const ms = Date.parse(endsAt) - now;
+  if (!(ms > 0)) return null;
+  const hours = Math.floor(ms / 3_600_000);
+  const [n, word] = hours >= 24 ? [Math.floor(hours / 24), "day"] : hours >= 1 ? [hours, "hour"] : [Math.max(1, Math.floor(ms / 60_000)), "minute"];
+  return { n: String(n), of: `${word}${n === 1 ? "" : "s"} left` };
+}
+
 export function placeLabel(rank: number): string {
   return rank === 1 ? "Winner" : rank === 2 ? "2nd place" : rank === 3 ? "3rd place" : `#${rank}`;
 }
@@ -77,6 +86,39 @@ export function winnersError(picked: string[], entryIds: string[]): string | nul
 /* ------------------------------------------------------------------ Central time (the station's clock) */
 
 export const CHALLENGE_TZ = "America/Chicago";
+
+const centralDay = new Intl.DateTimeFormat("en-CA", { timeZone: CHALLENGE_TZ, year: "numeric", month: "2-digit", day: "2-digit" });
+
+export interface DayTab {
+  /** Day of the month. */
+  n: number;
+  state: "gone" | "today" | "left" | "last";
+}
+
+/**
+ * Every day a challenge runs (Central), as the tear-off tabs of its flyer: the days gone by are torn off.
+ * Empty when it runs too long to draw one tab a day.
+ */
+export function dayTabs(c: Pick<ChallengeTimes, "starts_at" | "ends_at">, now: number = Date.now(), most = 24): DayTab[] {
+  const day = (ms: number) => Date.parse(`${centralDay.format(ms)}T00:00:00Z`);
+  const start = Date.parse(c.starts_at);
+  const end = Date.parse(c.ends_at);
+  if (!(end > start)) return [];
+  // An end at midnight belongs to the day before it.
+  const first = day(start), last = day(end - 1), today = day(now);
+  const count = Math.round((last - first) / 86_400_000) + 1;
+  if (count > most) return [];
+  return Array.from({ length: count }, (_, i) => {
+    const at = first + i * 86_400_000;
+    return { n: new Date(at).getUTCDate(), state: at < today ? "gone" : at === last ? "last" : at === today ? "today" : "left" };
+  });
+}
+
+/** "Jan 17": the last day to enter, Central. */
+export function lastDayText(endsAt: string): string {
+  const ms = Date.parse(endsAt) - 1;
+  return Number.isFinite(ms) ? new Intl.DateTimeFormat("en-US", { timeZone: CHALLENGE_TZ, month: "short", day: "numeric" }).format(ms) : "";
+}
 
 const centralFmt = new Intl.DateTimeFormat("en-US", {
   timeZone: CHALLENGE_TZ,
