@@ -97,6 +97,17 @@ const share = (extra, type = "text/plain", more = "") => sh(`am start -W -a andr
 const words = (text, subject) => `--es android.intent.extra.TEXT ${q(text)}${subject ? ` --es android.intent.extra.SUBJECT ${q(subject)}` : ""}`;
 const text = async () => String((await val("document.body.innerText", 6)) ?? "").replace(/\s+/g, " ");
 const place = () => val("location.pathname+location.search");
+/** Where the page is, once it is where it should be; a slow phone gets a moment, and one that stopped answering is reached again. */
+async function placeWhen(right) {
+  let at;
+  for (let i = 0; i < 10; i++) {
+    at = await place().catch(() => undefined);
+    if (right(at)) break;
+    if (at === undefined) await reach();
+    else await sleep(1);
+  }
+  return at;
+}
 const list = () => val(`JSON.stringify([...document.querySelectorAll("[data-add-list] > li")].map(l=>[...l.querySelectorAll("input")].map(i=>i.value).join(" ")+" "+l.innerText.replace(/\\s+/g," ")))`).then((x) => JSON.parse(x ?? "[]"));
 /** Waits until the list holds something that matches each of these. */
 async function holds(...want) {
@@ -183,7 +194,8 @@ share(words("https://suno.com/song/" + sid(3), "Demo From Elsewhere"));
 say(ok && (await val("window.__mark")) === 1, "a share while ONUS shows another page goes to the box, without loading the page again", seen);
 sh("input keyevent 4");
 await sleep(2);
-say((await place()) === was && new RegExp(PKG).test(front()), "Back goes to the page from before", `${was}, then ${await place()}`);
+const back = await placeWhen((at) => at === was);
+say(back === was && new RegExp(PKG).test(front()), "Back goes to the page from before", `${was}, then ${back}`);
 kill();
 share(words("https://suno.com/song/" + sid(5), "Demo Straight Back"));
 await reach();
@@ -205,7 +217,8 @@ kill();
 sh(`am start -W -f 0x10100000 -a android.intent.action.SEND -t text/plain ${words("https://suno.com/song/" + sid(4), "Demo Old Share")} -n ${PKG}/.MainActivity`);
 await reach();
 await sleep(4);
-say((await place()) === "/" && shelf().length === 0, "opened again from the recent apps, an old share doesn't come back", await place());
+const again = await placeWhen((at) => at !== undefined);
+say(again === "/" && shelf().length === 0, "opened again from the recent apps, an old share doesn't come back", again);
 
 /* ---------- files ---------- */
 const FILES = { "Demo Lantern.mp3": mp3("Demo Lantern Tagged", 11), "Demo Kettle.wav": wav("Demo Kettle Tagged", 12, 40), "Demo Big.wav": wav("Demo Big Tagged", 13, 300, 100_000), "Demo songs.zip": zip([["Demo A.wav", wav("Demo Zip One", 14, 34)], ["Demo B.mp3", mp3("Demo Zip Two", 15)], ["note.txt", Buffer.from("demo")]]), "Demo words.mp3": Buffer.from("<html>this is no song</html>") };

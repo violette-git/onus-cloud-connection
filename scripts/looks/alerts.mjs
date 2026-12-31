@@ -122,6 +122,8 @@ export default async ({ open, say, picture, seen, sideways, APP, SUPABASE }) => 
     await picture(z, `slip-${size.join("x")}`);
     const t = await open(APP ? "/you" : "/notifications", { size, routes: [waits().route, mark] });
     await seen(t.locator(APP ? ".al-door" : ".al-row"));
+    // Measured once they have come in, not on the way.
+    await t.waitForTimeout(700);
     say(`the lists fit at ${size.join("x")}`, (await sideways(t)) <= 0);
     await picture(t, `list-${size.join("x")}`);
   }

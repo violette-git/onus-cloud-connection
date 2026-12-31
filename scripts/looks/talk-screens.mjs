@@ -8,6 +8,8 @@ export default async ({ open, say, picture, seen, sideways }) => {
     const f = await open(`/inbox/${P2.handle}`, { size });
     const m = row(f, "that is so much better");
     await seen(m);
+    // The news about "Seen" is read and pressed away once; until then it covers most of a flip phone's outside screen.
+    await f.getByTestId("seen-news").getByRole("button", { name: "Got it" }).click();
     await m.scrollIntoViewIfNeeded();
     await hold(f, m);
     say(`${name}: letting go presses nothing`, (await f.getByText("Delete this message?").count()) === 0 && (await f.getByTestId("talk-bar").count()) === 0);

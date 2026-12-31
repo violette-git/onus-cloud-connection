@@ -6,6 +6,8 @@ export default async ({ open, say, picture, seen, sideways }) => {
   // ------------------------------------------------ two people, a phone
   const p = await open(`/inbox/${P2.handle}`);
   const mine = row(p, "drums all at once");
+  // One note at a time: the news about "Seen" first, then this one.
+  await p.getByTestId("seen-news").getByRole("button", { name: "Got it" }).click();
   say("the hint shows on a touch screen", await seen(p.getByText("Hold a message for emoji")));
   await picture(p, "phone-1-talk");
   await hold(p, mine);

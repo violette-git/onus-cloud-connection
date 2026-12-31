@@ -129,6 +129,9 @@ export default async ({ open, say, picture, seen, sideways, APP, SUPABASE }) => 
   say("words alone still go as before", mail.length === 2 && mail[1].body === "Demo words only" && !("song_id" in mail[1]), JSON.stringify(mail[1]));
 
   for (const k of Object.keys(night)) if (!(k in was)) delete night[k];
+  // The list shows each talk's newest message, so the one with the song goes last.
+  const boats = tables.messages.find((m) => m.song?.title === "Demo song: Paper Boats");
+  boats.created_at = new Date().toISOString();
   const i = await open("/inbox");
   say("the list of messages names the song", await seen(i.getByText("Demo song: Paper Boats")));
   await picture(i, "phone-inbox");

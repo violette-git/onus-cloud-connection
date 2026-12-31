@@ -13,8 +13,8 @@
  *
  * A file that fits two or more songs, or none, is never guessed. A file whose song already has a
  * file is reported as such, so nothing is overwritten. When two files fit the same song, only the
- * first keeps it. A song made with another tool is never a target here: its file goes on its song page,
- * where that tool's own questions are asked.
+ * first keeps it. A song made with another tool is never a target of matchOne. Once the person has said
+ * which tool a file was made with, matchTitle looks for it among the songs made with that tool.
  *
  * No imports on purpose: scripts/file-match-test.mjs runs this file directly.
  */
@@ -89,6 +89,16 @@ function uuidsIn(s: string): string[] {
   return (s.match(UUID_RE) ?? []).map((u) => u.toLowerCase());
 }
 
+/** The names a file goes by: the title inside it, its own name, and that without a browser copy counter. */
+export function fileTitles(fileName: string, inside?: string | null): string[] {
+  const base = baseName(fileName);
+  // the name with any id taken out, for files named like "soon. 1a2b...-....mp3"
+  const named = uuidsIn(base).length ? base.replace(UUID_RE, " ").replace(/[\s_-]+$/, "").replace(/^[\s_-]+/, "") : base;
+  const tries = inside ? [inside, named] : [named];
+  if (COUNTER.test(named)) tries.push(named.replace(COUNTER, ""));
+  return tries;
+}
+
 /** Songs whose key equals the wanted key (empty keys never match: an emoji-only title has none). */
 function byKey(songs: MatchSong[], key: string, keyOf: (song: MatchSong) => string | null): MatchSong[] {
   if (!key) return [];
@@ -122,10 +132,7 @@ export function matchOne(fileName: string, songs: MatchSong[], says: FileSays = 
   }
   if (own) songs = songs.filter((s) => !s.suno_song_id && !s.otherTool);
 
-  // the name with any id taken out, for files named like "soon. 1a2b...-....mp3"
-  const named = nameIds.length ? base.replace(UUID_RE, " ").replace(/[\s_-]+$/, "").replace(/^[\s_-]+/, "") : base;
-  const tries = says.title ? [says.title, named] : [named];
-  if (COUNTER.test(named)) tries.push(named.replace(COUNTER, ""));
+  const tries = fileTitles(fileName, says.title);
 
   // 2. exact title
   for (const t of tries) {
@@ -146,6 +153,21 @@ export function matchOne(fileName: string, songs: MatchSong[], says: FileSays = 
     if (r) return r;
   }
 
+  return { kind: "none" };
+}
+
+/**
+ * Matches a file by its names (fileTitles) among the songs made with the tool the person picked for it. Whole titles
+ * only: the one song without a file gets it, two or more are asked about, and one that has its file already says so.
+ */
+export function matchTitle(titles: string[], songs: MatchSong[]): MatchResult {
+  for (const t of titles) {
+    const hits = byKey(songs, normalizeTitle(t), (s) => normalizeTitle(s.title));
+    if (!hits.length) continue;
+    const open = hits.filter((s) => !s.hasFile);
+    if (open.length > 1) return { kind: "ambiguous", songIds: open.map((s) => s.id) };
+    return open[0] ? { kind: "matched", songId: open[0].id, how: "title" } : { kind: "has-file", songId: hits[0]!.id };
+  }
   return { kind: "none" };
 }
 
