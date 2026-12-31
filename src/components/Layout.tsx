@@ -65,14 +65,14 @@ const NAV_SIGNED_OUT: NavItem[] = [
 ];
 const NAV_SIGNED_IN: NavItem[] = [{ to: "/", label: "Home", end: true }, ...NAV_SIGNED_OUT];
 
-/** "ONUS tokens 92" in the account menu. Nothing while they are switched off. */
+/** "ONUS rep 92" in the account menu. Nothing while they are switched off. */
 function MenuTokens() {
   const { user } = useAuth();
   const t = useMyTokens(user?.id).data;
   if (!t) return null;
   return (
-    <Link role="menuitem" to="/tokens" className="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm text-fg-soft hover:bg-ink-700 hover:text-fg">
-      <TokenMark className="h-4 w-4" /> ONUS tokens <span className="ml-auto font-semibold tabular-nums text-fg">{tokenCount(t.total)}</span>
+    <Link role="menuitem" to="/rep" className="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm text-fg-soft hover:bg-ink-700 hover:text-fg">
+      <TokenMark className="h-4 w-4" /> ONUS rep <span className="ml-auto font-semibold tabular-nums text-fg">{tokenCount(t.total)}</span>
     </Link>
   );
 }
@@ -250,8 +250,8 @@ function MobileDrawer({ open, onClose, unread, notifications }: { open: boolean;
                 </NavLink>
               )}
               {tokens && (
-                <NavLink to="/tokens" className={({ isActive }) => cx(item, isActive ? itemActive : itemIdle)}>
-                  <span>ONUS tokens</span>
+                <NavLink to="/rep" className={({ isActive }) => cx(item, isActive ? itemActive : itemIdle)}>
+                  <span>ONUS rep</span>
                   <span className="tabular-nums">{tokenCount(tokens.total)}</span>
                 </NavLink>
               )}
@@ -486,7 +486,7 @@ function Footer() {
               <FootLink to="/scenes">City scenes</FootLink>
               <FootLink to="/mentors">Mentors</FootLink>
               <FootLink to="/invite">Invite people</FootLink>
-              {tokens && <FootLink to="/tokens">ONUS tokens</FootLink>}
+              {tokens && <FootLink to="/rep">ONUS rep</FootLink>}
               <FootLink to="/challenges">Challenges</FootLink>
               <FootLink to="/play">Play: listen, vote and guess</FootLink>
               <FootLink to="/radio">ONUS Radio</FootLink>

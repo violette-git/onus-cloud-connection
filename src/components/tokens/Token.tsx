@@ -65,7 +65,7 @@ export function BigToken({ spin, className }: { spin?: boolean; className?: stri
   );
 }
 
-/** On a profile: "92 ONUS tokens · 4 requests filled". Someone else's zero is left unsaid. */
+/** On a profile: "92 ONUS rep · 4 requests filled". Someone else's zero is left unsaid. */
 export function ProfileTokens({ userId, isMe, className }: { userId: string; isMe?: boolean; className?: string }) {
   const t = useTokensOf(userId).data;
   if (!t || (!t.total && !isMe)) return null;
@@ -74,7 +74,7 @@ export function ProfileTokens({ userId, isMe, className }: { userId: string; isM
       <Link to={TOKENS_AT} title={TOKENS_NOTE} className="group inline-flex min-h-[32px] items-center gap-2 font-semibold text-fg">
         <TokenMark className="h-6 w-6 text-accent-text moving:transition-transform moving:duration-300 moving:group-hover:rotate-180" />
         <span>
-          <span className="tabular-nums">{count(t.total)}</span> <span className="font-normal text-fg-muted group-hover:text-fg group-hover:underline">ONUS {t.total === 1 ? "token" : "tokens"}</span>
+          <span className="tabular-nums">{count(t.total)}</span> <span className="font-normal text-fg-muted group-hover:text-fg group-hover:underline">ONUS rep</span>
         </span>
       </Link>
       {t.filled > 0 && (
@@ -96,19 +96,19 @@ export function MyTokensCard({ className }: { className?: string }) {
       <TokenMark className="h-12 w-12 text-accent-text moving:transition-transform moving:duration-300 moving:group-hover:rotate-180" />
       <span className="min-w-0 flex-1">
         <span className="block text-lg font-[750] leading-tight tabular-nums">{tokensText(t.total)}</span>
-        <span className="block text-sm text-fg-muted">{t.today > 0 ? `${count(t.today)} of them today` : "See what earns them"}</span>
+        <span className="block text-sm text-fg-muted">{t.today > 0 ? `${count(t.today)} today` : "See what earns it"}</span>
       </span>
       <ArrowRight className="h-4 w-4 shrink-0 text-fg-muted group-hover:text-fg" aria-hidden />
     </Link>
   );
 }
 
-/** On a delivered request: "@artist earned 14 ONUS tokens for this song". */
+/** On a delivered request: "@artist earned 14 ONUS rep for this song". */
 export function RequestTokens({ request }: { request: SongRequest }) {
   const n = useRequestTokens(request.id, request.status === "delivered" || request.status === "completed").data;
   if (!n) return null;
   return (
-    <section aria-label="Tokens for this request" className="card flex items-center gap-4 p-5 sm:p-6">
+    <section aria-label="Rep for this request" className="card flex items-center gap-4 p-5 sm:p-6">
       <TokenMark className="h-10 w-10 text-accent-text" />
       <p className="min-w-0 text-sm text-fg-soft">
         {request.creator ? (
@@ -120,7 +120,7 @@ export function RequestTokens({ request }: { request: SongRequest }) {
         )}{" "}
         earned {tokensText(n)} for this song.{" "}
         <Link to={TOKENS_AT} className="link">
-          What earns tokens
+          What earns rep
         </Link>
       </p>
     </section>

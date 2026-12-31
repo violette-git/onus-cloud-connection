@@ -341,7 +341,7 @@ export function App() {
           />
           <Route path="rooms/:id" element={<RoomDetail />} />
           {/* ideas-c routes: Take Lineup, Happy Accident Vault, Prompt Detective */}
-          <Route path="tokens" element={<TokensPage />} />
+          <Route path="rep" element={<TokensPage />} />
           <Route path="play" element={<Play />} />
           <Route path="radio" element={<RadioPage />} />
           <Route path="me/song-files" element={<Navigate to="/songs/new" replace />} />

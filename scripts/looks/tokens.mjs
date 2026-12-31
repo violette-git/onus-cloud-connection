@@ -4,7 +4,7 @@ const OFF = ["tokens_of", "my_tokens", "token_rules", "tokens_for_request"].map(
 const SIZES = [[320, 640], [390, 844], [360, 374], [474, 524], [344, 882], [656, 728], [752, 835], [844, 390], [1280, 900], [1440, 900]];
 
 export default async ({ open, say, picture, seen, sideways, APP }) => {
-  let p = await open("/tokens", { wide: !APP });
+  let p = await open("/rep", { wide: !APP });
   say("my total stands there", (await seen(p.getByTestId("tokens-total"))) && /^\d+$/.test((await p.getByTestId("tokens-total").innerText()).trim()));
   say("the whole rate card", (await p.locator(".tk-row").count()) === 36, await p.locator(".tk-row").count());
   say("done things say so", (await seen(p.getByText("Got it"))) && (await seen(p.getByText("Done for today"))) && (await seen(p.getByText("2 of 5 today"))));
@@ -16,7 +16,7 @@ export default async ({ open, say, picture, seen, sideways, APP }) => {
   say("and what is new since last time", await seen(p.getByTestId("tokens-new")));
 
   for (const size of SIZES) {
-    p = await open("/tokens", { size, wide: size[0] > 1000 });
+    p = await open("/rep", { size, wide: size[0] > 1000 });
     await seen(p.getByTestId("tokens-total"));
     await p.waitForTimeout(1400);
     say(`fits ${size.join(" x ")}`, (await sideways(p)) <= 0, await sideways(p));
@@ -34,13 +34,13 @@ export default async ({ open, say, picture, seen, sideways, APP }) => {
   say(APP ? "the You tab has my total" : "Home has my total", await seen(p.getByTestId("my-tokens")));
   await p.getByTestId("my-tokens").scrollIntoViewIfNeeded();
   await picture(p, APP ? "you" : "home");
-  p = await open("/tokens", { signedIn: false, wide: !APP });
+  p = await open("/rep", { signedIn: false, wide: !APP });
   say("a visitor sees the list and the way in", (await seen(p.getByRole("link", { name: "Make an account" }))) && (await p.locator(".tk-row").count()) === 36);
   await p.waitForTimeout(1200);
   await picture(p, "visitor");
   if (!APP) {
-    await p.goto(p.url().replace("/tokens", "/help/onus-tokens"));
-    say("the guide", await seen(p.getByRole("heading", { name: "Earn ONUS tokens" })));
+    await p.goto(p.url().replace("/rep", "/help/onus-rep"));
+    say("the guide", await seen(p.getByRole("heading", { name: "Earn ONUS rep" })));
     p = await open("/admin/users/00000000-0000-4000-8000-000000000001", { wide: true });
     if (await seen(p.locator("#ud-tokens"))) await picture(p.locator("section").filter({ has: p.locator("#ud-tokens") }).last(), "admin");
     say("admin has the lines", await seen(p.getByRole("button", { name: "Take back" })));
@@ -50,6 +50,6 @@ export default async ({ open, say, picture, seen, sideways, APP }) => {
   for (const path of ["/", "/u/demo_you", ...(APP ? ["/you"] : [])]) {
     p = await open(path, { wide: !APP, routes: OFF });
     await p.waitForTimeout(1800);
-    say(`switched off, nothing on ${path}`, (await p.getByText(/ONUS tokens?/).count()) === 0);
+    say(`switched off, nothing on ${path}`, (await p.getByText(/ONUS rep/).count()) === 0);
   }
 };

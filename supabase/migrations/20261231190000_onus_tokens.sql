@@ -381,7 +381,7 @@ begin
 end $$;
 
 insert into public.feature_flags (key, enabled, label, description)
-values ('tokens', false, 'ONUS tokens', 'On, people earn ONUS tokens for taking part and everyone sees each person''s total. Off, nothing shows and nothing is added.')
+values ('tokens', false, 'ONUS rep', 'On, people earn ONUS rep for taking part and everyone sees each person''s total. Off, nothing shows and nothing is added.')
 on conflict (key) do nothing;
 
 revoke all on all tables in schema token_private from public, anon, authenticated;

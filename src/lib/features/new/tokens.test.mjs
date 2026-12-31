@@ -8,8 +8,8 @@ const rule = (o) => ({ kind: "x", part: "songs", title: "X", how: null, amount: 
 const mine = (done) => ({ total: 9, today: 0, done, lines: [] });
 
 test("amounts and limits in words", () => {
-  assert.equal(tokensText(1), "1 ONUS token");
-  assert.equal(tokensText(1240), "1,240 ONUS tokens");
+  assert.equal(tokensText(1), "1 ONUS rep");
+  assert.equal(tokensText(1240), "1,240 ONUS rep");
   assert.equal(amountText(rule({ amount: 20, most: 50 })), "20 to 50");
   assert.equal(amountText(rule({})), "5");
   assert.equal(limitText(rule({ once: true })), "Once");
@@ -47,5 +47,5 @@ test("the database's list: every part has a name, plain words, and links that ex
     assert.doesNotMatch(`${title} ${how ?? ""}`, /[\u2013\u2014]|likes?\b(?! )/i, kind);
     if (link && link !== "/") assert.ok(app.includes(`path="${link.slice(1).split("?")[0]}"`), `${kind}: ${link}`);
   }
-  assert.match(TOKENS_NOTE, /aren't money or crypto/);
+  assert.match(TOKENS_NOTE, /isn't money or crypto/);
 });

@@ -41,7 +41,7 @@ export const APP_STOPS: Stop[] = [
   { key: "songs", name: "Your songs", who: "make", to: "/you", at: [mark("add")], title: "Put your songs in", text: "Add files or links, one or many at once. With its file, a song can play on the radio, in the app and in the car." },
   { key: "people", name: "People", to: "/community", at: [mark("rooms"), mark("wall")], title: "Come say hi", text: "This tab is for people: chat rooms, the forum and songs that need a hand." },
   { key: "yours", name: "You", who: "make", gives: true, to: "/you", at: [mark("mine")], title: "Hide what you don't use", text: "Switch things off here and they leave your menus. Your page, messages and settings are on this tab too." },
-  { key: "tokens", name: "Tokens", to: "/you", at: [mark("tokens")], tokens: true, title: "It all adds up", text: "Songs, comments, reviews and games earn ONUS tokens. Your total is here and on your page. Tap it for what earns what." },
+  { key: "tokens", name: "Rep", to: "/you", at: [mark("tokens")], tokens: true, title: "It all adds up", text: "Songs, comments, reviews and games earn ONUS rep. Your total is here and on your page. Tap it for what earns what." },
 ];
 
 export const SITE_STOPS: Stop[] = [
@@ -53,5 +53,5 @@ export const SITE_STOPS: Stop[] = [
   { key: "challenge", name: "Challenge", to: "/", at: [mark("challenge")], challenge: true, title: "Enter the challenge", text: "One idea, one song each, and a judge picks up to three winners. This stays here while a challenge is open." },
   { key: "make", name: "Together", who: "make", to: "/make", at: [mark("collabs")], needs: "/collabs", title: "Make one with someone", text: "Ask for vocals, lyrics or cover art, or lend a hand on someone else's song." },
   { key: "rest", name: "The rest", gives: true, at: [mark("menu"), mark("help")], title: "Everything else", text: "The other pages are up here, and Help has a short guide for each thing you can do." },
-  { key: "tokens", name: "Tokens", to: "/tokens", at: [mark("tokens")], tokens: true, title: "It all adds up", text: "Songs, comments, reviews and games earn ONUS tokens, and your total shows on your page. Everything else is in the menu, with Help." },
+  { key: "tokens", name: "Rep", to: "/rep", at: [mark("tokens")], tokens: true, title: "It all adds up", text: "Songs, comments, reviews and games earn ONUS rep, and your total shows on your page. Everything else is in the menu, with Help." },
 ];
