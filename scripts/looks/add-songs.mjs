@@ -194,7 +194,7 @@ export default async ({ open, say, picture, seen: soon, sideways, workerFetch, o
     await shot(p, `${size}-2-ten-files`);
     if (size === "phone") {
       await add(p).click();
-      say("without a label it asks, and goes to the question", (await seen(p.getByText("Pick the AI label that fits these songs."))) && (await p.evaluate(() => document.activeElement?.getAttribute("type"))) === "radio" && house.log.songs.length === 0);
+      say("without a label it asks, and goes to the question", (await seen(p.getByText("Pick the AI label that fits these songs."))) && (await p.waitForFunction(() => document.activeElement?.getAttribute("type") === "radio", undefined, { timeout: 3000 }).then(() => true, () => false)) && house.log.songs.length === 0);
       say("buttons and rows are thumb sized", await p.evaluate(() => [...document.querySelectorAll("main form label:has(input), main form button, [data-add-list] button")].filter((x) => x.offsetHeight).every((x) => x.offsetHeight >= 44 || x.getAttribute("role") === "switch")));
     }
     await press(label(p, "Human+AI"));
