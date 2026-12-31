@@ -1,6 +1,7 @@
 /** Listening parties, crews, city scenes, mentors and the invite chain (migration 20261227080000_onus_together.sql). */
 import { supabase } from "../supabase";
 import type { ProfileMini } from "../types";
+import type { Mark } from "./messageActions";
 import type { HourSong } from "./radioHours";
 
 export * from "./new/party";
@@ -24,6 +25,10 @@ export interface PartyMessage {
   body: string;
   at: string;
   who: Person;
+  edited?: boolean;
+  /** The key of the message it answers. */
+  reply?: string | null;
+  marks?: Mark[];
 }
 export interface PartyLook extends PartyCard {
   now_ms: number;
@@ -94,7 +99,6 @@ export const createParty = (title: string, songs: string[], at: string | null) =
 export const lookParty = (id: string, after: number) => call<PartyLook>("party_look", { p_id: id, p_after: after });
 export const comeParty = (id: string, on: boolean) => call<boolean>("party_coming", { p_id: id, p_on: on });
 export const sayParty = (id: string, body: string) => call<number>("party_say", { p_id: id, p_body: body });
-export const hushParty = (key: string) => call<null>("party_hush", { p_key: key });
 export const endParty = (id: string) => call<null>("party_end", { p_id: id });
 export const reportTogether = (type: "party" | "party_message" | "crew" | "mentor", target: string, reason: string) => call<null>("together_report", { p_type: type, p_target: target, p_reason: reason });
 

@@ -18,9 +18,10 @@ export function mock_together({ uuid, iso, songs, ME, P2, P3, radioTracks }) {
   const mentor = () => (togetherDemo.mentor ??= { may: true, offer: null, asks: [{ id: uuid(6631), topic: "mixing", note: "Demo words: how do I keep the voice clear when the drums come in?", state: "asked", at: iso(50), to_me: true, who: who(P3) }] });
   const scene = { key: "demo-city-al", city: "Demo City", region: "AL" };
   return {
+    said,
     rpcs: {
       party_list: () => (togetherDemo.none ? [] : [card(1, {}), card(2, { title: "Demo party: Sunday slow songs", host: who(P3), starts_at: new Date(Date.now() + 26 * 3600e3).toISOString(), ends_at: new Date(Date.now() + 27 * 3600e3).toISOString(), here: 0 })]),
-      party_look: ({ p_after }) => ({ ...card(1, {}), now_ms: Date.now(), start_ms: start(), end_ms: start() + 540000, mine: false, chat_open: true, list: list(), people: [who(P2), who(P3), who(ME)], chat: said().filter((m) => m.id > (p_after ?? 0)), gone: [] }),
+      party_look: () => ({ ...card(1, {}), now_ms: Date.now(), start_ms: start(), end_ms: start() + 540000, mine: false, chat_open: true, list: list(), people: [who(P2), who(P3), who(ME)], chat: said(), gone: [] }),
       party_create: () => id,
       party_coming: ({ p_on }) => p_on,
       party_say: ({ p_body }) => { const n = said().length + 1; said().push({ id: n, key: uuid(6610 + n), body: p_body, at: iso(0), who: who(ME) }); return n; },
