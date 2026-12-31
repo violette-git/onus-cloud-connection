@@ -54,12 +54,14 @@ export interface SocialPrefs {
   likes_in_feed: boolean;
   /** Who may add you to groups and ask you into playlists. */
   together_from: "friends" | "off";
+  /** People see when you read their messages, and you see when they read yours. */
+  read_receipts: boolean;
 }
 
 export async function fetchSocialPrefs(uid: string): Promise<SocialPrefs> {
-  const { data, error } = await supabase.from("social_prefs").select("songs_from,tags_from,likes_in_feed,together_from").eq("user_id", uid).maybeSingle();
+  const { data, error } = await supabase.from("social_prefs").select("songs_from,tags_from,likes_in_feed,together_from,read_receipts").eq("user_id", uid).maybeSingle();
   if (error) throw error;
-  return (data as SocialPrefs | null) ?? { songs_from: "friends", tags_from: "anyone", likes_in_feed: true, together_from: "friends" };
+  return (data as SocialPrefs | null) ?? { songs_from: "friends", tags_from: "anyone", likes_in_feed: true, together_from: "friends", read_receipts: true };
 }
 
 export async function saveSocialPrefs(uid: string, prefs: SocialPrefs): Promise<void> {
