@@ -116,6 +116,10 @@ html[data-simple] .tr-ring { box-shadow: 0 0 0 3px var(--acid); }
 /* One half of an open fold, clear of the crease. */
 html[data-crease="vertical"] .tr-card { width: min(340px, 50vw - 24px); }
 @media (max-width: 350px) { .tr-dial > :is(span, button) { font-size: 0.92rem; font-stretch: 62%; } }
+/* Six stops or more: smaller names, so none of them touch. */
+.tr-dial[data-many] > :is(span, button) { padding: 0 1px; font-size: 0.86rem; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 350px) { .tr-card .tr-dial[data-many] > button { font-size: 0.77rem; } }
+.tr-field .tr-dial[data-many] > span { font-size: clamp(0.84rem, 3.7vw, 1.12rem); }
 @media (max-height: 480px) {
   .tr-card { padding: 10px 14px 8px; }
   .tr-card h2 { font-size: 1.7rem; }
