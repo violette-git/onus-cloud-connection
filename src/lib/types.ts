@@ -675,22 +675,6 @@ export interface Pledge {
   user?: ProfileMini | null;
 }
 
-/** ONUS-only reputation score. Not money, not Suno credits, and it cannot be bought, sold or traded. */
-export interface ReputationPoint {
-  user_id: string;
-  request_id: string;
-  points: number;
-  reason: "filled_request";
-  created_at: string;
-}
-
-/** Row of the profile_points view. */
-export interface ProfilePoints {
-  user_id: string;
-  points: number;
-  requests_filled: number;
-}
-
 export interface RequestContributor {
   request_id: string;
   user_id: string;

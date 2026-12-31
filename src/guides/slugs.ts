@@ -38,6 +38,7 @@ export const GUIDE_SLUGS: string[] = [
   "how-trending-works",
   "challenges-curators-featured",
   "numbers-and-release-plan",
+  "onus-rep",
   "your-profile",
   "notifications",
   "choose-what-shows",

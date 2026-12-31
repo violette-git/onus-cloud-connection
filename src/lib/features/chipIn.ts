@@ -6,7 +6,7 @@
  */
 import { supabase } from "../supabase";
 import { PLEDGE_COLUMNS, PLEDGE_SELECT } from "../selects";
-import type { Pledge, PotProgress, ProfilePoints, ReputationPoint, RequestContributor } from "../types";
+import type { Pledge, PotProgress, RequestContributor } from "../types";
 import { check, rows } from "./shared";
 
 /** Plain wording to show next to every pledge. */
@@ -16,17 +16,12 @@ export const PLEDGE_NOTE = "Backing a request shows the artist people want this 
 export const REQUEST_RIGHTS_NOTE =
   "Songs made from a request are for listening and sharing. They belong to the artist who made them. The requester can't use a song to make money unless the artist is on a paid Suno plan and agrees in writing.";
 
-/** Plain explanation of reputation points. */
-export const POINTS_NOTE = "Points are an ONUS-only score for filling requests. They are not money and not Suno credits, and they can't be bought, sold or traded.";
-
 export const chipInKeys = {
   all: ["chip-in"] as const,
   progress: (requestId: string) => ["chip-in", "progress", requestId] as const,
   pledges: (requestId: string) => ["chip-in", "pledges", requestId] as const,
   myPledge: (requestId: string, userId: string | undefined) => ["chip-in", "my-pledge", requestId, userId] as const,
   contributors: (requestId: string) => ["chip-in", "contributors", requestId] as const,
-  requestPoints: (requestId: string) => ["chip-in", "request-points", requestId] as const,
-  profilePoints: (userId: string) => ["chip-in", "profile-points", userId] as const,
 };
 
 /** Goal, backer counts, percent and whether backing is still open. Null when the request has no backing. */
@@ -126,14 +121,4 @@ export async function savePledge(userId: string, requestId: string, input: Pledg
 export async function withdrawPledge(userId: string, requestId: string): Promise<void> {
   const { error } = await supabase.from("pledges").delete().eq("request_id", requestId).eq("user_id", userId);
   if (error) throw error;
-}
-
-/** Points the artist earned for filling this request. Empty until the request is delivered. */
-export async function listRequestPoints(requestId: string): Promise<ReputationPoint[]> {
-  return rows<ReputationPoint>(await supabase.from("reputation_points").select("*").eq("request_id", requestId));
-}
-
-/** A person's total points and how many requests they filled. Null when they have none yet. */
-export async function getProfilePoints(userId: string): Promise<ProfilePoints | null> {
-  return check<ProfilePoints>(await supabase.from("profile_points").select("*").eq("user_id", userId).maybeSingle());
 }
