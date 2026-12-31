@@ -19,8 +19,15 @@ export default async ({ open, say, picture, seen, sideways }) => {
   say("switched off: nothing shows, and no news", (await seen(row(off, "that is so much better"))) && (await off.getByTestId("seen").count()) === 0 && (await off.getByTestId("seen-news").count()) === 0);
 
   const g = await open(`/inbox/g/${uuid(9101)}`);
-  await g.getByRole("button", { name: "Got it" }).first().click();
-  await g.getByRole("button", { name: "Got it" }).first().click();
+  // Two notices, one at a time (the other is hidden meanwhile), in whichever order they load: press the one that shows.
+  await seen(g.getByTestId("seen-news"));
+  await g.waitForTimeout(1500);
+  const notice = g.locator('button:text-is("Got it"):visible');
+  for (let n = 0; n < 3 && (await notice.count()); n++) {
+    await notice.first().click();
+    await g.waitForTimeout(700);
+  }
+  say("both notices go away", (await notice.count()) === 0);
   const by = g.getByTestId("seen");
   say("a group says who saw it", (await seen(by)) && /^Seen by /.test(await by.innerText()), await by.innerText());
   await picture(g, "phone-group");
