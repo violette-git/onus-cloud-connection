@@ -93,7 +93,7 @@ export const PEOPLE_GUIDES: Guide[] = [
     topic: "people",
     title: "Make a song someone asked for",
     summary: "Open a request, press Claim request with a short note, and wait to be picked. Then paste the song's Suno link in the Deliver form.",
-    words: ["claim a request", "pitch", "deliver song", "take a request", "earn points", "what are points", "do i get paid", "withdraw claim", "send finished song", "song orders", "requester wants changes", "request board"],
+    words: ["claim a request", "pitch", "deliver song", "take a request", "earn points", "earn rep", "do i get paid", "withdraw claim", "send finished song", "song orders", "requester wants changes", "request board"],
     blocks: [
       {
         k: "steps",
@@ -107,8 +107,8 @@ export const PEOPLE_GUIDES: Guide[] = [
         ],
       },
       { k: "go", to: "/requests", label: "See open requests" },
-      { k: "h", id: "points", t: "Points" },
-      { k: "p", t: "You earn 10 points for a delivered request, plus 2 for each backer, up to 60 more. Points show on your profile. They are a score on ONUS only. They are not money or Suno credits, and can't be sold or traded." },
+      { k: "h", id: "points", t: "ONUS rep" },
+      { k: "p", t: "A delivered request earns 10 rep, plus 2 for each person who backed it, up to 60 more. That counts once a week for the same requester. Backers earn 3. [How ONUS rep works](/help/onus-rep)." },
       { k: "p", t: "Nobody pays for a request, and you never send anyone credits." },
       { k: "fix", q: "I changed my mind", a: "Press **Withdraw claim** before someone is picked. You can't claim the same request again after that." },
       { k: "fix", q: "Can I use the memories people left?", a: "Yes. Backers wrote them for the song. Only you and the requester see them." },

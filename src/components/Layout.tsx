@@ -22,6 +22,8 @@ import { touchLastActive } from "../lib/features/collabFinding";
 import { useFlag } from "../lib/flags";
 import { useAdsOn } from "../lib/features/paidSpot";
 import { useKidsDoor } from "../lib/features/kids";
+import { count as tokenCount, useMyTokens, useTokenRules } from "../lib/features/tokens";
+import { TokenMark } from "./tokens/Token";
 import { useShows } from "../lib/myOnus";
 import { HiddenNote } from "./MyOnus";
 
@@ -62,6 +64,18 @@ const NAV_SIGNED_OUT: NavItem[] = [
   /* end ideas-c nav */
 ];
 const NAV_SIGNED_IN: NavItem[] = [{ to: "/", label: "Home", end: true }, ...NAV_SIGNED_OUT];
+
+/** "ONUS rep 92" in the account menu. Nothing while they are switched off. */
+function MenuTokens() {
+  const { user } = useAuth();
+  const t = useMyTokens(user?.id).data;
+  if (!t) return null;
+  return (
+    <Link role="menuitem" to="/rep" className="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm text-fg-soft hover:bg-ink-700 hover:text-fg">
+      <TokenMark className="h-4 w-4" /> ONUS rep <span className="ml-auto font-semibold tabular-nums text-fg">{tokenCount(t.total)}</span>
+    </Link>
+  );
+}
 
 function UserMenu() {
   const { profile, user, signOut } = useAuth();
@@ -119,6 +133,7 @@ function UserMenu() {
               <User className="h-4 w-4" aria-hidden /> Profile
             </Link>
           )}
+          <MenuTokens />
           <Link role="menuitem" to="/settings" className="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm text-fg-soft hover:bg-ink-700 hover:text-fg">
             <Settings className="h-4 w-4" aria-hidden /> Settings
           </Link>
@@ -143,6 +158,7 @@ function MobileDrawer({ open, onClose, unread, notifications }: { open: boolean;
   const shows = useShows();
   const kids = useKidsDoor();
   const { user, profile, signOut } = useAuth();
+  const tokens = useMyTokens(user?.id).data;
   const navigate = useNavigate();
   const closeRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -231,6 +247,12 @@ function MobileDrawer({ open, onClose, unread, notifications }: { open: boolean;
               {profile && (
                 <NavLink to={`/u/${profile.handle}`} className={({ isActive }) => cx(item, isActive ? itemActive : itemIdle)}>
                   Profile
+                </NavLink>
+              )}
+              {tokens && (
+                <NavLink to="/rep" className={({ isActive }) => cx(item, isActive ? itemActive : itemIdle)}>
+                  <span>ONUS rep</span>
+                  <span className="tabular-nums">{tokenCount(tokens.total)}</span>
                 </NavLink>
               )}
               <NavLink to="/settings" className={({ isActive }) => cx(item, isActive ? itemActive : itemIdle)}>
@@ -436,6 +458,7 @@ function Footer() {
   const discordOn = useFlag("discord_link");
   const ads = useAdsOn();
   const kids = useKidsDoor();
+  const tokens = Boolean(useTokenRules().data?.length);
   return (
     <footer className="mt-24 overflow-hidden">
       {/* Broadcast strip */}
@@ -463,6 +486,7 @@ function Footer() {
               <FootLink to="/scenes">City scenes</FootLink>
               <FootLink to="/mentors">Mentors</FootLink>
               <FootLink to="/invite">Invite people</FootLink>
+              {tokens && <FootLink to="/rep">ONUS rep</FootLink>}
               <FootLink to="/challenges">Challenges</FootLink>
               <FootLink to="/play">Play: listen, vote and guess</FootLink>
               <FootLink to="/radio">ONUS Radio</FootLink>

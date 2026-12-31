@@ -186,4 +186,33 @@ export const HEARD_GUIDES: Guide[] = [
     ],
     related: ["how-trending-works", "first-play-hour-battle", "share-a-song"],
   },
+  {
+    slug: "onus-rep",
+    topic: "heard",
+    title: "Earn ONUS rep",
+    summary: "You get ONUS rep for taking part: songs, reviews, comments artists heart, games and more. Everyone sees your total.",
+    words: ["points", "rep", "reputation", "coins", "score", "rewards", "earn", "tokens", "how do i get rep", "what is rep for", "crypto", "cash out", "sell rep", "leaderboard", "missing rep", "my rep went down", "karma", "level"],
+    blocks: [
+      { k: "p", t: "Your total is on your profile, next to your name. The [ONUS rep](/rep) page shows what you earned and everything that earns some." },
+      { k: "go", to: "/rep", label: "See what earns what" },
+      { k: "h", id: "what-it-is", t: "What it is" },
+      { k: "p", t: "A thank-you for taking part. It is not money, crypto or Suno credits. You can't buy, sell or send it. What it will be good for isn't decided yet." },
+      { k: "p", t: "Rep never moves a song up Trending, and nobody can pay for it." },
+      { k: "h", id: "limits", t: "Limits" },
+      {
+        k: "list",
+        items: [
+          "Most things count a few times a day. The page shows how many.",
+          "Likes and plays earn nothing.",
+          "Two accounts used in the same browser count as one person. They can't earn from each other.",
+          "When something needs another person, their account has to be 3 days old.",
+        ],
+      },
+      { k: "h", id: "who-sees", t: "Who can see it" },
+      { k: "p", t: "Everyone can see your total. Only you see the list of what it came from. ONUS moderators can look at it too, to keep things fair." },
+      { k: "fix", q: "I did something and got nothing", a: "New rep can take five minutes. After that, look at the limit next to it on [ONUS rep](/rep)." },
+      { k: "fix", q: "My total went down", a: "When you delete a song or comment, or a moderator hides it, its rep goes too. If someone else deletes theirs, you keep what you earned there." },
+    ],
+    related: ["challenges-curators-featured", "fill-a-request", "play-the-games"],
+  },
 ];

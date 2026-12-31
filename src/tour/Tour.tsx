@@ -9,6 +9,7 @@ import { ArrowRight, Handshake, Headphones, ImagePlus, MessageCircle, Music2, Pl
 import { useAuth } from "../auth/AuthProvider";
 import { LogoSideLockup } from "../components/Logo";
 import { useOpenChallenge } from "../components/growth/ChallengeHome";
+import { useTokenRules } from "../lib/features/tokens";
 import { useRadioPlayer } from "../components/radio-player/RadioPlayerProvider";
 import { inApp } from "../guides/where";
 import { useShows } from "../lib/myOnus";
@@ -25,9 +26,10 @@ export default function Tour() {
   const navigate = useNavigate();
   const app = inApp();
   const challenge = useOpenChallenge() !== null;
+  const tokens = Boolean(useTokenRules().data?.length);
   const [stage, setStage] = useState<"welcome" | "walk" | "end">("welcome");
   const [who, setWho] = useState<Who>("listen");
-  const stops = useMemo(() => (app ? APP_STOPS : SITE_STOPS).filter((s) => (!s.who || s.who === who) && (!s.needs || shows(s.needs)) && (!s.challenge || challenge)), [app, who, shows, challenge]);
+  const stops = useMemo(() => (app ? APP_STOPS : SITE_STOPS).filter((s) => (!s.who || s.who === who) && (!s.needs || shows(s.needs)) && (!s.challenge || challenge) && (s.tokens ? tokens : !(s.gives && tokens))), [app, who, shows, challenge, tokens]);
 
   // Nothing else drops in while it is open (tour.css hides the slips; what they said stays in the list).
   useLayoutEffect(() => {

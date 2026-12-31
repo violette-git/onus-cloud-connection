@@ -35,6 +35,10 @@ export default function PrivacyPage() {
             If you join the Android app test, the Google email you give us for it. Only you and ONUS admins can see it, and we add it to the tester list at Google Play so
             Google can let you in. Take it off in Settings or delete your account, and we take it off Google's list and delete it.
           </li>
+          <li>
+            What earned you ONUS rep, and when. Everyone can see your total. The list is only for you and for the moderators who keep it fair. To keep it fair,
+            ONUS also remembers when two accounts were used in the same browser, and never shows that to other members.
+          </li>
           <li>Who you block. ONUS never shows that list to other members, and the person gets no notice.</li>
         </ul>
       </section>

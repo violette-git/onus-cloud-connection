@@ -4,6 +4,7 @@
 // mockRest(method, url, accept, user, body) answers a Supabase REST or RPC request the way
 // PostgREST would, for the small filter subset the app uses.
 
+import { mock_tokens } from "./mock-tokens.mjs";
 import { ideasB } from "./mock-ideas-b.mjs";
 import { ideasGifts } from "./mock-ideas-gifts.mjs";
 import { mock_convo } from "./mock-convo.mjs";
@@ -591,6 +592,8 @@ export const tables = {
 
 const TALK = mock_talk({ uuid, iso, ME, P2, P3, tables, groups: MORE.groups, said: TOGETHER.said });
 
+const TOKENS = mock_tokens();
+
 const rpcs = {
   trending_songs: () => [
     { song_id: uuid(702), recent_likes: 1 },
@@ -620,6 +623,7 @@ const rpcs = {
   radio_call_heard_by: () => true,
   radio_shout_drop: ({ p_id }) => SHOUTS.drop(p_id),
   ...LISTENING.rpcs,
+  ...TOKENS.rpcs,
   ...FEATURED_RPCS,
   /* admin console RPCs (scripts/mock-admin.mjs) */
   ...ADMIN_RPCS,

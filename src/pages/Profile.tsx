@@ -40,7 +40,7 @@ import { ButtonLink, Tag, buttonClass, cx } from "../components/ui";
 import { ProfileSealReactions } from "../components/Seals";
 import { FeaturedPrompt, FeaturedSection, useFeatured } from "../components/Featured";
 import { ProfileCollaborators } from "../components/Collaborators";
-import { ProfilePointsLine } from "../components/ChipIn";
+import { ProfileTokens } from "../components/tokens/Token";
 import { BlockButton, CollabStrip, ProfileCredits } from "../components/CollabFinding";
 import type { ProfileCollabExtras } from "../lib/types";
 import { AiLabelPrompt } from "../components/AiLabelPrompt";
@@ -661,7 +661,7 @@ export default function ProfilePage() {
             </button>
           </div>
 
-          <ProfilePointsLine userId={profile.id} className="mt-3" />
+          <ProfileTokens userId={profile.id} isMe={isMe} className="mt-3" />
 
           <ProfileBadges profileId={profile.id} owner={isMe && { handle: profile.handle, name: displayName(profile) }} className="mt-4" />
 

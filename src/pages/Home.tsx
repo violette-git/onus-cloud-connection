@@ -20,6 +20,7 @@ import { Button, ButtonLink } from "../components/ui";
 import { ChallengeFlyer } from "../components/growth/ChallengeHome";
 import { HomeWinners } from "../components/growth/Badges";
 import { DaysCard } from "../components/DaysCard";
+import { MyTokensCard } from "../components/tokens/Token";
 import { IfUsed } from "../components/MyOnus";
 import { PaidSpot } from "../components/PaidSpot";
 
@@ -246,6 +247,7 @@ export default function Home() {
         </div>
         <aside className="min-w-0 space-y-4 lg:sticky lg:top-24 lg:self-start" aria-label="Suggestions">
           <DaysCard />
+          <MyTokensCard />
           <WhoToFollow />
           <TrendingRail className="hidden lg:block" />
           <PaidSpot className="hidden lg:block" />

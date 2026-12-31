@@ -50,9 +50,9 @@ export default function TermsPage() {
       <section>
         <h2>Songs and requests</h2>
         <ul>
-          <li>Requests, claims and backing on ONUS involve no payment, no song tokens and no Suno credits. Nobody pays or is paid to fill a request.</li>
+          <li>Requests, claims and backing on ONUS involve no payment and no Suno credits. Nobody pays or is paid to fill a request.</li>
           <li>Songs made from a request are for listening and sharing. They belong to the artist who made them. The requester can't use a song to make money unless the artist is on a paid Suno plan and agrees in writing.</li>
-          <li>Points for filling requests are an ONUS-only score. They are not money and not Suno credits, and they can't be bought, sold or traded.</li>
+          <li>ONUS rep is a thank-you for taking part and only exists on ONUS. It is not money, not crypto and not Suno credits. It has no cash value and can't be bought, sold, sent or traded. ONUS may change what earns it, and can take back rep earned by cheating.</li>
           <li>Songs are made with AI music tools such as Suno, Treblo, Google Flow Music, Eleven Music and Udio. Each tool's own terms apply to anything made there, including who may use a song and how.</li>
           <li>Only deliver or share songs you have the right to share.</li>
         </ul>
