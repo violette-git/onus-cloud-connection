@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Nothing here may load from, or talk to, anyone but ONUS and its own database. Keep it that way: children use this page. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' https://onus.social; media-src 'self'; connect-src https://lskrhgtxospgnjucjtdp.supabase.co; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0e0d0b">
+<title>ONUS Kids</title>
+<meta name="description" content="Songs for kids, each one checked by a person. No account, no messages, no ads. A parent picks the age and what songs can be about.">
+<link rel="icon" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/embed-assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/kids/kids.css">
+</head>
+<body>
+<main id="app"></main>
+<dialog id="gate" aria-labelledby="gt"></dialog>
+<div id="toast" role="status" hidden></div>
+<noscript><p style="padding:40px 20px">ONUS Kids needs JavaScript to play songs.</p></noscript>
+<script src="/kids/art.js"></script>
+<script src="/kids/kids.js"></script>
+</body>
+</html>

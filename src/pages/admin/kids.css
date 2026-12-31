@@ -1,0 +1,30 @@
+/* /admin/kids: the check for ONUS Kids. */
+.kids-check { display: grid; gap: 28px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 1000px) { .kids-check { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 44px; } .kids-side { position: sticky; top: 24px; } .kids-side .kids-listen { max-width: none; } }
+.kids-side { display: grid; gap: 18px; max-width: 440px; }
+.kids-art { display: block; aspect-ratio: 1; overflow: hidden; border-radius: 12px 3px 12px 3px; background: #2d2a22; }
+.kids-art svg { display: block; width: 100%; height: 100%; }
+.kids-listen { position: relative; display: block; width: 100%; max-width: 250px; }
+.kids-listen .kids-art { border-radius: 22px 4px 22px 4px; }
+.kids-listen b { position: absolute; left: 14px; bottom: 14px; width: 88px; height: 60px; display: grid; place-items: center; border-radius: 22px 4px 22px 4px; background: #0e0d0b; color: #d7ff3f; }
+.kids-listen b svg { width: 26px; height: 26px; fill: currentColor; }
+.kids-listen:disabled b { opacity: .45; }
+.kids-listen:focus-visible, .kids-covers button:focus-visible, .kids-ages button:focus-visible { outline: 3px solid #d7ff3f; outline-offset: 3px; }
+.kids-seek { width: 100%; height: 40px; margin-top: 6px; accent-color: #d7ff3f; }
+.kids-facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 18px; }
+.kids-facts dt { color: #b3ab99; }
+.kids-facts dd { font-weight: 600; overflow-wrap: anywhere; }
+.kids-note { background: #2d2a22; border-radius: 4px; padding: 12px 15px; }
+.kids-words { white-space: pre-line; font-size: 1.15rem; line-height: 1.5; font-weight: 550; overflow-wrap: anywhere; }
+.kids-words mark { background: #ff5aa8; color: #0e0d0b; padding: 0 4px; border-radius: 2px; }
+.kids-chip { min-height: 44px; }
+.kids-ages { display: flex; }
+.kids-ages button { flex: 1 1 0; min-height: 58px; padding: 6px 8px; border: 1px solid #7d7563; margin-left: -1px; font-weight: 700; }
+.kids-ages button:first-child { margin-left: 0; border-radius: 12px 0 0 4px; }
+.kids-ages button:last-child { border-radius: 0 4px 12px 0; }
+.kids-ages [aria-pressed="true"] { background: #f3eee2; color: #0e0d0b; border-color: #f3eee2; }
+.kids-ages :disabled { color: #80796a; text-decoration: line-through; }
+.kids-covers { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 12px; }
+.kids-covers button { border-radius: 12px 3px 12px 3px; }
+.kids-covers [aria-pressed="true"] { outline: 3px solid #f3eee2; outline-offset: 3px; }
+.kids-rows > li { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 12px 0; border-top: 1px solid #3b382e; }

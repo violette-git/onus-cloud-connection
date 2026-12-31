@@ -119,6 +119,14 @@ export function describe(n: AppNotification, titles: Titles | undefined): { text
     }
     case "group_in":
       return { text: "added you to a group.", target: "Open it", to: n.group_id ? `/inbox/g/${n.group_id}` : "/inbox" };
+    case "kids_ask":
+      return { text: "made a kids' version of one of your songs and needs your yes:", target: song ?? "see the song", to: "/kids-songs" };
+    case "kids_yes":
+      return { text: "said yes to your kids' version. ONUS checks it next:", target: song ?? "your song", to: "/kids-songs" };
+    case "kids_on":
+      return { text: "said OK. This song plays in ONUS Kids now:", target: song ?? "your song", to: "/kids-songs" };
+    case "kids_no":
+      return { text: "checked your song and passed on it for ONUS Kids:", target: song ?? "your song", to: "/kids-songs" };
     case "swap_review":
       return { text: "reviewed your song", target: song, to: "/swap#yours" };
     case "radio_soon":
