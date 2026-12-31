@@ -17,7 +17,7 @@ export { CHALLENGE_MAX_WINNERS, CHALLENGE_TZ, PHASE_LABEL, canEnterNow, canPickW
 export type { ChallengePhase } from "./challengePhase";
 
 const P = "id,handle,display_name,avatar_url";
-export const CHALLENGE_SELECT = `*, request:song_requests!challenges_from_request_id_fkey(id,title,requester_id)`;
+export const CHALLENGE_SELECT = `*, request:song_requests!challenges_from_request_id_fkey(id,title,requester_id), creator:profiles!challenges_created_by_fkey(handle,display_name)`;
 export const ENTRY_SELECT = `*, entrant:profiles!challenge_entries_entrant_id_fkey(${P}), song:songs!challenge_entries_song_id_fkey(*, owner:profiles!songs_owner_id_fkey(${P}))`;
 
 export const challengeKeys = {
@@ -44,6 +44,11 @@ export async function fetchChallenges(scope: "current" | "past" | "all" = "curre
 
 export async function fetchChallenge(id: string): Promise<Challenge | null> {
   return check<Challenge>(await supabase.from("challenges").select(CHALLENGE_SELECT).eq("id", id).maybeSingle());
+}
+
+/** The person who picks the winners can't enter: whoever asked for the song, or started the challenge (challenge_can_judge). */
+export function isTheirs(c: Challenge, userId: string | undefined): boolean {
+  return userId !== undefined && (c.created_by === userId || c.request?.requester_id === userId);
 }
 
 /** Whether this person is already in it (one entry each). */
