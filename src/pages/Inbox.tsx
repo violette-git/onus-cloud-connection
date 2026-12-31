@@ -13,6 +13,7 @@ import { Avatar } from "../components/Avatar";
 import { EmptyState, ErrorState } from "../components/States";
 import { GroupFace } from "../components/together/GroupFace";
 import { Button, ButtonLink, cx } from "../components/ui";
+import { quietReads } from "../lib/features/messageActions";
 import { groupKeys, groupLine, groupList, groupTitle, type GroupRow } from "../lib/features/groups";
 
 const NewGroup = lazy(() => import("../components/together/NewGroup"));
@@ -39,14 +40,17 @@ export function useConversations() {
         .order("created_at", { ascending: false })
         .limit(500);
       if (error) throw error;
+      const rows = (data ?? []) as Message[];
+      // Read with "Seen" off: the message stays unread for its sender, and only you know better.
+      const quiet = rows.some((m) => m.recipient_id === me && !m.read_at) ? await quietReads() : null;
       const byOther = new Map<string, Conversation>();
-      for (const m of (data ?? []) as Message[]) {
+      for (const m of rows) {
         const mine = m.sender_id === me;
         const otherId = mine ? m.recipient_id : m.sender_id;
         const other = mine ? m.recipient : m.sender;
         if (!other) continue;
         const existing = byOther.get(otherId);
-        const isUnread = !mine && !m.read_at ? 1 : 0;
+        const isUnread = !mine && !m.read_at && !((quiet?.get(otherId) ?? 0) >= Date.parse(m.created_at)) ? 1 : 0;
         if (existing) existing.unread += isUnread;
         else byOther.set(otherId, { other, last: m, unread: isUnread });
       }

@@ -14,6 +14,9 @@ export function mock_talk({ uuid, iso, ME, P2, P3, tables, groups, said }) {
     dm(623, P2, "", 25, { deleted_at: iso(24) }),
     dm(624, ME, "Demo words: that is so much better", 20, { reactions: [...r("🔥", P2, ME)] }),
   );
+  // "Seen": the private one was read two minutes after, and two of the crew looked just now.
+  tables.quiet_reads = [];
+  groups[0].people = groups[0].people.map((p, i) => ({ ...p, joined_at: iso(9000), seen_at: p.id === ME.id || i === 3 ? null : iso(1) }));
   const crew = groups[0].messages;
   for (const g of groups) for (const m of g.messages) Object.assign(m, { deleted: false, edited: false, reply: null, marks: [] });
   Object.assign(crew.find((m) => m.id === uuid(9203)), { marks: [{ e: "😂", n: 3, me: true }, { e: "👀", n: 1, me: false }] });

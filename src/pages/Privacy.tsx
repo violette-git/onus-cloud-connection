@@ -45,6 +45,10 @@ export default function PrivacyPage() {
           <li>A pitch is visible only to the person who sent it and the person who posted the request.</li>
           <li>Messages, and the songs you send in them, are visible only to the two people in the conversation. What is said in a group is visible only to the people in it. If someone in the group reports a message, the ONUS team sees that message.</li>
           <li>
+            In private messages and groups, people can see when you read what they wrote, and you can see when they read yours. Settings has a switch that turns both off. While it is off, ONUS
+            keeps when you read a conversation only for your own unread count.
+          </li>
+          <li>
             When you delete a private message, its words are erased and a note that you deleted one stays. When you delete a group message, or change one in a group, a chat room or a listening
             party, ONUS keeps the old words out of sight for about 30 days, and longer only if someone reported the message. Only moderators can see them, and only on a report.
           </li>
