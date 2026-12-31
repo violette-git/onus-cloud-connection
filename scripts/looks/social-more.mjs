@@ -1,5 +1,6 @@
 // The fuller feed, reposts, playlists built together and group messages. Demo data only.
 import { uuid } from "../mock-data.mjs";
+import { menu, openMenu, row as message } from "../talk-fingers.mjs";
 
 const NIGHT = `/songs/${uuid(702)}`;
 const GROUP = `/inbox/g/${uuid(9101)}`;
@@ -104,7 +105,14 @@ export default async ({ open, say, picture, seen, sideways, APP, SUPABASE }) => 
   await talk.waitFor();
   await g.waitForTimeout(500);
   say("names, a song, a line for who came and a message ONUS took away", (await seen(talk.getByRole("link", { name: "Ada Quill" }))) && (await seen(g.getByTestId("sent-song"))) && (await seen(talk.getByText("Demo Creator added you"))) && (await seen(talk.getByText("ONUS took this message away."))));
-  say("other people's messages can be reported, yours can't", (await talk.getByRole("button", { name: /^Report this message from/ }).count()) === 4);
+  const reports = async (words) => {
+    await openMenu(g, message(g, words));
+    const n = await menu(g).getByRole("button", { name: "Report", exact: true }).count();
+    await g.keyboard.press("Escape");
+    await menu(g).first().waitFor({ state: "detached" });
+    return n;
+  };
+  say("other people's messages can be reported, yours can't", (await reports("adding it to the drive playlist")) === 1 && (await reports("that bridge though")) === 0);
   await picture(g, "phone-group");
   await g.locator("#message-body").fill("Demo words for everyone");
   await g.getByRole("button", { name: /^Send/ }).last().click();

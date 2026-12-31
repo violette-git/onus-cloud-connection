@@ -371,7 +371,7 @@ export const PEOPLE_GUIDES: Guide[] = [
       { k: "h", id: "actions", t: "Edit, delete, emoji and reply" },
       { k: "p", t: "This works in private messages, groups, chat rooms and at listening parties." },
       { k: "list", items: ["On a touch screen, **hold** a message to add an emoji, reply, copy it, or edit and delete your own.", "**Swipe** a message to the right to reply to that one.", "On a computer, point at a message and press the **three dots** next to it."] },
-      { k: "p", t: "An edited message says so. In private messages and groups, a note stays where you deleted one, so nobody wonders where it went. In a chat room and at a party it is simply gone." },
+      { k: "p", t: "An edited message says so. In private messages and groups, a note stays where you deleted one, so nobody wonders where it went. In a chat room and at a party it is gone." },
       { k: "h", id: "seen", t: "Seen" },
       { k: "p", t: "Under your newest private message it says **Sent**, and then **Seen** with the time once the other person opened it. In a group it says who has seen it. Chat rooms and listening parties don't show this." },
       { k: "p", t: "Don't want people to know? Turn off **Show \"Seen\" on messages** in [Settings](/settings#read-receipts). Then you don't see theirs either." },
