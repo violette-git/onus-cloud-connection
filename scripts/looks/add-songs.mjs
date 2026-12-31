@@ -521,7 +521,7 @@ export default async ({ open, say, picture, seen: soon, sideways, workerFetch, o
     await seen(p.getByRole("button", { name: "Choose files" }));
     await files(p).setInputFiles([bare("Demo tin shed"), bare("Demo new lamp")]);
     await read(p, 2);
-    say(`${size}: the last tool is picked and its details are filled in, and it says so`, (await made(p).getByRole("radio", { name: "Another tool" }).isChecked()) && (await seen(p.getByText("Filled in from your last song."))) && (await made(p).getByRole("button", { name: "Soul", exact: true }).getAttribute("aria-pressed")) === "true" && (await made(p).getByLabel(/^Credits/).inputValue()) === "Demo words by me");
+    say(`${size}: the last tool is picked and its details are filled in, and it says so`, (await made(p).getByRole("radio", { name: "Another tool" }).isChecked()) && (await seen(p.getByText("Filled in from your last song."))) && /Folk, Soul[\s\S]*demo strings, slow[\s\S]*Demo words by me/.test(await made(p).locator("[data-filled]").innerText()) && (await made(p).getByLabel(/^Credits/).count()) === 0);
     say(`${size}: but no label, rights or plan`, (await p.locator("form input:checked").count()) === 0);
     say(`${size}: a file finds its song by the title`, await seen(p.getByText('Goes with "Demo tin shed" on your page.')));
     say(`${size}: the filled in list fits`, (await sideways(p)) <= 0);
@@ -529,6 +529,8 @@ export default async ({ open, say, picture, seen: soon, sideways, workerFetch, o
     if (size !== "phone") continue;
     await paste(p, tube);
     say("one link goes with the one file that has none", (await seen(p.getByText('The link went with "Demo new lamp".'))) && (await rows(p).count()) === 2);
+    await made(p).getByRole("button", { name: "Change" }).click();
+    say("Change opens what was filled in", (await made(p).getByRole("button", { name: "Soul", exact: true }).getAttribute("aria-pressed")) === "true" && (await made(p).getByLabel(/^Credits/).inputValue()) === "Demo words by me");
     await made(p).getByRole("button", { name: "Clear" }).click();
     say("Clear empties what was filled in", (await made(p).getByRole("button", { pressed: true }).count()) === 0 && (await made(p).getByLabel(/^Credits/).inputValue()) === "" && (await p.getByText("Filled in from your last song").count()) === 0);
     await made(p).getByRole("button", { name: "Jazz", exact: true }).click();

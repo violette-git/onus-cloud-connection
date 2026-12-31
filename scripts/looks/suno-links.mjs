@@ -158,6 +158,8 @@ export default async ({ open, say, picture, seen, sideways, workerFetch }) => {
   const files = p.locator('input[type="file"]').first();
   await files.waitFor({ state: "attached" });
   await files.setInputFiles({ name: "Demo brand new tune.wav", mimeType: "audio/wav", buffer: silence(40) });
+  // This demo person has songs from another tool too, so an untagged file asks what it was made with.
+  await p.getByRole("radio", { name: "Suno", exact: true }).check();
   await box(p).waitFor();
   await paste(p, "https://suno.com/s/DemoBulkSong1");
   say("the box in a list of files does it too", (await holds(p, FULL)) && (await seen(p.getByText("Found it."))));
