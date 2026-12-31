@@ -1,0 +1,359 @@
+
+> onus@2.0.0 test:new
+> node --experimental-strip-types --no-warnings --test src/lib/features/new/*.test.mjs && npm run test:file-match && node scripts/song-tools-test.mjs && npm run test:pwa && npm run test:safe-next
+
+✔ a file with its title and link is ready as a new song (7.625593ms)
+✔ a file finds its song by the id inside it, then by title (3.577613ms)
+✔ already on ONUS says so and does not go (0.489432ms)
+✔ the same song twice keeps the first, and a file beats a pasted link (0.549685ms)
+✔ each missing thing has its own ask (0.999515ms)
+✔ a file ONUS can't take can still go up as a song without it (0.937158ms)
+✔ a link typed for a song that is already here goes to that song (0.259554ms)
+✔ a file from another Suno account waits for a yes (0.771068ms)
+✔ the name is asked about once, the most common one, only when the person has none (0.785896ms)
+✔ rows that need the person float up, and stay put once they are sorted (1.184519ms)
+✔ a song made before the file failed is used again, not made twice (0.427237ms)
+✔ one answer covers every file that isn't from Suno, and Suno's own files keep theirs (1.01895ms)
+✔ a file with no answer yet waits for it and doesn't go (0.259655ms)
+✔ a file joins the one song of that tool with its title, never another tool's (0.711226ms)
+✔ a plan whose songs can't be shared leaves only that tool's files behind (0.415676ms)
+✔ a link to another site is a song without a file (5.20073ms)
+✔ a file's own link has to fit its tool (0.468243ms)
+✔ the question offers what fits, remembers the last tool, and never picks Made by people (0.785195ms)
+✔ details come from the newest song made the same way, and never over what was typed (0.388254ms)
+✔ once its song is made a row keeps its tool (0.280674ms)
+✔ three hundred files are planned in a blink (56.763652ms)
+✔ what waits, in words (24.410078ms)
+✔ the kept answer belongs to one member and wears off for members (1.247717ms)
+✔ only a real gap counts, and never a first visit (1.269447ms)
+✔ a saved time that makes no sense is no time (0.238625ms)
+✔ fewer than three songs is nothing to show, and six is the most (1.458601ms)
+✔ when it aired, in words (0.246369ms)
+✔ the line says how many played (0.220761ms)
+✔ winners, then founding, then curator (14.895202ms)
+✔ many wins never push the founding badge off (0.527815ms)
+✔ the words (0.25226ms)
+✔ close tempos run together, far ones do not (3.336713ms)
+✔ it starts on a beat of both (2.500674ms)
+✔ without a beat it is short and plain, and skips silence (1.057141ms)
+✔ how far off the beat (0.266156ms)
+✔ the clip always lies inside the song (1.757037ms)
+✔ opens on the part picked for the game, else a quarter in (0.197328ms)
+✔ short songs give short clips (0.190034ms)
+✔ the sound fades in and out (0.314837ms)
+✔ picks MP4 first and WebM when that is all there is (0.499792ms)
+✔ every word and the cover stay where the apps leave room (1.858206ms)
+✔ titles fit their box at any length (64.448888ms)
+✔ file names and the address the phone app opens (0.424161ms)
+✔ the still picture shows a hit, away from the end card (0.458275ms)
+✔ no long dashes in the maker's words (0.858371ms)
+✔ starts with as much of the photo as fits, and the frame is always full (2.283359ms)
+✔ no drag or zoom can leave a gap (18.302326ms)
+✔ dragging right shows more of the left (0.250467ms)
+✔ the spot under the fingers stays put while zooming (0.254946ms)
+✔ the whole photo is placed so the crop fills the frame (3.082249ms)
+✔ says when a photo is too small to look sharp (0.313334ms)
+✔ reads the answer, and nothing else (2.506404ms)
+✔ the way to the next mark (0.36964ms)
+✔ a mark is celebrated once (0.196957ms)
+✔ a new device does not celebrate an old mark (0.190545ms)
+✔ the words never say anything was missed or lost (0.549445ms)
+✔ weekdays stay put in every time zone (21.225198ms)
+✔ only real player addresses are read (2.730873ms)
+✔ pasted addresses: songs, stations and players on onus.social only (0.802677ms)
+✔ addresses go both ways (0.540688ms)
+✔ the code escapes what people typed (0.495985ms)
+✔ oEmbed boxes stay inside what the player can fill (0.463144ms)
+✔ a song without a yes never keeps a file (0.462343ms)
+✔ the station's clock: songs sound at the live second, the rest waits for the next one that may (0.460438ms)
+✔ every guide has its own address, a topic, and guides to read next that exist (4.338792ms)
+✔ every link leads somewhere (10.55101ms)
+✔ plain words: no long dashes, nothing about what ONUS used to do, and labels never explained (2.34819ms)
+✔ the search finds the answer in everyday words (320.892324ms)
+✔ word forms and typos (0.274863ms)
+✔ the sitemap's list of guides is the real one (0.338532ms)
+✔ a song and the next one (3.54936ms)
+✔ a pause adds nothing, and a short one goes on as the same listen (0.24628ms)
+✔ a long quiet ends the listen (0.260166ms)
+✔ the same song on a station and on its own are two listens (0.281925ms)
+✔ a song passed by is not a song heard (0.348951ms)
+✔ a device that slept did not listen (0.23622ms)
+✔ a song on repeat all night is handed over by the hour (3.93545ms)
+✔ what waits on the device is read with care (4.698473ms)
+✔ the phone's log reads the same (0.460889ms)
+✔ the summary in words (0.469455ms)
+✔ an artist hour is 30 to 64 minutes (2.041117ms)
+✔ hours are grouped by the reader's day (23.841227ms)
+✔ voting time left (0.363067ms)
+✔ a plan counts back, and nothing is due before today (0.726906ms)
+✔ days in words (0.269944ms)
+✔ a step leads somewhere only when it can (0.268752ms)
+✔ keeps what went up, per person, for a few hours (4.060693ms)
+✔ a blocked or broken store is an empty list (0.411928ms)
+✔ section tags can't be picked and never reach a card (2.18777ms)
+✔ words that only look like a section are lines (0.229298ms)
+✔ a neighbor joins, an end leaves, a far line starts over (0.524157ms)
+✔ four lines at most, and it says why (0.366564ms)
+✔ 240 letters at most (0.589119ms)
+✔ the database takes exactly the emoji on the menu, and each has a name (6.055715ms)
+✔ emoji fold, and a press shows at once (17.223214ms)
+✔ a swipe right replies, a scroll scrolls (0.268471ms)
+✔ the menu stays on screen, on a small cover screen too (0.333222ms)
+✔ times read back as they are written (1.926463ms)
+✔ typed times (0.247291ms)
+✔ steps stay inside the song (0.21463ms)
+✔ the second a comment gets by itself (0.191888ms)
+✔ a time that can't be is refused in words (0.345845ms)
+✔ only a comment on the song itself has a moment, and a database without the column has none (0.255817ms)
+✔ sorting by moment needs three (0.33263ms)
+✔ marks: in order, named, without the buried ones (1.24396ms)
+✔ a long comment is cut at a word, on one line (0.36972ms)
+✔ ticks: none past the end, one for marks on the same spot (0.823165ms)
+✔ one comment shows at a time, for three seconds: the best liked of a crowd on time, the others after it (2.801815ms)
+✔ calm songs for the evening, strong ones for a workout (2.255647ms)
+✔ artists take turns, nothing comes twice, and the order changes (2.722468ms)
+✔ a song that was never measured is left out (0.204983ms)
+✔ reads the title, the name and the song from a Suno download (5.622647ms)
+✔ every way of writing text, in both versions (2.782661ms)
+✔ the odd corners of the format (1.487214ms)
+✔ a WAV carries the same tags in its own part, before or after the sound (1.414418ms)
+✔ only a real Suno song link counts, and a name counts only next to one (5.182843ms)
+✔ the page and the worker read every file the same way (6.512807ms)
+✔ broken, cut and hostile files never throw and never take long (282.056705ms)
+✔ the name and the song go to the database signed, from the file and not from the browser (55.326165ms)
+✔ a file that waits is stored, says why, and is not shown to any outside check (23.517613ms)
+✔ before the database change the upload works as it did (19.302431ms)
+✔ the old radio upload address runs the same check (18.260889ms)
+✔ a cover of your own song: stored, signed, and the old file goes (3.588209ms)
+✔ a song that has a cover keeps it, unless its owner asks for the new one (3.296652ms)
+✔ the wrong size, someone else's song and no song are refused, and nothing is stored (6.837082ms)
+✔ taking a cover off: the owner, or a moderator with a note (1.310625ms)
+✔ every reader of a song's cover takes ONUS's own pictures, and still nothing else (1.271832ms)
+✔ everyone is at the same second (1.696724ms)
+✔ the server's clock wins (0.252701ms)
+✔ messages come once and can be taken off (0.367286ms)
+✔ how long until it starts (0.39148ms)
+✔ keeps the picture and drops everything hidden in the file (3.500478ms)
+✔ refuses what is not a whole JPEG (5.679684ms)
+✔ hands photos from phones back unturned but without their place (0.432998ms)
+✔ a good picture is stored clean, signed for the database, and the old file goes (63.711971ms)
+✔ the wrong size, not a picture, too large, no kind and signed out are refused, and nothing is stored (7.151108ms)
+✔ when the database says no, its words are passed on and the new file is deleted (2.924785ms)
+✔ before the database change is in, it says it is not on yet (1.972449ms)
+✔ removing: your own, or someone else's as a moderator with a note (1.983349ms)
+✔ a file that would not go is not called gone (4.506455ms)
+✔ anyone can load a picture, on any site, and keep it (2.839837ms)
+✔ only picture addresses are answered here, and account deletion knows the files (0.396058ms)
+✔ two people: the newest of mine, and how far they got (2.561978ms)
+✔ a deleted message, and one from before this was live, get no line (0.229969ms)
+✔ a group: who looked since, not who came later or doesn't show it (0.384307ms)
+✔ words (23.240236ms)
+✔ without Google's key nothing goes out (153.65951ms)
+✔ a check says the key works and sends nothing (1.59744ms)
+✔ a wrong secret, table or row is refused (1.465403ms)
+✔ a message says who wrote, never what, and one talk is one alert (2.243585ms)
+✔ no phones, nothing sent (0.547792ms)
+✔ every kind of notification has words of its own (25.00643ms)
+✔ the name is taken where the share plainly says it (7.035602ms)
+✔ anything unclear leaves the name to the person (0.518367ms)
+✔ shared words are only text, and short (7.613834ms)
+✔ one link with its name, a link in the title, and a list (3.548919ms)
+✔ a share is handed out once, whoever caught it (3.049037ms)
+✔ an open box hears about a share, and the address survives signing in (0.471069ms)
+✔ an app without the plugin runs none of it (1.521497ms)
+✔ a share comes over with its files, once, and the phone lets go of it (42.912588ms)
+✔ a file that did not come over whole is said to be lost, and the rest still comes (1.417493ms)
+✔ two shares that wait both come, each with its own words, and the phone lets go of both (7.256745ms)
+✔ an open box takes it, and any other page goes to the box (6.988554ms)
+✔ words and a song file come through whole, once (76.482391ms)
+✔ a link said twice stays once, and an empty file box is no file (2.717188ms)
+✔ several shares wait in order, only the newest five, and two tabs never get the same one (15.22136ms)
+✔ only songs and ZIPs are kept, and not too many or too big (17.119962ms)
+✔ long words are cut (2.000681ms)
+✔ a full phone or a broken share still opens the box (4.041898ms)
+✔ what nobody came back for is gone after a day, and other old caches still go (6.387203ms)
+✔ 48 kHz becomes 16 kHz with the same length in time (6.059271ms)
+✔ a quiet voice comes up, silence does not (0.298947ms)
+✔ silence around the words goes (11.770524ms)
+✔ the file is a plain WAV (0.445841ms)
+✔ who it is from and for (2.048531ms)
+✔ pauses at the end time, after going down for 20 seconds (8.489023ms)
+✔ a page that slept stops at once when it wakes up (1.006798ms)
+✔ turning it off keeps the music on, at full volume (2.345065ms)
+✔ more time while it goes down brings the sound back (2.236632ms)
+✔ ends quietly when nothing plays, and never starts or closes anything (5.195771ms)
+✔ the end of this song, before the next one is heard (0.703423ms)
+✔ skipping follows the new song; a song that gives way by itself ends it (0.302504ms)
+✔ a page that slept past the end of the song does not play the next one through (0.198439ms)
+✔ the live stream, whose songs have no known end: soon after the next one is heard (14.767692ms)
+✔ the end of a song is forgotten when nothing has played for a while (11.015635ms)
+✔ words (0.963678ms)
+✔ a whole list, short and full links together, each one once (13.244293ms)
+✔ a name said plainly beside the link is kept, a message around it is not (1.891448ms)
+✔ links to songs on other sites are found, with the tool their site stands for (2.730643ms)
+✔ short links go through at a pace, and wait when the minute is used up (1.169291ms)
+✔ busy is tried again after a rest, then given up on, and other answers are told at once (0.463275ms)
+✔ stops when the page is gone (0.212927ms)
+✔ an MP3 from Suno: title, link, name and cover (6.001874ms)
+✔ the newer kind: plain text, a note with the id, and lyrics (1.536186ms)
+✔ only suno.com song pages and Suno's own note count as a link (3.26543ms)
+✔ a plain size in a 2.4 file, extra zeros, and squeezed parts (1.299464ms)
+✔ the front cover wins, and what isn't a picture is left out (0.909246ms)
+✔ sizes that lie, cut files and noise give empty answers, never an error (54.574369ms)
+✔ a long title is cut and control characters go (0.892635ms)
+✔ a WAV with the tags after the sound, or in a list (0.878518ms)
+✔ an M4A (1.829202ms)
+✔ only the tags are read, not the song (4.885392ms)
+✔ stored and squeezed songs come out whole, by their own names (28.345067ms)
+✔ what isn't a song is counted, and a Mac's hidden twins are not (2.35908ms)
+✔ the big kind of ZIP, and old names (6.849565ms)
+✔ an older phone is told to unzip it, and stored songs still come out (0.628352ms)
+✔ a ZIP that lies about its sizes can't fill the phone (42.04548ms)
+✔ locked, broken, cut and made-up ZIPs answer in words (4.340876ms)
+✔ knows a ZIP by its name or kind (0.431295ms)
+✔ finds the link however it was pasted (9.89675ms)
+✔ other places are not Suno (1.651119ms)
+✔ a known code gives the song, from one look at the signpost (50.998689ms)
+✔ the answer is kept, so Suno is asked once (4.286185ms)
+✔ unknown codes, other pages and other sites (11.964295ms)
+✔ a signpost only counts when it points at a song on suno.com (0.409664ms)
+✔ bad codes, strangers and other websites never reach Suno (3.64622ms)
+✔ one person can't make ONUS hammer Suno, and a busy Suno is left alone (27.466358ms)
+✔ asks the worker once for each code, with the sign-in (2.317953ms)
+✔ every refusal has its own words (15.016499ms)
+✔ an unknown link is asked about again after a minute, a failed call at once (0.801244ms)
+✔ submit waits for a short link, and only for a short link (0.664048ms)
+✔ a box swaps the short link for the full one (0.538193ms)
+✔ an answer for text that is gone is dropped (0.597855ms)
+✔ several boxes on one page keep to themselves (0.466701ms)
+✔ tells a paste from typing (0.21983ms)
+✔ a moment in the song is read as m:ss (1.543249ms)
+✔ and written back the same way (0.213708ms)
+✔ Send waits 45 seconds from the hand-out (0.700266ms)
+✔ what is owed (1.111403ms)
+✔ a review needs 40 characters in both boxes, and two different ones (0.737826ms)
+✔ a refused send is told apart (0.3379ms)
+✔ the label on a song in line (0.433418ms)
+✔ only names someone was found for become tags, with the handle they have now (2.966884ms)
+✔ the same names as the database counts (0.299959ms)
+✔ a name is being typed only right before the cursor (0.617912ms)
+✔ picking a name (0.329705ms)
+✔ an address that points at a comment (0.376222ms)
+✔ the pop-up asks twice at most, and shows a link that is ready (1.511409ms)
+✔ one plain email, never two (0.398463ms)
+✔ links go to Google and nowhere else (0.283559ms)
+✔ the emails to paste, each once (0.215973ms)
+✔ small counts are only ever a few (27.639833ms)
+✔ ninety days are drawn as weeks that end today (3.033027ms)
+✔ albums and release days (0.428829ms)
+✔ two versions (0.277999ms)
+✔ only a real address turns into a link (0.376763ms)
+✔ likes of one song are one line, other kinds stay apart (2.271416ms)
+✔ new and old never share a line, and old ones fold by day (0.528707ms)
+✔ messages fold by conversation and come oldest first (12.785237ms)
+✔ kinds, counts and words (0.773513ms)
+✔ nothing drops in over the page that shows it already (0.40205ms)
+✔ days are said the short way (0.851187ms)
+✔ times go to a time field and back (0.839766ms)
+✔ the next ring in words (13.759153ms)
+ℹ tests 254
+ℹ suites 0
+ℹ pass 254
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2997.55935
+
+> onus@2.0.0 test:file-match
+> node --experimental-strip-types --no-warnings scripts/file-match-test.mjs
+
+ok 1 normalize ignores case, punctuation, apostrophes, emoji and spaces
+ok 2 baseName drops folders and audio extensions only
+ok 3 withoutSuffix leaves off one trailing bracket group
+ok 4 exact titles match, with punctuation and emoji ignored
+ok 5 the plain title wins over its own remix
+ok 6 a Suno id in the name matches even when the title is different
+ok 7 an unknown id falls back to the title around it
+ok 8 a browser copy counter is tried off
+ok 9 (Remastered) style groups are left off only when one song fits
+ok 10 two songs with the same name are never guessed
+ok 11 no match is reported as none, never a near guess
+ok 12 a song that already has a file is never a target
+ok 13 two files for one song: the first keeps it
+ok 14 the id inside a file beats its name, and keeps another take with the same title apart
+ok 15 the title inside a file is tried before its name
+ok 16 a song made with another tool is pointed at, never matched
+ok 17 a file's names are its inside title, its own name, and that without a counter or an id
+ok 18 with its tool known, a file finds the one song with its whole title
+ok 19 every real title finds itself from a plain Suno style download name
+ok 20 new song titles come from the file name, without ids, counters or underscores
+ok 21 a Suno id in a file name is found for the new song's link
+
+21 checks passed
+song tool rules: 6 passed, 0 failed
+
+> onus@2.0.0 test:pwa
+> node --experimental-strip-types --no-warnings --test scripts/pwa-test.mjs
+
+✔ manifest fields (1.687257ms)
+✔ manifest icons exist at their stated sizes (0.476669ms)
+✔ shortcuts point inside the app and have 96px icons (0.433348ms)
+✔ a song can be shared to the installed app (0.383054ms)
+✔ no dashes in manifest and offline page text (0.342408ms)
+✔ index.html links the manifest and app meta tags (0.27362ms)
+✔ sw.js and the manifest stay static (not sent to _worker.js) and are not cached (1.618519ms)
+✔ sw.js registers install, activate and fetch handlers (0.161982ms)
+✔ sw.js never keeps the home page in place of a site file (0.345014ms)
+✔ sw.js keeps the offline page's content, not Cloudflare's redirect to it (42.106145ms)
+✔ sw.js handles page loads, hashed assets and icons (0.785625ms)
+✔ sw.js refuses api, radio, streams, audio, other sites and non GET (0.524538ms)
+✔ pure helpers (0.607242ms)
+✔ sw.js fetch handler: offline page when the network fails, untouched requests pass by (2.765679ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 164.370032
+
+> onus@2.0.0 test:safe-next
+> node --experimental-strip-types --no-warnings scripts/safe-next-test.mjs
+
+PASS "/songs/x" -> "/songs/x"
+PASS "/radio?x=1" -> "/radio?x=1"
+PASS "/" -> "/"
+PASS "/songs/a%2Fb" -> "/songs/a%2Fb"
+PASS "/explore?q=late%20night#top" -> "/explore?q=late%20night#top"
+PASS "/explore?q=a%5Cb&next=%2F%2Fx" -> "/explore?q=a%5Cb&next=%2F%2Fx"
+PASS "/songs/late%20night" -> "/songs/late%20night"
+PASS "/%20/evil.com" -> "/"
+PASS "/songs/%0A" -> "/"
+PASS "//" -> "/"
+PASS "// x" -> "/"
+PASS "//evil.com" -> "/"
+PASS "/\\evil.com" -> "/"
+PASS "/%5Cevil.com" -> "/"
+PASS "/%5cevil.com" -> "/"
+PASS "/%09/evil.com" -> "/"
+PASS "/%2F/evil.com" -> "/"
+PASS "/%2f/evil.com" -> "/"
+PASS "/%252F/evil.com" -> "/"
+PASS "/\t/evil.com" -> "/"
+PASS "\t/evil.com" -> "/"
+PASS " /evil.com" -> "/"
+PASS "/\n/evil.com" -> "/"
+PASS "/songs/x\\y" -> "/"
+PASS "/%E0%A4%A" -> "/"
+PASS "https://evil.com" -> "/"
+PASS "http:/evil.com" -> "/"
+PASS "javascript:alert(1)" -> "/"
+PASS "/javascript:alert(1)" -> "/javascript:alert(1)"
+PASS "evil.com" -> "/"
+PASS "" -> "/"
+PASS null -> "/"
+PASS undefined -> "/"
+PASS 42 -> "/"
+34/34 passed
