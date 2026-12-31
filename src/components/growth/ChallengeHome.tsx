@@ -66,7 +66,7 @@ function Flyer({ c, className }: { c: Challenge; className?: string }) {
         <div className="chal-top">
           <div className="min-w-0">
             <p className="chal-kind">Open challenge</p>
-            <h2 id="open-challenge-h" className="chal-title" data-long={c.title.length > 34 || undefined}>
+            <h2 id="open-challenge-h" className="chal-title" data-long={c.title.length > 26 || undefined}>
               {c.title}
             </h2>
           </div>

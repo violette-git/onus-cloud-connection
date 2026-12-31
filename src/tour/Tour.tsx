@@ -101,7 +101,7 @@ function useHold(box: RefObject<HTMLElement>, onEscape: () => void, more?: () =>
 /** How far along: the stops as stations on a dial, and the needle on the one that is lit. */
 function Dial({ stops, at, onPick }: { stops: Stop[]; at: number; onPick?: (i: number) => void }) {
   return (
-    <div className="tr-dial" style={{ gridTemplateColumns: `repeat(${stops.length}, minmax(0, 1fr))` }} aria-hidden={onPick ? undefined : true}>
+    <div className="tr-dial" data-many={stops.length > 5 || undefined} style={{ gridTemplateColumns: `repeat(${stops.length}, minmax(0, 1fr))` }} aria-hidden={onPick ? undefined : true}>
       {stops.map((s, i) =>
         onPick ? (
           <button key={s.key} type="button" aria-current={i === at ? "step" : undefined} onClick={() => onPick(i)}>
