@@ -1,7 +1,7 @@
 /** /parties/:id: the music everyone hears together, who is here, and the chat. */
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { Flag, Pause, Play, Send, X } from "lucide-react";
+import { Check, Flag, Pause, Play, Send, Trash2 } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { Avatar } from "../components/Avatar";
 import { SongCoverPlate } from "../components/CoverPlate";
@@ -11,14 +11,18 @@ import { MadeTags } from "../components/MadeTags";
 import { ReportButton } from "../components/ReportButton";
 import { ShareButton } from "../components/ShareButton";
 import { EmptyState, ErrorState, PageLoading } from "../components/States";
+import { MessageMenus } from "../components/talk/MessageMenu";
+import { Marks, MessageRow, MoreButton, Quote, TalkBar, TalkHint } from "../components/talk/MessageRow";
+import { TalkProvider, useTalk, type TalkItem } from "../components/talk/useTalk";
 import { SignInCard, useRun } from "../components/Together";
 import { useToast } from "../components/Toast";
 import { Button, ButtonLink, cx } from "../components/ui";
 import { friendlyError } from "../lib/errors";
 import { clock } from "../lib/features/guessLogic";
+import { answerMessage } from "../lib/features/messageActions";
 import { audioUrl } from "../lib/features/radioClock";
 import { whenText } from "../lib/features/radioHours";
-import { addSaid, clockGap, comeParty, endParty, hushParty, lookParty, offBeat, partySpot, reportTogether, sayParty, soonText, type PartyLook, type PartyMessage } from "../lib/features/together";
+import { addSaid, clockGap, comeParty, endParty, lookParty, offBeat, partySpot, reportTogether, sayParty, soonText, type PartyLook, type PartyMessage } from "../lib/features/together";
 import { displayName } from "../lib/format";
 import { usePlaySource } from "../lib/usePlayLock";
 import { field } from "./Parties";
@@ -59,7 +63,20 @@ export default function PartyPage() {
   const quick = Boolean(look?.chat_open);
   useEffect(() => {
     const t = window.setInterval(() => document.visibilityState === "visible" && void refresh(), quick ? 4000 : 20_000);
-    return () => window.clearInterval(t);
+    // A look brings what changed in the last minute. Away for longer: read the whole chat again.
+    let left = 0;
+    const back = () => {
+      if (document.visibilityState !== "visible") left = Date.now();
+      else if (left && Date.now() - left > 40_000) {
+        last.current = 0;
+        void refresh();
+      }
+    };
+    document.addEventListener("visibilitychange", back);
+    return () => {
+      window.clearInterval(t);
+      document.removeEventListener("visibilitychange", back);
+    };
   }, [refresh, quick]);
 
   if (!look)
@@ -243,6 +260,7 @@ function ChatBox({ look, said, onChange, hide }: { look: PartyLook; said: PartyM
   const { user } = useAuth();
   const toast = useToast();
   const [text, setText] = useState("");
+  const [trouble, setTrouble] = useState<string | null>(null);
   const box = useRef<HTMLOListElement>(null);
   const { busy, error, run } = useRun(onChange);
   const newest = said[said.length - 1]?.id;
@@ -251,20 +269,35 @@ function ChatBox({ look, said, onChange, hide }: { look: PartyLook; said: PartyM
     const b = box.current;
     if (b && b.scrollHeight - b.scrollTop - b.clientHeight < 240) b.scrollTop = b.scrollHeight;
   }, [newest]);
-  const send = async (e: FormEvent) => {
-    e.preventDefault();
-    if (text.trim() && (await run("say", () => sayParty(look.id, text.trim())))) setText("");
-  };
-  const off = async (m: PartyMessage, mine: boolean) => {
+  const flag = async (key: string) => {
     try {
-      await (mine ? hushParty(m.key) : reportTogether("party_message", m.key, "Reported from a listening party"));
-      hide(m.key);
-      if (!mine) toast.show("Reported. You won't see it anymore.");
+      await reportTogether("party_message", key, "Reported from a listening party");
+      hide(key);
+      toast.show("Reported. You won't see it anymore.");
     } catch (err) {
       toast.show(friendlyError(err));
     }
   };
+  const talk = useTalk("party", Boolean(user) && look.chat_open, onChange, (item) =>
+    item.mine
+      ? []
+      : look.mine
+        ? [{ label: "Take it off", icon: <Trash2 className="h-[1.15rem] w-[1.15rem]" aria-hidden />, run: () => talk.ask(item), danger: true }]
+        : [{ label: "Report", icon: <Flag className="h-[1.15rem] w-[1.15rem]" aria-hidden />, run: () => void flag(item.id), danger: true }],
+  );
+  const editing = talk.editing;
+  const items = new Map(said.map((m): [string, TalkItem] => [m.key, { id: m.key, body: m.body, mine: m.who.id === user?.id, name: displayName(m.who), marks: m.marks ?? [] }]));
+  const send = async (e: FormEvent) => {
+    e.preventDefault();
+    if (editing) return setTrouble(await talk.save());
+    const words = text.trim();
+    const to = talk.replyTo;
+    if (!words || !(await run("say", () => (to ? answerMessage("party", look.id, words, null, to.id) : sayParty(look.id, words))))) return;
+    setText("");
+    talk.clear();
+  };
   return (
+    <TalkProvider value={talk}>
     <section aria-labelledby="chat-h" className="flex min-w-0 flex-col">
       <h2 id="chat-h" className="text-xl font-[750]">
         Chat
@@ -273,40 +306,53 @@ function ChatBox({ look, said, onChange, hide }: { look: PartyLook; said: PartyM
         <SignInCard text="The music is for everyone. Sign in to read along and say something." cta="Sign in to chat" />
       ) : (
         <>
-          <ol ref={box} className="mt-4 max-h-[60vh] min-h-40 flex-1 space-y-3 overflow-y-auto border-y border-ink-600 py-4" aria-live="polite" data-testid="party-chat">
+          <ol ref={box} className="mt-4 max-h-[60vh] min-h-40 flex-1 space-y-3 overflow-y-auto overflow-x-hidden border-y border-ink-600 py-4" aria-live="polite" data-testid="party-chat">
             {said.length === 0 && <li className="text-sm text-fg-muted">{look.chat_open ? "Say the first word." : "The chat opens 15 minutes before the party."}</li>}
             {said.map((m) => {
-              const mine = m.who.id === user.id;
+              const item = items.get(m.key)!;
               return (
-                <li key={m.id} className="group flex items-start gap-3">
+                <li key={m.id}>
+                  <MessageRow item={item}>
+                  <div className="flex w-full items-start gap-3">
                   <Avatar profile={m.who} size="sm" />
                   <div className="min-w-0 flex-1">
                     <Link to={`/u/${m.who.handle}`} className="font-mono text-xs font-semibold text-fg-muted hover:underline">
                       @{m.who.handle}
                     </Link>
-                    <p className="[overflow-wrap:anywhere]">{m.body}</p>
+                    {m.reply && <Quote parent={items.get(m.reply)} />}
+                    <p className="[overflow-wrap:anywhere]">
+                      {m.body}
+                      {m.edited && <span className="ml-1.5 text-xs text-fg-muted">(edited)</span>}
+                    </p>
+                    <Marks item={item} className="mt-1.5" />
                   </div>
-                  <button type="button" onClick={() => void off(m, mine || look.mine)} aria-label={mine || look.mine ? "Take this message off" : "Report this message"} className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded text-fg-muted hover:text-fg">
-                    {mine || look.mine ? <X className="h-4 w-4" aria-hidden /> : <Flag className="h-4 w-4" aria-hidden />}
-                  </button>
+                  <MoreButton item={item} />
+                  </div>
+                  </MessageRow>
                 </li>
               );
             })}
           </ol>
           {look.chat_open && (
-            <form onSubmit={send} className="mt-3 flex items-end gap-2">
+            <form onSubmit={send} className="mt-3">
+              <TalkBar />
+              <div className="flex items-end gap-2">
               <label className="min-w-0 flex-1 text-sm font-semibold">
                 <span className="sr-only">Your message</span>
-                <input value={text} maxLength={280} onChange={(e) => setText(e.target.value)} placeholder="Say something" autoComplete="off" className={field} />
+                <input ref={talk.box} value={editing ? editing.text : text} maxLength={280} onChange={(e) => (editing ? talk.setText(e.target.value) : setText(e.target.value))} onKeyDown={(e) => e.key === "Escape" && talk.clear()} placeholder="Say something" autoComplete="off" className={field} />
               </label>
-              <Button type="submit" loading={busy === "say"} disabled={!text.trim()} aria-label="Send" className="h-12 w-12 !px-0">
-                <Send className="h-5 w-5" aria-hidden />
+              <Button type="submit" loading={busy === "say"} disabled={!(editing ? editing.text : text).trim()} aria-label={editing ? "Save" : "Send"} className="h-12 w-12 !px-0">
+                {editing ? <Check className="h-5 w-5" aria-hidden /> : <Send className="h-5 w-5" aria-hidden />}
               </Button>
+              </div>
             </form>
           )}
-          <FormError message={error} />
+          <TalkHint show={said.length > 0} />
+          <FormError message={trouble ?? error} />
+          <MessageMenus />
         </>
       )}
     </section>
+    </TalkProvider>
   );
 }

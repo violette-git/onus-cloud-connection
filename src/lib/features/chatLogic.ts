@@ -20,6 +20,7 @@ export interface ChatMessage {
   reply_to: string | null;
   created_at: string;
   edited_at: string | null;
+  reactions?: Array<{ emoji: string; user_id: string; created_at: string }>;
   author?: ChatAuthor | null;
 }
 

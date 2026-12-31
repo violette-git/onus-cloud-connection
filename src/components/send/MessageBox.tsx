@@ -1,10 +1,12 @@
 import { useState, type FormEvent, type KeyboardEvent } from "react";
-import { Music2, Send, X } from "lucide-react";
+import { Check, Music2, Send, X } from "lucide-react";
 import { useDraft } from "../../hooks/useDraft";
 import { LIMITS } from "../../lib/constants";
 import { friendlyError } from "../../lib/errors";
 import type { Song } from "../../lib/types";
-import { Button } from "../ui";
+import { Button, cx } from "../ui";
+import { TalkBar } from "../talk/MessageRow";
+import { useTalkHere } from "../talk/useTalk";
 import { SongChooser } from "./SongChooser";
 
 /** Where you write to a person or a group: words, a song, or both. `onSend` gives back what went wrong, or null. */
@@ -15,9 +17,18 @@ export function MessageBox({ draftKey, onSend }: { draftKey: string; onSend: (te
   /** A song that goes with the next message. */
   const [song, setSong] = useState<Song | null>(null);
   const [choosing, setChoosing] = useState(false);
+  const talk = useTalkHere();
+  const editing = talk.editing;
+  const words = editing ? editing.text : body;
 
   const send = async (e?: FormEvent) => {
     e?.preventDefault();
+    if (editing) {
+      if (sending) return;
+      setSending(true);
+      setError(await talk.save());
+      return setSending(false);
+    }
     const text = body.trim();
     if ((!text && !song) || sending) return;
     if (text.length > LIMITS.messageBody.max) {
@@ -31,12 +42,16 @@ export function MessageBox({ draftKey, onSend }: { draftKey: string; onSend: (te
     if (trouble) return setError(trouble);
     setSong(null);
     draft.clear();
+    talk.clear();
   };
 
   const onKey = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
       e.preventDefault();
       void send();
+    } else if (e.key === "Escape" && (editing || talk.replyTo)) {
+      e.stopPropagation();
+      talk.clear();
     }
   };
 
@@ -48,7 +63,8 @@ export function MessageBox({ draftKey, onSend }: { draftKey: string; onSend: (te
             {error}
           </p>
         )}
-        {song && (
+        <TalkBar />
+        {song && !editing && (
           <div className="mb-2 flex items-center gap-2 rounded-card border border-accent/50 bg-accent-soft py-1 pl-3 pr-1 text-sm" data-testid="song-to-go">
             <Music2 className="h-4 w-4 shrink-0 text-accent-text" aria-hidden />
             <span className="min-w-0 flex-1 truncate font-medium text-fg">{song.title}</span>
@@ -58,7 +74,7 @@ export function MessageBox({ draftKey, onSend }: { draftKey: string; onSend: (te
           </div>
         )}
         <div className="flex items-end gap-2">
-          <Button variant="secondary" className="h-11 w-11 shrink-0 !px-0" onClick={() => setChoosing(true)} aria-label="Add a song" data-tip="Add a song" data-tip-align="start">
+          <Button variant="secondary" className={cx("h-11 w-11 shrink-0 !px-0", editing && "hidden")} onClick={() => setChoosing(true)} aria-label="Add a song" data-tip="Add a song" data-tip-align="start">
             <Music2 className="h-5 w-5" aria-hidden />
           </Button>
           <label htmlFor="message-body" className="sr-only">
@@ -66,18 +82,19 @@ export function MessageBox({ draftKey, onSend }: { draftKey: string; onSend: (te
           </label>
           <textarea
             id="message-body"
+            ref={talk.box}
             rows={1}
-            value={body}
-            onChange={(e) => setBody(e.target.value)}
+            value={words}
+            onChange={(e) => (editing ? talk.setText(e.target.value) : setBody(e.target.value))}
             onKeyDown={onKey}
             maxLength={LIMITS.messageBody.max}
             placeholder="Message"
-            className="input max-h-40 min-h-[44px] min-w-0 flex-1 resize-none py-2.5"
+            className="input max-h-40 min-h-[44px] min-w-0 flex-1 resize-none py-2.5 [field-sizing:content]"
           />
-          <Button type="submit" className="relative h-11 shrink-0" disabled={!body.trim() && !song} loading={sending}>
-            {!sending && <Send className="h-4 w-4" aria-hidden />}
+          <Button type="submit" className="relative h-11 shrink-0" disabled={editing ? !words.trim() && !editing.item.hasSong : !body.trim() && !song} loading={sending}>
+            {!sending && (editing ? <Check className="h-4 w-4" aria-hidden /> : <Send className="h-4 w-4" aria-hidden />)}
             {/* On a narrow phone the room goes to the words. */}
-            <span className="max-[420px]:sr-only">Send</span>
+            <span className="max-[420px]:sr-only">{editing ? "Save" : "Send"}</span>
           </Button>
         </div>
         <p className="mt-1.5 hidden text-xs text-fg-subtle sm:block">Enter to send, Shift and Enter for a new line.</p>

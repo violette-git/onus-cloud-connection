@@ -110,7 +110,7 @@ export const ACCOUNT_GUIDES: Guide[] = [
       {
         k: "steps",
         items: [
-          "Press **Report** next to the song, post, comment, chat message or profile. You need to be signed in.",
+          "Press **Report** next to the song, post, comment or profile. For a message in a group, a chat room or a party, hold it first, or press the three dots next to it. You need to be signed in.",
           "Write what is wrong in a few words.",
           "Press **Send report**.",
         ],
