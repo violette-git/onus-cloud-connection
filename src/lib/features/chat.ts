@@ -10,7 +10,7 @@ import { chatSyncUrl, type ChatMessage, type ChatRoom } from "./chatLogic";
 export type { ChatMessage, ChatRoom } from "./chatLogic";
 
 export const CHAT_MESSAGE_SELECT =
-  "id, room_id, source, author_id, discord_author_name, discord_author_avatar_url, body, reply_to, created_at, edited_at, author:profiles!chat_messages_author_id_fkey(id,handle,display_name,avatar_url)";
+  "id, room_id, source, author_id, discord_author_name, discord_author_avatar_url, body, reply_to, created_at, edited_at, reactions:message_reactions(emoji,user_id,created_at), author:profiles!chat_messages_author_id_fkey(id,handle,display_name,avatar_url)";
 const ROOM_SELECT = "id, slug, name, about, sort, enabled, discord_channel_id, linked_at";
 
 export const chatKeys = {
@@ -57,11 +57,6 @@ export async function sendChatMessage(roomId: string, authorId: string, body: st
   if (res.error) throw res.error;
 }
 
-export async function deleteChatMessage(id: string): Promise<void> {
-  const res = await supabase.rpc("chat_message_delete", { p_message: id });
-  if (res.error) throw res.error;
-}
-
 export async function hideChatMessage(id: string, hidden: boolean): Promise<void> {
   const res = await supabase.rpc("chat_message_hide", { p_message: id, p_hidden: hidden });
   if (res.error) throw res.error;
@@ -81,7 +76,7 @@ export async function linkChatRoom(roomId: string, channelId: string | null): Pr
 
 /**
  * Ask the bridge for one sync round. Best effort: any failure (no worker in local dev, bridge off, network)
- * is ignored, because the chat works without it. `sent`: this person just sent or removed a message, so pass it
+ * is ignored, because the chat works without it. `sent`: this person just sent, changed or removed a message, so pass it
  * to Discord now instead of waiting for a round.
  */
 export async function pokeChatBridge(slug: string, sent = false): Promise<void> {

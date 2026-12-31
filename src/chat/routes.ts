@@ -11,14 +11,15 @@
  *   2. Discord to ONUS: read the newest 50 messages (and the ones after the newest known id when there is a
  *      gap), skip our own webhook's posts, copy the rest in with chat_bridge_ingest (new, edited, deleted).
  *   3. ONUS to Discord: chat_bridge_pending; make the room's webhook if it has none; post each waiting
- *      message as "<name> (ONUS)" with allowed_mentions {parse: []}; remove relayed messages people deleted;
+ *      message as "<name> (ONUS)" with allowed_mentions {parse: []}; change the copies of messages people
+ *      edited; remove relayed messages people deleted;
  *      record it all with chat_bridge_mark_relayed.
  * A 429 from Discord ends the round (the next round picks up). Nothing here throws to the caller, and the
  * bot token and webhook token are never logged or returned.
  *
  * With the CHAT_LIVE binding, messages do not wait for a round: src/chat/live.ts hears Discord's messages as they
- * happen, and ?sent=1 (the chat screen, right after sending or removing) passes ONUS messages on at once. The rounds
- * stay as the catch-up.
+ * happen, and ?sent=1 (the chat screen, right after sending, editing or removing) passes ONUS messages on at once.
+ * The rounds stay as the catch-up.
  */
 import {
   DISCORD_API,
@@ -30,8 +31,10 @@ import {
   relayOn,
   retryAfterSeconds,
   webhookPost,
+  webhookText,
   type BridgeAction,
   type DiscordMessage,
+  type PendingEdit,
   type PendingMessage,
 } from "./bridge";
 
@@ -122,7 +125,7 @@ export async function handleChat(request: Request, env: ChatEnv, cfg: ChatConfig
   if (!ROOM_SLUG.test(room)) return json(400, { error: "That room was not found." });
   if (!on) return json(200, { relay: "off" });
   try {
-    // someone just sent or removed a message here: pass it to Discord now, not at the next round
+    // someone just sent, edited or removed a message here: pass it to Discord now, not at the next round
     if (url.searchParams.get("sent") === "1") {
       const sent = await callLive(env, cfg, "push", { room });
       if (sent) return json(200, { relay: "on", linked: true, sent: true });
@@ -211,8 +214,9 @@ export async function syncRoom(room: string, env: BridgeEnv, cfg: ChatConfig, fe
 }
 
 /**
- * Post every waiting ONUS message of a room to its Discord channel, oldest first, and take down the ones people
- * removed. The database hands each message to one caller at a time, so rounds running together never post twice.
+ * Post every waiting ONUS message of a room to its Discord channel, oldest first, put new words on the ones people
+ * edited, and take down the ones people removed. The database hands each message to one caller at a time, so rounds
+ * running together never post twice.
  * Returns how many it recorded. Throws Stop when Discord asks for a pause (calls.pause.wait says how long).
  */
 export async function sendWaiting(calls: RoomCalls, again = false): Promise<number> {
@@ -222,14 +226,17 @@ export async function sendWaiting(calls: RoomCalls, again = false): Promise<numb
     channel_id?: string;
     webhook?: { id: string; token: string } | null;
     messages?: PendingMessage[];
+    /** Missing on a database without message editing. */
+    edits?: PendingEdit[];
     deletes?: Array<{ id: string; discord_message_id: string }>;
   };
   const posts = pending?.messages ?? [];
+  const edits = (pending?.edits ?? []).filter((e) => SNOWFLAKE.test(e.discord_message_id));
   const deletes = pending?.deletes ?? [];
   const channel = pending?.channel_id ?? "";
-  if (!pending?.linked || !SNOWFLAKE.test(channel) || (posts.length === 0 && deletes.length === 0)) return 0;
+  if (!pending?.linked || !SNOWFLAKE.test(channel) || (posts.length === 0 && edits.length === 0 && deletes.length === 0)) return 0;
 
-  const results: Array<{ id: string; kind: "post" | "delete" | "release"; ok: boolean; discord_message_id: string | null }> = [];
+  const results: Array<{ id: string; kind: "post" | "edit" | "delete" | "release"; ok: boolean; discord_message_id?: string | null; edited_at?: string | null }> = [];
   const waiting = new Set(posts.map((p) => p.id));
   let done = 0;
   let hookGone = false;
@@ -261,7 +268,7 @@ export async function sendWaiting(calls: RoomCalls, again = false): Promise<numb
     const hookPath = `/webhooks/${hook.id}/${hook.token}`;
     // Replies get a "Replying to" line that links to the answered message, which needs the server id.
     let guildId: string | null = null;
-    if (posts.some((p) => p.reply?.discord_message_id)) {
+    if ([...posts, ...edits].some((p) => p.reply?.discord_message_id)) {
       const info = await discord(`/channels/${channel}`, { headers: bot }).catch(() => null);
       const c = info && info.ok ? ((await info.json().catch(() => null)) as { guild_id?: string } | null) : null;
       guildId = c?.guild_id && SNOWFLAKE.test(c.guild_id) ? c.guild_id : null;
@@ -280,11 +287,20 @@ export async function sendWaiting(calls: RoomCalls, again = false): Promise<numb
       }
       if (res.ok) {
         const sent = (await res.json().catch(() => null)) as { id?: string } | null;
-        results.push({ id: m.id, kind: "post", ok: Boolean(sent?.id), discord_message_id: sent?.id ?? null });
+        results.push({ id: m.id, kind: "post", ok: Boolean(sent?.id), discord_message_id: sent?.id ?? null, edited_at: m.edited_at });
       } else if (res.status >= 400 && res.status < 500) {
         results.push({ id: m.id, kind: "post", ok: false, discord_message_id: null });
       } else break;
       waiting.delete(m.id);
+    }
+    for (const e of edits) {
+      const res = await discord(`${hookPath}/messages/${e.discord_message_id}`, {
+        method: "PATCH",
+        headers: { "content-type": "application/json", accept: "application/json" },
+        body: JSON.stringify(webhookText(e, { guildId, channelId: channel })),
+      });
+      // gone or refused counts as done, or it would be tried forever; trouble on Discord's side waits for the next round
+      if (res.status < 500) results.push({ id: e.id, kind: "edit", ok: true, edited_at: e.edited_at });
     }
     for (const d of deletes) {
       if (!SNOWFLAKE.test(d.discord_message_id)) continue;

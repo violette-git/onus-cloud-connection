@@ -5,7 +5,7 @@ import { Prose } from "../components/Prose";
 export default function PrivacyPage() {
   const ads = useAdsOn();
   return (
-    <Prose title="Privacy" updated="December 28, 2026">
+    <Prose title="Privacy" updated="December 31, 2026">
       <section>
         <h2>Who we are</h2>
         <p>
@@ -13,7 +13,7 @@ export default function PrivacyPage() {
           <a href="mailto:hello@onus.social" className="link">
             hello@onus.social
           </a>
-          . ONUS is for people 13 and older, and people under 18 need a parent's or guardian's OK.
+          . ONUS accounts are for people 13 and older, and people under 18 need a parent's or guardian's OK. ONUS Kids, for younger children, has no accounts and its own part below.
         </p>
       </section>
       <section>
@@ -44,6 +44,14 @@ export default function PrivacyPage() {
           <li>Profiles, requests, deliveries, collab posts and replies are public.</li>
           <li>A pitch is visible only to the person who sent it and the person who posted the request.</li>
           <li>Messages, and the songs you send in them, are visible only to the two people in the conversation. What is said in a group is visible only to the people in it. If someone in the group reports a message, the ONUS team sees that message.</li>
+          <li>
+            In private messages and groups, people can see when you read what they wrote, and you can see when they read yours. Settings has a switch that turns both off. While it is off, ONUS
+            keeps when you read a conversation only for your own unread count.
+          </li>
+          <li>
+            When you delete a private message, its words are erased and a note that you deleted one stays. When you delete a group message, or change one in a group, a chat room or a listening
+            party, ONUS keeps the old words out of sight for about 30 days, and longer only if someone reported the message. Only moderators can see them, and only on a report.
+          </li>
           <li>A comment that tags you links to your page for everyone who can read it. You can take the tag off, and Settings has who may tag you or send you songs.</li>
           <li>People who follow you see your new songs, posts, reposts, playlists and likes in their feed. Settings has a switch that keeps your likes out of it.</li>
           <li>The parts of ONUS you switched off under What I use ONUS for. Only you see that list, and it only changes your own menus.</li>
@@ -75,6 +83,26 @@ export default function PrivacyPage() {
         <p>
           Notifications on your phone while ONUS is closed are off until you turn them on in Settings. They then travel through Google's Firebase service, which gets an id for your
           phone and the alert: a name and what happened, never what a message says. Turning them off or signing out removes that id from ONUS.
+        </p>
+      </section>
+      <section>
+        <h2 id="kids" className="scroll-mt-24">ONUS Kids</h2>
+        <p>
+          ONUS Kids, at onus.social/kids, is a player for children that a parent sets up. It has no accounts, no messages, no comments and no ads, and a person at ONUS listens to every song
+          before it plays there.
+        </p>
+        <ul>
+          <li>It never asks for a child's name, birthday, email, voice, photo or location, and ONUS doesn't count or follow what a child plays.</li>
+          <li>The age group, the topics, the hidden songs, the sleep timer and the parent's code stay on your own device. ONUS never gets them. Clearing the page's data deletes them.</li>
+          <li>Like any website, it sends your device's internet address with each request. It goes only to ONUS and the two companies that run it, Cloudflare and Supabase, to deliver the page and the songs.</li>
+          <li>If you report a song there, ONUS gets the song and the reason, and nothing about you or your child.</li>
+        </ul>
+        <p>
+          Questions about a child's privacy? Write to{" "}
+          <a href="mailto:hello@onus.social" className="link">
+            hello@onus.social
+          </a>
+          .
         </p>
       </section>
       <section>
@@ -151,7 +179,7 @@ export default function PrivacyPage() {
         <p>
           Chat messages are stored on ONUS with your account, and anyone can read the chat rooms. Some rooms are linked to the ONUS Discord server: messages you
           write there are also posted to that Discord channel with your ONUS name and avatar, and messages people write in that Discord channel (their Discord name,
-          avatar and words) are copied into ONUS so they show here. Deleting your message removes it from Discord too. ONUS uses Discord messages only to show the
+          avatar and words) are copied into ONUS so they show here. Changing or deleting your message does the same on Discord. Emoji you add to messages stay on ONUS. ONUS uses Discord messages only to show the
           conversation, never for anything else, and never asks for your Discord login. Reports on chat messages are private.
         </p>
       </section>

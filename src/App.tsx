@@ -100,6 +100,10 @@ const RadioHoursPage = lazy(() => import("./pages/RadioHours"));
 const ReleasesPage = lazy(() => import("./pages/Releases"));
 const VersionsPage = lazy(() => import("./pages/Versions"));
 const VersionTestPage = lazy(() => import("./pages/VersionTest"));
+/* ONUS Kids: an artist's page here; the kids' own page is public/kids/ */
+const KidsSongsPage = lazy(() => import("./pages/KidsSongs"));
+const ToKids = lazy(() => import("./pages/ToKids"));
+const AdminKids = lazy(() => import("./pages/admin/Kids"));
 const GuessPage = lazy(() => import("./pages/Guess"));
 const AdminGame = lazy(() => import("./pages/admin/Game"));
 /* chat (Discord bridge) */
@@ -210,6 +214,7 @@ export function App() {
           <Route path="moderation" element={<AdminModeration />} />
           <Route path="provenance" element={<AdminProvenance />} />
           <Route path="song-checks" element={<AdminSongChecks />} />
+          <Route path="kids" element={<AdminKids />} />
           <Route path="game" element={<AdminGame />} />
           <Route path="songs" element={<AdminSongs />} />
           <Route path="songs/:id" element={<AdminSongDetail />} />
@@ -245,6 +250,15 @@ export function App() {
           <Route path="songs/:id/family" element={<SongFamily />} />
           <Route path="posts/:id" element={<PostDetail />} />
           <Route path="playlists/:id" element={<PlaylistDetail />} />
+          <Route path="kids" element={<ToKids />} />
+          <Route
+            path="kids-songs"
+            element={
+              <RequireAuth>
+                <KidsSongsPage />
+              </RequireAuth>
+            }
+          />
           <Route path="forum" element={<Forum />} />
           <Route
             path="forum/new"

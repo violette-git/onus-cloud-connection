@@ -4,15 +4,20 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { BellOff, Users } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { Breadcrumbs } from "../components/Breadcrumbs";
-import { ReportButton } from "../components/ReportButton";
 import { EmptyState, ErrorState, PageLoading } from "../components/States";
 import { MessageBox } from "../components/send/MessageBox";
 import { SongInMessage } from "../components/send/SongInMessage";
+import { MessageMenus } from "../components/talk/MessageMenu";
+import { Marks, MessageRow, MoreButton, Quote, TalkHint } from "../components/talk/MessageRow";
+import { SeenByLine, SeenNews, useSeenOn } from "../components/talk/Seen";
+import { TalkProvider, useTalk, type TalkItem } from "../components/talk/useTalk";
 import { GroupFace } from "../components/together/GroupFace";
 import { GroupSettings } from "../components/together/GroupSettings";
 import { Button, ButtonLink, cx } from "../components/ui";
 import { useTitle } from "../hooks/useDocumentTitle";
 import { groupKeys, groupLine, groupLook, groupReport, groupSay, groupTitle, mergeTalk, type GroupTalk } from "../lib/features/groups";
+import { answerMessage } from "../lib/features/messageActions";
+import { seenInGroup } from "../lib/features/new/seen";
 import { displayName, formatDate, formatDateTime } from "../lib/format";
 
 /** One group: what everyone said, and who is in it. */
@@ -67,6 +72,18 @@ export default function GroupChatPage() {
     void qc.invalidateQueries({ queryKey: ["waiting"] });
   }, [navigate, qc]);
 
+  const acts = useTalk("group", Boolean(me), (what) => {
+    if (what !== "react") void qc.invalidateQueries({ queryKey: ["groups"] });
+    return refresh();
+  });
+  const items = new Map(
+    messages.filter((m) => m.what === "say" && !m.hidden).map((m): [string, TalkItem] => [m.id, { id: m.id, body: m.body, mine: m.sender?.id === me, name: displayName(m.sender), hasSong: m.has_song, gone: m.deleted, marks: m.marks ?? [] }]),
+  );
+
+  const seenOn = useSeenOn();
+  const mineNow = seenOn ? messages.filter((m) => m.what === "say" && m.sender?.id === me && !m.hidden && !m.deleted).at(-1) : undefined;
+  const seen = mineNow && talk ? seenInGroup(talk.people, me, mineNow.created_at) : null;
+
   const back = <Breadcrumbs trail={[{ to: "/inbox", label: "Inbox" }]} current={title ?? undefined} />;
   if (q.isLoading) return <PageLoading />;
   if (!talk) {
@@ -86,6 +103,7 @@ export default function GroupChatPage() {
   let lastDay = "";
   let lastSender: string | null = null;
   return (
+    <TalkProvider value={acts}>
     <div className="container-onus py-8 sm:py-12">
       <div className="mx-auto flex max-w-3xl flex-col">
         {back}
@@ -108,13 +126,14 @@ export default function GroupChatPage() {
             </Button>
           </header>
 
-          <div className="relative flex-1 overflow-y-auto px-4 py-5 sm:px-5" aria-live="polite">
+          <div className="relative flex-1 overflow-y-auto overflow-x-hidden px-4 py-5 sm:px-5" aria-live="polite">
             {talk.group.blocked && (
               <p className="mb-4 rounded-card border border-ink-600 bg-ink-900 px-3 py-2 text-sm text-fg-muted">Someone in this group and you have a block between you. You don't see each other's messages here.</p>
             )}
             <ul className="space-y-2">
               {messages.map((m) => {
                 const mine = m.sender?.id === me;
+                const item = items.get(m.id);
                 const day = formatDate(m.created_at);
                 const divider = day !== lastDay;
                 const named = !mine && m.what === "say" && (divider || lastSender !== m.sender?.id);
@@ -132,30 +151,34 @@ export default function GroupChatPage() {
                     {m.what !== "say" ? (
                       <p className="break-words px-4 py-1 text-center text-xs text-fg-muted">{groupLine(m, me)}</p>
                     ) : (
-                      <div className={cx("flex flex-col gap-1.5", mine ? "items-end" : "items-start", named && "pt-1.5")}>
+                      <MessageRow item={item ?? { id: m.id, body: "", mine: true, name: "", gone: true, marks: [] }} side={mine ? "end" : "start"} className={cx(named && "pt-1.5")}>
                         {named && m.sender && (
                           <Link to={`/u/${m.sender.handle}`} className="max-w-full truncate text-xs font-medium text-fg-muted hover:text-fg">
                             {displayName(m.sender)}
                           </Link>
                         )}
                         {m.has_song && <SongInMessage song={m.song} />}
-                        <div className={cx("flex max-w-full items-end gap-1", !mine && "pr-1")}>
+                        <div className={cx("flex max-w-full items-center gap-1", mine && "flex-row-reverse")}>
                           <div
                             title={formatDateTime(m.created_at)}
                             className={cx(
-                              !m.body && !m.hidden && "sr-only",
+                              !m.body && !m.hidden && !m.deleted && !m.reply && "sr-only",
                               "min-w-0 max-w-[min(32rem,80vw)] whitespace-pre-line break-words rounded-2xl px-3.5 py-2 text-base leading-relaxed",
-                              m.hidden ? "border border-dashed border-line text-fg-muted" : mine ? "rounded-br-md bg-paper text-accent-fg" : "rounded-bl-md border border-ink-600 bg-ink-800 text-fg",
+                              m.hidden || m.deleted ? "border border-dashed border-line text-fg-muted" : mine ? "rounded-br-md bg-paper text-accent-fg" : "rounded-bl-md border border-ink-600 bg-ink-800 text-fg",
                             )}
                           >
+                            {m.reply && !m.hidden && !m.deleted && <Quote parent={items.get(m.reply)} />}
                             <span className="sr-only">
                               {mine ? "You said" : `${displayName(m.sender)} said`}, {formatDateTime(m.created_at)}: {m.has_song ? "a song. " : ""}
                             </span>
-                            {m.hidden ? "ONUS took this message away." : m.body}
+                            {m.hidden ? "ONUS took this message away." : m.deleted ? (mine ? "You deleted this message." : "This message was deleted.") : m.body}
                           </div>
-                          {!mine && !m.hidden && <ReportButton iconOnly label={`Report this message from ${displayName(m.sender)}`} onSend={(why) => groupReport(m.id, why).then(() => undefined)} />}
+                          {item && <MoreButton item={item} />}
                         </div>
-                      </div>
+                        {m.edited && <span className="text-xs text-fg-muted">Edited</span>}
+                        {item && !item.gone && <Marks item={item} />}
+                        {seen && m.id === mineNow?.id && <SeenByLine seen={seen} />}
+                      </MessageRow>
                     )}
                   </li>
                 );
@@ -164,11 +187,14 @@ export default function GroupChatPage() {
             <div ref={bottomRef} />
           </div>
 
+          <SeenNews show={seenOn && items.size > 0} />
+          <TalkHint show={items.size > 0} />
           <MessageBox
             key={id}
             draftKey={`group:${id}`}
             onSend={async (text, song) => {
-              await groupSay(id, text, song?.id ?? null);
+              if (acts.replyTo) await answerMessage("group", id, text, song?.id ?? null, acts.replyTo.id);
+              else await groupSay(id, text, song?.id ?? null);
               await refresh();
               return null;
             }}
@@ -176,6 +202,8 @@ export default function GroupChatPage() {
         </div>
       </div>
       {open && <GroupSettings talk={talk} me={me} onClose={() => setOpen(false)} onChanged={refresh} onLeft={gone} />}
+      <MessageMenus goneWords="Everyone in the group will see that you deleted a message, but not what it said." onReport={(m, why) => groupReport(m, why).then(() => undefined)} />
     </div>
+    </TalkProvider>
   );
 }

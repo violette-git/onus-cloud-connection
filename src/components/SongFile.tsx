@@ -773,6 +773,14 @@ function AttachedFile({ file, songTitle, tool, radioOk }: { file: SongFile; song
         />
         {!radioOk ? <p className="-mt-2 text-xs text-fg-muted">This song can't play on ONUS Radio. {toolInfo(tool).rightsNote}</p> : null}
       </div>
+      {!hidden && !file.explicit && (
+        <p className="mt-4 text-sm text-fg-muted">
+          Good for children?{" "}
+          <Link to="/kids-songs" className="link">
+            Offer it for ONUS Kids
+          </Link>
+        </p>
+      )}
       {error ? (
         <p role="alert" className="mt-3 text-sm text-danger">
           {error}

@@ -184,6 +184,13 @@ export interface PendingMessage {
   avatar_url: string | null;
   /** The message this one answers, if any (its Discord id is null when it never reached Discord). */
   reply?: { discord_message_id: string | null; author_name: string | null; body: string | null } | null;
+  /** When its words were last changed, if ever. Goes back to the database as it came. */
+  edited_at?: string | null;
+}
+/** New words for a message that has a copy on Discord already. */
+export interface PendingEdit extends Pick<PendingMessage, "id" | "body" | "reply"> {
+  discord_message_id: string;
+  edited_at: string;
 }
 
 /** Text safe to show inside Discord markdown on one line: no formatting, mentions or line breaks. */
@@ -224,17 +231,21 @@ export function webhookUsername(displayName: string | null | undefined, handle: 
   return `${n.slice(0, 72)} (ONUS)`;
 }
 
-/** The JSON body for one webhook post. Never pings anyone. */
+/** What an ONUS message says on Discord, the first time and after an edit. Never pings anyone. */
+export function webhookText(
+  m: Pick<PendingMessage, "body" | "reply">,
+  where: { guildId: string | null; channelId: string } | null = null,
+): { content: string; allowed_mentions: { parse: never[] } } {
+  const line = where ? replyLine(m.reply ?? null, where.guildId, where.channelId) : "";
+  return { content: (line + m.body).slice(0, CHAT_MAX), allowed_mentions: { parse: [] } };
+}
+
+/** The JSON body for one webhook post. */
 export function webhookPost(
   m: PendingMessage,
   where: { guildId: string | null; channelId: string } | null = null,
 ): { content: string; username: string; avatar_url?: string; allowed_mentions: { parse: never[] } } {
-  const line = where ? replyLine(m.reply ?? null, where.guildId, where.channelId) : "";
-  const body: { content: string; username: string; avatar_url?: string; allowed_mentions: { parse: never[] } } = {
-    content: (line + m.body).slice(0, CHAT_MAX),
-    username: webhookUsername(m.display_name, m.handle),
-    allowed_mentions: { parse: [] },
-  };
+  const body: ReturnType<typeof webhookPost> = { ...webhookText(m, where), username: webhookUsername(m.display_name, m.handle) };
   if (m.avatar_url && /^https:\/\/[^\s]{1,500}$/.test(m.avatar_url)) body.avatar_url = m.avatar_url;
   return body;
 }

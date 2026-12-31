@@ -30,6 +30,7 @@ import {
   Users,
   Ear,
   FileQuestion,
+  Baby,
   Tags,
   ChevronLeft,
   X,
@@ -41,10 +42,11 @@ import { ButtonLink, cx } from "../../components/ui";
 import { AdminNavContext, homeOf, inApp, useSideMenu, type AdminNav } from "./adminNav";
 import { SkeletonRows } from "./kit";
 import { fetchAndroidTest } from "../../lib/features/testInviteAdmin";
+import { adminKidsKey, fetchAdminKids } from "../../lib/features/kids";
 import "./phone.css";
 import { ADMIN_DEMO, ROLE_LABEL, adminKeys, fetchOverview, fetchSongChecks, fetchWhoami, type AdminCap, type AdminWhoami } from "../../lib/features/admin";
 
-type BadgeKey = "open_reports" | "open_errors" | "provenance_waiting" | "song_checks" | "android_test";
+type BadgeKey = "open_reports" | "open_errors" | "provenance_waiting" | "song_checks" | "android_test" | "kids";
 interface NavItem {
   to: string;
   label: string;
@@ -69,6 +71,7 @@ const NAV: Array<{ group: string; items: NavItem[] }> = [
       { to: "/admin/moderation", label: "Moderation", cap: "moderate", icon: ShieldAlert, badge: "open_reports" },
       { to: "/admin/provenance", label: "Provenance", cap: "provenance", icon: BadgeCheck, badge: "provenance_waiting" },
       { to: "/admin/song-checks", label: "Song checks", cap: "roles", icon: FileQuestion, badge: "song_checks" },
+      { to: "/admin/kids", label: "Kids", cap: "roles", icon: Baby, badge: "kids" },
       { to: "/admin/game", label: "Guess game", cap: "provenance", icon: Ear },
       { to: "/admin/errors", label: "Errors", cap: "errors", icon: Bug, badge: "open_errors" },
     ],
@@ -143,7 +146,8 @@ function Shell({ me }: { me: AdminWhoami }) {
   const counts = useQuery({ queryKey: adminKeys.overview, queryFn: fetchOverview, enabled: can("overview"), staleTime: 60_000 });
   const checks = useQuery({ queryKey: adminKeys.songChecks, queryFn: fetchSongChecks, enabled: can("roles"), staleTime: 60_000 });
   const testers = useQuery({ queryKey: adminKeys.androidTest, queryFn: fetchAndroidTest, enabled: can("emails"), staleTime: 60_000 });
-  const k = counts.data ? { ...counts.data.kpis, song_checks: checks.data?.waiting.length ?? 0, android_test: testers.data?.people.filter((p) => p.state === "waiting").length ?? 0 } : undefined;
+  const kids = useQuery({ queryKey: adminKidsKey, queryFn: fetchAdminKids, enabled: can("roles"), staleTime: 60_000 });
+  const k = counts.data ? { ...counts.data.kpis, kids: kids.data?.waiting.length ?? 0, song_checks: checks.data?.waiting.length ?? 0, android_test: testers.data?.people.filter((p) => p.state === "waiting").length ?? 0 } : undefined;
 
   const side = useSideMenu();
   const { pathname } = useLocation();

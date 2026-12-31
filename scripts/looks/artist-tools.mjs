@@ -86,7 +86,7 @@ export default async ({ open, say, picture, seen, sideways, APP }) => {
   p = await open("/stats", { wide: !APP });
   say("a bar for each day", (await seen(p.getByTestId("bars"))) && (await p.getByTestId("bars").locator("li").count()) === 30);
   const text = await p.locator("main").innerText();
-  say("small numbers are only a few", /a few plays/.test(text) && !/-1/.test(text));
+  say("small numbers are only a few", /a few plays/.test(text) && !/(^|\s)-1(?=\s|$)/m.test(text), text.match(/.{0,30}-1.{0,30}/)?.[0] ?? "");
   await picture(p, "stats");
   await p.getByRole("button", { name: "90 days" }).click();
   await p.waitForFunction(() => document.querySelectorAll('[data-testid="bars"] li').length === 13).catch(() => undefined);
