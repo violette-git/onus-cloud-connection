@@ -17,3 +17,5 @@ export const swipe = async (page, l, dx = 90, dy = 4, mid) => { const f = await 
 export const row = (p, text) => p.locator("[data-msg]").filter({ hasText: text }).first();
 export const menu = (p) => p.getByRole("dialog");
 export const whole = async (p, l) => { const b = await l.boundingBox(); const v = p.viewportSize(); return Boolean(b) && b.x >= 0 && b.y >= 0 && b.x + b.width <= v.width + 1 && b.y + b.height <= v.height + 1; };
+/** The menu the way a keyboard opens it: works on a phone and on a computer. */
+export const openMenu = async (p, l) => { await l.getByRole("button", { name: /^Reply, emoji and more for/ }).press("Enter"); await menu(p).first().waitFor(); };
