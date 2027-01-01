@@ -13,7 +13,7 @@
 
 create table if not exists public.radio_host_scripts (
   id text primary key,
-  host_id text not null references public.radio_hosts(id) on delete cascade,
+  host_id text not null references public.radio_hosts(id),
   kind text not null check (kind in ('intro','intro_solo','outro','outro_same','station_id','late','sign_on','block_open','first_upload','tag')),
   line text not null check (char_length(line) between 8 and 240),
   from_hour int check (from_hour between 0 and 23),
@@ -23,9 +23,10 @@ create table if not exists public.radio_host_scripts (
 comment on table public.radio_host_scripts is 'What each radio host can say, in their own words. Picked by radio_host_script() when radio_host_settings.scripts is on.';
 create index if not exists radio_host_scripts_host on public.radio_host_scripts (host_id, kind);
 alter table public.radio_host_scripts enable row level security;
-drop policy if exists "radio_host_scripts read" on public.radio_host_scripts;
-create policy "radio_host_scripts read" on public.radio_host_scripts for select using (true);
-revoke insert, update, delete, truncate on public.radio_host_scripts from anon, authenticated;
+do $$ begin
+  create policy "radio_host_scripts read" on public.radio_host_scripts for select using (true);
+exception when duplicate_object then null; end $$;
+revoke all on public.radio_host_scripts from anon, authenticated;
 grant select on public.radio_host_scripts to anon, authenticated;
 
 alter table public.radio_host_settings add column if not exists scripts boolean not null default false;
@@ -98,8 +99,7 @@ exception when others then
   return new;
 end $$;
 revoke execute on function public.radio_plays_a_script() from public, anon, authenticated;
-drop trigger if exists radio_plays_a_script on public.radio_plays;
-create trigger radio_plays_a_script before insert on public.radio_plays for each row execute function public.radio_plays_a_script();
+create or replace trigger radio_plays_a_script before insert on public.radio_plays for each row execute function public.radio_plays_a_script();
 
 -- Pops, the second host: a song's own words first, and four of his others, a different four every hour.
 create or replace function public.radio_remarks(p_song uuid default null)

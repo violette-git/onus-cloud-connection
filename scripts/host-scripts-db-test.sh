@@ -5,7 +5,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 # The same database as the hosts check, up to and including the hosts migration.
 eval "$(sed -n '/^eval /,/^SNAP=/p' "$ROOT/scripts/radio-hosts-db-test.sh" | sed '/^SNAP=/d; s/55452/55471/')"
-NEW="$M/20270101090000_onus_host_scripts.sql"
+NEW="$M/20270101100000_onus_host_scripts.sql"
 cp "$NEW" "$T/host_scripts_test.sql" "$T/host_scripts_undo.sql" "$DIR/"; chmod a+r "$DIR"/*.sql
 "${PSQL[@]}" -1 -f "$DIR/$(basename "$HOSTS")" >/dev/null 2>&1
 "${PSQL[@]}" -c "alter table public.radio_plays add column booking_id uuid, add column shout_id uuid" >/dev/null

@@ -1,4 +1,4 @@
--- Takes 20270101090000_onus_host_scripts.sql back out. Quick way, nothing removed: update public.radio_host_settings set scripts = false where id = 1;
+-- Takes 20270101100000_onus_host_scripts.sql back out. Quick way, nothing removed: update public.radio_host_settings set scripts = false where id = 1;
 drop trigger if exists radio_plays_a_script on public.radio_plays;
 drop function if exists public.radio_plays_a_script();
 drop function if exists public.radio_host_script(text, text, text, uuid, timestamptz, text);
