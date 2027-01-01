@@ -8,6 +8,7 @@ import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
+import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.LibraryResult
 import androidx.media3.session.MediaLibraryService
@@ -66,6 +67,8 @@ class PlaybackService : MediaLibraryService() {
             .setHandleAudioBecomingNoisy(true)
             // Keeps the CPU and Wi-Fi awake while streaming with the screen off.
             .setWakeMode(C.WAKE_MODE_NETWORK)
+            // Starts with one second in hand, and then keeps up to three minutes, so a weak signal on the road is not heard.
+            .setLoadControl(DefaultLoadControl.Builder().setBufferDurationsMs(90_000, 180_000, 1_000, 2_000).build())
             // Ride out short signal drops (about 40 s of retries) before the player gives up.
             .setMediaSourceFactory(
                 DefaultMediaSourceFactory(this).setLoadErrorHandlingPolicy(DefaultLoadErrorHandlingPolicy(10))
@@ -94,7 +97,7 @@ class PlaybackService : MediaLibraryService() {
         // The radio hosts: their lines are files from the ONUS site, played in this queue.
         val hosts = HostVoice.get(this)
         clock.voice = hosts
-        clock.onHostBreak = { slot, ms -> hosts.onBreak(player, slot, ms) }
+        clock.onHostBreak = { slot -> hosts.onBreak(player, slot, clock) }
         clock.onUpcomingHost = { slot -> hosts.prefetch(slot) }
         // The session sees a guarded player: while the radio plays, no seeking, no skipping.
         val guarded = RadioGuardPlayer(player, { clock.active }, { clock.resumeLive() })

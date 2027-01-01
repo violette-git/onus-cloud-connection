@@ -67,6 +67,42 @@ export function estimateSkew(serverMs: number, sentAt: number, receivedAt: numbe
   return Math.round(serverMs - (sentAt + receivedAt) / 2);
 }
 
+/** What this device knows about the server's clock: the difference, how far off that can be, and when it was worked out. */
+export interface ClockGuess {
+  skewMs: number;
+  slackMs: number;
+  at: number;
+}
+
+/** How much a device's own clock may wander, as a share of the time gone by. */
+const WANDER = 0.0001;
+
+/**
+ * Which guess to go by from now on. The server read its clock somewhere inside the round trip, so a guess is off by at
+ * most half of it. A quick answer knows the time far better than a slow one, so a slow answer never moves the clock a
+ * quick one set (it used to, and the song jumped by seconds). Only when the two cannot both be true has this device's
+ * clock been changed, and then the new one counts.
+ */
+export function settleClock(had: ClockGuess | null, got: ClockGuess): ClockGuess {
+  if (!had) return got;
+  const slack = had.slackMs + Math.abs(got.at - had.at) * WANDER;
+  if (Math.abs(got.skewMs - had.skewMs) > slack + got.slackMs) return got;
+  return got.slackMs < slack ? got : had;
+}
+
+/**
+ * A song this close to the live second is left alone. Someone who started a little late, or whose connection paused for a
+ * moment, hears the rest of the song without a jump; the next song starts on time again.
+ */
+export const TOO_FAR_S = 10;
+/** A song that came on this recently is played from its first note. */
+export const FROM_THE_TOP_S = 3;
+
+/** The second of a song to start at, for someone who is this far into it. */
+export function startSecond(offset: number): number {
+  return offset < FROM_THE_TOP_S ? 0 : offset;
+}
+
 /** The item on the air at station time t, or the next one when the station is between items. */
 export function itemAt(items: RadioItem[], t: number): { item: RadioItem; index: number; started: boolean } | null {
   for (let i = 0; i < items.length; i++) {

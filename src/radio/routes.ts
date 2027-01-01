@@ -217,8 +217,14 @@ async function playable(key: string, origin: string, ctx: Ctx, cfg: RadioConfig)
 
 async function audio(request: Request, bucket: R2BucketLike, key: string, ext: string, ctx: Ctx, cfg: RadioConfig): Promise<Response> {
   const origin = new URL(request.url).origin;
-  if (!(await playable(key, origin, ctx, cfg))) return fail(404, "This song file is not available.");
-  return streamObject(request, bucket, key, ext);
+  // The file is opened while the database says whether it may play: a listener waits for the slower of the two, not for both.
+  const file = streamObject(request, bucket, key, ext);
+  file.catch(() => undefined);
+  if (!(await playable(key, origin, ctx, cfg))) {
+    void file.then((r) => r.body?.cancel()).catch(() => undefined);
+    return fail(404, "This song file is not available.");
+  }
+  return file;
 }
 
 /** Send one stored audio file, with Range, HEAD and If-None-Match support. Also used by the collab take audio route. */
