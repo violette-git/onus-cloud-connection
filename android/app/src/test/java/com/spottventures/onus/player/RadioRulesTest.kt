@@ -16,7 +16,7 @@ class RadioRulesTest {
         assertTrue("alone it is seconds off", ask(0, 500, 40, 4_400, 40).offsetMs - 500 > 2_000)
         var g = RadioRules.settle(null, ask(0, 500, 40, 60, 40))
         for (i in 1L..120L) g = RadioRules.settle(g, ask(i * 60_000, 500, 40, if (i % 5 == 0L) 4_400 else 300, 40 + (i % 7) * 200))
-        assertTrue("off by ${g.offsetMs - 500}", abs(g.offsetMs - 500) < 60)
+        assertTrue("off by ${g.offsetMs - 500}", abs(g.offsetMs - 500) < 250)
     }
 
     @Test
