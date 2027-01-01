@@ -97,9 +97,24 @@ if not done:
 
 # Stay on, over two breaks.
 stay = time.time()
+pid = sh(f"pidof {PKG}").strip()
+quiet = None
 while time.time() - stay < 540:
     time.sleep(20)
     r = ears()
+    behind = int(sh("date +%s%3N").strip()) - r[-1][0]
+    if behind > 15000:
+        # The app stopped: why?
+        quiet = f"nothing from the app for {behind / 1000:.0f} s, process {pid} -> {sh(f'pidof {PKG}').strip() or 'gone'}"
+        print(quiet)
+        subprocess.run(["adb", "root"], capture_output=True, timeout=60)
+        time.sleep(5)
+        print(sh(f"dumpsys activity exit-info {PKG}")[:3000])
+        sh(f"kill -3 {pid}")
+        time.sleep(5)
+        print(sh("cat $(ls -t /data/anr/* | head -1) | grep -A45 '\"main\"'")[:6000])
+        print(subprocess.run(["adb", "logcat", "-d", "-v", "time", "-t", "4000"], capture_output=True, text=True, timeout=60).stdout[-9000:])
+        break
     talks = sum(1 for a, b in zip(r, r[1:]) if b[5] and not a[5])
     if talks >= 2 and not r[-1][5] and time.time() - stay > 60:
         time.sleep(8)
@@ -127,6 +142,7 @@ for i in starts:
     after = [x for x in r[j:j + 15]]
     say(any(x[3] >= 95 and x[4] for x in after), "then it went up to full")
 say("FATAL" not in log, "no crash")
+say(quiet is None, f"the app kept going {quiet or ''}")
 (OUT / "results.md").write_text("# Radio in the phone's own player\n" + "\n".join(lines) + "\n")
 last = None
 for x in r:
