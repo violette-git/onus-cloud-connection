@@ -1,0 +1,34 @@
+## Share menu: sdk_gphone64_x86_64, Android 14
+
+- PASS in the Share menu for one text/plain
+- PASS in the Share menu for one audio/mpeg
+- PASS in the Share menu for one audio/x-wav
+- PASS in the Share menu for one application/zip
+- PASS in the Share menu for many audio/*
+- PASS not in the Share menu for one image/png
+- PASS not in the Share menu for one video/mp4
+- PASS not in the Share menu for many image/*
+- FAIL a Suno link shared from cold opens in the box, with its name: undefined 
+- PASS and nothing is added by itself
+- FAIL the phone let go of it: 1798794351266-b3cce094
+- FAIL the button waits for the person
+- FAIL a second share joins the open list, without loading the page again: undefined 
+- FAIL a share while ONUS shows another page goes to the box, without loading the page again: /auth?next=%2Fsongs%2Fnew%3Fshared%3D1 Skip to content Back Listen SIGN IN CREATE ACCOUNT Welcome back Continue with Google GitHub Discord or use your email Email Password Show password SIGN IN Forgot password? Email me a link Can't get in? By creating an account, you agree to the Terms and Privacy notice. Listen Explore Library Communit
+- PASS Back goes to the page from before: /challenges/52225014-41c7-4cbf-9dc8-d32fc699d323, then /challenges/52225014-41c7-4cbf-9dc8-d32fc699d323
+- FAIL opened again from the recent apps, an old share doesn't come back: /
+- FAIL Demo Lantern.mp3 (0.6 MB) opens in the box with the title inside it: /auth?next=%2Fsongs%2Fnew%3Fshared%3D1 Skip to content Back You SIGN IN CREATE ACCOUNT Welcome back Continue with Google GitHub Discord or use your email Email Password Show password SIGN IN Forgot password? Email me a link Can't get in? By creating an account, you agree to the Terms and Privacy notice. Listen Explore Library Community Y
+- FAIL Demo Lantern.mp3: nothing added by itself, and the copy is gone from the phone: 1798794351266-b3cce094,1798794589735-0ee3dfbf,1798795152283-446f5662,1798795180462-21ff3cc9,1798795239800-a7b94efc
+- FAIL Demo Big.wav (28.6 MB) opens in the box with the title inside it: /auth?next=%2Fsongs%2Fnew%3Fshared%3D1 Skip to content Back You SIGN IN CREATE ACCOUNT Welcome back Continue with Google GitHub Discord or use your email Email Password Show password SIGN IN Forgot password? Email me a link Can't get in? By creating an account, you agree to the Terms and Privacy notice. Listen Explore Library Community Y
+- FAIL Demo Big.wav: nothing added by itself, and the copy is gone from the phone: 1798794351266-b3cce094,1798794589735-0ee3dfbf,1798795152283-446f5662,1798795180462-21ff3cc9,1798795239800-a7b94efc,1798795269891-72a62f06
+- FAIL Demo songs.zip (0.9 MB) opens in the box with the title inside it: /auth?next=%2Fsongs%2Fnew%3Fshared%3D1 Skip to content Back You SIGN IN CREATE ACCOUNT Welcome back Continue with Google GitHub Discord or use your email Email Password Show password SIGN IN Forgot password? Email me a link Can't get in? By creating an account, you agree to the Terms and Privacy notice. Listen Explore Library Community Y
+- FAIL Demo songs.zip: nothing added by itself, and the copy is gone from the phone: 1798794351266-b3cce094,1798794589735-0ee3dfbf,1798795152283-446f5662,1798795180462-21ff3cc9,1798795239800-a7b94efc,1798795269891-72a62f06,1798795300146-47f715b5
+- PASS ONUS's own files can't be shared in: Skip to content Back You SIGN IN CREATE ACCOUNT Welcome back Continue with Google GitHub Discord or use your email Email Password Show password SIGN IN Forgot password? Email me a link Can't get in? B
+- PASS a file path can't be shared in: Skip to content Back You SIGN IN CREATE ACCOUNT Welcome back Continue with Google GitHub Discord or use your email Email Password Show password SIGN IN Forgot password? Email me a link Can't get in? B
+- FAIL signed out, it asks to sign in first, and the song waits: /auth?next=%2Fsongs%2Fnew%3Fshared%3D1 1798794351266-b3cce094,1798794589735-0ee3dfbf,1798795152283-446f5662,1798795180462-21ff3cc9,1798795239800-a7b94efc,1798795269891-72a62f06,1798795300146-47f715b5,1798795330539-e994c914,1798795340645-8e3a054f,1798795350548-7c9b2821
+- FAIL after signing in the song is in the box: /songs/new Skip to content Back Explore Add songs Something went wrong No suitable key or wrong key type. TRY AGAIN Listen Explore Library Community You
+- PASS an older site opens its own page for adding songs: OLDER SITE /songs/new
+- PASS and again while it is open
+- FAIL once the site is new, both are still there: /songs/new Skip to content Back Explore Add songs Something went wrong No suitable key or wrong key type. TRY AGAIN Listen Explore Library Community You
+- FAIL Choose files is on the page: Skip to content Back Explore Add songs Something went wrong No suitable key or wrong key type. TRY AGAIN Listen Explore Library Community You
+- FAIL two files shared from the phone's own Files app open in the box: /songs/new Skip to content Back Explore Add songs Something went wrong No suitable key or wrong key type. TRY AGAIN Listen Explore Library Community You
+- PASS no crash
