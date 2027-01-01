@@ -112,11 +112,15 @@ export default async ({ open, say, picture, seen, sideways, APP, SUPABASE }) => 
   // A stream that is down is asked every 10 seconds; the song may not stutter for it.
   await p.evaluate(() => {
     window.stops = 0;
-    for (const a of document.querySelectorAll("audio[data-onus-radio]")) a.addEventListener("pause", () => window.stops++);
+    for (const a of document.querySelectorAll("audio[data-onus-radio]")) {
+      a.addEventListener("pause", () => window.stops++);
+      // The furthest second heard: the next song is lined up in the same player the moment this one is over.
+      setInterval(() => !a.paused && (window.left = Math.max(window.left ?? 0, a.currentTime)), 100);
+    }
   });
   // The host talks: nobody knows a second.
   await p.waitForFunction(() => ![...document.querySelectorAll("audio[data-onus-radio]")].some((a) => !a.paused), undefined, { timeout: 45000 });
-  const place = await p.evaluate(() => [Math.max(...[...document.querySelectorAll("audio[data-onus-radio]")].map((a) => a.currentTime)), window.stops]);
+  const place = await p.evaluate(() => [window.left, window.stops]);
   say("the song plays to its end without a stop", place[0] > 43 && place[1] === 1, `${place[0].toFixed(1)} of 45 s, ${place[1]} stops`);
   await words(p).pressSequentially("Demo: hello Dez");
   say("while the host talks there is no time", (await time(p).count()) === 0 && (await p.getByRole("button", { name: /add this moment|^Add a time/ }).count()) === 0);

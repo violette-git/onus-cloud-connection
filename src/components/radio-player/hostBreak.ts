@@ -1,8 +1,8 @@
 /**
  * The AI hosts on the shared clock channels, in the player. The channel's host says the break's line between two
- * songs; the second host sometimes adds a few words over the first seconds of the next one, with the song turned
- * down about 12 dB. Both come from /radio/host-break as mp3 files (src/radio/hosts.ts). The shared
- * clock never moves, and anything that goes wrong is a quiet break. The device's own speech is not used.
+ * songs, and the next song fades in under the last words (planHandover). The second host sometimes adds a few words
+ * over the first seconds of that song, with the song turned down about 12 dB. Both come from /radio/host-break as mp3
+ * files (src/radio/hosts.ts). Anything that goes wrong is a quiet break. The device's own speech is not used.
  *
  * Only the voice goes through Web Audio. The song stays a plain audio element whose volume is turned
  * down, so a phone that suspends Web Audio in the background can never silence the music.
@@ -16,8 +16,14 @@ export const DUCK_DOWN_S = 0.4;
 export const DUCK_UP_S = 0.9;
 /** The line is fetched this long before the break starts (seconds). */
 export const FETCH_AHEAD_S = 45;
-/** A line may run this far into the song after its break (seconds). The song is turned down under it. */
-export const SPILL_S = 3;
+/** The next song comes in this long before the host is done (ms), and how loud it gets under the last words (1 is full). */
+export const UNDER_MS = 2000;
+export const UNDER_LEVEL = 0.3;
+/** The breath between a song and the host (ms): at least, and at most. */
+export const BREATH_MS = 400;
+export const BREATH_MAX_MS = 2500;
+/** A line that came late may put the next song this far behind its time (ms). */
+export const SPILL_MS = 3000;
 /** The second host only speaks if the line is ready this early in the song (seconds). */
 export const TAG_WITHIN_S = 8;
 /** Longer than this is not a host line (seconds). */
@@ -51,9 +57,29 @@ export function lineToFetch<T extends PlanItem>(items: readonly T[], nowMs: numb
   return b && b.starts_ms - nowMs <= FETCH_AHEAD_S * 1000 ? b : null;
 }
 
-/** Start a line now? Only if it ends by the time the song is a few seconds in. */
-export function lineFits(breakLeftS: number, lineS: number): boolean {
-  return lineS > 0.3 && lineS <= MAX_LINE_S && breakLeftS > 0.5 && lineS <= breakLeftS + SPILL_S;
+/**
+ * How long to wait between the end of a song and the host (ms). Every line is a little shorter or longer than its break,
+ * so a listener drifts a second or two off the station's clock. The breath takes that back: longer for someone ahead.
+ */
+export function breath(aheadMs: number, breakMs: number): number {
+  // Never so long that the line no longer fits its break.
+  const most = Math.min(aheadMs > 12_000 ? 5000 : BREATH_MAX_MS, breakMs * 0.4);
+  return Math.max(BREATH_MS, Math.min(most, BREATH_MS + aheadMs / 2));
+}
+
+/**
+ * The host starts a line of this length now. By how much does this listener's clock move, so that the next song starts
+ * under the last words? Above 0: forward, the break would have been longer than the line. Null: too late for this line.
+ *   leftMs     until the song is due on this listener's clock
+ *   breakMs    how long the whole break is
+ *   canFade    this device can turn a song down; where it cannot, the song waits for the last word
+ */
+export function planHandover(o: { leftMs: number; breakMs: number; lineMs: number; canFade: boolean }): number | null {
+  if (!(o.lineMs > 300) || o.lineMs > MAX_LINE_S * 1000 || o.leftMs < 500) return null;
+  const songIn = Math.max(300, o.lineMs - (o.canFade ? Math.min(UNDER_MS, o.lineMs * 0.4) : 0));
+  const move = Math.round(o.leftMs - songIn);
+  // Going back must stay inside the break, or the song before it would be on again.
+  return move < -Math.min(SPILL_MS, o.breakMs - 1200) ? null : move;
 }
 
 /** Start the second host's words now? Only early in the song, and never over most of a short one. */
@@ -171,9 +197,18 @@ export class HostSpeaker {
     }
   }
 
-  /** Turn the song down now (a line that runs into the song). It comes back up when the host is done. */
+  /** Turn the song down now, for words over it. It comes back up when the host is done. */
   duck(): void {
     if (this.source) this.ramp(dbToGain(DUCK_DB), DUCK_DOWN_S);
+  }
+
+  /** The next song starts under the last words: from silence, rising until the host is done, and then to full. */
+  rise(): void {
+    const s = this.saying();
+    if (!s) return;
+    this.level = 0;
+    this.setLevel(0);
+    this.ramp(UNDER_LEVEL, Math.max(0.3, s.buffer.duration - s.t));
   }
 
   /** Stop talking now and bring the song back up. */
