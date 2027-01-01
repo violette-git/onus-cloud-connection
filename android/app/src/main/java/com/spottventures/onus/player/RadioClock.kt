@@ -360,11 +360,13 @@ class RadioClock(private val player: Player, private val loud: Loudness = Loudne
         Log.i(TAG, "radio channel: $ch")
         bg {
             // Everything a start needs is asked for at the same time: one after another took seconds on a slow connection.
+            val began = android.os.SystemClock.elapsedRealtime()
             val plan = aside { fetch(ch) }
             val live = if (streamAllowed(ch)) aside { StreamRadio.now() } else null
-            try { lineupSource?.invoke() } catch (e: Exception) { Log.w(TAG, "lineup refresh failed: ${e.message}") }
+            // The list of channels is for names and the car: the first sound does not wait for it.
+            val lineup = aside { lineupSource?.invoke() }
             if (streamAllowed(ch)) {
-                val n = try { (live ?: aside { StreamRadio.now() }).get(STREAM_WAIT_MS, TimeUnit.MILLISECONDS) } catch (e: Exception) {
+                val n = try { (live ?: aside { StreamRadio.now() }).get((began + STREAM_WAIT_MS - android.os.SystemClock.elapsedRealtime()).coerceAtLeast(0), TimeUnit.MILLISECONDS) } catch (e: Exception) {
                     Log.w(TAG, "stream check failed: ${e.message}"); null
                 }
                 if (n != null && n.fresh) {
@@ -390,6 +392,7 @@ class RadioClock(private val player: Player, private val loud: Loudness = Loudne
                 }
                 if (fetched == null) throw (last ?: IllegalStateException("radio load failed"))
                 val got = fetched.slots
+                try { lineup.get(LINEUP_WAIT_MS, TimeUnit.MILLISECONDS) } catch (e: Exception) { Log.w(TAG, "the channel list is late: ${e.message}") }
                 main.post {
                     if (gen != loadGen || ch != channelId) { out.setException(java.util.concurrent.CancellationException("radio load superseded")); return@post }
                     // Leaving the stream (a channel switch): its timers stop here.
@@ -883,6 +886,7 @@ class RadioClock(private val player: Player, private val loud: Loudness = Loudne
         private const val STALL_MS = 15_000L
         /** A start waits this long for the live stream's word, then plays the clock. */
         private const val STREAM_WAIT_MS = 2_000L
+        private const val LINEUP_WAIT_MS = 300L
 
         /** Debug builds and CI: "clock" skips the stream, "stream" or null tries it first. */
         @Volatile @JvmStatic var forceMode: String? = null
