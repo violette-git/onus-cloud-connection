@@ -12,10 +12,10 @@
 import { supabase } from "../supabase";
 import { rows } from "./shared";
 import { FLAGSHIP_CHANNEL, normalizeChannelId, parseLineup, type RadioLineup } from "./radioChannels";
-import { readSync, type RadioSync } from "./radioClock";
+import { readSync, settleClock, type ClockGuess, type RadioSync } from "./radioClock";
 
 // The pure clock parts live in radioClock.ts (no network or app imports), so the Discord player can use them too.
-export { audioUrl, clockText, estimateSkew, itemAt, offsetSeconds, playKey, readSync, startsIn } from "./radioClock";
+export { TOO_FAR_S, audioUrl, clockText, estimateSkew, itemAt, offsetSeconds, playKey, readSync, startSecond, startsIn } from "./radioClock";
 export type { RadioItem, RadioNow, RadioSync, RadioTrackInfo } from "./radioClock";
 
 export const RADIO_MAX_BYTES = 20 * 1024 * 1024;
@@ -45,13 +45,21 @@ export function isWavFile(file: File): boolean {
 
 /* ------------------------------------------------------------------ data */
 
+/** The best word on the server's clock so far, from whichever station was asked. */
+let clock: ClockGuess | null = null;
+function onTheClock(data: unknown, sentAt: number, receivedAt: number): RadioSync {
+  const sync = readSync(data, sentAt, receivedAt);
+  clock = settleClock(clock, { skewMs: sync.skewMs, slackMs: (receivedAt - sentAt) / 2, at: receivedAt });
+  return { ...sync, skewMs: clock.skewMs };
+}
+
 /** The flagship's shared clock (the one station before channels). */
 export async function fetchRadioNow(): Promise<RadioSync> {
   const sentAt = Date.now();
   const res = await supabase.rpc("radio_now");
   const receivedAt = Date.now();
   if (res.error) throw res.error;
-  return readSync(res.data, sentAt, receivedAt);
+  return onTheClock(res.data, sentAt, receivedAt);
 }
 
 /** The station's channels and their time blocks. Throws when the lineup is missing or unreadable. */
@@ -73,7 +81,7 @@ export async function fetchChannelNow(channelId: string): Promise<RadioSync> {
     if (id === FLAGSHIP_CHANNEL) return fetchRadioNow();
     throw res.error;
   }
-  return readSync(res.data, sentAt, receivedAt);
+  return onTheClock(res.data, sentAt, receivedAt);
 }
 
 export interface RadioHostsStatus {
