@@ -347,6 +347,8 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
 
   /** When the loaded song leaves the air (station time), to let its last seconds run into the break. */
   const loadedEnds = useRef(0);
+  /** And how long it is (seconds): a file may hold more than the plan has room for. */
+  const loadedLength = useRef(0);
   /** The listener just tuned in or switched, and waits for the first sound. */
   const soonRef = useRef(false);
 
@@ -360,6 +362,7 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
     if (loadedFor.current !== it.id || audio.error) {
       loadedFor.current = it.id;
       loadedEnds.current = it.ends_ms;
+    loadedLength.current = it.track.duration_ms / 1000;
       const place = () => {
         if (loadedFor.current !== it.id) return;
         const to = Math.min(live(), Math.max(0, audio.duration - 0.25));
@@ -410,6 +413,7 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
     if (!audio || loadedFor.current === it.id) return;
     loadedFor.current = it.id;
     loadedEnds.current = it.ends_ms;
+    loadedLength.current = it.track.duration_ms / 1000;
     const src = audioUrl(playKey(it.track));
     audio.preload = "auto";
     if (audio.getAttribute("src") !== src || audio.error) audio.src = src;
@@ -464,7 +468,7 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
     if (!audio.paused && !audio.ended && loadedFor.current !== null) {
       // Just started early, or the last seconds of a song heard a little late: let it play.
       if (loadedFor.current === nextSong?.id) return;
-      if (audio.readyState > 2 && Date.now() + skewRef.current > loadedEnds.current - 1000) return;
+      if (audio.readyState > 2 && audio.currentTime < loadedLength.current - 0.05 && Date.now() + skewRef.current > loadedEnds.current - 1000) return;
       audio.pause();
     }
     if (nextSong) lineUp(nextSong);
