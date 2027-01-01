@@ -77,6 +77,7 @@ const val = async (expression, limit) => (await send("Runtime.evaluate", { expre
 async function reach() {
   for (let i = 0; i < 15; i++) {
     await sleep(2);
+    if (i > 4 && !sh(`pidof ${PKG}`).trim()) break; // the app is not running any more
     adbRaw("forward", "tcp:9333", `localabstract:webview_devtools_remote_${sh(`pidof ${PKG}`).trim()}`);
     try {
       const page = (await (await fetch("http://localhost:9333/json")).json()).find((t) => t.type === "page");
@@ -213,9 +214,17 @@ await sleep(3);
 console.log("CHECK   Back right after an ordinary start:", await place(), front());
 
 /* ---------- the old intent again ---------- */
-kill();
-sh(`am start -W -f 0x10100000 -a android.intent.action.SEND -t text/plain ${words("https://suno.com/song/" + sid(4), "Demo Old Share")} -n ${PKG}/.MainActivity`);
-await reach();
+// A new simulated phone restarts Google Play services in its first minutes, and Android then closes every app that got a
+// font from it. For that reason only, and no other, the same start is done again.
+const playServicesTookIt = () => !sh(`pidof ${PKG}`).trim() && /depends on provider com\.google\.android\.gms/.test(sh(`dumpsys activity exit-info ${PKG}`).split("ApplicationExitInfo #").slice(0, 4).join(" "));
+for (let i = 0; i < 3; i++) {
+  kill();
+  sh(`am start -W -f 0x10100000 -a android.intent.action.SEND -t text/plain ${words("https://suno.com/song/" + sid(4), "Demo Old Share")} -n ${PKG}/.MainActivity`);
+  await reach();
+  await sleep(4);
+  if (!playServicesTookIt()) break;
+  console.log("CHECK   Google Play services restarted and took the app with it, starting it again");
+}
 await sleep(4);
 const again = await placeWhen((at) => at !== undefined);
 say(again === "/" && shelf().length === 0, "opened again from the recent apps, an old share doesn't come back", again);
