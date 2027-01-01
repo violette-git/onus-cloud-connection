@@ -12,7 +12,8 @@ permissions:
 jobs:
   look:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # The looks alone take 15 minutes for the app.
+    timeout-minutes: 30
     env:
       KIND: ${{ startsWith(github.ref_name, 'app') && 'app' || 'site' }}
     steps:
