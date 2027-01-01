@@ -2,7 +2,7 @@
 //   node --experimental-strip-types --no-warnings src/components/radio-player/hostBreak.test.mjs
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { canTurnDown, dbToGain, HostSpeaker, hostBreakUrl, lineFits, lineToFetch, tagFits, DUCK_DB, HOSTS_CREDIT } from "./hostBreak.ts";
+import { breath, canTurnDown, dbToGain, HostSpeaker, hostBreakUrl, lineToFetch, planHandover, tagFits, DUCK_DB, HOSTS_CREDIT, UNDER_LEVEL } from "./hostBreak.ts";
 
 test("duck is about -12 dB (a quarter of the level)", () => {
   assert.equal(DUCK_DB, -12);
@@ -30,13 +30,35 @@ test("fetches the break on now, or the next one once it is close", () => {
   assert.equal(lineToFetch([], 0), null);
 });
 
-test("a line may run a little into the song, not more", () => {
-  assert.equal(lineFits(8, 5), true);
-  assert.equal(lineFits(8, 10.5), true);
-  assert.equal(lineFits(4, 9), false, "joined late");
-  assert.equal(lineFits(0.2, 1), false, "the break is over");
-  assert.equal(lineFits(30, 26), false, "not a host line");
-  assert.equal(lineFits(8, 0), false);
+test("the next song comes in two seconds before the host is done", () => {
+  // 8 seconds of break, 5 of talk: the song is due 3 seconds into the line, so the clock moves on by 5.
+  assert.equal(planHandover({ leftMs: 8000, breakMs: 8000, lineMs: 5000, canFade: true }), 5000);
+  assert.equal(planHandover({ leftMs: 8000, breakMs: 8000, lineMs: 5000, canFade: false }), 3000, "an iPhone waits for the last word");
+  assert.equal(planHandover({ leftMs: 5000, breakMs: 6000, lineMs: 8500, canFade: true }), -1500, "a long line: the song waits");
+  assert.equal(planHandover({ leftMs: 2000, breakMs: 8000, lineMs: 9000, canFade: true }), null, "joined late");
+  assert.equal(planHandover({ leftMs: 200, breakMs: 8000, lineMs: 1000, canFade: true }), null, "the break is over");
+  assert.equal(planHandover({ leftMs: 30000, breakMs: 30000, lineMs: 26000, canFade: true }), null, "not a host line");
+  assert.equal(planHandover({ leftMs: 8000, breakMs: 8000, lineMs: 0, canFade: true }), null);
+  assert.ok(planHandover({ leftMs: 2400, breakMs: 2500, lineMs: 1000, canFade: true }) < 2400, "the song never comes before the host");
+});
+
+test("a listener stays within a few seconds of the station, hour after hour", () => {
+  let ahead = 14_000; // tuned in at the start of a long break
+  let worst = 0;
+  let silent = 0;
+  let seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 400; i++) {
+    const line = 2500 + rnd() * 9000;
+    const plan = Math.max(2500, line * (0.85 + rnd() * 0.3) - 500); // the database guesses the length within 15 percent
+    const left = plan - breath(ahead, plan);
+    const move = planHandover({ leftMs: left, breakMs: plan, lineMs: line, canFade: true });
+    if (move !== null) ahead += move;
+    else silent++;
+    if (i > 15) worst = Math.max(worst, Math.abs(ahead));
+  }
+  assert.ok(worst < 8000, `up to ${Math.round(worst)} ms off`);
+  assert.equal(silent, 0, "every line is said");
 });
 
 test("the second host only speaks early in a song that is long enough", () => {
@@ -78,6 +100,37 @@ test("the song goes down under a host and always comes back to full", async () =
   assert.equal(s.talking(), false);
   await new Promise((r) => setTimeout(r, 1080));
   assert.equal(levels.at(-1), 1);
+  delete globalThis.window;
+});
+
+test("the next song rises from silence under the last words, then to full", async () => {
+  const levels = [];
+  let ended;
+  let now = 10;
+  globalThis.window = {
+    AudioContext: class {
+      state = "running";
+      destination = {};
+      get currentTime() { return now; }
+      decodeAudioData = async () => ({ duration: 5 });
+      createBufferSource = () => ({ connect: (x) => x, start() { ended = this; }, stop() {} });
+      createGain = () => ({ gain: { value: 1 }, connect: (x) => x });
+    },
+  };
+  const s = new HostSpeaker((l) => levels.push(l));
+  s.rise();
+  assert.equal(levels.length, 0, "nobody talks: the song starts as it is");
+  s.unlock();
+  await s.play(new ArrayBuffer(8), 80, () => true, false);
+  now = 14.6;
+  s.rise();
+  assert.equal(levels[0], 0);
+  await new Promise((r) => setTimeout(r, 520));
+  assert.ok(Math.abs(levels.at(-1) - UNDER_LEVEL) < 0.01, `under the words at ${levels.at(-1)}`);
+  ended.onended();
+  await new Promise((r) => setTimeout(r, 1080));
+  assert.equal(levels.at(-1), 1);
+  assert.ok(levels.every((l, i) => i === 0 || l >= levels[i - 1]), "never down again");
   delete globalThis.window;
 });
 

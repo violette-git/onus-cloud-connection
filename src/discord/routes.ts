@@ -185,17 +185,19 @@ const findText = (chs: Channel[], name: string) => chs.find((c) => TEXT_TYPES.in
 
 /* ------------------------------------------------------------------ ONUS data */
 
-async function sb(cfg: DiscordConfig, fetcher: typeof fetch, path: string, body?: unknown): Promise<unknown> {
+async function sb(cfg: DiscordConfig, fetcher: typeof fetch, path: string, body?: unknown, timeoutMs = 6000): Promise<unknown> {
   const res = await fetcher(`${cfg.supabaseUrl}/rest/v1/${path}`, {
     method: body === undefined ? "GET" : "POST",
     headers: { apikey: cfg.supabaseKey, authorization: `Bearer ${cfg.supabaseKey}`, accept: "application/json", "content-type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
-    signal: AbortSignal.timeout(6000),
+    signal: AbortSignal.timeout(timeoutMs),
   });
   if (!res.ok) throw new Error(`ONUS answered ${res.status}`);
   return res.json();
 }
 
+/** The longest the songs on air may take to read, all channels together (ms). */
+const NOW_BUDGET_MS = 12_000;
 /** Every enabled radio channel (radio_lineup) with its song now (radio_channel_now). */
 export async function loadNowPlaying(cfg: DiscordConfig, fetcher: typeof fetch): Promise<NowChannel[]> {
   let channels: Array<{ id: string; name: string }> = [{ id: "onus", name: "ONUS Radio" }];
@@ -206,17 +208,16 @@ export async function loadNowPlaying(cfg: DiscordConfig, fetcher: typeof fetch):
   } catch {
     /* one station */
   }
-  return Promise.all(
-    channels.map(async (c): Promise<NowChannel> => {
-      try {
-        const now = (await sb(cfg, fetcher, "rpc/radio_channel_now", { p_channel: c.id })) as { block?: { name?: unknown } | null } | null;
-        const block = typeof now?.block?.name === "string" ? now.block.name : null;
-        return { id: c.id, name: c.name, block, song: pickOnAir(now) };
-      } catch {
-        return { id: c.id, name: c.name, block: null, song: null };
-      }
-    }),
-  );
+  // One at a time: each answer may plan that channel's next songs, and the planning is done one channel after another.
+  // Asked all together, the last ones in line ran out of time. A tick has 25 seconds in all, so this takes at most 12.
+  const until = Date.now() + NOW_BUDGET_MS;
+  const out: NowChannel[] = [];
+  for (const c of channels) {
+    const left = until - Date.now();
+    const now = (left > 250 ? await sb(cfg, fetcher, "rpc/radio_channel_now", { p_channel: c.id }, Math.min(left, 4000)).catch(() => null) : null) as { block?: { name?: unknown } | null } | null;
+    out.push({ id: c.id, name: c.name, block: typeof now?.block?.name === "string" ? now.block.name : null, song: now ? pickOnAir(now) : null });
+  }
+  return out;
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
