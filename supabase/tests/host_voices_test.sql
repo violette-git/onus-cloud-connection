@@ -20,8 +20,9 @@ begin
         r := coalesce(d.host_generated, d.host_line);
         assert d.host_id = (public.radio_host_pick(v_ch, d.genres)).host and r not like '%{%' and r not like '%Vesper%', r;
         assert r not like '%from the lyrics%', 'lyrics used without permission';
-        w := array_length(regexp_split_to_array(btrim(r), '\s+'), 1);
-        assert extract(epoch from d.ends_at - d.starts_at) * 1000 >= least(18000, greatest(4500, 1800 + 420 * w)) - 2 - case when d.host_generated is null then 4000 else 0 end, 'break too short: ' || r;
+        -- As long as the host talks, and the next song comes in under the last words (20270101090000_onus_radio_breaks.sql).
+        w := least(18000, greatest(2500, public.radio_say_ms(r, (select h.voice from public.radio_hosts h where h.id = d.host_id)) - 500));
+        assert abs(extract(epoch from d.ends_at - d.starts_at) * 1000 - w) < 2, 'the break does not fit its line: ' || r;
         if r like '%the title alone.' then m := m + 1; end if;
       end if;
     end loop;
