@@ -1,12 +1,14 @@
 /**
- * send-push: sends one row of public.notifications to that person's phones through Firebase (FCM HTTP v1).
+ * send-push: sends one alert to someone's phones through Firebase (FCM HTTP v1).
  *
- * Call: POST with the header x-push-secret, and { "id": "<notification id>" } or a Supabase database webhook's
- * insert payload ({ "table": "notifications", "record": { "id": ... } }). Only the id is taken from the call;
- * everything else is read from the database. Deploy with JWT checking off, the header is the check.
+ * The database calls it (trigger zz_push_call, migration 20261228010000_onus_phone_alerts.sql) with the header
+ * x-push-secret and { "table": "notifications" | "messages" | "group_messages", "id": "<row id>" }. The function
+ * passes the secret back to the database function push_job, which checks it and answers what to say and to which
+ * phones: blocks, quiet groups and each person's own switches are settled there. Deploy with JWT checking off, the
+ * header is the check.
  *
- * Secrets: PUSH_SECRET (32 or more characters, the header's value) and FCM_SERVICE_ACCOUNT (the whole service
- * account JSON file). Without them it answers 503 and sends nothing.
+ * Secret: FCM_SERVICE_ACCOUNT (the whole service account JSON file). Without it it answers 503 and sends nothing.
+ * { "table": "check", "id": "<any id>" } sends nothing and answers whether that key is in place and works.
  */
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -19,7 +21,15 @@ interface ServiceAccount {
   private_key: string;
 }
 
-type Row = Record<string, string | null>;
+type Row = Record<string, string | boolean | null>;
+
+interface Job {
+  about?: Row;
+  from?: { handle: string; display_name: string | null } | null;
+  phones: string[];
+}
+
+const TABLES = new Set(["notifications", "messages", "group_messages", "check"]);
 
 const env = (name: string): string => Deno.env.get(name) ?? "";
 const answer = (status: number, body: unknown): Response => Response.json(body, { status });
@@ -28,14 +38,6 @@ const bytes = (text: string) => new TextEncoder().encode(text);
 function serviceKey(): string {
   const keys = env("SUPABASE_SECRET_KEYS");
   return (keys && (JSON.parse(keys) as Record<string, string>)["default"]) || env("SUPABASE_SERVICE_ROLE_KEY");
-}
-
-/** Compares hashes, so the time it takes says nothing about how close a wrong secret was. */
-async function sameSecret(given: string, wanted: string): Promise<boolean> {
-  const [a, b] = await Promise.all([given, wanted].map(async (s) => new Uint8Array(await crypto.subtle.digest("SHA-256", bytes(s)))));
-  let diff = 0;
-  for (let i = 0; i < a!.length; i++) diff |= a![i]! ^ b![i]!;
-  return diff === 0;
 }
 
 const base64url = (data: Uint8Array): string =>
@@ -73,10 +75,24 @@ async function accessToken(account: ServiceAccount): Promise<string> {
  * on a locked screen, and titles there go through each table's own read rules, which this function skips.
  */
 function describe(n: Row, handle: string | null): { body: string; path: string } {
-  const at = (base: string, id: string | null | undefined, end = "") => (id ? `${base}/${id}${end}` : base);
+  const at = (base: string, id: string | boolean | null | undefined, end = "") => (id ? `${base}/${id}${end}` : base);
   const actor = handle ? `/u/${handle}` : "/notifications";
   const item = n.song_id ? `/songs/${n.song_id}` : n.post_id ? `/posts/${n.post_id}` : actor;
   switch (n.kind) {
+    case "message":
+      return { body: n.has_song ? "Sent you a song." : "Sent you a message.", path: handle ? `/inbox/${handle}` : "/inbox" };
+    case "group_message":
+      return { body: `${n.has_song ? "Sent a song" : "Wrote"} in ${n.group_name || "your group"}.`, path: `/inbox/g/${n.group_id}` };
+    case "group_in":
+      return { body: "Added you to a group.", path: n.group_id ? `/inbox/g/${n.group_id}` : "/inbox" };
+    case "repost":
+      return { body: "Reposted your song.", path: item };
+    case "playlist_ask":
+      return { body: "Wants you to build a playlist together.", path: at("/playlists", n.playlist_id) };
+    case "playlist_in":
+      return { body: "Now builds a playlist with you.", path: at("/playlists", n.playlist_id) };
+    case "playlist_song":
+      return { body: "Added a song to your playlist.", path: at("/playlists", n.playlist_id) };
     case "follow":
       return { body: "Started following you.", path: actor };
     case "song_like":
@@ -87,6 +103,14 @@ function describe(n: Row, handle: string | null): { body: string; path: string }
       return { body: n.song_id ? "Commented on your song." : "Commented on your post.", path: item };
     case "reply":
       return { body: "Replied to your comment.", path: item };
+    case "tag":
+      return { body: "Tagged you in a comment.", path: n.comment_id ? `${item}#comment-${n.comment_id}` : item };
+    case "test_invite":
+      return { body: "Invited you to try the Android app.", path: "/settings#android-test" };
+    case "test_link":
+      return { body: "Your link to the Android test is ready.", path: "/settings#android-test" };
+    case "test_yes":
+      return { body: "Wants in on the Android test.", path: "/admin/android-test" };
     case "forum_reply":
       return { body: "Replied to your topic.", path: at("/forum", n.topic_id) };
     case "pitch":
@@ -125,6 +149,37 @@ function describe(n: Row, handle: string | null): { body: string; path: string }
       return { body: "Added a take to your room.", path: at("/rooms", n.room_id) };
     case "take_accepted":
       return { body: "Accepted your take.", path: at("/rooms", n.room_id) };
+    case "swap_review":
+      return { body: "Reviewed your song.", path: "/swap#yours" };
+    case "swap_thanks":
+      return { body: "Found your review helpful.", path: "/swap" };
+    case "radio_soon":
+      return { body: "What you wait for starts in a few minutes.", path: "/radio" };
+    case "shout_on":
+      return { body: "Your dedication or voice message plays in a few minutes.", path: "/radio" };
+    case "shout_new":
+      return { body: "Sent the station a dedication or a voice message.", path: "/admin/radio" };
+    case "party_soon":
+      return { body: "Starts a listening party in a few minutes.", path: "/parties" };
+    case "file_cleared":
+      return { body: "Your song file is clear and can play now.", path: item };
+    case "file_kept_off":
+      return { body: "Your song file was kept off. Open it to see why.", path: "/notifications" };
+    case "crew_ask":
+      return { body: "Wants you in their crew.", path: "/crews" };
+    case "crew_in":
+      return { body: "Joined your crew.", path: "/crews" };
+    case "mentor_ask":
+      return { body: "Wants your help.", path: "/mentors" };
+    case "mentor_yes":
+      return { body: "Said yes and helps you.", path: handle ? `/inbox/${handle}` : "/mentors" };
+    case "invite_in":
+      return { body: "Joined ONUS with your link.", path: "/invite" };
+    case "battle_on":
+      return { body: "Is up against you in a song battle.", path: "/battles" };
+    // Not sent to phones today (the database keeps it in ONUS), but it has its words like every other kind.
+    case "charted":
+      return { body: "Your song is on the Top 100.", path: "/explore?tab=trending" };
     default:
       return { body: "Did something new.", path: "/notifications" };
   }
@@ -139,54 +194,60 @@ async function isUnregistered(res: Response): Promise<boolean> {
   return Boolean(body?.error?.details?.some((d) => d.errorCode === "UNREGISTERED"));
 }
 
+/** Whether Google takes the key, asked with a message that Firebase only looks at and never sends. Says nothing about the key itself. */
+async function keyState(): Promise<string> {
+  const raw = env("FCM_SERVICE_ACCOUNT");
+  if (!raw) return "missing";
+  try {
+    const account = JSON.parse(raw) as ServiceAccount;
+    if (!account.project_id || !account.client_email || !account.private_key) return "not a service account file";
+    const bearer = await accessToken(account).catch(() => "");
+    if (!bearer) return "refused by Google";
+    const res = await fetch(`https://fcm.googleapis.com/v1/projects/${encodeURIComponent(account.project_id)}/messages:send`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${bearer}`, "content-type": "application/json" },
+      body: JSON.stringify({ validate_only: true, message: { topic: "check", data: { check: "1" } } }),
+    });
+    return res.ok ? "works" : `Firebase answered ${res.status}`;
+  } catch {
+    return "not readable";
+  }
+}
+
 Deno.serve(async (req: Request): Promise<Response> => {
   if (req.method !== "POST") return answer(405, { error: "POST only" });
-  const secret = env("PUSH_SECRET");
-  if (secret.length < 32) return answer(503, { error: "push is not set up" });
-  if (!(await sameSecret(req.headers.get("x-push-secret") ?? "", secret))) return answer(401, { error: "not allowed" });
+  const secret = req.headers.get("x-push-secret") ?? "";
+  if (secret.length < 32) return answer(401, { error: "not allowed" });
 
-  const call = (await req.json().catch(() => null)) as { id?: unknown; table?: unknown; record?: { id?: unknown } } | null;
-  if (call?.table && call.table !== "notifications") return answer(400, { error: "not a notification" });
-  const id = call?.record?.id ?? call?.id;
-  if (typeof id !== "string" || !UUID.test(id)) return answer(400, { error: "id is missing" });
+  const call = (await req.json().catch(() => null)) as { table?: unknown; id?: unknown } | null;
+  const { table, id } = call ?? {};
+  if (typeof table !== "string" || !TABLES.has(table) || typeof id !== "string" || !UUID.test(id)) return answer(400, { error: "which row?" });
 
   try {
     const db = createClient(env("SUPABASE_URL"), serviceKey(), { auth: { persistSession: false, autoRefreshToken: false } });
-    const { data: found, error } = await db.from("notifications").select("*").eq("id", id).maybeSingle();
-    if (error) throw new Error(`notifications: ${error.code}`);
-    const n = found as Row | null;
-    if (!n || n.read_at) return answer(200, { sent: 0, reason: "gone or already read" });
-
-    const phones = await db.from("push_devices").select("token").eq("user_id", n.user_id!);
-    if (phones.error) throw new Error(`push_devices: ${phones.error.code}`);
-    const tokens = (phones.data as Array<{ token: string }>).map((p) => p.token);
-    if (!tokens.length) return answer(200, { sent: 0, reason: "no phones" });
-
-    let actor: { handle: string; display_name: string | null } | null = null;
-    if (n.actor_id) {
-      // ONUS has no switches per kind yet. The one choice people do have is blocking, so a blocked person never sends a push.
-      const pair = [n.user_id!, n.actor_id];
-      const blocked = await db.from("blocks").select("blocker_id").in("blocker_id", pair).in("blocked_id", pair).limit(1);
-      if (blocked.error) throw new Error(`blocks: ${blocked.error.code}`);
-      if (blocked.data.length) return answer(200, { sent: 0, reason: "blocked" });
-      actor = (await db.from("profiles").select("handle, display_name").eq("id", n.actor_id).maybeSingle()).data;
-    }
+    const found = await db.rpc("push_job", { p_secret: secret, p_table: table, p_id: id });
+    if (found.error?.code === "42501") return answer(401, { error: "not allowed" });
+    if (found.error) throw new Error(`push_job: ${found.error.code}`);
+    if (table === "check") return answer(200, { key: await keyState() });
+    const { about: n, from, phones } = found.data as Job;
+    if (!n || !phones.length) return answer(200, { sent: 0 });
 
     const raw = env("FCM_SERVICE_ACCOUNT");
     if (!raw) return answer(503, { error: "push is not set up" });
     const account = JSON.parse(raw) as ServiceAccount;
     const bearer = await accessToken(account);
-    const { body, path } = describe(n, actor?.handle ?? null);
+    const { body, path } = describe(n, from?.handle ?? null);
     const data = {
-      title: actor ? actor.display_name?.trim() || `@${actor.handle}` : "Someone",
+      title: from ? from.display_name?.trim() || `@${from.handle}` : n.kind === "radio_soon" || n.kind === "shout_on" ? "ONUS Radio" : "ONUS",
       body,
       path,
-      channel: MUSIC.has(n.kind ?? "") ? "music" : "messages",
-      tag: id,
+      channel: MUSIC.has(String(n.kind)) ? "music" : "messages",
+      // A talk has one alert on the phone, the newest. Everything else has its own.
+      tag: n.kind === "message" ? `dm:${from?.handle}` : n.kind === "group_message" ? `g:${n.group_id}` : id,
     };
 
     const results = await Promise.all(
-      tokens.map(async (token): Promise<"sent" | "removed" | "failed"> => {
+      phones.map(async (token): Promise<"sent" | "removed" | "failed"> => {
         const res = await fetch(`https://fcm.googleapis.com/v1/projects/${encodeURIComponent(account.project_id)}/messages:send`, {
           method: "POST",
           headers: { authorization: `Bearer ${bearer}`, "content-type": "application/json" },

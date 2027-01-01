@@ -13,7 +13,9 @@ export type ReportTarget =
   | "post"
   | "comment"
   | "forum_topic"
-  | "forum_reply";
+  | "forum_reply"
+  | "swap_review"
+  | "playlist";
 export type Accent = "violet" | "blue" | "teal" | "green" | "amber" | "rose" | "mono";
 export type ForumCategory = "general" | "feedback" | "prompts" | "showcase" | "collabs" | "help";
 export type NotificationKind =
@@ -40,7 +42,31 @@ export type NotificationKind =
   | "relay_revealed"
   | "collab_match"
   | "take_added"
-  | "take_accepted";
+  | "take_accepted"
+  | "swap_review"
+  | "swap_thanks"
+  | "radio_soon"
+  | "battle_on"
+  | "charted"
+  | "shout_new"
+  | "shout_on"
+  | "file_cleared"
+  | "file_kept_off"
+  | "party_soon"
+  | "crew_ask"
+  | "crew_in"
+  | "mentor_ask"
+  | "mentor_yes"
+  | "invite_in"
+  | "tag"
+  | "test_invite"
+  | "test_link"
+  | "test_yes"
+  | "repost"
+  | "playlist_ask"
+  | "playlist_in"
+  | "playlist_song"
+  | "group_in";
 
 export interface Profile {
   id: string;
@@ -147,6 +173,16 @@ export interface Message {
   body: string;
   created_at: string;
   read_at: string | null;
+  /** The message it answers. */
+  reply_to?: string | null;
+  edited_at?: string | null;
+  /** Taken away by its writer. Its words are gone, a note that it was there stays. */
+  deleted_at?: string | null;
+  reactions?: Array<{ emoji: string; user_id: string; created_at: string }>;
+  /** A song sent along. has_song stays true when that song is gone, and then song is null. */
+  song_id?: string | null;
+  has_song?: boolean;
+  song?: Song | null;
   sender?: ProfileMini | null;
   recipient?: ProfileMini | null;
 }
@@ -167,6 +203,8 @@ export interface Song {
   made_plan?: string | null;
   /** Model version, like v6. */
   model_version?: string | null;
+  /** Only on lists beside a chart: the radio host whose pick of the week it is. */
+  host_pick?: string;
   /** 4-level AI label; null means the artist hasn't said yet. */
   ai_level?: import("./tools").AiLevel | null;
   /** The artist's own credits line, in their words (up to 200 characters). */
@@ -203,6 +241,8 @@ export interface Post {
   song_id: string | null;
   created_at: string;
   edited_at: string | null;
+  /** Someone else's song passed on to the followers. The words may be empty. */
+  is_repost?: boolean;
   author?: ProfileMini | null;
   song?: Song | null;
 }
@@ -215,7 +255,11 @@ export interface Comment {
   parent_id: string | null;
   body: string;
   created_at: string;
+  /** The moment of the song it is about. Only on a song's own comments, never on a reply. */
+  at_ms?: number | null;
   author?: ProfileMini | null;
+  /** The people it names with an @. */
+  tags?: import("./features/new/tags").CommentTag[] | null;
 }
 
 export interface Playlist {
@@ -225,12 +269,31 @@ export interface Playlist {
   description: string | null;
   created_at?: string;
   owner?: ProfileMini | null;
+  /** An album holds only its owner's own songs. */
+  kind?: "playlist" | "album";
+  /** YYYY-MM-DD, albums only. */
+  released_on?: string | null;
+  /** The song whose cover the album carries, albums only. */
+  cover_song_id?: string | null;
+  /** The people who build it with its owner, as far as the viewer may see (playlist_people). */
+  people?: Array<{ state: "asked" | "in" | "no"; user: ProfileMini | null }>;
+}
+
+/** One of your playlists, or one you build with its owner (my_playlists). */
+export interface MyPlaylist extends Omit<Playlist, "people"> {
+  state: "mine" | "in" | "asked";
+  /** How many build it with the owner. */
+  people: number;
+  owner_handle: string;
+  owner_name: string | null;
 }
 
 export interface PlaylistSong {
   playlist_id: string;
   song_id: string;
   position: number;
+  added_by?: string | null;
+  adder?: ProfileMini | null;
   song?: Song | null;
 }
 
@@ -281,6 +344,10 @@ export interface AppNotification {
   seal_id?: string | null;
   relay_id?: string | null;
   room_id?: string | null;
+  /** The comment it is about (kind "tag"). */
+  comment_id?: string | null;
+  playlist_id?: string | null;
+  group_id?: string | null;
   read_at: string | null;
   created_at: string;
   actor?: ProfileMini | null;
@@ -608,22 +675,6 @@ export interface Pledge {
   user?: ProfileMini | null;
 }
 
-/** ONUS-only reputation score. Not money, not Suno credits, and it cannot be bought, sold or traded. */
-export interface ReputationPoint {
-  user_id: string;
-  request_id: string;
-  points: number;
-  reason: "filled_request";
-  created_at: string;
-}
-
-/** Row of the profile_points view. */
-export interface ProfilePoints {
-  user_id: string;
-  points: number;
-  requests_filled: number;
-}
-
 export interface RequestContributor {
   request_id: string;
   user_id: string;
@@ -939,6 +990,8 @@ export interface Challenge {
   created_at: string;
   closed_at: string | null;
   request?: Pick<SongRequest, "id" | "title" | "requester_id"> | null;
+  /** Who started it. They pick the winners when it came from no request. */
+  creator?: Pick<ProfileMini, "handle" | "display_name"> | null;
 }
 
 export interface ChallengeEntry {
@@ -989,7 +1042,7 @@ export interface CuratorPick {
   curator?: ProfileMini | null;
 }
 
-export type ProfileBadgeKind = "challenge_winner" | "curator";
+export type ProfileBadgeKind = "challenge_winner" | "curator" | "founding_artist" | "first_finder";
 
 export interface ProfileBadge {
   profile_id: string;
@@ -997,6 +1050,7 @@ export interface ProfileBadge {
   label: string;
   challenge_id: string | null;
   challenge_title: string | null;
+  /** The place in a challenge, the founding artist's number (1 to 100), or how many songs a finder found. */
   rank: number | null;
   song_id: string | null;
   awarded_at: string | null;

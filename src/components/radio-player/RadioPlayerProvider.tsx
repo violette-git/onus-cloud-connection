@@ -11,39 +11,39 @@
  *
  * Two ways to hear a channel:
  * - The shared clock: the database keeps one schedule and every listener seeks to the same second of
- *   it. Between songs the host, Vesper, says a line (spoken by the browser's own voice when Host voice
- *   is on). Re-synced at every song, when the plan runs short, every minute while tuned in, and when
- *   the tab comes back. Drift over DRIFT_S seconds is corrected. When the station has cloud hosts on
- *   (two AI hosts voiced by ElevenLabs, hostBreak.ts) and the listener keeps Hosts on, each song asks
- *   once for its intro, which plays over the song's first seconds with the song turned down.
+ *   it. Between songs the channel's host says a line, and a second one sometimes adds a few words as the next
+ *   song starts (AI voices, hostBreak.ts), when the owner has them on and the listener keeps Hosts on.
+ *   Re-synced at every song, when the plan runs short, every minute while tuned in, and when the tab
+ *   comes back. A song is never moved for a few seconds (TOO_FAR_S): a jump is worse than being a little late.
+ *   The next song is loaded during the break before it, so it starts on its first note.
+ *   It fades in under the host's last words, so a break is as long as what the host says. That, and tuning in
+ *   during a break (the next song starts at once), puts a listener a few seconds off the station's clock (`ahead`);
+ *   the breaks after it are a little longer or shorter until both are on the same second again.
  * - The server stream (HLS), when the Tape Deck stream answers fresh. The title follows the program
  *   time of what the listener actually hears.
  *
- * Browsers only start sound after a tap, so nothing plays until Tune in. Pausing and tuning in again
- * jumps back to the live moment. Nothing is fetched until someone opens /radio or tunes in.
+ * Browsers only start sound after a tap, so nothing plays until Tune in; the start of the song on air is
+ * fetched before it, so the tap is answered quickly. Pausing and tuning in again jumps back to the live moment. Nothing is fetched until someone opens /radio or tunes in.
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useLocation } from "react-router-dom";
 import { useQuery, useQueryClient, type UseQueryResult } from "@tanstack/react-query";
 import {
+  TOO_FAR_S,
   audioUrl,
   fetchChannelNow,
   fetchLineup,
   fetchRadioNow,
   fetchRadioStatus,
-  hushHost,
   itemAt,
   offsetSeconds,
   playKey,
   radioKeys,
   readChannelPref,
-  readVoicePref,
   readVolume,
   saveChannelPref,
-  saveVoicePref,
   saveVolume,
-  speakHost,
-  unlockSpeech,
+  startSecond,
   type RadioItem,
   type RadioSync,
 } from "../../lib/features/radio";
@@ -60,14 +60,21 @@ import {
   type RadioLineup,
 } from "../../lib/features/radioChannels";
 import { STREAM_POLL_MS, fetchStreamNow, streamAllowed, streamKeys, streamShowing, type StreamNow, type StreamShowing } from "../../lib/features/radioStream";
+import type { HeardNow } from "../../lib/features/new/heard";
 import { useSongCover } from "../../lib/cover";
 import { installMediaLock, playLock } from "../../lib/playLock";
+import { registerSleepTarget } from "../../lib/sleepTimer";
 import { StreamPlayer } from "../StreamPlayer";
 import { useResolvedShowing } from "./resolveStreamSong";
 import { hasNativePlayer, nativePlayer, songLoaded, type NativePlayerState } from "../../native/onusPlayer";
-import { HostDucker, hostBreakUrl, readHostsPref, saveHostsPref, shouldAsk, shouldPlay } from "./hostBreak";
+import { breath, canTurnDown, fetchHost, hostBreakUrl, HostSpeaker, lineToFetch, planHandover, readHostsPref, saveHostsPref, tagFits } from "./hostBreak";
 import { useFlag } from "../../lib/flags";
+import { heardFrom } from "../../lib/history";
+import { RadioPlaceContext, type AskRadioPlace } from "../../lib/radioPlace";
+import { useRadioVisit } from "../../lib/radioVisits";
 import { track } from "../../lib/track";
+import { Levels, useLevels, type Sound } from "../../lib/levels/levels";
+import { RATE, measure } from "../../lib/levels/measure.mjs";
 import { NOTHING_ON, clockNowInfo, isRadioPath, sameNow, streamFallbackTitle, streamNowInfo, type RadioNowInfo } from "./radioNow";
 
 /** The radio's id in the play lock. */
@@ -76,8 +83,12 @@ const RADIO_LOCK_ID = "radio";
 /** After the stream fails, stay on the shared clock this long before trying the stream again (ms). */
 const STREAM_RETRY_MS = 60_000;
 
-/** Re-seek when the player drifts this far from the live moment (seconds). */
-const DRIFT_S = 2.5;
+/** Tuning in starts the next song at once when it is this close (ms). The longest host break is 14 seconds. */
+const SOON_MS = 16_000;
+/** Someone ahead of the station gets this much back in a break without a host (ms). */
+const EVEN_MS = 3000;
+/** The live channel waits this long for the stream's first answer before its song plays (ms). */
+const STREAM_WAIT_MS = 2000;
 
 /** The station clock ticks while `running`; it holds still (and costs nothing) otherwise. */
 function useStationClock(skewMs: number, running: boolean) {
@@ -130,14 +141,10 @@ export interface RadioPlayer {
   failedId: number | null;
   /** 0 to 100, saved on this device. */
   volume: number;
-  /** Host voice on or off, saved on this device. */
-  voice: boolean;
-  /** Cloud hosts (two AI hosts voiced by ElevenLabs) on or off for this listener, saved on this device. */
+  /** The AI hosts on or off for this listener, saved on this device. */
   hosts: boolean;
-  /** The station has cloud hosts switched on. */
+  /** The station has its hosts switched on and a voice ready. */
   hostsAvailable: boolean;
-  /** A cloud host break is playing right now (show the ElevenLabs credit). */
-  hostsVoicing: boolean;
   changeHosts: (on: boolean) => void;
 
   /* the shared clock */
@@ -164,6 +171,11 @@ export interface RadioPlayer {
   /** Cover image for what is on air, when there is one. */
   cover: string | null;
 
+  /** What the listener hears at this instant, for the visualizer (Signal.tsx). Null with nothing measured to follow. */
+  sound: () => Sound | null;
+  /** The song on air has measured levels (undefined while they load). */
+  measured: boolean | undefined;
+
   tuneIn: () => void;
   tuneInStream: () => void;
   /** Tune in on whichever source is on: the stream or the shared clock. */
@@ -172,7 +184,6 @@ export interface RadioPlayer {
   /** Pause and close the mini player. */
   stop: () => void;
   changeVolume: (v: number) => void;
-  changeVoice: (on: boolean) => void;
   resync: () => void;
   /**
    * A view outside /radio (the home page hero) shows what is on air: call this in an effect while it is
@@ -205,6 +216,15 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
   const [engaged, setEngaged] = useState(false);
   const native = useMemo(() => hasNativePlayer(), []);
   const [nativeState, setNativeState] = useState<NativePlayerState | null>(null);
+  /** The phone's last word and when it came: it says where it is once a second. */
+  const nativeHeard = useRef<{ st: NativePlayerState; at: number } | null>(null);
+  // Program time of what is heard on the live stream, so the title follows the audio, not /now.
+  const [streamPdt, setStreamPdt] = useState<number | null>(null);
+  const pdtRef = useRef<{ pdt: number; at: number } | null>(null);
+  const heardPdt = useCallback((pdt: number | null) => {
+    pdtRef.current = pdt === null ? null : { pdt, at: performance.now() };
+    setStreamPdt(pdt);
+  }, []);
   // Follow the phone's player, so starting or stopping the radio from the car, the lock screen or
   // the notification shows here too.
   // Android app: the channel the phone's player last reported on air, and whether this app build
@@ -244,6 +264,8 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
     const apply = (st: NativePlayerState | null) => {
       if (gone || !st) return;
       setNativeState(st);
+      nativeHeard.current = { st, at: performance.now() };
+      heardPdt(st.radio && st.playing && st.programTime ? st.programTime : null);
       if (st.radio) {
         // The phone's radio started (here, in the car or on the lock screen): it takes the play lock,
         // so songs and videos on the page stop. Only the change counts, so late events do not re-claim.
@@ -324,6 +346,13 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
     enabled: active && lineupSettled,
   });
 
+  // The plan of the channel heard last time is asked for together with the lineup, not after it.
+  useEffect(() => {
+    if (!active || lineupSettled) return;
+    const id = channelPref ?? FLAGSHIP_CHANNEL;
+    void qc.prefetchQuery({ queryKey: radioKeys.channelNow(id), queryFn: () => fetchChannelNow(id), staleTime: 10_000, retry: 0 });
+  }, [active, lineupSettled, channelPref, qc]);
+
   const sync = now.data;
   // The server answers with the main station when a channel has left the dial: read the lineup again then.
   const answeredId = channelsOn ? (sync?.now.channel?.id ?? null) : null;
@@ -332,12 +361,17 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
     if (offTheDial) void qc.invalidateQueries({ queryKey: radioKeys.lineup, exact: true });
   }, [offTheDial, channelId, qc]);
   const skew = sync?.skewMs ?? 0;
-  const skewRef = useRef(skew);
-  skewRef.current = skew;
-  const t = useStationClock(skew, active);
+  /** How far this listener runs ahead of the station (ms; below 0: behind). Part of every time below. */
+  const [ahead, setAhead] = useState(0);
+  const skewRef = useRef(skew + ahead);
+  skewRef.current = skew + ahead;
+  const t = useStationClock(skew + ahead, active);
   const items = useMemo(() => sync?.now.items ?? [], [sync]);
   const at = itemAt(items, t);
   const cur = at?.item ?? null;
+  const onNow = cur?.kind === "song" && at?.started === true;
+  /** The song after the break, or the one on now has not started yet. */
+  const nextSong = at && !onNow ? (items.slice(at.index).find((x) => x.kind === "song") ?? null) : null;
 
   /* ---------------- server stream or shared clock ---------------- */
   // Ask the stream what is on every 10 s while the radio is in use. Only a fresh answer switches over.
@@ -354,66 +388,91 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
   const [streamFailedAt, setStreamFailedAt] = useState<number | null>(null);
   const streamCoolingDown = streamFailedAt !== null && Date.now() - streamFailedAt < STREAM_RETRY_MS;
   const useStream = liveChannel && streamAllowed(streamNow.data, streamNow.isError) && !streamCoolingDown;
-  // Program time of what the stream player is playing, so the title follows the audio, not /now.
-  const [streamPdt, setStreamPdt] = useState<number | null>(null);
   const rawShowing = streamNow.data ? streamShowing(streamNow.data, streamPdt) : null;
   const showing = useResolvedShowing(rawShowing, active);
 
   /* ---------------- player state ---------------- */
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const loadedFor = useRef<number | null>(null);
-  const spokenFor = useRef<number | null>(null);
   const [blocked, setBlocked] = useState(false);
   const [failedId, setFailedId] = useState<number | null>(null);
-  const [volume, setVolume] = useState(80);
-  const [voice, setVoice] = useState(true);
+  const [picked, setVolume] = useState(80);
+  /** The sleep timer turns the sound down over its last seconds: 1 is the listener's own volume. */
+  const [sleepLevel, setSleepLevel] = useState(1);
+  const volume = picked * sleepLevel;
   const [hosts, setHosts] = useState(true);
-  const [hostsVoicing, setHostsVoicing] = useState(false);
-  const duckerRef = useRef<HostDucker | null>(null);
-  const breakAskedFor = useRef<number | null>(null);
+  const speakerRef = useRef<HostSpeaker | null>(null);
+  const tagAskedFor = useRef<number | null>(null);
+  /** How loud the song may be under a host: 1 is the listener's own volume. */
+  const levelRef = useRef(1);
+  const volumeRef = useRef(volume);
+  volumeRef.current = volume;
+  /** Inside a tap: get the hosts' player ready, so the browser lets them speak later. */
+  const readyHosts = () => {
+    speakerRef.current ??= new HostSpeaker((level) => {
+      levelRef.current = level;
+      if (audioRef.current) audioRef.current.volume = (volumeRef.current / 100) * level;
+    });
+    speakerRef.current.unlock();
+  };
   useEffect(() => {
     setVolume(readVolume());
-    setVoice(readVoicePref());
     setHosts(readHostsPref());
   }, []);
-  // Does the station have cloud hosts switched on? (GET /radio/status; off when anything is unclear.)
+  // Are the AI hosts on, with a voice ready? (GET /radio/status; off when anything is unclear.)
   const status = useQuery({ queryKey: radioKeys.status, queryFn: fetchRadioStatus, staleTime: 60_000, refetchOnWindowFocus: false, enabled: active });
-  // The owner's "AI radio hosts" switch (feature_flags.hosts, /admin/flags): off skips host breaks even when the keys are set.
+  // The owner's "AI radio hosts" switch (feature_flags.hosts, /admin/flags): off keeps the hosts quiet.
   const hostsFlag = useFlag("hosts");
   const hostsAvailable = status.data?.hosts?.enabled === true && hostsFlag;
   const cloudHosts = hostsAvailable && hosts;
   useEffect(() => {
-    if (audioRef.current) audioRef.current.volume = volume / 100;
+    if (audioRef.current) audioRef.current.volume = (volume / 100) * levelRef.current;
   }, [volume]);
 
   const nowKeyRef = useRef<readonly string[]>(nowKey);
   nowKeyRef.current = nowKey;
   const resync = useCallback(() => void qc.invalidateQueries({ queryKey: nowKeyRef.current, exact: true }), [qc]);
 
-  /** Loads a song and seeks to the live moment. Safe to call inside the Tune in tap. */
+  /** When the loaded song leaves the air (station time), to let its last seconds run into the break. */
+  const loadedEnds = useRef(0);
+  /** And how long it is (seconds): a file may hold more than the plan has room for. */
+  const loadedLength = useRef(0);
+  /** The listener just tuned in or switched, and waits for the first sound. */
+  const soonRef = useRef(false);
+
+  /** Loads a song and goes to the live moment. Safe to call inside the Tune in tap. */
   const startSong = useCallback((it: RadioItem) => {
     const audio = audioRef.current;
     if (!audio) return;
-    const live = () => offsetSeconds(it, Date.now() + skewRef.current);
-    if (loadedFor.current !== it.id) {
+    soonRef.current = false;
+    const live = () => startSecond(offsetSeconds(it, Date.now() + skewRef.current));
+    const src = audioUrl(playKey(it.track));
+    if (loadedFor.current !== it.id || audio.error) {
       loadedFor.current = it.id;
-      audio.src = audioUrl(playKey(it.track));
-      try {
-        audio.currentTime = live();
-      } catch {
-        /* some browsers only allow seeking once the length is known */
+      loadedEnds.current = it.ends_ms;
+    loadedLength.current = it.track.duration_ms / 1000;
+      const place = () => {
+        if (loadedFor.current !== it.id) return;
+        const to = Math.min(live(), Math.max(0, audio.duration - 0.25));
+        // Close enough: another jump would only make the browser fetch again.
+        if (Math.abs(audio.currentTime - to) > 1.5 || audio.ended) audio.currentTime = to;
+      };
+      audio.preload = "auto";
+      if (audio.getAttribute("src") === src && !audio.error && audio.readyState >= 1) place();
+      else {
+        if (audio.getAttribute("src") !== src || audio.error) audio.src = src;
+        try {
+          if (live() > 0) audio.currentTime = live();
+        } catch {
+          /* some browsers only allow seeking once the length is known */
+        }
+        audio.addEventListener("loadedmetadata", place, { once: true });
       }
-      audio.addEventListener(
-        "loadedmetadata",
-        () => {
-          if (loadedFor.current === it.id) audio.currentTime = Math.min(live(), Math.max(0, audio.duration - 0.25));
-        },
-        { once: true },
-      );
-    } else if (Math.abs(audio.currentTime - live()) > DRIFT_S) {
+    } else if (Math.abs(audio.currentTime - live()) > TOO_FAR_S && live() < it.track.duration_ms / 1000 - 1) {
       audio.currentTime = live();
     }
-    if (audio.paused) {
+    // A song that ended a moment early stays ended: play() would start it over.
+    if (audio.paused && !audio.ended) {
       audio.play().catch((err: unknown) => {
         if ((err as { name?: string })?.name === "NotAllowedError") {
           setTunedIn(false);
@@ -421,6 +480,32 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
         }
       });
     }
+  }, []);
+
+  /** The next song now, instead of silence until the break is over. */
+  const startEarly = useCallback(
+    (it: RadioItem) => {
+      const left = it.starts_ms - (Date.now() + skewRef.current);
+      if (left > 0) {
+        skewRef.current += left;
+        setAhead((n) => n + left);
+      }
+      startSong(it);
+    },
+    [startSong],
+  );
+
+  /** During a break: the next song, loaded and waiting at its first note. */
+  const lineUp = useCallback((it: RadioItem) => {
+    const audio = audioRef.current;
+    if (!audio || loadedFor.current === it.id) return;
+    loadedFor.current = it.id;
+    loadedEnds.current = it.ends_ms;
+    loadedLength.current = it.track.duration_ms / 1000;
+    const src = audioUrl(playKey(it.track));
+    audio.preload = "auto";
+    if (audio.getAttribute("src") !== src || audio.error) audio.src = src;
+    else if (audio.currentTime > 0) audio.currentTime = 0;
   }, []);
 
   // A new channel: forget what the old one loaded and said, so the new one tunes in at its live moment.
@@ -431,79 +516,157 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
     const audio = audioRef.current;
     if (audio && loadedFor.current !== null) audio.pause();
     loadedFor.current = null;
-    spokenFor.current = null;
+    setAhead(0);
+    owedRef.current = null;
+    soonRef.current = tunedRef.current;
     setFailedId(null);
-    hushHost();
+    speakerRef.current?.stop();
+    lineRef.current = null;
   }, [channelId]);
 
-  // What the speaker does: play the song on air, or stay quiet through a host break.
+  // On the live channel, wait for the stream's first answer so the clock backup does not blip in first. Only the first:
+  // a stream that is down is asked again and again, and the song plays on meanwhile.
+  const [streamLate, setStreamLate] = useState(false);
+  useEffect(() => {
+    if (!active || !liveChannel) return;
+    setStreamLate(false);
+    const id = window.setTimeout(() => setStreamLate(true), STREAM_WAIT_MS);
+    return () => window.clearTimeout(id);
+  }, [active, liveChannel]);
+  const streamDeciding = liveChannel && streamNow.isPending && streamNow.errorUpdateCount === 0 && !streamLate;
+  // What the speaker does: play the song on air, and through a host break stay quiet with the next song ready.
+  // A break is looked at on every tick, a song only when something changes.
+  const breakTick = onNow ? 0 : t;
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
-    // On the live channel, wait for the stream's first answer so the clock backup does not blip in first.
     // In the Android app (webOn false) the native player plays, so the page's speaker stays quiet.
-    const streamDeciding = liveChannel && streamNow.isPending;
-    if (useStream || streamDeciding || !webOn || !cur || !at?.started || cur.kind !== "song" || failedId === cur.id) {
+    if (useStream || streamDeciding || !webOn || !cur || failedId === cur.id) {
       if (!audio.paused) audio.pause();
       if (useStream) loadedFor.current = null;
       return;
     }
-    startSong(cur);
-  }, [useStream, liveChannel, streamNow.isPending, webOn, cur, at?.started, failedId, startSong]);
-  // The clock's host voice never talks over the stream.
-  useEffect(() => {
-    if (useStream) hushHost();
-  }, [useStream]);
-
-  // Drift check while a song plays.
+    if (onNow) {
+      startSong(cur);
+      return;
+    }
+    if (soonRef.current && nextSong && nextSong.starts_ms - (Date.now() + skewRef.current) < SOON_MS) {
+      startEarly(nextSong);
+      return;
+    }
+    if (!audio.paused && !audio.ended && loadedFor.current !== null) {
+      // Just started early, or the last seconds of a song heard a little late: let it play.
+      if (loadedFor.current === nextSong?.id) return;
+      if (audio.readyState > 2 && audio.currentTime < loadedLength.current - 0.05 && Date.now() + skewRef.current > loadedEnds.current - 1000) return;
+      audio.pause();
+    }
+    if (nextSong) lineUp(nextSong);
+  }, [useStream, streamDeciding, webOn, cur, onNow, nextSong, breakTick, failedId, startSong, startEarly, lineUp]);
+  // While a song plays: only someone far off the live moment is moved (a phone that slept, a long stall).
   useEffect(() => {
     const audio = audioRef.current;
     if (!webOn || !audio || !cur || cur.kind !== "song" || audio.paused || loadedFor.current !== cur.id) return;
     const expect = offsetSeconds(cur, t);
-    if (audio.readyState >= 1 && Math.abs(audio.currentTime - expect) > DRIFT_S && expect < cur.track.duration_ms / 1000 - 1) audio.currentTime = expect;
+    if (audio.readyState >= 1 && Math.abs(audio.currentTime - expect) > TOO_FAR_S && expect < cur.track.duration_ms / 1000 - 1) audio.currentTime = expect;
   }, [t, webOn, cur]);
-
-  // The host speaks each break once, if the listener wants the voice and there is time left to say it.
+  // A line longer than its break: the clock goes back as soon as that stays inside the break.
+  const owedRef = useRef<{ id: number; ms: number } | null>(null);
   useEffect(() => {
-    // In the Android app the phone's player speaks Vesper itself (webOn is false there), and cloud hosts
-    // only play through the page's own player.
-    if (useStream || cloudHosts || !webOn || !voice || !cur || cur.kind !== "host" || !at?.started || !cur.line) return;
-    if (spokenFor.current === cur.id) return;
-    spokenFor.current = cur.id;
-    if (cur.ends_ms - t > 2500) speakHost(cur.line, volume);
-  }, [useStream, cloudHosts, webOn, voice, cur, at?.started, t, volume]);
+    const owed = owedRef.current;
+    if (!owed || !cur) return;
+    if (owed.id !== cur.id) owedRef.current = null;
+    else if (t - cur.starts_ms > owed.ms + 200) {
+      owedRef.current = null;
+      setAhead((n) => n - owed.ms);
+    }
+  }, [cur, t]);
+  // Ahead of the station in a break without a host: the clock goes back a little, which makes the break that much longer.
+  const evenedFor = useRef<number | null>(null);
+  useEffect(() => {
+    if (speakerRef.current?.talking() || lineRef.current?.said) return;
+    if (ahead <= 0 || cur?.kind !== "host" || evenedFor.current === cur.id || t - cur.starts_ms < EVEN_MS + 300) return;
+    evenedFor.current = cur.id;
+    setAhead((n) => Math.max(0, n - EVEN_MS));
+  }, [ahead, cur, t]);
+  // Before the tap: open the song on air, so the tap has less to wait for. Only its first part is fetched.
+  const ready = onNow ? cur : nextSong;
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio || !active || tunedIn || native || useStream || streamDeciding || !ready) return;
+    if ((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
+    const src = audioUrl(playKey(ready.track));
+    if (audio.getAttribute("src") === src) return;
+    audio.preload = "metadata";
+    audio.src = src;
+  }, [active, tunedIn, native, useStream, streamDeciding, ready]);
 
-  // Cloud hosts: when a clock song starts, ask once for its two-host intro and play it over the
-  // song's first seconds with the song turned down. The clock never moves; any failure is silent.
+  // The channel's host: the line for the next break is fetched while the song before it plays, and said when the
+  // break starts. No file, or one that comes too late, is a quiet break.
+  // In the Android app the phone's own player speaks them instead (HostVoice.kt; webOn is false there).
+  const lineRef = useRef<{ id: number; bytes: ArrayBuffer | null; said: boolean } | null>(null);
+  useEffect(() => {
+    if (useStream || !cloudHosts || !webOn) return;
+    const b = lineToFetch(items, t);
+    if (!b || lineRef.current?.id === b.id) return;
+    const slot = { id: b.id, bytes: null as ArrayBuffer | null, said: false };
+    lineRef.current = slot;
+    void fetchHost(hostBreakUrl(channelId, b.track.id, b.ends_ms, "line")).then((bytes) => {
+      slot.bytes = bytes;
+    });
+  }, [useStream, cloudHosts, webOn, items, t, channelId]);
+  /** Since when this break is silent (this device's clock): a song heard a little late ends first. */
+  const silentRef = useRef<{ id: number; since: number } | null>(null);
+  useEffect(() => {
+    if (useStream || !cloudHosts || !webOn || !cur || cur.kind !== "host" || !at?.started) return;
+    const slot = lineRef.current;
+    const speaker = speakerRef.current;
+    const audio = audioRef.current;
+    if (!slot || slot.id !== cur.id || slot.said || !audio || (!audio.paused && !audio.ended)) return;
+    if (silentRef.current?.id !== cur.id) silentRef.current = { id: cur.id, since: Date.now() };
+    if (!slot.bytes || !speaker || !nextSong || Date.now() - silentRef.current.since < breath(ahead, cur.ends_ms - cur.starts_ms)) return;
+    slot.said = true;
+    const item = cur;
+    const fits = (seconds: number): boolean => {
+      if (!tunedRef.current || lineRef.current !== slot) return false;
+      const left = item.ends_ms - (Date.now() + skewRef.current);
+      const move = planHandover({ leftMs: left, breakMs: item.ends_ms - item.starts_ms, lineMs: seconds * 1000, canFade: canTurnDown(audio) });
+      if (move === null) return false;
+      // The next song is due exactly when its fade-in begins.
+      if (move >= 0) setAhead((n) => n + move);
+      else owedRef.current = { id: item.id, ms: -move };
+      return true;
+    };
+    void speaker.play(slot.bytes, volume, fits, false);
+  }, [useStream, cloudHosts, webOn, cur, at?.started, nextSong, ahead, t, volume]);
+
+  // The next song starts under the host's last words: silent at first, and up as they finish. Then the second host: asked
+  // once for a few words, played over the song's first seconds with the song turned down.
   useEffect(() => {
     if (useStream || !cloudHosts || !webOn || !cur || cur.kind !== "song" || !at?.started) return;
-    if (breakAskedFor.current === cur.id) return;
+    if (tagAskedFor.current === cur.id) return;
+    tagAskedFor.current = cur.id;
+    const speaker = speakerRef.current;
+    const audio = audioRef.current;
+    if (!speaker || !audio) return;
     const item = cur;
     const offset = () => offsetSeconds(item, Date.now() + skewRef.current);
-    if (!shouldAsk(offset())) return;
-    breakAskedFor.current = item.id;
-    const ducker = duckerRef.current;
-    const audio = audioRef.current;
-    if (!ducker || !audio) return;
+    if (offset() > 4 || !canTurnDown(audio)) return;
+    speaker.rise();
     void (async () => {
-      try {
-        const res = await fetch(hostBreakUrl(channelId, item.track.id, item.starts_ms));
-        if (res.status !== 200 || !(res.headers.get("content-type") ?? "").includes("audio")) return;
-        const bytes = await res.arrayBuffer();
-        if (breakAskedFor.current !== item.id || loadedFor.current !== item.id || audio.paused) return;
-        const played = await ducker.play(bytes, audio, volume, (s) => shouldPlay(offset(), s, item.track.duration_ms / 1000), () => setHostsVoicing(false));
-        if (played) setHostsVoicing(true);
-      } catch {
-        /* no break this time */
-      }
+      const bytes = await fetchHost(hostBreakUrl(channelId, item.track.id, item.starts_ms, "tag"));
+      if (!bytes) return;
+      // One at a time: the first host is still finishing.
+      for (let i = 0; i < 40 && speaker.talking(); i++) await new Promise((go) => setTimeout(go, 150));
+      if (tagAskedFor.current !== item.id || loadedFor.current !== item.id || audio.paused) return;
+      await speaker.play(bytes, volume, (s) => tunedRef.current && tagFits(offset(), s, item.track.duration_ms / 1000), true);
     })();
   }, [useStream, cloudHosts, webOn, cur, at?.started, channelId, volume]);
-  // A new item, a pause, the stream or hosts off: stop any break and bring the song back up.
+  // A pause, the stream, another channel or hosts off: stop talking and bring the song back up.
   useEffect(() => {
-    if (cur?.kind === "song" && breakAskedFor.current === cur.id && webOn && !useStream && cloudHosts) return;
-    duckerRef.current?.stop();
-    setHostsVoicing(false);
-  }, [cur, webOn, useStream, cloudHosts]);
+    if (webOn && !useStream && cloudHosts) return;
+    speakerRef.current?.stop();
+    lineRef.current = null;
+  }, [webOn, useStream, cloudHosts]);
 
   // Re-sync at every new item that is a song, when the plan runs short, and when the tab comes back.
   const curId = cur?.id ?? null;
@@ -534,7 +697,7 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
   useEffect(
     () => () => {
       audioRef.current?.pause();
-      hushHost();
+      speakerRef.current?.stop();
     },
     [],
   );
@@ -558,17 +721,17 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
     if (native) return tuneInNative();
     setBlocked(false);
     setFailedId(null);
-    unlockSpeech();
-    if (cloudHosts) {
-      duckerRef.current ??= new HostDucker();
-      duckerRef.current.unlock();
-    }
+    if (hosts) readyHosts();
     const audio = audioRef.current;
-    if (audio && cur && at?.started && cur.kind === "song") {
-      loadedFor.current = null;
+    soonRef.current = true;
+    if (audio) loadedFor.current = null;
+    if (audio && cur && onNow) {
       startSong(cur);
+    } else if (audio && nextSong && nextSong.starts_ms - (Date.now() + skewRef.current) < SOON_MS) {
+      // A host break is on: the song after it starts now.
+      startEarly(nextSong);
     } else if (audio) {
-      // A host break is on: start (and stop) the player inside this tap so the song after it may play.
+      // Nothing to hear yet: start (and stop) the player inside this tap so the next song may play.
       const next = items.find((x) => x.kind === "song");
       if (next) {
         loadedFor.current = null;
@@ -585,7 +748,6 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
           });
       }
     }
-    spokenFor.current = null;
     setTunedIn(true);
     setEngaged(true);
     resync();
@@ -605,7 +767,10 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
     if (native && !leavePhone) void nativePlayer.stopRadio();
     audioRef.current?.pause();
     loadedFor.current = null;
-    hushHost();
+    soonRef.current = false;
+    setAhead(0);
+    owedRef.current = null;
+    speakerRef.current?.stop();
   };
   const pause = () => quiet(false);
   const stop = () => {
@@ -613,21 +778,11 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
     setBlocked(false);
     setEngaged(false);
   };
-  const changeVoice = (on: boolean) => {
-    setVoice(on);
-    saveVoicePref(on);
-    if (!on) hushHost();
-  };
   const changeHosts = (on: boolean) => {
     setHosts(on);
     saveHostsPref(on);
-    if (!on) {
-      duckerRef.current?.stop();
-      setHostsVoicing(false);
-    } else if (hostsAvailable && tunedIn) {
-      duckerRef.current ??= new HostDucker();
-      duckerRef.current.unlock();
-    }
+    if (on) readyHosts();
+    else speakerRef.current?.stop();
   };
   const changeVolume = (v: number) => {
     setVolume(v);
@@ -659,8 +814,8 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
     const audio = audioRef.current;
     if (audio && loadedFor.current !== null) audio.pause();
     loadedFor.current = null;
-    spokenFor.current = null;
-    hushHost();
+    speakerRef.current?.stop();
+    lineRef.current = null;
     // Coming off the stream onto a clock channel: start (and stop) the clock's player inside this tap,
     // so the browser lets the new channel's song play when it arrives.
     const target = channels.find((c) => c.id === next);
@@ -681,7 +836,7 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
           });
       }
     }
-    if (tunedIn) unlockSpeech();
+    if (tunedIn && hosts) readyHosts();
   };
 
   /* ---------------- what is on ---------------- */
@@ -712,6 +867,81 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
   const coverSong = useStream ? (showing?.song_id ? { id: showing.song_id, cover_url: null } : null) : song?.track.song_id ? { id: song.track.song_id, cover_url: song.track.cover_url ?? null } : null;
   const cover = useSongCover(active ? coverSong : null);
 
+  /* ---------------- what is heard this instant, for the visualizer ---------------- */
+  const onAirId = coverSong?.id ?? null;
+  const levels = useLevels(active ? onAirId : null);
+  const lineLevels = useRef<{ of: AudioBuffer; levels: Levels } | null>(null);
+  // Android app: the phone plays the host's line itself. The page reads the same file to measure it, and plays nothing.
+  const nativeLine = useRef<{ id: number; levels: Levels | null } | null>(null);
+  useEffect(() => {
+    if (!native || !tunedIn || useStream || !hostsAvailable) return;
+    const b = lineToFetch(items, t);
+    if (!b || nativeLine.current?.id === b.id) return;
+    const slot = { id: b.id, levels: null as Levels | null };
+    nativeLine.current = slot;
+    void fetchHost(hostBreakUrl(channelId, b.track.id, b.ends_ms, "line")).then(async (bytes) => {
+      if (!bytes) return;
+      const heard = await new OfflineAudioContext(1, RATE, RATE).decodeAudioData(bytes).catch(() => null);
+      if (heard) slot.levels = new Levels(measure(heard.getChannelData(0), heard.sampleRate));
+    });
+  }, [native, tunedIn, useStream, hostsAvailable, items, t, channelId]);
+  /** The second of a song this device plays, or the station's clock while it plays nothing. */
+  const heardAt = (it: RadioItem, now: number): { at: number; on: boolean } => {
+    const clock = offsetSeconds(it, now);
+    if (native) {
+      const phone = nativeHeard.current;
+      const on = tunedIn && phone !== null && phone.st.playing && phone.st.radio === true;
+      const said = on ? (phone.st.position + performance.now() - phone.at) / 1000 : clock;
+      return { at: Math.abs(said - clock) < 6 ? said : clock, on };
+    }
+    const audio = audioRef.current;
+    const on = tunedIn && audio !== null && !audio.paused && audio.readyState > 2 && loadedFor.current === it.id;
+    return { at: on ? audio.currentTime : clock, on };
+  };
+  const soundRef = useRef<() => Sound | null>(() => null);
+  soundRef.current = () => {
+    const now = Date.now() + skewRef.current;
+    const station = channelId;
+    if (useStream) {
+      if (!levels || !showing?.started_at || !pdtRef.current) return levels ? { levels, t: 0, p: 0, on: false, station } : null;
+      const t = (pdtRef.current.pdt + (performance.now() - pdtRef.current.at) - showing.started_at) / 1000;
+      return { levels, t, p: t / levels.seconds, on: tunedIn && t < levels.seconds, station };
+    }
+    if (!cur) return null;
+    if (cur.kind === "host") {
+      // The host's line is already decoded to be played, so it is measured here, once.
+      const phone = nativeHeard.current;
+      if (native) {
+        // The phone says the line; the page has measured the same file (below).
+        const mine = nativeLine.current?.id === cur.id ? nativeLine.current.levels : null;
+        if (!mine || !phone?.st.playing || !phone.st.currentId?.startsWith("host:")) return null;
+        const t = (phone.st.position + performance.now() - phone.at) / 1000;
+        return { levels: mine, t, p: Math.min(1, t / mine.seconds), on: true, station };
+      }
+      const said = speakerRef.current?.saying();
+      if (!said) return null;
+      if (lineLevels.current?.of !== said.buffer) lineLevels.current = { of: said.buffer, levels: new Levels(measure(said.buffer.getChannelData(0), said.buffer.sampleRate)) };
+      return { levels: lineLevels.current.levels, t: said.t, p: Math.min(1, said.t / said.buffer.duration), on: true, station };
+    }
+    if (!levels) return null;
+    const { at: heard, on } = heardAt(cur, now);
+    const t = Math.min(levels.seconds, heard);
+    return { levels, t, p: t / (cur.track.duration_ms / 1000), on, station };
+  };
+  const sound = useCallback(() => soundRef.current(), []);
+  // Where the song on the shared clock is, for comments that point at a second of it (lib/radioPlace.ts).
+  const placeRef = useRef<AskRadioPlace>(() => null);
+  placeRef.current = (songId) => {
+    if (!songId || useStream || !clockOnAir || cur?.kind !== "song" || cur.track.song_id !== songId) return null;
+    const now = Date.now() + skewRef.current;
+    const length = cur.track.duration_ms / 1000;
+    // Between two ticks the song may just have run out.
+    if (now < cur.starts_ms || now >= cur.ends_ms) return null;
+    const h = heardAt(cur, now);
+    return { at: Math.max(0, Math.min(length, h.at)), length, heard: h.on && failedId !== cur.id };
+  };
+  const place = useCallback<AskRadioPlace>((songId) => placeRef.current(songId), []);
+
   /* ---------------- listening time for the owner console (src/lib/track.ts) ---------------- */
   // One radio_listen ping a minute while radio audio is actually sounding (a clock host break counts:
   // the listener is tuned in and the song comes right after). Pausing stops the pings.
@@ -732,10 +962,23 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
     return () => window.clearInterval(id);
   }, [tunedIn]);
 
+  /* ---------------- the listener's own history and visits (history.ts, radioVisits.ts) ---------------- */
+  // The song on now, only while radio audio really sounds. A host's words are not a song. The phone's own player keeps
+  // its own log (native/heardBridge.ts), so nothing is noted here for it.
+  const heardRef = useRef<() => HeardNow | null>(() => null);
+  heardRef.current = () => {
+    const songId = useStream ? showing?.song_id : cur?.kind === "song" ? cur.track.song_id : null;
+    if (!webOn || !songId) return null;
+    const sounding = Array.from(document.querySelectorAll<HTMLAudioElement>("audio[data-onus-radio]")).some((a) => !a.paused && a.readyState > 2 && !a.muted && a.volume > 0);
+    return sounding ? { song: songId, channel: channelId } : null;
+  };
+  useEffect(() => heardFrom("radio", () => heardRef.current()), []);
+  useRadioVisit(channelId, tunedIn && lineupSettled, { sounding: true, alongside: native });
+
   /* ---------------- one sound at a time (playLock.ts) ---------------- */
   // Every <audio> and <video> on the site joins the play lock. The radio is one more player in it:
   // when anything else starts (a song, a video, a Suno or TikTok player), the radio pauses, which also
-  // stops the stream, the shared clock's song, the host voice and any cloud host break. In the Android
+  // stops the stream, the shared clock's song and the hosts. In the Android
   // app pause() also stops the phone's own player through its bridge (nativePlayer.stopRadio).
   const tunedRef = useRef(tunedIn);
   tunedRef.current = tunedIn;
@@ -749,6 +992,23 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
       playLock.register(RADIO_LOCK_ID, () => {
         // Songs started from the car reach the page after the phone switched to them: leave them playing.
         if (tunedRef.current) quietRef.current(songLoaded());
+      }),
+    [],
+  );
+
+  // The sleep timer: "this song" is the one on air, or the one the host is introducing. The stream does not say when a song ends.
+  const songOnRef = useRef<{ key: string; ends: number | null } | null>(null);
+  songOnRef.current = useStream ? (showing ? { key: `${showing.song_id ?? ""}|${showing.title ?? ""}`, ends: null } : null) : song ? { key: String(song.id), ends: song.ends_ms } : null;
+  useEffect(
+    () =>
+      registerSleepTarget(RADIO_LOCK_ID, {
+        playing: () => tunedRef.current,
+        song: () => {
+          const on = songOnRef.current;
+          return on && { key: on.key, leftMs: on.ends === null ? null : Math.max(0, on.ends - (Date.now() + skewRef.current)) };
+        },
+        level: setSleepLevel,
+        pause: () => pauseRef.current(),
       }),
     [],
   );
@@ -829,11 +1089,9 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
     tunedIn,
     blocked,
     failedId,
-    volume,
-    voice,
+    volume: picked,
     hosts,
     hostsAvailable,
-    hostsVoicing,
     changeHosts,
     nowQuery: now,
     sync,
@@ -848,41 +1106,45 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
     showing,
     info,
     cover,
+    sound,
+    // On the live stream, app builds before this one do not say which second they play.
+    measured: levels === undefined ? undefined : levels !== null && !(native && useStream && nativeState !== null && !("programTime" in nativeState)),
     tuneIn,
     tuneInStream,
     resume,
     pause,
     stop,
     changeVolume,
-    changeVoice,
     resync,
     watch,
   };
 
   return (
     <PlayerContext.Provider value={value}>
-      <NowContext.Provider value={info}>
-        <audio
-          ref={audioRef}
-          preload="none"
-          data-onus-radio=""
-          onError={() => {
-            if (tunedIn && cur?.kind === "song") setFailedId(cur.id);
-          }}
-          className="hidden"
-        />
-        <StreamPlayer
-          playing={useStream && webOn}
-          volume={volume}
-          onFail={() => setStreamFailedAt(Date.now())}
-          onProgramTime={setStreamPdt}
-          onBlocked={() => {
-            setTunedIn(false);
-            setBlocked(true);
-          }}
-        />
-        {children}
-      </NowContext.Provider>
+      <RadioPlaceContext.Provider value={place}>
+        <NowContext.Provider value={info}>
+          <audio
+            ref={audioRef}
+            preload="none"
+            data-onus-radio=""
+            onError={() => {
+              if (tunedIn && cur?.kind === "song") setFailedId(cur.id);
+            }}
+            className="hidden"
+          />
+          <StreamPlayer
+            playing={useStream && webOn}
+            volume={volume}
+            onFail={() => setStreamFailedAt(Date.now())}
+            onProgramTime={heardPdt}
+            onBlocked={() => {
+              setTunedIn(false);
+              setBlocked(true);
+            }}
+          />
+          {children}
+        </NowContext.Provider>
+      </RadioPlaceContext.Provider>
     </PlayerContext.Provider>
   );
 }

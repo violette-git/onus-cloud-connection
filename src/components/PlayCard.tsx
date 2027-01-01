@@ -1,5 +1,13 @@
-import { Play } from "lucide-react";
+import { ArrowDown, Pause, Play } from "lucide-react";
+import { stateWord, type PlayState as SongState } from "../app/context";
 import { cx } from "./ui";
+
+/** Play, Pause, or an arrow to the player at the bottom when only that one knows whether the song sounds. */
+export function StateIcon({ state, className }: { state: SongState; className: string }) {
+  if (state === "open") return <ArrowDown className={className} aria-hidden />;
+  if (state === "playing") return <Pause className={cx("fill-current", className)} aria-hidden />;
+  return <Play className={cx("ml-0.5", className)} aria-hidden />;
+}
 
 /**
  * The click-to-load card that stands in for a Suno or TikTok player until the listener presses Play.
@@ -13,20 +21,23 @@ export function PlayCard({
   onPlay,
   className,
   tall = false,
+  state = "idle",
 }: {
   title: string;
-  /** Whose player loads, like "Suno" or "TikTok". */
+  /** Whose player loads, like "Suno" or "TikTok". "ONUS" for a song's own file. */
   source: string;
   onPlay: () => void;
   className?: string;
   /** Fill a tall box (TikTok) instead of a short row. */
   tall?: boolean;
+  /** What the app's player is doing with this song. */
+  state?: SongState;
 }) {
   return (
     <button
       type="button"
       onClick={onPlay}
-      aria-label={`Play ${title} (loads the ${source} player)`}
+      aria-label={state === "idle" && source !== "ONUS" ? `Play ${title} (loads the ${source} player)` : `${stateWord[state]} ${title}`}
       className={cx(
         "group flex w-full items-center gap-4 bg-ink-850 px-4 text-left transition-colors hover:bg-ink-800",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-ring",
@@ -35,11 +46,11 @@ export function PlayCard({
       )}
     >
       <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-accent text-accent-fg transition-transform group-hover:scale-105">
-        <Play className="ml-0.5 h-5 w-5" aria-hidden />
+        <StateIcon state={state} className="h-5 w-5" />
       </span>
       <span className={cx("min-w-0", tall ? "max-w-full" : "flex-1")}>
         <span className="block truncate text-sm font-medium text-fg">{title}</span>
-        <span className="block text-xs text-fg-subtle">Press play to load the {source} player</span>
+        <span className="block text-xs text-fg-subtle">{state === "open" ? `Play and pause in the ${source} player below` : state === "playing" ? "Playing" : state === "paused" ? "Paused" : source === "ONUS" ? "Plays on ONUS" : `Press play to load the ${source} player`}</span>
       </span>
     </button>
   );

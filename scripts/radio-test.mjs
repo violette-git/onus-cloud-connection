@@ -701,12 +701,13 @@ await test("no RADIO binding: radio routes answer 503, the rest of the site is u
   assert.equal(h.calls.length, 0);
 });
 await test("status: on with uploads; uploads off without the secret", async () => {
+  const HOSTS_OFF = { chars_today: 0, max_chars_per_day: 3400, live_voices: false, enabled: false, second_host: false, hosts: [] };
   const h = harness();
   let body = await (await h.run("/radio/status")).json();
-  assert.deepEqual(body, { on: true, uploads: true, hosts: { enabled: false, chars_today: 0, max_chars_per_day: 20000 } });
+  assert.deepEqual(body, { on: true, uploads: true, hosts: HOSTS_OFF });
   delete h.env.RADIO_UPLOAD_SECRET;
   body = await (await h.run("/radio/status")).json();
-  assert.deepEqual(body, { on: true, uploads: false, hosts: { enabled: false, chars_today: 0, max_chars_per_day: 20000 } });
+  assert.deepEqual(body, { on: true, uploads: false, hosts: HOSTS_OFF });
   const res = await h.send(mp3({ frames: 2297 }));
   assert.equal(res.status, 503);
   assert.match((await res.json()).error, /not switched on/);

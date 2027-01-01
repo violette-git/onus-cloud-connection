@@ -42,10 +42,36 @@ test("the iPhone app finishes on its own callback page, whatever address comes b
 });
 
 test("the answer is read from the query or the # part, and an error wins over a code", () => {
-  assert.deepEqual(c.readCallback("?code=x&sb_flow_id=f"), { code: "x", flowId: "f", error: null });
-  assert.deepEqual(c.readCallback("?error=access_denied&code=x"), { code: null, flowId: null, error: { code: "access_denied", text: "" } });
+  assert.deepEqual(c.readCallback("?code=x&sb_flow_id=f"), { code: "x", flowId: "f", idToken: null, state: null, error: null });
+  assert.deepEqual(c.readCallback("?error=access_denied&code=x"), { code: null, flowId: null, idToken: null, state: null, error: { code: "access_denied", text: "" } });
   assert.equal(c.readCallback("", "#error=server_error&error_code=unexpected_failure&error_description=No").error.code, "unexpected_failure");
-  assert.deepEqual(c.readCallback(""), { code: null, flowId: null, error: null });
+  assert.deepEqual(c.readCallback(""), { code: null, flowId: null, idToken: null, state: null, error: null });
+});
+
+test("Google is asked from ONUS's own address, for a signed answer only", () => {
+  const u = new URL(c.googleSignInAddress({ returnTo: "https://onus.social/auth/callback", state: "s1", hashedNonce: "h1" }));
+  assert.equal(u.origin + u.pathname, "https://accounts.google.com/o/oauth2/v2/auth");
+  assert.deepEqual(Object.fromEntries(u.searchParams), {
+    client_id: c.GOOGLE_CLIENT_ID,
+    redirect_uri: "https://onus.social/auth/callback",
+    response_type: "id_token",
+    scope: "openid email profile",
+    state: "s1",
+    nonce: "h1",
+  });
+  for (const o of c.OWN_GOOGLE_ORIGINS) assert.match(o, /^https:\/\/([a-z]+\.)?onus\.social$/);
+});
+
+test("Google's answer in the # part is read, and reaches the app whole as a query", () => {
+  const token = `${"a".repeat(400)}.${"b-_".repeat(400)}.${"c".repeat(342)}`;
+  const hash = `#state=s1&id_token=${token}&authuser=0&prompt=none&version_info=x`;
+  assert.deepEqual(c.readCallback("", hash), { code: null, flowId: null, idToken: token, state: "s1", error: null });
+  assert.deepEqual(c.readCallback("", "#error=access_denied&state=s1"), { code: null, flowId: null, idToken: null, state: "s1", error: { code: "access_denied", text: "" } });
+  const intent = c.appReturnIntent("", hash);
+  assert.equal(intent, `intent://open/auth/callback?id_token=${token}&state=s1#Intent;scheme=onus;package=com.spottventures.onus;end`);
+  assert.equal(c.callbackPageFor(c.appReturnLink("", hash)), `/auth/callback?id_token=${token}&state=s1`);
+  const inApp = new URL(intent.split("#")[0].replace("intent://open", "https://app.onus.social")).search;
+  assert.equal(c.readCallback(inApp).idToken, token);
 });
 
 test("problems read as plain sentences", () => {
@@ -57,6 +83,8 @@ test("problems read as plain sentences", () => {
   assert.match(t("signup_disabled"), /paused/);
   assert.match(t("access_denied", "Signups not allowed for this instance"), /paused/);
   assert.match(t("flow_state_not_found"), /too long/);
+  assert.match(t("validation_error", "Nonces mismatch"), /too long/);
+  assert.match(t("bad_oauth_state"), /too long/);
   for (const code of ["x", "user_banned", "bad_oauth_state", "access_denied"]) assert.doesNotMatch(t(code), /[\u2013\u2014_]/);
 });
 

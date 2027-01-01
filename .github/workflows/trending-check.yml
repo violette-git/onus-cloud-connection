@@ -1,0 +1,41 @@
+# Checks trending: the score on a throwaway database, and the top 20 and top 100 in Chrome with demo data.
+# No secrets, nothing live is read or changed. The built site for an upload goes to branch trending-dist.
+name: Trending check
+on:
+  push:
+    branches: ["trending-top*", "trending-charts*", "app-fold-trending*", "trending-part*", "app-trending-part*"]
+  workflow_dispatch:
+concurrency:
+  group: trending-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: write
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      KIND: ${{ startsWith(github.ref_name, 'app') && 'app' || 'site' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run test:trending && npm run test:track && PG_BIN="$(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1)" npm run test:trending-db && PG_BIN="$(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1)" npm run test:radio-countdown-db
+      - run: npx tsc --noEmit && npx vite build
+      - run: npx playwright install --with-deps chromium
+      - name: Look
+        run: |
+          BAD=0
+          node scripts/trending-check.mjs out || BAD=1
+          LONG_CHART=1 node scripts/trending-check.mjs out || BAD=1
+          exit $BAD
+      - name: Save the pictures to a git ref
+        if: always()
+        run: |
+          mkdir -p out; cd out; cat */report.md >> "$GITHUB_STEP_SUMMARY" || true
+          git init -q; git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A; git commit -q --allow-empty -m "Trending check (${{ github.sha }})"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "HEAD:refs/onus-shots/trending-$KIND"

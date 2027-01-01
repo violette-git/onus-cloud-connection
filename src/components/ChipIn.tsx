@@ -2,23 +2,20 @@
 import { useState, type FormEvent } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Award, HandHeart, Heart, Pencil, Users, XCircle } from "lucide-react";
+import { HandHeart, Heart, Pencil, Users, XCircle } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { useDraft } from "../hooks/useDraft";
 import { supabase } from "../lib/supabase";
 import {
   GOAL_BACKERS_MAX,
   PLEDGE_NOTE,
-  POINTS_NOTE,
   chipInKeys,
   closePot,
   deletePot,
   getMyPledge,
   getPotProgress,
-  getProfilePoints,
   listContributors,
   listPledges,
-  listRequestPoints,
   openPot,
   savePledge,
   updatePot,
@@ -568,57 +565,5 @@ export function ChipInSection({ request }: { request: SongRequest }) {
         error={confirmError}
       />
     </section>
-  );
-}
-
-/* ---------- reputation points ---------- */
-
-/** On a delivered request: "@artist earned N points for filling this request". */
-export function RequestPointsNote({ request }: { request: SongRequest }) {
-  const delivered = request.status === "delivered" || request.status === "completed";
-  const q = useQuery({ queryKey: chipInKeys.requestPoints(request.id), enabled: delivered, queryFn: () => listRequestPoints(request.id) });
-  if (!delivered || q.isError || !q.data?.length) return null;
-  const artistRows = request.creator_id ? q.data.filter((r) => r.user_id === request.creator_id) : q.data;
-  const total = artistRows.reduce((n, r) => n + (Number(r.points) || 0), 0);
-  if (!total) return null;
-  const who = request.creator ? (
-    <Link to={`/u/${request.creator.handle}`} className="font-medium text-fg hover:text-accent-text">
-      @{request.creator.handle}
-    </Link>
-  ) : (
-    "The artist"
-  );
-  return (
-    <section aria-label="Points for this request" className="card flex items-start gap-3 p-5 sm:p-6">
-      <Award className="mt-0.5 h-5 w-5 shrink-0 text-accent-text" aria-hidden />
-      <div className="min-w-0">
-        <p className="text-sm text-fg-soft">
-          {who} earned {total.toLocaleString("en-US")} {total === 1 ? "point" : "points"} for filling this request.
-        </p>
-        <p className="mt-1 text-xs text-fg-subtle">
-          {POINTS_NOTE}{" "}
-          <Link to="/help#requests" className="underline underline-offset-2 hover:text-fg">
-            How points work
-          </Link>
-        </p>
-      </div>
-    </section>
-  );
-}
-
-/** On a profile: "120 points · 4 requests filled". Shows nothing until they have filled a request. */
-export function ProfilePointsLine({ userId, className }: { userId: string; className?: string }) {
-  const q = useQuery({ queryKey: chipInKeys.profilePoints(userId), queryFn: () => getProfilePoints(userId) });
-  const p = q.data;
-  if (q.isError || !p || (!p.points && !p.requests_filled)) return null;
-  const pts = Number(p.points) || 0;
-  const filled = Number(p.requests_filled) || 0;
-  return (
-    <p className={cx("flex items-center gap-1.5 text-sm text-fg-muted", className)} title={POINTS_NOTE}>
-      <Award className="h-4 w-4 shrink-0 text-accent-text" aria-hidden />
-      <span>
-        {pts.toLocaleString("en-US")} {pts === 1 ? "point" : "points"} · {filled.toLocaleString("en-US")} {filled === 1 ? "request" : "requests"} filled
-      </span>
-    </p>
   );
 }

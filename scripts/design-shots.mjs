@@ -44,7 +44,7 @@ const SHOTS = [
   ["explore-empty", "/explore", desktop, { empty: true }],
   ["requests-empty", "/requests", desktop, { empty: true }],
   ["vault-empty-phone", "/vault", phone, { empty: true }],
-  ["song-new-form", "/songs/new", desktop, {}],
+  ["song-new-form", "/songs/new?tool=suno", desktop, {}],
   ["landing-simple", "/", desktop, { signedOut: true, prefs: { simple: true } }],
   ["landing-large-phone", "/", phone, { signedOut: true, prefs: { largeText: true } }],
   ["explore-simple-large", "/explore", desktop, { prefs: { simple: true, largeText: true } }],

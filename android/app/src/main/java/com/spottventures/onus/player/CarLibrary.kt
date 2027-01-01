@@ -166,6 +166,35 @@ object CarLibrary {
     /** Items handed out in lists, so a car that sends back only an id gets the full item. */
     val known = java.util.concurrent.ConcurrentHashMap<String, MediaItem>()
 
+    /**
+     * The last lists read, ready to play, by "new", "liked", "search" or "pl:<playlist id>". A row's id ends in its
+     * list ("song:<track>@liked"), because a car sends back only the id of the row that was tapped.
+     */
+    private val lists = java.util.concurrent.ConcurrentHashMap<String, List<MediaItem>>()
+
+    private fun listKey(scope: String, arg: String?): String = if (scope == "playlist") PL_PREFIX + arg else scope
+
+    /** The list a tapped row stands in, or null when the id is not a row of a song list. */
+    fun listOf(mediaId: String?): String? =
+        mediaId?.takeIf { it.startsWith(SONG_PREFIX) }?.substringAfter('@', "")?.ifEmpty { null }
+
+    /** The whole list a tapped row stands in, and the row's place in it. Null when that list is not at hand. */
+    fun listWith(mediaId: String): Pair<List<MediaItem>, Int>? {
+        val list = lists[listOf(mediaId) ?: return null] ?: return null
+        val at = list.indexOfFirst { it.mediaId == mediaId }
+        return if (at < 0) null else list to at
+    }
+
+    /** The same after the app was restarted under an open car screen: reads the list again. Off the main thread. */
+    fun readListWith(ctx: Context, mediaId: String): Pair<List<MediaItem>, Int>? {
+        val key = listOf(mediaId) ?: return null
+        when {
+            key.startsWith(PL_PREFIX) -> songs(ctx, "playlist", key.removePrefix(PL_PREFIX))
+            key == "new" || key == "liked" -> songs(ctx, key, null)
+        }
+        return listWith(mediaId)
+    }
+
     fun songs(ctx: Context, scope: String, arg: String?): List<MediaItem> {
         val args = JSONObject().put("p_scope", scope).put("p_limit", 100)
         if (arg != null) args.put("p_arg", arg)
@@ -174,8 +203,9 @@ object CarLibrary {
         val out = ArrayList<MediaItem>()
         for (i in 0 until arr.length()) {
             val o = arr.optJSONObject(i) ?: continue
-            toItem(o)?.let { out.add(it) }
+            toItem(o, listKey(scope, arg))?.let { out.add(it) }
         }
+        lists[listKey(scope, arg)] = out.map { SongArt.playing(it) }
         return out
     }
 
@@ -313,7 +343,7 @@ object CarLibrary {
         return SITE + (if (path.startsWith("/")) "" else "/") + path
     }
 
-    private fun toItem(o: JSONObject): MediaItem? {
+    private fun toItem(o: JSONObject, list: String): MediaItem? {
         val audio = abs(o.optString("car_audio_path")) ?: abs(o.optString("audio_path")) ?: return null
         val songId = o.optString("song_id")
         val isLiked = o.optBoolean("liked", false)
@@ -331,13 +361,13 @@ object CarLibrary {
             .setMediaType(MediaMetadata.MEDIA_TYPE_MUSIC)
             .setUserRating(androidx.media3.common.HeartRating(isLiked))
             .setExtras(extras)
-        // The song's Suno cover first, then ONUS's card image, then the plain song tile.
-        val art = CoverArt.sunoCover(o.optString("cover_url")) ?: abs(o.optString("art_path"))
-        meta.setArtworkUri(art?.let { CoverArt.uri(it) } ?: BrowseTree.art("tile_song"))
+        // The song's cover first, then its ONUS design, then the plain song tile. The dots come when it plays.
+        val art = CoverArt.songCover(o.optString("cover_url")) ?: abs(o.optString("art_path"))
+        meta.setArtworkUri(art?.let { SongArt.uri(it, songId, false) } ?: BrowseTree.art("tile_song"))
         val dur = o.optLong("duration_ms", 0L)
         if (dur > 0) meta.setDurationMs(dur)
         val item = MediaItem.Builder()
-            .setMediaId(SONG_PREFIX + o.optString("track_id").ifEmpty { songId })
+            .setMediaId(SONG_PREFIX + o.optString("track_id").ifEmpty { songId } + "@" + list)
             .setUri(uri)
             .setRequestMetadata(MediaItem.RequestMetadata.Builder().setMediaUri(uri).build())
             .setMediaMetadata(meta.build())

@@ -12,6 +12,7 @@ import {
   genreListText,
   nextBlockAfter,
   normalizeChannelId,
+  openingText,
   parseChannelExtras,
   parseLineup,
   rangeText,
@@ -50,7 +51,7 @@ const RAW = {
   version: 1,
   station: "ONUS Radio",
   tz: TZ,
-  host: { name: "Vesper" },
+  host: { name: "Dez" },
   channels: [
     { id: "drift", name: "ONUS Drift", tagline: "Demo: floating", genres: ["Electronic"], live: false, sort: 4, track_count: 3, blocks: [] },
     { id: "onus", name: "ONUS Radio", tagline: "Demo: everything", genres: [], live: true, sort: 1, track_count: 58, blocks: FLAGSHIP_BLOCKS, block_now: null },
@@ -68,7 +69,7 @@ test("lineup: reads, sorts, drops broken and duplicate channels", () => {
   assert.ok(l);
   assert.equal(l.station, "ONUS Radio");
   assert.equal(l.tz, TZ);
-  assert.equal(l.host, "Vesper");
+  assert.equal(l.host, "Dez");
   assert.deepEqual(l.channels.map((c) => c.id), ["onus", "heavy", "drift"]);
   assert.equal(l.channels[0].name, "ONUS Radio");
   assert.equal(l.channels[0].live, true);
@@ -186,6 +187,19 @@ test("words: counts, genres, zones", () => {
   assert.equal(zoneName(TZ), "Central Time");
 });
 
+test("a station about to open: read, clamped, gone once it is on the dial", () => {
+  const rush = { id: "rush", name: "ONUS Rush", tagline: "Demo: fast", genres: ["Drum and bass"], sort: 15, have: 2, need: 5 };
+  assert.deepEqual(parseLineup(RAW).opening, []);
+  assert.deepEqual(parseLineup({ ...RAW, opening: [rush] }).opening, [rush]);
+  assert.equal(parseLineup({ ...RAW, opening: [{ ...rush, have: 9 }] }).opening[0].have, 5);
+  assert.deepEqual(parseLineup({ ...RAW, opening: [{ ...rush, need: 0 }, { ...rush, id: "bad id!" }, null, { ...rush, id: "heavy" }] }).opening, []);
+  assert.deepEqual(parseLineup({ ...RAW, opening: "x" }).opening, []);
+  assert.equal(resolveChannelId("rush", parseLineup({ ...RAW, opening: [rush] }).channels), FLAGSHIP_CHANNEL);
+  assert.equal(openingText({ have: 0, need: 5 }), "Opens at 5 songs");
+  assert.equal(openingText({ have: 2, need: 5 }), "3 more songs and it opens");
+  assert.equal(openingText({ have: 4, need: 5 }), "1 more song and it opens");
+});
+
 if (failures.length) {
   console.error(failures.join("\n\n"));
   console.error(`\nradio channels: ${passed} passed, ${failures.length} failed`);
@@ -195,7 +209,7 @@ console.log(`radio channels: ${passed} passed`);
 
 test("eight channels: order by sort, extra keys ignored, a channel off the dial plays the main station", () => {
   const ids = [["onus", 0], ["human", 36], ["country", 34], ["experimental", 5], ["heavy", 10], ["indie", 32], ["drift", 30], ["beats", 20]];
-  const l = parseLineup({ version: 1, station: "ONUS Radio", tz: "America/Chicago", host: { name: "Vesper" },
+  const l = parseLineup({ version: 1, station: "ONUS Radio", tz: "America/Chicago", host: { name: "Dez" },
     channels: ids.map(([id, sort]) => ({ id, name: `Demo ${id}`, tagline: null, genres: [], live: id === "onus", sort, track_count: 5, min_songs: 5, freeform: false, blocks: [] })) });
   assert.deepEqual(l.channels.map((c) => c.id), ["onus", "experimental", "heavy", "beats", "drift", "indie", "country", "human"]);
   assert.equal(resolveChannelId("human", l.channels), "human");

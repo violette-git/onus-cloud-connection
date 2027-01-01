@@ -3,7 +3,7 @@
 //   npm run test:growth
 import assert from "node:assert/strict";
 import { isTikTokShortLink, parseTikTokId, parseVimeo, parseVimeoId, tikTokEmbedUrl, vimeoEmbedUrl } from "../videoLinks.ts";
-import { canEnterNow, canPickWinners, centralParts, centralRangeText, centralTimeText, centralToIso, challengePhase, nextCentralWeek, placeLabel, timeLeftText, winnersError, winnersFromSlots } from "./challengePhase.ts";
+import { canEnterNow, canPickWinners, centralParts, centralRangeText, centralTimeText, centralToIso, challengePhase, countdown, dayTabs, lastDayText, nextCentralWeek, placeLabel, timeLeftText, winnersError, winnersFromSlots } from "./challengePhase.ts";
 
 let passed = 0;
 const failures = [];
@@ -46,6 +46,24 @@ test("vimeo links", () => {
 const day = 86_400_000;
 const now = Date.parse("2026-12-23T12:00:00Z");
 const c = (status, startOff, endOff) => ({ status, starts_at: new Date(now + startOff).toISOString(), ends_at: new Date(now + endOff).toISOString() });
+
+test("the home card's countdown and tear-off days", () => {
+  assert.deepEqual(countdown(c("open", 0, 17.4 * day).ends_at, now), { n: "17", of: "days left" });
+  assert.deepEqual(countdown(c("open", 0, 1.9 * day).ends_at, now), { n: "1", of: "day left" });
+  assert.deepEqual(countdown(c("open", 0, 5 * 3_600_000).ends_at, now), { n: "5", of: "hours left" });
+  assert.deepEqual(countdown(c("open", 0, 20 * 60_000).ends_at, now), { n: "20", of: "minutes left" });
+  assert.equal(countdown(c("open", -day, 0).ends_at, now), null);
+  const run = { starts_at: "2026-12-30T17:13:11Z", ends_at: "2027-01-18T05:59:00Z" };
+  const tabs = dayTabs(run, Date.parse("2026-12-31T18:00:00Z"));
+  assert.equal(tabs.length, 19);
+  assert.deepEqual(tabs.slice(0, 3), [{ n: 30, state: "gone" }, { n: 31, state: "today" }, { n: 1, state: "left" }]);
+  assert.deepEqual(tabs.at(-1), { n: 17, state: "last" });
+  assert.equal(lastDayText(run.ends_at), "Jan 17");
+  // A week that ends at midnight Central has seven tabs, not eight.
+  assert.equal(dayTabs({ starts_at: "2026-12-28T06:00:00Z", ends_at: "2027-01-04T06:00:00Z" }, now).length, 7);
+  assert.equal(lastDayText("2027-01-04T06:00:00Z"), "Jan 3");
+  assert.deepEqual(dayTabs({ starts_at: "2026-12-01T06:00:00Z", ends_at: "2027-01-31T06:00:00Z" }, now), []);
+});
 
 test("challenge phases", () => {
   assert.equal(challengePhase(c("draft", -day, day), now), "draft");

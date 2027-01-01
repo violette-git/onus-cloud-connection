@@ -12,6 +12,8 @@
 import { MARK_A, MARK_B, MARK_H, MARK_W } from "./mark";
 import { PLATE_INKS, plateSpec, plateSvg } from "./plate";
 import { sealSvg } from "./seal";
+import { canShareFiles, saveFile, shareFile } from "../native/onusShare";
+import { isOnusApp } from "./socialAuthCore";
 
 export interface FlyerInput {
   /** ONUS's own label for the kind of page, e.g. "Song", "Musician", "Request". */
@@ -44,7 +46,8 @@ export interface FlyerStat {
 export const FLYER_W = 1080;
 export const FLYER_H = 1350;
 
-const C = {
+/** The print colors, also used by the video clips (src/lib/clip/draw.ts). */
+export const FLYER_COLORS = {
   night: "#0E0D0B",
   plate: "#1B1A15",
   rule: "#3B382E",
@@ -53,13 +56,14 @@ const C = {
   flare: "#FF5AA8",
   flareText: "#FF7DBA",
 };
+const C = FLYER_COLORS;
 const DISPLAY = '"Archivo Variable", Archivo, "Arial Narrow", sans-serif';
 const MONO = '"JetBrains Mono Variable", ui-monospace, Menlo, monospace';
 const M = 90;
 
-type Ctx = CanvasRenderingContext2D & { fontStretch?: string; letterSpacing?: string };
+export type Ctx = CanvasRenderingContext2D & { fontStretch?: string; letterSpacing?: string };
 
-async function loadFonts() {
+export async function loadFonts() {
   if (typeof document === "undefined" || !document.fonts) return;
   try {
     await Promise.all([
@@ -72,7 +76,7 @@ async function loadFonts() {
   }
 }
 
-function svgImage(svg: string): Promise<HTMLImageElement> {
+export function svgImage(svg: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
     const img = new Image();
@@ -89,7 +93,7 @@ function svgImage(svg: string): Promise<HTMLImageElement> {
 }
 
 /** The ONUS cut: two opposite corners big, two small. */
-function cutPath(ctx: Ctx, x: number, y: number, w: number, h: number, big: number, small: number) {
+export function cutPath(ctx: Ctx, x: number, y: number, w: number, h: number, big: number, small: number) {
   ctx.beginPath();
   ctx.moveTo(x + big, y);
   ctx.lineTo(x + w - small, y);
@@ -103,7 +107,7 @@ function cutPath(ctx: Ctx, x: number, y: number, w: number, h: number, big: numb
   ctx.closePath();
 }
 
-function drawMark(ctx: Ctx, x: number, y: number, height: number, color: string) {
+export function drawMark(ctx: Ctx, x: number, y: number, height: number, color: string) {
   const s = height / MARK_H;
   ctx.save();
   ctx.translate(x, y);
@@ -114,14 +118,14 @@ function drawMark(ctx: Ctx, x: number, y: number, height: number, color: string)
   ctx.restore();
 }
 
-function setMono(ctx: Ctx, px: number, weight = 600, tracking = 0.08) {
+export function setMono(ctx: Ctx, px: number, weight = 600, tracking = 0.08) {
   ctx.font = `${weight} ${px}px ${MONO}`;
   if ("fontStretch" in ctx) ctx.fontStretch = "normal";
   if ("letterSpacing" in ctx) ctx.letterSpacing = `${Math.round(px * tracking)}px`;
 }
 
 /** Condensed display face. Returns the horizontal squeeze to apply when the browser cannot stretch. */
-function setDisplay(ctx: Ctx, px: number): number {
+export function setDisplay(ctx: Ctx, px: number): number {
   ctx.font = `800 ${px}px ${DISPLAY}`;
   if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
   if ("fontStretch" in ctx) {
@@ -131,12 +135,12 @@ function setDisplay(ctx: Ctx, px: number): number {
   return 0.62;
 }
 
-function widthOf(ctx: Ctx, text: string, squeeze: number) {
+export function widthOf(ctx: Ctx, text: string, squeeze: number) {
   return ctx.measureText(text).width * squeeze;
 }
 
 /** Word wrap with character breaks for words longer than a line. */
-function wrap(ctx: Ctx, text: string, max: number, squeeze: number): string[] {
+export function wrap(ctx: Ctx, text: string, max: number, squeeze: number): string[] {
   const lines: string[] = [];
   let line = "";
   for (const word of text.trim().split(/\s+/)) {
@@ -160,30 +164,30 @@ function wrap(ctx: Ctx, text: string, max: number, squeeze: number): string[] {
   return lines;
 }
 
-function ellipsize(ctx: Ctx, text: string, max: number, squeeze: number): string {
+export function ellipsize(ctx: Ctx, text: string, max: number, squeeze: number): string {
   if (widthOf(ctx, text, squeeze) <= max) return text;
   const chars = Array.from(text);
   while (chars.length && widthOf(ctx, `${chars.join("").trimEnd()}…`, squeeze) > max) chars.pop();
   return `${chars.join("").trimEnd()}…`;
 }
 
-/** Biggest size from 116px down to 60px where the title fits in maxLines lines and the height; else maxLines lines with an ellipsis. */
-function fitTitle(ctx: Ctx, text: string, maxW: number, maxH: number, maxLines = 3): { size: number; squeeze: number; lines: string[] } {
-  for (let size = 116; size >= 60; size -= 4) {
+/** Biggest size from `most` down to `least` px where the title fits in maxLines lines and the height; else maxLines lines with an ellipsis. */
+export function fitTitle(ctx: Ctx, text: string, maxW: number, maxH: number, maxLines = 3, most = 116, least = 60): { size: number; squeeze: number; lines: string[] } {
+  for (let size = most; size >= least; size -= 4) {
     const squeeze = setDisplay(ctx, size);
     const lines = wrap(ctx, text, maxW, squeeze);
     if (lines.length <= maxLines && lines.length * size * 0.94 <= maxH) return { size, squeeze, lines };
   }
-  const squeeze = setDisplay(ctx, 60);
+  const squeeze = setDisplay(ctx, least);
   const lines = wrap(ctx, text, maxW, squeeze);
   if (lines.length > maxLines) {
     lines.length = maxLines;
     lines[maxLines - 1] = ellipsize(ctx, `${lines[maxLines - 1]}…`, maxW, squeeze);
   }
-  return { size: 60, squeeze, lines };
+  return { size: least, squeeze, lines };
 }
 
-function drawText(ctx: Ctx, text: string, x: number, y: number, squeeze: number) {
+export function drawText(ctx: Ctx, text: string, x: number, y: number, squeeze: number) {
   if (squeeze === 1) {
     ctx.fillText(text, x, y);
     return;
@@ -196,7 +200,7 @@ function drawText(ctx: Ctx, text: string, x: number, y: number, squeeze: number)
 }
 
 /** Paper tape with ink text, tilted unless simple. Returns its width. */
-function tape(ctx: Ctx, text: string, x: number, y: number, px: number, fill: string, tilt: number): number {
+export function tape(ctx: Ctx, text: string, x: number, y: number, px: number, fill: string, tilt: number): number {
   setMono(ctx, px, 600, 0.04);
   const w = ctx.measureText(text).width + px * 1.1;
   const h = px * 1.7;
@@ -269,8 +273,8 @@ function statRow(ctx: Ctx, stats: FlyerStat[], x: number, y: number, maxW: numbe
   }
 }
 
-function halftoneCorner(ctx: Ctx) {
-  ctx.fillStyle = C.rule;
+export function halftoneCorner(ctx: Ctx, color: string = C.rule) {
+  ctx.fillStyle = color;
   for (let x = FLYER_W - 6; x > FLYER_W - 560; x -= 16) {
     for (let y = 6; y < 520; y += 16) {
       const d = Math.hypot(FLYER_W - x, y);
@@ -287,12 +291,12 @@ function halftoneCorner(ctx: Ctx) {
  * Snaps every channel to 16 levels. Halftone plates and anti-aliased type make many near-identical
  * colors, which PNG compresses badly; with fewer levels a flyer stays well under 400 KB and looks the same.
  */
-function posterize(ctx: Ctx) {
+export function posterize(ctx: Ctx, w = FLYER_W, h = FLYER_H) {
   const keep = new Set(
     [...Object.values(C), ...PLATE_INKS].map((hex) => parseInt(hex.slice(1), 16)),
   );
   try {
-    const img = ctx.getImageData(0, 0, FLYER_W, FLYER_H);
+    const img = ctx.getImageData(0, 0, w, h);
     const d = img.data;
     for (let i = 0; i < d.length; i += 4) {
       // Flat areas in the brand colors stay exact; only in-between edge and dot colors are snapped.
@@ -428,11 +432,21 @@ export async function renderFlyer(input: FlyerInput): Promise<Blob> {
   return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("The flyer could not be saved."))), "image/png"));
 }
 
-export type FlyerResult = "shared" | "downloaded" | "cancelled";
+/** "stuck": nothing was saved or shared, because this version of the phone app can do neither. */
+export type FlyerResult = "shared" | "downloaded" | "cancelled" | "stuck";
+/** What to say then. */
+export const FLYER_STUCK = "This version of the app can't save files. Open the page in your phone's browser and do it there.";
 
-/** Shares the PNG with the Web Share API when it takes files, otherwise downloads it. */
+/** Shares the file (a flyer's PNG, a clip's video) with the phone's share sheet or the Web Share API when it takes files, otherwise downloads it. */
 export async function shareOrDownload(blob: Blob, filename: string, text: string, url: string): Promise<FlyerResult> {
-  const file = new File([blob], filename, { type: "image/png" });
+  if (canShareFiles()) {
+    try {
+      return await shareFile(blob, filename, text, `${text} ${url}`);
+    } catch {
+      return download(blob, filename);
+    }
+  }
+  const file = new File([blob], filename, { type: blob.type || "image/png" });
   const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
   if (nav.share && nav.canShare?.({ files: [file] })) {
     try {
@@ -443,6 +457,16 @@ export async function shareOrDownload(blob: Blob, filename: string, text: string
       // Some browsers say yes to canShare and then refuse; fall through to a download.
     }
   }
+  return download(blob, filename);
+}
+
+/** Saves the file to the device: its downloads, or the phone's own folders in the app (a picture goes to Pictures there). */
+export async function download(blob: Blob, filename: string): Promise<"downloaded" | "cancelled" | "stuck"> {
+  if (canShareFiles()) {
+    return (await saveFile(blob, filename)) ? "downloaded" : "cancelled";
+  }
+  // A download link does nothing at all in the app's own window.
+  if (isOnusApp(navigator.userAgent)) return "stuck";
   const href = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = href;
@@ -454,12 +478,12 @@ export async function shareOrDownload(blob: Blob, filename: string, text: string
   return "downloaded";
 }
 
-export function flyerFilename(name: string): string {
+export function flyerFilename(name: string, kind = "flyer", ending = "png"): string {
   const slug = name
     .toLowerCase()
     .normalize("NFKD")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
     .slice(0, 40);
-  return `onus-flyer${slug ? `-${slug}` : ""}.png`;
+  return `onus-${kind}${slug ? `-${slug}` : ""}.${ending}`;
 }

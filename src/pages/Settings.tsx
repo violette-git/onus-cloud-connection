@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { Suspense, lazy, useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, Check, CheckCircle2, LogOut, Palette, Plus, X } from "lucide-react";
@@ -14,8 +14,10 @@ import { friendlyError } from "../lib/errors";
 import { Avatar } from "../components/Avatar";
 import { PageHeader } from "../components/Cards";
 import { ChipInput } from "../components/ChipInput";
+import { PictureSettings } from "../components/PictureEditor";
 import { FormError, TextArea, TextField, Toggle, focusFirstInvalid } from "../components/Field";
 import { DisplaySettings } from "../components/DisplaySettings";
+import { AlertSettings } from "../components/alerts/AlertSettings";
 import { CarSettingsPanel } from "../components/CarSettingsPanel";
 import { PushSettingsPanel } from "../components/PushSettingsPanel";
 import { FeaturedEditor } from "../components/Featured";
@@ -24,14 +26,22 @@ import { ErrorState, PageLoading } from "../components/States";
 import { Button, ButtonLink, Chip, cx } from "../components/ui";
 import { fetchIsRadioAdmin, streamKeys } from "../lib/features/radioStream";
 import { SunoTermsCard } from "../components/SunoTerms";
+import { SocialPrefsCard } from "../components/send/SocialPrefsCard";
+import { ApiSharingCard } from "../components/ApiSharing";
+import { SitePlayerCard } from "../components/embed/SitePlayerSwitch";
 import { StandingRightsCard } from "../components/StandingRights";
 import { AiLabelPrompt } from "../components/AiLabelPrompt";
 import { setUsageCountsShared, usageCountsShared } from "../lib/track";
 import { CollabSettings } from "../components/CollabFinding";
 import { deleteMyAccount, handleMatches } from "../lib/features/account";
 import { InstallCard } from "../components/InstallApp";
+import { HistoryCard } from "../components/HistoryCard";
+import { shareOrigin } from "../lib/siteAddress";
+import { MyOnusCard } from "../components/MyOnus";
 
-type Errors = Partial<Record<"handle" | "display_name" | "bio" | "avatar_url" | "suno_handle" | "banner_url" | "location" | "links" | "accent_custom", string>>;
+const TestInviteSettings = lazy(() => import("../components/testInvite/Ticket").then((m) => ({ default: m.TestInviteSettings })));
+
+type Errors = Partial<Record<"handle" | "display_name" | "bio" | "suno_handle" | "location" | "links" | "accent_custom", string>>;
 
 const HTTPS_URL = /^https:\/\/[^\s/$.?#][^\s]*$/i;
 
@@ -325,13 +335,11 @@ function ProfileForm({ profile }: { profile: Profile }) {
   const [handle, setHandle] = useState(profile.handle);
   const [displayName, setDisplayName] = useState(profile.display_name ?? "");
   const [bio, setBio] = useState(profile.bio ?? "");
-  const [avatarUrl, setAvatarUrl] = useState(profile.avatar_url ?? "");
   const [sunoHandle, setSunoHandle] = useState(profile.suno_handle ?? "");
   const [genres, setGenres] = useState<string[]>(profile.genres ?? []);
   const [skills, setSkills] = useState<string[]>(profile.skills ?? []);
   const [openRequests, setOpenRequests] = useState(profile.open_to_requests);
   const [openCollabs, setOpenCollabs] = useState(profile.open_to_collabs);
-  const [bannerUrl, setBannerUrl] = useState(profile.banner_url ?? "");
   const [location, setLocation] = useState(profile.location ?? "");
   const [links, setLinks] = useState<string[]>(profile.links ?? []);
   const [accent, setAccent] = useState<Accent>(accentOf(profile.accent));
@@ -346,7 +354,7 @@ function ProfileForm({ profile }: { profile: Profile }) {
 
   // A snapshot of the form lets us say plainly whether there are unsaved changes,
   // and keep the "Saved" message on screen until the next edit.
-  const snapshot = JSON.stringify([handle, displayName, bio, avatarUrl, sunoHandle, genres, skills, openRequests, openCollabs, bannerUrl, location, links, accent, customOn, customOn ? customDraft : ""]);
+  const snapshot = JSON.stringify([handle, displayName, bio, sunoHandle, genres, skills, openRequests, openCollabs, location, links, accent, customOn, customOn ? customDraft : ""]);
   const [savedSnapshot, setSavedSnapshot] = useState(snapshot);
   const dirty = snapshot !== savedSnapshot;
 
@@ -366,16 +374,12 @@ function ProfileForm({ profile }: { profile: Profile }) {
     const next: Errors = {};
     const h = handle.trim();
     const s = sunoHandle.trim().replace(/^@/, "");
-    const a = avatarUrl.trim();
     if (!LIMITS.handle.pattern.test(h)) next.handle = "Use 3 to 24 letters, numbers or underscores.";
     if (displayName.trim().length > LIMITS.displayName) next.display_name = `Keep it under ${LIMITS.displayName} characters.`;
     if (bio.trim().length > LIMITS.bio) next.bio = `Keep it under ${LIMITS.bio} characters.`;
-    if (a && !/^https:\/\/\S+$/.test(a)) next.avatar_url = "Use an image link that starts with https://";
     if (s && !LIMITS.sunoHandle.test(s)) next.suno_handle = "Use up to 40 letters, numbers, dots, dashes or underscores.";
-    const b = bannerUrl.trim();
     const loc = location.trim();
     const cleanLinks = links.map((l) => l.trim()).filter(Boolean);
-    if (b && !/^https:\/\/\S+$/.test(b)) next.banner_url = "Use an image link that starts with https://";
     if (loc.length > LIMITS.location) next.location = `Keep it under ${LIMITS.location} characters.`;
     if (cleanLinks.length > LIMITS.links) next.links = `Up to ${LIMITS.links} links.`;
     else if (cleanLinks.some((l) => !HTTPS_URL.test(l))) next.links = "Each link must start with https://";
@@ -395,13 +399,11 @@ function ProfileForm({ profile }: { profile: Profile }) {
         handle: h,
         display_name: displayName.trim(),
         bio: bio.trim(),
-        avatar_url: a || null,
         suno_handle: s || null,
         genres,
         skills,
         open_to_requests: openRequests,
         open_to_collabs: openCollabs,
-        banner_url: b || null,
         location: loc || null,
         links: cleanLinks,
         accent,
@@ -419,14 +421,14 @@ function ProfileForm({ profile }: { profile: Profile }) {
     setLinks(cleanLinks);
     savedCustom.current = customHex;
     if (customHex) setCustomDraft(customHex);
-    setSavedSnapshot(JSON.stringify([handle, displayName, bio, avatarUrl, s, genres, skills, openRequests, openCollabs, bannerUrl, location, cleanLinks, accent, customOn, customOn ? (customHex ?? customDraft) : ""]));
+    setSavedSnapshot(JSON.stringify([handle, displayName, bio, s, genres, skills, openRequests, openCollabs, location, cleanLinks, accent, customOn, customOn ? (customHex ?? customDraft) : ""]));
     setSaved(true);
     await refreshProfile();
     await qc.invalidateQueries({ queryKey: ["profile"] });
     await qc.invalidateQueries({ queryKey: ["follow-list"] });
   };
 
-  const preview = { handle: handle || profile.handle, display_name: displayName || null, avatar_url: avatarUrl.trim() || null };
+  const preview = { handle: handle || profile.handle, display_name: displayName || null, avatar_url: profile.avatar_url };
 
   return (
     <form onSubmit={submit} noValidate className="space-y-8">
@@ -439,12 +441,13 @@ function ProfileForm({ profile }: { profile: Profile }) {
           </Link>
           .
         </p>
-        <div className="mt-6 flex items-center gap-4">
+        <div className="mt-6 flex flex-wrap items-center gap-4">
           <Avatar profile={preview} size="lg" />
-          <div className="min-w-0 text-sm">
+          <div className="min-w-[9rem] flex-1 text-sm">
             <p className="truncate font-medium">{displayName.trim() || `@${handle}`}</p>
             <p className="truncate text-fg-subtle">@{handle}</p>
           </div>
+          <PictureSettings kind="avatar" profile={profile} />
         </div>
         <div className="mt-6 grid gap-6 sm:grid-cols-2">
           <TextField
@@ -454,7 +457,7 @@ function ProfileForm({ profile }: { profile: Profile }) {
             onChange={(e) => setHandle(e.target.value.replace(/\s/g, ""))}
             maxLength={LIMITS.handle.max}
             autoComplete="username"
-            hint={`Your public name, used in your page link: ${typeof window === "undefined" ? "" : window.location.host}/u/${handle || "handle"}. If you change it, old links to your page stop working.`}
+            hint={`Your public name, used in your page link: ${new URL(shareOrigin()).host}/u/${handle || "handle"}. If you change it, old links to your page stop working.`}
             error={errors.handle}
           />
           <TextField
@@ -482,17 +485,6 @@ function ProfileForm({ profile }: { profile: Profile }) {
           />
           <div className="grid gap-6 sm:grid-cols-2">
             <TextField
-              label="Avatar image link"
-              optional
-              type="url"
-              value={avatarUrl}
-              onChange={(e) => setAvatarUrl(e.target.value)}
-              placeholder="https://..."
-              autoComplete="photo"
-              hint="A link to a square picture of you or your logo."
-              error={errors.avatar_url}
-            />
-            <TextField
               label="Suno handle"
               optional
               prefix="@"
@@ -514,17 +506,8 @@ function ProfileForm({ profile }: { profile: Profile }) {
           <h2 className="text-lg font-[750]">Look and links</h2>
           <p className="mt-1 text-sm text-fg-muted">Make your page yours.</p>
         </div>
+        <PictureSettings kind="banner" profile={profile} />
         <div className="grid gap-6 sm:grid-cols-2">
-          <TextField
-            label="Banner image link"
-            optional
-            type="url"
-            value={bannerUrl}
-            onChange={(e) => setBannerUrl(e.target.value)}
-            placeholder="https://..."
-            hint="A wide image works best. Without one, your accent color makes the banner."
-            error={errors.banner_url}
-          />
           <TextField
             label="Location"
             optional
@@ -592,6 +575,7 @@ export default function SettingsPage() {
               <div className="mt-8">
                 <CollabSettings key={`collab-${profile.id}`} profile={profile} />
               </div>
+              <SocialPrefsCard uid={profile.id} />
               <div className="mt-8">
                 <FeaturedEditor profileId={profile.id} />
               </div>
@@ -600,6 +584,8 @@ export default function SettingsPage() {
               </div>
               <SunoTermsCard uid={profile.id} />
               <StandingRightsCard uid={profile.id} />
+              <SitePlayerCard uid={profile.id} />
+              <ApiSharingCard uid={profile.id} />
               <AiLabelPrompt uid={profile.id} />
             </>
           ) : (
@@ -615,9 +601,17 @@ export default function SettingsPage() {
           <p className="mb-6 mt-1 text-sm text-fg-muted">Make ONUS calmer or easier to read. Changes apply right away.</p>
           <DisplaySettings />
         </section>
+        {user && (
+          <Suspense fallback={null}>
+            <TestInviteSettings uid={user.id} />
+          </Suspense>
+        )}
+        {user && <MyOnusCard />}
+        {user && <AlertSettings />}
         <PushSettingsPanel />
         <CarSettingsPanel />
         <InstallCard />
+        {user && <HistoryCard uid={user.id} />}
         <UsageCountsCard />
         <section className="card mt-8 flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
           <div>

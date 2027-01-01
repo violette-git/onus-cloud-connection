@@ -4,24 +4,23 @@ import { Link } from "react-router-dom";
 import { ArrowRight, Compass, Flame, Music2, Plus, Rss, UserPlus } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { supabase } from "../lib/supabase";
-import { POST_SELECT, REQUEST_LIST_SELECT } from "../lib/selects";
-import type { Post, SongRequest } from "../lib/types";
+import { REQUEST_LIST_SELECT } from "../lib/selects";
+import type { SongRequest } from "../lib/types";
 import { displayName, formatDate } from "../lib/format";
-import { useLikedSet, usePostStats } from "../hooks/useSocial";
-import { useTrendingSongs, useWhoToFollow } from "../hooks/useDiscovery";
+import { isFreshAccount } from "../lib/socialAuthCore";
+import { fetchFeed } from "../lib/features/feed";
+import { useChart, useTrendingSongs, useWhoToFollow } from "../hooks/useDiscovery";
+import { HOME_TOP, NEXT_TITLE } from "../lib/trending";
 import { PersonRow } from "../components/People";
-import { PostCard, PostComposer } from "../components/Posts";
-import { TrendingMiniList, TrendingStrip } from "../components/Trending";
+import { FeedCard } from "../components/feed/FeedCard";
+import { PostComposer } from "../components/Posts";
+import { SecondLook, TrendingMiniList, TrendingStrip } from "../components/Trending";
 import { EmptyState, ErrorState } from "../components/States";
 import { Button, ButtonLink } from "../components/ui";
 import { HomeWinners } from "../components/growth/Badges";
-
-const PAGE = 20;
-
-interface FeedPage {
-  posts: Post[];
-  cursor: string | null;
-}
+import { DaysCard } from "../components/DaysCard";
+import { MyTokensCard } from "../components/tokens/Token";
+import { IfUsed } from "../components/MyOnus";
 
 function useHomeFeed() {
   const { user } = useAuth();
@@ -29,26 +28,8 @@ function useHomeFeed() {
     queryKey: ["home-feed", user?.id],
     enabled: Boolean(user),
     initialPageParam: null as string | null,
-    queryFn: async ({ pageParam }): Promise<FeedPage> => {
-      const rpc = await supabase.rpc("home_feed", { p_before: pageParam, p_limit: PAGE });
-      if (rpc.error) throw rpc.error;
-      const raw = (rpc.data ?? []) as Post[];
-      if (!raw.length) return { posts: [], cursor: null };
-      // home_feed returns plain rows; load authors and attached songs in one more request.
-      const { data, error } = await supabase
-        .from("posts")
-        .select(POST_SELECT)
-        .in(
-          "id",
-          raw.map((p) => p.id),
-        );
-      if (error) throw error;
-      const byId = new Map(((data ?? []) as Post[]).map((p) => [p.id, p]));
-      const posts = raw.map((p) => byId.get(p.id) ?? p);
-      const last = raw[raw.length - 1];
-      return { posts, cursor: raw.length >= PAGE && last ? last.created_at : null };
-    },
-    getNextPageParam: (last) => last.cursor,
+    queryFn: ({ pageParam }) => fetchFeed(pageParam),
+    getNextPageParam: (last) => last.next,
   });
 }
 
@@ -105,33 +86,30 @@ function WhoToFollow() {
 }
 
 function TrendingRail({ className }: { className?: string }) {
-  const q = useTrendingSongs(5);
+  const q = useTrendingSongs(HOME_TOP);
+  const ranked = Boolean(q.data?.items.length);
   return (
     <div className={className}>
-      <RailCard
-        title={q.data?.fallback ? "New songs" : "Trending now"}
-        icon={<Flame className="h-4 w-4" aria-hidden />}
-        link={{ to: "/explore", label: q.data?.fallback ? "Explore songs" : "See all trending" }}
-      >
+      <RailCard title={ranked || !q.data ? "Trending now" : NEXT_TITLE} icon={<Flame className="h-4 w-4" aria-hidden />} link={{ to: "/explore", label: "See the top 100" }}>
         {q.isLoading ? (
           <RailSkeleton />
         ) : q.isError ? (
           <RailNote>Songs are not available right now.</RailNote>
-        ) : (q.data?.items ?? []).length === 0 ? (
+        ) : !ranked && !q.data?.next.length ? (
           <RailNote>No songs on ONUS yet. Add the first one.</RailNote>
         ) : (
-          <TrendingMiniList items={q.data!.items} ranked={!q.data!.fallback} />
+          <TrendingMiniList items={q.data!.items} next={q.data!.next} />
         )}
       </RailCard>
     </div>
   );
 }
 
-/** Phones: the side rail sits below an endless feed, so the top 5 show as a strip up top instead. */
+/** Phones: the side rail sits below an endless feed, so the top 20 show as a strip up top instead. */
 function TrendingNowStrip({ className }: { className?: string }) {
-  const q = useTrendingSongs(5);
-  if (!q.data?.items.length) return null;
-  return <TrendingStrip items={q.data.items} ranked={!q.data.fallback} className={className} />;
+  const q = useTrendingSongs(HOME_TOP);
+  if (!q.data) return null;
+  return <TrendingStrip items={q.data.items} next={q.data.next} className={className} />;
 }
 
 function OpenRequestsRail() {
@@ -169,10 +147,9 @@ function OpenRequestsRail() {
 
 function Feed() {
   const feed = useHomeFeed();
-  const posts = feed.data?.pages.flatMap((p) => p.posts) ?? [];
-  const ids = posts.map((p) => p.id);
-  const stats = usePostStats(ids);
-  const liked = useLikedSet("post", ids);
+  // A new song can move a day's entry up while someone reads on: the newer one stays.
+  const seen = new Set<string>();
+  const items = (feed.data?.pages.flatMap((p) => p.items) ?? []).filter((i) => !seen.has(i.key) && seen.add(i.key));
 
   if (feed.isLoading)
     return (
@@ -190,12 +167,12 @@ function Feed() {
       </div>
     );
   if (feed.isError) return <ErrorState error={feed.error} onRetry={() => feed.refetch()} />;
-  if (posts.length === 0)
+  if (items.length === 0)
     return (
       <EmptyState
         icon={<Rss className="h-5 w-5" aria-hidden />}
         title="Your feed is quiet"
-        body="Your own posts and posts from people you follow show up here. Follow a few musicians to fill it up."
+        body="New songs, posts, likes and playlists from people you follow show up here. Follow a few musicians to fill it up."
         action={
           <ButtonLink to="/explore?tab=musicians">
             <Compass className="h-4 w-4" aria-hidden /> Find people to follow
@@ -206,9 +183,9 @@ function Feed() {
   return (
     <div>
       <ul className="space-y-4">
-        {posts.map((p) => (
-          <li key={p.id}>
-            <PostCard post={p} stats={stats.data?.get(p.id)} liked={liked.data?.has(p.id)} />
+        {items.map((i) => (
+          <li key={i.key}>
+            <FeedCard item={i} />
           </li>
         ))}
       </ul>
@@ -225,8 +202,15 @@ function Feed() {
   );
 }
 
+function SecondLookRow({ className }: { className?: string }) {
+  const q = useChart("second_look", "", { limit: 12 });
+  return <SecondLook songs={q.data?.next ?? []} className={className} />;
+}
+
 export default function Home() {
-  const { profile } = useAuth();
+  const { user, profile } = useAuth();
+  // "Back" only for someone who has been here before.
+  const hello = isFreshAccount(user?.created_at, Date.now()) ? "Welcome" : "Welcome back";
   return (
     <div className="container-onus py-10 sm:py-14">
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
@@ -234,14 +218,19 @@ export default function Home() {
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="eyebrow mb-2">Home</p>
-              <h1 className="normal-case text-2xl font-extrabold sm:text-3xl">{profile ? `Welcome back, ${displayName(profile)}` : "Welcome back"}</h1>
+              <h1 className="normal-case text-2xl font-extrabold sm:text-3xl">{profile ? `${hello}, ${displayName(profile)}` : hello}</h1>
             </div>
-            <ButtonLink to="/songs/new" variant="secondary" size="sm">
-              <Plus className="h-4 w-4" aria-hidden /> Add a song
-            </ButtonLink>
+            <span data-tour="add">
+              <ButtonLink to="/songs/new" variant="secondary" size="sm">
+                <Plus className="h-4 w-4" aria-hidden /> Add songs
+              </ButtonLink>
+            </span>
           </div>
           <TrendingNowStrip className="mt-6 lg:hidden" />
-          <HomeWinners className="mt-6" />
+          <SecondLookRow className="mt-6" />
+          <IfUsed to="/challenges">
+            <HomeWinners className="mt-6" />
+          </IfUsed>
           <div className="mt-6">
             <PostComposer />
           </div>
@@ -250,9 +239,13 @@ export default function Home() {
           </div>
         </div>
         <aside className="min-w-0 space-y-4 lg:sticky lg:top-24 lg:self-start" aria-label="Suggestions">
+          <DaysCard />
+          <MyTokensCard />
           <WhoToFollow />
           <TrendingRail className="hidden lg:block" />
-          <OpenRequestsRail />
+          <IfUsed to="/requests">
+            <OpenRequestsRail />
+          </IfUsed>
         </aside>
       </div>
     </div>

@@ -2,11 +2,12 @@ import { useState, type ReactNode } from "react";
 import { SongMedia } from "../components/SongMedia";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { AudioLines, ExternalLink, FileText, Link2, ListMusic, Mail, MapPin, MessageSquare, Music2, Pencil, Pin, Plus, Trash2, UserX, Users, Video as VideoIcon } from "lucide-react";
+import { BarChart3, ExternalLink, FileText, Link2, ListMusic, Mail, MapPin, MessageSquare, Music2, Pencil, Pin, Plus, Trash2, UserX, Users, Video as VideoIcon } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { supabase } from "../lib/supabase";
 import { COLLAB_SELECT, DELIVERY_WITH_REQUEST_SELECT, POST_SELECT, REQUEST_LIST_SELECT, SONG_SELECT } from "../lib/selects";
 import type { CollabPost, Delivery, Playlist, Post, Profile, Song, SongRequest, VideoRow } from "../lib/types";
+import { albumLine } from "../lib/features/new/tools";
 import { displayName, formatDate } from "../lib/format";
 import { friendlyError } from "../lib/errors";
 import { sunoProfileUrl } from "../lib/suno";
@@ -14,11 +15,14 @@ import { accentStyle } from "../lib/accent";
 import { useTitle } from "../hooks/useDocumentTitle";
 import { useFollowingSet, useLikedSet, usePostStats, useProfileStats } from "../hooks/useSocial";
 import { Avatar } from "../components/Avatar";
+import { MyAvatarButton, MyBannerButton } from "../components/PictureEditor";
+import { DaysCard } from "../components/DaysCard";
 import { CollabCard, RequestCard } from "../components/Cards";
 import { ConfirmDialog } from "../components/Dialog";
-import { NewPlaylistButton, sortPlaylists } from "../components/Playlists";
+import { NewPlaylistButton, sortPlaylists, togetherLine, useMyPlaylists } from "../components/Playlists";
 import { PostCard } from "../components/Posts";
 import { ReportButton } from "../components/ReportButton";
+import { AdminInvite } from "../components/testInvite/InviteButton";
 import { FlyerButton } from "../components/ShareButton";
 import { FollowButton, formatCount } from "../components/Social";
 import { SongList } from "../components/Songs";
@@ -31,14 +35,15 @@ import { AddVideoButton } from "../components/Videos";
 import { VideoEmbed } from "../components/VideoEmbed";
 import { fetchProfileVideos } from "../lib/features/videos";
 import { ProfileBadges } from "../components/growth/Badges";
-import { ButtonLink, Tag, buttonClass } from "../components/ui";
+import { ButtonLink, Tag, buttonClass, cx } from "../components/ui";
 import { ProfileSealReactions } from "../components/Seals";
 import { FeaturedPrompt, FeaturedSection, useFeatured } from "../components/Featured";
 import { ProfileCollaborators } from "../components/Collaborators";
-import { ProfilePointsLine } from "../components/ChipIn";
+import { ProfileTokens } from "../components/tokens/Token";
 import { BlockButton, CollabStrip, ProfileCredits } from "../components/CollabFinding";
 import type { ProfileCollabExtras } from "../lib/types";
 import { AiLabelPrompt } from "../components/AiLabelPrompt";
+import { useShows } from "../lib/myOnus";
 
 type TabKey = "songs" | "posts" | "playlists" | "videos" | "delivered" | "requests" | "collabs" | "collaborators" | "credits";
 const TAB_LIST: Array<{ key: TabKey; label: string }> = [
@@ -92,6 +97,58 @@ function OwnerBar({ children }: { children: ReactNode }) {
   return <div className="mb-5 flex flex-wrap justify-end gap-2">{children}</div>;
 }
 
+/** An artist's albums, newest release first, above their songs. Nothing for visitors when there are none. */
+function AlbumShelf({ profileId, isMe }: { profileId: string; isMe: boolean }) {
+  const q = useQuery({
+    queryKey: ["profile-albums", profileId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("playlists")
+        .select("id, title, released_on, created_at, cover_song_id, songs:playlist_songs(position, song:songs!playlist_songs_song_id_fkey(id, title, cover_url, made_with, suno_url, suno_song_id))")
+        .eq("owner_id", profileId)
+        .eq("kind", "album")
+        .limit(60);
+      if (error) throw error;
+      type Row = Pick<Playlist, "id" | "title" | "released_on" | "created_at" | "cover_song_id"> & { songs: Array<{ position: number; song: Song | null }> };
+      const day = (a: Row) => a.released_on ?? a.created_at ?? "";
+      return ((data ?? []) as unknown as Row[]).sort((a, b) => day(b).localeCompare(day(a)));
+    },
+    staleTime: 60_000,
+    retry: false,
+  });
+  const albums = q.data ?? [];
+  if (!albums.length && !isMe) return null;
+  return (
+    <section aria-labelledby="albums-h" className="mb-10">
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <h2 id="albums-h" className="text-lg font-[750]">
+          Albums
+        </h2>
+        {isMe && <NewPlaylistButton album />}
+      </div>
+      {albums.length > 0 && (
+        <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+          {albums.map((a) => {
+            const songs = a.songs.filter((x): x is { position: number; song: Song } => Boolean(x.song)).sort((x, y) => x.position - y.position);
+            const cover = (songs.find((x) => x.song.id === a.cover_song_id) ?? songs[0])?.song;
+            return (
+              <li key={a.id} className="min-w-0">
+                <Link to={`/playlists/${a.id}`} className="group block rounded-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring">
+                  {cover ? <SongCoverPlate song={cover} title={a.title} tags={false} className="w-full" /> : <CoverPlate seed={a.id} title={a.title} className="w-full" />}
+                  <span className="mt-2 block truncate font-semibold group-hover:underline">{a.title}</span>
+                  <span className="block text-sm text-fg-muted">
+                    {[a.released_on?.slice(0, 4), albumLine(songs.length, 0)].filter(Boolean).join(", ")}
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  );
+}
+
 function ProfileSongs({ profileId, isMe }: { profileId: string; isMe: boolean }) {
   const q = useQuery({
     queryKey: ["profile-songs", profileId],
@@ -106,14 +163,15 @@ function ProfileSongs({ profileId, isMe }: { profileId: string; isMe: boolean })
       {isMe && (
         <OwnerBar>
           <ButtonLink to="/songs/new" variant="secondary" size="sm">
-            <Plus className="h-4 w-4" aria-hidden /> Add song
+            <Plus className="h-4 w-4" aria-hidden /> Add songs
           </ButtonLink>
-          <ButtonLink to="/me/song-files" variant="secondary" size="sm">
-            <AudioLines className="h-4 w-4" aria-hidden /> Add song files
+          <ButtonLink to="/stats" variant="secondary" size="sm">
+            <BarChart3 className="h-4 w-4" aria-hidden /> Your numbers
           </ButtonLink>
         </OwnerBar>
       )}
       {isMe && <AiLabelPrompt uid={profileId} />}
+      <AlbumShelf profileId={profileId} isMe={isMe} />
       {q.isLoading ? (
         <TabSkeleton />
       ) : q.isError ? (
@@ -122,10 +180,10 @@ function ProfileSongs({ profileId, isMe }: { profileId: string; isMe: boolean })
         <EmptyState
           icon={<Music2 className="h-5 w-5" aria-hidden />}
           title="No songs yet"
-          body={isMe ? "Add a song you made with Suno or another AI music tool so people can listen, like and comment." : undefined}
+          body={isMe ? "Add songs you made with Suno or another AI music tool so people can listen, like and comment." : undefined}
           variant="flyer"
           kicker="Dead air"
-          tabs={isMe ? [{ label: "Post your first song", to: "/songs/new" }] : undefined}
+          tabs={isMe ? [{ label: "Add your first songs", to: "/songs/new" }] : undefined}
         />
       ) : (
         <SongList songs={q.data} showOwner={false} from={q.data[0]?.owner ? `@${q.data[0].owner.handle}` : "their songs"} />
@@ -172,11 +230,19 @@ function ProfilePlaylists({ profileId, isMe }: { profileId: string; isMe: boolea
   const q = useQuery({
     queryKey: ["profile-playlists", profileId],
     queryFn: async () => {
-      const { data, error } = await supabase.from("playlists").select("*").eq("owner_id", profileId).limit(60);
+      const { data, error } = await supabase.from("playlists").select("*").eq("owner_id", profileId).neq("kind", "album").limit(60);
       if (error) throw error;
       return sortPlaylists((data ?? []) as Playlist[]);
     },
   });
+  // On your own page also the ones you build with a friend, and open invites first.
+  const together = useMyPlaylists(isMe);
+  const theirs = isMe ? [...together.asked, ...(together.data ?? []).filter((p) => p.state === "in")] : [];
+  const mine = new Map((together.data ?? []).map((p) => [p.id, togetherLine(p)]));
+  const rows = [
+    ...theirs.map((p) => ({ p, note: p.state === "asked" ? `${displayName({ handle: p.owner_handle, display_name: p.owner_name })} wants to build it with you` : togetherLine(p) })),
+    ...(q.data ?? []).map((p) => ({ p, note: mine.get(p.id) ?? null })),
+  ];
   return (
     <div>
       {isMe && (
@@ -188,7 +254,7 @@ function ProfilePlaylists({ profileId, isMe }: { profileId: string; isMe: boolea
         <SkeletonCards count={3} />
       ) : q.isError ? (
         <ErrorState error={q.error} onRetry={() => q.refetch()} />
-      ) : !q.data?.length ? (
+      ) : !rows.length ? (
         <EmptyState
           icon={<ListMusic className="h-5 w-5" aria-hidden />}
           title="No playlists yet"
@@ -196,13 +262,14 @@ function ProfilePlaylists({ profileId, isMe }: { profileId: string; isMe: boolea
         />
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {q.data.map((p) => (
+          {rows.map(({ p, note }) => (
             <li key={p.id}>
               <Link to={`/playlists/${p.id}`} className="card card-hover flex h-full items-start gap-4 p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring">
                 <CoverPlate seed={p.id} title={p.title} className="h-12 w-12" />
                 <span className="min-w-0">
                   <span className="block truncate font-semibold text-fg">{p.title}</span>
                   {p.description && <span className="mt-1 line-clamp-2 block text-sm text-fg-muted">{p.description}</span>}
+                  {note && <span className="mt-1 block text-xs font-medium text-accent-text">{note}</span>}
                 </span>
               </Link>
             </li>
@@ -477,9 +544,10 @@ export default function ProfilePage() {
   const { handle = "" } = useParams();
   const { user } = useAuth();
   const [params, setParams] = useSearchParams();
+  const shows = useShows();
   const rawTab = params.get("tab");
   const tab: TabKey = TAB_LIST.some((t) => t.key === rawTab) ? (rawTab as TabKey) : "songs";
-  const [bannerFailed, setBannerFailed] = useState(false);
+  const [bannerFailed, setBannerFailed] = useState<string | null>(null);
   const validHandle = /^[A-Za-z0-9_]{1,40}$/.test(handle);
 
   const q = useQuery({
@@ -516,16 +584,16 @@ export default function ProfilePage() {
     );
 
   const isMe = user?.id === profile.id;
-  const banner = profile.banner_url && profile.banner_url.startsWith("https://") && !bannerFailed ? profile.banner_url : null;
+  const banner = profile.banner_url && profile.banner_url.startsWith("https://") && bannerFailed !== profile.banner_url ? profile.banner_url : null;
   const links = (profile.links ?? []).filter((l) => /^https:\/\//.test(l)).slice(0, 5);
   const s = stats.data;
 
   return (
     <div className="container-onus py-8 sm:py-12" style={accentStyle(profile.accent, profile.accent_custom)}>
       <section className="card relative overflow-hidden">
-        <div className="relative h-32 sm:h-44">
+        <div className={cx("relative h-32 sm:h-44", banner && "lg:h-60")}>
           {banner ? (
-            <img src={banner} alt="" className="h-full w-full object-cover" referrerPolicy="no-referrer" onError={() => setBannerFailed(true)} />
+            <img src={banner} alt="" className="h-full w-full object-cover" referrerPolicy="no-referrer" onError={() => setBannerFailed(banner)} />
           ) : (
             <div
               className="h-full w-full bg-[radial-gradient(90%_140%_at_15%_0%,hsl(var(--acc)/0.60),transparent_60%),radial-gradient(70%_120%_at_95%_100%,hsl(var(--acc)/0.30),transparent_65%),linear-gradient(180deg,hsl(var(--acc)/0.10),transparent)]"
@@ -533,15 +601,21 @@ export default function ProfilePage() {
             />
           )}
           <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-ink-850 to-transparent" aria-hidden />
+          {isMe && <MyBannerButton profile={profile} className="absolute right-3 top-3" />}
         </div>
         <div className="relative px-5 pb-6 sm:px-8 sm:pb-8">
           <div className="-mt-12 flex flex-col gap-4 sm:-mt-14 sm:flex-row sm:items-end sm:justify-between">
-            <Avatar profile={profile} size="xl" className="ring-4 ring-ink-850" />
+            {isMe ? <MyAvatarButton profile={profile} /> : <Avatar profile={profile} size="xl" className="ring-4 ring-ink-850" />}
             <div className="flex flex-wrap gap-2">
               {isMe ? (
+                <>
                 <ButtonLink to="/settings" variant="secondary" size="sm">
                   <Pencil className="h-3.5 w-3.5" aria-hidden /> Edit profile
                 </ButtonLink>
+                <ButtonLink to={`/u/${profile.handle}/press`} variant="secondary" size="sm">
+                  <FileText className="h-3.5 w-3.5" aria-hidden /> Press kit
+                </ButtonLink>
+                </>
               ) : (
                 <>
                   <FollowButton profileId={profile.id} following={following.data?.has(profile.id)} />
@@ -558,6 +632,8 @@ export default function ProfilePage() {
               )}
             </div>
           </div>
+
+          {!isMe && user && <AdminInvite me={user.id} userId={profile.id} />}
 
           <div className="mt-4">
             <h1 className="normal-case break-words text-2xl font-extrabold sm:text-3xl">{displayName(profile)}</h1>
@@ -583,9 +659,9 @@ export default function ProfilePage() {
             </button>
           </div>
 
-          <ProfilePointsLine userId={profile.id} className="mt-3" />
+          <ProfileTokens userId={profile.id} isMe={isMe} className="mt-3" />
 
-          <ProfileBadges profileId={profile.id} className="mt-4" />
+          <ProfileBadges profileId={profile.id} owner={isMe && { handle: profile.handle, name: displayName(profile) }} className="mt-4" />
 
           {(profile.open_to_requests || profile.open_to_collabs) && (
             <div className="mt-4 flex flex-wrap gap-2">
@@ -652,7 +728,7 @@ export default function ProfilePage() {
             {!isMe && (
               <span className="flex items-center gap-3">
                 {user && <BlockButton userId={user.id} otherId={profile.id} name={displayName(profile)} />}
-                <ReportButton targetType="profile" targetId={profile.id} />
+                <ReportButton targetType="profile" targetId={profile.id} quick={["Their picture", "Their banner", "Their name or bio"]} />
               </span>
             )}
           </div>
@@ -663,8 +739,10 @@ export default function ProfilePage() {
 
       <ProfileReactionsBlock profileId={profile.id} />
 
+      {isMe && <DaysCard className="mt-8" />}
+
       <div className="mt-10">
-        <Tabs<TabKey> label="Profile sections" panelId="profile-panel" value={tab} onChange={(k) => setParams(k === "songs" ? {} : { tab: k }, { replace: true })} tabs={TAB_LIST} />
+        <Tabs<TabKey> label="Profile sections" panelId="profile-panel" value={tab} onChange={(k) => setParams(k === "songs" ? {} : { tab: k }, { replace: true })} tabs={TAB_LIST.filter((x) => isMe || x.key === tab || !(x.key === "requests" || x.key === "collabs") || shows(`/${x.key}`))} />
         <div className="mt-6" role="tabpanel" id="profile-panel" aria-labelledby={`profile-panel-tab-${tab}`}>
           {tab === "songs" && <ProfileSongs profileId={profile.id} isMe={isMe} />}
           {tab === "posts" && <ProfilePosts profileId={profile.id} isMe={isMe} />}

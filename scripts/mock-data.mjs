@@ -4,6 +4,7 @@
 // mockRest(method, url, accept, user, body) answers a Supabase REST or RPC request the way
 // PostgREST would, for the small filter subset the app uses.
 
+import { mock_tokens } from "./mock-tokens.mjs";
 import { ideasB } from "./mock-ideas-b.mjs";
 import { ideasGifts } from "./mock-ideas-gifts.mjs";
 import { mock_convo } from "./mock-convo.mjs";
@@ -11,9 +12,22 @@ import { mock_trending } from "./mock-trending.mjs";
 import { mock_collab } from "./mock-collab.mjs";
 import { mock_growth } from "./mock-growth.mjs";
 import { mock_guess } from "./mock-guess.mjs";
+import { mock_embed } from "./mock-embed.mjs";
 import { mock_track } from "./mock-track.mjs";
+import { mock_swap } from "./mock-swap.mjs";
+import { mock_tools } from "./mock-tools.mjs";
+import { mock_hours } from "./mock-hours.mjs";
+import { mock_shouts } from "./mock-shouts.mjs";
+import { mock_together } from "./mock-together.mjs";
+import { mock_mood } from "./mock-mood.mjs";
+import { mock_moments } from "./mock-moments.mjs";
+import { mock_listening } from "./mock-listening.mjs";
+import { mock_more } from "./mock-more.mjs";
+import { mock_talk } from "./mock-talk.mjs";
+import { mock_sends } from "./mock-sends.mjs";
 import { ADMIN_LIVE_ROUTES, ADMIN_MOCK_ROUTES, ADMIN_RPCS, ADMIN_TABLES } from "./mock-admin.mjs";
 import { SOCIAL_MOCK_ROUTES, SOCIAL_TABLES } from "./mock-social.mjs";
+import { GUIDE_SLUGS } from "../src/guides/slugs.ts";
 
 export const SUPABASE = "https://lskrhgtxospgnjucjtdp.supabase.co";
 export const STORAGE_KEY = "sb-lskrhgtxospgnjucjtdp-auth-token";
@@ -109,6 +123,11 @@ const songs = [
     id: uuid(709), owner_id: P3.id, title: "Demo song: Porch Session Take Two", description: "Demo description. Recorded live, no AI.", genres: ["Folk"], mins: 60 * 24 * 40,
     tool: { made_with: "other", source_url: "https://soundcloud.com/demo-listener/porch-session-take-two", made_plan: null, model_version: null, ai_level: "no_ai" },
   },
+  // MANY_SONGS=120: enough demo songs for a full chart (scripts/trending-check.mjs).
+  ...Array.from({ length: Number(globalThis.process?.env?.MANY_SONGS ?? 0) }, (_, i) => ({
+    id: uuid(70000 + i), owner_id: [ME.id, P2.id, P3.id][i % 3], n: 71000 + i, title: `Demo song ${i + 10}: ${["Slow Kettle", "Porch Radio", "Left on Read Again and Again", "Tin Roof", "Six Missed Calls"][i % 5]}`,
+    description: null, genres: [["Folk"], ["House", "Electronic"], ["Pop"]][i % 3], mins: 60 * 24 * (i % 2 ? 1 : 400), tool: { model_version: "v5.5" },
+  })),
 ].map((s) => ({
   id: s.id,
   owner_id: s.owner_id,
@@ -192,6 +211,10 @@ const notifications = [
   { id: uuid(1504), user_id: ME.id, actor_id: P3.id, kind: "forum_reply", song_id: null, post_id: null, topic_id: uuid(1302), request_id: null, collab_id: null, read_at: iso(60 * 40), created_at: iso(60 * 41) },
 ];
 
+// Songs in messages and tags in comments (scripts/mock-sends.mjs).
+const SENDS = mock_sends({ uuid, iso, songs, profiles, ME, P2, P3, P4, comments, messages });
+notifications.push(...SENDS.notifications);
+
 const count = (rows, pred) => rows.filter(pred).length;
 const songStats = songs.map((s) => ({
   song_id: s.id,
@@ -222,6 +245,24 @@ const COLLAB = mock_collab({ uuid, iso, mini, byId, songs, profiles, collabs, ME
 const GROWTH = mock_growth({ uuid, iso, mini, byId, songs, videos, ME, P2, P3, P4 });
 // ONUS Guess fixtures (scripts/mock-guess.mjs).
 const GUESS = mock_guess({ uuid, ME, P2, P3 });
+// Review swaps and the founding artist badge (scripts/mock-swap.mjs).
+const SWAP = mock_swap({ uuid, iso, songs, ME, P2, P3 });
+// Albums, press kits, two versions and an artist's numbers (scripts/mock-tools.mjs).
+const TOOLS = mock_tools({ uuid, iso, songs, ME, P2 });
+// First plays, artist hours, battles and release plans (scripts/mock-hours.mjs).
+const HOURS = mock_hours({ uuid, iso, songs, ME, P2, P3 });
+// Dedications and voice messages for the radio (scripts/mock-shouts.mjs).
+const SHOUTS = mock_shouts({ uuid, iso, songs, ME, P2 });
+playlists.push(...TOOLS.playlists);
+playlistSongs.push(...TOOLS.playlistSongs);
+// The fuller feed, reposts, shared playlists and groups (scripts/mock-more.mjs).
+const MORE = mock_more({ uuid, iso, songs, profiles, ME, P2, P3, P4, posts, playlists, playlistSongs, notifications, songStats, postStats });
+// Lyric cards and comments that point at a moment (scripts/mock-moments.mjs).
+const MOMENTS = mock_moments({ uuid, comments });
+// While you were away, your days and the listening history (scripts/mock-listening.mjs).
+const LISTENING = mock_listening({ uuid, songs, people: [ME, P2, P3] });
+GROWTH.tables.profile_badges.push(...SWAP.badges);
+notifications.push(...SWAP.notifications);
 // Usage counts, site errors and feature flags (scripts/mock-track.mjs).
 const TRACK = mock_track();
 /* ---------------- ideas-c: Take Lineup, Happy Accident Vault, Prompt Detective ---------------- */
@@ -309,6 +350,10 @@ const RADIO_TRACKS = [
   radioTrack(2, uuid(701), "Demo song: Porch Light", ME.handle, 151000),
   radioTrack(3, uuid(703), "Demo song: Paper Boats", P2.handle, 203000),
 ];
+// Parties, crews, city scenes, mentors and invites (scripts/mock-together.mjs).
+const TOGETHER = mock_together({ uuid, iso, songs, ME, P2, P3, radioTracks: RADIO_TRACKS });
+// Mood radio and the year (scripts/mock-mood.mjs).
+const MOOD = mock_mood({ uuid, songs, ME, P2, P3 });
 function radioNow() {
   const t = Date.now();
   const items = [];
@@ -320,12 +365,12 @@ function radioNow() {
     "First time on the air for @demo_creator. This is Demo song: Paper Boats. Welcome to the station.",
   ];
   RADIO_TRACKS.forEach((tr, i) => {
-    items.push({ id: id++, kind: "host", starts_ms: at, ends_ms: at + 7000, line: lines[i], track: tr });
+    items.push({ id: id++, kind: "host", starts_ms: at, ends_ms: at + 7000, line: lines[i], host: { id: "main", name: "Dez" }, track: tr });
     at += 7000;
-    items.push({ id: id++, kind: "song", starts_ms: at, ends_ms: at + tr.duration_ms, line: lines[i], track: tr });
+    items.push({ id: id++, kind: "song", starts_ms: at, ends_ms: at + tr.duration_ms, line: lines[i], host: { id: "main", name: "Dez" }, track: tr, ...(i === 0 ? { shout: SHOUTS.now } : {}) });
     at += tr.duration_ms;
   });
-  return { server_now_ms: t, on_air: true, track_count: RADIO_TRACKS.length, host: { name: "Vesper" }, items: items.filter((x) => x.ends_ms > t) };
+  return { server_now_ms: t, on_air: true, track_count: RADIO_TRACKS.length, host: { name: "Dez" }, items: items.filter((x) => x.ends_ms > t) };
 }
 /* radio_tracks rows double as song files (song files migration): ME's Porch Light (still waits for the streaming permission), and Demo Creator's explicit Night Bus Home */
 const songFileRow = (n, songId, uploader, title, ms, extra = {}) => ({
@@ -343,9 +388,36 @@ const radioTracksMine = [
    Names and taglines are the station's own; the songs on them are demo songs. As on the server, a channel is on
    the dial once it has enough songs, and asking for one that is not plays the flagship.
    MOCK_NO_LINEUP=1 (node only) leaves radio_lineup out, to check the one-station fallback. */
+/* ONUS Featured: the month is open, with last month's demo song still on the station. Adds really go through here. */
+const featuredState = { used: null, on: true, earlier: [{ song_id: uuid(704), title: "Demo song: Slow Kettle", cover_url: null, month: "2026-11-01", playing: true }] };
+const featuredMine = () => {
+  const own = [{ song_id: uuid(701), title: "Demo song: Porch Light", cover_url: null }, { song_id: uuid(706), title: "Demo song: Treblo Tidewater", cover_url: null }];
+  const f = featuredState;
+  return { month: "2026-12-01", next_month: "2027-01-01", used: f.used !== null, this_month: f.used && { song_id: f.used.song_id, title: f.used.title, on: f.on },
+    on_station: [...(f.used && f.on ? [{ ...f.used, month: "2026-12-01", playing: true }] : []), ...f.earlier], can_add: own.filter((s) => !(f.on && f.used?.song_id === s.song_id)) };
+};
+const refuse = (message) => ({ __error: { code: "P0001", message } });
+const FEATURED_RPCS = {
+  featured_mine: () => featuredMine(),
+  featured_add: (args) => {
+    const f = featuredState;
+    if (f.used) return refuse(`You already added "${f.used.title}" for December. Your next one opens January 1`);
+    f.used = featuredMine().can_add.find((s) => s.song_id === args.p_song) ?? null;
+    f.on = true;
+    return f.used ? featuredMine() : refuse("You can only add your own songs");
+  },
+  featured_remove: (args) => {
+    if (featuredState.used?.song_id === args.p_song) featuredState.on = false;
+    featuredState.earlier = featuredState.earlier.filter((s) => s.song_id !== args.p_song);
+    return featuredMine();
+  },
+};
 const NO_LINEUP = typeof process !== "undefined" && process.env?.MOCK_NO_LINEUP === "1";
 const demoBlock = (id, name, tagline, start, end) => ({ id, name, tagline, start_min: start, end_min: end, days: null, genres: [], lean: 0.7 });
 const demoChannel = (sort, id, name, track_count, tagline, genres) => ({ id, name, tagline, genres, live: false, sort, track_count, blocks: [], block_now: null, block_next: null });
+const FEATURED_SOON = typeof process !== "undefined" && process.env?.MOCK_FEATURED === "soon";
+const RUSH_OPEN = typeof process !== "undefined" && process.env?.MOCK_RUSH === "open";
+const RUSH_NEW = typeof process !== "undefined" && process.env?.MOCK_RUSH === "new";
 const RADIO_CHANNELS = [
   {
     id: "onus", name: "ONUS Radio", tagline: "Everything sent to ONUS, all day. Shows change by the hour.", genres: [], live: true, sort: 0, track_count: 90,
@@ -358,8 +430,12 @@ const RADIO_CHANNELS = [
     ],
     block_now: null, block_next: null,
   },
+  // ONUS Featured: open with 6 songs. MOCK_FEATURED=soon (node only) empties it.
+  demoChannel(2, "featured", "ONUS Featured", FEATURED_SOON ? 0 : 6, "One song a month from each artist, picked by the artist.", []),
   demoChannel(5, "experimental", "ONUS Experimental", 21, "No format. Glitch, noise and songs that break the rules.", ["Experimental"]),
   demoChannel(10, "heavy", "ONUS Heavy", 14, "Metal, rock and the loud stuff.", ["Metal", "Rock", "Punk", "Hardcore"]),
+  // ONUS Rush waits for songs with 2 of 5 in. MOCK_RUSH=open (node only) puts it on the dial, MOCK_RUSH=new empties it.
+  demoChannel(15, "rush", "ONUS Rush", RUSH_OPEN ? 7 : RUSH_NEW ? 0 : 2, "Hardstyle, drum and bass and jungle. Fast, all day.", ["Drum and bass", "Hardstyle", "Jungle"]),
   demoChannel(20, "beats", "ONUS Beats", 18, "Hip hop, R&B and soul.", ["Hip hop", "Rap", "R&B", "Soul", "Funk", "Trap"]),
   demoChannel(30, "drift", "ONUS Drift", 27, "Electronic, house, lo-fi and ambient.", ["Electronic", "House", "Lo-fi", "Ambient", "Techno", "Dance", "Vaporwave"]),
   demoChannel(32, "indie", "ONUS Indie", 12, "Indie and its neighbors: folk, dream pop and bedroom songs.", ["Indie", "Alt", "Alternative", "Folk", "Shoegaze"]),
@@ -367,9 +443,10 @@ const RADIO_CHANNELS = [
   demoChannel(36, "human", "ONUS Human", 6, "Songs labeled Human by their artists.", []),
   GROWTH.radioChannel,
 ];
-const openChannels = () => RADIO_CHANNELS.filter((c) => c.live || c.track_count > 0);
+const openChannels = () => RADIO_CHANNELS.filter((c) => c.live || (c.id === "rush" ? RUSH_OPEN : c.track_count > 0));
 function radioLineup() {
-  return { version: 1, station: "ONUS Radio", tz: "America/Chicago", host: { name: "Vesper" }, channels: openChannels() };
+  return { version: 1, station: "ONUS Radio", tz: "America/Chicago", host: { name: "Dez" }, channels: openChannels(),
+    opening: RADIO_CHANNELS.filter((c) => (c.id === "rush" && !RUSH_OPEN) || (c.id === "featured" && FEATURED_SOON)).map(({ id, name, tagline, genres, sort, track_count }) => ({ id, name, tagline, genres, sort, have: track_count, need: id === "featured" ? 1 : 5 })) };
 }
 function radioChannelNow(id) {
   const ch = openChannels().find((c) => c.id === id) ?? RADIO_CHANNELS[0];
@@ -392,6 +469,8 @@ function radioChannelNow(id) {
   return { ...base, track_count: ch.track_count, items: items.filter((x) => x.ends_ms > t), channel, block: null, next_block: null };
 }
 /* end Late Night Radio fixtures */
+// The player for other websites (scripts/mock-embed.mjs).
+const EMBED = mock_embed({ uuid, ME, P2, songs, radioTracks: RADIO_TRACKS, radioChannelNow });
 
 /* Profile extras fixtures: featured items (the view's shape) and collaborators from the demo request, relay and link */
 const featuredRow = (n, profileId, position, item) => {
@@ -453,7 +532,7 @@ export const tables = {
   }),
   collab_posts: collabs.map((c) => ({ ...c, author: mini(byId(c.author_id)) })),
   collab_replies: collabReplies.map((r) => ({ ...r, author: mini(byId(r.author_id)) })),
-  messages: messages.map((m) => ({ ...m, sender: mini(byId(m.sender_id)), recipient: mini(byId(m.recipient_id)) })),
+  messages: messages.map((m) => ({ ...m, sender: mini(byId(m.sender_id)), recipient: mini(byId(m.recipient_id)), song: songWithOwner(songs.find((s) => s.id === m.song_id)) })),
   songs: songs.map(songWithOwner),
   posts: posts.map((p) => ({ ...p, author: mini(byId(p.author_id)), song: songWithOwner(songs.find((s) => s.id === p.song_id)) })),
   comments: comments.map((c) => ({ ...c, author: mini(byId(c.author_id)) })),
@@ -461,8 +540,10 @@ export const tables = {
   post_likes: postLikes,
   follows: follows.map((f) => ({ ...f, follower: card(byId(f.follower_id)), followee: card(byId(f.followee_id)) })),
   genre_follows: genreFollows,
-  playlists: playlists.map((p) => ({ ...p, owner: mini(byId(p.owner_id)) })),
-  playlist_songs: playlistSongs.map((ps) => ({ ...ps, song: songWithOwner(songs.find((s) => s.id === ps.song_id)) })),
+  ...HOURS.tables,
+  // songs: what the album shelf on a profile embeds.
+  playlists: playlists.map((p) => ({ kind: "playlist", ...p, owner: mini(byId(p.owner_id)), people: MORE.peopleOf(p.id), songs: playlistSongs.filter((x) => x.playlist_id === p.id).map((x) => ({ position: x.position, song: songs.find((s) => s.id === x.song_id) })) })),
+  playlist_songs: playlistSongs.map((ps) => ({ ...ps, adder: MORE.adder(ps), song: songWithOwner(songs.find((s) => s.id === ps.song_id)) })),
   videos,
   forum_topics: topics.map((t) => ({ ...t, author: mini(byId(t.author_id)), song: songWithOwner(songs.find((s) => s.id === t.song_id)) })),
   forum_replies: forumReplies.map((r) => ({ ...r, author: mini(byId(r.author_id)) })),
@@ -493,10 +574,14 @@ export const tables = {
   profile_featured: profileFeatured,
   ...GIFTS.tables,
   ...CONVO.tables,
+  ...MOMENTS.tables,
   ...TREND.tables,
   ...COLLAB.tables,
   ...GROWTH.tables,
   ...TRACK.tables,
+  ...SENDS.tables,
+  ...MORE.tables,
+  ...EMBED.tables,
   chat_rooms: chatRooms,
   chat_messages: chatMessages,
   /* admin console: feature flags and roles (Demo You is an owner) */
@@ -504,6 +589,10 @@ export const tables = {
   /* admin console: launch posts (/admin/posts) */
   ...SOCIAL_TABLES,
 };
+
+const TALK = mock_talk({ uuid, iso, ME, P2, P3, tables, groups: MORE.groups, said: TOGETHER.said });
+
+const TOKENS = mock_tokens();
 
 const rpcs = {
   trending_songs: () => [
@@ -517,7 +606,25 @@ const rpcs = {
   ...COLLAB.rpcs,
   ...GROWTH.rpcs,
   ...TRACK.rpcs,
+  ...SENDS.rpcs,
+  ...MORE.rpcs,
   ...GUESS.rpcs,
+  ...EMBED.rpcs,
+  ...SWAP.rpcs,
+  ...TOOLS.rpcs,
+  ...HOURS.rpcs,
+  ...SHOUTS.rpcs,
+  ...TOGETHER.rpcs,
+  ...TALK.rpcs,
+  ...MOOD.rpcs,
+  radio_shout_may: () => true,
+  radio_call_add: () => uuid(6507),
+  radio_calls_done: () => [],
+  radio_call_heard_by: () => true,
+  radio_shout_drop: ({ p_id }) => SHOUTS.drop(p_id),
+  ...LISTENING.rpcs,
+  ...TOKENS.rpcs,
+  ...FEATURED_RPCS,
   /* admin console RPCs (scripts/mock-admin.mjs) */
   ...ADMIN_RPCS,
   radio_now: () => radioNow(),
@@ -532,6 +639,11 @@ const rpcs = {
     waiting.forEach((r) => Object.assign(r, { stream_license_at: new Date().toISOString(), stream_license_grace_until: null, pro_group: args.p_pro }));
     return waiting.length;
   },
+  radio_hosts_cast: () => ({
+    enabled: true, second_host: true, host: "main", second: "second",
+    hosts: [["main", "Dez", "kokoro-aoede"], ["chill", "Hush", "kokoro-nicole"], ["loud", "Pepper", "supertonic-f2"], ["second", "Pops", "supertonic-m5"]].map(([id, name, voice]) => ({ id, name, voice, prev_voice: null })),
+    cast: [["beats", "main", "second", ["R&B", "Soul"], "chill"], ["drift", "chill", "second"], ["indie", "chill", "second"], ["experimental", "loud", "second"], ["rush", "loud", null], ["heavy", "loud", null]].map(([channel, host, second, swap_genres = [], swap_host = null]) => ({ channel, host, second, swap_genres, swap_host })),
+  }),
   ...(NO_LINEUP ? {} : { radio_lineup: () => radioLineup(), radio_channel_now: (args) => radioChannelNow(args.p_channel) }),
   profile_collaborators: (args) => COLLABORATORS[args.p_profile] ?? [],
   set_profile_features: (args) => (Array.isArray(args.p_items) ? args.p_items.length : 0),
@@ -541,7 +653,6 @@ const rpcs = {
       .filter((t) => t.lineup_id === uuid(1601))
       .reverse()
       .map((t, i) => ({ take_id: t.id, letter: String.fromCharCode(65 + i), suno_url: t.suno_url, is_my_vote: lineupVotes.some((v) => v.take_id === t.id && v.voter_id === ME.id) })),
-  home_feed: () => posts.filter((p) => p.author_id === ME.id || follows.some((f) => f.follower_id === ME.id && f.followee_id === p.author_id)).sort((a, b) => b.created_at.localeCompare(a.created_at)),
 };
 
 /* ---------------- tiny PostgREST ---------------- */
@@ -617,12 +728,14 @@ export function mockRest(method, urlString, accept = "", user = ME, body = null)
     } catch {
       args = {};
     }
-    return json(200, fn ? fn(args) : null);
+    const out = fn ? fn(args) : null;
+    return out?.__error ? json(400, out.__error) : json(200, out);
   }
   const table = url.pathname.replace("/rest/v1/", "");
   const rows = applyFilters(tables[table] ?? [], url.searchParams);
   const range = { "content-range": `0-${Math.max(rows.length - 1, 0)}/${rows.length}` };
   if (method === "HEAD") return { status: 200, headers: { ...CORS, ...range }, body: null };
+  if (method === "POST" && body && /^(messages|chat_messages)$/.test(table)) TALK.post(table, JSON.parse(body));
   if (method !== "GET") return json(201, { id: uuid(999) });
   const single = accept.includes("vnd.pgrst.object");
   return json(200, single ? (rows[0] ?? null) : rows, range);
@@ -651,7 +764,8 @@ export const MOCK_ROUTES = [
   ["explore-musicians", "/explore?tab=musicians", "Demo Newcomer"],
   ["explore-genres", "/explore?tab=genres", "Lo-fi"],
   ["explore-genre-soul", "/explore?tab=genres&genre=Soul", "Demo song: Porch Light"],
-  ["song-new", "/songs/new", "Which tool did you make it with?"],
+  ["song-new", "/songs/new", "Put your song files in here"],
+  ["song-new-form", "/songs/new?tool=suno", "Which tool did you make it with?"],
   ["song-new-treblo", "/songs/new?tool=treblo", "Link to the song on Treblo"],
   ["song-new-udio", "/songs/new?tool=udio", "They open on udio.com"],
   ["song-new-eleven", "/songs/new?tool=eleven_music", "Enterprise music license"],
@@ -695,7 +809,11 @@ export const MOCK_ROUTES = [
   ["terms", "/terms", "Terms"],
   ["privacy", "/privacy", "Privacy"],
   ["copyright", "/copyright", "Copyright"],
+  ["child-safety", "/child-safety", "Child safety"],
   ["help", "/help", "Words we use"],
+  ["help-search", "/help?q=cant+log+in", "I can't sign in"],
+  ["help-nothing", "/help?q=zzzzzz", "No guide for that yet"],
+  ...GUIDE_SLUGS.map((s) => [`guide-${s}`, `/help/${s}`, "Read next"]),
   ["not-found", "/this-page-does-not-exist", "ONUS"],
   ["song-missing", `/songs/${missing}`, "Song not found"],
   ...IDEAS_B.mockRoutes,
@@ -730,16 +848,18 @@ export const MOCK_ROUTES = [
   /* Late Night Radio routes */
   ["radio", "/radio", "Demo song: Night Bus Home"],
   ["radio-up-next", "/radio", "Demo song: Paper Boats"],
-  ["radio-host-caption", "/radio", "On the mic: Vesper"],
+  ["radio-host-caption", "/radio", "On the mic: Dez"],
   ["radio-my-tracks", "/radio", "Your songs on the radio"],
   ["song-file-owner", `/songs/${uuid(701)}`, "Audio file attached"],
   ["song-file-other", `/songs/${uuid(702)}`, "This song can play in the ONUS app"],
   ["play-radio", "/play", "ONUS Radio"],
-  ["help-radio", "/help", "Host voice"],
+  ["help-radio", "/help", "All of them are AI voices"],
   ["radio-channels", "/radio", NO_LINEUP ? "One station for everyone" : "ONUS Heavy"],
   ["radio-schedule", "/radio", NO_LINEUP ? "Demo song: Night Bus Home" : "Today on ONUS Radio"],
   ["radio-channel-heavy", "/radio?ch=heavy", NO_LINEUP ? "Demo song: Night Bus Home" : "Coming up on ONUS Heavy"],
   ["radio-channel-human", "/radio?ch=human", NO_LINEUP ? "Demo song: Night Bus Home" : "Coming up on ONUS Human"],
+  ["radio-channel-featured", "/radio?ch=featured", NO_LINEUP ? "Demo song: Night Bus Home" : FEATURED_SOON ? "ONUS Featured opens with its first song" : "One song a month, and you choose it"],
+  ["radio-channel-rush", "/radio?ch=rush", NO_LINEUP ? "Demo song: Night Bus Home" : RUSH_OPEN ? "Coming up on ONUS Rush" : "ONUS Rush isn't on yet"],
   ["radio-channel-closed", "/radio?ch=picks", "Demo song: Night Bus Home"],
   ["radio-channel-unknown", "/radio?ch=nope", "Demo song: Night Bus Home"],
   /* end Late Night Radio routes */
@@ -753,7 +873,7 @@ export const MOCK_ROUTES = [
   ["settings-featured-list", "/settings", "2 of 6 used"],
   ["explore-open-collabs", "/explore?tab=musicians&open=collabs", "Open to collabs"],
   ["collabs-find-people", "/collabs", "Find people open to collabs"],
-  ["help-collaborators", "/help", "Collaborators on a profile"],
+  ["help-first", "/help", "What are you stuck on?"],
   /* end profile extras routes */
   ...GIFTS.mockRoutes,
   ...CONVO.mockRoutes,
@@ -761,16 +881,27 @@ export const MOCK_ROUTES = [
   ...COLLAB.mockRoutes,
   ...GROWTH.mockRoutes,
   ...TRACK.mockRoutes,
+  ...SENDS.mockRoutes,
+  ...MORE.mockRoutes,
   /* chat (Discord bridge) */
   ["chat", "/chat", "Feedback on songs"],
   ["chat-last", "/chat", "Demo You: Demo reply: me, a slow one."],
   ["chat-room", "/chat/general", "Demo message from Discord"],
   ["chat-room-discord-note", "/chat/general", "This room is linked to the ONUS Discord server"],
-  ["chat-room-reply", "/chat/general", "Replying to Demo Discord Friend"],
+  ["chat-room-reply", "/chat/general", "Answers Demo Discord Friend"],
   ["chat-room-unlinked", "/chat/collabs", "Demo: looking for a singer"],
   ["chat-missing", "/chat/nope", "That chat room was not found"],
   /* admin console */
   ...GUESS.routes,
+  ...EMBED.routes,
+  ...SWAP.mockRoutes,
+  ...TOOLS.mockRoutes,
+  ...HOURS.mockRoutes,
+  ...SHOUTS.mockRoutes,
+  ...TOGETHER.mockRoutes,
+  ...MOOD.mockRoutes,
+  ...MOMENTS.mockRoutes,
+  ...LISTENING.mockRoutes,
   ...ADMIN_MOCK_ROUTES,
   ...SOCIAL_MOCK_ROUTES,
 ];
@@ -809,7 +940,9 @@ export const LIVE_ROUTES = [
   ["terms", "/terms"],
   ["privacy", "/privacy"],
   ["copyright", "/copyright"],
+  ["child-safety", "/child-safety"],
   ["help", "/help"],
+  ["guide", "/help/song-on-the-radio"],
   ["not-found", "/this-page-does-not-exist"],
   ...IDEAS_B.liveRoutes,
   /* ideas-c routes */
@@ -831,5 +964,8 @@ export const LIVE_ROUTES = [
   ["chat", "/chat"],
   ["chat-room", "/chat/general"],
   ...GUESS.liveRoutes,
+  ...SWAP.liveRoutes,
+  ...TOOLS.liveRoutes,
+  ...HOURS.liveRoutes,
   ...ADMIN_LIVE_ROUTES,
 ];

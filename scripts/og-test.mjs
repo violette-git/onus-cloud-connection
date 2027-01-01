@@ -380,7 +380,7 @@ await test("sitemap: static pages, public songs and profiles, valid escaped XML"
   const xml = await res.text();
   assert.ok(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'));
   assert.ok(xml.trimEnd().endsWith("</urlset>"));
-  for (const p of ["/", "/radio", "/explore", "/collabs", "/requests", "/terms", "/privacy", "/copyright"]) assert.ok(xml.includes(`<loc>https://onus.example${p}</loc>`), p);
+  for (const p of ["/", "/radio", "/explore", "/collabs", "/requests", "/terms", "/privacy", "/copyright", "/child-safety"]) assert.ok(xml.includes(`<loc>https://onus.example${p}</loc>`), p);
   assert.ok(xml.includes(`<loc>https://onus.example/songs/${ID}</loc><lastmod>2026-12-20</lastmod>`));
   assert.equal(xml.split(`/songs/${ID}<`).length - 1, 1, "duplicate song listed once");
   assert.ok(xml.includes(`<loc>https://onus.example/songs/${ID2}</loc><changefreq>`), "upper-case id lower-cased, bad date dropped");
@@ -509,7 +509,7 @@ await test("dist/_worker.js (when built) is one module with a fetch handler", as
   void h;
   const routes = JSON.parse(readFileSync(join(root, "dist/_routes.json"), "utf8"));
   assert.equal(routes.version, 1);
-  assert.deepEqual(routes.include, ["/songs/*", "/u/*", "/requests/*", "/collabs/*", "/og/*", "/radio/*", "/api/*", "/collab/*", "/sitemap.xml"]);
+  assert.deepEqual(routes.include, ["/songs/*", "/u/*", "/requests/*", "/collabs/*", "/og/*", "/radio/*", "/api/*", "/collab/*", "/embed/*", "/sitemap.xml"]);
 });
 
 /* ------------------------------------------------------------------ */

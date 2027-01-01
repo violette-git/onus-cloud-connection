@@ -78,7 +78,7 @@ function ListenersBody() {
                         data={d.hourly.map((h) => ({ label: shortHour(h.hour), value: h.listeners }))}
                         hrefFor={(i) => `/admin/listeners?hour=${encodeURIComponent(d.hourly[i]!.hour)}${ch ? `&ch=${encodeURIComponent(ch)}` : ""}#ls-hourly`}
                         selected={hourIdx >= 0 ? hourIdx : null}
-                        linkHint={hourIdx >= 0 ? undefined : "Click an hour to look at it."}
+                        linkHint={hourIdx >= 0 ? undefined : "Press an hour to look at it."}
                       />
                       {hourIdx >= 0 && (
                         <p className="mt-3 text-sm text-fg-soft">
@@ -122,13 +122,13 @@ function ListenersBody() {
                             </AnyLink>
                             <span className="ml-2 font-mono text-xs text-fg-subtle">{c.channel_id}</span>
                           </Td>
-                          <Td right>
+                          <Td l="Now" right>
                             <span className={c.listeners_now > 0 ? "font-semibold text-flare-text" : "text-fg-subtle"}>{fmt(c.listeners_now)}</span>
                           </Td>
-                          <Td right>{fmt(c.minutes_today)}</Td>
-                          <Td right>{fmt(c.sessions_7d)}</Td>
-                          <Td right>{fmt1(c.avg_session_min_7d)} min</Td>
-                          <Td right>{fmt(c.peak_7d)}</Td>
+                          <Td l="Minutes today" right>{fmt(c.minutes_today)}</Td>
+                          <Td l="Sessions, 7 d" right>{fmt(c.sessions_7d)}</Td>
+                          <Td l="Avg session" right>{fmt1(c.avg_session_min_7d)} min</Td>
+                          <Td l="Peak, 7 d" right>{fmt(c.peak_7d)}</Td>
                         </LinkRow>
                       ))}
                     </tbody>

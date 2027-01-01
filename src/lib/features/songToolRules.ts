@@ -5,8 +5,10 @@
  * Tested by scripts/song-tools-test.mjs. The database calls live in songTools.ts.
  */
 import { AI_LEVELS, TOOL_BY_ID, toolInfo, toolLinkOk, type AiLevel, type ToolId } from "../tools";
-import { parseSunoUrl } from "../suno";
+import { findSunoLink } from "../suno";
+import { SUNO_LINK_WORDS } from "./new/sunoLink";
 import { normalizeModel } from "../models";
+import { SUNO_SONG_LINK_ERROR } from "./shared";
 
 export interface SongToolFields {
   tool: ToolId;
@@ -35,10 +37,13 @@ export function cleanCredits(v: string | null | undefined): string | null {
 /** Same pattern as songs_model_version_check. */
 export const MODEL_VERSION = /^[A-Za-z0-9 ._+-]{1,40}$/;
 
-/** The canonical Suno link the database reads the song id from, or null for anything else. */
+/**
+ * The canonical Suno link the database reads the song id from, or null for anything else. A short link is null here:
+ * the forms look it up first (settleSunoLink in sunoLink.ts).
+ */
 export function canonicalSunoUrl(value: string | undefined | null): string | null {
-  const p = parseSunoUrl(value ?? "");
-  return p?.kind === "song" ? `https://suno.com/song/${p.id}` : null;
+  const p = findSunoLink(value ?? "");
+  return p?.kind === "song" ? p.url : null;
 }
 
 /** requireAiLevel: the song forms (add and edit) need an AI label; the artist picks it, ONUS never guesses. */
@@ -53,10 +58,7 @@ export function validateSongTool(v: SongToolFields, opts: { requireAiLevel?: boo
     const raw = (v.sunoUrl ?? "").trim();
     if (!raw) e.sunoUrl = "Paste the link to your song on Suno.";
     else if (!canonicalSunoUrl(raw))
-      e.sunoUrl =
-        parseSunoUrl(raw)?.kind === "short"
-          ? "Short links do not include the song id. Open the link, then copy the full song link from the address bar."
-          : "Use a song link like https://suno.com/song/... from Share > Copy link.";
+      e.sunoUrl = findSunoLink(raw)?.kind === "short" ? SUNO_LINK_WORDS.unreachable : SUNO_SONG_LINK_ERROR;
   } else {
     const src = (v.sourceUrl ?? "").trim();
     if (!src && info.linkOnly) e.sourceUrl = `Paste the link to your song on ${info.label}. ${info.label} songs are links on ONUS.`;

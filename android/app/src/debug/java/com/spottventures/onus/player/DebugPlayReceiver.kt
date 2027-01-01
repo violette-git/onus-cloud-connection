@@ -26,6 +26,10 @@ class DebugPlayReceiver : BroadcastReceiver() {
             pretendCar(context)
             return
         }
+        if (intent.action == ACTION_BLEND) {
+            blend(context, intent)
+            return
+        }
         if (intent.action == ACTION_RADIO) {
             // --es cmd pause|play|boundary: the user's pause and play (through the session, like
             // the car), or a forced song boundary that must not start playback while paused.
@@ -88,6 +92,33 @@ class DebugPlayReceiver : BroadcastReceiver() {
                 releaseSoon(future, pending)
             } catch (e: Exception) {
                 Log.e(TAG, "debug play failed", e)
+                MediaController.releaseFuture(future)
+                pending.finish()
+            }
+        }, ContextCompat.getMainExecutor(app))
+    }
+
+    /**
+     * Two songs in a row, from a moment before the first one ends (.github/scripts/android-blend.sh):
+     *   -a com.spottventures.onus.DEBUG_BLEND --es one <id> --es two <id> --es urls "<https audio> <https audio>" --ei from <ms>
+     */
+    private fun blend(context: Context, intent: Intent) {
+        val ids = listOf(intent.getStringExtra("one") ?: return, intent.getStringExtra("two") ?: return)
+        val urls = (intent.getStringExtra("urls") ?: return).split(" ")
+        if (urls.size != 2 || urls.any { !it.startsWith("https://") }) return
+        val app = context.applicationContext
+        val pending = goAsync()
+        val future = MediaController.Builder(app, SessionToken(app, ComponentName(app, PlaybackService::class.java))).buildAsync()
+        future.addListener({
+            try {
+                val c = future.get()
+                c.setMediaItems(ids.mapIndexed { i, id -> pageSong(id, "Test ${i + 1}", "ONUS test", "", urls[i], false) }, 0, intent.getIntExtra("from", 0).toLong())
+                c.prepare()
+                c.play()
+                Log.i(TAG, "debug blend started")
+                releaseSoon(future, pending)
+            } catch (e: Exception) {
+                Log.e(TAG, "debug blend failed", e)
                 MediaController.releaseFuture(future)
                 pending.finish()
             }
@@ -171,6 +202,7 @@ class DebugPlayReceiver : BroadcastReceiver() {
     }
 
     companion object {
+        private const val ACTION_BLEND = "com.spottventures.onus.DEBUG_BLEND"
         private const val ACTION_RADIO = "com.spottventures.onus.DEBUG_RADIO"
         private const val ACTION_CAR = "com.spottventures.onus.DEBUG_CAR"
         private const val TAG = "OnusDebugPlay"

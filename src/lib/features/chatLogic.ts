@@ -20,6 +20,7 @@ export interface ChatMessage {
   reply_to: string | null;
   created_at: string;
   edited_at: string | null;
+  reactions?: Array<{ emoji: string; user_id: string; created_at: string }>;
   author?: ChatAuthor | null;
 }
 
@@ -88,4 +89,14 @@ export function parseChannelInput(raw: string): { ok: true; value: string | null
   if (!v) return { ok: true, value: null };
   if (!DISCORD_CHANNEL_ID.test(v)) return { ok: false, error: "A Discord channel id is a long number, like 112233445566778899." };
   return { ok: true, value: v };
+}
+
+/**
+ * Where to ask for a sync with Discord. onus.social holds the Discord settings; the app opens
+ * app.onus.social or a *.onus-2rv.pages.dev address, which have none, so from there the chat asks onus.social itself.
+ */
+export function chatSyncUrl(slug: string, host: string, sent = false): { url: string; cross: boolean } {
+  const path = `/api/chat/sync?room=${encodeURIComponent(slug)}${sent ? "&sent=1" : ""}`;
+  const cross = host === "app.onus.social" || host.endsWith(".onus-2rv.pages.dev");
+  return { url: cross ? `https://onus.social${path}` : path, cross };
 }

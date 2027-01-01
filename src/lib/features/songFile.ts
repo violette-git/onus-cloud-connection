@@ -71,6 +71,8 @@ export interface SongFile {
   pro_group: ProGroup | null;
   /** Older files keep playing until this time while they wait for the streaming permission. */
   stream_license_grace_until: string | null;
+  /** Why the file waits for a look by ONUS before it plays. Missing on a database without the one box migration. */
+  held_reason?: FileHeld | null;
   created_at: string;
 }
 
@@ -81,10 +83,11 @@ export const songFileKeys = {
   unlicensed: ["song-file", "unlicensed"] as const,
 };
 
+/** What the song page and the owner's box read of a file. */
 const SONG_FILE_SELECT =
-  "id, song_id, uploader_id, status, on_radio, explicit, duration_ms, content_type, byte_size, car_r2_key, car_byte_size, suno_plan, paid_download_confirmed_at, radio_grace_until, stream_license_at, pro_group, stream_license_grace_until, created_at";
+  "id, song_id, uploader_id, status, on_radio, explicit, duration_ms, content_type, byte_size, car_r2_key, car_byte_size, suno_plan, paid_download_confirmed_at, radio_grace_until, stream_license_at, pro_group, stream_license_grace_until, held_reason, created_at";
 
-/** The song's file: active for everyone, hidden too for its uploader (the table's rules decide). */
+/** The song's file: active for everyone, hidden too for its uploader (the table's rules decide). Names its columns, because some of the others are not for every reader. */
 export async function fetchSongFile(songId: string): Promise<SongFile | null> {
   const list = rows<SongFile>(
     await supabase.from("radio_tracks").select(SONG_FILE_SELECT).eq("song_id", songId).neq("status", "removed").order("created_at", { ascending: false }).limit(1),
@@ -218,6 +221,14 @@ async function accessToken(): Promise<string> {
   return token;
 }
 
+/** Why a file waits for a check by ONUS before it plays on the radio or in the app. Its song is up either way. */
+export type FileHeld = "other_name" | "name_taken" | "same_song";
+export const HELD_WORDS: Record<FileHeld, string> = {
+  other_name: "It's on your page. The file names another Suno account, so ONUS takes a look before it plays on the radio or in the app.",
+  name_taken: "It's on your page. Another artist on ONUS uses the Suno name in this file, so ONUS takes a look before it plays on the radio or in the app.",
+  same_song: "It's on your page. The same song is on another page too, so ONUS takes a look before it plays on the radio or in the app.",
+};
+
 export interface SongFileUpload {
   songId: string;
   file: File;
@@ -232,7 +243,7 @@ export interface SongFileUpload {
 /** Sends the original and the car copy in one request (original bytes, then car bytes; `split` says where). */
 export async function uploadSongFile(
   u: SongFileUpload,
-): Promise<{ durationMs: number; carCopy: boolean; trackId: string | null; rightsNote: string | null; checking: boolean }> {
+): Promise<{ durationMs: number; carCopy: boolean; trackId: string | null; rightsNote: string | null; checking: boolean; held: FileHeld | null }> {
   const token = await accessToken();
   const params = new URLSearchParams({
     song: u.songId,
@@ -254,7 +265,7 @@ export async function uploadSongFile(
     };
     xhr.onerror = () => reject(new Error("The upload stopped. Check your connection and try again."));
     xhr.onload = () => {
-      let res: { error?: string; duration_ms?: number; car_copy?: boolean; track?: { id?: unknown } | null; rights_note?: unknown; checking?: unknown } = {};
+      let res: { error?: string; duration_ms?: number; car_copy?: boolean; track?: { id?: unknown } | null; rights_note?: unknown; checking?: unknown; held?: unknown } = {};
       try {
         res = JSON.parse(xhr.responseText) as typeof res;
       } catch {
@@ -267,6 +278,7 @@ export async function uploadSongFile(
           trackId: typeof res.track?.id === "string" ? res.track.id : null,
           rightsNote: typeof res.rights_note === "string" ? res.rights_note : null,
           checking: res.checking === true,
+          held: res.held === "other_name" || res.held === "name_taken" || res.held === "same_song" ? res.held : null,
         });
       else reject(new Error(res.error ?? (xhr.status === 404 ? "Song files are not switched on yet." : "ONUS could not add the file just now. Try again in a minute.")));
     };
@@ -274,7 +286,7 @@ export async function uploadSongFile(
   });
 }
 
-/* ------------------------------------------------------------------ the "Add song files" screen */
+/* ------------------------------------------------------------------ the "Add songs" box */
 
 export interface MySongForFiles {
   id: string;
@@ -283,6 +295,13 @@ export interface MySongForFiles {
   cover_url: string | null;
   cover_checked_at: string | null;
   created_at: string;
+  made_with: string | null;
+  ai_level: string | null;
+  genres: string[] | null;
+  style: string | null;
+  credits: string | null;
+  /** The song's page on another tool's or music site. */
+  source_url: string | null;
   /** "active" or "hidden" when the song already has a file, null when it has none. */
   file_status: "active" | "hidden" | null;
 }
@@ -295,7 +314,7 @@ export const bulkFileKeys = {
 /** All of the person's ONUS songs, each marked with whether it already has a file. */
 export async function listMySongsForFiles(uid: string): Promise<MySongForFiles[]> {
   const [songs, files] = await Promise.all([
-    supabase.from("songs").select("id, title, suno_song_id, cover_url, cover_checked_at, created_at").eq("owner_id", uid).order("created_at", { ascending: false }).limit(500),
+    supabase.from("songs").select("id, title, suno_song_id, cover_url, cover_checked_at, created_at, made_with, ai_level, genres, style, credits, source_url").eq("owner_id", uid).order("created_at", { ascending: false }).limit(500),
     supabase.from("radio_tracks").select("song_id, status").eq("uploader_id", uid).neq("status", "removed").limit(1000),
   ]);
   const songRows = rows<Omit<MySongForFiles, "file_status">>(songs);

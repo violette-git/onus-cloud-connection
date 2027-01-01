@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { baseName, matchFiles, matchOne, newSongTitle, normalizeTitle, sunoIdInName, withoutSuffix } from "../src/lib/fileMatch.ts";
+import { baseName, fileTitles, matchFiles, matchOne, matchTitle, newSongTitle, normalizeTitle, sunoIdInName, withoutSuffix } from "../src/lib/fileMatch.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const fixtures = JSON.parse(readFileSync(join(root, "scripts/fixtures/song-titles.json"), "utf8"));
@@ -129,6 +129,45 @@ t("two files for one song: the first keeps it", () => {
   assert.equal(r[2].kind, "matched");
   const again = matchFiles(["prague.mp3"], songs, [byTitle("prague")]);
   assert.deepEqual(again[0], { kind: "taken", songId: byTitle("prague") });
+});
+
+t("the id inside a file beats its name, and keeps another take with the same title apart", () => {
+  const s = fixtures.find((x) => x.title === "fever dream");
+  assert.deepEqual(matchOne("prague.mp3", songs, { title: "prague", sunoId: s.id }), { kind: "matched", songId: byTitle("fever dream"), how: "suno-id" });
+  const other = "11111111-2222-4333-8444-555555555555";
+  assert.deepEqual(matchOne("prague.mp3", songs, { title: "prague", sunoId: other }), { kind: "none" });
+  const noId = songs.map((x) => (x.title === "prague" ? { ...x, suno_song_id: null } : x));
+  assert.deepEqual(matchOne("prague.mp3", noId, { title: "prague", sunoId: other }), { kind: "matched", songId: byTitle("prague"), how: "title" });
+});
+
+t("the title inside a file is tried before its name", () => {
+  assert.deepEqual(matchOne("track 07.mp3", songs, { title: "Prague" }), { kind: "matched", songId: byTitle("prague"), how: "title" });
+  assert.deepEqual(matchOne("prague.mp3", songs, { title: "a name nobody has" }), { kind: "matched", songId: byTitle("prague"), how: "title" });
+});
+
+t("a song made with another tool is pointed at, never matched", () => {
+  const treblo = songs.map((x) => (x.title === "prague" ? { ...x, suno_song_id: null, otherTool: true } : x));
+  assert.deepEqual(matchOne("prague.mp3", treblo), { kind: "other-tool", songId: byTitle("prague") });
+  assert.deepEqual(matchOne("prague.mp3", treblo, { title: "prague", sunoId: "11111111-2222-4333-8444-555555555555" }), { kind: "none" });
+  const both = [...songs, { id: "x", title: "Prague!", otherTool: true }];
+  assert.deepEqual(matchOne("prague.mp3", both), { kind: "matched", songId: byTitle("prague"), how: "title" });
+});
+
+t("a file's names are its inside title, its own name, and that without a counter or an id", () => {
+  assert.deepEqual(fileTitles("Demo take (2).mp3", "Demo inside"), ["Demo inside", "Demo take (2)", "Demo take"]);
+  assert.deepEqual(fileTitles("Demo take 11111111-2222-4333-8444-555555555555.wav"), ["Demo take"]);
+});
+
+t("with its tool known, a file finds the one song with its whole title", () => {
+  const own = [{ id: "a", title: "Demo Alley" }, { id: "b", title: "Demo Bridge", hasFile: true }, { id: "c", title: "Demo Canal" }, { id: "d", title: "demo canal!" }, { id: "e", title: "Demo Dock" }, { id: "f", title: "Demo dock", hasFile: true }];
+  const find = (name, inside) => matchTitle(fileTitles(name, inside), own);
+  assert.deepEqual(find("demo_alley (1).mp3"), { kind: "matched", songId: "a", how: "title" });
+  assert.deepEqual(find("track 07.mp3", "Demo Alley"), { kind: "matched", songId: "a", how: "title" });
+  assert.deepEqual(find("Demo Bridge.wav"), { kind: "has-file", songId: "b" });
+  assert.deepEqual(find("Demo Canal.wav"), { kind: "ambiguous", songIds: ["c", "d"] });
+  assert.deepEqual(find("Demo Dock.wav"), { kind: "matched", songId: "e", how: "title" });
+  assert.deepEqual(find("Demo Alley (live).mp3"), { kind: "none" }, "a near title is another song");
+  assert.deepEqual(matchTitle([], own), { kind: "none" });
 });
 
 t("every real title finds itself from a plain Suno style download name", () => {

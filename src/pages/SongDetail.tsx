@@ -1,19 +1,24 @@
-import { useEffect, useState } from "react";
-import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import { Suspense, lazy, useEffect, useState } from "react";
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Gift, Music2, Pencil, Trash2 } from "lucide-react";
+import { Clapperboard, Gift, Music2, Pencil, Trash2 } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { supabase } from "../lib/supabase";
 import { SONG_SELECT } from "../lib/selects";
 import type { ProfileMini, Song } from "../lib/types";
 import { displayName, formatDate } from "../lib/format";
+import { signal } from "../lib/track";
+import { rememberArrival, rememberSong, takeArrival } from "../lib/trendSignals";
 import { friendlyError } from "../lib/errors";
 import { useTitle } from "../hooks/useDocumentTitle";
 import { useSongStats } from "../hooks/useSocial";
+import { usePlayables } from "../app/songs";
 import { Avatar } from "../components/Avatar";
+import { SongMarks } from "../components/TrendTags";
+import { GuideLink } from "../components/GuideLink";
 import { SongCoverPlate } from "../components/CoverPlate";
-import { ListeningTape, SignalBars } from "../components/OnAir";
-import { useIsOnAir } from "../lib/onAir";
+import { SongCoverTool } from "../components/SongCoverTool";
+import { MarkTape, SignalBars, useSongMark } from "../components/OnAir";
 import { ConfirmDialog, Modal } from "../components/Dialog";
 import { AddToPlaylistButton } from "../components/Playlists";
 import { ReportButton } from "../components/ReportButton";
@@ -22,6 +27,8 @@ import { formatCount } from "../components/Social";
 import { SongConversation } from "../components/conversation/SongConversation";
 import { SongVoteBar } from "../components/conversation/SongVoteBar";
 import { SongEditForm } from "../components/SongForm";
+import { RepostButton } from "../components/repost/RepostButton";
+import { SendSongButton } from "../components/send/SendSongButton";
 import { SongMiniLink } from "../components/Songs";
 import { EmptyState, ErrorState, PageLoading } from "../components/States";
 import { WeatherTakesPlayer } from "../components/WeatherTakes";
@@ -39,9 +46,15 @@ import { ExplicitBadge, SongFileNote, SongFilePanel, useSongFile } from "../comp
 import { AiLabelQuickPick, SongRadioLine, SongToolBadges } from "../components/SongToolFields";
 import { updateSongTool } from "../lib/features/songTools";
 import { toolInfo } from "../lib/tools";
+import { FeaturedSongPanel } from "../components/radio-player/Featured";
 import { CuratorSendPanel, SongPicks } from "../components/growth/CuratorSend";
+import { SwapSongPanel } from "../components/growth/SwapSong";
+import { SongEmbedButton } from "../components/embed/EmbedCode";
 import { SongVideos } from "../components/Videos";
 import { GuessHookPanel, SongFoolRate } from "../components/growth/GuessHook";
+import { IfUsed } from "../components/MyOnus";
+
+const ClipMaker = lazy(() => import("../components/ClipMaker"));
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -85,7 +98,7 @@ function MoreFrom({ song }: { song: Song }) {
 
 export default function SongDetail() {
   const { id = "" } = useParams();
-  const { user } = useAuth();
+  const { user, loading: signingIn } = useAuth();
   const navigate = useNavigate();
   const qc = useQueryClient();
   const toast = useToast();
@@ -108,13 +121,37 @@ export default function SongDetail() {
   useTitle(song?.title);
   const stats = useSongStats(song ? [song.id] : []);
   const songFile = useSongFile(song?.id);
-  const { hash } = useLocation();
+  const audio = usePlayables(valid ? [id] : []).data?.get(id)?.audio;
+  const { hash, key: visit } = useLocation();
+  // /songs/<id>#clip opens the clip maker (the app's More sheet and the website use the same address).
+  const [clipFor, setClipFor] = useState<string | null>(null);
+  useEffect(() => {
+    if (hash === "#clip") setClipFor(id);
+  }, [hash, id, visit]);
+  // /songs/<id>#edit opens the edit form for its owner (the "Finish these" list sends people there).
+  useEffect(() => {
+    if (hash === "#edit" && user && song?.owner_id === user.id) setEditing(true);
+  }, [hash, song?.owner_id, user, visit]);
   // Right after posting a song from another tool, /songs/<id>#song-file lands on the file box.
   useEffect(() => {
     if (hash !== "#song-file" || !song) return;
     const t = window.setTimeout(() => document.getElementById("song-file")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
     return () => window.clearTimeout(t);
   }, [hash, song]);
+
+  // What trending counts from this page: someone a shared link brought in, and a follow that follows.
+  const [search, setSearch] = useSearchParams();
+  const shared = search.get("via") === "share";
+  const ownerId = song?.owner_id;
+  useEffect(() => {
+    if (!ownerId || !valid) return;
+    rememberSong(ownerId, id);
+    if (shared) {
+      rememberArrival(id);
+      setSearch((p) => (p.delete("via"), p), { replace: true, preventScrollReset: true });
+    }
+    if (user && takeArrival(id)) signal("share", id);
+  }, [id, ownerId, setSearch, shared, user, valid]);
 
   if (!valid) return <Missing />;
   if (q.isLoading) return <PageLoading />;
@@ -176,6 +213,7 @@ export default function SongDetail() {
                 )}
               </div>
               <SongToolBadges song={song} className="mt-4" ownerSongId={isOwner ? song.id : undefined} />
+              <SongMarks songId={song.id} className="mt-3" />
               {song.credits ? (
                 <p className="mt-2 max-w-prose text-sm text-fg-soft [overflow-wrap:anywhere]">
                   <span className="font-semibold text-fg">Credits: </span>
@@ -184,6 +222,7 @@ export default function SongDetail() {
               ) : null}
               {isOwner && !song.ai_level ? <AiLabelQuickPick songId={song.id} className="mt-3" /> : null}
               <SongRadioLine song={song} file={file} className="mt-3" />
+              {isOwner && file !== undefined && !(file?.status === "active" && file.on_radio) && <GuideLink to="song-not-on-the-radio" className="ml-3">Get it on the radio</GuideLink>}
               {!isOwner && <SongFileNote file={file} />}
               {(song.genres?.length ?? 0) > 0 && (
                 <div className="mt-4 flex flex-wrap gap-1.5">
@@ -205,18 +244,28 @@ export default function SongDetail() {
 
           <div className="flex flex-wrap items-center gap-2">
             <AddToPlaylistButton songId={song.id} songTitle={song.title} />
+            <SendSongButton song={song} />
+            <RepostButton song={song} ownerId={song.owner_id} />
             <ShareButton
               path={`/songs/${song.id}`}
               flyer={{ kind: "Song", title: song.title, seed: song.id, plateTitle: song.title, handle: song.owner?.handle, tags: song.genres }}
             />
+            <SongEmbedButton song={song} owner={isOwner ? song.owner_id : null} hasFile={file?.status === "active"} />
             {isOwner && (
               <>
+                {audio && (
+                  <Button variant="secondary" size="sm" className="min-h-11 sm:min-h-0" onClick={() => setClipFor(song.id)} aria-expanded={clipFor === song.id}>
+                    <Clapperboard className="h-4 w-4" aria-hidden /> Make a clip
+                  </Button>
+                )}
                 <Button variant="secondary" size="sm" onClick={() => setEditing(true)}>
                   <Pencil className="h-4 w-4" aria-hidden /> Edit
                 </Button>
-                <ButtonLink to={`/seals/new?song=${song.id}`} variant="secondary" size="sm">
-                  <Gift className="h-4 w-4" aria-hidden /> Seal this song
-                </ButtonLink>
+                <IfUsed to="/seals">
+                  <ButtonLink to={`/seals/new?song=${song.id}`} variant="secondary" size="sm">
+                    <Gift className="h-4 w-4" aria-hidden /> Seal this song
+                  </ButtonLink>
+                </IfUsed>
                 <Button variant="ghost" size="sm" className="text-danger hover:bg-danger/10 hover:text-danger" onClick={() => setDeleting(true)}>
                   <Trash2 className="h-4 w-4" aria-hidden /> Remove
                 </Button>
@@ -224,6 +273,20 @@ export default function SongDetail() {
             )}
             {!isOwner && <ReportButton targetType="song" targetId={song.id} className="ml-auto" />}
           </div>
+
+          {isOwner && clipFor === song.id && audio && (
+            <Suspense fallback={<div className="skeleton h-64 w-full" aria-busy="true" />}>
+              <ClipMaker song={song} src={audio} durationMs={file?.duration_ms ?? 0} onClose={() => setClipFor(null)} />
+            </Suspense>
+          )}
+          {!user && !signingIn && hash === "#clip" && (
+            <section className="card p-5 sm:p-6">
+              <p className="text-sm text-fg-soft">Is this your song? Sign in to make a video clip of it.</p>
+              <ButtonLink to={`/auth?next=${encodeURIComponent(`/songs/${song.id}#clip`)}`} className="mt-3">
+                Sign in
+              </ButtonLink>
+            </section>
+          )}
 
           {isOwner && (
             <SongFilePanel
@@ -235,8 +298,10 @@ export default function SongDetail() {
               radioOk={song.radio_ok !== false}
             />
           )}
-          {isOwner && <CuratorSendPanel songId={song.id} />}
-          {isOwner && <GuessHookPanel songId={song.id} previewKey={file?.status === "active" ? file.car_r2_key : null} />}
+          {isOwner && <FeaturedSongPanel songId={song.id} />}
+          <IfUsed to="/curators">{isOwner && <CuratorSendPanel songId={song.id} />}</IfUsed>
+          <IfUsed to="/swap">{isOwner && <SwapSongPanel songId={song.id} />}</IfUsed>
+          <IfUsed to="/guess">{isOwner && <GuessHookPanel songId={song.id} previewKey={file?.status === "active" ? file.car_r2_key : null} />}</IfUsed>
 
           {song.description && (
             <section className="card p-5 sm:p-6">
@@ -250,28 +315,31 @@ export default function SongDetail() {
           <SongLyrics song={song} isOwner={isOwner} />
           {isSuno ? <SongMadeWith sunoSongId={song.suno_song_id} /> : null}
           <FamilySection song={song} />
-          <HappyAccidents songId={song.id} ownerId={song.owner_id} />
+          <IfUsed to="/vault"><HappyAccidents songId={song.id} ownerId={song.owner_id} /></IfUsed>
 
           <SongConversation songId={song.id} ownerId={song.owner_id} voteBar={false} />
         </div>
 
         <aside className="min-w-0 space-y-4 lg:sticky lg:top-24 lg:self-start">
-          <SongFoolRate songId={song.id} />
+          <IfUsed to="/guess"><SongFoolRate songId={song.id} /></IfUsed>
           <SongCredits songId={song.id} viewerId={user?.id} />
           <MoreFrom song={song} />
-          <SongRecipes song={song} />
-          {!isOwner && (
-            <section className="card p-5">
-              <p className="text-sm text-fg-muted">Want a song like this made for you?</p>
-              <ButtonLink to="/requests/new" size="sm" className="mt-3">
-                Request a song
-              </ButtonLink>
-            </section>
-          )}
+          <IfUsed to="/recipes"><SongRecipes song={song} /></IfUsed>
+          <IfUsed to="/requests">
+            {!isOwner && (
+              <section className="card p-5">
+                <p className="text-sm text-fg-muted">Want a song like this made for you?</p>
+                <ButtonLink to="/requests/new" size="sm" className="mt-3">
+                  Request a song
+                </ButtonLink>
+              </section>
+            )}
+          </IfUsed>
         </aside>
       </div>
 
       <Modal open={editing} onClose={() => setEditing(false)} title="Edit song">
+        <SongCoverTool song={song} />
         <SongEditForm
           initial={{ title: song.title, description: song.description ?? "", genres: song.genres ?? [] }}
           tool={{
@@ -331,13 +399,13 @@ export default function SongDetail() {
 
 /** The big cover plate; while the song is marked as listening it carries the tape and the level bars. */
 function SongPlate({ song }: { song: Song }) {
-  const onAir = useIsOnAir(song.id);
+  const onAir = useSongMark(song.id);
   return (
-    <SongCoverPlate song={song} title={song.title} cut="lg" className={cx("w-40 sm:w-56", onAir && "moving:bold:animate-plate-misregister")}>
+    <SongCoverPlate song={song} title={song.title} cut="lg" className={cx("w-40 sm:w-56", onAir === "playing" && "moving:bold:animate-plate-misregister")}>
       {onAir && (
         <>
-          <ListeningTape className="absolute -left-2 -top-3 z-10" />
-          <SignalBars className="absolute bottom-2.5 right-2.5 h-7 rounded-sm bg-ink-950/85 p-1.5 text-flare-text" />
+          <MarkTape mark={onAir} className="absolute -left-2 -top-3 z-10" />
+          {onAir === "playing" && <SignalBars className="absolute bottom-2.5 right-2.5 h-7 rounded-sm bg-ink-950/85 p-1.5 text-flare-text" />}
         </>
       )}
     </SongCoverPlate>

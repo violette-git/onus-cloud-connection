@@ -256,7 +256,7 @@ case "$KIND" in book|again*) true ;; *) false ;; esac && { timeout 10 adb emu un
 sh_ am start -W -n "$PKG/.MainActivity" >> "$OUT/raw/install.txt"
 sleep 15
 sh_ "am start -a android.intent.action.VIEW -d 'onus://open/explore?tab=trending' $PKG" >> "$OUT/raw/install.txt"
-ROW='(() => { const b = [...document.querySelectorAll(".oa-row .oa-main")].find((x) => /^Play /.test(x.getAttribute("aria-label") ?? "")); if (!b) return null; b.scrollIntoView({ block: "center" }); const r = b.getBoundingClientRect(); return [Math.round((r.x + r.width / 2) * devicePixelRatio), Math.round((r.y + r.height / 2) * devicePixelRatio)]; })()'
+ROW='(() => { const b = [...document.querySelectorAll(".oa-row:not([data-embed]) .oa-main")].find((x) => /^Play /.test(x.getAttribute("aria-label") ?? "")); if (!b) return null; b.scrollIntoView({ block: "center" }); const r = b.getBoundingClientRect(); return [Math.round((r.x + r.width / 2) * devicePixelRatio), Math.round((r.y + r.height / 2) * devicePixelRatio)]; })()'
 SPOT=null
 for _ in 1 2 3 4 5 6 7 8 9 10 11 12; do
   SPOT=$(ask "$ROW"); [ -n "$SPOT" ] && [ "$SPOT" != null ] && break; sleep 3

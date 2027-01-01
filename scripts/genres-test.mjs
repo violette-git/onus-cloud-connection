@@ -43,11 +43,21 @@ test("r&b spellings", () => {
   assert.deepEqual(pickGenres("r and b slow jam", K), ["R&B"]);
   assert.deepEqual(pickGenres("90s R&B", K), ["R&B"]);
 });
-test("edm, dnb and drum and bass are Electronic", () => {
+test("edm is Electronic", () => {
   assert.deepEqual(pickGenres("EDM", K), ["Electronic"]);
-  assert.deepEqual(pickGenres("liquid dnb", K), ["Electronic"]);
-  assert.deepEqual(pickGenres("drum and bass", K), ["Electronic"]);
-  assert.deepEqual(pickGenres("Drum & Bass", K), ["Electronic"]);
+});
+test("ONUS Rush genres: drum and bass, hardstyle and jungle, not Electronic as well", () => {
+  for (const w of ["liquid dnb", "drum and bass", "Drum & Bass", "drum'n'bass", "Drum-n-Bass", "D&B", "neurofunk"]) assert.deepEqual(pickGenres(w, K), ["Drum and bass"], w);
+  for (const w of ["hardstyle", "hard-style", "Euphoric Hardstyle", "rawstyle", "happy hardcore", "gabber"]) assert.deepEqual(pickGenres(w, K), ["Hardstyle"], w);
+  for (const w of ["early jungle", "1990s UK jungle"]) assert.deepEqual(pickGenres(w, K), ["Jungle"], w);
+  assert.deepEqual(pickGenres("dnb, hardstyle, techno", K), ["Drum and bass", "Hardstyle", "Electronic"]);
+  assert.deepEqual(pickGenres("drums and bass guitar", K), []);
+});
+test("dance hardcore is not Punk, hardcore punk is", () => {
+  assert.deepEqual(pickGenres("early jungle, breakbeat hardcore", K), ["Jungle", "Electronic"]);
+  assert.deepEqual(pickGenres("hardcore", K), ["Punk"]);
+  assert.deepEqual(pickGenres("uk hardcore punk", K), ["Punk"]);
+  assert.deepEqual(pickGenres("happy hardcore, punk", K), ["Hardstyle", "Punk"]);
 });
 test("lo-fi spellings", () => {
   assert.deepEqual(pickGenres("lofi beats", K), ["Lo-fi"]);
@@ -88,7 +98,7 @@ test("glitch is Electronic and Experimental", () => {
   assert.deepEqual(pickGenres("glitch", K), ["Electronic", "Experimental"]);
 });
 test("the database's genre spelling list matches the site's", () => {
-  const sql = readFileSync(join(root, "supabase/migrations/20261224010000_onus_admin_song_genres.sql"), "utf8");
+  const sql = readFileSync(join(root, "supabase/migrations/20261225190000_onus_rush.sql"), "utf8");
   const list = /unnest\(array\[([\s\S]*?)\]\) g/.exec(sql)[1];
   assert.deepEqual([...list.matchAll(/'((?:[^']|'')*)'/g)].map((m) => m[1].replace(/''/g, "'")), K);
 });

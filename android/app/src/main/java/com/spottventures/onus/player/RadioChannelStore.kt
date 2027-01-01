@@ -118,7 +118,7 @@ object RadioChannelStore {
 class RpcError(val fn: String, val code: Int, val detail: String) : Exception("$fn returned $code")
 
 /**
- * What the radio has on air, for the parts that only show it (Vesper's queue item, the page's state
+ * What the radio has on air, for the parts that only show it (the host's queue item, the page's state
  * event). Written by RadioClock on the main thread.
  */
 object RadioOnAir {

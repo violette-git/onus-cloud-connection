@@ -4,8 +4,10 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "../lib/supabase";
 import { releasePush, startPushBridge } from "../native/pushBridge";
 import { startSessionBridge } from "../native/sessionBridge";
+import { startHeardBridge } from "../native/heardBridge";
 import type { Profile } from "../lib/types";
 import { clearAllDrafts } from "../hooks/useDraft";
+import { clearHistoryHere } from "../lib/history";
 
 export interface AuthState {
   session: Session | null;
@@ -32,6 +34,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => startSessionBridge(), []);
   useEffect(() => startPushBridge(), []);
+  useEffect(() => startHeardBridge(), []);
 
   useEffect(() => {
     let active = true;
@@ -54,12 +57,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setRecovering(false);
         queryClient.removeQueries({ queryKey: ["me"] });
         queryClient.removeQueries({ queryKey: ["inbox"] });
-        queryClient.removeQueries({ queryKey: ["unread"] });
-        queryClient.removeQueries({ queryKey: ["notif-count"] });
+        queryClient.removeQueries({ queryKey: ["waiting"] });
         queryClient.removeQueries({ queryKey: ["notifications"] });
         queryClient.removeQueries({ queryKey: ["home-feed"] });
         queryClient.removeQueries({ queryKey: ["liked"] });
         queryClient.removeQueries({ queryKey: ["following-set"] });
+        queryClient.removeQueries({ queryKey: ["history"] });
+        queryClient.removeQueries({ queryKey: ["days"] });
+        clearHistoryHere();
       }
     });
     return () => {
@@ -97,6 +102,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (result.error) await supabase.auth.signOut({ scope: "local" }).catch(() => undefined);
         // Unsent drafts stay private to the person who wrote them.
         clearAllDrafts();
+        clearHistoryHere();
         setSession(null);
       },
     }),

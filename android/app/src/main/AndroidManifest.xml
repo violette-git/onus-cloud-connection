@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <!-- No backup: everything worth keeping is on the ONUS account, and the sign-in must not leave this phone.
+         A copied sign-in would also be locked with a key the new phone doesn't have. -->
     <application
-        android:allowBackup="true"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
@@ -29,6 +32,122 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="onus" android:host="open" />
             </intent-filter>
+
+            <!-- Links to onus.social open here instead of in the browser. Android checks once, when the app is installed or
+                 updated, that https://onus.social/.well-known/assetlinks.json names this app and its signing key.
+                 Only pages are listed. Signing in, files and the tools for other websites stay in the browser
+                 (links/OnusLink.kt). A new page on the site needs a line here: scripts/app-links-test.mjs says so. -->
+            <intent-filter android:autoVerify="true" tools:ignore="AppLinkUrlError">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:scheme="http" />
+                <data android:host="onus.social" />
+                <data android:host="www.onus.social" />
+                <data android:path="" />
+                <data android:path="/" />
+                <data android:path="/radio" />
+                <data android:path="/songs" />
+                <data android:pathPrefix="/songs/" />
+                <data android:path="/u" />
+                <data android:pathPrefix="/u/" />
+                <data android:path="/playlists" />
+                <data android:pathPrefix="/playlists/" />
+                <data android:path="/explore" />
+                <data android:pathPrefix="/explore/" />
+                <data android:path="/posts" />
+                <data android:pathPrefix="/posts/" />
+                <data android:path="/feed" />
+                <data android:pathPrefix="/feed/" />
+                <data android:path="/forum" />
+                <data android:pathPrefix="/forum/" />
+                <data android:path="/chat" />
+                <data android:pathPrefix="/chat/" />
+                <data android:path="/find" />
+                <data android:pathPrefix="/find/" />
+                <data android:path="/guess" />
+                <data android:pathPrefix="/guess/" />
+                <data android:path="/play" />
+                <data android:pathPrefix="/play/" />
+                <data android:path="/battles" />
+                <data android:pathPrefix="/battles/" />
+                <data android:path="/challenges" />
+                <data android:pathPrefix="/challenges/" />
+                <data android:path="/curators" />
+                <data android:pathPrefix="/curators/" />
+                <data android:path="/swap" />
+                <data android:pathPrefix="/swap/" />
+                <data android:path="/mood" />
+                <data android:pathPrefix="/mood/" />
+                <data android:path="/parties" />
+                <data android:pathPrefix="/parties/" />
+                <data android:path="/crews" />
+                <data android:pathPrefix="/crews/" />
+                <data android:path="/scenes" />
+                <data android:pathPrefix="/scenes/" />
+                <data android:path="/mentors" />
+                <data android:pathPrefix="/mentors/" />
+                <data android:path="/rooms" />
+                <data android:pathPrefix="/rooms/" />
+                <data android:path="/lineups" />
+                <data android:pathPrefix="/lineups/" />
+                <data android:path="/vault" />
+                <data android:pathPrefix="/vault/" />
+                <data android:path="/detective" />
+                <data android:pathPrefix="/detective/" />
+                <data android:path="/versions" />
+                <data android:pathPrefix="/versions/" />
+                <data android:path="/requests" />
+                <data android:pathPrefix="/requests/" />
+                <data android:path="/collabs" />
+                <data android:pathPrefix="/collabs/" />
+                <data android:path="/recipes" />
+                <data android:pathPrefix="/recipes/" />
+                <data android:path="/relays" />
+                <data android:pathPrefix="/relays/" />
+                <data android:path="/make" />
+                <data android:pathPrefix="/make/" />
+                <data android:path="/invite" />
+                <data android:pathPrefix="/invite/" />
+                <data android:path="/join" />
+                <data android:pathPrefix="/join/" />
+                <data android:path="/sealed" />
+                <data android:pathPrefix="/sealed/" />
+                <data android:path="/seals" />
+                <data android:pathPrefix="/seals/" />
+                <data android:path="/inbox" />
+                <data android:pathPrefix="/inbox/" />
+                <data android:path="/notifications" />
+                <data android:pathPrefix="/notifications/" />
+                <data android:path="/shoutouts" />
+                <data android:pathPrefix="/shoutouts/" />
+                <data android:path="/radio-hours" />
+                <data android:pathPrefix="/radio-hours/" />
+                <data android:path="/releases" />
+                <data android:pathPrefix="/releases/" />
+                <data android:path="/stats" />
+                <data android:pathPrefix="/stats/" />
+                <data android:path="/year" />
+                <data android:pathPrefix="/year/" />
+                <data android:path="/help" />
+                <data android:pathPrefix="/help/" />
+            </intent-filter>
+
+            <!-- ONUS in other apps' Share menu: a song link (from the Suno app) or song files open in the box for
+                 adding songs (share/OnusShareInPlugin.kt). -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+                <data android:mimeType="audio/*" />
+                <data android:mimeType="application/zip" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="audio/*" />
+            </intent-filter>
         </activity>
 
         <!-- Background playback: notification, lock screen, audio focus, and Android Auto browsing. -->
@@ -50,6 +169,32 @@
                 <action android:name="android.media.browse.MediaBrowserService" />
             </intent-filter>
         </service>
+
+        <!-- Lets the small Suno player in the page play on with the screen off or another app in front (box/BoxPlay.kt). -->
+        <service
+            android:name=".box.BoxService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+
+        <!-- The wake-up song. Both can start before the phone is unlocked, because phones restart themselves at night. -->
+        <receiver
+            android:name=".wake.WakeReceiver"
+            android:directBootAware="true"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
+            </intent-filter>
+        </receiver>
+        <service
+            android:name=".wake.WakeService"
+            android:directBootAware="true"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
 
         <!-- Push notifications (Firebase). Nothing registers until the person turns them on in Settings. -->
         <service
@@ -81,6 +226,17 @@
             android:grantUriPermissions="true">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" />
         </provider>
+
+        <!-- Leaves out Android's own emoji font loader. It keeps a line open to Google's font service, and when Google
+             updates its services the phone then closes ONUS too, radio and all. ONUS draws its words in a web page,
+             which has its own emoji. -->
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:node="merge">
+            <meta-data android:name="androidx.emoji2.text.EmojiCompatInitializer" tools:node="remove" />
+        </provider>
     </application>
 
     <!-- Permissions -->
@@ -91,4 +247,12 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Only for a wake-up song someone sets. From Android 14 on the person allows it in the phone's settings first. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- A voice message to the radio. The phone asks the person when they press Record, never before, and Capacitor
+         turns down every page that is not ONUS. ONUS still installs on a device without a microphone. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
 </manifest>

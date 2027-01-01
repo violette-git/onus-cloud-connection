@@ -61,6 +61,15 @@ test("shortcuts point inside the app and have 96px icons", () => {
   assert.ok(urls.includes("/radio"));
 });
 
+test("a song can be shared to the installed app", () => {
+  const t = manifest.share_target;
+  assert.deepEqual([t.action, t.method, t.enctype], ["/songs/shared", "POST", "multipart/form-data"]);
+  assert.deepEqual([t.params.title, t.params.text, t.params.url, t.params.files[0].name], ["title", "text", "url", "files"]);
+  for (const kind of ["audio/*", ".mp3", ".m4a", ".wav", ".zip"]) assert.ok(t.params.files[0].accept.includes(kind), kind);
+  const worker = readFileSync(join(root, "scripts/build-worker.mjs"), "utf8");
+  assert.match(worker, /"\/songs\/\*"/, "the worker answers it when the service worker doesn't");
+});
+
 test("no dashes in manifest and offline page text", () => {
   for (const f of ["manifest.webmanifest", "offline.html"]) assert.doesNotMatch(readFileSync(pub(f), "utf8"), /[\u2013\u2014]/, f);
 });
@@ -113,13 +122,27 @@ test("sw.js never keeps the home page in place of a site file", () => {
   assert.equal(ok("/assets/index-abc.css", "text/css"), true);
   assert.equal(ok("/offline.html", "text/html"), true);
   assert.equal(ok("/assets/Explore-abc.js", null), true);
-  assert.match(swSource, /const VERSION = "v2"/, "VERSION bumped so caches from before the fix are dropped");
+  assert.match(swSource, /const VERSION = "v([3-9]|\d\d)"/, "never back to the caches from before the fix");
+});
+
+test("sw.js keeps the offline page's content, not Cloudflare's redirect to it", async () => {
+  const kept = new Map();
+  const cache = { put: async (path, res) => void kept.set(path, res) };
+  ctx.Response = Response;
+  ctx.fetch = async () => ({ ok: true, redirected: true, headers: new Headers({ "content-type": "text/html" }), blob: async () => new Blob(["Dead air"]) });
+  await ctx.keepPlain(cache, "/offline.html");
+  assert.equal(kept.get("/offline.html").redirected, false);
+  assert.equal(await kept.get("/offline.html").text(), "Dead air");
+  ctx.fetch = async () => ({ ok: false, status: 500 });
+  await assert.rejects(ctx.keepPlain(cache, "/offline.html"));
+  assert.equal(ctx.cacheable({ ok: true, status: 200, type: "basic", redirected: true, headers: new Headers() }, "/offline.html"), false);
 });
 
 test("sw.js handles page loads, hashed assets and icons", () => {
   assert.equal(routeFor(req(`${O}/`, { mode: "navigate", destination: "document" }), O), "navigate");
   assert.equal(routeFor(req(`${O}/radio`, { mode: "navigate", destination: "document" }), O), "navigate");
   assert.equal(routeFor(req(`${O}/songs/abc`, { mode: "navigate" }), O), "navigate");
+  assert.equal(routeFor(req(`${O}/songs/shared`, { method: "POST", mode: "navigate" }), O), "shared");
   assert.equal(routeFor(req(`${O}/assets/index-abc123.js`, { destination: "script" }), O), "asset");
   assert.equal(routeFor(req(`${O}/assets/archivo-latin-wdth-normal.woff2`, { destination: "font" }), O), "asset");
   assert.equal(routeFor(req(`${O}/icons/icon-192.png`, { destination: "image" }), O), "static");
@@ -143,6 +166,9 @@ test("sw.js refuses api, radio, streams, audio, other sites and non GET", () => 
     req(`${O}/somefile.wav`),
     req(`${O}/assets/index-abc.js`, { method: "POST" }),
     req(`${O}/`, { method: "POST", mode: "navigate" }),
+    req(`${O}/songs/shared`, { method: "POST" }),
+    req(`${O}/songs/new`, { method: "POST", mode: "navigate" }),
+    req("https://onus.social.evil.example/songs/shared", { method: "POST", mode: "navigate" }),
     req(`${O}/assets/index-abc.js`, { method: "HEAD" }),
     req("https://lskrhgtxospgnjucjtdp.supabase.co/rest/v1/songs"),
     req("https://radio.onus.social/live.m3u8"),
@@ -183,8 +209,7 @@ test("sw.js fetch handler: offline page when the network fails, untouched reques
   const store = new Map();
   const cache = {
     match: async (r) => store.get(typeof r === "string" ? r : new URL(r.url).pathname) ?? undefined,
-    put: async (r, res) => store.set(new URL(r.url).pathname, res),
-    addAll: async (list) => list.forEach((p) => store.set(p, new Response(`cached ${p}`))),
+    put: async (r, res) => store.set(typeof r === "string" ? r : new URL(r.url).pathname, res),
     keys: async () => [...store.keys()],
     delete: async (k) => store.delete(k),
   };
@@ -197,7 +222,7 @@ test("sw.js fetch handler: offline page when the network fails, untouched reques
     caches: { open: async () => cache, match: cache.match, keys: async () => ["onus-shell-v0", "other-app"], delete: async () => true },
     fetch: async (r) => {
       if (!online) throw new TypeError("Failed to fetch");
-      return new Response(`net ${r.url}`, { status: 200 });
+      return new Response(typeof r === "string" ? `cached ${r}` : `net ${r.url}`, { status: 200 });
     },
   });
   vm.runInContext(swSource, c);

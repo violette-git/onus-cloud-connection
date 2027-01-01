@@ -40,7 +40,7 @@ export function Bars({
   hrefFor?: (index: number) => string | null;
   /** Index of the bar to highlight (the day or hour being looked at). */
   selected?: number | null;
-  /** Short words under the chart saying what a click opens, like "Click a day for its members". */
+  /** Short words under the chart saying what a click opens, like "Press a day for its members". */
   linkHint?: string;
 }) {
   const navigate = useNavigate();
@@ -191,7 +191,7 @@ export function RetentionGrid({
   })();
   const summary = `${title}: ${cohorts.length} weekly cohorts${avgW1 != null ? `, on average ${avgW1}% came back in week 1` : ""}.`;
   return (
-    <div className="overflow-x-auto" role="figure" aria-label={summary}>
+    <div className="relative overflow-x-auto" role="figure" aria-label={summary}>
       <table className="w-full min-w-[560px] border-separate border-spacing-[3px] text-center font-mono text-xs tabular-nums">
         <thead>
           <tr className="text-fg-subtle">

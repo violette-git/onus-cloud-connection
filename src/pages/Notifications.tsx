@@ -1,260 +1,193 @@
-import { useCallback } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bell, CheckCheck } from "lucide-react";
+import { Bell, CheckCheck, SlidersHorizontal } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { supabase } from "../lib/supabase";
 import { NOTIFICATION_SELECT } from "../lib/selects";
 import type { AppNotification } from "../lib/types";
 import { displayName, timeAgo } from "../lib/format";
 import { friendlyError } from "../lib/errors";
+import { alertKind, foldNotes, type AlertKind, type Fold, type Waiting } from "../lib/features/new/waiting";
+import { WAITING, lookAgain, useInSight, useWaiting } from "../hooks/useWaiting";
+import { Count } from "../components/alerts/Count";
+import { Faces } from "../components/alerts/Slip";
+import { WaitingSwitch } from "../components/alerts/WaitingSwitch";
+import { actorName, describe, loadTitles, type Titles } from "../components/alerts/words";
 import { SongCoverPlate } from "../components/CoverPlate";
-import { Avatar } from "../components/Avatar";
-import { PageHeader } from "../components/Cards";
 import { EmptyState, ErrorState } from "../components/States";
 import { useToast } from "../components/Toast";
-import { Button, ButtonLink, cx } from "../components/ui";
+import { Button, ButtonLink } from "../components/ui";
 import { WaitingLinks } from "../components/FamilyTree";
-import { describeIdeasC, loadIdeasCTitles, type IdeasCTitles } from "../components/ideasC/notifications";
-import { describeGift, loadGiftTitles, type GiftTitles } from "../components/giftNotifications";
 import { MadeTags } from "../components/MadeTags";
 
-type Titles = Record<"song" | "post" | "topic" | "request" | "collab" | "recipe" | "relay" | "room", Map<string, string>> & { ideasC?: IdeasCTitles; gifts?: GiftTitles };
+/** How many the page loads. Older ones stay on the server. */
+const PAGE = 60;
 
-/** Titles for the linked items. Best effort: a sentence still reads well without them. */
-async function loadTitles(list: AppNotification[]): Promise<Titles> {
-  const ids = (pick: (n: AppNotification) => string | null) => [...new Set(list.map(pick).filter((x): x is string => Boolean(x)))];
-  const fetchMap = async (table: string, col: string, wanted: string[]) => {
-    if (!wanted.length) return new Map<string, string>();
-    const { data, error } = await supabase.from(table).select(`id, ${col}`).in("id", wanted);
-    if (error) return new Map<string, string>();
-    return new Map(((data ?? []) as unknown as Array<Record<string, string>>).map((r) => [r.id!, r[col] ?? ""]));
-  };
-  const [song, post, topic, request, collab, recipe, relay, ideasC, gifts, room] = await Promise.all([
-    fetchMap("songs", "title", ids((n) => n.song_id)),
-    fetchMap("posts", "body", ids((n) => n.post_id)),
-    fetchMap("forum_topics", "title", ids((n) => n.topic_id)),
-    fetchMap("song_requests", "title", ids((n) => n.request_id)),
-    fetchMap("collab_posts", "title", ids((n) => n.collab_id)),
-    fetchMap("recipes", "title", ids((n) => n.recipe_id ?? null)),
-    fetchMap("relays", "title", ids((n) => n.relay_id ?? null)),
-    loadIdeasCTitles(list),
-    loadGiftTitles(list),
-    fetchMap("collab_rooms", "title", ids((n) => n.room_id ?? null)),
-  ]);
-  return { song, post, topic, request, collab, recipe, relay, ideasC, gifts, room };
+/**
+ * Looking at the page counts as reading it, so the number goes away. What was new keeps its mark for a while, so nobody
+ * loses their place: until it is opened, or for ten minutes.
+ */
+const kept = new Map<string, number>();
+const KEEP_MS = 10 * 60_000;
+const isNew = (n: AppNotification) => !n.read_at || Date.now() - (kept.get(n.id) ?? 0) < KEEP_MS;
+
+const FILTERS: Array<[AlertKind | "all", string]> = [
+  ["all", "All"],
+  ["talk", "Comments"],
+  ["likes", "Likes"],
+  ["rest", "Everything else"],
+];
+
+/** "Ada, Bo and 3 others", with each name standing out. */
+function Names({ f }: { f: Fold<AppNotification> }) {
+  if (f.people.length < 2) return <b>{actorName(f.n)}</b>;
+  const more = f.people.length - 2;
+  return (
+    <>
+      <b>{displayName(f.people[0])}</b>
+      {more ? ", " : " and "}
+      <b>{displayName(f.people[1])}</b>
+      {more > 0 && ` and ${more} ${more === 1 ? "other" : "others"}`}
+    </>
+  );
 }
 
-function clip(text: string | undefined, max = 60): string | null {
-  if (!text) return null;
-  const t = text.replace(/\s+/g, " ").trim();
-  return t.length > max ? `${t.slice(0, max - 1).trimEnd()}...` : t;
-}
-
-/** The sentence and the link for one notification. */
-function describe(n: AppNotification, titles: Titles | undefined): { text: string; target: string | null; to: string } {
-  const actor = n.actor ? `/u/${n.actor.handle}` : "/notifications";
-  const song = n.song_id ? clip(titles?.song.get(n.song_id)) : null;
-  const post = n.post_id ? clip(titles?.post.get(n.post_id), 48) : null;
-  const topic = n.topic_id ? clip(titles?.topic.get(n.topic_id)) : null;
-  const request = n.request_id ? clip(titles?.request.get(n.request_id)) : null;
-  const collab = n.collab_id ? clip(titles?.collab.get(n.collab_id)) : null;
-  const onItem = n.song_id ? `/songs/${n.song_id}#comments` : n.post_id ? `/posts/${n.post_id}#comments` : actor;
-  const itemName = n.song_id ? song ?? "your song" : post ? `your post "${post}"` : "your post";
-  const ideasC = describeIdeasC(n, titles?.ideasC, song);
-  if (ideasC) return ideasC;
-  const gift = describeGift(n, titles?.gifts, request);
-  if (gift) return gift;
-  switch (n.kind) {
-    case "follow":
-      return { text: "started following you", target: null, to: actor };
-    case "song_like":
-      return { text: "liked your song", target: song, to: n.song_id ? `/songs/${n.song_id}` : actor };
-    case "post_like":
-      return { text: "liked your post", target: post, to: n.post_id ? `/posts/${n.post_id}` : actor };
-    case "comment":
-      return { text: n.song_id ? "commented on your song" : "commented on your post", target: n.song_id ? song : post, to: onItem };
-    case "reply":
-      return { text: "replied to your comment on", target: itemName, to: onItem };
-    case "forum_reply":
-      return { text: "replied to your topic", target: topic, to: n.topic_id ? `/forum/${n.topic_id}` : "/forum" };
-    case "pitch":
-      return { text: "claimed your request", target: request, to: n.request_id ? `/requests/${n.request_id}` : "/requests" };
-    case "pitch_accepted":
-      return { text: "accepted your claim on", target: request ?? "a request", to: n.request_id ? `/requests/${n.request_id}` : "/requests" };
-    case "delivery":
-      return { text: "delivered a song for", target: request ?? "your request", to: n.request_id ? `/requests/${n.request_id}` : "/requests" };
-    case "request_completed":
-      return { text: "approved your delivery for", target: request ?? "a request", to: n.request_id ? `/requests/${n.request_id}` : "/requests" };
-    case "collab_reply":
-      return { text: "replied to your collab", target: collab, to: n.collab_id ? `/collabs/${n.collab_id}` : "/collabs" };
-    case "link_proposed":
-      return { text: "says this song came from one of yours. Please confirm or decline:", target: song, to: n.song_id ? `/songs/${n.song_id}/family` : "/notifications" };
-    case "link_confirmed":
-      return { text: "confirmed your family tree link for", target: song ?? "your song", to: n.song_id ? `/songs/${n.song_id}/family` : actor };
-    case "recipe_forked": {
-      const recipe = n.recipe_id ? clip(titles?.recipe.get(n.recipe_id)) : null;
-      return { text: "forked your recipe and named the copy", target: recipe, to: n.recipe_id ? `/recipes/${n.recipe_id}` : "/recipes" };
-    }
-    case "relay_turn": {
-      const relay = n.relay_id ? clip(titles?.relay.get(n.relay_id)) : null;
-      return { text: "passed you the turn in the relay", target: relay, to: n.relay_id ? `/relays/${n.relay_id}` : "/relays" };
-    }
-    case "relay_revealed": {
-      const relay = n.relay_id ? clip(titles?.relay.get(n.relay_id)) : null;
-      return { text: "posted the song. See the whole chain for", target: relay, to: n.relay_id ? `/relays/${n.relay_id}` : "/relays" };
-    }
-    case "collab_match":
-      return { text: "posted a collab that matches your saved search:", target: collab, to: n.collab_id ? `/collabs/${n.collab_id}` : "/collabs" };
-    case "take_added": {
-      const room = n.room_id ? clip(titles?.room.get(n.room_id)) : null;
-      return { text: "added a take to your room", target: room, to: n.room_id ? `/rooms/${n.room_id}` : "/rooms" };
-    }
-    case "take_accepted": {
-      const room = n.room_id ? clip(titles?.room.get(n.room_id)) : null;
-      return { text: "accepted your take in", target: room ?? "their room", to: n.room_id ? `/rooms/${n.room_id}` : "/rooms" };
-    }
-    default:
-      return { text: "did something new", target: null, to: actor };
-  }
-}
-
-function isToday(iso: string): boolean {
-  const d = new Date(iso);
-  const now = new Date();
-  return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
-}
-
-function Row({ n, titles, onOpen }: { n: AppNotification; titles: Titles | undefined; onOpen: (n: AppNotification) => void }) {
+function Row({ f, titles, me, onOpen }: { f: Fold<AppNotification>; titles: Titles | undefined; me: string | undefined; onOpen: (f: Fold<AppNotification>) => void }) {
+  const { n } = f;
   const { text, target, to } = describe(n, titles);
-  const unread = !n.read_at;
   // The song's plate, only for a song ONUS could read the title of (the same plate as its page).
   const songTitle = n.song_id ? titles?.song.get(n.song_id) : undefined;
   return (
-    <Link
-      to={to}
-      onClick={() => onOpen(n)}
-      className={cx(
-        "relative flex items-start gap-3 rounded-card border px-4 py-3.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring",
-        unread ? "border-line bg-ink-800 hover:border-fg-muted" : "border-ink-600 bg-ink-900 hover:border-line hover:bg-ink-850",
-      )}
-    >
-      <Avatar profile={n.actor} size="md" />
-      <div className="min-w-0 flex-1">
-        <p className="text-sm text-fg-soft">
-          <span className="font-semibold text-fg">{n.actor ? displayName(n.actor) : n.kind === "seal_reaction" ? "The person" : "Someone"}</span> {text}
+    <Link to={n.kind === "follow" && f.people.length > 1 && me ? `/u/${me}/followers` : to} onClick={() => onOpen(f)} className="al-row" data-kind={alertKind(n.kind)} data-new={f.fresh || undefined} data-testid="note">
+      <Faces people={f.people} icon={<Bell aria-hidden />} />
+      <span className="min-w-0 flex-1">
+        <p>
+          <Names f={f} /> {text}
           {target && (
             <>
               {" "}
-              <span className="font-medium text-fg">{target}</span>
+              <b>{target}</b>
             </>
           )}
         </p>
-        <p className="mt-0.5 flex items-center gap-2 font-mono text-xs text-fg-muted">
+        <p className="al-when flex flex-wrap items-center gap-x-2 gap-y-1">
+          {f.fresh && <span className="al-newword mr-0">NEW</span>}
           {timeAgo(n.created_at)}
           {songTitle && n.song_id ? <MadeTags id={n.song_id} /> : null}
         </p>
-      </div>
-      {songTitle && n.song_id && <SongCoverPlate song={{ id: n.song_id }} title={songTitle} className="h-10 w-10" />}
-      {unread && (
-        <>
-          <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-flare" aria-hidden />
-          <span className="sr-only">Unread.</span>
-        </>
-      )}
+      </span>
+      {songTitle && n.song_id && <SongCoverPlate song={{ id: n.song_id }} title={songTitle} tags={false} className="h-11 w-11" />}
     </Link>
   );
 }
 
 export default function NotificationsPage() {
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
   const qc = useQueryClient();
   const toast = useToast();
-  const key = ["notifications", user?.id];
+  const { notes } = useWaiting();
+  const inSight = useInSight();
+  const [filter, setFilter] = useState<AlertKind | "all">("all");
+  const [, draw] = useState(0);
+  const key = useMemo(() => ["notifications", user?.id], [user?.id]);
 
   const q = useQuery({
     queryKey: key,
     enabled: Boolean(user),
+    // Someone who comes here from a number or a slip has to see what it was about.
+    refetchOnMount: "always",
     queryFn: async () => {
-      const { data, error } = await supabase.from("notifications").select(NOTIFICATION_SELECT).eq("user_id", user!.id).order("created_at", { ascending: false }).limit(60);
+      const { data, error } = await supabase.from("notifications").select(NOTIFICATION_SELECT).eq("user_id", user!.id).order("created_at", { ascending: false }).limit(PAGE);
       if (error) throw error;
       const list = (data ?? []) as AppNotification[];
       return { list, titles: await loadTitles(list) };
     },
   });
+  const list = useMemo(() => q.data?.list ?? [], [q.data]);
 
   type PageData = { list: AppNotification[]; titles: Titles };
 
-  /** Mark rows read on screen and in every unread counter right away; the server call follows. */
-  const markLocally = useCallback(
-    (ids: string[] | null) => {
+  /** Marks these read, or everything with null: on screen and in every number right away, then on the server. */
+  const markRead = useCallback(
+    async (ids: string[] | null): Promise<unknown> => {
       const now = new Date().toISOString();
-      let cleared = 0;
-      qc.setQueryData<PageData>(key, (old) =>
-        old
-          ? {
-              ...old,
-              list: old.list.map((n) => {
-                if (n.read_at || (ids && !ids.includes(n.id))) return n;
-                cleared += 1;
-                return { ...n, read_at: now };
-              }),
-            }
-          : old,
-      );
-      // The bell, the drawer and the menu dot all read this count.
-      qc.setQueriesData<number>({ queryKey: ["notif-count"] }, (c) => (typeof c === "number" ? (ids ? Math.max(0, c - cleared) : 0) : c));
+      qc.setQueryData<PageData>(key, (old) => old && { ...old, list: old.list.map((n) => (n.read_at || (ids && !ids.includes(n.id)) ? n : { ...n, read_at: now })) });
+      qc.setQueriesData<Waiting>({ queryKey: [WAITING] }, (w) => w && { ...w, notes: ids ? Math.max(0, w.notes - ids.length) : 0 });
+      const { error } = await supabase.rpc("mark_notifications_read", { p_ids: ids });
+      void lookAgain(qc);
+      return error;
     },
-    [qc, user?.id],
+    [key, qc],
   );
 
-  // Tapping a notification marks that one read, then the link opens its page.
-  const openOne = useCallback(
-    (n: AppNotification) => {
-      if (n.read_at) return;
-      markLocally([n.id]);
-      void supabase.rpc("mark_notifications_read", { p_ids: [n.id] }).then(({ error }) => {
-        // On failure the next refetch shows the true state again.
-        void qc.invalidateQueries({ queryKey: ["notif-count"] });
-        if (error) void qc.invalidateQueries({ queryKey: ["notifications"] });
+  // Seen for a moment is read. A page behind another window waits until someone looks.
+  const failed = useRef(false);
+  useEffect(() => {
+    if (!inSight || failed.current) return;
+    const ids = list.filter((n) => !n.read_at).map((n) => n.id);
+    if (!ids.length) return;
+    const t = window.setTimeout(() => {
+      for (const id of ids) kept.set(id, Date.now());
+      void markRead(list.length < PAGE ? ids : null).then((error) => {
+        if (error) failed.current = true;
       });
-    },
-    [markLocally, qc],
-  );
+    }, 1200);
+    return () => window.clearTimeout(t);
+  }, [list, inSight, markRead]);
 
-  const markAll = async () => {
-    const before = qc.getQueryData<PageData>(key);
-    markLocally(null);
-    const { error } = await supabase.rpc("mark_notifications_read", { p_ids: null });
-    if (error) {
-      if (before) qc.setQueryData(key, before);
-      toast.error(friendlyError(error));
-    }
-    await qc.invalidateQueries({ queryKey: ["notif-count"] });
+  const open = (f: Fold<AppNotification>) => {
+    for (const n of f.all) kept.delete(n.id);
+    const ids = f.all.filter((n) => !n.read_at).map((n) => n.id);
+    if (ids.length) void markRead(ids);
+  };
+  const clearAll = async () => {
+    kept.clear();
+    draw((x) => x + 1);
+    const error = await markRead(null);
+    if (!error) return;
+    void qc.invalidateQueries({ queryKey: key });
+    toast.error(friendlyError(error));
   };
 
-  const list = q.data?.list ?? [];
-  const today = list.filter((n) => isToday(n.created_at));
-  const earlier = list.filter((n) => !isToday(n.created_at));
-  const anyUnread = list.some((n) => !n.read_at);
+  const kinds = new Set(list.map((n) => alertKind(n.kind)));
+  const shown = filter === "all" || !kinds.has(filter) ? list : list.filter((n) => alertKind(n.kind) === filter);
+  const folds = foldNotes(shown, isNew);
+  const groups = [
+    { label: "New", items: folds.filter((f) => f.fresh) },
+    { label: "Earlier", items: folds.filter((f) => !f.fresh) },
+  ].filter((g) => g.items.length);
+  const anyNew = list.some(isNew) || notes > 0;
 
   return (
-    <div className="container-onus py-12 sm:py-16">
+    <div className="container-onus py-8 sm:py-12">
       <div className="mx-auto max-w-2xl">
-        <PageHeader
-          eyebrow="Notifications"
-          title="What is new"
-          description="Follows, likes, comments, replies and updates on your requests and collabs."
-          actions={
-            list.length > 0 ? (
-              <Button variant="secondary" size="sm" onClick={() => void markAll()} disabled={!anyUnread}>
+        <h1 className="sr-only">Notifications</h1>
+        <WaitingSwitch on="notes" />
+        <WaitingLinks className="mt-8" />
+        {list.length > 0 && (
+          <div className="mt-4 space-y-3">
+            {kinds.size > 1 && (
+              <div className="al-chips" role="group" aria-label="Which notifications">
+                {FILTERS.filter(([k]) => k === "all" || kinds.has(k)).map(([k, label]) => (
+                  <button key={k} type="button" className="al-chip" aria-pressed={filter === k} onClick={() => setFilter(k)}>
+                    {label}
+                    {k !== "all" && <Count n={list.filter((n) => alertKind(n.kind) === k && isNew(n)).length} />}
+                  </button>
+                ))}
+              </div>
+            )}
+            <div className="flex items-center justify-between gap-3">
+              <Button variant="secondary" size="sm" onClick={() => void clearAll()} disabled={!anyNew}>
                 <CheckCheck className="h-4 w-4" aria-hidden /> Mark all read
               </Button>
-            ) : undefined
-          }
-        />
-        <WaitingLinks className="mt-10" />
-        <div className="mt-10">
+              <Link to="/settings#alerts" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-fg-soft underline-offset-4 hover:text-fg hover:underline">
+                <SlidersHorizontal className="h-4 w-4" aria-hidden /> Choose alerts
+              </Link>
+            </div>
+          </div>
+        )}
+        <div className="mt-6">
           {q.isLoading ? (
             <div className="space-y-2" aria-busy="true" aria-label="Loading notifications">
               {[0, 1, 2, 3].map((i) => (
@@ -276,23 +209,18 @@ export default function NotificationsPage() {
             />
           ) : (
             <div className="space-y-8">
-              {[
-                { label: "Today", items: today },
-                { label: "Earlier", items: earlier },
-              ]
-                .filter((g) => g.items.length)
-                .map((g) => (
-                  <section key={g.label} aria-label={g.label}>
-                    <h2 className="mb-3 label">{g.label}</h2>
-                    <ul className="space-y-2">
-                      {g.items.map((n) => (
-                        <li key={n.id}>
-                          <Row n={n} titles={q.data?.titles} onOpen={openOne} />
-                        </li>
-                      ))}
-                    </ul>
-                  </section>
-                ))}
+              {groups.map((g) => (
+                <section key={g.label} aria-label={g.label}>
+                  <h2 className="mb-3 text-xl">{g.label}</h2>
+                  <ul className="al-rows">
+                    {g.items.map((f) => (
+                      <li key={f.key}>
+                        <Row f={f} titles={q.data?.titles} me={profile?.handle} onOpen={open} />
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ))}
             </div>
           )}
         </div>

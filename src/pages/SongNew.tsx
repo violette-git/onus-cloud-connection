@@ -2,7 +2,7 @@ import { useId, useState, type FormEvent } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../auth/AuthProvider";
-import { useDraft } from "../hooks/useDraft";
+import { putDraft, useDraft } from "../hooks/useDraft";
 import { friendlyError } from "../lib/errors";
 import { PageHeader } from "../components/Cards";
 import { DraftNote, FormError, RequiredNote, Toggle, focusFirstInvalid } from "../components/Field";
@@ -28,6 +28,8 @@ import {
 import { useToast } from "../components/Toast";
 import { Button } from "../components/ui";
 import { Breadcrumbs } from "../components/Breadcrumbs";
+import { FoundingLeft } from "../components/growth/Founding";
+import { useMySongs } from "../hooks/useSocial";
 import { checkRadioFile, fetchRadioStatus, radioKeys } from "../lib/features/radio";
 import { songFileKeys, type ProGroup } from "../lib/features/songFile";
 import {
@@ -40,6 +42,7 @@ import {
   type SongToolErrors,
   type SongToolFields,
 } from "../lib/features/songTools";
+import { settleSunoLink } from "../lib/features/sunoLink";
 import { TOOLS, toolInfo, type ToolId } from "../lib/tools";
 
 type Draft = {
@@ -57,10 +60,12 @@ type FileErrors = { rights?: string; license?: string; pro?: string };
 
 export default function SongNew() {
   const { user } = useAuth();
+  const noSongsYet = useMySongs().data?.length === 0;
   const navigate = useNavigate();
   const qc = useQueryClient();
   const toast = useToast();
   const progressId = useId();
+  // This is the full form. /songs/new without a tool is the one box (AddSongs.tsx).
   // /songs/new?tool=treblo starts on that tool (a saved draft still wins).
   const [params] = useSearchParams();
   const asked = params.get("tool");
@@ -77,7 +82,10 @@ export default function SongNew() {
   });
   const { fields } = form;
   const tf: SongToolFields = form.toolFields ?? { ...EMPTY_TOOL_FIELDS, sunoUrl: form.url ?? "" };
-  const setTf = (next: SongToolFields) => setForm((f) => ({ ...f, toolFields: next }));
+  const setTf = (next: SongToolFields) => {
+    if (next.sunoUrl !== tf.sunoUrl) setToolErrors((e) => (e.sunoUrl ? { ...e, sunoUrl: undefined } : e));
+    setForm((f) => ({ ...f, toolFields: next }));
+  };
   const pickTool = (tool: SongToolFields["tool"]) => {
     // Plans differ per tool; the link boxes keep what was typed in case the person switches back.
     // Leaving Made by people clears its Human-made label, so the new tool starts with no label.
@@ -124,7 +132,10 @@ export default function SongNew() {
     e.preventDefault();
     const formEl = e.currentTarget;
     const next = validateSongFields(fields);
-    const tErr = validateSongTool(tf, { requireAiLevel: true });
+    const link = tf.tool === "suno" ? await settleSunoLink(tf.sunoUrl ?? "", setBusy) : null;
+    const song = link ? { ...tf, sunoUrl: link.url } : tf;
+    const tErr = validateSongTool(song, { requireAiLevel: true });
+    if (link?.error) tErr.sunoUrl = link.error;
     const fErr: FileErrors = {};
     let badFile = false;
     if (withFile) {
@@ -151,7 +162,7 @@ export default function SongNew() {
     setServerError(null);
     let newId: string;
     try {
-      newId = await insertSongForTool({ ownerId: user!.id, title: fields.title, description: fields.description, genres: fields.genres, style, ...tf });
+      newId = await insertSongForTool({ ownerId: user!.id, title: fields.title, description: fields.description, genres: fields.genres, style, ...song });
     } catch (err) {
       setBusy(false);
       if (err instanceof SongToolError) setToolErrors(err.errors);
@@ -160,11 +171,15 @@ export default function SongNew() {
       requestAnimationFrame(() => focusFirstInvalid(formEl));
       return;
     }
-    // Lyrics are saved after the song row exists. A failure here does not undo the song.
+    // Lyrics are saved after the song row exists. A failure here does not undo the song, but the words are never lost.
     try {
       if (lyrics.trim() || !shareLyrics) await saveSongLyrics(newId, lyrics, shareLyrics, hostsMayUse && Boolean(lyrics.trim()));
     } catch {
-      /* the song is posted; lyrics can be added from the song page later */
+      if (lyrics.trim()) {
+        // The song page's own lyrics box opens with them.
+        putDraft(user!.id, `lyrics:${newId}`, lyrics);
+        toast.error("The song is posted, but its lyrics didn't save. They're kept on this device: press Add lyrics on this page to try again.");
+      } else toast.error("The song is posted, but your lyrics choice didn't save. Set it on this page.");
     }
     let fileSent = false;
     if (withFile && pro) {
@@ -195,7 +210,7 @@ export default function SongNew() {
   return (
     <div className="container-onus py-12 sm:py-16">
       <div className="mx-auto max-w-2xl">
-        <Breadcrumbs trail={[{ to: "/explore", label: "Explore" }]} current="Add a song" />
+        <Breadcrumbs trail={[{ to: "/songs/new", label: "Add songs" }]} current="Full form" />
         <div className="mt-6">
           <PageHeader
             eyebrow="Songs"
@@ -308,6 +323,8 @@ export default function SongNew() {
             />
             <HostsLyricsCheck checked={hostsMayUse} onChange={setHostsMayUse} />
           </section>
+          {/* Down here by the button, so its line arriving never moves the form. */}
+          {noSongsYet && <FoundingLeft />}
           <FormError message={serverError} />
           <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
             <Button variant="ghost" size="lg" onClick={() => navigate(-1)} disabled={fileLocked}>

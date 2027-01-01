@@ -5,10 +5,12 @@ import { supabase } from "../lib/supabase";
 import { COLLAB_SELECT, REQUEST_LIST_SELECT } from "../lib/selects";
 import type { CollabPost, SongRequest } from "../lib/types";
 import { useAuth } from "../auth/AuthProvider";
+import { useAdsOn } from "../lib/features/paidSpot";
 import { CollabCard, RequestCard } from "../components/Cards";
 import { EmptyState, ErrorState, SkeletonCards } from "../components/States";
 import { Ticker } from "../components/Broadcast";
 import { HeroPlayer } from "../components/radio-player/HeroPlayer";
+import { FoundingLeft } from "../components/growth/Founding";
 import { ButtonLink } from "../components/ui";
 import { LOOKING_FOR } from "../lib/constants";
 
@@ -51,7 +53,7 @@ const RADIO_STEPS = [
   },
   {
     title: "Send it in",
-    body: "Add the song to ONUS with its audio file and send it to the radio. It is free.",
+    body: "Put the file in the box. ONUS reads its title, link and cover for you. It is free.",
   },
   {
     title: "Hear it on air",
@@ -71,6 +73,7 @@ function SectionHead({ label, title, className }: { label: string; title: string
 }
 
 export default function Landing() {
+  const ads = useAdsOn();
   const { user } = useAuth();
 
   const requests = useQuery({
@@ -101,7 +104,8 @@ export default function Landing() {
     },
   });
 
-  const sendTo = user ? "/radio#send-h" : "/auth?mode=signup&next=%2Fradio%23send-h";
+  // Someone new has no song on ONUS to pick on the Radio page, so this goes to the box that adds one, file and all.
+  const sendTo = user ? "/songs/new" : "/auth?mode=signup&next=%2Fsongs%2Fnew";
 
   return (
     <>
@@ -135,7 +139,11 @@ export default function Landing() {
                   <RadioIcon className="h-4 w-4" aria-hidden /> Listen now
                 </ButtonLink>
               </div>
-              <p className="mt-4 text-sm text-fg-muted">Works with Suno, Treblo, Google Flow Music, Eleven Music and more. No money changes hands.</p>
+              <p className="mt-4 text-sm text-fg-muted">Works with Suno, Treblo, Google Flow Music, Eleven Music and more. {ads.known && !ads.on ? "No money changes hands." : "Free to join."}</p>
+              {/* The room is kept while the number loads, so nothing below moves. */}
+              <div className="mt-3 min-h-10">
+                <FoundingLeft />
+              </div>
             </div>
           </div>
         </div>
@@ -309,7 +317,7 @@ export default function Landing() {
           <div className="relative">
             <p className="label mb-4">ONUS Radio</p>
             <h2 className="display mx-auto max-w-3xl text-display-l">Your song could be next on air.</h2>
-            <p className="mx-auto mt-5 max-w-xl text-fg-soft">Make a free account, add a song you made with any AI music tool and send it to the radio.</p>
+            <p className="mx-auto mt-5 max-w-xl text-fg-soft">Make a free account, add a song you made with any AI music tool and it plays on the radio.</p>
             <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
               <ButtonLink to={sendTo} size="lg">
                 <Send className="h-4 w-4" aria-hidden /> Send your song

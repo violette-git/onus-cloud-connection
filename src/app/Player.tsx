@@ -2,18 +2,23 @@
  * The player: one screen with two faces. Radio is live, so it has a station dial and no skipping or
  * scrubbing. Songs have a queue, a seek bar and skip buttons.
  */
+import { shoutLine } from "../lib/features/new/shout";
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useQueries } from "@tanstack/react-query";
 import { Ellipsis, Heart, ListMusic, ListPlus, MessageCircle, Pause, Play, Repeat, Repeat1, Shuffle, SkipBack, SkipForward } from "lucide-react";
+import { useLevels, type Sound } from "../lib/levels/levels";
+import { Signal } from "../components/Signal";
 import { SongCoverPlate } from "../components/CoverPlate";
 import { MadeTags } from "../components/MadeTags";
+import { MomentPeek, MomentTicks, useMomentMarks } from "../components/MomentMarks";
 import { formatCount } from "../components/Social";
 import { ExplicitBadge } from "../components/SongFile";
 import { useRadioPlayer, type RadioPlayer } from "../components/radio-player/RadioPlayerProvider";
 import { clockText, fetchChannelNow, itemAt, offsetSeconds, radioKeys } from "../lib/features/radio";
 import type { RadioChannel } from "../lib/features/radioChannels";
 import { plateSpec } from "../lib/plate";
+import { useRadioPlace } from "../lib/radioPlace";
 import type { QueueTrack } from "./queue";
 import { Beside } from "./AppSheets";
 import { useBeside, useSheet } from "./sheets";
@@ -56,7 +61,7 @@ export function radioFace(p: RadioPlayer): RadioFace {
     offAir,
     live: p.tunedIn && !offAir,
     cover: p.cover,
-    state: p.blocked ? "Press play once more to start the sound" : failed ? "This song did not load. The next one will." : host ? "Vesper is on the mic, then this song" : block,
+    state: p.blocked ? "Press play once more to start the sound" : failed ? "This song did not load. The next one will." : host ? (p.cur?.shout?.kind === "call" ? shoutLine(p.cur.shout) : `${p.cur?.host?.name ?? "The host"} is on the mic, then this song`) : !p.useStream && p.song?.shout ? shoutLine(p.song.shout) : block,
   };
   if (p.useStream)
     return {
@@ -136,7 +141,7 @@ const Art = memo(function Art({ id, title, cover }: { id: string; title: string;
 });
 
 /** The dial and the wall of covers under it. Swipe the cover, or tap a name, to change station. */
-function Dial({ channels, channelId, onPick, art }: { channels: RadioChannel[]; channelId: string; onPick: (id: string) => void; art: Map<string, { id: string; title: string; cover: string | null }> }) {
+function Dial({ channels, channelId, onPick, art, note, peek }: { note?: ReactNode; peek?: ReactNode; channels: RadioChannel[]; channelId: string; onPick: (id: string) => void; art: Map<string, { id: string; title: string; cover: string | null }> }) {
   const index = Math.max(0, channels.findIndex((c) => c.id === channelId));
   const reel = useRef<HTMLDivElement>(null);
   const scale = useRef<HTMLDivElement>(null);
@@ -200,7 +205,7 @@ function Dial({ channels, channelId, onPick, art }: { channels: RadioChannel[]; 
 
   return (
     <>
-      <div className="oa-field oa-dial" role="group" aria-label="Stations">
+      <div className="oa-field oa-dial" role="group" aria-label="Stations" data-tour="channels">
         <div className="oa-scale" ref={scale} style={{ transform: `translateX(${-index * STEP}px)` }}>
           {channels.map((c, i) => (
             <button key={c.id} type="button" aria-pressed={i === index} style={{ left: i * STEP }} onClick={() => go(i)}>
@@ -235,6 +240,8 @@ function Dial({ channels, channelId, onPick, art }: { channels: RadioChannel[]; 
             );
           })}
         </div>
+        {note}
+        {peek}
       </div>
     </>
   );
@@ -242,12 +249,16 @@ function Dial({ channels, channelId, onPick, art }: { channels: RadioChannel[]; 
 
 /* ------------------------------------------------------------------ the two faces */
 
-export function RadioFaceView({ head }: { head: ReactNode }) {
+/** note: a label printed on the cover, over its lower edge. */
+export function RadioFaceView({ head, note }: { head: ReactNode; note?: ReactNode }) {
   const p = useRadioPlayer();
   const sheet = useSheet();
   const f = radioFace(p);
   const vote = useVote(f.songId);
   const beside = useBeside("next", f.songId);
+  // Comments that point at a second of the song: marks on the bar, and their words on the cover as it passes them.
+  const marks = useMomentMarks(f.songId ?? "", f.songId !== null && f.length !== null && vote.comments > 0, `${p.song?.id}:${vote.comments}`);
+  const here = useRadioPlace()(f.songId);
   // Load and tick the station while this face is on screen.
   const { watch } = p;
   useEffect(() => watch(), [watch]);
@@ -269,7 +280,7 @@ export function RadioFaceView({ head }: { head: ReactNode }) {
   return (
     <div className="oa-now" style={inkVar(f.songId)} data-live={f.live || undefined}>
       <div className="oa-field oa-head">{head}</div>
-      <Dial channels={channels} channelId={p.channelId} onPick={pick} art={art} />
+      <Dial channels={channels} channelId={p.channelId} onPick={pick} art={art} note={note} peek={<MomentPeek marks={marks} at={here?.at ?? 0} playing={here?.heard === true} className="oa-moment" />} />
       <div className="oa-info">
         <p className="oa-status">
           {f.offAir ? <span className="oa-live" data-off>Off air</span> : <span className="oa-live">Live</span>}
@@ -280,18 +291,26 @@ export function RadioFaceView({ head }: { head: ReactNode }) {
           {f.length !== null && f.at !== null ? (
             <>
               <span>{clockText(f.at)}</span>
-              <span className="oa-rail">
-                <span style={{ width: `${f.length ? (f.at / f.length) * 100 : 0}%` }} />
+              <span className="oa-mid">
+                {p.measured !== false && <Signal get={p.sound} ink={{ played: inkOf(f.songId) }} />}
+                <span className="oa-rail">
+                  <span style={{ width: `${f.length ? (f.at / f.length) * 100 : 0}%` }} />
+                  <MomentTicks marks={marks} length={f.length} className="oa-airticks" />
+                </span>
               </span>
               <span>{clockText(f.length)}</span>
             </>
+          ) : p.useStream && p.measured ? (
+            <span className="oa-mid oa-whole">
+              <Signal get={p.sound} line={5} ink={{ played: inkOf(f.songId) }} />
+            </span>
           ) : null}
         </div>
       </div>
       <div className="oa-controls oa-keys">
         <Key icon={<Heart aria-hidden />} label={vote.likes ? formatCount(vote.likes) : "Like"} name={`${vote.liked ? "Liked" : "Like"}, ${vote.likes} ${vote.likes === 1 ? "like" : "likes"}`} pressed={vote.liked} onClick={() => void vote.press(1)} disabled={!f.songId} />
         <Key icon={<MessageCircle aria-hidden />} label={vote.comments ? formatCount(vote.comments) : "Talk"} name={`Comments on this song, ${vote.comments}`} onClick={() => beside.show("talk")} disabled={!f.songId} {...beside.key("talk")} />
-        <button type="button" className="oa-go" onClick={p.tunedIn ? p.pause : p.resume} aria-label={p.tunedIn ? "Pause the radio" : "Tune in"} disabled={f.offAir && !p.tunedIn}>
+        <button type="button" className="oa-go" data-tour="play" onClick={p.tunedIn ? p.pause : p.resume} aria-label={p.tunedIn ? "Pause the radio" : "Tune in"} disabled={f.offAir && !p.tunedIn}>
           {p.tunedIn ? <Pause aria-hidden /> : <Play aria-hidden />}
         </button>
         <Key icon={<ListMusic aria-hidden />} label="Up next" onClick={() => beside.show("list")} {...beside.key("list")} />
@@ -317,6 +336,17 @@ export function SongFaceView({ head, song }: { head: ReactNode; song: QueueTrack
   const [drag, setDrag] = useState<number | null>(null);
   const at = drag ?? Math.min(s.position, s.duration || s.position);
   const max = Math.max(1, Math.floor(s.duration));
+  // The player says where it is one to four times a second. A player that goes quiet for longer is loading.
+  const levels = useLevels(song.id);
+  const marks = useMomentMarks(song.id, vote.comments > 0);
+  const place = useRef({ position: s.position, at: 0 });
+  if (place.current.position !== s.position || !s.playing) place.current = { position: s.position, at: performance.now() };
+  const sound = (): Sound | null => {
+    if (!levels) return null;
+    const since = s.playing ? (performance.now() - place.current.at) / 1000 : 0;
+    const t = drag ?? place.current.position + Math.min(since, 1.6);
+    return { levels, t, p: t / (s.duration || levels.seconds), on: s.playing && since < 1.6 };
+  };
   const RepeatIcon = s.repeat === "one" ? Repeat1 : Repeat;
   return (
     <div className="oa-now" style={inkVar(song.id)} data-live={s.playing || undefined}>
@@ -333,31 +363,36 @@ export function SongFaceView({ head, song }: { head: ReactNode; song: QueueTrack
         <div className="oa-panel">
           <Art id={song.id} title={song.title} cover={song.cover_url} />
         </div>
+        <MomentPeek marks={marks} at={at} playing={s.playing && drag === null} className="oa-moment" />
       </div>
       <div className="oa-info">
         <Name id={song.id} title={song.title} handle={song.handle} explicit={song.explicit} known={song.made_with || song.ai_level ? song : undefined} />
         <div className="oa-run">
           <span>{clockText(at)}</span>
-          <input
-            type="range"
-            min={0}
-            max={max}
-            step={1}
-            value={Math.floor(Math.min(at, max))}
-            aria-label="Move through the song"
-            aria-valuetext={`${clockText(at)} of ${clockText(max)}`}
-            style={{ "--p": `${(Math.min(at, max) / max) * 100}%` } as CSSProperties}
-            onChange={(e) => setDrag(Number(e.target.value))}
-            onPointerUp={() => {
-              if (drag !== null) s.seek(drag);
-              setDrag(null);
-            }}
-            onKeyUp={() => {
-              if (drag !== null) s.seek(drag);
-              setDrag(null);
-            }}
-            onBlur={() => setDrag(null)}
-          />
+          <span className="oa-mid">
+            {levels !== null && <Signal get={sound} ink={{ played: inkOf(song.id) }} />}
+            <input
+              type="range"
+              min={0}
+              max={max}
+              step={1}
+              value={Math.floor(Math.min(at, max))}
+              aria-label="Move through the song"
+              aria-valuetext={`${clockText(at)} of ${clockText(max)}`}
+              style={{ "--p": `${(Math.min(at, max) / max) * 100}%` } as CSSProperties}
+              onChange={(e) => setDrag(Number(e.target.value))}
+              onPointerUp={() => {
+                if (drag !== null) s.seek(drag);
+                setDrag(null);
+              }}
+              onKeyUp={() => {
+                if (drag !== null) s.seek(drag);
+                setDrag(null);
+              }}
+              onBlur={() => setDrag(null)}
+            />
+            <MomentTicks marks={marks} length={s.duration} className="oa-ticks" />
+          </span>
           <span>{clockText(s.duration)}</span>
         </div>
       </div>

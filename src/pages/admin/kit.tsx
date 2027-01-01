@@ -3,7 +3,7 @@
  * pill tabs and the one-line empty state. Structure follows the Spott ops console; the look is ONUS
  * "Pirate Signal" (ink, cream, acid).
  */
-import type { MouseEvent, ReactNode } from "react";
+import type { CSSProperties, MouseEvent, ReactNode } from "react";
 import { Link, useLocation, useNavigate, useOutletContext, useSearchParams } from "react-router-dom";
 import { ArrowUpRight, ExternalLink, X } from "lucide-react";
 import { cx } from "../../components/ui";
@@ -43,9 +43,9 @@ export function CapGate({ cap, children }: { cap: AdminCap; children: ReactNode 
 
 export function AdminHeader({ kicker, title, line, actions }: { kicker?: string; title: string; line: string; actions?: ReactNode }) {
   return (
-    <header className="mb-8 flex flex-col gap-4 border-b border-ink-600 pb-6 md:flex-row md:items-end md:justify-between">
+    <header className="desk-head mb-8 flex flex-col gap-4 border-b border-ink-600 pb-6 md:flex-row md:items-end md:justify-between">
       <div className="min-w-0">
-        {kicker && <p className="eyebrow mb-2">{kicker}</p>}
+        {kicker && <p className={cx("eyebrow mb-2", kicker === "Admin" && "desk-kicker")}>{kicker}</p>}
         <h1 className="display text-[2.75rem] leading-[0.9] sm:text-6xl">{title}</h1>
         <p className="mt-3 max-w-2xl text-sm text-fg-muted sm:text-base">{line}</p>
       </div>
@@ -57,7 +57,7 @@ export function AdminHeader({ kicker, title, line, actions }: { kicker?: string;
 /* ---------------- KPI tiles ---------------- */
 
 export function KpiGrid({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cx("grid grid-cols-2 gap-px overflow-hidden rounded-card border border-ink-600 bg-ink-600 sm:grid-cols-3 xl:grid-cols-4", className)}>{children}</div>;
+  return <div className={cx("desk-kpis grid grid-cols-2 gap-px overflow-hidden rounded-card border border-ink-600 bg-ink-600 sm:grid-cols-3 xl:grid-cols-4", className)}>{children}</div>;
 }
 
 /**
@@ -86,7 +86,7 @@ export function Kpi({
 }) {
   const color = { accent: "text-accent-text", flare: "text-flare-text", warn: "text-warn", danger: "text-danger", fg: "text-fg" }[tone];
   return (
-    <div className={cx("relative min-w-0 bg-ink-850 px-4 py-4 sm:px-5 sm:py-5", to && "group transition-colors hover:bg-ink-800 focus-within:bg-ink-800")}>
+    <div className={cx("desk-kpi relative min-w-0 bg-ink-850 px-4 py-4 sm:px-5 sm:py-5", to && "group transition-colors hover:bg-ink-800 focus-within:bg-ink-800")}>
       <p className="label flex items-center gap-2">
         {live && <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-flare moving:animate-pulse" aria-hidden />}
         {to ? (
@@ -174,7 +174,7 @@ export function MoreLink({ to, children, className }: { to: string; children: Re
   const ext = isExternal(to);
   const Icon = ext ? ExternalLink : ArrowUpRight;
   return (
-    <AnyLink to={to} className={cx("inline-flex items-center gap-1 whitespace-nowrap font-mono text-[0.6875rem] font-semibold uppercase tracking-[0.06em] text-fg-muted hover:text-accent-text", className)}>
+    <AnyLink to={to} className={cx("desk-more inline-flex items-center gap-1 whitespace-nowrap font-mono text-[0.6875rem] font-semibold uppercase tracking-[0.06em] text-fg-muted hover:text-accent-text", className)}>
       {children}
       <Icon className="h-3 w-3" aria-hidden />
     </AnyLink>
@@ -216,17 +216,18 @@ export function Panel({ title, meta, children, className, bodyClass, id }: { tit
         </h2>
         {meta && <div className="flex shrink-0 items-center gap-2 text-xs text-fg-muted">{meta}</div>}
       </div>
-      <div className={cx("p-4 sm:p-5", bodyClass)}>{children}</div>
+      <div className={cx("desk-body p-4 sm:p-5", bodyClass)} data-flush={bodyClass?.includes("p-0") || undefined}>{children}</div>
     </section>
   );
 }
 
 /* ---------------- tables ---------------- */
 
-export function Table({ children, label, minWidth = 640 }: { children: ReactNode; label: string; minWidth?: number }) {
+/** On a phone a wide table turns into a card per row (phone.css): the first cell on top, the others under it with their `l`, each at least `cell` wide. */
+export function Table({ children, label, minWidth = 640, cell }: { children: ReactNode; label: string; minWidth?: number; cell?: number }) {
   return (
-    <div className="-mx-px overflow-x-auto">
-      <table aria-label={label} className="w-full border-collapse text-sm" style={{ minWidth }}>
+    <div className="desk-tw relative -mx-px overflow-x-auto">
+      <table aria-label={label} data-cards={minWidth >= 560 || undefined} className="desk-t w-full border-collapse text-sm" style={{ minWidth, ...(cell && { "--desk-col": `${cell}px` }) } as CSSProperties}>
         {children}
       </table>
     </div>
@@ -241,9 +242,10 @@ export function Th({ children, right, className }: { children?: ReactNode; right
   );
 }
 
-export function Td({ children, right, mono, className, colSpan }: { children?: ReactNode; right?: boolean; mono?: boolean; className?: string; colSpan?: number }) {
+/** `l` is the column's name on a phone, where the head row is not drawn. `wide` gives the cell the whole card there. */
+export function Td({ children, right, mono, className, colSpan, l, wide }: { children?: ReactNode; right?: boolean; mono?: boolean; className?: string; colSpan?: number; l?: string; wide?: boolean }) {
   return (
-    <td colSpan={colSpan} className={cx("border-b border-ink-700 px-3 py-2.5 align-middle first:pl-4 last:pr-4 sm:first:pl-5 sm:last:pr-5", right && "text-right tabular-nums", mono && "font-mono text-xs", className)}>
+    <td colSpan={colSpan} data-l={l} data-wide={wide || undefined} className={cx("border-b border-ink-700 px-3 py-2.5 align-middle first:pl-4 last:pr-4 sm:first:pl-5 sm:last:pr-5", right && "text-right tabular-nums", mono && "font-mono text-xs", className)}>
       {children}
     </td>
   );
@@ -288,7 +290,7 @@ export function Pill({ tone = "muted", children, className }: { tone?: PillTone;
 export function PillTabs<T extends string>({ param, options, value, label }: { param: string; options: Array<{ value: T; label: string; count?: number }>; value: T; label: string }) {
   const [params, setParams] = useSearchParams();
   return (
-    <div role="group" aria-label={label} className="inline-flex flex-wrap gap-1 rounded-full border border-ink-600 bg-ink-900 p-1">
+    <div role="group" aria-label={label} className="desk-tabs inline-flex flex-wrap gap-1 rounded-full border border-ink-600 bg-ink-900 p-1">
       {options.map((o) => {
         const on = o.value === value;
         return (

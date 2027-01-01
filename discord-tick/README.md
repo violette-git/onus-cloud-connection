@@ -2,7 +2,7 @@
 
 A tiny Cloudflare Worker that runs every 5 minutes and:
 
-1. refreshes the live ONUS Discord panels (#now-playing and #trending): it POSTs to
+1. refreshes the live ONUS Discord panels (#now-playing and #trending) and syncs every chat room with Discord: it POSTs to
    `https://onus.social/api/discord/tick` with the header `x-onus-tick` set to its `TICK_SECRET`;
 2. sends the Bluesky launch posts whose time has come (the ones with Auto on, on onus.social/admin/posts):
    it POSTs to `https://onus.social/api/social/tick` with the header `x-onus-tick` set to its

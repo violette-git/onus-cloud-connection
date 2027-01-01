@@ -3,15 +3,16 @@
 ONUS is a home for AI musicians on any tool (Suno, Treblo, Google Flow Music, Eleven Music, Udio and more): profiles, songs, a feed, a forum, collabs and custom song requests.
 
 - **Profiles.** Banner (or a gradient in the profile's accent color), avatar, bio, location, up to 5 links, a Suno profile button, follower and following counts, a pinned song, and tabs for songs, posts, playlists, videos, delivered songs, requests and collabs. Follow and Message buttons for visitors; Add song, New playlist and Add video for the owner.
-- **Songs.** People add their own songs by pasting a `suno.com/song/<id>` link. Each song has a page with the official Suno player, likes, threaded comments (one reply level), add to playlist, share, report and "More from" the same musician.
+- **Songs.** People add their own songs by pasting a `suno.com/song/<id>` link or the short `suno.com/s/<code>` one that Share, Copy link gives. Each song has a page with the official Suno player, likes, threaded comments (one reply level), add to playlist, share, report and "More from" the same musician.
 - **Feed.** Signed-in home: a post composer (text plus an optional song of your own), posts from you and the people you follow with likes and comment counts, and a side rail with who to follow, trending songs and open requests.
 - **Explore.** Trending songs, new songs, a musician directory (search and genre filter) and genres you can follow.
 - **Forum.** Topics in six categories (general, feedback, prompts, showcase, collabs, help) with replies.
-- **Playlists and videos.** Ordered playlists of any songs on ONUS, and YouTube videos on profiles (privacy-enhanced embed).
+- **Reposts.** Pass someone else's song on to your followers, with a line of your own or without, and take it back.
+- **Playlists and videos.** Ordered playlists of any songs on ONUS, alone or built with friends who said yes to an invite, and YouTube videos on profiles (privacy-enhanced embed).
 - **Notifications.** Follows, likes, comments, replies, pitches, deliveries and collab replies, created by database triggers. A bell in the navbar shows the unread count (polled every 30 seconds).
 - **Song requests.** Someone describes a custom song (story, genres, mood, optional budget and deadline). Creators pitch with a message, a price and a Suno sample. The requester picks one, the creator delivers a suno.com link that plays right on the request, and the requester approves it.
 - **Collabs.** A creator posts what a track needs (vocals, lyrics, beat or arrangement, cover art, video, mixing or mastering, a feature verse). Others reply with ideas and Suno links. The author closes the post when done.
-- **Messages.** Private 1:1 messages.
+- **Messages.** Private 1:1 messages, and groups of up to 20 friends (`message_groups`, everything through the `group_` functions, migration `20261228000000`).
 
 Likes and follows update right away and roll back with a toast if the server refuses. Every count comes from the database views; the app never shows invented numbers or demo data.
 
@@ -20,6 +21,7 @@ ONUS plays songs with the official `suno.com/embed/<id>` player and links to sun
 - **Links** to your songs on suno.com.
 - **Song files you upload yourself**, for the ONUS app, the car app and ONUS Radio. Each file needs your confirmation that it is your own song, downloaded from Suno with a paid plan download (Pro, Premier or Platinum). Files only play on the radio and in the car app once confirmed. Files added before Dec 21 2026 keep playing until Jan 4 2027 so you have time to confirm them.
 - **Your streaming permission for each song file**: a free, non-exclusive permission for ONUS to stream it on ONUS Radio, onus.social and the ONUS apps, which you take back by removing the file, and whether you belong to a songwriters' rights group (BMI, ASCAP, SESAC, GMR, other or none). Files play on the radio and in the car app only with it. Files added before Dec 21 2026 keep playing until Jan 4 2027 so you have time to give it in Settings.
+- **Whether your songs may play on other websites** (`artist_permissions`): off until you turn it on in Settings, where turning it off stops it at once. The player there keeps nothing in a visitor's browser.
 - **Lyrics, style words and covers saved on songs**, which the artist can edit. The ONUS Radio hosts (AI voices) only read a song's lyrics when you say you wrote them and opt in.
 
 ONUS is independent and isn't affiliated with Suno.
@@ -38,10 +40,11 @@ ONUS is independent and isn't affiliated with Suno.
 | `/requests`, `/requests/new`, `/requests/:id` | Song requests |
 | `/collabs`, `/collabs/new`, `/collabs/:id` | Collabs |
 | `/u/:handle`, `/u/:handle/followers`, `/u/:handle/following` | Profiles and follow lists (`?tab=` picks a profile tab) |
-| `/inbox`, `/inbox/:handle` | Messages (signed in) |
+| `/inbox`, `/inbox/:handle`, `/inbox/g/:id` | Messages with one person or a group (signed in) |
 | `/settings` | Profile, accent, links, pinned song, followed genres, account |
 | `/chat`, `/chat/:slug` | Chat rooms; rooms linked to the ONUS Discord server also show on Discord |
-| `/radio` | ONUS Radio (24/7): channels of creator-sent songs with a host, Vesper, and time blocks like Late Night; `?ch=<id>` opens a channel |
+| `/radio` | ONUS Radio (24/7): channels of creator-sent songs with a host per channel and time blocks like Late Night; `?ch=<id>` opens a channel |
+| `/embed/song/:id`, `/embed/radio/:station` | The ONUS player for other websites (iframe, `?theme=paper` for light pages), drawn by the worker from `src/embed`; `GET /api/oembed?url=` answers with its code |
 | `/auth`, `/reset`, `/terms`, `/privacy`, `/copyright` | Sign in, password reset, legal, copyright takedown steps |
 
 ## Brand
@@ -108,7 +111,7 @@ Renders every route through Vite's SSR loader in three passes: signed in with th
 
 Shared links to songs, profiles, requests and collabs show their own card (title, description and a 1200 x 630 Pirate Signal image) on Instagram, X, iMessage, Discord, Slack and the rest. Every other page shows the site card, `public/og-default.png`.
 
-- `npm run build:pages` builds the site, then `scripts/build-worker.mjs` adds `dist/_worker.js` (a Pages advanced-mode worker, one file, no WASM) and `dist/_routes.json` (only `/songs/*`, `/u/*`, `/requests/*`, `/collabs/*`, `/og/*` and `/radio/*` run it).
+- `npm run build:pages` builds the site, then `scripts/build-worker.mjs` adds `dist/_worker.js` (a Pages advanced-mode worker, one file, no WASM) and `dist/_routes.json` (only the paths listed there run it).
 - The worker reads the public row with the publishable key (RLS decides what it can see), rewrites the `<!--og:start-->` block in `index.html`, and draws `/og/<kind>/<id>.png` with its own small rasterizer (`src/og/`). Missing, hidden or failing items get the site card.
 - `_worker.js` and `_routes.json` are not static assets: a direct upload sends them as their own form parts. See DEPLOY-NOTES in `design/link-previews.md` in the project files.
 - `npm run test:og` tests the head rewriting, escaping and the worker end to end, and writes sample cards. `npm run og:default` redraws the site card. `python3 -I scripts/og-fonts.py` regenerates the glyph outlines in `src/og/fonts.gen.ts` (needs `fonttools` and `brotli`).
@@ -125,6 +128,15 @@ Creators send an audio file (mp3 or m4a, up to 20 MB, 30 s to 10 min) for one of
 - Moderation: 3 reports hide a track until someone sets `status` back to `active` (or `removed`) in SQL.
 - `npm run test:radio` tests the worker routes; `npm run test:radio-db` runs the migration and its schedule tests on a throwaway local Postgres 16.
 
+### Short Suno links
+
+Every box that takes a Suno song link also takes the short one (`suno.com/s/<code>`), a link with words around it as phones paste it, and one without `https://`. ONUS saves only the full `https://suno.com/song/<id>` link, so the database has nothing new.
+
+- Worker route `GET /api/suno-link/<code>` (src/suno/route.ts, signed in only): asks Suno once where the short link leads and reads only the `Location` header of the redirect. It never follows it, never reads a page or any song data, sends no cookies and says it is ONUS. Good answers stay at the edge for a month, unknown ones for a minute; 30 new lookups a minute for each person; when Suno is busy nobody asks for a minute.
+- `findSunoLink` (src/lib/suno.ts) finds the link in pasted text. `SunoLinkField` (or `useSunoLink` for a box of your own) swaps the short link for the full one after a paste, on leaving the box and on Enter. A form's submit takes its link from `settleSunoLink(text, setBusy)`, which waits for a lookup that is still running.
+- A private song's short link can lead to its page like any other; Suno's player then decides whether it plays.
+- `src/lib/features/new/sunoLink.test.mjs` (in `npm run test:new`) tests it all with a made-up Suno; `scripts/looks/suno-links.mjs` pictures it.
+
 ### Song files (for the ONUS app and Android Auto)
 
 Migration `20261218120000_onus_song_files.sql` (additive only) turns radio tracks into song files: a song's owner can attach its audio file on the song page whether or not it plays on the radio.
@@ -136,6 +148,10 @@ Migration `20261218120000_onus_song_files.sql` (additive only) turns radio track
 - The car copy is made in the browser (`src/lib/carCopy/`): a 128 kbps MP3 encoded in a Web Worker with lamejs (`@breezystack/lamejs`, LGPL-3.0). An MP3 at 160 kbps or less is used as it is.
 - `npm run test:song-files-db` runs the migration and its checks on a throwaway local Postgres 16. `scripts/mock-boot.mjs` is a demo-only boot script for a throwaway screenshot preview (bundle it and load it before the app); never deploy it to production.
 - Add song files (`/me/song-files`, linked from your Songs tab and the song file box): pick or drop many mp3 or wav files, each is matched to your song by the Suno id in its name or by title (`src/lib/fileMatch.ts`, never guessed when two songs fit), radio is off by default per file, uploads go two at a time through the same car copy and `/radio/song-file` route, and stop cleanly at 20 files a day. `npm run test:file-match` checks the matcher against real titles.
+
+### Profile pictures and banners
+
+People pick a photo, fit it and save (`src/components/PictureEditor.tsx`); the device crops, shrinks and re-makes it as a JPEG (512 x 512, or 1800 x 600 for a banner). Worker routes `POST /api/picture?kind=avatar|banner`, `POST /api/picture/remove` and `GET /api/picture/<hex>.jpg` (`src/pictures/routes.ts`) check it by its own bytes, strip everything that is not picture, and keep it in the RADIO bucket as `pics/<hex>.jpg`. Migration `20261227021500_onus_profile_pictures.sql` (`profile_pictures`, `profile_picture_set` with a signed ticket, `profile_picture_clear`, `admin_picture_remove`) puts it on the profile, allows 20 changes a day, and hands back old files to delete; account deletion covers them too. `npm run test:profile-pictures-db` checks the migration and its undo. Linked pictures from before still show.
 
 ### Account deletion, robots.txt and sitemap
 
@@ -240,9 +256,14 @@ scripts/        mock-data.mjs (labeled demo data), screenshots.mjs (Playwright),
 public/         brand/ (the ONUS mark, white and black), favicon.png, apple-touch-icon.png, _redirects
 ```
 
-## Cloud hosts and the Discord bot (branch rm-hosts)
+## AI hosts and the Discord bot
 
-- `GET /radio/host-break?ch=<channel>&item=<track id>&at=<starts_ms>` (src/radio/hosts.ts): a two-host intro voiced by ElevenLabs text-to-dialogue for the current or next song of a shared clock channel, cached in R2 at `hosts/<channel>/<track>-<day>.mp3`. Off (204) until these Pages settings exist: `ELEVENLABS_API_KEY` (secret), `HOST_VOICE_A`, `HOST_VOICE_B`, `HOSTS_ENABLED=1`; optional `HOST_NAME_A`/`HOST_NAME_B` (Vesper, Rook), `HOSTS_MAX_CHARS_PER_DAY` (20000), `HOSTS_MODEL` (eleven_v3). `/radio/status` adds `hosts: { enabled, chars_today, max_chars_per_day }`; `/admin/radio` shows it. The player plays the break over the song's first seconds with the song turned down 12 dB; listeners can switch Hosts off on /radio.
+- The AI hosts on the shared clock channels. `src/radio/voices.ts` lists 56 voices; the owner sets each host's name, voice and channels at `/admin/radio` (`radio_hosts_cast()`, `admin_hosts_set()`, migration `20261226050000_onus_host_voices.sql`).
+  - Lines: `src/radio/hostLines.ts`. The channel's host says the schedule's own line in the break, often with a remark about the song after it (table `radio_song_remarks`; remarks about lyrics only with the artist's permission); a second host adds a few words over the start of about 2 songs in 5, with the song turned down. Lines are voiced sentence by sentence, so each song is recorded once.
+  - `GET /radio/host-break?ch=&item=&at=&part=line|tag` and `GET /radio/host-sample?voice=` (`src/radio/hosts.ts`). Each sentence is one mp3 in R2 at `hosts/clips/<voice>/<hash>.mp3`.
+  - Recorded voices (Kokoro, Supertonic, Kitten, Piper: free, open licenses): the workflow "Record host lines" (`.github/workflows/host-lines.yml`, `scripts/host-clips/`) looks every hour for lines with no recording and keeps the files on the `host-clips` branch. A newly picked voice goes on air when 95% of its lines are there.
+  - Live voices (Deepgram Aura 2): need the Workers AI binding `AI` on the Pages project; capped at `HOSTS_MAX_CHARS_PER_DAY` (3400) new characters a UTC day, inside Cloudflare's free allowance.
+  - The device's own speech is no longer used. Listeners can switch Hosts off on /radio, and the page says the hosts are AI.
 - `discord-bot/`: one Cloudflare Worker for `/onus lookingfor|find|radio|song` (HTTP interactions, Ed25519 check). Setup steps: `onus-roadmap/DISCORD-BOT-GUIDE.md` in the project files. `npm run test:discord`.
 
 ## Songs from any AI music tool (branch rm-uploads)

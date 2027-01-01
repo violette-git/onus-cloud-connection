@@ -4,7 +4,9 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, ListMusic, Plus } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { supabase } from "../lib/supabase";
-import type { Playlist } from "../lib/types";
+import { myPlaylists } from "../lib/features/sharedPlaylists";
+import { displayName } from "../lib/format";
+import type { MyPlaylist, Playlist } from "../lib/types";
 import { LIMITS } from "../lib/constants";
 import { friendlyError } from "../lib/errors";
 import { useSignInRedirect } from "../hooks/useSocial";
@@ -14,21 +16,26 @@ import { ErrorState } from "./States";
 import { useToast } from "./Toast";
 import { Button, cx } from "./ui";
 
+/** Your own playlists and the ones you build with a friend, for adding songs and playing. Open invites are in `asked`. */
 export function useMyPlaylists(enabled = true) {
+  const q = useAllMyPlaylists(enabled);
+  return { ...q, data: q.data?.filter((p) => p.state !== "asked"), asked: q.data?.filter((p) => p.state === "asked") ?? [] };
+}
+
+/** "with Ada" on someone else's list, "with friends" on yours. */
+export const togetherLine = (p: MyPlaylist): string | null => (p.state === "mine" ? (p.people ? "Built with friends" : null) : `${displayName({ handle: p.owner_handle, display_name: p.owner_name })}'s, built together`);
+
+function useAllMyPlaylists(enabled: boolean) {
   const { user } = useAuth();
   return useQuery({
     queryKey: ["my-playlists", user?.id],
     enabled: Boolean(user) && enabled,
-    queryFn: async () => {
-      const { data, error } = await supabase.from("playlists").select("*").eq("owner_id", user!.id).limit(200);
-      if (error) throw error;
-      return sortPlaylists((data ?? []) as Playlist[]);
-    },
+    queryFn: async () => sortPlaylists(await myPlaylists()),
   });
 }
 
 /** Newest first when the table has created_at, otherwise by title. */
-export function sortPlaylists(list: Playlist[]): Playlist[] {
+export function sortPlaylists<P extends Pick<Playlist, "title" | "created_at">>(list: P[]): P[] {
   return [...list].sort((a, b) => (a.created_at && b.created_at ? b.created_at.localeCompare(a.created_at) : a.title.localeCompare(b.title)));
 }
 
@@ -43,7 +50,7 @@ export async function addSongToPlaylist(playlistId: string, songId: string) {
 }
 
 /** Create a playlist. Returns its id. */
-export function PlaylistForm({ onCreated, submitLabel = "Create playlist" }: { onCreated: (id: string) => void; submitLabel?: string }) {
+export function PlaylistForm({ onCreated, album = false, submitLabel = album ? "Create album" : "Create playlist" }: { onCreated: (id: string) => void; album?: boolean; submitLabel?: string }) {
   const { user } = useAuth();
   const qc = useQueryClient();
   const [title, setTitle] = useState("");
@@ -64,7 +71,7 @@ export function PlaylistForm({ onCreated, submitLabel = "Create playlist" }: { o
     setServerError(null);
     const { data, error } = await supabase
       .from("playlists")
-      .insert({ owner_id: user!.id, title: t, description: description.trim() || null })
+      .insert({ owner_id: user!.id, title: t, description: description.trim() || null, ...(album ? { kind: "album" } : {}) })
       .select("id")
       .single();
     setBusy(false);
@@ -74,14 +81,15 @@ export function PlaylistForm({ onCreated, submitLabel = "Create playlist" }: { o
     }
     await qc.invalidateQueries({ queryKey: ["my-playlists"] });
     await qc.invalidateQueries({ queryKey: ["profile-playlists"] });
+    await qc.invalidateQueries({ queryKey: ["profile-albums"] });
     onCreated((data as { id: string }).id);
   };
 
   return (
     <form onSubmit={submit} noValidate className="space-y-4">
-      <TextField label="Playlist name" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={LIMITS.playlistTitle.max} showCount error={errors.title} />
+      <TextField label={album ? "Album name" : "Playlist name"} value={title} onChange={(e) => setTitle(e.target.value)} maxLength={LIMITS.playlistTitle.max} showCount error={errors.title} />
       <TextArea
-        label="Description"
+        label={album ? "Liner notes" : "Description"}
         optional
         rows={3}
         value={description}
@@ -99,16 +107,17 @@ export function PlaylistForm({ onCreated, submitLabel = "Create playlist" }: { o
   );
 }
 
-export function NewPlaylistButton({ className }: { className?: string }) {
+export function NewPlaylistButton({ className, album = false }: { className?: string; album?: boolean }) {
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
   return (
     <>
       <Button variant="secondary" size="sm" onClick={() => setOpen(true)} className={className}>
-        <Plus className="h-4 w-4" aria-hidden /> New playlist
+        <Plus className="h-4 w-4" aria-hidden /> {album ? "New album" : "New playlist"}
       </Button>
-      <Modal open={open} onClose={() => setOpen(false)} title="New playlist" description="Collect songs from anyone on ONUS, in the order you like.">
+      <Modal open={open} onClose={() => setOpen(false)} title={album ? "New album" : "New playlist"} description={album ? "Your own songs, in the order you want them heard." : "Collect songs from anyone on ONUS, in the order you like."}>
         <PlaylistForm
+          album={album}
           onCreated={(id) => {
             setOpen(false);
             navigate(`/playlists/${id}`);
@@ -132,7 +141,7 @@ export function AddToPlaylistButton({ songId, songTitle }: { songId: string; son
   const [error, setError] = useState<string | null>(null);
   const lists = useMyPlaylists(open);
 
-  const add = async (playlist: Playlist) => {
+  const add = async (playlist: MyPlaylist) => {
     setBusyId(playlist.id);
     setError(null);
     const err = await addSongToPlaylist(playlist.id, songId);
@@ -205,7 +214,10 @@ export function AddToPlaylistButton({ songId, songTitle }: { songId: string; son
                           done ? "border-accent/40 bg-accent-soft text-accent-text" : "border-ink-600 bg-ink-900 text-fg-soft hover:border-ink-500 hover:text-fg",
                         )}
                       >
-                        <span className="min-w-0 truncate">{p.title}</span>
+                        <span className="min-w-0">
+                          <span className="block truncate">{p.title}</span>
+                          {togetherLine(p) && <span className="block truncate text-xs text-fg-muted">{togetherLine(p)}</span>}
+                        </span>
                         {done ? <Check className="h-4 w-4 shrink-0" aria-label="Added" /> : busyId === p.id ? <span className="text-xs text-fg-subtle">Adding...</span> : <Plus className="h-4 w-4 shrink-0 text-fg-subtle" aria-hidden />}
                       </button>
                     </li>

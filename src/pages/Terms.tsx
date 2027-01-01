@@ -3,7 +3,7 @@ import { Prose } from "../components/Prose";
 
 export default function TermsPage() {
   return (
-    <Prose title="Terms" updated="December 22, 2026">
+    <Prose title="Terms" updated="December 27, 2026">
       <section>
         <h2>What ONUS is</h2>
         <p>
@@ -50,9 +50,9 @@ export default function TermsPage() {
       <section>
         <h2>Songs and requests</h2>
         <ul>
-          <li>Requests, claims and backing on ONUS involve no payment, no song tokens and no Suno credits. Nobody pays or is paid to fill a request.</li>
+          <li>Requests, claims and backing on ONUS involve no payment and no Suno credits. Nobody pays or is paid to fill a request.</li>
           <li>Songs made from a request are for listening and sharing. They belong to the artist who made them. The requester can't use a song to make money unless the artist is on a paid Suno plan and agrees in writing.</li>
-          <li>Points for filling requests are an ONUS-only score. They are not money and not Suno credits, and they can't be bought, sold or traded.</li>
+          <li>ONUS rep is a thank-you for taking part and only exists on ONUS. It is not money, not crypto and not Suno credits. It has no cash value and can't be bought, sold, sent or traded. ONUS may change what earns it, and can take back rep earned by cheating.</li>
           <li>Songs are made with AI music tools such as Suno, Treblo, Google Flow Music, Eleven Music and Udio. Each tool's own terms apply to anything made there, including who may use a song and how.</li>
           <li>Only deliver or share songs you have the right to share.</li>
         </ul>
@@ -66,17 +66,50 @@ export default function TermsPage() {
             onus.social and the ONUS apps. You can take it back any time by removing the file. You also tell us whether you belong to a songwriters' rights group
             (like BMI, ASCAP, SESAC or GMR). ONUS never pays or charges for streams.
           </li>
-          <li>By sending a song, you let ONUS store the file and play it to anyone listening to the radio until you take it off. You can take it off at any time, and the file is then deleted.</li>
+          <li>
+            Your song files play in the ONUS player on other websites only while Let my songs play on other websites is on in{" "}
+            <Link to="/settings#other-websites" className="link">
+              Settings
+            </Link>
+            . It is off until you turn it on. Turning it on gives ONUS a free, non-exclusive permission for that. Turn it off any time and it stops within a minute.
+          </li>
+          <li>By sending a song, you let ONUS store the file and play it to anyone listening to the radio until you take it off, which you can do at any time. The file stays on the song's page until you press Remove the file there, and is then deleted.</li>
           <li>Songs that listeners report three times go off the air until they are reviewed. We may remove songs that break these terms.</li>
         </ul>
       </section>
       <section>
-        <h2>Be decent</h2>
+        <h2 id="api" className="scroll-mt-24">The ONUS API</h2>
+        <p>The API lets other apps look things up on ONUS. It is free, with your own key.</p>
         <ul>
-          <li>No harassment, hate, spam, scams or stolen work.</li>
-          <li>Use the Report button when something is wrong. We may remove content or accounts that break these terms.</li>
-          <li>Chat rooms follow the same community rules, including rooms linked to the ONUS Discord server.</li>
+          <li>Keep the key private, and don't make extra accounts or keys to get around the limits.</li>
+          <li>Link to the ONUS page of anything you show, and look it up again within 24 hours, so what is gone from ONUS leaves your app too.</li>
+          <li>Don't use it to get song files, to contact people in bulk, to copy ONUS as a whole, or to train AI.</li>
+          <li>What you look up still belongs to the artists. The API gives you no rights in their songs.</li>
+          <li>We may change the limits, switch off a key or switch off the API at any time.</li>
         </ul>
+      </section>
+      <section>
+        <h2>Be decent</h2>
+        <p>These rules cover everything people add: songs, lyrics, covers, posts, comments, chat, messages, names and pictures. Don't add:</p>
+        <ul>
+          <li>
+            Anything that sexualizes or endangers a child. We remove it, close the account and report it. See{" "}
+            <Link to="/child-safety" className="link">
+              Child safety
+            </Link>
+            .
+          </li>
+          <li>Pornography, or sexual pictures or videos of anyone. Songs with grown-up lyrics are fine when you mark them explicit.</li>
+          <li>Threats, calls for violence, or praise for terror or other violent acts.</li>
+          <li>Harassment, bullying, or hate against people for who they are.</li>
+          <li>Anything that pushes people toward suicide, self-harm or an eating disorder.</li>
+          <li>Offers to buy or sell drugs, weapons or anything else that is illegal.</li>
+          <li>Spam, scams, stolen work, other people's private details, or a page that pretends to be someone else.</li>
+        </ul>
+        <p>
+          Press Report on anything that breaks these rules, and Block on a person's page to stop their messages and hide what they post from you. We may remove content or
+          close accounts that break these rules. Chat rooms follow them too, including rooms linked to the ONUS Discord server.
+        </p>
       </section>
       <section>
         <h2>Copyright</h2>

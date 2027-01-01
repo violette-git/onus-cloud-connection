@@ -35,7 +35,7 @@ const STATIC_WORDS = new Set([
   "explore", "songs", "new", "family", "posts", "playlists", "forum", "chat", "notifications", "recipes", "relays",
   "make", "requests", "collabs", "edit", "find", "rooms", "play", "radio", "me", "song-files", "admin", "lineups",
   "vault", "detective", "seals", "sealed", "u", "followers", "following", "inbox", "settings", "auth", "callback", "app", "welcome", "reset",
-  "terms", "privacy", "help", "challenges", "curators", "analytics", "listeners", "moderation", "provenance",
+  "terms", "privacy", "help", "challenges", "curators", "swap", "versions", "stats", "battles", "radio-hours", "releases", "shoutouts", "mood", "year", "parties", "crews", "scenes", "mentors", "invite", "join", "analytics", "listeners", "moderation", "provenance",
   "users", "errors", "health", "flags", "team", "audit",
 ]);
 /** Segments right after these words are always a person's handle or a private token. */
@@ -95,6 +95,11 @@ export function referrerHost(referrer: string | undefined | null, ownHost?: stri
 /** True when nothing should be sent: Do Not Track is on, or the person switched counts off in Settings. */
 export function isOptedOut(env: { doNotTrack?: string | null; noTrack?: string | null }): boolean {
   return env.doNotTrack === "1" || env.noTrack === "1";
+}
+
+/** True on a developer's or a test's own computer: nothing it does belongs in the live counts or error list. */
+export function isOwnComputer(hostname: string): boolean {
+  return /^(localhost|127\.0\.0\.1|\[::1\])$/i.test(hostname);
 }
 
 const AID_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";

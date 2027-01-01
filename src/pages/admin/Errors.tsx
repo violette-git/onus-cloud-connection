@@ -133,7 +133,7 @@ function ErrorRow({ g, startOpen }: { g: ErrorGroup; startOpen?: boolean }) {
             </span>
           </span>
         </div>
-        <div className="flex shrink-0 items-center gap-4 pl-7 lg:pl-0">
+        <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-3 pl-7 lg:flex-nowrap lg:pl-0">
           <Sparkline values={g.spark.length ? g.spark : [0]} label="Errors per day, last 7 days" />
           <div className="w-16 text-right">
             <p className="font-display text-2xl font-extrabold leading-none tabular-nums text-flare-text stretch-75">{fmt(g.count)}</p>

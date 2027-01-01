@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
+import { setTabTitle } from "../lib/tabTitle";
 import { isAppShell } from "../app/shell";
 
 const TITLES: Array<[RegExp, string]> = [
@@ -23,7 +24,7 @@ const TITLES: Array<[RegExp, string]> = [
   [/^\/admin\/.+$/, "Admin · ONUS"],
   [/^\/$/, "ONUS: a home for AI musicians"],
   [/^\/explore$/, "Explore · ONUS"],
-  [/^\/songs\/new$/, "Add a song · ONUS"],
+  [/^\/songs\/new$/, "Add songs · ONUS"],
   [/^\/songs\/[^/]+$/, "Song · ONUS"],
   [/^\/songs\/[^/]+\/family$/, "Family tree · ONUS"],
   [/^\/recipes\/new$/, "Share a recipe · ONUS"],
@@ -55,6 +56,19 @@ const TITLES: Array<[RegExp, string]> = [
   [/^\/challenges\/[^/]+$/, "Weekly challenge · ONUS"],
   [/^\/challenges$/, "Weekly challenges · ONUS"],
   [/^\/curators$/, "Curators · ONUS"],
+  [/^\/swap$/, "Review swap · ONUS"],
+  [/^\/mood$/, "Mood radio · ONUS"],
+  [/^\/year$/, "Your year in ONUS"],
+  [/^\/rep$/, "ONUS rep"],
+  [/^\/parties(\/|$)/, "Listening parties · ONUS"],
+  [/^\/crews(\/|$)/, "Crews · ONUS"],
+  [/^\/scenes(\/|$)/, "City scenes · ONUS"],
+  [/^\/mentors$/, "Mentors · ONUS"],
+  [/^\/(invite|join)(\/|$)/, "Join ONUS"],
+  [/^\/shoutouts$/, "Call the station · ONUS"],
+  [/^\/battles$/, "Song battles · ONUS"],
+  [/^\/radio-hours$/, "Book the radio · ONUS"],
+  [/^\/releases$/, "Release planner · ONUS"],
   [/^\/collabs\/[^/]+$/, "Collab · ONUS"],
   [/^\/collabs$/, "Collabs · ONUS"],
   [/^\/u\/[^/]+$/, "Profile · ONUS"],
@@ -68,11 +82,12 @@ const TITLES: Array<[RegExp, string]> = [
   [/^\/terms$/, "Terms · ONUS"],
   [/^\/privacy$/, "Privacy · ONUS"],
   [/^\/copyright$/, "Copyright · ONUS"],
-  [/^\/help$/, "Help · ONUS"],
+  [/^\/child-safety$/, "Child safety · ONUS"],
+  [/^\/help(\/|$)/, "Help · ONUS"],
   /* ideas-c titles */
   [/^\/play$/, "Play · ONUS"],
   [/^\/radio$/, "ONUS Radio"],
-  [/^\/me\/song-files$/, "Add song files · ONUS"],
+  [/^\/me\/song-files$/, "Add songs · ONUS"],
   [/^\/lineups\/new$/, "Start a lineup · ONUS"],
   [/^\/lineups\/[^/]+$/, "Take Lineup · ONUS"],
   [/^\/lineups$/, "Take Lineups · ONUS"],
@@ -109,11 +124,11 @@ export function useDocumentTitle() {
   useEffect(() => {
     const own = isAppShell() && APP_TITLES[pathname];
     if (own) {
-      document.title = `${own} · ONUS`;
+      setTabTitle(`${own} · ONUS`);
       return;
     }
     const match = TITLES.find(([re]) => re.test(pathname));
-    document.title = match ? match[1] : "Page not found · ONUS";
+    setTabTitle(match ? match[1] : "Page not found · ONUS");
   }, [pathname]);
 }
 
@@ -122,7 +137,7 @@ export function useTitle(title: string | null | undefined) {
     if (!title) return;
     // Run after the route-level default title effect, which fires later in the same commit.
     queueMicrotask(() => {
-      document.title = `${title} · ONUS`;
+      setTabTitle(`${title} · ONUS`);
     });
   }, [title]);
 }

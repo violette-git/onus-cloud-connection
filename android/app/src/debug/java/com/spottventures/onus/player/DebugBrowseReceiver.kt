@@ -148,7 +148,8 @@ class DebugBrowseReceiver : BroadcastReceiver() {
                 if (loads == 1) {
                     // What the service does by itself every few minutes while a car is connected.
                     handler.postDelayed({ debugService?.checkStations(0L) ?: Log.w(TAG, "car stations: no service") }, 1500)
-                } else {
+                }
+                run {
                     Thread {
                         for (c in children) {
                             try {

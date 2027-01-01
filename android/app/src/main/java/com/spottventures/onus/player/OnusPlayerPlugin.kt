@@ -8,9 +8,11 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import androidx.core.content.ContextCompat
+import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
+import androidx.media3.common.Timeline
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import com.getcapacitor.JSArray
@@ -31,6 +33,7 @@ import com.google.common.util.concurrent.ListenableFuture
  * and listens for "state" events. Song queue: replaceQueue({ queue, index }), jump({ index }),
  * seek({ position }), setRepeat({ mode }). Radio channels: startRadio({ channel? }), setRadioChannel,
  * getRadioChannel, getRadioLineup (contract: onus-radio-channels/ANDROID-BRIDGE.md).
+ * Sleep timer: setSleep({ minutes }) or setSleep({ endOfSong: true }), clearSleep(). Listening list: setHistory({ on }), takeHeard().
  */
 @CapacitorPlugin(
     name = "OnusPlayer",
@@ -42,6 +45,7 @@ class OnusPlayerPlugin : Plugin() {
     private var controller: MediaController? = null
     private val waiting = mutableListOf<(MediaController) -> Unit>()
     private val main = Handler(Looper.getMainLooper())
+    private val sleepChanged: () -> Unit = { sendState() }
 
     private val ticker = object : Runnable {
         override fun run() {
@@ -60,6 +64,7 @@ class OnusPlayerPlugin : Plugin() {
 
     override fun load() {
         SessionStore.webAlive = true
+        SleepTimer.changed = sleepChanged
         val token = SessionToken(context, ComponentName(context, PlaybackService::class.java))
         val future = MediaController.Builder(context, token).buildAsync()
         controllerFuture = future
@@ -75,6 +80,7 @@ class OnusPlayerPlugin : Plugin() {
 
     override fun handleOnDestroy() {
         SessionStore.webAlive = false
+        if (SleepTimer.changed === sleepChanged) SleepTimer.changed = null
         main.removeCallbacks(ticker)
         controller?.removeListener(listener)
         controllerFuture?.let { MediaController.releaseFuture(it) }
@@ -133,7 +139,7 @@ class OnusPlayerPlugin : Plugin() {
             val id = o.optString("id")
             val audio = o.optString("audioUrl")
             if (id.isEmpty() || audio.isEmpty()) continue
-            items.add(toMediaItem(id, o.optString("title"), o.optString("artist"), o.optString("artUrl"), audio, o.optBoolean("explicit", false)))
+            items.add(pageSong(id, o.optString("title"), o.optString("artist"), o.optString("artUrl"), audio, o.optBoolean("explicit", false)))
         }
         return items
     }
@@ -394,8 +400,68 @@ class OnusPlayerPlugin : Plugin() {
         val access = call.getString("access_token")
         val refresh = call.getString("refresh_token")
         val expires = (call.getDouble("expires_at") ?: 0.0).toLong()
+        // Signed out: the listening list is about the person who left.
+        if (access.isNullOrEmpty() || refresh.isNullOrEmpty()) HeardLog.later(context) { it.set(false) }
         Thread { SessionStore.save(context, access, refresh, expires) }.start()
         call.resolve()
+    }
+
+    /**
+     * The sleep timer: { minutes } from now (a part of a minute is fine), or { endOfSong: true }. A new one takes the place
+     * of the old one. State events carry sleepAt (clock time in ms, null while not known) and sleepEndOfSong.
+     */
+    @PluginMethod
+    fun setSleep(call: PluginCall) {
+        val minutes = call.getDouble("minutes")
+        val endOfSong = call.getBoolean("endOfSong", false) ?: false
+        if (!endOfSong && (minutes == null || minutes <= 0.0)) {
+            call.reject("minutes is missing")
+            return
+        }
+        withController {
+            val timer = SleepTimer.running
+            if (timer == null) {
+                call.reject("player is not ready")
+                return@withController
+            }
+            if (endOfSong) timer.setEndOfSong() else timer.set(minutes ?: 0.0)
+            call.resolve()
+        }
+    }
+
+    @PluginMethod
+    fun clearSleep(call: PluginCall) = withController {
+        SleepTimer.running?.clear()
+        call.resolve()
+    }
+
+    /** Keeps a list of the songs heard with the page asleep, or stops and empties it. Off until this is called. */
+    @PluginMethod
+    fun setHistory(call: PluginCall) {
+        val on = call.getBoolean("on", false) ?: false
+        HeardLog.later(context) {
+            try { it.set(on) } catch (e: Exception) { call.reject("could not keep the list"); return@later }
+            main.post { playbackService?.noteHeard() }
+            call.resolve()
+        }
+    }
+
+    /** { songs: [{ songId, channel, seconds, at }] }, oldest first, each heard for 10 seconds or more. They are handed over once. */
+    @PluginMethod
+    fun takeHeard(call: PluginCall) = HeardLog.later(context) { list ->
+        val songs = JSArray()
+        val taken = try { list.take() } catch (e: Exception) { call.reject("could not read the list"); return@later }
+        for (s in taken) {
+            val o = JSObject()
+            o.put("songId", s.songId)
+            o.put("channel", s.channel ?: org.json.JSONObject.NULL)
+            o.put("seconds", s.seconds)
+            o.put("at", s.at)
+            songs.put(o)
+        }
+        val out = JSObject()
+        out.put("songs", songs)
+        call.resolve(out)
     }
 
     /** Car settings: autoplay = start the radio when Android Auto connects. */
@@ -416,21 +482,22 @@ class OnusPlayerPlugin : Plugin() {
         call.resolve(out)
     }
 
-    /** Radio voice settings and the voices installed on this phone. */
+    /** Smooth blends between the songs of a queue: { on }. */
+    @PluginMethod
+    fun setBlends(call: PluginCall) {
+        Blend.set(context, call.getBoolean("on", true) ?: true)
+        call.resolve()
+    }
+
+    /** Radio host settings. No "voices" here: that is how the page knows this is not the old phone voice. */
     @PluginMethod
     fun getVoiceSettings(call: PluginCall) {
-        val v = HostVoice.get(context)
-        val s = v.settings()
+        val s = HostVoice.get(context).settings()
         val out = JSObject()
         out.put("enabled", s.enabled)
-        out.put("voiceName", s.voiceName)
-        out.put("speed", s.speed.toDouble())
-        out.put("pitch", s.pitch.toDouble())
         out.put("fadeOutMs", s.fadeOutMs)
         out.put("fadeInMs", s.fadeInMs)
-        out.put("duckLevel", s.duckLevel.toDouble())
-        out.put("available", v.available())
-        out.put("voices", com.getcapacitor.JSArray(v.voices()))
+        out.put("available", true)
         call.resolve(out)
     }
 
@@ -441,25 +508,11 @@ class OnusPlayerPlugin : Plugin() {
         v.save(
             VoiceSettings(
                 enabled = call.getBoolean("enabled", old.enabled) ?: old.enabled,
-                voiceName = call.getString("voiceName", old.voiceName) ?: old.voiceName,
-                speed = (call.getDouble("speed") ?: old.speed.toDouble()).toFloat(),
-                pitch = (call.getDouble("pitch") ?: old.pitch.toDouble()).toFloat(),
                 fadeOutMs = (call.getDouble("fadeOutMs") ?: old.fadeOutMs.toDouble()).toLong(),
-                fadeInMs = (call.getDouble("fadeInMs") ?: old.fadeInMs.toDouble()).toLong(),
-                duckLevel = (call.getDouble("duckLevel") ?: old.duckLevel.toDouble()).toFloat()
+                fadeInMs = (call.getDouble("fadeInMs") ?: old.fadeInMs.toDouble()).toLong()
             )
         )
         call.resolve()
-    }
-
-    /** Speaks a sample line with the current settings (music is lowered while it talks). */
-    @PluginMethod
-    fun previewVoice(call: PluginCall) {
-        val line = call.getString("line") ?: "This is Vesper on ONUS Radio. Stay up with me."
-        val ok = HostVoice.get(context).preview(line)
-        val out = JSObject()
-        out.put("spoken", ok)
-        call.resolve(out)
     }
 
     private fun control(call: PluginCall, resolveWith: Boolean = false, block: (MediaController) -> Unit) {
@@ -474,6 +527,10 @@ class OnusPlayerPlugin : Plugin() {
         s.put("playing", c.isPlaying)
         s.put("position", c.currentPosition)
         s.put("duration", if (c.duration > 0) c.duration else 0L)
+        // On the live stream: the clock time of the sound being heard, from the playlist's program time.
+        val window = if (c.currentTimeline.isEmpty) null else c.currentTimeline.getWindow(c.currentMediaItemIndex, Timeline.Window())
+        val heard = if (window != null && window.isLive() && window.windowStartTimeMs != C.TIME_UNSET) window.windowStartTimeMs + c.currentPosition else null
+        s.put("programTime", heard ?: JSObject.NULL)
         s.put("currentId", c.currentMediaItem?.mediaId)
         // The ONUS song id, also for songs the car started (their media id is the file's, not the song's).
         s.put("songId", c.currentMediaItem?.mediaMetadata?.extras?.getString("song_id"))
@@ -495,6 +552,9 @@ class OnusPlayerPlugin : Plugin() {
         s.put("channel", if (onRadio) RadioOnAir.channelId else null)
         s.put("channelName", if (onRadio) RadioOnAir.channelName else null)
         s.put("block", if (onRadio) RadioOnAir.blockName else null)
+        val sleep = SleepTimer.running
+        s.put("sleepAt", sleep?.at() ?: org.json.JSONObject.NULL)
+        s.put("sleepEndOfSong", sleep?.endOfSong == true)
         return s
     }
 
@@ -502,27 +562,28 @@ class OnusPlayerPlugin : Plugin() {
         val c = controller ?: return
         notifyListeners("state", stateOf(c))
     }
+}
 
-    private fun toMediaItem(id: String, title: String, artist: String, art: String, audio: String, explicit: Boolean): MediaItem {
-        val extras = Bundle()
-        // The page's id is the ONUS song id: the heart and the thumbs down (lock screen, car) read it here.
-        extras.putString("song_id", id)
-        // Android Auto shows an explicit badge for this key.
-        if (explicit) extras.putLong("android.media.IS_EXPLICIT", 1L)
-        val meta = MediaMetadata.Builder()
-            .setTitle(title.ifEmpty { "Untitled" })
-            .setArtist(artist)
-            .setIsBrowsable(false)
-            .setIsPlayable(true)
-            .setMediaType(MediaMetadata.MEDIA_TYPE_MUSIC)
-            .setExtras(extras)
-        if (art.startsWith("https://")) meta.setArtworkUri(CoverArt.uri(art))
-        val uri = Uri.parse(audio)
-        return MediaItem.Builder()
-            .setMediaId(id)
-            .setUri(uri)
-            .setRequestMetadata(MediaItem.RequestMetadata.Builder().setMediaUri(uri).build())
-            .setMediaMetadata(meta.build())
-            .build()
-    }
+/** A song the page picked, as the player, the lock screen and the car know it. */
+fun pageSong(id: String, title: String, artist: String, art: String, audio: String, explicit: Boolean): MediaItem {
+    val extras = Bundle()
+    // The page's id is the ONUS song id: the heart and the thumbs down (lock screen, car) read it here.
+    extras.putString("song_id", id)
+    // Android Auto shows an explicit badge for this key.
+    if (explicit) extras.putLong("android.media.IS_EXPLICIT", 1L)
+    val meta = MediaMetadata.Builder()
+        .setTitle(title.ifEmpty { "Untitled" })
+        .setArtist(artist)
+        .setIsBrowsable(false)
+        .setIsPlayable(true)
+        .setMediaType(MediaMetadata.MEDIA_TYPE_MUSIC)
+        .setExtras(extras)
+    if (art.startsWith("https://")) meta.setArtworkUri(SongArt.uri(art, id, true))
+    val uri = Uri.parse(audio)
+    return MediaItem.Builder()
+        .setMediaId(id)
+        .setUri(uri)
+        .setRequestMetadata(MediaItem.RequestMetadata.Builder().setMediaUri(uri).build())
+        .setMediaMetadata(meta.build())
+        .build()
 }

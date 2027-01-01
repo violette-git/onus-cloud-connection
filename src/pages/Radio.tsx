@@ -2,8 +2,8 @@
  * ONUS Radio, 24/7. One station with a few channels, the same for everyone: the database keeps a
  * shared schedule per channel and every listener seeks to the same second of it. The flagship channel
  * can also come live from the Tape Deck stream. Channels and their time blocks (Late Night, First
- * Light and so on) come from radio_lineup(); /radio?ch=<id> opens a channel. Between songs the host, Vesper, says a line (shown as
- * a big caption, and spoken by the browser's own voice when Host voice is on).
+ * Light and so on) come from radio_lineup(); /radio?ch=<id> opens a channel. Between songs the channel's host says a line (shown as
+ * a big caption, and spoken by an AI voice when the hosts are on, see hostBreak.ts).
  *
  * Browsers only start sound after a tap, so nothing plays until Tune in. Pausing and tuning in again
  * jumps back to the live moment. The station re-syncs at every song and when the tab comes back.
@@ -12,15 +12,17 @@
  * (src/components/radio-player/RadioPlayerProvider.tsx), so the radio keeps playing on other pages.
  */
 import { HOSTS_CREDIT } from "../components/radio-player/hostBreak";
+import { GuideLink } from "../components/GuideLink";
 import { useEffect, useState } from "react";
-import { Link, useLocation, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Flag, Mic, Pause, Play, Radio as RadioIcon, Send } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { SongCoverPlate } from "../components/CoverPlate";
 import { Modal } from "../components/Dialog";
 import { TextArea, Toggle } from "../components/Field";
-import { ListeningTape, SignalBars } from "../components/OnAir";
+import { ListeningTape } from "../components/OnAir";
+import { MomentPeek, MomentTicks, useMomentMarks } from "../components/MomentMarks";
 import { MyRadioTracks, RadioSendForm } from "../components/RadioSend";
 import { RadioVoicePanel } from "../components/RadioVoicePanel";
 import { ExplicitBadge } from "../components/SongFile";
@@ -28,14 +30,16 @@ import { EmptyState, ErrorState, PageLoading } from "../components/States";
 import { Button, ButtonLink, cx } from "../components/ui";
 import { useRadioNow, useRadioPlayer } from "../components/radio-player/RadioPlayerProvider";
 import { VolumeControl } from "../components/radio-player/VolumeControl";
-import { BlockNow, BlockSchedule, ChannelPicker } from "../components/radio-player/ChannelPicker";
+import { BlockNow, BlockSchedule, ChannelPicker, OpeningNotice } from "../components/radio-player/ChannelPicker";
+import { FeaturedPanel } from "../components/radio-player/Featured";
+import { ShoutNote } from "../components/radio-player/Shoutout";
+import { Specials } from "../components/radio-player/Specials";
+import { WhileAway } from "../components/radio-player/WhileAway";
 import { NowPlayingRoom } from "../components/conversation/NowPlayingRoom";
 import { SongVoteBar } from "../components/conversation/SongVoteBar";
 import { friendlyError } from "../lib/errors";
 import {
-  HOST_NAME,
   RADIO_REPORTS_TO_HIDE,
-  canSpeak,
   clockText,
   fetchRadioStatus,
   listMyRadioReports,
@@ -45,11 +49,17 @@ import {
   startsIn,
   type RadioItem,
 } from "../lib/features/radio";
-import { FLAGSHIP_CHANNEL } from "../lib/features/radioChannels";
+import { FLAGSHIP_CHANNEL, normalizeChannelId } from "../lib/features/radioChannels";
 import { CURATOR_CHANNEL_ID } from "../lib/features/curators";
+import { FEATURED_CHANNEL_ID } from "../lib/features/featured";
 import { isFeatureMissing } from "../lib/features/weatherTakes";
 import { InstallBanner } from "../components/InstallApp";
 import { MadeTags } from "../components/MadeTags";
+import { PrintCover, Signal } from "../components/Signal";
+import { SleepButton } from "../components/SleepTimer";
+import { StationEmbedButton } from "../components/embed/EmbedCode";
+import type { Sound } from "../lib/levels/levels";
+import { useRadioPlace } from "../lib/radioPlace";
 
 export default function RadioPage() {
   const { user, profile } = useAuth();
@@ -74,23 +84,31 @@ export default function RadioPage() {
     blocked,
     failedId,
     volume,
-    voice,
     hosts,
     hostsAvailable,
-    hostsVoicing,
     changeHosts,
     tuneIn,
     tuneInStream,
     pause,
-    changeVoice,
     changeVolume,
     channels,
     channelId,
     channelName,
+    lineupQuery,
+    sound,
+    measured,
   } = useRadioPlayer();
+  const opening = lineupQuery.data?.opening ?? [];
   const multi = channels.length > 1;
   // Keep the address in step with the channel, so it can be shared: /radio?ch=heavy (none for the flagship).
-  const [params, setParams] = useSearchParams();
+  const [params] = useSearchParams();
+  const navigate = useNavigate();
+  // The channel the address asked for. One that is not open yet plays the main station, and a note says so.
+  const [asked, setAsked] = useState(() => normalizeChannelId(params.get("ch")));
+  const inAddress = normalizeChannelId(params.get("ch"));
+  useEffect(() => {
+    if (inAddress) setAsked(inAddress);
+  }, [inAddress]);
   useEffect(() => {
     if (!channels.length) return;
     const want = channelId === FLAGSHIP_CHANNEL ? null : channelId;
@@ -98,8 +116,9 @@ export default function RadioPage() {
     const next = new URLSearchParams(params);
     if (want) next.set("ch", want);
     else next.delete("ch");
-    setParams(next, { replace: true, preventScrollReset: true });
-  }, [channels.length, channelId, params, setParams]);
+    // Keeps the #section, so a link like /radio?ch=featured#featured-h still lands on it.
+    navigate({ search: next.toString(), hash: location.hash }, { replace: true, preventScrollReset: true });
+  }, [channels.length, channelId, params, navigate, location.hash]);
   const { songId: nowSongId } = useRadioNow();
   const transmitterOn = status.data?.on === true;
 
@@ -112,11 +131,16 @@ export default function RadioPage() {
     .filter((x) => x.kind === "song" && x.id !== song?.id)
     .slice(0, 4);
   const caption = cur?.line ?? null;
+  const hostName = cur?.host?.name ?? sync?.now.host?.name ?? "Your host";
   const announce = tunedIn && cur?.kind === "song" ? `Now playing on ${channelName}: ${cur.track.title}${cur.track.handle ? ` by @${cur.track.handle}` : ""}` : "";
   const showError = !loading && transmitterOn && now.isError && !featureMissing;
   const offAir = !loading && !showError && (!transmitterOn || featureMissing || !sync || !sync.now.on_air);
   // The shared clock's now playing block is showing (same order as the branches below).
   const clockView = !(useStream && showing) && !loading && !showError && !offAir && Boolean(cur && song);
+
+  // ONUS Featured takes one song a month from each artist: its box shows on that station, and when it was asked for before it opens.
+  const featuredOpen = channelId === FEATURED_CHANNEL_ID;
+  const showFeatured = featuredOpen || (asked === FEATURED_CHANNEL_ID && opening.some((c) => c.id === FEATURED_CHANNEL_ID));
 
   const scrollToSend = () => {
     const el = document.getElementById("send-h");
@@ -151,14 +175,21 @@ export default function RadioPage() {
           {multi
             ? `One station for everyone, on all day and all night, with ${channels.length} channels to choose from. `
             : "One station for everyone, on all day and all night. "}
-          Songs are sent in by the people who made them, and {HOST_NAME}, the station's host, talks between them. Wherever you are, you hear the same second as everyone else
+          Songs are sent in by the people who made them, and an AI host talks between them. Wherever you are, you hear the same second as everyone else
           {multi ? " on your channel." : "."}
         </p>
       </header>
 
       <InstallBanner />
       <ChannelPicker />
+      <OpeningNotice asked={asked} onSend={scrollToSend} />
+      {showFeatured && <FeaturedPanel open={featuredOpen} onSend={scrollToSend} />}
       <BlockNow />
+      {(useStream || clockView) && (
+        <div className="mt-4">
+          <StationEmbedButton channel={channelId} name={channelName} />
+        </div>
+      )}
 
       {useStream && showing ? (
         <section aria-labelledby="now-h" className="mt-10">
@@ -183,6 +214,7 @@ export default function RadioPage() {
               </Link>
             </p>
           )}
+          {measured && <Signal get={sound} line={6} className="mt-5 h-[54px] max-w-xl" />}
           <div className="mt-6 flex flex-wrap items-center gap-3">
             {tunedIn ? (
               <Button size="lg" variant="secondary" onClick={pause}>
@@ -194,6 +226,7 @@ export default function RadioPage() {
               </Button>
             )}
             <VolumeControl value={volume} onChange={changeVolume} />
+            <SleepButton wordy />
           </div>
           {showing.song_id && <SongVoteBar key={showing.song_id} songId={showing.song_id} compact className="mt-4" />}
           {blocked && (
@@ -236,7 +269,7 @@ export default function RadioPage() {
           }
           tabs={
             !transmitterOn || featureMissing
-              ? [{ label: "How the radio works", to: "/help#words" }]
+              ? [{ label: "How the radio works", to: "/help/listen-to-the-radio" }]
               : user
                 ? [{ label: "Send the first song", icon: <Send className="h-3.5 w-3.5" aria-hidden />, onClick: scrollToSend }]
                 : [{ label: "Send the first song", icon: <Send className="h-3.5 w-3.5" aria-hidden />, to: `/auth?next=${encodeURIComponent(location.pathname)}` }]
@@ -245,14 +278,14 @@ export default function RadioPage() {
       ) : cur && song ? (
         <>
           <section aria-labelledby="now-h" className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)] lg:items-start">
-            <SongCoverPlate song={{ id: song.track.song_id, cover_url: song.track.cover_url ?? null }} title={song.track.title} cut="lg" className="w-56 sm:w-72 lg:w-full">
-              {playing && (
-                <>
-                  <ListeningTape className="absolute -left-2 -top-3 z-10" />
-                  <SignalBars className="absolute bottom-3 right-3 h-8 rounded-sm bg-ink-950/85 p-1.5 text-flare-text" />
-                </>
-              )}
-            </SongCoverPlate>
+            <div className="relative w-56 sm:w-72 lg:w-full">
+              <PrintCover get={sound} className="w-full">
+                <SongCoverPlate song={{ id: song.track.song_id, cover_url: song.track.cover_url ?? null }} title={song.track.title} cut="lg" className="w-full">
+                  {playing && <ListeningTape className="absolute -left-2 -top-3 z-10" />}
+                </SongCoverPlate>
+              </PrintCover>
+              <OnAirPeek song={song} />
+            </div>
             <div className="min-w-0">
               <p className="label flex items-center gap-2 text-flare-text">
                 {cur.kind === "song" ? (
@@ -281,7 +314,9 @@ export default function RadioPage() {
                 </p>
               )}
 
-              <TimeLine item={cur} song={song} t={t} />
+              <ShoutNote shout={song.shout} className="mt-4 max-w-xl" />
+
+              <TimeLine item={cur} song={song} t={t} sound={measured === false ? null : sound} />
 
               <div className="mt-6 flex flex-wrap items-center gap-3">
                 {tunedIn ? (
@@ -294,6 +329,7 @@ export default function RadioPage() {
                   </Button>
                 )}
                 <VolumeControl value={volume} onChange={changeVolume} />
+                <SleepButton wordy />
               </div>
               {song.track.song_id && <SongVoteBar key={song.track.song_id} songId={song.track.song_id} compact className="mt-4" />}
               {blocked && (
@@ -314,20 +350,10 @@ export default function RadioPage() {
                 </p>
               )}
               {!tunedIn && !blocked && <p className="mt-3 text-sm text-fg-muted">Tune in to hear the station live. Pausing and tuning in again jumps back to the live moment.</p>}
-              {hostsVoicing && (
-                <p role="status" className="mt-3 text-sm text-fg-muted">
-                  {HOSTS_CREDIT}
-                </p>
-              )}
               <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
-                {hostsAvailable && (
+                {hostsAvailable && !native && (
                   <div className="w-full max-w-xs">
-                    <Toggle checked={hosts} onChange={changeHosts} label="Hosts" description="Two AI hosts introduce each song over its first few seconds, with the song turned down under them." />
-                  </div>
-                )}
-                {canSpeakSafe() && !(hostsAvailable && hosts) && (
-                  <div className="w-full max-w-xs">
-                    <Toggle checked={voice} onChange={changeVoice} label="Host voice" description={`${HOST_NAME} reads the lines out loud, in your device's own voice.`} />
+                    <Toggle checked={hosts} onChange={changeHosts} label="Hosts" description={`They talk between songs. ${HOSTS_CREDIT}`} />
                   </div>
                 )}
                 <RadioReport item={song} reported={reports.data?.includes(song.track.id) ?? false} isMine={Boolean(profile && song.track.handle === profile.handle)} />
@@ -349,9 +375,9 @@ export default function RadioPage() {
       {clockView && (
         <>
           {caption && (
-            <section aria-label={`${HOST_NAME} on the mic`} className="mt-10">
+            <section aria-label={`${hostName} on the mic`} className="mt-10">
               <div className="radio-caption">
-                <p className="font-mono text-label font-semibold uppercase text-accent-fg">On the mic: {HOST_NAME}</p>
+                <p className="font-mono text-label font-semibold uppercase text-accent-fg">On the mic: {hostName} (AI)</p>
                 <p className="radio-caption-line mt-2">{caption}</p>
               </div>
             </section>
@@ -393,6 +419,10 @@ export default function RadioPage() {
         </>
       )}
 
+      {channelId === FLAGSHIP_CHANNEL && <Specials className="mt-12" />}
+
+      <WhileAway className="mt-12" />
+
       <BlockSchedule />
 
       <section aria-labelledby="send-h" className="mt-14 border-t border-ink-600 pt-10">
@@ -402,12 +432,17 @@ export default function RadioPage() {
         </h2>
         <span className="tape-rule" aria-hidden />
         <p className="mt-4 max-w-2xl text-fg-soft">
-          Add one of your ONUS songs to the station with the audio file you downloaded from the tool you made it with. It joins the shuffle for everyone, and {HOST_NAME} will
-          introduce it. The file also goes on the song's page, so it can play in the ONUS app. You can take it off the radio at any time.
+          Add one of your ONUS songs to the station with the audio file you downloaded from the tool you made it with. It joins the shuffle for everyone, and the host will
+          introduce it. The file also goes on the song's page, so it can play in the ONUS app. You can take it off the radio at any time. A song that has never been on can have its{" "}
+          <Link to="/radio-hours" className="link">
+            first play at an hour you pick
+          </Link>
+          .
         </p>
+        <GuideLink to="song-on-the-radio" className="mt-3">How a song gets on the radio</GuideLink>
         <div className="mt-6 max-w-xl">
           {!user ? (
-            <ButtonLink to={`/auth?next=${encodeURIComponent(location.pathname)}`}>Sign in to send a song</ButtonLink>
+            <ButtonLink to={`/auth?next=${encodeURIComponent(`${location.pathname}#send-h`)}`}>Sign in to send a song</ButtonLink>
           ) : status.data?.uploads ? (
             <RadioSendForm uid={user.id} />
           ) : (
@@ -420,22 +455,36 @@ export default function RadioPage() {
   );
 }
 
-function canSpeakSafe(): boolean {
-  return typeof window === "undefined" ? true : canSpeak();
+/** The comments that point at a second of the song on air: the same read as the ones under the player. */
+const useAirMarks = (song: RadioItem) => useMomentMarks(song.track.song_id, true, String(song.id));
+
+/** The words of the comment the song is passing, on its cover, for whoever hears it. */
+function OnAirPeek({ song }: { song: RadioItem }) {
+  const here = useRadioPlace()(song.track.song_id);
+  return <MomentPeek marks={useAirMarks(song)} at={here?.at ?? 0} playing={here?.heard === true} className="absolute inset-x-2 bottom-2 z-10" />;
 }
 
-function TimeLine({ item, song, t }: { item: RadioItem; song: RadioItem; t: number }) {
+/** sound: what the strip over the bar follows, or null for a song with no levels, which keeps the plain bar. */
+function TimeLine({ item, song, t, sound }: { item: RadioItem; song: RadioItem; t: number; sound: (() => Sound | null) | null }) {
+  const marks = useAirMarks(song);
   if (item.kind === "host") {
     const left = Math.max(0, (item.ends_ms - t) / 1000);
-    return <p className="mt-5 font-mono text-sm text-fg-muted">{`${HOST_NAME} is on the mic. The song starts in ${clockText(left)}.`}</p>;
+    return (
+      <div className="mt-5 max-w-xl">
+        {sound && <Signal get={sound} line={6} className="h-[54px]" />}
+        <p className="mt-2 font-mono text-sm text-fg-muted">{`${item.host?.name ?? "The host"} is on the mic. The song starts in ${clockText(left)}.`}</p>
+      </div>
+    );
   }
   const total = song.track.duration_ms / 1000;
   const done = Math.min(total, offsetSeconds(item, t));
   const pct = total > 0 ? (done / total) * 100 : 0;
   return (
     <div className="mt-5 max-w-xl">
-      <div className="h-1.5 w-full bg-ink-700" aria-hidden>
+      {sound && <Signal get={sound} className="h-12" />}
+      <div className="relative h-1.5 w-full bg-ink-700" aria-hidden>
         <div className="h-full bg-flare" style={{ width: `${pct}%` }} />
+        <MomentTicks marks={marks} length={total} className="inset-x-0 top-0 h-3" />
       </div>
       <p className="mt-2 flex justify-between font-mono text-sm tabular-nums text-fg-muted">
         <span>

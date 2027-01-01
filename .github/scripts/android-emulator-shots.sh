@@ -296,13 +296,9 @@ if device_ok; then
     sleep 4
   done
   timeout 15 adb logcat -d -s OnusRadio:V OnusDebugPlay:V OnusVesper:V > "$OUT/radio-log.txt" 2>&1 || true
-  # Vesper (phone text to speech): a host break may not come up in a short test, which is fine.
-  note "$(grep -oE 'host voice ready: [a-z]+' "$OUT/radio-log.txt" | tail -1)"
-  if grep -q "tts ready" "$OUT/radio-log.txt"; then note "host voice: phone text to speech ready ($(grep -oE 'tts ready.*' "$OUT/radio-log.txt" | tail -1))"; else note "host voice: no tts ready line"; fi
-  if grep -q "tts not available" "$OUT/radio-log.txt"; then note "host voice: phone has no working text to speech"; fi
   HREADY=$(grep -E "host line ready ahead" "$OUT/radio-log.txt" | tail -1 | cut -c1-18)
   HPLAY=$(grep -E "host item played" "$OUT/radio-log.txt" | tail -1)
-  note "host line rendered ahead: ${HREADY:-not in this test}"
+  note "host line fetched ahead: ${HREADY:-not in this test}"
   note "host item played: ${HPLAY:-not in this test}"
   RTITLE=$(grep -oE "radio start: .* at [0-9]+ ms" "$OUT/radio-log.txt" | tail -1 | sed -E "s/radio start: (.*) at ([0-9]+) ms/\1/")
   RPOS=$(grep -oE "radio start: .* at [0-9]+ ms, offset -?[0-9]+ ms" "$OUT/radio-log.txt" | tail -1 | sed -E "s/.* at //")
@@ -472,7 +468,9 @@ if device_ok; then
   note "station tiles drawn: $(grep -cE 'station tile .*: [0-9]+ bytes' "$OUT/stations-log.txt") of ${WANT:-?}"
   SN=$(echo "$SLAST" | grep -oE "^car stations: [0-9]+" | grep -oE "[0-9]+$")
   F4=$(echo "$SFIRST" | grep -oE "^car stations: [0-9]+" | grep -oE "[0-9]+$")
-  if [ -n "$WANT" ] && [ "$SN" = "$WANT" ] && [ "$F4" = 4 ]; then note "car stations check: pass (4 grew to $SN, server has $WANT)"; else fail "car stations check: fail (first ${F4:-none}, last ${SN:-none}, server ${WANT:-none})"; fi
+  # Only a debug build can start from a short list (CHECK_RELEASE=1 is the shrunk release code).
+  if [ "${CHECK_RELEASE:-}" = 1 ] && [ -n "$WANT" ] && [ "$SN" = "$WANT" ]; then note "car stations check: pass ($SN, server has $WANT)"
+  elif [ -n "$WANT" ] && [ "$SN" = "$WANT" ] && [ "$F4" = 4 ]; then note "car stations check: pass (4 grew to $SN, server has $WANT)"; else fail "car stations check: fail (first ${F4:-none}, last ${SN:-none}, server ${WANT:-none})"; fi
   # The tiles themselves, as pictures.
   mkdir -p "$OUT/tiles"
   for T in $(timeout 15 adb shell run-as "$PKG" ls cache/stationart 2>/dev/null | tr -d '\r' | grep '\.png$'); do

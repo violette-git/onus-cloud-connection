@@ -11,6 +11,8 @@
  */
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "../supabase";
+import { removeMemberPicture, removeSongCover, type PictureKind } from "./pictures";
+import { safeCoverUrl } from "../cover";
 import { fetchRadioSettings, fetchStreamNow, setRadioStream, type RadioSettings, type StreamNow } from "./radioStream";
 import { genreSetArgs, inWindow, memberMatches, type GenreMode, type PreviousGenres, type WindowFilter } from "./adminLogic";
 
@@ -148,6 +150,8 @@ export interface ModItem {
   author_handle: string | null;
   hidden: boolean;
   status: ModStatus;
+  /** What was reported when kind is "other", like swap_review. */
+  target_type?: string;
 }
 
 export type ProvenanceDecision = "approve" | "reject" | "reset";
@@ -337,6 +341,7 @@ export const MOD_KIND_LABEL: Record<ModKind, string> = {
   radio_track: "Song file",
   other: "Other",
 };
+export const modItemLabel = (item: Pick<ModItem, "kind" | "target_type">): string => (item.target_type === "swap_review" ? "Song review" : (MOD_KIND_LABEL[item.kind] ?? item.kind));
 
 export {
   FUNNEL_STEP_KEYS,
@@ -367,7 +372,7 @@ async function demoCall<T>(name: string, args: Record<string, unknown>): Promise
   return demo.demoRpc(name, args) as T;
 }
 
-async function rpc<T>(name: string, args: Record<string, unknown> = {}): Promise<T> {
+export async function rpc<T>(name: string, args: Record<string, unknown> = {}): Promise<T> {
   if (ADMIN_DEMO) return demoCall<T>(name, args);
   const res = await supabase.rpc(name, args);
   if (res.error) throw res.error;
@@ -436,6 +441,21 @@ export async function fetchListeners(): Promise<AdminListeners> {
   return { channels: arr(d?.channels), total_now: num(d?.total_now), hourly: arr(d?.hourly) };
 }
 
+/** What trending's fairness rules left out. Public votes only: listening is never in here. */
+export interface TrendingGuard {
+  /** Accounts that used one browser, so they count as one person. */
+  linked: string[][];
+  left_out: Array<{ song_id: string; title: string; artist: string; handle: string; kind: string; at: string; reason: "artist" | "twice" }>;
+  /** Songs where many accounts made the same day voted: past a point each further vote counts a quarter. */
+  bursts: Array<{ song_id: string; title: string; artist: string; accounts: number }>;
+  /** People whose votes count for less: they like nearly everything, or they and that artist mostly love each other's songs. */
+  less: Array<{ handle: string; artist: string | null; reason: "many" | "circle"; worth: number }>;
+}
+export async function fetchTrendingGuard(): Promise<TrendingGuard> {
+  const d = await rpc<Partial<TrendingGuard> | null>("admin_trending_guard");
+  return { linked: arr(d?.linked), left_out: arr(d?.left_out), bursts: arr(d?.bursts), less: arr(d?.less) };
+}
+
 export async function fetchModQueue(status: ModStatus | "all"): Promise<ModItem[]> {
   return arr<ModItem>(await rpc("admin_mod_queue", { p_status: status }));
 }
@@ -446,6 +466,47 @@ export async function modResolve(p: { kind: ModKind; target: string; action: Mod
 
 export async function fetchProvenanceQueue(): Promise<ProvenanceItem[]> {
   return arr<ProvenanceItem>(await rpc("admin_provenance_queue"));
+}
+
+/* Song files that may be someone else's (admin_song_checks, migration 20261227160000_onus_one_box.sql). */
+export type SongCheckReason = "other_name" | "name_taken" | "same_song" | "other_link";
+export type SongCheckAction = "clear" | "keep_off";
+export interface SongCheck {
+  id: string;
+  /** "file": waits and plays nowhere. "note": plays, its link differs. "link": someone else added this Suno song first. */
+  kind: "file" | "note" | "link";
+  reason: SongCheckReason;
+  at: string;
+  song_id: string;
+  title: string;
+  suno_song_id: string | null;
+  handle: string;
+  names: string[];
+  file_name: string | null;
+  file_suno_id: string | null;
+  has_file: boolean;
+  other_song: { id: string; title: string; at: string } | null;
+  other_handle: string | null;
+}
+export interface SongCheckDone {
+  id: string;
+  reason: SongCheckReason;
+  status: "cleared" | "kept_off";
+  at: string;
+  song_id: string;
+  title: string;
+  handle: string;
+  by: string | null;
+}
+export async function fetchSongChecks(): Promise<{ waiting: SongCheck[]; decided: SongCheckDone[] }> {
+  const d = await rpc<{ waiting?: unknown; decided?: unknown } | null>("admin_song_checks").catch((err: unknown) => {
+    if (isMissingRpc(err)) return null; // before the database change
+    throw err;
+  });
+  return { waiting: arr<SongCheck>(d?.waiting), decided: arr<SongCheckDone>(d?.decided) };
+}
+export async function songCheckDecide(p: { id: string; action: SongCheckAction; nameTheirs: boolean; note: string | null }): Promise<void> {
+  await rpc("admin_song_check_decide", { p_id: p.id, p_action: p.action, p_name_theirs: p.nameTheirs, p_note: p.note });
 }
 
 export async function provenanceSet(p: { song: string; decision: ProvenanceDecision; note?: string | null }): Promise<void> {
@@ -698,8 +759,10 @@ export const adminKeys = {
   analytics: (days: number) => ["admin", "analytics", days] as const,
   signupSources: ["admin", "signup-sources"] as const,
   listeners: ["admin", "listeners"] as const,
+  trendingGuard: ["admin", "trending-guard"] as const,
   mod: (status: ModStatus | "all") => ["admin", "mod", status] as const,
   provenance: ["admin", "provenance"] as const,
+  songChecks: ["admin", "song-checks"] as const,
   songs: (query: string, filter: SongFilter, offset: number) => ["admin", "songs", query, filter, offset] as const,
   users: (query: string, offset: number) => ["admin", "users", query, offset] as const,
   user: (id: string) => ["admin", "user", id] as const,
@@ -712,7 +775,10 @@ export const adminKeys = {
   health: ["admin", "health"] as const,
   team: ["admin", "team"] as const,
   audit: ["admin", "audit"] as const,
-  flags: ["feature_flags"] as const,
+  androidTest: ["admin", "android-test"] as const,
+  androidTestOf: (user: string) => ["admin", "android-test", user] as const,
+  /** Not the key of the site's own switches (lib/flags.ts): those are another shape, and sharing it stopped the Flags page. */
+  flags: ["feature_flags", "admin"] as const,
   deckNow: ["admin", "deck-now"] as const,
   streamSettings: ["admin", "stream-settings"] as const,
 };
@@ -724,7 +790,7 @@ export const DECK_POLL_MS = 15_000;
 /* ---------------- mutations ---------------- */
 
 /** Every write refreshes the admin reads that may show it (queues, badges, the audit log). */
-function useAdminWrite<A, R>(fn: (a: A) => Promise<R>, extra: ReadonlyArray<readonly unknown[]> = []) {
+export function useAdminWrite<A, R>(fn: (a: A) => Promise<R>, extra: ReadonlyArray<readonly unknown[]> = []) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: fn,
@@ -736,13 +802,30 @@ function useAdminWrite<A, R>(fn: (a: A) => Promise<R>, extra: ReadonlyArray<read
 }
 
 export const useModResolve = () => useAdminWrite(modResolve);
+/** Takes a member's picture or banner off and settles the open reports on their profile. */
+export const usePictureRemove = () => useAdminWrite((a: { user: string; kind: PictureKind; note: string | null }) => removeMemberPicture(a.user, a.kind, a.note), [["profile"]]);
+/** The pictures of a reported member, to judge the report by. */
+export async function fetchPictures(user: string): Promise<{ avatar_url: string | null; banner_url: string | null } | null> {
+  const { data, error } = await supabase.from("profiles").select("avatar_url,banner_url").eq("id", user).maybeSingle();
+  if (error) throw error;
+  return data as { avatar_url: string | null; banner_url: string | null } | null;
+}
+/** Takes a song's cover off. */
+export const useCoverRemove = () => useAdminWrite((a: { song: string; note: string | null }) => removeSongCover(a.song, a.note));
+export async function fetchSongCover(song: string): Promise<string | null> {
+  if (ADMIN_DEMO) return null;
+  const { data, error } = await supabase.from("songs").select("cover_url").eq("id", song).maybeSingle();
+  if (error) throw error;
+  return safeCoverUrl((data as { cover_url?: string | null } | null)?.cover_url);
+}
+export const useSongCheckDecide = () => useAdminWrite(songCheckDecide, [["song-file"]]);
 export const useProvenanceSet = () => useAdminWrite(provenanceSet);
 export const useUserBan = () => useAdminWrite(userBan);
 export const useUserUnban = () => useAdminWrite(userUnban);
 export const useErrorSet = () => useAdminWrite(errorSet);
 export const useRoleSet = () => useAdminWrite(roleSet);
 /** Also refreshes the site-wide flag reads (src/lib/flags.ts may use its own key). */
-export const useFlagSet = () => useAdminWrite(flagSet, [adminKeys.flags, ["flags"]]);
+export const useFlagSet = () => useAdminWrite(flagSet, [["feature_flags"], ["flags"]]);
 export const useStreamSwitch = () => useAdminWrite(setStreamSwitch, [adminKeys.streamSettings, ["radio", "stream"]]);
 
 /* ---------------- bulk labels (genres, style, model version and AI label) ---------------- */

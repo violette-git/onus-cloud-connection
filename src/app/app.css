@@ -5,8 +5,8 @@
  */
 html[data-onus-app] { --oa-tabs: 66px; --night: #0e0d0b; --paper: #f3eee2; --panel: #1b1a15; --raise: #23211b; --edge: #3b382e; --line: #7d7563; --mute: #b3ab99; --soft: #d9d2c2; --acid: #d7ff3f; --flare: #ff5aa8; --cut: 20px 4px 20px 4px; --cut-s: 11px 3px 11px 3px; -webkit-tap-highlight-color: transparent; scroll-padding-top: 64px; scroll-padding-bottom: 160px; }
 html[data-onus-app] body { overflow-x: hidden; overscroll-behavior-y: none; }
-/* Fills the window at every width. --oa-h is the height the player gets: all but the status bar, the tabs and the small player. */
-.oa-app { --oa-under: calc(var(--oa-tabs) + env(safe-area-inset-bottom)); --oa-minih: 0px; --oa-h: calc(100dvh - env(safe-area-inset-top) - var(--oa-under) - var(--oa-minih)); min-height: 100dvh; display: flex; flex-direction: column; background: var(--night); }
+/* Fills the window at every width. --oa-h is the height the player gets: all but the status bar, the tabs, the small player and the open challenge's line. */
+.oa-app { --oa-under: calc(var(--oa-tabs) + env(safe-area-inset-bottom)); --oa-minih: 0px; --oa-chal: 0px; --oa-h: calc(100dvh - env(safe-area-inset-top) - var(--oa-under) - var(--oa-minih) - var(--oa-chal)); min-height: 100dvh; display: flex; flex-direction: column; background: var(--night); }
 .oa-app[data-full] { --oa-under: env(safe-area-inset-bottom); }
 .oa-app[data-player]:has(.oa-mini) { --oa-minih: 70px; }
 .oa-app main { flex: 1; min-width: 0; padding-top: env(safe-area-inset-top); }
@@ -18,7 +18,6 @@ html[data-onus-app] body { overflow-x: hidden; overscroll-behavior-y: none; }
 .oa-tabs a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 55px; color: var(--mute); font-size: 0.78rem; font-weight: 600; font-stretch: 90%; }
 .oa-tabs svg { width: 54px; height: 28px; padding: 3px 0; border-radius: var(--cut-s); }
 .oa-tabs a { position: relative; }
-.oa-tabs a[data-dot]::after { content: ""; position: absolute; left: calc(50% + 12px); top: 9px; width: 9px; height: 9px; border-radius: 50%; background: var(--flare); box-shadow: 0 0 0 2px var(--night); }
 .oa-tabs [aria-current] { color: var(--paper); }
 .oa-tabs [aria-current] svg { background: var(--acid); color: var(--night); }
 
@@ -30,12 +29,21 @@ html[data-onus-app] body { overflow-x: hidden; overscroll-behavior-y: none; }
 .oa-mini .oa-tap { width: 46px; height: 100%; }
 .oa-mini .oa-live { background: var(--night); color: var(--ink); }
 .oa-mini .oa-live::before { background: var(--ink); }
+/* Another site's player in the small player's place. The frame sets --oa-dock to its height. */
+.oa-dock { position: relative; display: flex; height: var(--oa-dock); margin: 0 8px 6px; border-radius: var(--cut); background: var(--raise); overflow: hidden; }
+.oa-dock iframe { position: relative; flex: 1; min-width: 0; height: 100%; border: 0; }
+/* A button on the page points here (showEmbed). */
+.oa-dock:focus { outline: none; }
+.oa-dock[data-shown]::after { content: ""; position: absolute; inset: 0; border: 3px solid #d7ff3f; border-radius: inherit; pointer-events: none; }
+.oa-dockwait { position: absolute; left: 18px; top: 0; height: 100%; display: flex; align-items: center; color: var(--soft); font-weight: 600; }
+.oa-docks { flex: none; width: 48px; display: grid; align-content: space-evenly; color: var(--paper); }
+.oa-app[data-player]:has(.oa-dock) { --oa-minih: calc(var(--oa-dock) + 6px); }
 .oa-prog { position: absolute; left: 0; bottom: 0; height: 4px; background: var(--night); }
 .oa-mini :focus-visible, .oa-field :focus-visible, .oa-guess:focus-visible, .oa-liked:focus-visible, .oa-who:focus-visible, .oa-flyer :focus-visible { outline-color: var(--night); outline-offset: -4px; }
 
 /* Shared bits */
 .oa-tap { width: 48px; height: 48px; display: grid; place-items: center; flex: none; position: relative; }
-.oa-tap[data-dot]::after { content: ""; position: absolute; right: 11px; top: 10px; width: 10px; height: 10px; border-radius: 50%; background: var(--flare); box-shadow: 0 0 0 2px var(--night); }
+.oa-head .al-n { --al-back: var(--ink); }
 .oa-thin { width: 38px; color: var(--mute); }
 .oa-tap:disabled, .oa-key:disabled { opacity: 0.4; }
 .oa-note { color: var(--mute); font-size: 0.92rem; line-height: 1.4; }
@@ -44,6 +52,15 @@ html[data-onus-app] body { overflow-x: hidden; overscroll-behavior-y: none; }
 .oa-live::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--night); }
 .oa-live[data-off] { background: var(--edge); color: var(--paper); }
 .oa-live[data-off]::before { background: var(--mute); }
+
+/* The open challenge: one line over the player on Listen, night so it goes with every ink. The player gives it the room. */
+.oa-app:has(.chal-strip) { --oa-chal: 54px; }
+.oa-app .chal-strip { --back: var(--night); --words: var(--paper); height: var(--oa-chal); }
+.oa-app .chal-strip a { max-width: none; min-height: 0; height: 100%; padding: 4px calc(10px + var(--oa-r, 0px)) 4px calc(16px + var(--oa-l, 0px)); }
+.oa-app .chal-words { display: block; }
+.oa-app .chal-words small { font-size: 0.8rem; color: var(--soft); }
+.oa-app .chal-words b { font-size: 1.28rem; }
+.oa-app .chal-pill { min-height: 40px; border: 0; }
 
 /* The player */
 .oa-app[data-player] main { flex: none; }
@@ -73,6 +90,11 @@ html[data-onus-app] body { overflow-x: hidden; overscroll-behavior-y: none; }
 .oa-panel .cover-plate { position: absolute; left: 50%; top: 50%; width: max(100cqw, 100cqh); transform: translate(-50%, -50%); border-radius: 0; }
 .oa-panel .cover-plate > span { border-radius: 0; }
 .oa-info { padding: 14px 16px 0; min-width: 0; }
+/* While you were away: a paper label on the cover leads to the list under the player */
+.oa-awaynote { position: absolute; left: 12px; bottom: 12px; z-index: 1; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; max-width: calc(100% - 24px); padding: 6px 12px; border-radius: var(--cut-s); background: var(--paper); color: var(--night); font-weight: 700; font-stretch: 85%; line-height: 1.15; text-align: left; }
+.oa-awaynote svg { width: 20px; height: 20px; flex: none; }
+.oa-awaynote:focus-visible { outline-color: var(--night); outline-offset: -4px; }
+.oa-away { padding: 28px calc(16px + env(safe-area-inset-right, 0px)) 28px 16px; scroll-margin-top: 64px; }
 .oa-status { display: flex; align-items: center; gap: 8px; min-height: 24px; font-size: 0.92rem; font-weight: 600; color: var(--soft); }
 .oa-name { font-family: "Archivo Variable", Archivo, sans-serif; font-weight: 800; font-stretch: 62%; line-height: 1.02; margin: 6px 0 9px; font-size: clamp(2.1rem, 11.5vw, 3.15rem); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
 .oa-name[data-size="mid"] { font-size: clamp(1.75rem, 8.8vw, 2.45rem); }
@@ -80,8 +102,23 @@ html[data-onus-app] body { overflow-x: hidden; overscroll-behavior-y: none; }
 .oa-by { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 9px; min-height: 32px; font-weight: 600; }
 .oa-by a { min-height: 32px; display: inline-flex; align-items: center; }
 .oa-run { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; min-height: 28px; margin-top: 6px; font: 500 0.82rem/1 "JetBrains Mono Variable", monospace; color: var(--mute); font-variant-numeric: tabular-nums; }
-.oa-rail { height: 5px; background: var(--edge); }
-.oa-rail span { display: block; height: 100%; background: var(--ink); }
+.oa-rail { position: relative; height: 5px; background: var(--edge); }
+.oa-rail > span:first-child { display: block; height: 100%; background: var(--ink); }
+/* The visualizer stands on the time bar (components/Signal.tsx). The cover above gives it the room. */
+.oa-mid { position: relative; display: grid; min-width: 0; }
+/* Comments that point at a second: under the bar, between the middles of the handle at both ends. */
+.oa-ticks { left: 5px; right: 5px; bottom: 2px; height: 7px; }
+.oa-airticks { left: 0; right: 0; top: 0; height: 9px; }
+/* The comment the song is passing, on the cover and clear of every button. */
+.oa-moment { position: absolute; left: calc(10px + var(--oa-l, 0px)); right: 10px; bottom: 10px; }
+.oa-awaynote ~ .oa-moment { bottom: 66px; }
+.oa-mid .signal { height: 30px; pointer-events: none; }
+.oa-run:has(.signal) { align-items: end; }
+.oa-run:has(.signal) .oa-rail { margin-block: 0 4px; }
+.oa-run:has(.signal + input) > span:not(.oa-mid) { padding-bottom: 7px; }
+.oa-mid .signal + input { margin-top: -20px; }
+.oa-whole { grid-column: 1 / -1; }
+.oa-whole .signal { height: 35px; margin-bottom: 4px; }
 .oa-run input { appearance: none; -webkit-appearance: none; width: 100%; min-width: 0; height: 44px; margin: -8px 0; background: linear-gradient(90deg, var(--ink) var(--p, 0%), var(--edge) var(--p, 0%)) center / 100% 5px no-repeat; touch-action: none; }
 .oa-run input::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 26px; background: var(--paper); border-radius: 3px; }
 .oa-run input::-moz-range-thumb { width: 10px; height: 26px; background: var(--paper); border: 0; border-radius: 3px; }
@@ -99,6 +136,8 @@ html[data-onus-app] body { overflow-x: hidden; overscroll-behavior-y: none; }
 .oa-go:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--flare); }
 .oa-go:disabled { opacity: 0.45; }
 @media (max-height: 690px) {
+  .oa-mid .signal { height: 18px; }
+  .oa-whole .signal { height: 23px; }
   .oa-name, .oa-name[data-size] { font-size: 1.95rem; -webkit-line-clamp: 1; }
   .oa-go { height: 58px; }
   .oa-keys { padding-block: 4px 8px; }
@@ -132,7 +171,10 @@ html[data-onus-app] body { overflow-x: hidden; overscroll-behavior-y: none; }
 .oa-row[data-past] .oa-main { opacity: 0.62; }
 .oa-end { flex: none; padding-right: 12px; color: var(--mute); font-size: 0.9rem; }
 .oa-num { width: 34px; flex: none; text-align: center; font-weight: 800; font-stretch: 62%; font-size: 2.6rem; line-height: 1; text-shadow: 2px 2px 0 rgb(255 90 168 / 0.75); }
+.oa-num[data-long] { font-size: 1.25rem; }
 html[data-simple] .oa-num { text-shadow: none; }
+.oa-num .oa-move { display: flex; justify-content: center; margin-top: 3px; font-stretch: 100%; text-shadow: none; }
+.oa-why { display: block; margin-top: 1px; font-size: 0.9rem; line-height: 1.35; color: var(--soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .oa-lead { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 60px; padding: 8px 16px; border-top: 1px solid var(--raise); text-align: left; }
 .oa-lead > svg { width: 24px; height: 24px; flex: none; }
 .oa-leadtext { flex: 1; min-width: 0; }
@@ -147,6 +189,9 @@ html[data-simple] .oa-num { text-shadow: none; }
 .oa-find input { flex: 1; min-width: 0; height: 50px; background: none; border: 0; outline: 0; font-size: 1rem; color: var(--paper); }
 .oa-chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 16px 4px; }
 .oa-chip { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 10px 3px 10px 3px; box-shadow: inset 0 0 0 1.5px var(--line); font-weight: 600; }
+.oa-chip[aria-pressed="true"] { background: var(--acid); color: var(--night); box-shadow: none; }
+.oa-chips-row { position: relative; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; }
+.oa-chips-row > * { flex: none; white-space: nowrap; }
 .oa-guess { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 14px; margin-top: 22px; padding: 18px 16px; background: var(--flare); color: var(--night); }
 .oa-guess .oa-big { display: block; font-size: 3rem; line-height: 0.88; }
 .oa-guess small { display: block; margin-top: 8px; font-size: 1rem; font-weight: 550; line-height: 1.35; }
@@ -213,3 +258,8 @@ html[data-onus-app] [aria-live="polite"].fixed { bottom: 150px; }
 @keyframes oa-rise { from { transform: translateY(100%); } }
 @keyframes oa-fade { from { opacity: 0; } }
 @keyframes oa-blink { 50% { opacity: 0.25; } }
+
+/* The Admin row on the You tab (AdminLead.tsx) */
+.oa-admin { margin-top: 12px; }
+.oa-admin .oa-lead > svg { color: var(--acid); }
+.oa-adminn { flex: none; display: inline-grid; place-items: center; min-width: 32px; height: 30px; padding: 0 9px; border-radius: var(--cut-s); background: var(--flare); color: var(--night); font-weight: 800; font-stretch: 80%; font-variant-numeric: tabular-nums; }

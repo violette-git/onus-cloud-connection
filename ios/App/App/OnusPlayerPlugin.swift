@@ -123,7 +123,7 @@ final class OnusPlayerPlugin: CAPPlugin, CAPBridgedPlugin {
 
     // MARK: Not on iPhone yet
 
-    /// Vesper, the host's voice, is not on iPhone yet: "available" is false and the breaks stay quiet.
+    /// The radio hosts are not on iPhone yet: "available" is false and the breaks stay quiet.
     @objc func getVoiceSettings(_ call: CAPPluginCall) {
         call.resolve([
             "enabled": false, "voiceName": "", "speed": 1.0, "pitch": 1.0, "fadeOutMs": 0, "fadeInMs": 0, "duckLevel": 1.0,

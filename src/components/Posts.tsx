@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { SongMedia } from "./SongMedia";
 import { Link } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
-import { Send } from "lucide-react";
+import { Repeat2, Send } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { useDraft } from "../hooks/useDraft";
 import { supabase } from "../lib/supabase";
@@ -14,7 +14,9 @@ import { Avatar } from "./Avatar";
 import { ReportButton } from "./ReportButton";
 import { CommentCount, LikeButton } from "./Social";
 import { SongPicker } from "./SongPicker";
-import { SongCaption } from "./Songs";
+import { SongCaption, SongRow } from "./Songs";
+import { useLikedSet, useSongStats } from "../hooks/useSocial";
+import type { FeedSong } from "../lib/features/feed";
 import { useToast } from "./Toast";
 import { Button } from "./ui";
 
@@ -107,11 +109,29 @@ export function PostComposer({ onPosted }: { onPosted?: () => void }) {
   );
 }
 
-/** A post in a feed or list. */
-export function PostCard({ post, stats, liked, linkToPage = true }: { post: Post; stats?: PostStats; liked?: boolean; linkToPage?: boolean }) {
+/** The song somebody passed on, as the row it is in every list. The feed brings its counts along; elsewhere they are asked for. */
+function PassedOn({ post, song }: { post: Post; song?: FeedSong | null }) {
+  const ids = song || !post.song ? [] : [post.song.id];
+  const stats = useSongStats(ids);
+  const liked = useLikedSet("song", ids);
+  if (!post.song) return <p className="mt-4 rounded-card border border-dashed border-line px-3 py-3 text-sm text-fg-muted">This song isn't on ONUS right now.</p>;
+  return (
+    <div className="mt-4">
+      <SongRow song={post.song} tight stats={song?.stats ?? stats.data?.get(post.song.id)} liked={song?.liked ?? liked.data?.has(post.song.id)} />
+    </div>
+  );
+}
+
+/** A post in a feed or list. `song` is the post's song with its counts, when they came along. */
+export function PostCard({ post, stats, liked, linkToPage = true, song }: { post: Post; stats?: PostStats; liked?: boolean; linkToPage?: boolean; song?: FeedSong | null }) {
   const { user } = useAuth();
   return (
-    <article className="card p-4 sm:p-5">
+    <article className="card p-4 sm:p-5" data-feed={post.is_repost ? "repost" : "post"}>
+      {post.is_repost && (
+        <p className="mb-3 flex items-center gap-1.5 font-mono text-xs font-medium text-accent-text">
+          <Repeat2 className="h-4 w-4" aria-hidden /> Reposted a song
+        </p>
+      )}
       <header className="flex items-center gap-3">
         <Link to={post.author ? `/u/${post.author.handle}` : "#"} className="shrink-0 rounded-full" aria-label={displayName(post.author)}>
           <Avatar profile={post.author} size="md" />
@@ -137,8 +157,9 @@ export function PostCard({ post, stats, liked, linkToPage = true }: { post: Post
           </span>
         </div>
       </header>
-      <p className="mt-3 whitespace-pre-line break-words text-base leading-relaxed text-fg-soft">{post.body}</p>
-      {post.song && (
+      {post.body && <p className="mt-3 whitespace-pre-line break-words text-base leading-relaxed text-fg-soft">{post.body}</p>}
+      {post.is_repost && <PassedOn post={post} song={song} />}
+      {!post.is_repost && post.song && (
         <div className="mt-4">
           <SongMedia song={post.song} onAir={{ id: post.song.id, title: post.song.title, href: `/songs/${post.song.id}` }} />
           <SongCaption song={post.song} />

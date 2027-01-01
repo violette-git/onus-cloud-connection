@@ -60,13 +60,13 @@ function GameBody() {
                             <UserLink handle={f.handle} />
                           </span>
                         </Td>
-                        <Td>{aiLevelInfo(f.ai_level)?.label ?? "None"}</Td>
-                        <Td right mono>{fmt(f.guesses)}</Td>
-                        <Td right mono>{fmt(f.said_ai)}</Td>
-                        <Td right mono>{fmt(f.said_ai_human)}</Td>
-                        <Td right mono>{fmt(f.said_human_ai)}</Td>
-                        <Td right mono>{fmt(f.said_human)}</Td>
-                        <Td right mono>{Math.round(f.doubt * 100)}%</Td>
+                        <Td l="Artist's label">{aiLevelInfo(f.ai_level)?.label ?? "None"}</Td>
+                        <Td l="Guesses" right mono>{fmt(f.guesses)}</Td>
+                        <Td l="Said AI" right mono>{fmt(f.said_ai)}</Td>
+                        <Td l="Said AI+Human" right mono>{fmt(f.said_ai_human)}</Td>
+                        <Td l="Said Human+AI" right mono>{fmt(f.said_human_ai)}</Td>
+                        <Td l="Said Human" right mono>{fmt(f.said_human)}</Td>
+                        <Td l="Sure and disagree" right mono>{Math.round(f.doubt * 100)}%</Td>
                       </tr>
                     ))}
                   </tbody>

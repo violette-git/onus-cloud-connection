@@ -1,31 +1,41 @@
 /** What is inside each slide-up sheet. */
-import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowDown, ArrowRight, ArrowUp, AudioLines, Check, Disc3, FileAudio, Gift, HandHeart, Heart, ListEnd, ListMusic, ListPlus, MessageSquareText, Mic, Plus, Radio, ScrollText, Share2, User, Users, Waypoints, X } from "lucide-react";
+import { CalendarHeart, Clapperboard, Code, ArrowDown, ArrowLeftRight, ArrowRight, ArrowUp, AudioLines, Check, Disc3, Gift, HandHeart, Heart, ListEnd, ListMusic, ListPlus, MessageSquareText, Mic, Moon, Plus, Quote, Radio, Repeat2, ScrollText, Send, Share2, User, Users, Waypoints, X } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { SongCoverPlate } from "../components/CoverPlate";
 import { CommentTree } from "../components/conversation/CommentTree";
 import { SongVoteBar } from "../components/conversation/SongVoteBar";
+import { EMBED_LABEL, EmbedDialog, useSongEmbed } from "../components/embed/EmbedCode";
 import { MadeTags, MadeTagsView } from "../components/MadeTags";
-import { PlaylistForm, addSongToPlaylist, useMyPlaylists } from "../components/Playlists";
+import { PlaylistForm, addSongToPlaylist, togetherLine, useMyPlaylists } from "../components/Playlists";
 import { BlockSchedule } from "../components/radio-player/ChannelPicker";
 import { useRadioPlayer } from "../components/radio-player/RadioPlayerProvider";
 import { ReportButton } from "../components/ReportButton";
+import { RepostLazy } from "../components/repost/RepostButton";
+import { SendSongLazy } from "../components/send/SendSongButton";
+import { SleepChoices } from "../components/SleepTimer";
 import { ErrorState, PageLoading } from "../components/States";
 import { useToast } from "../components/Toast";
 import { Button, cx } from "../components/ui";
 import { useSignInRedirect } from "../hooks/useSocial";
 import { friendlyError } from "../lib/errors";
+import { getSongLyrics, lyricsKeys } from "../lib/features/lyrics";
+import { cardLines, lyricRows } from "../lib/features/new/lyricCard";
 import { startsIn } from "../lib/features/radio";
+import { useSleep } from "../lib/sleepTimer";
 import { supabase } from "../lib/supabase";
 import { track } from "../lib/track";
 import type { Playlist } from "../lib/types";
 import { Lead, Note } from "./parts";
-import { Sheet, useSheet, type BesideState } from "./sheets";
+import { Sheet, isPlayer, useSheet, type BesideState } from "./sheets";
 import { usePlayables, useSongById } from "./songs";
 import { useSongs } from "./SongPlayer";
+import { songOn } from "./context";
 import { useVote } from "./useVote";
+import { WakeLead, WakeSheet } from "./WakeSheet";
+import { useShows } from "../lib/myOnus";
 
 export function AppSheets() {
   const { open, close } = useSheet();
@@ -38,33 +48,62 @@ export function AppSheets() {
       return <MoreSheet key={key} id={open.id ?? null} onClose={close} />;
     case "addto":
       return open.id ? <AddToSheet key={key} id={open.id} onClose={close} /> : null;
+    case "send":
+      return open.id ? <PassOnSheet key={key} id={open.id} how="send" onClose={close} /> : null;
+    case "repost":
+      return open.id ? <PassOnSheet key={key} id={open.id} how="repost" onClose={close} /> : null;
     case "next":
       return <NextSheet key={key} onClose={close} />;
     case "queue":
       return <QueueSheet key={key} onClose={close} />;
     case "make":
       return <MakeSheet key={key} onClose={close} />;
+    case "sleep":
+      return <SleepSheet key={key} onClose={close} />;
+    case "wake":
+      return <WakeSheet key={key} onClose={close} />;
     default:
       return null;
   }
+}
+
+function SleepSheet({ onClose }: { onClose: () => void }) {
+  return (
+    <Sheet title="Sleep timer" onClose={onClose}>
+      <div className="px-4 pb-6">
+        <SleepChoices onPick={onClose} />
+      </div>
+    </Sheet>
+  );
+}
+
+/** Opens the sleep timer, and says how long is left while it runs. */
+function SleepLead() {
+  const sheet = useSheet();
+  const sleep = useSleep();
+  return <Lead icon={<Moon aria-hidden />} title="Sleep timer" note={sleep.on ? `The sound stops ${sleep.text}` : "Stop the sound after a while"} onClick={() => sheet.show("sleep")} />;
 }
 
 const byLine = (title: string, handle: string | null | undefined) => (handle ? `${title} by @${handle}` : title);
 
 function CommentsSheet({ id, onClose }: { id: string; onClose: () => void }) {
   const q = useSongById(id);
+  // Fixed while the sheet is open: a box that comes and goes under someone's typing helps nobody.
+  const s = useSongs();
+  const radio = useRadioPlayer();
+  const [moments] = useState<boolean | "radio">(() => (songOn(s).id === id ? true : radio.info.songId === id ? "radio" : false));
   return (
     <Sheet title="Talk about this song" note={q.data ? byLine(q.data.title, q.data.owner?.handle) : undefined} onClose={onClose} tall beside>
-      <Talk id={id} />
+      <Talk id={id} moments={moments} />
     </Sheet>
   );
 }
-/** The comments on a song, in a sheet or beside the player. */
-function Talk({ id }: { id: string }) {
+/** The comments on a song, in a sheet or beside the player. On the radio their moments are the second the station is at. */
+function Talk({ id, moments }: { id: string; moments: boolean | "radio" }) {
   const q = useSongById(id);
   return (
     <div className="px-4 pb-4">
-      {q.data ? <CommentTree songId={id} ownerId={q.data.owner_id} compact /> : q.isError ? <ErrorState compact error={q.error} onRetry={() => void q.refetch()} /> : q.isSuccess ? <p className="oa-note">This song is not on ONUS any more.</p> : <PageLoading />}
+      {q.data ? <CommentTree songId={id} ownerId={q.data.owner_id} compact moments={moments} /> : q.isError ? <ErrorState compact error={q.error} onRetry={() => void q.refetch()} /> : q.isSuccess ? <p className="oa-note">This song is not on ONUS any more.</p> : <PageLoading />}
     </div>
   );
 }
@@ -106,7 +145,7 @@ export function Beside({ beside: b }: { beside: BesideState }) {
                 </span>
               </button>
             )}
-            {b.talk ? <Talk key={b.talk} id={b.talk} /> : <Note>Comments open here when an ONUS song is on.</Note>}
+            {b.talk ? <Talk key={b.talk} id={b.talk} moments={b.list === "queue" ? true : "radio"} /> : <Note>Comments open here when an ONUS song is on.</Note>}
           </>
         )}
       </div>
@@ -122,6 +161,15 @@ function MoreSheet({ id, onClose }: { id: string | null; onClose: () => void }) 
   const toast = useToast();
   const files = usePlayables(id ? [id] : []);
   const hasFile = Boolean(id && files.data?.has(id));
+  const lyrics = useQuery({ queryKey: lyricsKeys.song(id ?? ""), queryFn: () => getSongLyrics(id!), enabled: Boolean(id), staleTime: 60_000, retry: 0 });
+  const { user } = useAuth();
+  const owner = song && user?.id === song.owner_id ? user.id : null;
+  const hasLyrics = Boolean(song && (song.share_lyrics !== false || owner) && lyrics.data && cardLines(lyricRows(lyrics.data.lyrics)).length);
+  const elsewhere = useSongEmbed(id, owner ? { hasFile } : null);
+  const radio = useRadioPlayer();
+  const { pathname } = useLocation();
+  const [embed, setEmbed] = useState<"song" | "station" | null>(null);
+  const closeEmbed = useCallback(() => setEmbed(null), []);
   const share = async () => {
     if (!song) return;
     // Links always open the public website, whichever address the app itself runs on.
@@ -154,18 +202,58 @@ function MoreSheet({ id, onClose }: { id: string | null; onClose: () => void }) 
         <>
           {hasFile && song && <Lead icon={<ListMusic aria-hidden />} title="Play next" end={null} onClick={() => void s.add(song, "next").then(onClose)} />}
           {hasFile && song && <Lead icon={<ListEnd aria-hidden />} title="Add to the end of the queue" end={null} onClick={() => void s.add(song, "last").then(onClose)} />}
+          <Lead icon={<Send aria-hidden />} title="Send to a friend" note="It plays right in your messages" onClick={() => sheet.show("send", id)} />
+          {song && user?.id !== song.owner_id && <Lead icon={<Repeat2 aria-hidden />} title="Repost" note="It shows up for your followers" onClick={() => sheet.show("repost", id)} />}
           <Lead icon={<ListPlus aria-hidden />} title="Add to a playlist" onClick={() => sheet.show("addto", id)} />
           <Lead icon={<Disc3 aria-hidden />} title="Song page" note="Credits, style, lyrics, family tree" onClick={() => sheet.leave(`/songs/${id}`)} />
           {song?.owner && <Lead icon={<User aria-hidden />} title={`@${song.owner.handle}`} note="Their songs, posts and playlists" onClick={() => sheet.leave(`/u/${song.owner!.handle}`)} />}
-          <Lead icon={<Share2 aria-hidden />} title="Share this song" end={null} onClick={() => void share()} />
+          <Lead icon={<Share2 aria-hidden />} title="Share outside ONUS" end={null} onClick={() => void share()} />
+          {hasLyrics && <Lead icon={<Quote aria-hidden />} title="Make a lyric card" note="A picture of a few lines" onClick={() => sheet.leave(`/songs/${id}#lyric-card`)} />}
+          {song && elsewhere.offered && <Lead icon={<Code aria-hidden />} title={EMBED_LABEL} note="A small player for a site or blog" onClick={() => setEmbed("song")} />}
+          {hasFile && song && user?.id === song.owner_id && <Lead icon={<Clapperboard aria-hidden />} title="Make a video clip" note="15 seconds for TikTok, Reels and Shorts" onClick={() => sheet.leave(`/songs/${id}#clip`)} />}
         </>
       )}
+      <SleepLead />
+      <WakeLead />
       <Lead icon={<Radio aria-hidden />} title="Station, schedule and host voice" note="Also where you send a song to the radio" onClick={() => sheet.leave("/radio/station")} />
+      {pathname !== "/player" && isPlayer(pathname) && <Lead icon={<Code aria-hidden />} title="Put this station on a website" note={radio.channelName} onClick={() => setEmbed("station")} />}
+      {embed === "song" && song && <EmbedDialog target={{ kind: "song", id: song.id }} title={song.title} artist={elsewhere.artist} plays={elsewhere.plays} owner={owner} onClose={closeEmbed} />}
+      {embed === "station" && <EmbedDialog target={{ kind: "radio", channel: radio.channelId }} title={radio.channelName} onClose={closeEmbed} />}
       {id && (
         <div className="border-t border-ink-600 px-4 pt-3">
           <ReportButton targetType="song" targetId={id} label="Report this song" />
         </div>
       )}
+    </Sheet>
+  );
+}
+
+/** Send the song to a friend, or pass it on to your followers, in ONUS itself. */
+function PassOnSheet({ id, how, onClose }: { id: string; how: "send" | "repost"; onClose: () => void }) {
+  const { user } = useAuth();
+  const toSignIn = useSignInRedirect();
+  const q = useSongById(id);
+  const Panel = how === "send" ? SendSongLazy : RepostLazy;
+  return (
+    <Sheet title={how === "send" ? "Send to a friend" : "Repost this song"} onClose={onClose} tall={how === "send"}>
+      <div className="px-4 pb-6 pt-1">
+        {!user ? (
+          <>
+            <p className="oa-note">{how === "send" ? "Sign in to send songs to your friends on ONUS." : "Sign in to repost songs."}</p>
+            <Button className="mt-4" onClick={toSignIn}>
+              Sign in
+            </Button>
+          </>
+        ) : q.data ? (
+          <Panel song={q.data} onDone={onClose} />
+        ) : q.isError ? (
+          <ErrorState compact error={q.error} onRetry={() => void q.refetch()} />
+        ) : q.isSuccess ? (
+          <p className="oa-note">This song is not on ONUS any more.</p>
+        ) : (
+          <PageLoading />
+        )}
+      </div>
     </Sheet>
   );
 }
@@ -226,7 +314,7 @@ function AddToSheet({ id, onClose }: { id: string; onClose: () => void }) {
           <Lead icon={<Heart className={cx(vote.liked && "fill-current text-flare")} aria-hidden />} title="Liked songs" note="Same as pressing the heart" pressed={vote.liked} end={vote.liked ? <Check aria-hidden /> : null} onClick={() => void vote.press(1)} />
           {(lists.data ?? []).map((p) => {
             const there = inside.data?.has(p.id) ?? false;
-            return <Lead key={p.id} icon={<ListMusic aria-hidden />} title={p.title} note={busy === p.id ? "Adding" : undefined} pressed={there} end={there ? <Check aria-label="Already in it" /> : null} onClick={() => !there && !busy && void add(p)} />;
+            return <Lead key={p.id} icon={<ListMusic aria-hidden />} title={p.title} note={busy === p.id ? "Adding" : togetherLine(p) ?? undefined} pressed={there} end={there ? <Check aria-label="Already in it" /> : null} onClick={() => !there && !busy && void add(p)} />;
           })}
           {lists.isError && <Note>Your playlists could not load right now.</Note>}
           <Lead icon={<Plus aria-hidden />} title="New playlist" end={null} onClick={() => setMaking(true)} />
@@ -278,7 +366,11 @@ function UpNext() {
         <Note>Nothing is lined up yet.</Note>
       )}
       <Note>Everyone hears the same second, so there is no skipping here.</Note>
-      <Lead icon={<Mic aria-hidden />} title="Send a song to the radio" onClick={() => sheet.leave("/radio/station#send-h")} />
+      {p.channelId === "featured" ? (
+        <Lead icon={<CalendarHeart aria-hidden />} title="Add your song of the month" note="One a month from each artist" onClick={() => sheet.leave("/radio/station?ch=featured#featured-h")} />
+      ) : (
+        <Lead icon={<Mic aria-hidden />} title="Send a song to the radio" onClick={() => sheet.leave("/radio/station#send-h")} />
+      )}
       <div className="oa-embed px-4">
         <BlockSchedule />
       </div>
@@ -361,9 +453,10 @@ function Queue() {
 
 /** Everything a person can add or make, one tap from the + on every tab. */
 export const MAKE: Array<{ to: string; title: string; note?: string; icon: typeof Plus }> = [
-  { to: "/songs/new", title: "Add a song", note: "A link or a file, from any AI music tool", icon: Plus },
-  { to: "/me/song-files", title: "Add song files in bulk", icon: FileAudio },
+  { to: "/songs/new", title: "Add songs", note: "Files, a ZIP or Suno links, one or many at once", icon: Plus },
   { to: "/radio/station#send-h", title: "Send a song to the radio", icon: Radio },
+  { to: "/radio/station?ch=featured#featured-h", title: "Add your song of the month", note: "One song a month on ONUS Featured", icon: CalendarHeart },
+  { to: "/swap#yours", title: "Get three reviews", note: "Review swap: three for you, then three back", icon: ArrowLeftRight },
   { to: "/feed", title: "Write a post", icon: MessageSquareText },
   { to: "/forum/new", title: "Start a forum topic", icon: ScrollText },
   { to: "/collabs/new", title: "Ask for a collab", icon: Users },
@@ -375,10 +468,11 @@ export const MAKE: Array<{ to: string; title: string; note?: string; icon: typeo
 ];
 
 function MakeSheet({ onClose }: { onClose: () => void }) {
+  const shows = useShows();
   const sheet = useSheet();
   return (
     <Sheet title="Add or make" onClose={onClose}>
-      {MAKE.map((m) => (
+      {MAKE.filter((m) => shows(m.to)).map((m) => (
         <Lead key={m.to} icon={<m.icon aria-hidden />} title={m.title} note={m.note} onClick={() => sheet.leave(m.to)} />
       ))}
       <p className="px-4 pt-3 text-sm text-fg-muted">

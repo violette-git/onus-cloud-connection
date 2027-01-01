@@ -4,14 +4,16 @@ import { supabase } from "../lib/supabase";
 import { PROFILE_CARD, SONG_SELECT } from "../lib/selects";
 import type { Song } from "../lib/types";
 import type { PersonCardData } from "../components/People";
-import { asNewest, mergeRanked, readHotRows, readLikesRows, TRENDING_WINDOW_DAYS, type TrendingSong, type TrendingSource } from "../lib/trending";
+import { readMenu, splitChart, type ChartKind, type ChartResult } from "../lib/charts";
+import { HOME_TOP, mergeRanked, pickSongs, readHosts, readHotRows, readIds, readLikesRows, withHosts, type TrendingSong, type TrendingSource } from "../lib/trending";
 
 export type { TrendingSong, TrendingSource } from "../lib/trending";
 
 export interface TrendingResult {
+  /** The chart: ranked songs, best first. */
   items: TrendingSong[];
-  /** True when nothing is trending and the newest songs are shown instead. */
-  fallback: boolean;
+  /** What fills the rest of the list: new songs and hardly heard ones by turns. Not ranked. */
+  next: Song[];
   source: TrendingSource;
 }
 
@@ -23,32 +25,59 @@ async function loadSongs(ids: string[]): Promise<Song[]> {
 }
 
 /**
- * Trending songs. First the hot_songs score (likes, dislikes, comments, reactions and heat,
- * fading with a 3 day half life). If that rpc is missing or fails, the older likes-only
- * trending_songs. If nothing ranks, the newest songs with `fallback` true.
+ * The chart, and enough songs after it to fill `limit` rows. First hot_songs with chart_next. If hot_songs is
+ * missing or fails, the older likes-only trending_songs. If nothing answers, the newest songs.
  */
-export function useTrendingSongs(limit = 12, days = TRENDING_WINDOW_DAYS) {
+export function useTrendingSongs(limit = HOME_TOP) {
   return useQuery({
-    queryKey: ["explore", "trending", limit, days],
-    refetchInterval: 60_000,
+    queryKey: ["explore", "trending", limit],
+    // The long list is a bigger read, so it looks again less often.
+    refetchInterval: limit > HOME_TOP ? 5 * 60_000 : 60_000,
     queryFn: async (): Promise<TrendingResult> => {
-      const hot = await supabase.rpc("hot_songs", { p_limit: limit, p_days: days });
-      if (!hot.error) {
-        const rows = readHotRows(hot.data);
-        const items = mergeRanked(rows, await loadSongs(rows.map((r) => r.song_id)));
-        if (items.length) return { items, fallback: false, source: "hot" };
-      } else {
-        // Missing (before the migration) or failing: the older likes-only ranking keeps the page working, quietly.
-        const old = await supabase.rpc("trending_songs", { p_days: Math.min(days, 7), p_limit: limit });
-        if (!old.error) {
-          const rows = readLikesRows(old.data);
-          const items = mergeRanked(rows, await loadSongs(rows.map((r) => r.song_id)));
-          if (items.length) return { items, fallback: false, source: "likes" };
-        }
+      const [hot, more] = await Promise.all([supabase.rpc("hot_songs", { p_limit: limit }), supabase.rpc("chart_next", { p_limit: limit })]);
+      let source: TrendingSource = "hot";
+      let rows = hot.error ? [] : readHotRows(hot.data);
+      if (hot.error) {
+        source = "likes";
+        const old = await supabase.rpc("trending_songs", { p_days: 7, p_limit: Math.min(limit, 50) });
+        if (!old.error) rows = readLikesRows(old.data);
       }
+      const ids = more.error ? [] : readIds(more.data).slice(0, Math.max(0, limit - rows.length));
+      const songs = await loadSongs([...rows.map((r) => r.song_id), ...ids]);
+      const items = mergeRanked(rows, songs);
+      if (items.length || ids.length) return { items, next: withHosts(pickSongs(ids, songs, items), readHosts(more.data)), source };
       const { data, error } = await supabase.from("songs").select(SONG_SELECT).order("created_at", { ascending: false }).limit(limit);
       if (error) throw error;
-      return { items: asNewest((data ?? []) as Song[]), fallback: true, source: "new" };
+      return { items: [], next: (data ?? []) as Song[], source: "new" };
+    },
+  });
+}
+
+/** One of the other charts (rpc charts). `of` is the channel, month or week for the kinds that have several. */
+export function useChart(kind: ChartKind | "second_look", of = "", { limit = 100, enabled = true } = {}) {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: ["explore", "chart", kind, of, limit, kind === "following" ? user?.id : null],
+    enabled,
+    staleTime: 60_000,
+    queryFn: async (): Promise<ChartResult> => {
+      const { data, error } = await supabase.rpc("charts", { p_kind: kind, p_key: of, p_limit: limit });
+      if (error) throw error;
+      return splitChart(data, await loadSongs(readIds(data)));
+    },
+  });
+}
+
+/** Which channels, months and weeks have a chart. */
+export function useChartsMenu(enabled = true) {
+  return useQuery({
+    queryKey: ["explore", "charts-menu"],
+    enabled,
+    staleTime: 10 * 60_000,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("charts_menu");
+      if (error) throw error;
+      return readMenu(data);
     },
   });
 }

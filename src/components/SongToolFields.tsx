@@ -13,7 +13,7 @@ import { AI_LEVELS, PROVENANCE_LABEL, TOOLS, aiLevelInfo, planLabel, toolInfo, t
 import { formatDate } from "../lib/format";
 import type { Song } from "../lib/types";
 import { canonicalSunoUrl, radioPreview, type SongToolErrors, type SongToolFields } from "../lib/features/songToolRules";
-import { parseSunoUrl } from "../lib/suno";
+import { SunoLinkField } from "./SunoLinkField";
 import { TextField } from "./Field";
 import { SunoEmbed } from "./SunoEmbed";
 import { cx } from "./ui";
@@ -207,18 +207,18 @@ export function AiLevelPicker({
           ? "Every song needs one. You decide which fits, and it shows on the song's cover and page."
           : "Pick the label that fits your song. You decide what fits. It shows on the song page."}
       </p>
-      <div className="grid gap-2 sm:grid-cols-2" role="radiogroup">
+      <div className={cx("grid gap-2 sm:grid-cols-2", required && "min-[360px]:grid-cols-2")} role="radiogroup">
         {rows.map((l) => {
           const on = (value ?? "") === l.id;
           return (
             <label
               key={l.id || "none"}
               className={cx(
-                "flex cursor-pointer items-start gap-3 rounded-lg border px-3 py-2.5 text-sm",
+                "flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border px-3 py-2.5 text-sm",
                 on ? "border-accent-text bg-ink-900" : "border-ink-600 hover:border-fg-muted",
               )}
             >
-              <input type="radio" name={id} value={l.id} checked={on} onChange={() => onChange((l.id || null) as AiLevel | null)} className="mt-0.5 h-4 w-4 shrink-0 accent-[#D7FF3F]" />
+              <input type="radio" name={id} value={l.id} checked={on} onChange={() => onChange((l.id || null) as AiLevel | null)} aria-invalid={error ? true : undefined} className="mt-0.5 h-4 w-4 shrink-0 accent-[#D7FF3F]" />
               <span>
                 <span className="block font-medium text-fg">{l.label}</span>
                 {l.help ? <span className="mt-0.5 block text-xs text-fg-muted">{l.help}</span> : null}
@@ -265,7 +265,6 @@ export function SongToolDetails({
   const info = toolInfo(value.tool);
   const set = (patch: Partial<SongToolFields>) => onChange({ ...value, ...patch });
   const sunoId = value.tool === "suno" ? canonicalSunoUrl(value.sunoUrl)?.slice("https://suno.com/song/".length) ?? null : null;
-  const short = value.tool === "suno" && parseSunoUrl(value.sunoUrl ?? "")?.kind === "short";
   const enterpriseId = useId();
   return (
     <div className="space-y-6">
@@ -281,26 +280,18 @@ export function SongToolDetails({
 
       {value.tool === "suno" ? (
         <>
-          <TextField
+          <SunoLinkField
             label="Suno song link"
-            type="url"
-            inputMode="url"
-            autoComplete="off"
             value={value.sunoUrl ?? ""}
-            onChange={(e) => set({ sunoUrl: e.target.value })}
-            placeholder="https://suno.com/song/..."
+            onChange={(sunoUrl) => set({ sunoUrl })}
             error={errors.sunoUrl}
-            hint={
-              short
-                ? "That is a short link. Open it in your browser, then copy the full song link from the address bar."
-                : "Only links to a song page work, the kind with a long id after /song/."
-            }
+            hint="Paste the link to your song. ONUS finds the song from it."
           />
           <div className="flex gap-3 rounded-lg border border-ink-600 bg-ink-900 px-4 py-3 text-sm text-fg-muted">
             <Info className="mt-0.5 h-4 w-4 shrink-0 text-accent-text" aria-hidden />
             <p>
               Where to find it: in Suno, open your song, choose <span className="font-medium text-fg-soft">Share</span>, then{" "}
-              <span className="font-medium text-fg-soft">Copy link</span>. If you get a short suno.com/s/ link, open it in your browser and copy the full address instead.
+              <span className="font-medium text-fg-soft">Copy link</span>. The short suno.com/s/ link works, and so does the address of the song's page.
             </p>
           </div>
           {showPreview && sunoId ? (

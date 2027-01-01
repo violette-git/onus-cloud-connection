@@ -58,7 +58,7 @@ function DiscordBody() {
         </Panel>
         <Panel title="Set up / refresh" id="discord-setup">
           <p className="text-sm text-fg-muted">
-            Press this after a deploy. It makes the forums, #trending, the ONUS Live stage and #pick-your-roles if they are missing, posts or updates the three
+            Press this after a deploy. It makes the forums, #trending, the ONUS Live stage, #pick-your-roles and the app tester channels if they are missing, posts or updates the
             panels, switches the server widget on, points Discord at the interactions address and registers /onus. Running it again changes nothing that is
             already right.
           </p>

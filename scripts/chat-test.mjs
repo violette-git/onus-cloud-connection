@@ -27,6 +27,7 @@ async function bundle(input, name) {
 }
 const B = await bundle("src/chat/bridge.ts", "bridge");
 const R = await bundle("src/chat/routes.ts", "routes");
+const V = await bundle("src/chat/live.ts", "live");
 const L = await bundle("src/lib/features/chatLogic.ts", "chat-logic");
 const T = await bundle("src/lib/features/chatThemes.ts", "chat-themes");
 
@@ -153,7 +154,7 @@ await test("retry wait and the switch", () => {
 /* ------------------------------------------------------------------ full rounds */
 
 /** A fake Supabase (bridge RPCs) and a fake Discord. Records every call. */
-function world({ linked = true, busy = false, webhook = null, discordPage = [msg(1), msg(2)], pending = [], deletes = [], rate = false, hookGone = false } = {}) {
+function world({ linked = true, busy = false, webhook = null, discordPage = [msg(1), msg(2)], pending = [], edits, editStatus = () => 200, deletes = [], rate = false, hookGone = false } = {}) {
   const calls = [];
   const db = { ingested: null, marked: null, webhookSet: null };
   let posted = 0;
@@ -172,7 +173,7 @@ function world({ linked = true, busy = false, webhook = null, discordPage = [msg
         db.ingested = JSON.parse(args.p_payload);
         return answer({ inserted: db.ingested.messages.length, updated: 0, deleted: 0 });
       }
-      if (name === "chat_bridge_pending") return answer({ linked: true, channel_id: ID(555), webhook, messages: pending, deletes });
+      if (name === "chat_bridge_pending") return answer({ linked: true, channel_id: ID(555), webhook, messages: pending, edits, deletes });
       if (name === "chat_bridge_set_webhook") {
         db.webhookSet = [args.p_webhook_id, args.p_webhook_token];
         return answer(null);
@@ -198,6 +199,8 @@ function world({ linked = true, busy = false, webhook = null, discordPage = [msg
       posted++;
       return new Response(JSON.stringify({ id: ID(800 + posted) }), { status: 200 });
     }
+    if (url.includes("/webhooks/") && method === "PATCH") return new Response("{}", { status: editStatus(url.split("/messages/")[1]) });
+    if (url.endsWith(`/channels/${ID(555)}`)) return new Response(JSON.stringify({ guild_id: ID(556) }), { status: 200 });
     if (url.includes("/webhooks/") && method === "DELETE") return new Response(null, { status: 204 });
     return new Response("{}", { status: 404 });
   };
@@ -259,6 +262,62 @@ await test("a full round: copy in, make the webhook, post, record", async () => 
   assert.ok(!text.includes(TOKEN) && !text.includes("demo_webhook_token"));
 });
 
+await test("edits: the copy on Discord gets the new words, after posts and before deletes", async () => {
+  const at = "2026-12-30T23:00:00.123456+00:00"; // microseconds must come back untouched
+  const edit = (n, extra = {}) => ({ id: `e${n}`, discord_message_id: ID(n), body: `Demo edit ${n} @everyone`, edited_at: at, reply: null, ...extra });
+  const status = { [ID(61)]: 200, [ID(62)]: 404, [ID(63)]: 400, [ID(64)]: 503 };
+  const w = world({
+    webhook: { id: ID(777), token: "demo_webhook_token_0123456789" },
+    pending: [{ id: "m1", body: "Demo", display_name: "Demo", handle: "demo", avatar_url: null, edited_at: at }],
+    edits: [edit(61, { reply: { discord_message_id: ID(60), author_name: "Sam", body: "love this" } }), edit(62), edit(63), edit(64), edit(65, { discord_message_id: "../../evil" })],
+    editStatus: (id) => status[id],
+    deletes: [{ id: "m0", discord_message_id: ID(42) }],
+  });
+  await sync(w);
+  const hook = w.calls.filter((c) => c.url.includes("/webhooks/"));
+  assert.deepEqual(hook.map((c) => c.method), ["POST", "PATCH", "PATCH", "PATCH", "PATCH", "DELETE"]);
+  assert.ok(hook[1].url.endsWith(`/webhooks/${ID(777)}/demo_webhook_token_0123456789/messages/${ID(61)}`));
+  assert.equal(hook[1].headers.get("authorization"), null);
+  assert.deepEqual(JSON.parse(hook[1].body), {
+    content: `-# ↪ [Replying to Sam](<https://discord.com/channels/${ID(556)}/${ID(555)}/${ID(60)}>): love this\nDemo edit 61 @everyone`,
+    allowed_mentions: { parse: [] },
+  });
+  assert.deepEqual(w.db.marked, [
+    { id: "m1", kind: "post", ok: true, discord_message_id: ID(801), edited_at: at },
+    ...["e61", "e62", "e63"].map((id) => ({ id, kind: "edit", ok: true, edited_at: at })),
+    { id: "m0", kind: "delete", ok: true, discord_message_id: null },
+  ], "a 5xx is left for the next round");
+});
+
+await test("edits alone are sent; none waiting means no extra calls", async () => {
+  const webhook = { id: ID(777), token: "demo_webhook_token_0123456789" };
+  const w = world({ webhook, edits: [{ id: "e1", discord_message_id: ID(61), body: "Demo", edited_at: "2026-12-30T23:00:00Z", reply: null }] });
+  assert.equal((await sync(w)).out, 1);
+  for (const edits of [[], undefined]) { // undefined: a database without message editing
+    const quiet = world({ webhook, edits });
+    assert.equal((await sync(quiet)).out, 0);
+    assert.equal(quiet.calls.length, 4, "begin, read, ingest, pending");
+  }
+});
+
+await test("our own edit coming back from Discord without its author is looked up and left alone", async () => {
+  const calls = [];
+  const real = globalThis.fetch;
+  let full = msg(61, { webhook_id: ID(777), author: { id: ID(777), username: "Demo You (ONUS)", bot: true }, edited_timestamp: "2026-12-30T23:00:00Z" });
+  globalThis.fetch = async (url) => (calls.push(String(url)), new Response(JSON.stringify(full), { status: 200 }));
+  try {
+    const live = new V.ChatLive({}, {});
+    live.config = { token: TOKEN, secret: SECRET, ...CFG };
+    await live.store("general", ID(555), { id: ID(61), content: "Demo edit" });
+    assert.deepEqual(calls, [`https://discord.com/api/v10/channels/${ID(555)}/messages/${ID(61)}`], "nothing is written to the database");
+    full = msg(62);
+    await live.store("general", ID(555), { id: ID(62) });
+    assert.ok(calls.at(-1).endsWith("/rpc/chat_bridge_ingest"), "a person's edit still is");
+  } finally {
+    globalThis.fetch = real;
+  }
+});
+
 await test("our own webhook's posts are not copied back in", async () => {
   const w = world({ webhook: { id: ID(777), token: "demo_webhook_token_0123456789" }, discordPage: [msg(1, { webhook_id: ID(777) }), msg(2)] });
   await sync(w);
@@ -278,7 +337,7 @@ await test("a webhook deleted on Discord is forgotten", async () => {
   const w = world({ webhook: { id: ID(777), token: "demo_webhook_token_0123456789" }, hookGone: true, pending: [{ id: "m1", body: "x", display_name: "Demo", handle: "demo", avatar_url: null }] });
   await sync(w);
   assert.deepEqual(w.db.webhookSet, [null, null]);
-  assert.equal(w.db.marked, null, "the message waits for the next round");
+  assert.deepEqual(w.db.marked, [{ id: "m1", kind: "release", ok: true, discord_message_id: null }], "the message is given back, unsent, for the next round");
 });
 
 await test("a broken database answer never throws", async () => {
@@ -287,8 +346,43 @@ await test("a broken database answer never throws", async () => {
   assert.equal(out.relay, "on");
 });
 
+/** Adds the list of rooms people can open to a world. */
+const withRooms = (w, slugs, broken = []) => async (input, init = {}) => {
+  const url = String(input);
+  if (url.includes("/rest/v1/chat_rooms?")) {
+    assert.match(url, /enabled=is\.true/);
+    return new Response(JSON.stringify(slugs.map((slug) => ({ slug }))), { status: 200 });
+  }
+  if (init.body && url.includes("/rpc/") && broken.includes(JSON.parse(init.body).p_room)) return new Response("nope", { status: 500 });
+  return w.fetcher(input, init);
+};
+
+await test("the timer syncs every room, and one broken room does not stop the rest", async () => {
+  const w = world();
+  assert.deepEqual(await R.syncAllRooms(ENV, CFG, withRooms(w, ["general", "collabs", "feedback"], ["collabs"])), [
+    { room: "general", ok: true },
+    { room: "collabs", ok: false },
+    { room: "feedback", ok: true },
+  ]);
+  assert.equal(w.calls.filter((c) => c.url.endsWith("/chat_bridge_ingest")).length, 2);
+});
+
+await test("the timer: bridge off does nothing, a 429 stops the run, a dead database never throws", async () => {
+  const off = world();
+  assert.deepEqual(await R.syncAllRooms({ ...ENV, CHAT_BRIDGE: "0" }, CFG, withRooms(off, ["general"])), []);
+  assert.equal(off.calls.length, 0);
+  const slow = world({ rate: true });
+  assert.deepEqual(await R.syncAllRooms(ENV, CFG, withRooms(slow, ["general", "collabs"])), [{ room: "general", ok: false }]);
+  assert.deepEqual(await R.syncAllRooms(ENV, CFG, async () => { throw new Error("down"); }), []);
+});
 
 /* ------------------------------------------------------------------ chat screen logic */
+
+await test("the app's address asks onus.social to sync; the website and local copies ask themselves", () => {
+  assert.deepEqual(L.chatSyncUrl("general", "android-preview.onus-2rv.pages.dev"), { url: "https://onus.social/api/chat/sync?room=general", cross: true });
+  assert.deepEqual(L.chatSyncUrl("general", "app.onus.social"), { url: "https://onus.social/api/chat/sync?room=general", cross: true });
+  for (const h of ["onus.social", "www.onus.social", "localhost", "evil-onus-2rv.pages.dev"]) assert.deepEqual(L.chatSyncUrl("general", h), { url: "/api/chat/sync?room=general", cross: false });
+});
 
 const cm = (n, extra = {}) => ({ id: `m${n}`, room_id: "r", source: "onus", author_id: "u1", discord_author_name: null, discord_author_avatar_url: null, body: `Demo ${n}`, reply_to: null, created_at: `2026-12-21T08:0${n}:00Z`, edited_at: null, author: { handle: "demo_you", display_name: "Demo You", avatar_url: null }, ...extra });
 

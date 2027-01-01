@@ -17,7 +17,9 @@ back on the live spot). The rest of this list is written but not seen working ye
 
 ## Not built yet on iPhone
 
-- Vesper, the host's voice between songs. The breaks are quiet. In a long quiet break with the screen off, iOS may put the app to sleep; press play and it is back on the live spot.
+- The hosts who talk between songs. The breaks are quiet. In a long quiet break with the screen off, iOS may put the app to sleep; press play and it is back on the live spot.
+- ONUS in other apps' Share menu (a song from the Suno app opens in the box for adding songs). It needs a Share extension that puts what came in into a shared app group, and an `OnusShareIn` plugin with the same `take`, `done` and `shared` as Android's; the page's half (`src/native/shareIn.ts`) is ready for it.
+- Covers uploaded to ONUS on the lock screen: `RadioStation.swift` still takes only Suno's.
 - The heart on the lock screen, push notifications, CarPlay, and song fades on the radio.
 
 ## Waits for the $99 a year membership
@@ -26,7 +28,10 @@ back on the live spot). The rest of this list is written but not seen working ye
 - **Push notifications**: Apple's push key, then the app's half (Android has it, the iPhone part is not written).
 - **Sign in with Apple**: the switch in the Apple account and the key for Supabase. The button already shows up by itself once Supabase has the key.
 - **CarPlay**: Apple has to approve the app for CarPlay audio first (you ask on their site). Then the car screens have to be written.
-- **ONUS links opening the app** (onus.social/song/... instead of Safari): needs the team id.
+- **ONUS links opening the app** (onus.social/songs/... instead of Safari; Android has it). Three parts:
+  1. The website's file `public/.well-known/apple-app-site-association` (no ending, sent as JSON, no redirect) with `<team id>.com.spottventures.onus` and the same pages as Android's list in `AndroidManifest.xml`. Leave out what `OnusLink.kt` keeps in the browser, and any address with `access_token` or `code` in it (the file can exclude those by itself).
+  2. Associated Domains in the app: `applinks:onus.social` and `applinks:www.onus.social`.
+  3. `AppDelegate` hands the link to an `OnusLinks` plugin that says `open` with the path. The page's half (`src/native/onusLinks.ts`) is ready for it.
 
 ## Waits for a real iPhone or a Mac
 

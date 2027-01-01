@@ -11,10 +11,12 @@
  * The dev server (npm run dev) sends nothing, so local testing never lands in the counts.
  */
 import { supabase } from "./supabase";
+import { heardEnough, send, type SignalKind } from "./trendSignals";
 import {
   TrackQueue,
   cleanFields,
   isOptedOut,
+  isOwnComputer,
   makeAnonId,
   normalizePath,
   referrerHost,
@@ -111,7 +113,7 @@ let accessToken: string | null = null;
 let hiding = false;
 
 async function sendBatch(events: TrackEvent[]): Promise<void> {
-  if (!events.length || trackingOff()) return;
+  if (!events.length || trackingOff() || isOwnComputer(window.location.hostname)) return;
   if (hiding && SUPABASE_URL && SUPABASE_KEY && typeof fetch === "function") {
     // The page is going away: a keepalive request outlives it, supabase-js's fetch may not.
     await fetch(`${SUPABASE_URL}/rest/v1/rpc/track_events`, {
@@ -174,9 +176,21 @@ export function track(kind: TrackKind, fields?: TrackFields): void {
     const f = cleanFields(fields);
     if (!f.path) f.path = normalizePath(window.location.pathname);
     getQueue().push({ kind, anon_id: anonId(), ...f });
+    if (kind === "song_play" && f.song_id) void send("play", f.song_id);
   } catch {
     /* counting is best effort */
   }
+}
+
+/** Something trending counts (src/lib/trendSignals.ts). Signed in only, and never with usage counts off. */
+export function signal(kind: SignalKind, songId: string | null | undefined): void {
+  if (!songId || !inBrowser() || import.meta.env.SSR || import.meta.env.DEV || trackingOff()) return;
+  void send(kind, songId);
+}
+
+/** A player says how far a song is, in seconds. Once enough was heard it counts as heard to the end. */
+export function noteProgress(songId: string, seconds: number, length: number): void {
+  if (heardEnough(songId, seconds, length)) signal("finish", songId);
 }
 
 /** Count a page view; the first one in a tab session also carries where the visit came from (host only). */
