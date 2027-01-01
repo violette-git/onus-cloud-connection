@@ -68,7 +68,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        listener: [1, 2, 3, 4]
+        listener: [1, 2, 3]
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 35

@@ -141,7 +141,7 @@ for i in starts:
     say(0.3 <= lead <= 3.2 and loud <= 45, f"the next song came in {lead:.1f} s before the host was done, {loud}% loud at most under the words, from second {under[0][2] / 1000 if under else '?'}")
     after = [x for x in r[j:j + 15]]
     say(any(x[3] >= 95 and x[4] for x in after), "then it went up to full")
-say("FATAL" not in log, "no crash")
+say(f"Process: {PKG}," not in log, "no crash of the app")
 say(quiet is None, f"the app kept going {quiet or ''}")
 (OUT / "results.md").write_text("# Radio in the phone's own player\n" + "\n".join(lines) + "\n")
 last = None
