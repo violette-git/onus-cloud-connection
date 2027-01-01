@@ -1,13 +1,16 @@
 /** The first screen of the app, and the full player that opens from the small one. */
+import { useAuth } from "../auth/AuthProvider";
 import { useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { ChevronDown, Play, Plus } from "lucide-react";
 import { LogoSideLockup } from "../components/Logo";
+import { ChallengeStrip } from "../components/growth/ChallengeHome";
 import { AwayNote, WhileAway } from "../components/radio-player/WhileAway";
 import { useTrendingSongs } from "../hooks/useDiscovery";
+import { SecondLookSection } from "./charts";
 import { CHART, HOME_TOP, NEXT_TITLE } from "../lib/trending";
 import { RadioFaceView, SongFaceView } from "./Player";
-import { SongRows, RowsLoading, Section } from "./parts";
+import { BellKey, SongRows, RowsLoading, Section } from "./parts";
 import { useSheet } from "./sheets";
 import { useSongs } from "./SongPlayer";
 
@@ -50,6 +53,7 @@ export function ListenPage({ only }: { only?: "radio" }) {
   return (
     <>
       <h1 className="sr-only">Listen</h1>
+      <ChallengeStrip />
       {face === "radio" ? <RadioFaceView head={head} note={<AwayNote />} /> : s.song ? <SongFaceView head={head} song={s.song} /> : <PickFirst head={head} />}
       {face === "radio" && <WhileAway className="oa-away" />}
     </>
@@ -70,9 +74,10 @@ function PickFirst({ head }: { head: ReactNode }) {
       </div>
       {(songs.length > 0 || t.isLoading) && (
         <Section title={CHART} to="/explore?tab=trending" link="Top 100">
-          {t.isLoading ? <RowsLoading /> : <SongRows songs={songs} from={CHART} numbered />}
+          {t.isLoading ? <RowsLoading /> : <SongRows songs={songs} from={CHART} numbered chart={t.data?.items} />}
         </Section>
       )}
+      <SecondLookSection />
       {next.length > 0 && (
         <Section title={NEXT_TITLE} to={songs.length ? undefined : "/explore?tab=trending"}>
           <SongRows songs={next} from={NEXT_TITLE} />
@@ -84,6 +89,7 @@ function PickFirst({ head }: { head: ReactNode }) {
 
 /** /player: the full player for whatever plays now, opened from the small player. Back closes it. */
 export function PlayerPage() {
+  const { user } = useAuth();
   const s = useSongs();
   const navigate = useNavigate();
   const song = s.source === "song" ? s.song : null;
@@ -94,7 +100,7 @@ export function PlayerPage() {
         <ChevronDown className="h-7 w-7" aria-hidden />
       </button>
       <b>{song ? "Playing a song" : "On the radio"}</b>
-      <span className="w-12" aria-hidden />
+      {user ? <BellKey /> : <span className="w-12" aria-hidden />}
     </>
   );
   return (

@@ -1,11 +1,12 @@
 import { useId, useState, type CSSProperties, type ReactNode } from "react";
 import { SongMedia } from "./SongMedia";
 import { Link } from "react-router-dom";
-import { ArrowRight, ChevronDown, Flame, Headphones, Heart, Info, MessageCircle, Play, TrendingUp } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUp, ChevronDown, Eye, Flame, Headphones, Heart, Info, MessageCircle, Minus, Play, TrendingUp } from "lucide-react";
 import type { Song, SongStats } from "../lib/types";
 import { chartPressed } from "../lib/trendSignals";
 import { displayName, timeAgo } from "../lib/format";
-import { HOW_TRENDING_WORKS, NEXT_LINE, NEXT_TITLE, meterFill, signalsLabel, topScore, type TrendingSong, type TrendingSource } from "../lib/trending";
+import { HOW_TRENDING_WORKS, NEXT_LINE, NEXT_TITLE, meterFill, moveOf, signalsLabel, topScore, whyWords, type TrendingSong, type TrendingSource } from "../lib/trending";
+import { SECOND_LOOK, SECOND_LOOK_LINE } from "../lib/charts";
 import { useSongStats } from "../hooks/useSocial";
 import { useOverflowFade } from "../hooks/useOverflowFade";
 import { Avatar } from "./Avatar";
@@ -15,6 +16,7 @@ import { formatCount } from "./Social";
 import { GuideLink } from "./GuideLink";
 import { cx } from "./ui";
 import { MadeTags } from "./MadeTags";
+import { TrendTags } from "./TrendTags";
 
 /** Counts for a row: the rpc's own when it gave them, otherwise the song_stats view. */
 function withStats(item: TrendingSong, stats: SongStats | undefined): TrendingSong {
@@ -61,6 +63,20 @@ export function TrendingSignals({ item, compact = false, className }: { item: Tr
   );
 }
 
+/** Up, down, the same or new since yesterday's chart. Nothing when there was no chart yesterday. */
+export function MoveMark({ rank, was, className }: { rank: number; was: number | null | undefined; className?: string }) {
+  const m = moveOf(rank, was);
+  if (!m) return null;
+  const Icon = { up: ArrowUp, down: ArrowDown, same: Minus, new: null }[m.way];
+  return (
+    <span title={m.label} data-move={m.way} className={cx("inline-flex h-4 items-center font-mono text-[0.6875rem] font-bold leading-none tabular-nums", m.way === "up" || m.way === "new" ? "text-accent-text" : "text-fg-muted", className)}>
+      <span className="sr-only">{m.label}. </span>
+      {Icon ? <Icon className="h-3 w-3" strokeWidth={3} aria-hidden /> : <span aria-hidden>NEW</span>}
+      {m.by > 0 && <span aria-hidden>{m.by}</span>}
+    </span>
+  );
+}
+
 /* ------------------------------------------------------------------ */
 /* How trending works                                                  */
 /* ------------------------------------------------------------------ */
@@ -91,23 +107,29 @@ export function HowTrendingWorks({ source, className }: { source?: TrendingSourc
 /* The full list (Explore)                                             */
 /* ------------------------------------------------------------------ */
 
-function RankMark({ rank, top }: { rank: number; top: boolean }) {
+function RankMark({ rank, top, was }: { rank: number; top: boolean; was: number | null | undefined }) {
+  const moved = moveOf(rank, was) !== null;
   if (!top) {
     return (
-      <span className="boxnum" aria-hidden>
-        {String(rank).padStart(2, "0")}
+      <span className="flex w-9 shrink-0 flex-col items-center gap-1 sm:w-11">
+        <span className="boxnum" aria-hidden>
+          {String(rank).padStart(2, "0")}
+        </span>
+        {moved && <MoveMark rank={rank} was={was} />}
       </span>
     );
   }
   return (
-    <span aria-hidden className="relative flex w-9 shrink-0 flex-col items-center sm:w-11">
-      <span className="misreg font-display text-[2rem] font-extrabold leading-none stretch-62 text-fg sm:text-[2.5rem]">{rank}</span>
-      <TrendingUp className="mt-0.5 h-3.5 w-3.5 text-flare-text" />
+    <span className="relative flex w-9 shrink-0 flex-col items-center sm:w-11">
+      <span aria-hidden className="misreg font-display text-[2rem] font-extrabold leading-none stretch-62 text-fg sm:text-[2.5rem]">
+        {rank}
+      </span>
+      {moved ? <MoveMark rank={rank} was={was} className="mt-1" /> : <TrendingUp className="mt-0.5 h-3.5 w-3.5 text-flare-text" aria-hidden />}
     </span>
   );
 }
 
-function TrendingRow({ item, rank, top }: { item: TrendingSong; rank: number; top: number | null }) {
+function TrendingRow({ item, rank, top, now }: { item: TrendingSong; rank: number; top: number | null; now: boolean }) {
   const { song } = item;
   const [open, setOpen] = useState(false);
   const panelId = useId();
@@ -115,13 +137,14 @@ function TrendingRow({ item, rank, top }: { item: TrendingSong; rank: number; to
   const isTop = rank <= 3;
   const fill = meterFill(item.score, top);
   const spoken = signalsLabel(item);
+  const why = whyWords(item);
   const delay: CSSProperties = { animationDelay: `${Math.min(rank - 1, 8) * 40}ms` };
   return (
     <div className={cx("card card-hover moving:animate-pop-in", isTop && "border-ink-500")} style={delay}>
       {onAir && <MarkTape mark={onAir} className="absolute -top-2.5 right-3 z-10 sm:hidden" />}
       <div className="flex items-center gap-3 p-3 sm:gap-4 sm:p-4">
         <span className="sr-only">Rank {rank}.</span>
-        <RankMark rank={rank} top={isTop} />
+        <RankMark rank={rank} top={isTop} was={item.was} />
         <Link to={`/songs/${song.id}`} tabIndex={-1} aria-hidden className="shrink-0">
           <SongCoverPlate
             song={song}
@@ -147,7 +170,7 @@ function TrendingRow({ item, rank, top }: { item: TrendingSong; rank: number; to
           {open ? <ChevronDown className="h-4 w-4" aria-hidden /> : <Play className="ml-0.5 h-4 w-4" aria-hidden />}
         </button>
         <div className="min-w-0 flex-1">
-          {isTop && (
+          {isTop && now && (
             <span className="tape mb-1.5 hidden !text-[0.625rem] sm:inline-flex" aria-hidden>
               <Flame className="h-3 w-3" /> {rank === 1 ? "Hottest right now" : "Heating up"}
             </span>
@@ -162,10 +185,17 @@ function TrendingRow({ item, rank, top }: { item: TrendingSong; rank: number; to
                 <span className="truncate">{displayName(song.owner)}</span>
               </Link>
             )}
+            {item.crew?.map((h) => (
+              <Link key={h} to={`/u/${h}`} className="hidden min-w-0 truncate hover:text-fg-soft sm:inline">
+                with @{h}
+              </Link>
+            ))}
             {onAir && <MarkTape mark={onAir} className="hidden shrink-0 sm:inline-flex" />}
             <span className="hidden shrink-0 sm:inline">{timeAgo(song.created_at)}</span>
             <MadeTags id={song.id} song={song} />
           </div>
+          {why && <p className="mt-1 truncate text-sm text-fg-soft">{why}</p>}
+          <TrendTags tags={item.tags} host={item.host} className="mt-1.5" />
           <TrendingSignals item={item} className="mt-2 flex-wrap sm:hidden" />
         </div>
         <TrendingSignals item={item} className="hidden sm:flex" />
@@ -186,7 +216,7 @@ function TrendingRow({ item, rank, top }: { item: TrendingSong; rank: number; to
 }
 
 /** Ranked trending songs with rank, cover, title, artist, signal badges and a heat meter. */
-export function TrendingList({ items, label = "Trending songs" }: { items: TrendingSong[]; label?: string }) {
+export function TrendingList({ items, label = "Trending songs", now = true }: { items: TrendingSong[]; label?: string; /** The top 100 itself, whose first songs are the hottest right now. */ now?: boolean }) {
   const filled = useFilledItems(items);
   const top = topScore(filled);
   return (
@@ -194,7 +224,7 @@ export function TrendingList({ items, label = "Trending songs" }: { items: Trend
       {filled.map((item, i) => (
         // Rows far down the list are only drawn when they come near the screen. The room on top is for the on-air mark.
         <li key={item.song.id} data-chart-song={item.song.id} className={cx("pt-2.5", i >= 12 && "[contain-intrinsic-size:auto_100px] [content-visibility:auto]")}>
-          <TrendingRow item={item} rank={i + 1} top={top} />
+          <TrendingRow item={item} rank={i + 1} top={top} now={now} />
         </li>
       ))}
     </ol>
@@ -212,8 +242,11 @@ export function TrendingMiniRow({ item, rank }: { item: TrendingSong; rank?: num
   return (
     <Link to={`/songs/${song.id}`} className="flex items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-ink-800">
       {typeof rank === "number" ? (
-        <span className={cx("boxnum", rank <= 3 && "!bg-flare")} aria-hidden>
-          {String(rank).padStart(2, "0")}
+        <span className="flex w-8 shrink-0 flex-col items-center gap-1">
+          <span className={cx("boxnum", rank <= 3 && "!bg-flare")} aria-hidden>
+            {String(rank).padStart(2, "0")}
+          </span>
+          <MoveMark rank={rank} was={item.was} />
         </span>
       ) : (
         <SongCoverPlate song={song} title={song.title} className="h-10 w-10" />
@@ -225,6 +258,7 @@ export function TrendingMiniRow({ item, rank }: { item: TrendingSong; rank?: num
           <span className="truncate">{displayName(song.owner)}</span>
           <MadeTags id={song.id} song={song} />
         </span>
+        <TrendTags tags={item.tags} host={item.host} className="mt-1" />
         {spoken && <span className="sr-only">{spoken}</span>}
       </span>
       <TrendingSignals item={item} compact />
@@ -252,6 +286,7 @@ function NextMiniRow({ song }: { song: Song }) {
           <span className="truncate">{displayName(song.owner)}</span>
           <MadeTags id={song.id} song={song} />
         </span>
+        <TrendTags host={song.host_pick} className="mt-1" />
       </span>
     </Link>
   );
@@ -287,35 +322,70 @@ export function TrendingMiniList({ items, next = [] }: { items: TrendingSong[]; 
   );
 }
 
+function StripCard({ song, rank, item }: { song: Song; rank?: number; item?: TrendingSong }) {
+  const spoken = item ? signalsLabel(item) : "";
+  return (
+    <li data-chart-song={rank ? song.id : undefined} className="w-[9.5rem] shrink-0 snap-start">
+      <Link to={`/songs/${song.id}`} className="card card-hover block h-full p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring">
+        <span className="relative block">
+          <SongCoverPlate song={song} title={song.title} className="aspect-square h-auto w-full" />
+          {rank && (
+            <span className={cx("boxnum absolute left-1.5 top-1.5", rank <= 3 && "!bg-flare")} aria-hidden>
+              {String(rank).padStart(2, "0")}
+            </span>
+          )}
+        </span>
+        {rank && <span className="sr-only">Rank {rank}. </span>}
+        <span className="mt-2 block truncate font-display text-sm font-bold stretch-87 text-fg">{song.title}</span>
+        <span className="flex min-w-0 items-center gap-1.5 font-mono text-xs text-fg-muted">
+          {rank && item && <MoveMark rank={rank} was={item.was} className="shrink-0" />}
+          <span className="truncate">{displayName(song.owner)}</span>
+        </span>
+        <MadeTags id={song.id} song={song} className="sr-only" />
+        <TrendTags host={item?.host ?? song.host_pick} className="mt-1.5" />
+        {item && <TrendingSignals item={item} compact className="mt-2" />}
+        {spoken && <span className="sr-only">{spoken}</span>}
+      </Link>
+    </li>
+  );
+}
+
+function StripRow({ children }: { children: ReactNode }) {
+  const { ref, fadeClass } = useOverflowFade<HTMLDivElement>();
+  return (
+    <div ref={ref} className={cx("no-scrollbar -mx-1 flex snap-x scroll-px-1 gap-3 overflow-x-auto px-1 pb-1", fadeClass)} onClickCapture={chartPressed}>
+      {children}
+    </div>
+  );
+}
+
+/** Songs few people have heard, new ones every day. Nothing shows until there are enough of them for a row. */
+export function SecondLook({ songs, className }: { songs: Song[]; className?: string }) {
+  const headingId = useId();
+  if (songs.length < 4) return null;
+  return (
+    <section aria-labelledby={headingId} className={className}>
+      <h2 id={headingId} className="flex items-center gap-2 text-sm font-[750]">
+        <Eye className="h-4 w-4 text-accent-text" aria-hidden />
+        {SECOND_LOOK}
+      </h2>
+      <p className="mb-3 mt-1 text-sm text-fg-muted">{SECOND_LOOK_LINE}</p>
+      <StripRow>
+        <ul className="flex gap-3">
+          {songs.map((song) => (
+            <StripCard key={song.id} song={song} />
+          ))}
+        </ul>
+      </StripRow>
+    </section>
+  );
+}
+
 /** Sideways row of small cards, for phones where the side rail sits far below the feed. */
 export function TrendingStrip({ items, next = [], className }: { items: TrendingSong[]; next?: Song[]; className?: string }) {
   const filled = useFilledItems(items);
   const headingId = useId();
-  const { ref, fadeClass } = useOverflowFade<HTMLDivElement>();
   if (!filled.length && !next.length) return null;
-  const card = (song: Song, rank?: number, item?: TrendingSong) => {
-    const spoken = item ? signalsLabel(item) : "";
-    return (
-      <li key={song.id} data-chart-song={rank ? song.id : undefined} className="w-[9.5rem] shrink-0 snap-start">
-        <Link to={`/songs/${song.id}`} className="card card-hover block h-full p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring">
-          <span className="relative block">
-            <SongCoverPlate song={song} title={song.title} className="aspect-square h-auto w-full" />
-            {rank && (
-              <span className={cx("boxnum absolute left-1.5 top-1.5", rank <= 3 && "!bg-flare")} aria-hidden>
-                {String(rank).padStart(2, "0")}
-              </span>
-            )}
-          </span>
-          {rank && <span className="sr-only">Rank {rank}. </span>}
-          <span className="mt-2 block truncate font-display text-sm font-bold stretch-87 text-fg">{song.title}</span>
-          <span className="block truncate font-mono text-xs text-fg-muted">{displayName(song.owner)}</span>
-          <MadeTags id={song.id} song={song} className="sr-only" />
-          {item && <TrendingSignals item={item} compact className="mt-2" />}
-          {spoken && <span className="sr-only">{spoken}</span>}
-        </Link>
-      </li>
-    );
-  };
   return (
     <section aria-labelledby={headingId} className={className}>
       <div className="mb-3 flex items-center justify-between gap-3">
@@ -328,13 +398,13 @@ export function TrendingStrip({ items, next = [], className }: { items: Trending
           <ArrowRight className="h-3.5 w-3.5" aria-hidden />
         </Link>
       </div>
-      <div ref={ref} className={cx("no-scrollbar -mx-1 flex snap-x scroll-px-1 gap-3 overflow-x-auto px-1 pb-1", fadeClass)} onClickCapture={chartPressed}>
-        {filled.length > 0 && <ol className="flex gap-3">{filled.map((item, i) => card(item.song, i + 1, item))}</ol>}
+      <StripRow>
+        {filled.length > 0 && <ol className="flex gap-3">{filled.map((item, i) => <StripCard key={item.song.id} song={item.song} rank={i + 1} item={item} />)}</ol>}
         {filled.length > 0 && next.length > 0 && (
           <p className="flex w-[6.5rem] shrink-0 snap-start items-center border-l-2 border-ink-600 pl-3 font-display text-base font-extrabold leading-tight stretch-87 text-fg">{NEXT_TITLE}</p>
         )}
-        {next.length > 0 && <ul className="flex gap-3">{next.map((song) => card(song))}</ul>}
-      </div>
+        {next.length > 0 && <ul className="flex gap-3">{next.map((song) => <StripCard key={song.id} song={song} />)}</ul>}
+      </StripRow>
     </section>
   );
 }

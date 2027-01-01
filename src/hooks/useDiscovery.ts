@@ -4,7 +4,8 @@ import { supabase } from "../lib/supabase";
 import { PROFILE_CARD, SONG_SELECT } from "../lib/selects";
 import type { Song } from "../lib/types";
 import type { PersonCardData } from "../components/People";
-import { HOME_TOP, mergeRanked, pickSongs, readHotRows, readIds, readLikesRows, type TrendingSong, type TrendingSource } from "../lib/trending";
+import { readMenu, splitChart, type ChartKind, type ChartResult } from "../lib/charts";
+import { HOME_TOP, mergeRanked, pickSongs, readHosts, readHotRows, readIds, readLikesRows, withHosts, type TrendingSong, type TrendingSource } from "../lib/trending";
 
 export type { TrendingSong, TrendingSource } from "../lib/trending";
 
@@ -44,10 +45,39 @@ export function useTrendingSongs(limit = HOME_TOP) {
       const ids = more.error ? [] : readIds(more.data).slice(0, Math.max(0, limit - rows.length));
       const songs = await loadSongs([...rows.map((r) => r.song_id), ...ids]);
       const items = mergeRanked(rows, songs);
-      if (items.length || ids.length) return { items, next: pickSongs(ids, songs, items), source };
+      if (items.length || ids.length) return { items, next: withHosts(pickSongs(ids, songs, items), readHosts(more.data)), source };
       const { data, error } = await supabase.from("songs").select(SONG_SELECT).order("created_at", { ascending: false }).limit(limit);
       if (error) throw error;
       return { items: [], next: (data ?? []) as Song[], source: "new" };
+    },
+  });
+}
+
+/** One of the other charts (rpc charts). `of` is the channel, month or week for the kinds that have several. */
+export function useChart(kind: ChartKind | "second_look", of = "", { limit = 100, enabled = true } = {}) {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: ["explore", "chart", kind, of, limit, kind === "following" ? user?.id : null],
+    enabled,
+    staleTime: 60_000,
+    queryFn: async (): Promise<ChartResult> => {
+      const { data, error } = await supabase.rpc("charts", { p_kind: kind, p_key: of, p_limit: limit });
+      if (error) throw error;
+      return splitChart(data, await loadSongs(readIds(data)));
+    },
+  });
+}
+
+/** Which channels, months and weeks have a chart. */
+export function useChartsMenu(enabled = true) {
+  return useQuery({
+    queryKey: ["explore", "charts-menu"],
+    enabled,
+    staleTime: 10 * 60_000,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("charts_menu");
+      if (error) throw error;
+      return readMenu(data);
     },
   });
 }

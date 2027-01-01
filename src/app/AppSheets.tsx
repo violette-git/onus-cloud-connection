@@ -35,6 +35,7 @@ import { useSongs } from "./SongPlayer";
 import { songOn } from "./context";
 import { useVote } from "./useVote";
 import { WakeLead, WakeSheet } from "./WakeSheet";
+import { useShows } from "../lib/myOnus";
 
 export function AppSheets() {
   const { open, close } = useSheet();
@@ -89,15 +90,16 @@ function CommentsSheet({ id, onClose }: { id: string; onClose: () => void }) {
   const q = useSongById(id);
   // Fixed while the sheet is open: a box that comes and goes under someone's typing helps nobody.
   const s = useSongs();
-  const [moments] = useState(() => songOn(s).id === id);
+  const radio = useRadioPlayer();
+  const [moments] = useState<boolean | "radio">(() => (songOn(s).id === id ? true : radio.info.songId === id ? "radio" : false));
   return (
     <Sheet title="Talk about this song" note={q.data ? byLine(q.data.title, q.data.owner?.handle) : undefined} onClose={onClose} tall beside>
       <Talk id={id} moments={moments} />
     </Sheet>
   );
 }
-/** The comments on a song, in a sheet or beside the player. On the radio they have no moments. */
-function Talk({ id, moments }: { id: string; moments: boolean }) {
+/** The comments on a song, in a sheet or beside the player. On the radio their moments are the second the station is at. */
+function Talk({ id, moments }: { id: string; moments: boolean | "radio" }) {
   const q = useSongById(id);
   return (
     <div className="px-4 pb-4">
@@ -143,7 +145,7 @@ export function Beside({ beside: b }: { beside: BesideState }) {
                 </span>
               </button>
             )}
-            {b.talk ? <Talk key={b.talk} id={b.talk} moments={b.list === "queue"} /> : <Note>Comments open here when an ONUS song is on.</Note>}
+            {b.talk ? <Talk key={b.talk} id={b.talk} moments={b.list === "queue" ? true : "radio"} /> : <Note>Comments open here when an ONUS song is on.</Note>}
           </>
         )}
       </div>
@@ -466,10 +468,11 @@ export const MAKE: Array<{ to: string; title: string; note?: string; icon: typeo
 ];
 
 function MakeSheet({ onClose }: { onClose: () => void }) {
+  const shows = useShows();
   const sheet = useSheet();
   return (
     <Sheet title="Add or make" onClose={onClose}>
-      {MAKE.map((m) => (
+      {MAKE.filter((m) => shows(m.to)).map((m) => (
         <Lead key={m.to} icon={<m.icon aria-hidden />} title={m.title} note={m.note} onClick={() => sheet.leave(m.to)} />
       ))}
       <p className="px-4 pt-3 text-sm text-fg-muted">

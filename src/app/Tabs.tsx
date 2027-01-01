@@ -14,7 +14,7 @@ import {
   Gift,
   Heart,
   History,
-  Inbox,
+  MessageCircle,
   ListMusic,
   Mic,
   PhoneCall,
@@ -28,6 +28,7 @@ import {
   ShieldCheck,
   Shuffle,
   Smile,
+  SlidersHorizontal,
   Sparkles,
   Swords,
   Trophy,
@@ -39,18 +40,20 @@ import { useAuth } from "../auth/AuthProvider";
 import { Avatar } from "../components/Avatar";
 import { CoverPlate } from "../components/CoverPlate";
 import { DaysCard } from "../components/DaysCard";
+import { MyTokensCard } from "../components/tokens/Token";
 import { NewPlaylistButton, togetherLine, useMyPlaylists } from "../components/Playlists";
 import { ErrorState } from "../components/States";
 import { HowTrendingWorks } from "../components/Trending";
 import { useToast } from "../components/Toast";
 import { ButtonLink } from "../components/ui";
 import { useDebounced } from "../hooks/useDebounced";
-import { useTrendingSongs, useWhoToFollow } from "../hooks/useDiscovery";
-import { useMySongs, useNotificationCount } from "../hooks/useSocial";
-import { useUnreadCount } from "../hooks/useUnread";
+import { useChart, useTrendingSongs, useWhoToFollow } from "../hooks/useDiscovery";
+import { useMySongs } from "../hooks/useSocial";
+import { useWaiting } from "../hooks/useWaiting";
 import { GENRE_PRESETS } from "../lib/constants";
 import { chatKeys, lastMessages, listChatRooms } from "../lib/features/chat";
 import { messageAuthor, snippet } from "../lib/features/chatLogic";
+import { countText, kindWords } from "../lib/features/new/waiting";
 import { DISCORD_INVITE } from "../lib/features/discordWidget";
 import { useFlag } from "../lib/flags";
 import { displayName, timeAgo } from "../lib/format";
@@ -58,14 +61,20 @@ import { cyrb53 } from "../lib/hash";
 import { PLATE_INKS } from "../lib/plate";
 import { PLAYLIST_SONG_SELECT, PROFILE_CARD, SONG_SELECT } from "../lib/selects";
 import { supabase } from "../lib/supabase";
-import { CHART, EXPLORE_TOP, HOME_TOP, NEXT_LINE, NEXT_TITLE } from "../lib/trending";
+import { chartWords, type ChartKind } from "../lib/charts";
+import { chartFrom, CHART, EXPLORE_TOP, HOME_TOP, NEXT_LINE, NEXT_TITLE, type TrendingSong } from "../lib/trending";
 import type { Playlist, PlaylistSong, ProfileMini, Song } from "../lib/types";
+import { SecondLookSection, ChartPicker, useChartPick } from "./charts";
 import { PlayAll } from "./Listen";
 import { Lead, Note, RowsLoading, Section, SongRows, TabHead } from "./parts";
 import { fetchSongsByIds, readPlayed, useLikedSongs } from "./songs";
 import { useSongs } from "./SongPlayer";
+import { AdminLead } from "./AdminLead";
 import { WakeLead } from "./WakeSheet";
 import "./pages.css";
+import { IfUsed } from "../components/MyOnus";
+import { PaidSpot } from "../components/PaidSpot";
+import { useShows } from "../lib/myOnus";
 
 const inkFor = (word: string) => PLATE_INKS[cyrb53(word) % PLATE_INKS.length]!;
 
@@ -112,7 +121,10 @@ function People() {
   );
 }
 
+const EARS = ["/mood", "/challenges", "/curators", "/shoutouts", "/battles", "/lineups", "/detective", "/vault"];
+
 export function AppExplore() {
+  const shows = useShows();
   const hot = useTrendingSongs(HOME_TOP);
   const fresh = useNewSongs(4);
   const hotSongs = (hot.data?.items ?? []).map((x) => x.song);
@@ -120,12 +132,12 @@ export function AppExplore() {
   return (
     <div className="pb-6">
       <TabHead title="Explore" />
-      <Link to="/search" className="oa-find">
+      <Link to="/search" className="oa-find" data-tour="search">
         <Search className="h-5 w-5" aria-hidden /> Songs, people, genres
       </Link>
       {(hotSongs.length > 0 || !hot.data) && (
         <Section title="Trending" to="/explore?tab=trending" link="Top 100">
-          {hot.isLoading ? <RowsLoading rows={3} /> : hot.isError ? <ErrorState compact className="mx-4" error={hot.error} onRetry={() => void hot.refetch()} /> : <div className="oa-peek"><SongRows songs={hotSongs.slice(0, 6)} from={CHART} numbered /></div>}
+          {hot.isLoading ? <RowsLoading rows={3} /> : hot.isError ? <ErrorState compact className="mx-4" error={hot.error} onRetry={() => void hot.refetch()} /> : <div className="oa-peek"><SongRows songs={hotSongs.slice(0, 6)} from={CHART} numbered chart={hot.data?.items} /></div>}
         </Section>
       )}
       {next.length > 0 && hotSongs.length < 6 && (
@@ -133,15 +145,18 @@ export function AppExplore() {
           <div className="oa-peek"><SongRows songs={next.slice(0, 6)} from={NEXT_TITLE} /></div>
         </Section>
       )}
-      <Link to="/guess" className="oa-guess">
-        <span>
-          <span className="oa-big">Guess who made it</span>
-          <small>Five clips a day. Call the label. Every day you play adds up.</small>
-        </span>
-        <span className="oa-blob" aria-hidden>
-          <Play className="fill-current" />
-        </span>
-      </Link>
+      <SecondLookSection />
+      <IfUsed to="/guess">
+        <Link to="/guess" className="oa-guess">
+          <span>
+            <span className="oa-big">Guess who made it</span>
+            <small>Five clips a day. Call the label. Every day you play adds up.</small>
+          </span>
+          <span className="oa-blob" aria-hidden>
+            <Play className="fill-current" />
+          </span>
+        </Link>
+      </IfUsed>
       <Section title="Flip the crate" to="/explore?tab=genres" link="All genres">
         <ul className="oa-crate">
           {GENRE_PRESETS.map((g) => (
@@ -157,22 +172,66 @@ export function AppExplore() {
         {fresh.isLoading ? <RowsLoading /> : fresh.isError ? <ErrorState compact className="mx-4" error={fresh.error} onRetry={() => void fresh.refetch()} /> : <SongRows songs={fresh.data ?? []} from="New songs" />}
       </Section>
       <People />
-      <Section title="More to do with your ears">
-        <Lead icon={<Smile aria-hidden />} title="Mood radio" note="Pick a feeling, hear songs that sound like it" to="/mood" />
-        <Lead icon={<Trophy aria-hidden />} title="Weekly challenge" note="One theme, one week, everyone hears the entries" to="/challenges" />
-        <Lead icon={<Mic aria-hidden />} title="Curators" note="Listeners who pick songs for everyone" to="/curators" />
-        <Lead icon={<PhoneCall aria-hidden />} title="Call the station" note="Dedicate a song to someone, or say it yourself" to="/shoutouts" />
-        <Lead icon={<Swords aria-hidden />} title="Song battles" note="Two songs meet on the radio, you pick the winner" to="/battles" />
-        <Lead icon={<Vote aria-hidden />} title="Take Lineups" note="Hear the takes blind, vote for the keeper" to="/lineups" />
-        <Lead icon={<Search aria-hidden />} title="Prompt Detective" note="Guess the style tags behind a song" to="/detective" />
-        <Lead icon={<Sparkles aria-hidden />} title="Happy Accident Vault" note="Moments nobody asked the AI for" to="/vault" />
-      </Section>
+      {EARS.some(shows) && (
+        <Section title="More to do with your ears">
+          <Lead icon={<Smile aria-hidden />} title="Mood radio" note="Pick a feeling, hear songs that sound like it" to="/mood" />
+          <Lead icon={<Trophy aria-hidden />} title="Challenges" note="Enter a song, and everyone hears the entries" to="/challenges" />
+          <Lead icon={<Mic aria-hidden />} title="Curators" note="Listeners who pick songs for everyone" to="/curators" />
+          <Lead icon={<PhoneCall aria-hidden />} title="Call the station" note="Dedicate a song to someone, or say it yourself" to="/shoutouts" />
+          <Lead icon={<Swords aria-hidden />} title="Song battles" note="Two songs meet on the radio, you pick the winner" to="/battles" />
+          <Lead icon={<Vote aria-hidden />} title="Take Lineups" note="Hear the takes blind, vote for the keeper" to="/lineups" />
+          <Lead icon={<Search aria-hidden />} title="Prompt Detective" note="Guess the style tags behind a song" to="/detective" />
+          <Lead icon={<Sparkles aria-hidden />} title="Happy Accident Vault" note="Moments nobody asked the AI for" to="/vault" />
+        </Section>
+      )}
     </div>
   );
 }
 
-/** The top 100 as songs to tap, and what fills it while fewer songs rank. */
+/** The charts: the Top 100 first, and the others from the row of chips on top. */
 export function TrendingPage() {
+  const pick = useChartPick();
+  const head = <ChartPicker pick={pick} />;
+  return pick.kind === "top" ? <TopPage head={head} /> : <ChartPage key={`${pick.kind} ${pick.of}`} kind={pick.kind} of={pick.of} label={pick.label} head={head} />;
+}
+
+function ChartPage({ kind, of, label, head }: { kind: ChartKind; of: string; label: string; head: ReactNode }) {
+  const { user } = useAuth();
+  const locked = kind === "following" && !user;
+  const q = useChart(kind, of, { enabled: !locked });
+  const w = chartWords(kind, label);
+  const ranked = (q.data?.items ?? []).map((x) => x.song);
+  const next = q.data?.next ?? [];
+  return (
+    <ListPage
+      title={w.title}
+      from={chartFrom(w.title)}
+      head={
+        <>
+          {head}
+          <Note>{w.line}</Note>
+        </>
+      }
+      songs={ranked}
+      numbered
+      chart={q.data?.items}
+      loading={!locked && q.isLoading}
+      error={q.isError ? q.error : undefined}
+      retry={() => void q.refetch()}
+      empty={locked ? <SignInCard>Sign in to see what the people you follow like, talk about and keep.</SignInCard> : next.length ? null : <Note>{w.empty}</Note>}
+      foot={
+        next.length > 0 && (
+          <Section title={w.more}>
+            <SongRows songs={next} from={w.more} />
+          </Section>
+        )
+      }
+    />
+  );
+}
+
+/** The top 100 as songs to tap, and what fills it while fewer songs rank. */
+function TopPage({ head }: { head: ReactNode }) {
   const q = useTrendingSongs(EXPLORE_TOP);
   const ranked = (q.data?.items ?? []).map((x) => x.song);
   const next = q.data?.next ?? [];
@@ -180,8 +239,10 @@ export function TrendingPage() {
   return (
     <ListPage
       title={chart ? CHART : NEXT_TITLE}
+      head={head}
       songs={chart ? ranked : next}
       numbered={chart}
+      chart={q.data?.items}
       loading={q.isLoading}
       error={q.isError ? q.error : undefined}
       retry={() => void q.refetch()}
@@ -327,7 +388,7 @@ export function LibraryPage() {
     <div className="pb-6">
       <TabHead title="Library" />
       {/* Liked songs is always here and always first. It cannot be deleted. */}
-      <Link to="/liked" className="oa-liked">
+      <Link to="/liked" className="oa-liked" data-tour="likes">
         <Heart className="fill-current" aria-hidden />
         <span>
           <span className="oa-big">Liked songs</span>
@@ -387,21 +448,22 @@ function usePlayList() {
   };
 }
 
-function ListPage({ title, songs, numbered, loading, error, retry, empty, foot }: { title: string; songs: Song[]; numbered?: boolean; loading: boolean; error?: unknown; retry?: () => void; empty: ReactNode; foot?: ReactNode }) {
+function ListPage({ title, from = title, head, songs, numbered, chart, loading, error, retry, empty, foot }: { title: string; /** What the queue says it came from. */ from?: string; /** Under the title. */ head?: ReactNode; songs: Song[]; numbered?: boolean; chart?: TrendingSong[]; loading: boolean; error?: unknown; retry?: () => void; empty: ReactNode; foot?: ReactNode }) {
   const player = useSongs();
   const play = usePlayList();
   return (
     <div className="oa-list pb-6">
       <h1 className="oa-title">{title}</h1>
+      {head}
       {songs.length > 0 && (
         <div className="oa-listkeys flex flex-wrap gap-3 px-4 pb-3">
-          <PlayAll onClick={() => void play(songs, title)} />
+          <PlayAll onClick={() => void play(songs, from)} />
           <button type="button" className="oa-btn" data-line aria-pressed={player.shuffled} onClick={() => player.setShuffled(!player.shuffled)}>
             <Shuffle className="h-5 w-5" aria-hidden /> Shuffle {player.shuffled ? "on" : "off"}
           </button>
         </div>
       )}
-      {error ? <ErrorState compact className="mx-4" error={error} onRetry={retry} /> : loading ? <RowsLoading rows={6} /> : songs.length ? <SongRows songs={songs} from={title} numbered={numbered} /> : empty}
+      {error ? <ErrorState compact className="mx-4" error={error} onRetry={retry} /> : loading ? <RowsLoading rows={6} /> : songs.length ? <SongRows songs={songs} from={from} numbered={numbered} chart={chart} /> : empty}
       {foot}
     </div>
   );
@@ -501,17 +563,21 @@ const WALL: Array<[string, string, string]> = [
 ];
 
 export function CommunityPage() {
+  const shows = useShows();
   const discordOn = useFlag("discord_link");
   return (
     <div className="oa-two pb-6">
       <TabHead title="Community" />
-      <Section title="Chat rooms">
-        <Rooms />
-      </Section>
-      <section className="oa-flyer" aria-label="Also on the wall">
+      <IfUsed to="/chat">
+        <Section title="Chat rooms" tour="rooms">
+          <Rooms />
+          <PaidSpot className="mx-4 mt-4" />
+        </Section>
+      </IfUsed>
+      <section className="oa-flyer" aria-label="Also on the wall" data-tour="wall">
         <h2>Also on the wall</h2>
         <ul>
-          {WALL.map(([name, note, to]) => (
+          {WALL.filter(([, , to]) => shows(to)).map(([name, note, to]) => (
             <li key={to}>
               <Link to={to}>
                 <span className="oa-big">{name}</span>
@@ -535,10 +601,34 @@ export function CommunityPage() {
 
 /* ------------------------------------------------------------------ You */
 
+/** Messages and notifications, lit up while something waits in them. */
+function Doors() {
+  const w = useWaiting();
+  const door = (key: "messages" | "notes", to: string, title: string, Icon: typeof Bell, words: string, none: string) => {
+    const n = w[key];
+    return (
+      <Link to={to} className="al-door" data-new={n > 0 ? key : undefined}>
+        <span className="al-top">
+          {n > 0 ? <span className="al-count">{countText(n)}</span> : title}
+          <Icon aria-hidden />
+        </span>
+        <span>
+          {n > 0 && title}
+          <small>{n > 0 ? words : none}</small>
+        </span>
+      </Link>
+    );
+  };
+  return (
+    <div className="al-doors">
+      {door("messages", "/inbox", "Messages", MessageCircle, w.from.join(" and "), "Nothing unread")}
+      {door("notes", "/notifications", "Notifications", Bell, kindWords(w.kinds), "All caught up")}
+    </div>
+  );
+}
+
 export function YouPage() {
   const { user, profile } = useAuth();
-  const notes = useNotificationCount().data ?? 0;
-  const mail = useUnreadCount().data ?? 0;
   return (
     <div className="oa-pairs pb-6">
       <TabHead title="You" />
@@ -555,11 +645,12 @@ export function YouPage() {
               </span>
             </Link>
           )}
+          <Doors />
+          <AdminLead />
           <DaysCard className="mx-4 my-3" />
-          <Lead icon={<Bell aria-hidden />} title="Notifications" note={notes ? `${notes} new` : "All caught up"} to="/notifications" />
-          <Lead icon={<Inbox aria-hidden />} title="Messages" note={mail ? `${mail} unread` : undefined} to="/inbox" />
+          <MyTokensCard className="mx-4 my-3" />
           <Lead icon={<Music2 aria-hidden />} title="Your songs" to="/my-songs" />
-          <Lead icon={<Plus aria-hidden />} title="Add songs" note="Files, a ZIP or Suno links, one or many at once" to="/songs/new" />
+          <Lead icon={<Plus aria-hidden />} title="Add songs" note="Files, a ZIP or Suno links, one or many at once" to="/songs/new" tour="add" />
           <Lead icon={<Radio aria-hidden />} title="Send a song to the radio" note="It joins the shuffle for everyone" to="/radio/station#send-h" />
           <Lead icon={<CalendarClock aria-hidden />} title="Book the radio" note="A first play for a new song, or an hour of your picks" to="/radio-hours" />
           <Lead icon={<CalendarDays aria-hidden />} title="Release planner" note="The steps up to the day your song comes out" to="/releases" />
@@ -570,6 +661,7 @@ export function YouPage() {
       )}
       <WakeLead />
       <Lead icon={<Settings aria-hidden />} title="Settings" note={user ? "Profile, availability, text size, motion, car" : "Text size, motion, simpler look"} to={user ? "/settings" : "/help#display"} />
+      {user && <Lead icon={<SlidersHorizontal aria-hidden />} title="What I use ONUS for" note="Hide what you don't use" to="/settings/my-onus" tour="mine" />}
       <Lead icon={<Flame aria-hidden />} title="Every way to make something" to="/make" />
       <Lead icon={<Users aria-hidden />} title="Every game and listening room" to="/play" />
       <Lead icon={<CircleHelp aria-hidden />} title="Help and glossary" to="/help" />

@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
+import { setTabTitle } from "../lib/tabTitle";
 import { isAppShell } from "../app/shell";
 
 const TITLES: Array<[RegExp, string]> = [
@@ -58,6 +59,7 @@ const TITLES: Array<[RegExp, string]> = [
   [/^\/swap$/, "Review swap · ONUS"],
   [/^\/mood$/, "Mood radio · ONUS"],
   [/^\/year$/, "Your year in ONUS"],
+  [/^\/rep$/, "ONUS rep"],
   [/^\/parties(\/|$)/, "Listening parties · ONUS"],
   [/^\/crews(\/|$)/, "Crews · ONUS"],
   [/^\/scenes(\/|$)/, "City scenes · ONUS"],
@@ -122,11 +124,11 @@ export function useDocumentTitle() {
   useEffect(() => {
     const own = isAppShell() && APP_TITLES[pathname];
     if (own) {
-      document.title = `${own} · ONUS`;
+      setTabTitle(`${own} · ONUS`);
       return;
     }
     const match = TITLES.find(([re]) => re.test(pathname));
-    document.title = match ? match[1] : "Page not found · ONUS";
+    setTabTitle(match ? match[1] : "Page not found · ONUS");
   }, [pathname]);
 }
 
@@ -135,7 +137,7 @@ export function useTitle(title: string | null | undefined) {
     if (!title) return;
     // Run after the route-level default title effect, which fires later in the same commit.
     queueMicrotask(() => {
-      document.title = `${title} · ONUS`;
+      setTabTitle(`${title} · ONUS`);
     });
   }, [title]);
 }

@@ -6,6 +6,7 @@ import { BarChart3 } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { PageHeader } from "../components/Cards";
 import { CoverPlate } from "../components/CoverPlate";
+import { OnTrending } from "../components/OnTrending";
 import { EmptyState, ErrorState, SkeletonCards } from "../components/States";
 import { ButtonLink, cx } from "../components/ui";
 import { countText, dayBars, fetchStats, type Stats as Numbers } from "../lib/features/artistTools";
@@ -95,6 +96,7 @@ function Board({ s }: { s: Numbers }) {
           </div>
         ))}
       </dl>
+      <OnTrending />
       <section aria-labelledby="where-h">
         <h2 id="where-h" className="text-lg font-[750]">
           Where they were played

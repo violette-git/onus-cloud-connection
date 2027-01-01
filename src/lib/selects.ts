@@ -11,7 +11,7 @@ export const COLLAB_SELECT = `*, author:profiles!collab_posts_author_id_fkey(${P
 export const REPLY_SELECT = `*, author:profiles!collab_replies_author_id_fkey(${P_SUNO})`;
 export const MESSAGE_SELECT = `*, sender:profiles!messages_sender_id_fkey(${P}), recipient:profiles!messages_recipient_id_fkey(${P}), song:songs!messages_song_id_fkey(id,title)`;
 /** A conversation: each message with the song it carries, as much of it as a cover, its tags and a player need. */
-export const THREAD_SELECT = `*, song:songs!messages_song_id_fkey(id,owner_id,title,genres,created_at,cover_url,cover_checked_at,suno_url,suno_song_id,made_with,model_version,ai_level,source_url, owner:profiles!songs_owner_id_fkey(${P}))`;
+export const THREAD_SELECT = `*, reactions:message_reactions(emoji,user_id,created_at), song:songs!messages_song_id_fkey(id,owner_id,title,genres,created_at,cover_url,cover_checked_at,suno_url,suno_song_id,made_with,model_version,ai_level,source_url, owner:profiles!songs_owner_id_fkey(${P}))`;
 
 /* Social suite */
 export const SONG_SELECT = `*, owner:profiles!songs_owner_id_fkey(${P_SUNO})`;

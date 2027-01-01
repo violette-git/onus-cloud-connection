@@ -34,13 +34,15 @@ export const ACCOUNT_GUIDES: Guide[] = [
     topic: "account",
     title: "See your notifications",
     summary: "Notifications lists follows, likes, reposts, comments, replies, tags, invites and news about songs, requests and collabs. The app can also send them to your phone.",
-    words: ["alerts", "push notifications", "turn off notifications", "bell", "red dot", "stop notifications", "no notifications", "mark as read", "notify me", "phone alerts", "email notifications", "too many alerts"],
+    words: ["alerts", "pop up", "popups", "banner", "push notifications", "turn off notifications", "bell", "red dot", "stop notifications", "no notifications", "mark as read", "notify me", "phone alerts", "email notifications", "too many alerts"],
     blocks: [
-      { k: "p", on: "site", t: "Press the bell at the top of the page. On a phone, open **Menu**, then **Notifications**." },
-      { k: "p", on: "app", t: "Press the bell at the top of a tab, or open the **You** tab and press **Notifications**." },
+      { k: "p", on: "site", t: "Press the bell at the top of the page. The number on it is how many things are new. On a phone it counts messages too." },
+      { k: "p", on: "app", t: "Press the bell at the top of a tab or in the player, or open the **You** tab. The number is how many messages and notifications are new." },
       { k: "go", to: "/notifications", label: "Open Notifications" },
-      { k: "p", t: "Press a line to go to what it is about. **Mark all read** clears the unread marks." },
+      { k: "p", t: "Press a line to go to what it is about. New lines have a color bar and the word NEW. Several likes of one song share a line." },
       { k: "p", t: "Some things need an answer from you, like a family tree link or an invite to a crew. The line takes you to the buttons." },
+      { k: "h", id: "open", t: "Alerts while ONUS is open" },
+      { k: "p", t: "When something arrives, a slip drops in at the top of the screen for a few seconds. Press it to go there. To choose which ones you get, or to hide what a message says, open [Settings](/settings) and find **Alerts while ONUS is open**." },
       { k: "h", id: "phone", t: "Notifications on your phone" },
       { k: "p", on: "site", t: "These come from the Android app. The website shows its list only while you have ONUS open." },
       {
@@ -60,6 +62,22 @@ export const ACCOUNT_GUIDES: Guide[] = [
     related: ["report-or-block", "what-others-see", "onus-on-your-phone"],
   },
   {
+    slug: "choose-what-shows",
+    topic: "account",
+    title: "Hide what you don't use",
+    summary: "In Settings, What I use ONUS for has a switch for collabs, chat, the games and more. What you switch off leaves your menus on the website and in the app.",
+    words: ["hide", "turn off", "customize", "simplify", "too much", "menu", "disable collabs", "disable chat", "remove tab", "clean up", "declutter", "hide games", "hide requests", "something is missing", "missing from menu", "cant find collabs"],
+    blocks: [
+      { k: "go", to: "/settings/my-onus", label: "Choose what shows" },
+      { k: "p", t: "Each switch is one part of ONUS. Turn it off and it leaves your menus, Home, Explore and the Make and Play pages. It saves by itself and follows your account, so the website and the app match." },
+      { k: "p", t: "Nothing is deleted. What you posted stays, other people still see it, and links still open the page." },
+      { k: "p", t: "The radio and its channels, the Top 100 and the other charts, search, song pages, profiles, messages, notifications and Settings are always there." },
+      { k: "fix", q: "Something is missing from my menu", a: "Open [What I use ONUS for](/settings/my-onus) and turn it back on, or press **Show everything**." },
+      { k: "fix", q: "I still get notifications about something I switched off", a: "You still hear about things you're part of, like an answer to your collab. New invites and tips from that part stop." },
+    ],
+    related: ["notifications", "what-others-see", "your-profile"],
+  },
+  {
     slug: "what-others-see",
     topic: "account",
     title: "What other people can see about you",
@@ -67,7 +85,7 @@ export const ACCOUNT_GUIDES: Guide[] = [
     words: ["api", "opt out", "privacy", "private account", "who can see my profile", "is my email public", "listening history", "tracking", "data", "delete history", "hide what i listen to", "anonymous", "stalker", "personal information", "location"],
     blocks: [
       { k: "h", id: "public", t: "Everyone can see" },
-      { k: "list", items: ["Your profile, songs, playlists, posts, comments and forum topics.", "Who you follow and who follows you.", "Your requests, collab posts and what you write in chat rooms.", "Your city, if you added it to your profile or to a city scene."] },
+      { k: "list", items: ["Your profile, songs, playlists, posts, comments and forum topics.", "Who you follow and who follows you.", "Your [ONUS rep](/help/onus-rep) total, but not what you earned it for.", "Your requests, collab posts and what you write in chat rooms.", "Your city, if you added it to your profile or to a city scene."] },
       { k: "h", id: "private", t: "Others can't see" },
       { k: "list", items: ["Your email address and how you sign in.", "Your messages and the songs you send, apart from the people you write with.", "Your numbers, release plans and reviews you received.", "Which songs you played. Artists see totals only.", "Who you blocked."] },
       { k: "p", t: "There is no switch that makes a whole profile private." },
@@ -92,7 +110,7 @@ export const ACCOUNT_GUIDES: Guide[] = [
       {
         k: "steps",
         items: [
-          "Press **Report** next to the song, post, comment, chat message or profile. You need to be signed in.",
+          "Press **Report** next to the song, post, comment or profile. For a message in a group, a chat room or a party, hold it first, or press the three dots next to it. You need to be signed in.",
           "Write what is wrong in a few words.",
           "Press **Send report**.",
         ],

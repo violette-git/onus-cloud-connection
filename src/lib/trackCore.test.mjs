@@ -4,7 +4,7 @@
 //   npm run test:track
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { FLUSH_MS, MAX_BATCH, TrackQueue, cleanFields, isOptedOut, makeAnonId, normalizePath, referrerHost, validAnonId } from "./trackCore.ts";
+import { FLUSH_MS, MAX_BATCH, TrackQueue, cleanFields, isOptedOut, isOwnComputer, makeAnonId, normalizePath, referrerHost, validAnonId } from "./trackCore.ts";
 
 const UUID = "0b8c3a2e-5f1d-4c7a-9e2b-1234567890ab";
 
@@ -55,6 +55,13 @@ test("opt-out: Do Not Track or the Settings switch means nothing is sent", () =>
   assert.equal(isOptedOut({ doNotTrack: "0", noTrack: null }), false);
   assert.equal(isOptedOut({ doNotTrack: "unspecified" }), false);
   assert.equal(isOptedOut({}), false);
+});
+
+test("a developer's or a test's own computer sends no counts and no errors", () => {
+  assert.equal(isOwnComputer("localhost"), true);
+  assert.equal(isOwnComputer("127.0.0.1"), true);
+  assert.equal(isOwnComputer("onus.social"), false);
+  assert.equal(isOwnComputer("app.onus.social"), false);
 });
 
 test("anon id: 22 url-safe characters that the server accepts", () => {

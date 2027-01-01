@@ -108,7 +108,6 @@ html[data-shape="mini"][data-onus-app] { --oa-tabs: 50px; }
 html[data-shape="mini"] .oa-tabs { padding: 2px 4px max(3px, env(safe-area-inset-bottom)); }
 html[data-shape="mini"] .oa-tabs a { min-height: 44px; }
 html[data-shape="mini"] .oa-tabs a > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-html[data-shape="mini"] .oa-tabs a[data-dot]::after { top: 5px; }
 /* Switching to the other player is one tap on Radio or Songs here, so its small bar gives its place to this one. */
 html[data-shape="mini"] .oa-app[data-player] { --oa-minih: 0px; }
 html[data-shape="mini"] .oa-app[data-player] .oa-mini { display: none; }
@@ -119,6 +118,10 @@ html[data-shape="mini"] .oa-dial { grid-row: 2; height: 44px; }
 html[data-shape="mini"] .oa-dial button { height: 44px; padding-bottom: 12px; font-size: 1.2rem; }
 html[data-shape="mini"] .oa-from { grid-row: 2; padding-bottom: 6px; }
 html[data-shape="mini"] .oa-wall { grid-area: 3 / 1 / 6 / 2; }
+/* The cover is small here: a comment that passes on it gets smaller words and one line more, so more than the name fits. */
+html[data-shape="mini"] .oa-moment { left: 6px; right: 6px; bottom: 6px; }
+html[data-shape="mini"] .oa-moment p { flex-direction: column; gap: 0; padding: 4px 7px; font-size: 0.78rem; line-height: 1.25; }
+html[data-shape="mini"] .oa-moment p > :last-child { -webkit-line-clamp: 3; }
 /* The words sit beside the cover, and the bar gets the whole width under both. */
 html[data-shape="mini"] .oa-info { display: contents; }
 html[data-shape="mini"] .oa-status { grid-area: 3 / 2; min-width: 0; padding: 4px 12px 0; }
@@ -144,8 +147,24 @@ html[data-shape="mini"] .oa-go { height: 48px; border-radius: 17px 4px 17px 4px;
   html[data-shape="mini"] .oa-controls.oa-keys { padding-bottom: calc(10px + var(--oa-b)); }
 }
 
+/* Low windows: the challenge's line gets thinner, its name and the days left side by side. */
+html:is([data-shape="mini"], [data-shape="side"]) .oa-app:has(.chal-strip) { --oa-chal: 44px; }
+html:is([data-shape="mini"], [data-shape="side"]) .chal-words { display: flex; align-items: baseline; gap: 10px; }
+html:is([data-shape="mini"], [data-shape="side"]) .chal-words b { font-size: 1.2rem; }
+html:is([data-shape="mini"], [data-shape="side"]) .chal-words small { order: 1; flex: none; }
+@media (max-width: 420px) {
+  html[data-shape="mini"] .chal-words small { display: none; }
+}
+/* The lowest of them has no height to give: the song's name takes one line, so every button stays whole. */
+@media (max-height: 420px) {
+  html[data-shape="mini"] .oa-app:has(.chal-strip) { --oa-chal: 38px; }
+  html[data-shape="mini"] .oa-app:has(.chal-strip) .oa-now { grid-template-rows: auto auto auto minmax(28px, 1fr) auto auto auto; }
+  html[data-shape="mini"] .oa-app:has(.chal-strip) .oa-name, html[data-shape="mini"] .oa-app:has(.chal-strip) .oa-name[data-size] { -webkit-line-clamp: 1; padding-block: 1px; }
+}
+html:is([data-shape="mini"], [data-shape="side"]) .chal-pill { min-height: 34px; padding-block: 4px; }
+
 /* ---------------------------------------------------------------- half-folded like a laptop: the cover above the crease, everything pressed below */
-html[data-fold="half"][data-crease="horizontal"]:is([data-shape="phone"], [data-shape="wide"]) .oa-now { --oa-lid: calc(var(--fold-y) - env(safe-area-inset-top, 0px)); --oa-second: 34px; height: auto; min-height: var(--oa-h); grid-template-rows: 56px var(--oa-second) max(80px, calc(var(--oa-lid) - 56px - var(--oa-second))) minmax(min-content, 1fr) auto; }
+html[data-fold="half"][data-crease="horizontal"]:is([data-shape="phone"], [data-shape="wide"]) .oa-now { --oa-lid: calc(var(--fold-y) - env(safe-area-inset-top, 0px) - var(--oa-chal)); --oa-second: 34px; height: auto; min-height: var(--oa-h); grid-template-rows: 56px var(--oa-second) max(80px, calc(var(--oa-lid) - 56px - var(--oa-second))) minmax(min-content, 1fr) auto; }
 html[data-fold="half"][data-crease="horizontal"]:is([data-shape="phone"], [data-shape="wide"]) .oa-now:has(.oa-dial) { --oa-second: 58px; }
 html[data-fold="half"][data-crease="horizontal"] .oa-from { align-items: center; padding-block: 0; overflow: hidden; }
 html[data-fold="half"][data-crease="horizontal"]:is([data-shape="phone"], [data-shape="wide"]) .oa-info { padding-top: calc(var(--fold-h) + 12px); }

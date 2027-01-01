@@ -5,7 +5,7 @@ export const ADD_SONG_NEW: Guide = {
   slug: "add-a-song",
   topic: "songs",
   title: "Add a song",
-  summary: "Put the files you downloaded from Suno, or your Suno links, in the box on Add songs. Pick the AI label and press Add.",
+  summary: "Put your song files, or links to your songs, in the box on Add songs. Pick the AI label and press Add.",
   words: ["upload", "upload mp3", "upload a song", "add music", "post a song", "submit song", "suno link", "import from suno", "bulk upload", "zip", "wav", "download all", "share from suno", "how do i put my song on here", "publish", "short link", "untitled"],
   blocks: [
     { k: "go", to: "/songs/new", label: "Open Add songs" },
@@ -13,10 +13,10 @@ export const ADD_SONG_NEW: Guide = {
     {
       k: "steps",
       items: [
-        "Press **Choose files** and pick MP3, WAV or M4A files, or the ZIP from Suno's Download All. No files? Paste Suno links, one or many.",
+        "Press **Choose files** and pick MP3, WAV or M4A files, or the ZIP from Suno's Download All. No files? Paste song links, one or many.",
         "Look at the list. Songs that need a title or a link from you are marked.",
         "Pick the **AI label**. Which one fits is your choice.",
-        "For files, answer which Suno plan you downloaded them on, confirm that the songs are yours and give your permission to stream them. Tick **Use these answers for every file I add from now on** to answer only once.",
+        "For files from Suno, answer which plan you downloaded them on, confirm that the songs are yours and give your permission to stream them. Tick **Use these answers for every file I add from now on** to answer only once.",
         "Press **Add**, and keep the page open until every song is up.",
         "When they are up, press **Pick genres**, or **Pick its genre** for one song. A song without a genre only plays on the main channel.",
       ],
@@ -27,7 +27,7 @@ export const ADD_SONG_NEW: Guide = {
     { k: "p", on: "app-paste", t: "In the Suno app, press Share on a song, choose Copy link, and paste it in the box." },
     { k: "p", on: "site", t: "On an Android phone, [put ONUS on your home screen](/help/onus-on-your-phone) from Chrome. Then press Share on a song in the Suno app and pick **ONUS**. On an iPhone, press Share, then Copy link, and paste it in the box." },
     { k: "h", id: "other-tools", t: "Songs from another tool" },
-    { k: "p", t: "Press **Use the full form** and pick the tool. Udio songs are links only." },
+    { k: "p", t: "Put the files in the same box. ONUS asks once what you made them with, and fills in the genres, style and credits from your last song made with that tool. Open a song in the list to change something for that one. Udio songs are links only." },
   ],
   related: ["song-on-the-radio", "ai-label", "lyrics-credits-genres"],
 };

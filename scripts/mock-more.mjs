@@ -72,9 +72,10 @@ export function mock_more({ uuid, iso, songs, profiles, ME, P2, P3, P4, posts, p
   const friends = [face(P2), face(P3), ada, { id: uuid(6701), handle: "demo_friend_2", display_name: "Bram", avatar_url: null }, { id: uuid(6702), handle: "demo_friend_3", display_name: "Cleo Marsh", avatar_url: null }, long];
   const refused = { __error: { code: "P0001", message: "You're not in this group" } };
   return {
+    groups,
     peopleOf,
     adder: (x) => (x.added_by ? face(byId(x.added_by)) : null),
-    tables: { push_prefs: [] },
+    tables: { push_prefs: [], my_onus: [] },
     rpcs: {
       home_feed_items: feed,
       repost_look: ({ p_song }) => ({ count: p_song === uuid(703) ? 3 : 0, mine: null }),
@@ -91,13 +92,16 @@ export function mock_more({ uuid, iso, songs, profiles, ME, P2, P3, P4, posts, p
       group_look: ({ p_group, p_after }) => {
         const g = groups.find((x) => x.id === p_group);
         if (!g) return refused;
-        return { group: { id: g.id, name: g.name, owner_id: g.owner_id, quiet: g.quiet, blocked: false }, people: g.people, messages: g.messages.filter((m) => !p_after || at(m.created_at) > at(p_after) - 5000) };
+        return { group: { id: g.id, name: g.name, owner_id: g.owner_id, quiet: g.quiet, blocked: false }, people: g.people, messages: g.messages };
       },
       group_friends: ({ p_group }) => friends.map((f) => ({ ...f, state: groups.find((g) => g.id === p_group)?.people.some((p) => p.id === f.id) ? "in" : null })),
       group_start: ({ p_who = [] }) => ({ id: uuid(9101), added: p_who, refused: [] }),
       group_add: ({ p_who = [] }) => ({ id: uuid(9101), added: p_who, refused: [] }),
-      group_say: () => uuid(9299),
       messages_waiting: () => 2,
+      // Nobody is invited to the Android test here (scripts/looks/test-invite.mjs answers this itself).
+      my_test_invite: () => null,
+      // The counts, and what a look sets to arrive next (scripts/looks/alerts.mjs answers this itself).
+      whats_waiting: () => ({ at: new Date().toISOString(), messages: 2, notes: notifications.filter((n) => !n.read_at).length, from: ["Demo Listener", "Demo crew"], kinds: [...new Set(notifications.filter((n) => !n.read_at).map((n) => n.kind))], news: [] }),
     },
     mockRoutes: [
       ["home-feed-repost", "/", "Demo words: the second verse is why."],

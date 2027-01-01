@@ -13,7 +13,7 @@ end $$;
 \set a '''00000000-0000-4000-8000-000000000091'''
 \set b '''00000000-0000-4000-8000-000000000092'''
 insert into public.profiles (id, handle, display_name) values (:a, 'year_a', 'Year A'), (:b, 'year_b', '') on conflict (id) do nothing;
-insert into public.songs (id, owner_id, title) values ('00000000-0000-4000-9000-000000000011', :b, 'Heard most'), ('00000000-0000-4000-9000-000000000012', :b, 'Heard less'), ('00000000-0000-4000-9000-000000000013', :a, 'My own');
+insert into public.songs (id, owner_id, title, created_at) values ('00000000-0000-4000-9000-000000000011', :b, 'Heard most', '2026-02-01'), ('00000000-0000-4000-9000-000000000012', :b, 'Heard less', '2026-02-01'), ('00000000-0000-4000-9000-000000000013', :a, 'My own', '2026-02-01');
 insert into public.radio_channels (id, name) values ('demo', 'Demo Channel') on conflict do nothing;
 select public.t_as(null);
 select public.t_no('select public.year_mine()', 'Sign in');

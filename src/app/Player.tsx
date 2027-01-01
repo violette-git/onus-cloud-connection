@@ -18,6 +18,7 @@ import { useRadioPlayer, type RadioPlayer } from "../components/radio-player/Rad
 import { clockText, fetchChannelNow, itemAt, offsetSeconds, radioKeys } from "../lib/features/radio";
 import type { RadioChannel } from "../lib/features/radioChannels";
 import { plateSpec } from "../lib/plate";
+import { useRadioPlace } from "../lib/radioPlace";
 import type { QueueTrack } from "./queue";
 import { Beside } from "./AppSheets";
 import { useBeside, useSheet } from "./sheets";
@@ -140,7 +141,7 @@ const Art = memo(function Art({ id, title, cover }: { id: string; title: string;
 });
 
 /** The dial and the wall of covers under it. Swipe the cover, or tap a name, to change station. */
-function Dial({ channels, channelId, onPick, art, note }: { note?: ReactNode; channels: RadioChannel[]; channelId: string; onPick: (id: string) => void; art: Map<string, { id: string; title: string; cover: string | null }> }) {
+function Dial({ channels, channelId, onPick, art, note, peek }: { note?: ReactNode; peek?: ReactNode; channels: RadioChannel[]; channelId: string; onPick: (id: string) => void; art: Map<string, { id: string; title: string; cover: string | null }> }) {
   const index = Math.max(0, channels.findIndex((c) => c.id === channelId));
   const reel = useRef<HTMLDivElement>(null);
   const scale = useRef<HTMLDivElement>(null);
@@ -204,7 +205,7 @@ function Dial({ channels, channelId, onPick, art, note }: { note?: ReactNode; ch
 
   return (
     <>
-      <div className="oa-field oa-dial" role="group" aria-label="Stations">
+      <div className="oa-field oa-dial" role="group" aria-label="Stations" data-tour="channels">
         <div className="oa-scale" ref={scale} style={{ transform: `translateX(${-index * STEP}px)` }}>
           {channels.map((c, i) => (
             <button key={c.id} type="button" aria-pressed={i === index} style={{ left: i * STEP }} onClick={() => go(i)}>
@@ -240,6 +241,7 @@ function Dial({ channels, channelId, onPick, art, note }: { note?: ReactNode; ch
           })}
         </div>
         {note}
+        {peek}
       </div>
     </>
   );
@@ -254,6 +256,9 @@ export function RadioFaceView({ head, note }: { head: ReactNode; note?: ReactNod
   const f = radioFace(p);
   const vote = useVote(f.songId);
   const beside = useBeside("next", f.songId);
+  // Comments that point at a second of the song: marks on the bar, and their words on the cover as it passes them.
+  const marks = useMomentMarks(f.songId ?? "", f.songId !== null && f.length !== null && vote.comments > 0, `${p.song?.id}:${vote.comments}`);
+  const here = useRadioPlace()(f.songId);
   // Load and tick the station while this face is on screen.
   const { watch } = p;
   useEffect(() => watch(), [watch]);
@@ -275,7 +280,7 @@ export function RadioFaceView({ head, note }: { head: ReactNode; note?: ReactNod
   return (
     <div className="oa-now" style={inkVar(f.songId)} data-live={f.live || undefined}>
       <div className="oa-field oa-head">{head}</div>
-      <Dial channels={channels} channelId={p.channelId} onPick={pick} art={art} note={note} />
+      <Dial channels={channels} channelId={p.channelId} onPick={pick} art={art} note={note} peek={<MomentPeek marks={marks} at={here?.at ?? 0} playing={here?.heard === true} className="oa-moment" />} />
       <div className="oa-info">
         <p className="oa-status">
           {f.offAir ? <span className="oa-live" data-off>Off air</span> : <span className="oa-live">Live</span>}
@@ -290,6 +295,7 @@ export function RadioFaceView({ head, note }: { head: ReactNode; note?: ReactNod
                 {p.measured !== false && <Signal get={p.sound} ink={{ played: inkOf(f.songId) }} />}
                 <span className="oa-rail">
                   <span style={{ width: `${f.length ? (f.at / f.length) * 100 : 0}%` }} />
+                  <MomentTicks marks={marks} length={f.length} className="oa-airticks" />
                 </span>
               </span>
               <span>{clockText(f.length)}</span>
@@ -304,7 +310,7 @@ export function RadioFaceView({ head, note }: { head: ReactNode; note?: ReactNod
       <div className="oa-controls oa-keys">
         <Key icon={<Heart aria-hidden />} label={vote.likes ? formatCount(vote.likes) : "Like"} name={`${vote.liked ? "Liked" : "Like"}, ${vote.likes} ${vote.likes === 1 ? "like" : "likes"}`} pressed={vote.liked} onClick={() => void vote.press(1)} disabled={!f.songId} />
         <Key icon={<MessageCircle aria-hidden />} label={vote.comments ? formatCount(vote.comments) : "Talk"} name={`Comments on this song, ${vote.comments}`} onClick={() => beside.show("talk")} disabled={!f.songId} {...beside.key("talk")} />
-        <button type="button" className="oa-go" onClick={p.tunedIn ? p.pause : p.resume} aria-label={p.tunedIn ? "Pause the radio" : "Tune in"} disabled={f.offAir && !p.tunedIn}>
+        <button type="button" className="oa-go" data-tour="play" onClick={p.tunedIn ? p.pause : p.resume} aria-label={p.tunedIn ? "Pause the radio" : "Tune in"} disabled={f.offAir && !p.tunedIn}>
           {p.tunedIn ? <Pause aria-hidden /> : <Play aria-hidden />}
         </button>
         <Key icon={<ListMusic aria-hidden />} label="Up next" onClick={() => beside.show("list")} {...beside.key("list")} />

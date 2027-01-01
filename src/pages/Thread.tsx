@@ -18,6 +18,12 @@ import { Breadcrumbs } from "../components/Breadcrumbs";
 import { BlockButton } from "../components/CollabFinding";
 import { MessageBox } from "../components/send/MessageBox";
 import { SongInMessage } from "../components/send/SongInMessage";
+import { MessageMenus } from "../components/talk/MessageMenu";
+import { Marks, MessageRow, MoreButton, Quote, TalkHint } from "../components/talk/MessageRow";
+import { SeenLine, SeenNews, useSeenOn } from "../components/talk/Seen";
+import { TalkProvider, useTalk, type TalkItem } from "../components/talk/useTalk";
+import { answerMessage, foldMarks } from "../lib/features/messageActions";
+import { seenBetween } from "../lib/features/new/seen";
 
 export default function ThreadPage() {
   const { handle = "" } = useParams();
@@ -56,7 +62,17 @@ export default function ThreadPage() {
     },
   });
   const messages = threadQ.data ?? [];
-  const unreadFromOther = messages.some((m) => m.sender_id === other?.id && !m.read_at);
+  const talk = useTalk("dm", Boolean(me), (what) => {
+    if (what !== "react") void qc.invalidateQueries({ queryKey: ["inbox"] });
+    return qc.invalidateQueries({ queryKey: ["thread", me, other?.id] });
+  });
+  const items = new Map(
+    messages.map((m): [string, TalkItem] => [m.id, { id: m.id, body: m.body, mine: m.sender_id === me, name: displayName(m.sender_id === me ? null : other), hasSong: m.has_song, gone: Boolean(m.deleted_at), marks: foldMarks(m.reactions, me) }]),
+  );
+  const seenOn = useSeenOn();
+  const seen = seenOn ? seenBetween(messages, me) : null;
+  // The newest one, not just whether there is one: with "Seen" off, what you read keeps no time on it.
+  const unreadFromOther = messages.filter((m) => m.sender_id === other?.id && !m.read_at).at(-1)?.id;
 
   // Mark as read on open and whenever new unread messages arrive.
   useEffect(() => {
@@ -65,7 +81,7 @@ export default function ThreadPage() {
       .rpc("mark_read", { p_other: other.id })
       .then(({ error }) => {
         if (!error) {
-          void qc.invalidateQueries({ queryKey: ["unread"] });
+          void qc.invalidateQueries({ queryKey: ["waiting"] });
           void qc.invalidateQueries({ queryKey: ["inbox"] });
         }
       });
@@ -81,7 +97,9 @@ export default function ThreadPage() {
 
   const send = async (text: string, song: Song | null): Promise<string | null> => {
     if (!other || !me) return null;
-    if (song) {
+    if (talk.replyTo) {
+      await answerMessage("dm", other.id, text, song?.id ?? null, talk.replyTo.id);
+    } else if (song) {
       const why = (await sendSong(song.id, [other.id], text)).refused[0]?.why;
       if (why) return why;
     } else {
@@ -122,6 +140,7 @@ export default function ThreadPage() {
   let lastDay = "";
 
   return (
+    <TalkProvider value={talk}>
     <div className="container-onus py-8 sm:py-12">
       <div className="mx-auto flex max-w-3xl flex-col">
         {back}
@@ -140,7 +159,7 @@ export default function ThreadPage() {
             </span>
           </header>
 
-          <div className="relative flex-1 overflow-y-auto px-4 py-5 sm:px-5" aria-live="polite">
+          <div className="relative flex-1 overflow-y-auto overflow-x-hidden px-4 py-5 sm:px-5" aria-live="polite">
             {threadQ.isLoading ? (
               <div className="space-y-3">
                 <div className="skeleton h-10 w-2/3" />
@@ -158,6 +177,7 @@ export default function ThreadPage() {
               <ul className="space-y-2">
                 {messages.map((m) => {
                   const mine = m.sender_id === me;
+                  const item = items.get(m.id)!;
                   const day = formatDate(m.created_at);
                   const divider = day !== lastDay;
                   lastDay = day;
@@ -170,21 +190,34 @@ export default function ThreadPage() {
                           <span className="h-px flex-1 bg-ink-600" />
                         </div>
                       )}
-                      <div className={cx("flex flex-col gap-1.5", mine ? "items-end" : "items-start")}>
-                        {m.has_song && <SongInMessage song={m.song} />}
-                        {/* A song on its own needs no empty bubble, but its line for screen readers stays. */}
-                        <div
-                          title={formatDateTime(m.created_at)}
-                          className={cx(
-                            !m.body && "sr-only",
-                            "max-w-[85%] whitespace-pre-line break-words rounded-2xl px-3.5 py-2 text-base leading-relaxed sm:max-w-[75%]",
-                            mine ? "rounded-br-md bg-paper text-accent-fg" : "rounded-bl-md border border-ink-600 bg-ink-800 text-fg",
-                          )}
-                        >
-                          <span className="sr-only">{mine ? "You said" : `${displayName(other)} said`}, {formatDateTime(m.created_at)}: {m.has_song ? "a song. " : ""}</span>
-                          {m.body}
-                        </div>
-                      </div>
+                      {m.deleted_at ? (
+                        <p className={cx("py-1 text-sm italic text-fg-muted", mine && "text-right")} title={formatDateTime(m.created_at)}>
+                          {mine ? "You deleted a message" : `${displayName(other)} deleted a message`}
+                        </p>
+                      ) : (
+                        <MessageRow item={item} side={mine ? "end" : "start"}>
+                          {m.has_song && <SongInMessage song={m.song} />}
+                          <div className={cx("flex max-w-full items-center gap-1", mine && "flex-row-reverse")}>
+                            {/* A song on its own needs no empty bubble, but its line for screen readers stays. */}
+                            <div
+                              title={formatDateTime(m.created_at)}
+                              className={cx(
+                                !m.body && !m.reply_to && "sr-only",
+                                "min-w-0 max-w-[min(32rem,78vw)] whitespace-pre-line break-words rounded-2xl px-3.5 py-2 text-base leading-relaxed",
+                                mine ? "rounded-br-md bg-paper text-accent-fg" : "rounded-bl-md border border-ink-600 bg-ink-800 text-fg",
+                              )}
+                            >
+                              {m.reply_to && <Quote parent={items.get(m.reply_to)} />}
+                              <span className="sr-only">{mine ? "You said" : `${displayName(other)} said`}, {formatDateTime(m.created_at)}: {m.has_song ? "a song. " : ""}</span>
+                              {m.body}
+                            </div>
+                            <MoreButton item={item} />
+                          </div>
+                          {m.edited_at && <span className="text-xs text-fg-muted">Edited</span>}
+                          <Marks item={item} />
+                          {seen?.has(m.id) && <SeenLine at={seen.get(m.id) ?? null} />}
+                        </MessageRow>
+                      )}
                     </li>
                   );
                 })}
@@ -193,9 +226,13 @@ export default function ThreadPage() {
             <div ref={bottomRef} />
           </div>
 
+          <SeenNews show={seenOn && messages.length > 0} />
+          <TalkHint show={messages.length > 0} />
           <MessageBox key={other.id} draftKey={`message:${handle.toLowerCase()}`} onSend={send} />
         </div>
       </div>
+      <MessageMenus goneWords={`${displayName(other)} will see that you deleted a message, but not what it said.`} />
     </div>
+    </TalkProvider>
   );
 }

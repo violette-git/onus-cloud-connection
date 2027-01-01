@@ -25,6 +25,7 @@ const InboxPage = lazy(() => import("./pages/Inbox"));
 const GroupChatPage = lazy(() => import("./pages/GroupChat"));
 const ThreadPage = lazy(() => import("./pages/Thread"));
 const SettingsPage = lazy(() => import("./pages/Settings"));
+const MyOnusPage = lazy(() => import("./pages/MyOnus"));
 const AuthPage = lazy(() => import("./pages/Auth"));
 const AuthCallbackPage = lazy(() => import("./pages/AuthCallback"));
 const AuthAppReturnPage = lazy(() => import("./pages/AuthAppReturn"));
@@ -92,6 +93,7 @@ const ScenesPage = lazy(() => import("./pages/Scenes"));
 const ScenePage = lazy(() => import("./pages/Scenes").then((m) => ({ default: m.ScenePage })));
 const MentorsPage = lazy(() => import("./pages/Mentors"));
 const InvitePage = lazy(() => import("./pages/Invite"));
+const TokensPage = lazy(() => import("./pages/Tokens"));
 const JoinPage = lazy(() => import("./pages/Invite").then((m) => ({ default: m.JoinPage })));
 const ShoutoutsPage = lazy(() => import("./pages/Shoutouts"));
 const RadioHoursPage = lazy(() => import("./pages/RadioHours"));
@@ -107,6 +109,7 @@ const ChatRoomPage = lazy(() => import("./pages/ChatRoom"));
 /* Owner admin console: its own shell outside the site Layout (src/pages/admin). The demo build skips sign-in. */
 const ADMIN_DEMO = import.meta.env.VITE_ADMIN_DEMO === "1";
 const AdminLayout = lazy(() => import("./pages/admin/AdminLayout"));
+const AdminMenu = lazy(() => import("./pages/admin/Menu"));
 const AdminOverview = lazy(() => import("./pages/admin/Overview"));
 const AdminAnalytics = lazy(() => import("./pages/admin/Analytics"));
 const AdminListeners = lazy(() => import("./pages/admin/Listeners"));
@@ -118,6 +121,8 @@ const AdminSongDetail = lazy(() => import("./pages/admin/SongDetail"));
 const AdminLabels = lazy(() => import("./pages/admin/Labels"));
 const AdminUsers = lazy(() => import("./pages/admin/Users"));
 const AdminUserDetail = lazy(() => import("./pages/admin/UserDetail"));
+const AdminPaidSpot = lazy(() => import("./pages/admin/PaidSpot"));
+const AdminAndroidTest = lazy(() => import("./pages/admin/AndroidTest"));
 const AdminErrors = lazy(() => import("./pages/admin/Errors"));
 const AdminHealth = lazy(() => import("./pages/admin/Health"));
 const AdminRadio = lazy(() => import("./pages/admin/Radio"));
@@ -177,7 +182,8 @@ const APP_ROUTES = (
 function AppExploreRoute() {
   const { search } = useLocation();
   if (search.length < 2) return <AppExplore />;
-  return new URLSearchParams(search).get("tab") === "trending" ? <TrendingPage /> : <Explore />;
+  const q = new URLSearchParams(search);
+  return q.get("tab") === "trending" || (q.has("chart") && !q.has("tab")) ? <TrendingPage /> : <Explore />;
 }
 
 /** Signed out: the landing page. Signed in: the home feed. */
@@ -226,6 +232,47 @@ function AdminNotFound() {
   );
 }
 
+/** The admin console. On the website it has the window to itself. In the app it opens inside the app's frame, so the music plays on. */
+const ADMIN_ROUTES = (
+  <Route
+    path="admin"
+    element={
+      ADMIN_DEMO ? (
+        <AdminLayout />
+      ) : (
+        <RequireAuth>
+          <AdminLayout />
+        </RequireAuth>
+      )
+    }
+  >
+    <Route index element={<AdminOverview />} />
+    <Route path="menu" element={<AdminMenu />} />
+    <Route path="analytics" element={<AdminAnalytics />} />
+    <Route path="listeners" element={<AdminListeners />} />
+    <Route path="moderation" element={<AdminModeration />} />
+    <Route path="provenance" element={<AdminProvenance />} />
+    <Route path="song-checks" element={<AdminSongChecks />} />
+    <Route path="game" element={<AdminGame />} />
+    <Route path="songs" element={<AdminSongs />} />
+    <Route path="songs/:id" element={<AdminSongDetail />} />
+    <Route path="labels" element={<AdminLabels />} />
+    <Route path="users" element={<AdminUsers />} />
+    <Route path="users/:id" element={<AdminUserDetail />} />
+    <Route path="android-test" element={<AdminAndroidTest />} />
+    <Route path="paid-spot" element={<AdminPaidSpot />} />
+    <Route path="errors" element={<AdminErrors />} />
+    <Route path="health" element={<AdminHealth />} />
+    <Route path="radio" element={<AdminRadio />} />
+    <Route path="discord" element={<AdminDiscord />} />
+    <Route path="posts" element={<AdminPosts />} />
+    <Route path="flags" element={<AdminFlags />} />
+    <Route path="team" element={<AdminTeam />} />
+    <Route path="audit" element={<AdminAudit />} />
+    <Route path="*" element={<AdminNotFound />} />
+  </Route>
+);
+
 function Fallback() {
   return <PageLoading />;
 }
@@ -239,42 +286,10 @@ export function App() {
   return (
     <Suspense fallback={<Fallback />}>
       <Routes>
-        <Route
-          path="admin"
-          element={
-            ADMIN_DEMO ? (
-              <AdminLayout />
-            ) : (
-              <RequireAuth>
-                <AdminLayout />
-              </RequireAuth>
-            )
-          }
-        >
-          <Route index element={<AdminOverview />} />
-          <Route path="analytics" element={<AdminAnalytics />} />
-          <Route path="listeners" element={<AdminListeners />} />
-          <Route path="moderation" element={<AdminModeration />} />
-          <Route path="provenance" element={<AdminProvenance />} />
-          <Route path="song-checks" element={<AdminSongChecks />} />
-          <Route path="game" element={<AdminGame />} />
-          <Route path="songs" element={<AdminSongs />} />
-          <Route path="songs/:id" element={<AdminSongDetail />} />
-          <Route path="labels" element={<AdminLabels />} />
-          <Route path="users" element={<AdminUsers />} />
-          <Route path="users/:id" element={<AdminUserDetail />} />
-          <Route path="errors" element={<AdminErrors />} />
-          <Route path="health" element={<AdminHealth />} />
-          <Route path="radio" element={<AdminRadio />} />
-          <Route path="discord" element={<AdminDiscord />} />
-          <Route path="posts" element={<AdminPosts />} />
-          <Route path="flags" element={<AdminFlags />} />
-          <Route path="team" element={<AdminTeam />} />
-          <Route path="audit" element={<AdminAudit />} />
-          <Route path="*" element={<AdminNotFound />} />
-        </Route>
+        {!app && ADMIN_ROUTES}
         <Route element={app ? <AppLayout /> : <Layout />}>
           {app && APP_ROUTES}
+          {app && ADMIN_ROUTES}
           <Route index element={app ? <ListenPage /> : <IndexRoute />} />
           <Route path="explore" element={app ? <AppExploreRoute /> : <Explore />} />
           <Route
@@ -372,6 +387,7 @@ export function App() {
           />
           <Route path="rooms/:id" element={<RoomDetail />} />
           {/* ideas-c routes: Take Lineup, Happy Accident Vault, Prompt Detective */}
+          <Route path="rep" element={<TokensPage />} />
           <Route path="play" element={<Play />} />
           <Route path="radio" element={app ? <ListenPage only="radio" /> : <RadioPage />} />
           <Route path="me/song-files" element={<Navigate to="/songs/new" replace />} />
@@ -455,6 +471,14 @@ export function App() {
             element={
               <RequireAuth>
                 <SettingsPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="settings/my-onus"
+            element={
+              <RequireAuth>
+                <MyOnusPage />
               </RequireAuth>
             }
           />

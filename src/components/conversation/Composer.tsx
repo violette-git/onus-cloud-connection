@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { useAuth } from "../../auth/AuthProvider";
 import { useDraft } from "../../hooks/useDraft";
 import { supabase } from "../../lib/supabase";
@@ -7,8 +7,8 @@ import type { Comment } from "../../lib/types";
 import { LIMITS } from "../../lib/constants";
 import { friendlyError } from "../../lib/errors";
 import { conversationErrorText, isMissingFeature } from "../../lib/conversation";
-import { momentTrouble, parseMoment } from "../../lib/features/new/moments";
-import { useMomentPlayer } from "../../lib/momentPlayer";
+import { momentText, momentTrouble, parseMoment } from "../../lib/features/new/moments";
+import { useMomentPlayer, type MomentPlayer } from "../../lib/momentPlayer";
 import { Button, cx } from "../ui";
 import { MomentField } from "./MomentField";
 import { TagBox } from "./TagBox";
@@ -32,20 +32,26 @@ export function ConversationComposer({
   onCancel?: () => void;
   autoFocus?: boolean;
   compact?: boolean;
-  /** The comment may point at a moment of the song. */
-  moments?: boolean;
+  /** The comment may point at a moment of the song. "radio": only at the second the station is at. */
+  moments?: boolean | "radio";
 }) {
   const { user } = useAuth();
   const [body, setBody, draft] = useDraft(`comment:song:${songId}:${parentId ?? "top"}`, "");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const id = `convo-${parentId ?? "root"}-${songId}`;
-  const timed = moments && !parentId;
-  const player = useMomentPlayer(songId);
+  const timed = Boolean(moments) && !parentId;
+  const playing = useMomentPlayer(songId);
+  /** The time the comment got by itself, whether the writer took it off, and the song's length once known (the radio moves on, the comment stays). */
+  const own = useRef<{ songId: string; time: string | null; off: boolean; length: number | null }>({ songId, time: null, off: false, length: null });
+  if (own.current.songId !== songId) own.current = { songId, time: null, off: false, length: null };
+  own.current.length = playing.length() ?? own.current.length;
+  const player: MomentPlayer = { ...playing, length: () => own.current.length };
   const [time, setTime, timeDraft] = useDraft<string | null>(timed ? `comment:song:${songId}:top:time` : null, null);
   const [timeWrong, setTimeWrong] = useState(false);
   /** Where the song was at the first letter. */
   const [typedAt, setTypedAt] = useState<number | null>(null);
+  useEffect(() => setTypedAt(null), [songId]);
   const label = parentId ? `Reply to ${replyingTo ?? "this comment"}` : "Add a comment";
 
   const submit = async (e?: FormEvent) => {
@@ -81,6 +87,7 @@ export function ConversationComposer({
     draft.clear();
     timeDraft.clear();
     setTypedAt(null);
+    own.current = { ...own.current, time: null, off: false };
     const c = data as Comment | null;
     onPosted(c && typeof c.body === "string" && c.id ? c : null);
   };
@@ -110,8 +117,19 @@ export function ConversationComposer({
         value={body}
         maxLength={LIMITS.commentBody.max}
         onText={(text) => {
-          if (timed && !text) setTypedAt(null);
-          else if (timed && !body) setTypedAt(player.now());
+          if (timed && !text) {
+            setTypedAt(null);
+            if (time !== null && time === own.current.time) setTime(null);
+            own.current.time = null;
+          } else if (timed && !body) {
+            // The first letter fixes the second, and the comment keeps it unless the writer takes it off.
+            setTypedAt(player.now());
+            const at = player.own();
+            if (at !== null && time === null && !own.current.off) {
+              own.current.time = momentText(at);
+              setTime(own.current.time);
+            }
+          }
           setBody(text);
         }}
         onKeyDown={onKeyDown}
@@ -132,8 +150,10 @@ export function ConversationComposer({
             player={player}
             value={time}
             typedAt={typedAt}
+            byHand={moments !== "radio"}
             wrong={timeWrong}
             onChange={(v) => {
+              if (v === null) own.current.off = true;
               setTime(v);
               if (timeWrong) setError(null);
               setTimeWrong(false);

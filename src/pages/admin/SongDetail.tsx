@@ -142,7 +142,7 @@ function SongDetailBody() {
                     height={90}
                     data={d.plays_daily.map((p) => ({ label: shortDay(p.day), value: p.plays }))}
                     hrefFor={canAn ? (i) => `/admin/analytics?day=${d.plays_daily[i]!.day}#an-day` : undefined}
-                    linkHint={canAn ? "Click a day for everything that happened on ONUS that day." : undefined}
+                    linkHint={canAn ? "Press a day for everything that happened on ONUS that day." : undefined}
                   />
                 </Panel>
               )}

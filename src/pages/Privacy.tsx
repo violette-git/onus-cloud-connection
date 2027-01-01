@@ -1,9 +1,11 @@
 import { Link } from "react-router-dom";
+import { useAdsOn } from "../lib/features/paidSpot";
 import { Prose } from "../components/Prose";
 
 export default function PrivacyPage() {
+  const ads = useAdsOn();
   return (
-    <Prose title="Privacy" updated="December 27, 2026">
+    <Prose title="Privacy" updated="December 30, 2026">
       <section>
         <h2>Who we are</h2>
         <p>
@@ -29,6 +31,14 @@ export default function PrivacyPage() {
           </li>
           <li>What you post: requests, pitches, deliveries, collab posts, replies and messages.</li>
           <li>Reports you send, so we can review them.</li>
+          <li>
+            If you join the Android app test, the Google email you give us for it. Only you and ONUS admins can see it, and we add it to the tester list at Google Play so
+            Google can let you in. Take it off in Settings or delete your account, and we take it off Google's list and delete it.
+          </li>
+          <li>
+            What earned you ONUS rep, and when. Everyone can see your total. The list is only for you and for the moderators who keep it fair. To keep it fair,
+            ONUS also remembers when two accounts were used in the same browser, and never shows that to other members.
+          </li>
           <li>Who you block. ONUS never shows that list to other members, and the person gets no notice.</li>
         </ul>
       </section>
@@ -38,8 +48,17 @@ export default function PrivacyPage() {
           <li>Profiles, requests, deliveries, collab posts and replies are public.</li>
           <li>A pitch is visible only to the person who sent it and the person who posted the request.</li>
           <li>Messages, and the songs you send in them, are visible only to the two people in the conversation. What is said in a group is visible only to the people in it. If someone in the group reports a message, the ONUS team sees that message.</li>
+          <li>
+            In private messages and groups, people can see when you read what they wrote, and you can see when they read yours. Settings has a switch that turns both off. While it is off, ONUS
+            keeps when you read a conversation only for your own unread count.
+          </li>
+          <li>
+            When you delete a private message, its words are erased and a note that you deleted one stays. When you delete a group message, or change one in a group, a chat room or a listening
+            party, ONUS keeps the old words out of sight for about 30 days, and longer only if someone reported the message. Only moderators can see them, and only on a report.
+          </li>
           <li>A comment that tags you links to your page for everyone who can read it. You can take the tag off, and Settings has who may tag you or send you songs.</li>
           <li>People who follow you see your new songs, posts, reposts, playlists and likes in their feed. Settings has a switch that keeps your likes out of it.</li>
+          <li>The parts of ONUS you switched off under What I use ONUS for. Only you see that list, and it only changes your own menus.</li>
           <li>A playlist you build with others shows your name on it and next to the songs you added.</li>
         </ul>
       </section>
@@ -144,7 +163,7 @@ export default function PrivacyPage() {
         <p>
           Chat messages are stored on ONUS with your account, and anyone can read the chat rooms. Some rooms are linked to the ONUS Discord server: messages you
           write there are also posted to that Discord channel with your ONUS name and avatar, and messages people write in that Discord channel (their Discord name,
-          avatar and words) are copied into ONUS so they show here. Deleting your message removes it from Discord too. ONUS uses Discord messages only to show the
+          avatar and words) are copied into ONUS so they show here. Changing or deleting your message does the same on Discord. Emoji you add to messages stay on ONUS. ONUS uses Discord messages only to show the
           conversation, never for anything else, and never asks for your Discord login. Reports on chat messages are private.
         </p>
       </section>
@@ -180,6 +199,11 @@ export default function PrivacyPage() {
           song and the day with a code in place of your name. The code is different for every song, so it can't be read as a list of what you listen to, and only
           totals are ever shown. The notes are deleted after 14 days; the totals for each song stay. To keep votes fair, ONUS also uses the counts above to notice
           when several accounts use one browser, and counts them as one person. Nothing about that is shown on the site.
+        </p>
+        <p>
+          When you hear two songs by the same artist, the first one gets one more note of that kind. Your likes, comments and playlists also tell trending which music
+          you like, so a like can count a little more or less. If you loved a song before it reached the top 20, your profile shows how many times that happened, never
+          which songs.
         </p>
         <p>
           To switch it off, turn off Share anonymous usage counts in Settings, or turn on Do Not Track in your browser. Then this browser sends nothing.
@@ -239,8 +263,21 @@ export default function PrivacyPage() {
         </p>
       </section>
       <section>
-        <h2>No selling, no ads</h2>
-        <p>We do not sell your data and we do not run ads.</p>
+        {ads.on ? (
+          <>
+            <h2>No selling, one paid spot</h2>
+            <p>
+              We do not sell your data. ONUS can show one small card from a sponsor, always marked Paid ad or Paid link. Everyone sees the same card: it is not picked
+              by who you are or what you listen to, ONUS does not count who sees or presses it, and the sponsor gets nothing about you. If you press its link you go to
+              the sponsor's own website, where their privacy rules apply. If you hide the card, your device keeps the date it may come back.
+            </p>
+          </>
+        ) : (
+          <>
+            <h2>No selling{ads.known ? ", no ads" : ""}</h2>
+            <p>{ads.known ? "We do not sell your data and we do not run ads." : "We do not sell your data."}</p>
+          </>
+        )}
       </section>
     </Prose>
   );

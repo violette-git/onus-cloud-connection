@@ -13,7 +13,7 @@ registerHooks({
     return next(name, ctx);
   },
 });
-const { PASTE_MOST, makeLine, readPaste } = await import("./songLinks.ts");
+const { PASTE_MOST, hasSongLink, makeLine, pageTool, readPaste, readSongPages } = await import("./songLinks.ts");
 const id = (n) => `0f0e0d0c-0b0a-4908-8706-${String(n).padStart(12, "0")}`;
 const full = (n) => `https://suno.com/song/${id(n)}`;
 
@@ -44,6 +44,23 @@ test("a name said plainly beside the link is kept, a message around it is not", 
     [`${full(2)} ${full(1)}`, ""],
     [full(1), ""],
   ]) assert.equal(title(text), want, text);
+});
+
+test("links to songs on other sites are found, with the tool their site stands for", () => {
+  const tube = "https://www.youtube.com/watch?v=abcdefghijk";
+  const { pages, more } = readSongPages(`Demo Porch Light - ${tube}\nhttps://treblo.com/song/demo, http://www.udio.com/songs/demo.\n${tube} https://flowmusic.app/demo https://elevenlabs.io/demo\n${full(1)} https://example.com/x`);
+  assert.deepEqual(pages.map((p) => [p.url, p.tool, p.title]), [
+    [tube, "other", "Demo Porch Light"],
+    ["https://treblo.com/song/demo", "treblo", ""],
+    ["https://www.udio.com/songs/demo", "udio", ""],
+    ["https://flowmusic.app/demo", "flow_music", ""],
+    ["https://elevenlabs.io/demo", "eleven_music", ""],
+  ]);
+  assert.equal(more, 0);
+  for (const no of [full(1), "https://suno.com/s/DemoCode2", "https://example.com/x", "https://www.youtube.com/@demo", "https://treblo.com.evil.example/song", ""]) assert.equal(pageTool(no), null, no);
+  assert.deepEqual([hasSongLink("nothing here"), hasSongLink(full(1)), hasSongLink(`hear ${tube}`)], [false, true, true]);
+  const long = readSongPages(Array.from({ length: PASTE_MOST + 2 }, (_, n) => `https://treblo.com/song/${n}`).join("\n"));
+  assert.deepEqual([long.pages.length, long.more], [PASTE_MOST, 2]);
 });
 
 test("short links go through at a pace, and wait when the minute is used up", async () => {

@@ -11,7 +11,7 @@ const tmp = join(here, "..", "..", "node_modules", ".cache", "chunk-reload-test"
 mkdirSync(tmp, { recursive: true });
 const out = join(tmp, `chunk-${Date.now()}.mjs`);
 await build({ input: join(here, "chunkReload.ts"), platform: "node", logLevel: "warn", output: { file: out, format: "esm" } });
-const { isChunkLoadError, shouldReload, siteFileIn, entryOf, filesReady, RELOAD_GAP_MS } = await import(pathToFileURL(out).href);
+const { isChunkLoadError, shouldReload, siteFileIn, entryOf, filesReady, sameScreens, RELOAD_GAP_MS } = await import(pathToFileURL(out).href);
 
 const mem = () => { const m = new Map(); return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)) }; };
 
@@ -63,4 +63,17 @@ test("reloads when the files are really there, not when the home page answers in
   assert.equal(await filesReady("/assets/index-1.js", mine, site("/assets/index-2.js", mine).get), true);
   assert.equal(await filesReady("/assets/index-1.js", mine, site("/assets/index-2.js", ["/assets/index-2.js"]).get), false);
   assert.equal(await filesReady("/assets/index-1.js", mine, async () => { throw new TypeError("offline"); }), false);
+});
+
+test("after an update, waits for the new version of the screen that would not load", async () => {
+  const first = 'const d=["assets/Radio-New_2-ab.js","assets/Radio-Cs8nK2jH.css","assets/RadioHosts-abcdefgh.js"]';
+  assert.deepEqual(sameScreens(["/assets/Radio-Old1xyzw.js"], first), ["/assets/Radio-New_2-ab.js"]);
+  const get = (late) => async (url) => ({
+    ok: true,
+    headers: new Headers({ "content-type": url === "/" || late.includes(url) ? "text/html" : "text/javascript" }),
+    text: async () => (url === "/" ? '<script type="module" src="/assets/index-2.js"></script>' : first),
+  });
+  const gone = ["/assets/Radio-Old1xyzw.js"];
+  assert.equal(await filesReady("/assets/index-1.js", [], get(["/assets/Radio-New_2-ab.js"]), gone), false);
+  assert.equal(await filesReady("/assets/index-1.js", [], get([]), gone), true);
 });

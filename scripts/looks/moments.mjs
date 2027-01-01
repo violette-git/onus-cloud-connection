@@ -87,8 +87,10 @@ export default async ({ open, say, picture, seen, sideways, APP, SUPABASE }) => 
   const again = await heard(p);
   say("a chip moves the song that is on", again >= 12 && again < 16, `${again.toFixed(1)} s`);
 
-  // Write one at the second the song is at.
+  // Write one at the second the song is at: it gets that second by itself, and it can be taken off and put back.
   await box(p).pressSequentially("Demo: this breath here");
+  await p.getByRole("textbox", { name: "Time in the song, minutes and seconds" }).waitFor();
+  await p.getByRole("button", { name: "Take the time off" }).click();
   const offer = p.getByRole("button", { name: /^At 0:1\d, add this moment$/ });
   await offer.waitFor();
   const words = await offer.textContent();
@@ -202,10 +204,6 @@ export default async ({ open, say, picture, seen, sideways, APP, SUPABASE }) => 
     await calm.waitForFunction(() => [...document.querySelectorAll("audio")].some((a) => !a.paused && a.currentTime > 41));
     say("Simpler look has no marks and no passing words", (await calm.locator("[data-moment-ticks], [data-moment-peek]").count()) === 0 && (await calm.locator("#song-bar").count()) === 1);
   }
-
-  const radio = await open("/radio", { routes: base([]) });
-  await radio.waitForTimeout(1500);
-  say("nothing new on the radio", (await radio.getByRole("button", { name: /^Add a time|^Play from|^By moment/ }).count()) === 0);
 
   for (const [label, opts] of [["phone", {}], ["flip", { size: [360, 374] }], ["narrow", { size: [320, 640] }], ["fold", { size: [768, 830] }], ["wide", { wide: true }]]) {
     const w = await open(SONG, { routes: base([]), ...opts });

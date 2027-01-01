@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { Suspense, lazy, useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, Check, CheckCircle2, LogOut, Palette, Plus, X } from "lucide-react";
@@ -17,6 +17,7 @@ import { ChipInput } from "../components/ChipInput";
 import { PictureSettings } from "../components/PictureEditor";
 import { FormError, TextArea, TextField, Toggle, focusFirstInvalid } from "../components/Field";
 import { DisplaySettings } from "../components/DisplaySettings";
+import { AlertSettings } from "../components/alerts/AlertSettings";
 import { CarSettingsPanel } from "../components/CarSettingsPanel";
 import { PushSettingsPanel } from "../components/PushSettingsPanel";
 import { FeaturedEditor } from "../components/Featured";
@@ -36,6 +37,9 @@ import { deleteMyAccount, handleMatches } from "../lib/features/account";
 import { InstallCard } from "../components/InstallApp";
 import { HistoryCard } from "../components/HistoryCard";
 import { shareOrigin } from "../lib/siteAddress";
+import { MyOnusCard } from "../components/MyOnus";
+
+const TestInviteSettings = lazy(() => import("../components/testInvite/Ticket").then((m) => ({ default: m.TestInviteSettings })));
 
 type Errors = Partial<Record<"handle" | "display_name" | "bio" | "suno_handle" | "location" | "links" | "accent_custom", string>>;
 
@@ -597,6 +601,13 @@ export default function SettingsPage() {
           <p className="mb-6 mt-1 text-sm text-fg-muted">Make ONUS calmer or easier to read. Changes apply right away.</p>
           <DisplaySettings />
         </section>
+        {user && (
+          <Suspense fallback={null}>
+            <TestInviteSettings uid={user.id} />
+          </Suspense>
+        )}
+        {user && <MyOnusCard />}
+        {user && <AlertSettings />}
         <PushSettingsPanel />
         <CarSettingsPanel />
         <InstallCard />

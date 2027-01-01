@@ -13,7 +13,7 @@ const shortId = (id: string) => (id.length > 12 ? `${id.slice(0, 8)}...` : id);
 
 export function AuditTable({ rows }: { rows: AuditRow[] }) {
   return (
-    <Table label="Audit log" minWidth={760}>
+    <Table label="Audit log" minWidth={760} cell={138}>
       <thead>
         <tr>
           <Th>When</Th>
@@ -30,7 +30,7 @@ export function AuditTable({ rows }: { rows: AuditRow[] }) {
           return (
             <tr key={r.id} className="transition-colors hover:bg-ink-800/50">
               <Td className="whitespace-nowrap text-fg-muted">{dateTime(r.at)}</Td>
-              <Td className="whitespace-nowrap text-fg-soft">
+              <Td l="Who" className="whitespace-nowrap text-fg-soft">
                 {r.actor_handle ? (
                   <>
                     <UserLink handle={r.actor_handle} />
@@ -42,12 +42,12 @@ export function AuditTable({ rows }: { rows: AuditRow[] }) {
                   "System"
                 )}
               </Td>
-              <Td>
+              <Td l="Action">
                 <AnyLink to={`/admin/audit?action=${encodeURIComponent(r.action)}`} className="font-mono text-xs text-accent-text hover:underline" title={`${actionWords(r.action)}: show every one`}>
                   {r.action}
                 </AnyLink>
               </Td>
-              <Td mono className="whitespace-nowrap">
+              <Td l="Target" mono className="whitespace-nowrap">
                 {href ? (
                   <AnyLink to={href} className="text-fg-soft underline decoration-line underline-offset-4 hover:text-fg">
                     {target}
@@ -61,7 +61,7 @@ export function AuditTable({ rows }: { rows: AuditRow[] }) {
                   </AnyLink>
                 )}
               </Td>
-              <Td className="max-w-[360px] text-xs text-fg-muted">{detailText(r.detail)}</Td>
+              <Td l="Detail" wide className="max-w-[360px] text-xs text-fg-muted">{detailText(r.detail)}</Td>
             </tr>
           );
         })}
@@ -107,7 +107,7 @@ function AuditBody() {
   const targetHref = targetRow ? auditTargetLink(targetRow) : null;
   return (
     <>
-      <AdminHeader kicker="Admin" title="Audit log" line="Every change an admin made in this console, newest first. Nobody can edit or delete these rows. Click a target to open it." />
+      <AdminHeader kicker="Admin" title="Audit log" line="Every change an admin made in this console, newest first. Nobody can edit or delete these rows. Press a target to open it." />
       {filtered && (
         <ActiveFilter
           label={label}

@@ -18,7 +18,7 @@ import { SONG_SELECT } from "../lib/selects";
 import { supabase } from "../lib/supabase";
 import { noteProgress, track as count } from "../lib/track";
 import { markChartPress } from "../lib/trendSignals";
-import { CHART } from "../lib/trending";
+import { isChartFrom } from "../lib/trending";
 import type { Song } from "../lib/types";
 import { hasNativePlayer, isRadioItem, nativePlayer, type NativePlayerState, type NativeTrack } from "../native/onusPlayer";
 import { onusBox } from "../native/onusBox";
@@ -127,7 +127,7 @@ export function SongPlayerProvider({ children }: { children: ReactNode }) {
     lastSong.current = id;
     notePlayed(id);
     // Playing down the chart is the chart's doing, for every song of it.
-    if (queueRef.current.from === CHART) markChartPress(id);
+    if (isChartFrom(queueRef.current.from)) markChartPress(id);
     count("song_play", { song_id: id, props: { player: "file" } });
   }, []);
 

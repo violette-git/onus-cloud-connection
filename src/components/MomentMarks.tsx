@@ -2,7 +2,7 @@
  * Comments on the seek bar: a small tick where each one points, and the words for a moment as the song passes.
  * Decoration on top of the comments themselves, so screen readers get none of it and Simpler look leaves it out.
  */
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "../auth/AuthProvider";
 import { useDisplayPrefs } from "../lib/displayPrefs";
@@ -12,13 +12,21 @@ import { cx } from "./ui";
 
 const NONE: Mark[] = [];
 
-/** The marks of a song, from the same read as its comments, so what is hidden or blocked there stays away here. */
-export function useMomentMarks(songId: string, wanted: boolean): Mark[] {
+/** The marks of a song, from the same read as its comments, so what is hidden or blocked there stays away here.
+ *  `round`: when it changes they are read again (the radio plays the song once more, or its comments are more or fewer). */
+export function useMomentMarks(songId: string, wanted: boolean, round?: string): Mark[] {
   const { user } = useAuth();
   const [prefs] = useDisplayPrefs();
   const on = wanted && !prefs.simple;
   const userId = user?.id ?? null;
   const q = useQuery({ queryKey: convoKeys.thread(songId, userId), queryFn: () => fetchThread(songId, userId), enabled: on, staleTime: 60_000, retry: 1 });
+  const { refetch } = q;
+  const last = useRef(round);
+  useEffect(() => {
+    if (last.current === round) return;
+    last.current = round;
+    if (on) void refetch({ cancelRefetch: false });
+  }, [round, on, refetch]);
   return useMemo(() => (on && q.data ? marksOf(q.data.comments, q.data.scores) : NONE), [on, q.data]);
 }
 

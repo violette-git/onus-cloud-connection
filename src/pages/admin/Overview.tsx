@@ -60,7 +60,7 @@ function OverviewBody() {
                     title="Sign-ups per day"
                     data={series.map((s) => ({ label: shortDay(s.day), value: s.signups }))}
                     hrefFor={canUsers ? (i) => `/admin/users?day=${series[i]!.day}` : undefined}
-                    linkHint={canUsers ? "Click a day to see who joined." : undefined}
+                    linkHint={canUsers ? "Press a day to see who joined." : undefined}
                   />
                 </Panel>
                 <Panel title="New songs" meta={canSongs ? <MoreLink to="/admin/songs?since=30d">Songs, 30 days</MoreLink> : "Last 30 days"} id="ov-songs">
@@ -69,7 +69,7 @@ function OverviewBody() {
                     tone="sky"
                     data={series.map((s) => ({ label: shortDay(s.day), value: s.songs }))}
                     hrefFor={canSongs ? (i) => `/admin/songs?day=${series[i]!.day}` : undefined}
-                    linkHint={canSongs ? "Click a day to see its songs." : undefined}
+                    linkHint={canSongs ? "Press a day to see its songs." : undefined}
                   />
                 </Panel>
                 <Panel title="Plays" meta={canAn ? <MoreLink to="/admin/analytics">Analytics</MoreLink> : "Last 30 days"} id="ov-plays">
@@ -78,7 +78,7 @@ function OverviewBody() {
                     tone="tangerine"
                     data={series.map((s) => ({ label: shortDay(s.day), value: s.plays }))}
                     hrefFor={canAn ? (i) => `/admin/analytics?day=${series[i]!.day}` : undefined}
-                    linkHint={canAn ? "Click a day for that day's numbers." : undefined}
+                    linkHint={canAn ? "Press a day for that day's numbers." : undefined}
                   />
                 </Panel>
                 <Panel title="Listen minutes" meta={canLis ? <MoreLink to="/admin/listeners">Listeners</MoreLink> : "Last 30 days"} id="ov-minutes">
@@ -88,7 +88,7 @@ function OverviewBody() {
                     unit=" min"
                     data={series.map((s) => ({ label: shortDay(s.day), value: s.listen_minutes }))}
                     hrefFor={canAn ? (i) => `/admin/analytics?day=${series[i]!.day}` : undefined}
-                    linkHint={canAn ? "Click a day for that day's numbers." : undefined}
+                    linkHint={canAn ? "Press a day for that day's numbers." : undefined}
                   />
                 </Panel>
               </div>

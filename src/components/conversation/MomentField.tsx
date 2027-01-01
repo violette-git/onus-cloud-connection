@@ -8,10 +8,11 @@ const KEY =
   "inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded border-[1.5px] border-line px-2.5 font-mono text-xs font-semibold tabular-nums text-fg-soft hover:border-fg hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring disabled:opacity-50 sm:min-h-[36px]";
 
 /**
- * The moment of the song a comment is about. While the song plays here it offers the second the person started
- * typing at; otherwise a time can be typed. `value` is what stands in the box, null while there is none.
+ * The moment of the song a comment is about. While the song plays here a comment gets the second its writer started
+ * typing at (Composer), and here it can be changed or taken off. Otherwise a time can be typed, except on the radio
+ * (`byHand` false), where only the station knows the second. `value` is what stands in the box, null while there is none.
  */
-export function MomentField({ id, player, value, typedAt, onChange, wrong }: { id: string; player: MomentPlayer; value: string | null; typedAt: number | null; onChange: (v: string | null) => void; wrong: boolean }) {
+export function MomentField({ id, player, value, typedAt, byHand, onChange, wrong }: { id: string; player: MomentPlayer; value: string | null; typedAt: number | null; byHand: boolean; onChange: (v: string | null) => void; wrong: boolean }) {
   const now = player.now();
   const known = now !== null;
   const box = useRef<HTMLInputElement>(null);
@@ -21,21 +22,31 @@ export function MomentField({ id, player, value, typedAt, onChange, wrong }: { i
 
   // The offered time runs along with the song until the first letter fixes it.
   const [, look] = useState(0);
-  const running = value === null && typedAt === null && known;
+  const running = value === null && typedAt === null;
   useEffect(() => {
     if (!running) return;
-    const t = window.setInterval(() => look((n) => n + 1), 500);
+    const t = window.setInterval(() => look((n) => n + 1), known ? 500 : 2000);
     return () => window.clearInterval(t);
-  }, [running]);
+  }, [running, known]);
   // The button and the box take each other's place, and the focus goes along.
+  const before = useRef(value);
   useEffect(() => {
+    // It came by itself, while the focus is in the words: say so once.
+    if (before.current === null && value && !focus.current) setSaid(`This comment goes with ${value} in the song.`);
+    before.current = value;
     if (focus.current === "box") box.current?.focus();
     if (focus.current === "add") add.current?.focus();
     focus.current = null;
   }, [value]);
 
+  const status = (
+    <span role="status" className="sr-only">
+      {said}
+    </span>
+  );
   if (value === null) {
     const offer = typedAt ?? now;
+    if (offer === null && !byHand) return null;
     return (
       <button
         ref={add}
@@ -93,9 +104,7 @@ export function MomentField({ id, player, value, typedAt, onChange, wrong }: { i
       >
         <X className="h-4 w-4" aria-hidden />
       </button>
-      <span role="status" className="sr-only">
-        {said}
-      </span>
+      {status}
     </div>
   );
 }

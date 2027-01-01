@@ -89,8 +89,8 @@ export function CommentTree({
   ownerId: string;
   /** Tighter layout for the radio page. */
   compact?: boolean;
-  /** Comments may point at a moment of the song. Off on the radio, where nobody can go back to it. */
-  moments?: boolean;
+  /** Comments may point at a moment of the song. "radio": only at the second the station is at, and no press goes back to one. */
+  moments?: boolean | "radio";
   headingLevel?: 2 | 3;
   heading?: string;
   className?: string;
@@ -144,7 +144,7 @@ export function CommentTree({
     retry: 1,
   });
   const data = q.data;
-  const byMoment = moments && canSortByMoment(data?.comments ?? []);
+  const byMoment = Boolean(moments) && canSortByMoment(data?.comments ?? []);
   const sort: SortMode = chosen === "moment" && !byMoment ? "best" : chosen;
 
   const ids = useRef<Set<string>>(new Set());

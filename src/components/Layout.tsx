@@ -1,9 +1,12 @@
-import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Bell, ChevronRight, CircleHelp, Inbox, LogOut, Menu, Plus, Radio as RadioIcon, Settings, User, X } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
-import { useUnreadCount } from "../hooks/useUnread";
-import { useNotificationCount } from "../hooks/useSocial";
+import { useWaiting } from "../hooks/useWaiting";
+import { waitingTo, waitingWords } from "../lib/features/new/waiting";
+import { AlertSlips } from "./alerts/AlertSlips";
+import { TestInvite } from "./testInvite/TestInvite";
+import { Count } from "./alerts/Count";
 import { displayName } from "../lib/format";
 import { Avatar } from "./Avatar";
 import { InstallMenuItem } from "./InstallApp";
@@ -15,6 +18,9 @@ import { RadioPlayerProvider } from "./radio-player/RadioPlayerProvider";
 import { MiniPlayer } from "./radio-player/MiniPlayer";
 import { touchLastActive } from "../lib/features/collabFinding";
 import { useFlag } from "../lib/flags";
+import { useAdsOn } from "../lib/features/paidSpot";
+import { useShows } from "../lib/myOnus";
+import { HiddenNote } from "./MyOnus";
 
 /** Finding collaborators: stamp "last active" while signed in (at most once an hour; it limits itself). */
 function useTouchLastActive(pathname: string) {
@@ -50,18 +56,6 @@ const NAV_SIGNED_OUT: NavItem[] = [
   /* end ideas-c nav */
 ];
 const NAV_SIGNED_IN: NavItem[] = [{ to: "/", label: "Home", end: true }, ...NAV_SIGNED_OUT];
-
-function CountPill({ n, className }: { n: number; className?: string }) {
-  return (
-    <span className={cx("min-w-[20px] rounded-full bg-flare px-1.5 text-center font-mono text-xs font-semibold leading-5 text-accent-fg ring-2 ring-ink-950", className)} aria-hidden>
-      {n > 9 ? "9+" : n}
-    </span>
-  );
-}
-
-function UnreadDot({ className }: { className?: string }) {
-  return <span className={cx("block h-2.5 w-2.5 rounded-full bg-flare ring-2 ring-ink-950", className)} aria-hidden />;
-}
 
 function UserMenu() {
   const { profile, user, signOut } = useAuth();
@@ -140,6 +134,7 @@ function UserMenu() {
 }
 
 function MobileDrawer({ open, onClose, unread, notifications }: { open: boolean; onClose: () => void; unread: number; notifications: number }) {
+  const shows = useShows();
   const { user, profile, signOut } = useAuth();
   const navigate = useNavigate();
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -198,7 +193,7 @@ function MobileDrawer({ open, onClose, unread, notifications }: { open: boolean;
             </div>
           ))}
         <div className="mt-4 flex flex-col gap-1">
-          {(user ? NAV_SIGNED_IN : NAV_SIGNED_OUT).map((n) => (
+          {(user ? NAV_SIGNED_IN : NAV_SIGNED_OUT).filter((n) => shows(n.to)).map((n) => (
             <NavLink key={n.to} to={n.to} end={n.end} className={({ isActive }) => cx(item, isActive ? itemActive : itemIdle)}>
               {n.label}
             </NavLink>
@@ -213,11 +208,13 @@ function MobileDrawer({ open, onClose, unread, notifications }: { open: boolean;
               <div className="my-2 border-t border-ink-600" />
               <NavLink to="/notifications" className={({ isActive }) => cx(item, isActive ? itemActive : itemIdle)}>
                 <span>Notifications</span>
-                {notifications > 0 && <span className="rounded-full bg-flare px-2 font-mono text-xs font-semibold leading-5 text-accent-fg">{notifications}</span>}
+                <Count n={notifications} />
+                {notifications > 0 && <span className="sr-only">{notifications} new</span>}
               </NavLink>
               <NavLink to="/inbox" className={({ isActive }) => cx(item, isActive ? itemActive : itemIdle)}>
                 <span>Inbox</span>
-                {unread > 0 && <span className="rounded-full bg-flare px-2 font-mono text-xs font-semibold leading-5 text-accent-fg">{unread}</span>}
+                <Count n={unread} />
+                {unread > 0 && <span className="sr-only">{unread} unread</span>}
               </NavLink>
               {profile && (
                 <NavLink to={`/u/${profile.handle}`} className={({ isActive }) => cx(item, isActive ? itemActive : itemIdle)}>
@@ -237,9 +234,11 @@ function MobileDrawer({ open, onClose, unread, notifications }: { open: boolean;
               <ButtonLink to="/songs/new" size="lg">
                 <Plus className="h-4 w-4" aria-hidden /> Add songs
               </ButtonLink>
-              <ButtonLink to="/requests/new" variant="secondary" size="lg">
-                Request a song
-              </ButtonLink>
+              {shows("/requests/new") && (
+                <ButtonLink to="/requests/new" variant="secondary" size="lg">
+                  Request a song
+                </ButtonLink>
+              )}
               <button
                 type="button"
                 onClick={async () => {
@@ -269,11 +268,11 @@ function MobileDrawer({ open, onClose, unread, notifications }: { open: boolean;
 }
 
 function Navbar() {
+  const shows = useShows();
   const { user, loading } = useAuth();
-  const unread = useUnreadCount();
-  const unreadCount = unread.data ?? 0;
-  const notif = useNotificationCount();
-  const notifCount = notif.data ?? 0;
+  const waiting = useWaiting();
+  const unreadCount = waiting.messages;
+  const notifCount = waiting.notes;
   const [drawer, setDrawer] = useState(false);
   const menuRef = useRef<HTMLButtonElement>(null);
   // Stable, so the drawer's effect (which moves focus in) runs only when it opens.
@@ -300,7 +299,7 @@ function Navbar() {
           </Link>
           {/* The full row needs about 1000px, so it shows from 1280px; narrower screens use the Menu. With Larger text it tightens up to fit (see index.css). */}
           <nav aria-label="Main" className="nav-wide hidden items-center gap-0.5 xl:flex">
-            {(user ? NAV_SIGNED_IN : NAV_SIGNED_OUT).filter((n) => !n.drawerOnly).map((n) => (
+            {(user ? NAV_SIGNED_IN : NAV_SIGNED_OUT).filter((n) => !n.drawerOnly && shows(n.to)).map((n) => (
               <NavLink key={n.to} to={n.to} end={n.end} className={linkClass}>
                 {n.label}
               </NavLink>
@@ -334,7 +333,7 @@ function Navbar() {
               >
                 <span className="relative">
                   <Bell className="h-5 w-5" aria-hidden />
-                  {notifCount > 0 && <CountPill n={notifCount} className="absolute -right-2.5 -top-2" />}
+                  <Count on n={notifCount} style={{ top: -11, left: 11 }} />
                 </span>
               </NavLink>
               <NavLink
@@ -344,9 +343,9 @@ function Navbar() {
                 data-tip-align="end"
                 aria-label={unreadCount > 0 ? `Inbox, ${unreadCount} unread` : "Inbox"}
               >
-                <span className="relative">
+                <span className={cx("relative", unreadCount > 0 && "mr-2.5")}>
                   <Inbox className="h-5 w-5" aria-hidden />
-                  {unreadCount > 0 && <UnreadDot className="absolute -right-1 -top-1" />}
+                  <Count on n={unreadCount} style={{ top: -11, left: 11 }} />
                 </span>
                 <span className="nav-word" aria-hidden>
                   Inbox
@@ -375,8 +374,15 @@ function Navbar() {
             className={({ isActive }) => cx("inline-flex h-11 items-center gap-1.5 rounded-sm px-2.5 hover:bg-ink-800 hover:text-fg", navText, isActive ? "text-fg" : "text-fg-soft")}
           >
             <RadioIcon className="h-5 w-5" aria-hidden />
-            Radio
+            {/* Signed in, the bell takes the word's place on the narrowest phones. */}
+            <span className={user ? "nav-radio-word" : undefined}>Radio</span>
           </NavLink>
+          {user && (
+            <Link to={waitingTo(waiting)} className="nav-bell relative inline-flex h-11 w-11 items-center justify-center rounded-sm text-fg-soft hover:bg-ink-800 hover:text-fg" aria-label={`Messages and notifications, ${waitingWords(waiting)}`}>
+              <Bell className="h-5 w-5" aria-hidden />
+              <Count on n={unreadCount + notifCount} />
+            </Link>
+          )}
           <button
             type="button"
             ref={menuRef}
@@ -386,12 +392,6 @@ function Navbar() {
           >
             <Menu className="h-6 w-6" aria-hidden />
             Menu
-            {user && unreadCount + notifCount > 0 && (
-              <>
-                <UnreadDot className="absolute left-7 top-1.5" />
-                <span className="sr-only">, you have unread items</span>
-              </>
-            )}
           </button>
         </div>
       </div>
@@ -411,14 +411,25 @@ const FOOTER_LINK = "flex min-h-[44px] items-center text-fg-soft underline-offse
 /** The ONUS Discord server: an invite that never expires. */
 const DISCORD_INVITE = "https://discord.gg/CVFN7fKTy3";
 
+/** A footer link, unless this person switched it off (lib/myOnus.ts). */
+function FootLink({ to, children }: { to: string; children: ReactNode }) {
+  if (!useShows()(to)) return null;
+  return (
+    <Link to={to} className={FOOTER_LINK}>
+      {children}
+    </Link>
+  );
+}
+
 function Footer() {
   const discordOn = useFlag("discord_link");
+  const ads = useAdsOn();
   return (
     <footer className="mt-24 overflow-hidden">
       {/* Broadcast strip */}
       <div className="border-y border-ink-600 bg-ink-900">
         <div className="container-onus flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between">
-          <p className="label text-fg-soft">Free for everyone. No money changes hands, ever.</p>
+          <p className="label text-fg-soft">Free for everyone.{ads.known && (ads.on ? " Chart spots are never for sale." : " No money changes hands, ever.")}</p>
           <p className="label">Made by AI musicians, for AI musicians</p>
         </div>
       </div>
@@ -431,38 +442,38 @@ function Footer() {
           <div className="grid grid-cols-2 gap-x-14 gap-y-1 text-sm sm:grid-cols-3">
             <div className="flex flex-col">
               <span className="label mb-2">Community</span>
-              <Link to="/explore" className={FOOTER_LINK}>Explore</Link>
-              <Link to="/forum" className={FOOTER_LINK}>Forum</Link>
-              <Link to="/chat" className={FOOTER_LINK}>Chat</Link>
+              <FootLink to="/explore">Explore</FootLink>
+              <FootLink to="/forum">Forum</FootLink>
+              <FootLink to="/chat">Chat</FootLink>
               {discordOn && <a href={DISCORD_INVITE} target="_blank" rel="noopener noreferrer" className={FOOTER_LINK}>ONUS Discord</a>}
-              <Link to="/parties" className={FOOTER_LINK}>Listening parties</Link>
-              <Link to="/crews" className={FOOTER_LINK}>Crews</Link>
-              <Link to="/scenes" className={FOOTER_LINK}>City scenes</Link>
-              <Link to="/mentors" className={FOOTER_LINK}>Mentors</Link>
-              <Link to="/invite" className={FOOTER_LINK}>Invite people</Link>
-              <Link to="/play" className={FOOTER_LINK}>Play: listen, vote and guess</Link>
-              <Link to="/radio" className={FOOTER_LINK}>ONUS Radio</Link>
-              <Link to="/mood" className={FOOTER_LINK}>Mood radio</Link>
-              <Link to="/songs/new" className={FOOTER_LINK}>Add songs</Link>
+              <FootLink to="/parties">Listening parties</FootLink>
+              <FootLink to="/crews">Crews</FootLink>
+              <FootLink to="/scenes">City scenes</FootLink>
+              <FootLink to="/mentors">Mentors</FootLink>
+              <FootLink to="/invite">Invite people</FootLink>
+              <FootLink to="/play">Play: listen, vote and guess</FootLink>
+              <FootLink to="/radio">ONUS Radio</FootLink>
+              <FootLink to="/mood">Mood radio</FootLink>
+              <FootLink to="/songs/new">Add songs</FootLink>
             </div>
             <div className="flex flex-col">
               <span className="label mb-2">Make</span>
-              <Link to="/make" className={FOOTER_LINK}>All ways to make</Link>
-              <Link to="/requests" className={FOOTER_LINK}>Song requests</Link>
-              <Link to="/requests/new" className={FOOTER_LINK}>Request a song</Link>
-              <Link to="/collabs" className={FOOTER_LINK}>Collabs</Link>
-              <Link to="/recipes" className={FOOTER_LINK}>Prompt recipes</Link>
-              <Link to="/relays" className={FOOTER_LINK}>Prompt relays</Link>
-              <Link to="/swap" className={FOOTER_LINK}>Review swap</Link>
-              <Link to="/seals" className={FOOTER_LINK}>Sealed songs</Link>
+              <FootLink to="/make">All ways to make</FootLink>
+              <FootLink to="/requests">Song requests</FootLink>
+              <FootLink to="/requests/new">Request a song</FootLink>
+              <FootLink to="/collabs">Collabs</FootLink>
+              <FootLink to="/recipes">Prompt recipes</FootLink>
+              <FootLink to="/relays">Prompt relays</FootLink>
+              <FootLink to="/swap">Review swap</FootLink>
+              <FootLink to="/seals">Sealed songs</FootLink>
             </div>
             <div className="flex flex-col">
               <span className="label mb-2">About</span>
-              <Link to="/help" className={FOOTER_LINK}>Help and glossary</Link>
-              <Link to="/terms" className={FOOTER_LINK}>Terms</Link>
-              <Link to="/privacy" className={FOOTER_LINK}>Privacy</Link>
-              <Link to="/copyright" className={FOOTER_LINK}>Copyright</Link>
-              <Link to="/child-safety" className={FOOTER_LINK}>Child safety</Link>
+              <FootLink to="/help">Help and glossary</FootLink>
+              <FootLink to="/terms">Terms</FootLink>
+              <FootLink to="/privacy">Privacy</FootLink>
+              <FootLink to="/copyright">Copyright</FootLink>
+              <FootLink to="/child-safety">Child safety</FootLink>
             </div>
           </div>
         </div>
@@ -534,6 +545,7 @@ export function Layout() {
         </a>
         <Navbar />
         <main id="main" className="flex-1">
+          <HiddenNote />
           <Suspense fallback={<PageLoading />}>
             <Outlet />
           </Suspense>
@@ -541,6 +553,8 @@ export function Layout() {
         {/* Signing in is one short screen: the pass has its own Terms and Privacy links. */}
         {!/^\/auth(\/|$)/.test(location.pathname) && <Footer />}
         <MiniPlayer />
+        <TestInvite />
+        <AlertSlips />
       </div>
     </RadioPlayerProvider>
   );

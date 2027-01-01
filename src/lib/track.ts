@@ -16,6 +16,7 @@ import {
   TrackQueue,
   cleanFields,
   isOptedOut,
+  isOwnComputer,
   makeAnonId,
   normalizePath,
   referrerHost,
@@ -112,7 +113,7 @@ let accessToken: string | null = null;
 let hiding = false;
 
 async function sendBatch(events: TrackEvent[]): Promise<void> {
-  if (!events.length || trackingOff()) return;
+  if (!events.length || trackingOff() || isOwnComputer(window.location.hostname)) return;
   if (hiding && SUPABASE_URL && SUPABASE_KEY && typeof fetch === "function") {
     // The page is going away: a keepalive request outlives it, supabase-js's fetch may not.
     await fetch(`${SUPABASE_URL}/rest/v1/rpc/track_events`, {

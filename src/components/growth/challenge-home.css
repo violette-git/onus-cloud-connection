@@ -1,0 +1,55 @@
+/* The open challenge: a paper flyer with one tear-off tab a day (Home), and one line (front page, the app's Listen screen). */
+.chal { --night: #0e0d0b; --paper: #f3eee2; position: relative; color: var(--night); }
+.chal-sheet { background: var(--paper); padding: 18px 18px 20px; }
+.chal-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 14px; }
+.chal-kind { font: 600 0.75rem/1.2 "JetBrains Mono Variable", ui-monospace, monospace; letter-spacing: 0.06em; text-transform: uppercase; }
+.chal-title { margin-top: 8px; color: var(--night); font-size: clamp(2.35rem, 1.5rem + 3.6vw, 4rem); font-weight: 800; font-stretch: 62%; line-height: 0.9; letter-spacing: -0.01em; text-transform: uppercase; text-wrap: balance; overflow-wrap: anywhere; }
+.chal-title[data-long] { font-size: clamp(1.7rem, 1.2rem + 2.2vw, 2.7rem); line-height: 0.95; }
+/* The days left, stamped in flare: the one number that changes. */
+.chal-left { display: grid; justify-items: center; min-width: 88px; padding: 9px 12px 10px; background: #ff5aa8; border-radius: 22px 4px 22px 4px; font-weight: 700; font-size: 0.92rem; font-stretch: 85%; line-height: 1.1; white-space: nowrap; }
+.chal-left b { font-size: 3.5rem; font-weight: 800; font-stretch: 62%; line-height: 0.86; font-variant-numeric: tabular-nums; }
+.chal-brief { margin-top: 12px; max-width: 56ch; font-weight: 550; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.chal-act { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-top: 16px; font-size: 0.92rem; font-weight: 600; }
+.chal .chal-go { border: 2px solid var(--night); box-shadow: 4px 4px 0 var(--night); }
+.chal .chal-go:focus-visible { outline: 3px solid var(--night); outline-offset: 3px; }
+.chal-tabs { display: flex; background: linear-gradient(var(--paper) 7px, transparent 7px); }
+.chal-tabs span { flex: 1 1 0; min-width: 0; display: grid; place-items: center; height: 38px; padding-top: 4px; background: var(--paper); border-top: 2px dashed rgb(14 13 11 / 0.55); border-left: 2px dashed rgb(14 13 11 / 0.55); font-size: 0.84rem; font-weight: 700; font-stretch: 70%; font-variant-numeric: tabular-nums; }
+.chal-tabs span:first-child, .chal-tabs [data-day="gone"] + span:not([data-day="gone"]) { border-left-color: transparent; }
+.chal-tabs [data-day="gone"] { height: 13px; border-color: transparent; clip-path: polygon(0 0, 100% 0, 100% 62%, 82% 100%, 64% 58%, 45% 88%, 24% 52%, 0 80%); }
+.chal-tabs [data-day="today"] { background: #d7ff3f; }
+.chal-tabs [data-day="last"] { background: #ff5aa8; }
+
+@media (min-width: 640px) {
+  .chal-sheet { padding: 24px 26px 24px; }
+  .chal-top { gap: 24px; }
+  .chal-left { min-width: 116px; padding: 12px 16px 13px; font-size: 1rem; }
+  .chal-left b { font-size: 5rem; }
+  .chal-brief { margin-top: 14px; font-size: 1.06rem; }
+  .chal-tabs span { height: 44px; font-size: 1rem; }
+  .chal-tabs [data-day="gone"] { height: 14px; }
+}
+/* A flip phone's outside screen: the flyer without its tabs and its words, so the button comes up sooner. */
+@media (max-height: 480px) and (max-width: 560px) {
+  .chal-tabs { display: none; }
+  .chal-title, .chal-title[data-long] { font-size: 1.7rem; }
+  .chal-left b { font-size: 2.6rem; }
+  .chal-brief { display: none; }
+}
+/* Simpler look: straight edges and ordinary letters. */
+html[data-simple] .chal-title { font-size: 1.6rem; font-weight: 750; font-stretch: 100%; line-height: 1.15; text-transform: none; }
+html[data-simple] .chal-kind { letter-spacing: 0; text-transform: none; }
+html[data-simple] .chal-tabs [data-day="gone"] { clip-path: none; }
+
+.chal-strip { --back: #f3eee2; --words: #0e0d0b; background: var(--back); color: var(--words); }
+.chal-strip a { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; max-width: 1120px; min-height: 58px; margin-inline: auto; padding: 7px 24px; }
+.chal-strip a:focus-visible { outline: 3px solid var(--words); outline-offset: -5px; }
+.chal-words { min-width: 0; }
+.chal-words small { display: block; font-size: 0.82rem; font-weight: 600; line-height: 1.25; }
+.chal-words b { display: block; font-size: 1.4rem; font-weight: 800; font-stretch: 66%; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chal-pill { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; background: #d7ff3f; color: #0e0d0b; border: 2px solid #0e0d0b; border-radius: 13px 3px 13px 3px; font-weight: 750; line-height: 1.1; white-space: nowrap; }
+.chal-pill svg { width: 17px; height: 17px; }
+.chal-strip a:hover .chal-pill { background: #ff5aa8; }
+@media (min-width: 640px) {
+  .chal-words { display: flex; align-items: baseline; gap: 14px; }
+  .chal-words small { order: 1; flex: none; font-size: 0.95rem; }
+}
