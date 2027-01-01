@@ -106,7 +106,7 @@ while time.time() - stay < 540:
         break
 r = ears()
 (OUT / "ears.txt").write_text("\n".join(" ".join(map(str, x)) for x in r))
-log = subprocess.run(["adb", "logcat", "-d", "-v", "time", "-s", "OnusRadio:V", "OnusVesper:V", "OnusDebugPlay:V", "AndroidRuntime:E"], capture_output=True, text=True, timeout=60).stdout
+log = subprocess.run(["adb", "logcat", "-d", "-v", "time", "-s", "OnusRadio:V", "OnusVesper:V", "OnusDebugPlay:V", "OnusUserPlay:V", "OnusPlayer:V", "AndroidRuntime:E"], capture_output=True, text=True, timeout=60).stdout
 (OUT / "log.txt").write_text(log)
 
 jumps = [(a, b) for a, b in zip(r, r[1:]) if a[1] == b[1] and a[4] and b[4] and a[3] > 5 and b[3] > 5 and abs((b[2] - a[2]) - (b[0] - a[0])) > 900]
@@ -128,5 +128,12 @@ for i in starts:
     say(any(x[3] >= 95 and x[4] for x in after), "then it went up to full")
 say("FATAL" not in log, "no crash")
 (OUT / "results.md").write_text("# Radio in the phone's own player\n" + "\n".join(lines) + "\n")
-print(log[-6000:])
+last = None
+for x in r:
+    k = (x[1], x[3] // 20, x[4], x[5])
+    if k != last:
+        print("ear", time.strftime("%H:%M:%S", time.gmtime(x[0] / 1000)), *x[1:])
+    last = k
+print("ear end", r[-1])
+print(log[-9000:])
 sys.exit(1 if bad else 0)
