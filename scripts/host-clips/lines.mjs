@@ -8,7 +8,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { FIRST_CAST, pickHosts, readCast } from "../../src/radio/cast.ts";
-import { clipHash, hostSentences, secondSentences } from "../../src/radio/hostLines.ts";
+import { clipHash, hostSentences, secondSentences, sentences } from "../../src/radio/hostLines.ts";
 import { isLive, voiceById } from "../../src/radio/voices.ts";
 
 const [clips, out, shardsRaw] = process.argv.slice(2);
@@ -37,6 +37,11 @@ async function call(name) {
 
 const cast = readCast(await call("radio_hosts_cast")) ?? FIRST_CAST;
 const [templates, tracks, lineup, said] = await Promise.all([rows("radio_host_lines?select=line&order=id"), rows("radio_tracks?select=song_id,uploader_id&status=eq.active&order=id"), call("radio_lineup"), call("radio_remarks")]);
+// Each host's own lines (radio_host_scripts). Before that table exists there are none.
+const scripts = await rows("radio_host_scripts?select=host_id,kind,line&order=id").catch((e) => {
+  if (!/answered 404/.test(String(e))) throw e;
+  return [];
+});
 const songIds = [...new Set(tracks.map((t) => t.song_id))];
 const byId = new Map();
 for (let i = 0; i < songIds.length; i += 100) for (const s of await rows(`songs?select=id,title,genres&id=in.(${songIds.slice(i, i + 100).join(",")})`)) byId.set(s.id, s);
@@ -91,8 +96,9 @@ for (const h of cast.hosts) {
   const v = voiceById(h.voice);
   if (!v || isLive(v)) continue;
   const j = jobs.get(h.id);
-  const lines = new Set(j.songs.size ? hostSentences({ host: h.name, templates: templates.map((t) => t.line), stations: [...j.stations], blocks: [...j.blocks], songs: [...j.songs], before: [...j.before] }) : []);
+  const lines = new Set(j.songs.size ? hostSentences({ host: h.name, templates: [...templates.map((t) => t.line), ...scripts.filter((s) => s.host_id === h.id && s.kind !== "tag").map((s) => s.line)], stations: [...j.stations], blocks: [...j.blocks], songs: [...j.songs], before: [...j.before] }) : []);
   if (cast.second === h.id || cast.cast.some((c) => c.second === h.id)) secondSentences([...besides.songs], [...besides.names]).forEach((l) => lines.add(l));
+  for (const s of scripts) if (s.host_id === h.id && s.kind === "tag") sentences(s.line).forEach((l) => lines.add(l));
   if (!lines.size) continue;
   want[v.id] ??= [];
   for (const text of lines) {
