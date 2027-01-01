@@ -31,11 +31,12 @@ class DebugPlayReceiver : BroadcastReceiver() {
             return
         }
         if (intent.action == ACTION_RADIO) {
-            // --es cmd pause|play|boundary: the user's pause and play (through the session, like
+            // --es cmd pause|play|boundary|ears: the user's pause and play (through the session, like
             // the car), or a forced song boundary that must not start playback while paused.
             when (intent.getStringExtra("cmd")) {
                 "pause" -> { control(context, false); return }
                 "play" -> { control(context, true); return }
+                "ears" -> { ears(context.applicationContext); return }
                 "boundary" -> {
                     Handler(Looper.getMainLooper()).post {
                         val clock = RadioClock.debugInstance
@@ -144,6 +145,19 @@ class DebugPlayReceiver : BroadcastReceiver() {
                 pending.finish()
             }
         }, ContextCompat.getMainExecutor(app))
+    }
+
+    /** Writes what is heard five times a second, for .github/scripts/android-radio.py. */
+    private fun ears(app: Context) {
+        val main = Handler(Looper.getMainLooper())
+        val listen = object : Runnable {
+            override fun run() {
+                val talk = if (HostVoice.get(app).talking) 1 else 0
+                Log.i("OnusEar", "${System.currentTimeMillis()} ${RadioClock.debugInstance?.debugHear() ?: "none 0 0 0"} $talk")
+                main.postDelayed(this, 200)
+            }
+        }
+        main.post(listen)
     }
 
     /** Play or pause through a session controller, the same path as the car or the notification. */

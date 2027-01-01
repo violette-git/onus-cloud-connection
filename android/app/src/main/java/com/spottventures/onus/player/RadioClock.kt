@@ -523,6 +523,9 @@ class RadioClock(private val player: Player, private val loud: Loudness = Loudne
         main.postDelayed({ Log.i(TAG, "debug boundary done: playWhenReady ${player.playWhenReady}") }, 5_000)
     }
 
+    /** Debug and CI only: what is heard now, as "item second loudness playing". */
+    fun debugHear(): String = "${player.currentMediaItem?.mediaId} ${player.currentPosition} ${(player.volume * 100).toInt()} ${if (player.isPlaying) 1 else 0}"
+
     // ---- Server stream mode ----
 
     /** Only the live channel (today the flagship) has the server stream; every other channel is clock only. */
