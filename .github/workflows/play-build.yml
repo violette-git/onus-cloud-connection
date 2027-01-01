@@ -4,7 +4,7 @@ name: Google Play build
 # code on simulated phones. It uploads nothing to Google and makes no GitHub release.
 on:
   push:
-    branches: [play-store, play-1009, play-1010, play-1011]
+    branches: [play-store, play-1009, play-1010, play-1011, play-1012]
   workflow_dispatch:
 
 concurrency:
@@ -68,6 +68,7 @@ jobs:
           # Version 1010 was built twice before anyone got it, and keeps its number.
           [ "$GITHUB_REF_NAME" = play-1010 ] && n=10
           [ "$GITHUB_REF_NAME" = play-1011 ] && n=11
+          [ "$GITHUB_REF_NAME" = play-1012 ] && n=12
           echo "code=$((1000 + n))" >> "$GITHUB_OUTPUT"
           echo "name=1.0.$n" >> "$GITHUB_OUTPUT"
 
